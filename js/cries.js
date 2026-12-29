@@ -27,9 +27,9 @@ const UNSAID = { yathajna: ['king'], ajna: ['king'], astu: ['elder', 'girl'], hu
 const wordsOf = (tongue, kind, p) => (TONGUES[tongue][kind] || []).filter((w) => !UNSAID[w]?.includes(p));
 // Who lends each kind of unit its voice, and what that person speaks if not the tongue of the north. Kings have a voice of their own.
 const PERSON = {
-  spearman: 'spear', ownmavala: 'sword', ownmaratha: 'rider', ownafghan: 'lancer', ownmalwa: 'lancer', owngujarat: 'savar', ownmewati: 'rider', owncamelgun: 'gunner', longbowman: 'archer', khandait: 'sword', pattabaz: 'guard', rocketman: 'gunner', surjanhada: 'guard', swordsman: 'sword', guardsman: 'guard', archer: 'archer', scout: 'rider', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
+  spearman: 'spear', ownmavala: 'sword', ownmaratha: 'rider', ownafghan: 'lancer', ownmalwa: 'lancer', owngujarat: 'savar', ownmewati: 'rider', owncamelgun: 'gunner', longbowman: 'archer', javelin: 'archer', vaidya: 'elder', khandait: 'sword', pattabaz: 'guard', rocketman: 'gunner', surjanhada: 'guard', swordsman: 'sword', guardsman: 'guard', archer: 'archer', scout: 'rider', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
   muizz: 'ghor', pulakeshin: 'king', naiki: 'wife', kelhana: 'rider', kirtipala: 'rider', dharavarsha: 'archer', ghuridlancer: 'lancer', ghuridarcher: 'bowman', alexander: 'alexander', companion: 'companion', phalangite: 'phalanx', savar: 'savar', matchlockman: 'matchlock', cannon: 'gunner',
-  thrower: 'man', mahashila: 'man', rathamusala: 'rider', siegegun: 'gunner', mughalhorse: 'savar', mughalbow: 'savar', hakimkhan: 'savar', mujahidbeg: 'savar', mewarhorse: 'rider', bhil: 'archer', ranapunja: 'archer', amarsingh: 'rider', jhala: 'guard', jaimal: 'sword', patta: 'rider',
+  ram: 'man', thrower: 'man', mahashila: 'man', rathamusala: 'rider', siegegun: 'gunner', mughalhorse: 'savar', mughalbow: 'savar', hakimkhan: 'savar', mujahidbeg: 'savar', mewarhorse: 'rider', bhil: 'archer', ranapunja: 'archer', amarsingh: 'rider', jhala: 'guard', jaimal: 'sword', patta: 'rider',
   jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', shivaji: 'king', kanhoji: 'guard', moropant: 'sword', netaji: 'rider', fazlkhan: 'savar', shivajirides: 'king', shaistakhan: 'elder', kartalabkhan: 'savar', tanaji: 'guard', suryaji: 'sword', udaybhan: 'guard', rustamzaman: 'savar', bajiprabhu: 'guard', firangoji: 'guard', murarbaji: 'guard', dilerkhan: 'savar', litter: 'man', stonethrower: 'man', hammira: 'king', virama: 'rider', muhammadshah: 'bowman', mongolguest: 'bowman', delhihorse: 'lancer', delhibow: 'bowman', ulughkhan: 'lancer', nusratkhan: 'lancer', jaja: 'guard', ratipala: 'guard', ranamalla: 'guard', alauddin: 'elder', sanga: 'king', lodihorse: 'lancer', ibrahimlodi: 'king', makhan: 'savar', farmuli: 'savar', maruf: 'savar', husain: 'elder', medini: 'rider', mahmudkhalji: 'king', malwaguard: 'savar', malwahorse: 'lancer', gujarathorse: 'savar', asafkhan: 'savar', hasankhan: 'savar', mewatihorse: 'lancer', abdulaziz: 'savar', chandbibi: 'wife', murad: 'savar', suhail: 'savar', rahim: 'elder', ajja: 'rider', babur: 'king', humayun: 'savar', mahdi: 'savar', mavala: 'sword', marathahorse: 'rider', bijapurhorse: 'savar', carter: 'man', supplycart: 'man',
 };
 const SPEAKS = { chola: 'tamil', cholab: 'tamil', ghor: 'persian', lancer: 'persian', bowman: 'persian', alexander: 'greek', companion: 'greek', phalanx: 'greek', savar: 'persian', matchlock: 'hindavi', gunner: 'hindavi' };
@@ -53,7 +53,7 @@ const now = () => performance.now() / 1000;
 
 export class Cries {
   constructor(audio) { this.audio = audio; this.bufs = new Map(); this.files = new Map(); this.weight = 0; (audio.others ||= []).push(() => this.weight); this.begin(); }
-  begin() { this.men = new Map(); this.side = {}; this.said = new Map(); this.fresh = new Map(); this.sounding = []; this.told = -9; this.turn = 0; this.lastWord = ''; }
+  begin() { this.men = new Map(); this.full = 300; this.side = {}; this.said = new Map(); this.fresh = new Map(); this.sounding = []; this.told = -9; this.turn = 0; this.lastWord = ''; }
   // The words heard last stay unpacked, as many as there is room for; of the others only the file is kept (15 KB), from which a word is back within some thousandths of a second.
   load(name) {
     let q = this.bufs.get(name); if (q) { this.bufs.delete(name); this.bufs.set(name, q); return q; }
@@ -78,7 +78,7 @@ export class Cries {
   // in a great battle also voices from further back, two or three at a time and softer.
   blow(g, id) {
     const u = g.byId.get(id); if (!u || u.kind !== 'unit' || VILLAGE.includes(personOf(u))) return;
-    const s = this.sideOf(u), t = g.time, fresh = t - s.blow > QUIET; s.blow = t; s.fighters.set(id, t);
+    this.forget(g); const s = this.sideOf(u), t = g.time, fresh = t - s.blow > QUIET; s.blow = t; s.fighters.set(id, t);
     const near = () => g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === u.owner && e.type !== 'villager' && Math.hypot(e.x - u.x, e.y - u.y) < 7).length >= 5;
     if (fresh) { this.cry(g, u, near()); return; }
     if (t - s.cry < s.wait) return;
@@ -89,9 +89,11 @@ export class Cries {
     this.cry(g, u, false); if (many >= 8 && Math.random() < 0.55) this.further(g, u, s, many);
   }
   sideOf(u) { return this.side[u.owner] || (this.side[u.owner] = { blow: -99, cry: -99, roar: -99, wait: 0, fighters: new Map() }); }
+  // In a long match thousands fall: nothing is kept of them. Looked through only when the list has grown to twice what was left of it.
+  forget(g) { if (this.men.size < this.full) return; for (const k of this.men.keys()) if (!g.byId.has(k)) { this.men.delete(k); this.said.delete(k); } this.full = Math.max(300, this.men.size * 2); }
   further(g, u, s, many) {
     const others = [...s.fighters.keys()].map((k) => g.byId.get(k)).filter((e) => e && !e.dead && e !== u && g.time - (this.men.get(e.id) ?? -99) >= EACH).sort(() => Math.random() - 0.5).slice(0, many >= 16 ? 2 : 1);
-    others.forEach((e, k) => { this.men.set(e.id, g.time); setTimeout(() => { if (!e.dead && !g.over) this.cry(g, e, false, true); }, 260 + k * 330 + Math.random() * 240); });
+    others.forEach((e, k) => { this.men.set(e.id, g.time); setTimeout(() => { if (!e.dead && !g.over && this.side[e.owner] === s) this.cry(g, e, false, true); }, 260 + k * 330 + Math.random() * 240); });
   }
   // The player chose a group ('ask') or sent units ('go', 'work', 'fight'): the highest in rank answers for all. One man chosen alone says
   // nothing, and a king asks nobody for orders: his first man does. An order cuts short the answer to a choice.

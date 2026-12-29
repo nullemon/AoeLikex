@@ -1,6 +1,6 @@
-// The leaders with whom a battle is lost, always in sight: under the lintel on the right a small plate for each, with the picture, the name and what is left of their strength.
+// The leaders of the player, always in sight: under the lintel on the right a small plate for each, with the picture, the name and what is left of their strength.
 // A click takes the view to them. Who they are is noted by hero() and lead() in js/missions/kit.js in g.task.leaders. Not on a phone, where the first task says the same in words.
-import { strength } from './missions/kit.js';
+import { strength, mortal } from './missions/kit.js';
 
 export class Leaders {
   constructor(app) {
@@ -13,7 +13,7 @@ export class Leaders {
     const all = g.mission && !g.over ? (g.task?.leaders || []).filter((l) => !l.away && !l.out).slice(0, 3) : [], sig = all.map((l) => l.type + l.id).join();
     if (sig !== this.sig) {
       this.sig = sig; this.at.hidden = !all.length;
-      this.at.replaceChildren(...all.map((l) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cmd plate'; b.dataset.id = l.id; b.title = l.soft ? `${l.name}. Click to choose and go there.` : `${l.name}: if badly wounded, the battle is lost. Click to choose and go there.`; b.innerHTML = `<img data-pic="unit:${l.type}:0" alt=""><span><b></b><u class="gauge"><i></i></u></span>`; b.querySelector('b').textContent = l.name; return b; }));
+      this.at.replaceChildren(...all.map((l) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cmd plate'; b.dataset.id = l.id; b.title = l.soft ? `${l.name}. Click to choose and go there.` : `${l.name}${!mortal(g) ? ': carried home when badly wounded. The battle is lost only when the Royal Hall has fallen too.' : ': if badly wounded, the battle is lost.'} Click to choose and go there.`; b.innerHTML = `<img data-pic="unit:${l.type}:0" alt=""><span><b></b><u class="gauge"><i></i></u></span>`; b.querySelector('b').textContent = l.name; return b; }));
       this.app.ui.fillPics(this.at);
     }
     all.forEach((l, k) => {

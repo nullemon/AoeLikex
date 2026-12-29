@@ -7,8 +7,10 @@ import { relief } from './lands.js';
 import { REGIONS } from './regions.js';
 import { PICS } from './grove.js';
 import { TREES } from './trees.js';
+import { BUILDINGS } from './data.js';
+import { KINDS, unseen, LONGEST, tilesOf, covers, middle, fit, lay as layBridges } from './bridges.js';
 
-export const WHAT = 'age-of-india-map', VERSION = 1, SIZES = [161, 188, 219], SIDES = 4;
+export const WHAT = 'age-of-india-map', VERSION = 2, SIZES = [161, 188, 219], SIDES = 4;
 // ---- the signs
 export const GROUND = '.esf^#~='; // grass, dry earth, sand, forest floor, stony slope, rock (nobody can walk there), deep water, ford
 export const GRASS = 0, EARTH = 1, SAND = 2, LITTER = 3, SLOPE = 4, ROCK = 5, WATER = 6, FORD = 7;
@@ -21,8 +23,11 @@ export const typeOf = (t) => (t >= TREE ? 'tree' : TYPES[t]);
 // Sights: only for the eye. Nobody can fell the holy trees, and the animals here are nobody's food.
 export const HOLY = ['banyan', 'peepal', 'khejri'], SIGHTS = ['well', 'cart', 'haystack', 'pond', 'cow', 'cow3', 'buffalo', 'peafan', 'peacocks', 'langur', 'buck', 'goat', ...HOLY], STILL = new Set(['well', 'cart', 'haystack', 'pond', ...HOLY]);
 export const HERDS = { deer: ['chital', 'hind', 'hind', 'hind'], sheep: ['sheep_a', 'sheep_b'] }; // these may be hunted (js/herds.js)
-export const HOUSES = ['house', 'tower', 'wall']; // ready buildings of a side
-export const MOST = { trees: 14000, goods: 1200, sights: 300, herds: 60, plots: 150, huts: 160, buildings: 400, roads: 60, points: 400 }; // more than this no file may hold
+const FIRST_HOUSES = ['house', 'tower', 'wall']; // all that the first version of the maps knew. A map that holds nothing newer is still written as that version, so that every game can open it
+export const HOUSES = [...FIRST_HOUSES, 'gate_x', 'gate_y', 'fence', 'fence_gate_x', 'fence_gate_y', 'smithy', 'arogya', 'sarai', 'fort']; // ready buildings of a side; the rest house (sarai) belongs to nobody
+export const footOf = (name) => { const d = BUILDINGS[name]; return [d.w || d.size, d.h || d.size]; }; // tiles along both sides
+export const isRow = (name) => name === 'wall' || name === 'fence', isGate = (name) => name.includes('gate_');
+export const MOST = { trees: 14000, goods: 1200, sights: 300, herds: 60, plots: 150, huts: 160, buildings: 400, roads: 60, points: 400, bridges: 24, forts: 3 }; // more than this no file may hold
 export const FULL = { trees: 8000, goods: 500 }; // more than this may run slowly
 const CROPS = 3, ROOM = 3; // ROOM: tiles round a start place that are always free: the hall and its first people
 
@@ -34,20 +39,22 @@ export class Sketch {
   constructor(size, country = 'ganges', name = 'My map') {
     const { W, H, N } = shape(size, false); Object.assign(this, { size, W, H, N, country, name });
     this.ground = new Uint8Array(N * N); this.thing = new Uint8Array(N * N); // GROUND, and what stands there
-    this.starts = []; this.plots = []; this.roads = []; this.sights = []; this.herds = []; this.huts = []; this.buildings = [];
+    this.starts = []; this.plots = []; this.roads = []; this.sights = []; this.herds = []; this.huts = []; this.buildings = []; this.bridges = [];
   }
   inside(i, j) { const { N } = this; return i >= 0 && j >= 0 && i < N && j < N && Math.abs(i + j + 1 - N) <= this.H && Math.abs(i - j) <= this.W; }
   inner(i, j) { return this.inside(i, j) && Math.abs(i - j) < this.W - 1 && Math.abs(i + j + 1 - this.N) < this.H - 1; } // not at the very edge, where nothing should stand
-  open(i, j) { return this.inside(i, j) && this.ground[j * this.N + i] !== WATER && this.ground[j * this.N + i] !== ROCK; } // people can walk there, but for trees and the like
+  over(i, j) { return this.bridges.some((b) => covers(b, i, j)); } // on a bridge (js/bridges.js)
+  open(i, j) { return this.inside(i, j) && (this.ground[j * this.N + i] !== WATER || this.over(i, j)) && this.ground[j * this.N + i] !== ROCK; } // people can walk there, but for trees and the like
   *tiles() { const { N } = this; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (this.inside(i, j)) yield j * N + i; }
 }
-export const LISTS = ['starts', 'plots', 'roads', 'sights', 'herds', 'huts', 'buildings'];
+export const LISTS = ['starts', 'plots', 'roads', 'sights', 'herds', 'huts', 'buildings', 'bridges'];
 
 // ---- writing and reading. A map as data is what stands in the file: { what, v, name, size, country, ground, things, starts, ... }, the tiles row by row in runs (a sign and how often, base 36)
 const runs = (signs) => { const out = []; let was = '', n = 0; for (const c of signs) { if (c === was) { n++; continue; } if (was) out.push(was + (n > 1 ? n.toString(36) : '')); was = c; n = 1; } out.push(was + (n > 1 ? n.toString(36) : '')); return out.join(' '); };
 export function write(s) {
   const g = [], t = []; for (const k of s.tiles()) { g.push(GROUND[s.ground[k]]); t.push(CODES[s.thing[k]]); }
-  return { what: WHAT, v: VERSION, name: s.name, size: s.size, country: s.country, ground: runs(g), things: runs(t), ...JSON.parse(JSON.stringify(Object.fromEntries(LISTS.map((k) => [k, s[k]])))) };
+  const newer = s.bridges.length || s.buildings.some((b) => !FIRST_HOUSES.includes(b[0])), lists = LISTS.filter((k) => k !== 'bridges' || s.bridges.length);
+  return { what: WHAT, v: newer ? VERSION : 1, name: s.name, size: s.size, country: s.country, ground: runs(g), things: runs(t), ...JSON.parse(JSON.stringify(Object.fromEntries(lists.map((k) => [k, s[k]])))) };
 }
 const no = (why) => { throw new Error(why); };
 const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
@@ -77,7 +84,8 @@ export function read(what) {
   list('sights', MOST.sights, ([name, x, y, ...r]) => !r.length && SIGHTS.includes(name) && spot(x, y) && [name, round(x), round(y)]);
   list('herds', MOST.herds, ([name, x, y, ...r]) => !r.length && typeof name === 'string' && Object.hasOwn(HERDS, name) && spot(x, y) && [name, round(x), round(y)]);
   list('huts', MOST.huts, ([i, j, look, ...r]) => !r.length && tile(i, j) && tile(i + 1, j + 1) && whole(look, 0, 23) && [i, j, look]);
-  list('buildings', MOST.buildings, ([name, side, i, j, ...r]) => !r.length && HOUSES.includes(name) && whole(side, 0, SIDES - 1) && tile(i, j) && (name === 'wall' || tile(i + 1, j + 1)) && [name, side, i, j]);
+  list('buildings', MOST.buildings, ([name, side, i, j, ...r]) => !r.length && HOUSES.includes(name) && whole(side, 0, SIDES - 1) && tile(i, j) && footOf(name).every((_, n, f) => tile(i + f[0] - 1, j + f[1] - 1)) && [name, side, i, j]);
+  list('bridges', MOST.bridges, ([kind, x, y, dir, long, ...r]) => !r.length && KINDS.includes(kind) && (dir === 'x' || dir === 'y') && whole(long, 6, LONGEST) && long % 2 === 0 && whole(x, 0, N) && whole(y, 0, N) && [...tilesOf([kind, x, y, dir, long])].every(([i, j]) => tile(i, j)) && [kind, x, y, dir, long]);
   return s;
 }
 
@@ -119,7 +127,7 @@ export const terrainOf = (g) => BED[g];
 // The colours and the climate of a region, without its rivers and hills.
 export const lookOf = (key) => { const R = REGIONS[key] || REGIONS.ganges; return { woods: R.woods, soil: R.soil, inland: R.inland }; };
 
-const stamp = (d) => { let h = 7; for (const c of JSON.stringify([d.size, d.ground, d.things, d.starts, d.sights, d.huts])) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h || 1; };
+const stamp = (d) => { let h = 7; for (const c of JSON.stringify([d.size, d.ground, d.things, d.starts, d.sights, d.huts, ...(d.bridges ? [d.bridges] : [])])) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h || 1; };
 // data: as ownMap() gives it. The land for js/map.js. It is checked once more, whoever hands it in.
 export function ownLand(data) {
   const s = read(data), own = write(s), land = { key: 'own', own, open: true, real: true, W: s.W, H: s.H, N: s.N, title: s.name, ...lookOf(s.country), near: Math.round(s.size * 0.75), peak: PEAK, stamp: stamp(own), starts: s.starts.map((p) => [...p]), rivers: [], highways: [], roads: s.roads, plots: s.plots, sights: [], huts: s.huts, beasts: s.herds, wild: s.sights.filter((q) => WILD.has(q[0])), buildings: s.buildings };
@@ -137,7 +145,8 @@ export const fieldsOf = (s) => s.plots.map(([x, y, w, h, crop]) => { const q = M
 function lay(map, s, land) {
   const { N } = s, T = map.terrain, starts = s.starts.length ? s.starts : [[N >> 1, N >> 1]]; map.starts = starts.map(([x, y]) => ({ x, y })); if (map.starts.length < 2) map.starts.push({ ...map.starts[0] });
   for (const [x, y] of s.starts) for (let b = -ROOM; b <= ROOM + 1; b++) for (let a = -ROOM; a <= ROOM + 1; a++) if (s.inside(x + a, y + b)) { const k = (y + b) * N + x + a; if (s.ground[k] >= ROCK) s.ground[k] = GRASS; s.thing[k] = NONE; }
-  for (const [name, , x, y] of s.buildings) for (let q = 0; q < (name === 'wall' ? 1 : 4); q++) { const k = (y + (q >> 1)) * N + x + (q & 1); s.thing[k] = NONE; if (s.ground[k] >= ROCK) s.ground[k] = GRASS; } // whatever a file says, they stand on firm, free ground
+  for (const [name, , x, y] of s.buildings) for (let q = 0, [w, h] = footOf(name); q < w * h; q++) { const k = (y + Math.floor(q / w)) * N + x + q % w; s.thing[k] = NONE; if (s.ground[k] >= ROCK) s.ground[k] = GRASS; } // whatever a file says, they stand on firm, free ground
+  for (const b of s.bridges) for (const [i, j] of tilesOf(b)) { const k = j * N + i; s.thing[k] = NONE; if (s.ground[k] === ROCK) s.ground[k] = GRASS; else if (s.ground[k] === WATER && unseen[b[0]]) s.ground[k] = FORD; } // without its picture a bridge is a ford
   const { kind, high } = country(s, 0, 0, N); land.read = () => ({ kind, high });
   const tree = new Uint8Array(N * N), under = [], litter = map.litter = new Uint8Array(N * N);
   for (const k of s.tiles()) {
@@ -145,7 +154,7 @@ function lay(map, s, land) {
     map.nodes.push({ type: typeOf(t), i, j }); if (t >= TREE) { tree[k] = picture(WOOD[t - TREE], i, j); const u = undergrowth(s, i, j); if (u) under.push(u); }
   }
   relief(land, map); for (let k = 0; k < N * N; k++) if (map.steep[k] && !map.out[k]) map.block[k]++;
-  map.fords = fordsOf(s); under.sort((a, b) => a.x + a.y - b.x - b.y); const marks = marksOf(s);
+  const spans = s.bridges.filter((b) => !unseen[b[0]]); if (spans.length) layBridges(map, spans); map.fords = fordsOf(s).concat(s.bridges.map(middle).map((m) => ({ ...m, f: m.x - m.y }))); under.sort((a, b) => a.x + a.y - b.x - b.y); const marks = marksOf(s);
   map.flora = { tree, under, used: usedBy(tree, under, marks), marks, fields: fieldsOf(s) };
 }
 export const usedBy = (tree, under, marks) => [...new Set([...new Set([...tree].filter(Boolean)), ...under.map((u) => u.k)])].map((k) => PICS[k]).concat(marks.filter((m) => m.holy).map((m) => m.name));
@@ -158,7 +167,9 @@ function fordsOf(s) { // the middle of each crossing
 // The animals and buildings of the map, at the beginning of a match (js/game.js). sides: how many kingdoms there are.
 export function settle(game) {
   const { land } = game.map, sides = Math.min(game.players.length, land.starts.length);
-  for (const [type, side, i, j] of land.buildings) if (side < sides && [...Array(type === 'wall' ? 1 : 4)].every((_, n) => game.map.areaFree(i + (n & 1), j + (n >> 1), 1))) game.addBuilding(type, side, i, j, true);
+  for (const [type, side, i, j] of land.buildings) { // what has no pictures yet is left out (js/standins.js)
+    const inn = BUILDINGS[type].inn, [w, h] = footOf(type); if ((inn || side < sides) && !BUILDINGS[type].unseen && [...Array(w * h)].every((_, n) => game.map.areaFree(i + n % w, j + Math.floor(n / w), 1))) game.addBuilding(type, inn ? -1 : side, i, j, true);
+  }
 }
 export function graze(game) {
   const herds = game.herds; for (const [name, x, y] of game.map.land.beasts) { const herd = game.nextId; for (const [type, px, py] of flock(name, x, y)) if (herds.free(Math.floor(px), Math.floor(py))) herds.add(type, px, py, herd, x, y); }
@@ -170,7 +181,7 @@ export function fromGame(map, key, beasts = []) {
   const s = new Sketch(map.area, key, map.land.title.split(',')[0]), { N } = s, { kind } = map.land.read(), F = map.flora;
   for (const k of s.tiles()) { const c = kind[k]; s.ground[k] = c === '#' ? ROCK : c === '^' ? SLOPE : c === '~' ? WATER : c === '=' ? FORD : c === 'd' ? SAND : map.terrain[k] === T_DIRT ? EARTH : GRASS; }
   for (const o of map.nodes) { const k = o.j * N + o.i; if (s.inside(o.i, o.j)) s.thing[k] = o.type === 'tree' ? TREE + kindOf(F.tree[k]) : TYPES.indexOf(o.type); }
-  s.starts = map.starts.map((p) => [p.x, p.y]); s.plots = F.fields.map((f) => [Math.round(f.x), Math.round(f.y), f.w, f.h, f.crop]).filter(([x, y, w, h]) => w > 1 && h > 1 && w < 10 && h < 10 && s.inside(x, y) && s.inside(x + w - 1, y + h - 1)).slice(0, MOST.plots); /* a field of the wide country can lie half a tile off: a map keeps whole tiles */
+  s.bridges = map.bridges.map((b) => [...b]); s.starts = map.starts.map((p) => [p.x, p.y]); s.plots = F.fields.map((f) => [Math.round(f.x), Math.round(f.y), f.w, f.h, f.crop]).filter(([x, y, w, h]) => w > 1 && h > 1 && w < 10 && h < 10 && s.inside(x, y) && s.inside(x + w - 1, y + h - 1)).slice(0, MOST.plots); /* a field of the wide country can lie half a tile off: a map keeps whole tiles */
   const thin = (r) => { const p = r.filter((q, n) => s.inside(Math.floor(q[0]), Math.floor(q[1])) && (n % 2 === 0 || r.length < 20 || n === r.length - 1)); return p.slice(0, MOST.points).map(([x, y]) => [round(x), round(y)]); };
   s.roads = (map.land.roads || []).slice(0, MOST.roads).map(thin).filter((r) => r.length > 1); s.huts = (map.land.huts || []).filter(([x, y]) => s.inside(x, y) && s.inside(x + 1, y + 1)).slice(0, MOST.huts).map(([x, y, l]) => [x, y, l || 0]);
   for (const m of F.marks) { const tree = TREES[m.name], name = m.holy && tree ? tree.kind : m.name === 'cow2' ? 'cow' : m.name; if (SIGHTS.includes(name) && s.inside(Math.floor(m.x), Math.floor(m.y))) s.sights.push([name, round(m.x), round(m.y)]); }
@@ -193,6 +204,18 @@ export function goodsNear(s, start, d = steps(s, start)) { // { tree, berry, sto
   return out;
 }
 export const roomNear = (s, [x, y], R = 12) => { let n = 0, all = 0; for (let j = y - R; j <= y + R; j++) for (let i = x - R; i <= x + R; i++) if (Math.hypot(i - x, j - y) <= R) { all++; if (s.open(i, j) && s.ground[j * s.N + i] !== FORD && !s.thing[j * s.N + i]) n++; } return n / all; };
+// ---- bridges on a map that is being made
+const footing = (s, but) => (i, j) => (!s.inner(i, j) || s.ground[j * s.N + i] === ROCK || s.bridges.some((b) => b !== but && covers(b, i, j)) ? 'no' : s.ground[j * s.N + i] >= WATER ? 'wet' : 'dry');
+export function bridgeAt(s, kind, x, y, dirs) { // from bank to bank over the water at (x, y), or null
+  const b = fit(kind, x, y, footing(s), dirs); return b && ![...tilesOf(b)].some(([i, j]) => s.starts.some((p) => Math.hypot(p[0] - i, p[1] - j) < 5.5)) ? b : null;
+}
+// The ground has been painted over: a bridge that no longer leads from bank to bank is laid anew, or goes. True when any did.
+export function tidyBridges(s) {
+  const was = JSON.stringify(s.bridges); s.bridges = s.bridges.map((b) => {
+    const what = footing(s, b), all = [...tilesOf(b)], out = b[3] === 'x' ? 0 : 1, a = b[1 + out], z = a + b[4] - 1; if (all.every(([i, j]) => what(i, j) !== 'no') && all.some(([i, j]) => what(i, j) === 'wet') && all.every((p) => (p[out] !== a && p[out] !== z) || what(...p) === 'dry')) return b;
+    const m = middle(b); return fit(b[0], m.x, m.y, what, b[3]);
+  }).filter(Boolean); return JSON.stringify(s.bridges) !== was;
+}
 export const CLOTHS = ['red', 'blue', 'yellow', 'green'], sideName = (n) => `Kingdom ${n + 1} (${CLOTHS[n]})`;
 export function review(s) {
   const out = [], say = (bad, text, p, what) => out.push({ bad, text, x: p ? p[0] : null, y: p ? p[1] : null, what }), S = s.starts;
@@ -224,15 +247,16 @@ export function mend(s) {
   const link = () => { for (let n = 1; n < s.starts.length; n++) if (steps(s, s.starts[0])[s.starts[n][1] * N + s.starts[n][0]] > 1e8) { openWay(s, s.starts[0], s.starts[n]); const t = `A way was opened from ${sideName(0)} to ${sideName(n)}.`; if (!done.includes(t)) done.push(t); } }; link();
   const ways = s.starts.map((p) => steps(s, p)), goods = s.starts.map((p, n) => goodsNear(s, p, ways[n])), kinds = localWood(s);
   for (const [type, r] of [['berry', 7.5], ['stone', 12.5], ['iron', 13], ['tree', 12.5]]) {
-    const goal = Math.max(NEED[type][1] + (type === 'tree' ? 12 : 1), Math.min(Math.max(...goods.map((g) => g[type])), NEED[type][1] * 2.5)); let added = 0;
-    s.starts.forEach((p, n) => { let lack = goods[n][type] >= goal * 0.8 ? 0 : Math.ceil(goal - goods[n][type]); for (let t = 0; t < 60 && lack > 0; t++) { const m = heap(s, p, ways[n], type, r + (t % 6) * 0.8, Math.min(lack, type === 'tree' ? 18 : 6), t, kinds, n); lack -= m; added += m; } });
+    const goal = Math.max(NEED[type][1] + (type === 'tree' ? 12 : 1), Math.min(Math.max(...goods.map((g) => g[type])), NEED[type][1] * 2.5), Math.ceil(Math.max(...goods.map((g) => g[type])) * 0.8)); // as near to the richest as review() asks for
+    let added = 0;
+    s.starts.forEach((p, n) => { let lack = goods[n][type] >= goal * 0.8 ? 0 : Math.ceil(goal - goods[n][type]); for (let t = 0; t < (type === 'tree' ? 160 : 60) && lack > 0; t++) { const m = heap(s, p, ways[n], type, r + (t % (type === 'tree' ? 10 : 6)) * 0.8, Math.min(lack, type === 'tree' ? 18 : 6), t, kinds, n); lack -= m; added += m; } });
     if (added) done.push(`${added} ${{ berry: ['fruit bush', 'fruit bushes'], stone: ['stone rock', 'stone rocks'], iron: ['gold rock', 'gold rocks'], tree: ['tree', 'trees'] }[type][+(added > 1)]} ${added > 1 ? 'were' : 'was'} added.`);
   }
   link(); return done; // what was added must not stand in the way
 }
 export function clearStart(s, [x, y], R = 6) { // level, free ground for a hall and the first houses. Gives the tiles that were changed
   const { N } = s, out = []; for (let j = y - R - 1; j <= y + R + 1; j++) for (let i = x - R - 1; i <= x + R + 1; i++) { const d = Math.hypot(i - x, j - y), k = j * N + i; if (!s.inside(i, j) || d > R + 0.6) continue; const g = s.ground[k] >= SLOPE || s.ground[k] === LITTER ? GRASS : s.ground[k]; if (g !== s.ground[k] || s.thing[k]) { s.ground[k] = g; s.thing[k] = NONE; out.push(k); } }
-  const off = (a, b, r = R) => Math.hypot(a - x, b - y) > r + 1; s.buildings = s.buildings.filter((b) => off(b[2] + 0.5, b[3] + 0.5, 3)); s.huts = s.huts.filter((h) => off(h[0] + 1, h[1] + 1)); s.sights = s.sights.filter((q) => off(q[1], q[2])); s.plots = s.plots.filter((p) => off(p[0] + p[2] / 2, p[1] + p[3] / 2, R + 2)); s.herds = s.herds.filter((h) => off(h[1], h[2], 4));
+  const off = (a, b, r = R) => Math.hypot(a - x, b - y) > r + 1; s.buildings = s.buildings.filter((b) => { const [w, h] = footOf(b[0]); return off(b[2] + w / 2 - 0.5, b[3] + h / 2 - 0.5, 2 + Math.max(w, h) / 2); }); s.huts = s.huts.filter((h) => off(h[0] + 1, h[1] + 1)); s.sights = s.sights.filter((q) => off(q[1], q[2])); s.plots = s.plots.filter((p) => off(p[0] + p[2] / 2, p[1] + p[3] / 2, R + 2)); s.herds = s.herds.filter((h) => off(h[1], h[2], 4));
   return out;
 }
 const localWood = (s) => { const n = new Array(WOOD.length).fill(0); let any = 0; for (const k of s.tiles()) if (s.thing[k] >= TREE) { n[s.thing[k] - TREE]++; any++; } const best = n.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]).filter((q) => q[0] > any * 0.08).slice(0, 4).map((q) => q[1]); return best.length ? best : mixOf(s.country).slice(0, 4); };
@@ -241,15 +265,15 @@ const WILDWOOD = { ganges: 'mango jamun bamboo shisham neem palmyra arjuna', mew
 export const mixOf = (key) => (WILDWOOD[key] || WILDWOOD.ganges).split(' ').map((k) => WOOD.indexOf(k));
 export const wildTree = (list, i, j) => { const a = hash(Math.floor((i + 2 * hash(i, j, 41)) / 5), Math.floor((j + 2 * hash(i, j, 42)) / 5), 43), b = hash(i, j, 44); return list[Math.floor((b < 0.7 ? a : b * 7 % 1) ** 1.5 * list.length)]; }; // one kind keeps together
 function heap(s, [x, y], d, type, r, count, turn, kinds, side) { // goods of one kind close together, on open ground that can be reached
-  const { N } = s, base = { berry: 0.6, stone: 2.2, iron: 3.8, tree: 5.2 }[type], a = base + turn * 0.7, ci = Math.round(x + Math.cos(a) * r), cj = Math.round(y + Math.sin(a) * r), taken = (i, j) => s.huts.some((h) => i >= h[0] - 1 && i <= h[0] + 2 && j >= h[1] - 1 && j <= h[1] + 2) || s.buildings.some((b) => Math.abs(b[2] - i) < 3 && Math.abs(b[3] - j) < 3) || s.sights.some((q) => Math.abs(q[1] - i) < 1.5 && Math.abs(q[2] - j) < 1.5);
-  const fit = (i, j) => { const k = j * N + i; return s.inner(i, j) && s.ground[k] < ROCK && !s.thing[k] && d[k] < r * 1.6 + 4 && Math.hypot(i - x, j - y) > (type === 'tree' ? 8 : 6) && !taken(i, j) && !s.plots.some((p) => i >= p[0] && j >= p[1] && i < p[0] + p[2] && j < p[1] + p[3]) && !s.starts.some((q) => q[0] !== x && Math.hypot(q[0] - i, q[1] - j) < 8); };
+  const { N } = s, base = { berry: 0.6, stone: 2.2, iron: 3.8, tree: 5.2 }[type], a = base + turn * 0.7, ci = Math.round(x + Math.cos(a) * r), cj = Math.round(y + Math.sin(a) * r), taken = (i, j) => s.huts.some((h) => i >= h[0] - 1 && i <= h[0] + 2 && j >= h[1] - 1 && j <= h[1] + 2) || s.buildings.some((b) => { const [w, h] = footOf(b[0]); return i > b[2] - 3 && j > b[3] - 3 && i < b[2] + w + 1 && j < b[3] + h + 1; }) || s.sights.some((q) => Math.abs(q[1] - i) < 1.5 && Math.abs(q[2] - j) < 1.5);
+  const fit = (i, j) => { const k = j * N + i; return s.inner(i, j) && s.ground[k] < ROCK && !s.thing[k] && !s.over(i, j) && d[k] < r * 1.6 + 4 && Math.hypot(i - x, j - y) > (type === 'tree' ? 8 : 6) && !taken(i, j) && !s.plots.some((p) => i >= p[0] && j >= p[1] && i < p[0] + p[2] && j < p[1] + p[3]) && !s.starts.some((q) => q[0] !== x && Math.hypot(q[0] - i, q[1] - j) < 8); };
   if (!fit(ci, cj)) return 0; const pts = [[ci, cj]], list = [], has = new Set(); for (let q = 0; q < pts.length && list.length < count; q++) { const [i, j] = pts[q], k = j * N + i; if (has.has(k) || !fit(i, j)) continue; has.add(k); list.push(k); const o = Math.floor(hash(i, j, turn) * 8); for (let c = 0; c < 8; c++) { const [u, v] = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, 1], [1, -1], [-1, -1]][(c + o) % 8]; if (hash(i + u, j + v, turn + 7) < 0.7) pts.push([i + u, j + v]); } }
   if (list.length < Math.min(3, count)) return 0; for (const k of list) s.thing[k] = type === 'tree' ? TREE + wildTree(kinds, k % N, Math.floor(k / N)) : TYPES.indexOf(type); return list.length;
 }
 function openWay(s, from, to) { // the cheapest way: open ground first, then through a wood, then over the water, and over rock last. It is three tiles wide.
-  const { N } = s, d = new Float32Array(N * N).fill(1e9), was = new Int32Array(N * N).fill(-1), shelf = [[from[1] * N + from[0]]], cost = (k) => (s.ground[k] === WATER ? 7 : s.ground[k] === ROCK ? 11 : s.thing[k] ? 3 : 1); d[shelf[0][0]] = 0;
+  const { N } = s, d = new Float32Array(N * N).fill(1e9), was = new Int32Array(N * N).fill(-1), shelf = [[from[1] * N + from[0]]], cost = (k) => (s.ground[k] === WATER ? (s.over(k % N, Math.floor(k / N)) ? 1 : 7) : s.ground[k] === ROCK ? 11 : s.thing[k] ? 3 : 1); d[shelf[0][0]] = 0;
   for (let q = 0; q < shelf.length; q++) for (const k of shelf[q] || []) { if (Math.floor(d[k]) !== q) continue; const i = k % N, j = (k - i) / N; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!s.inner(i + a, j + b)) continue; const m = k + b * N + a, v = d[k] + cost(m); if (v < d[m]) { d[m] = v; was[m] = k; (shelf[Math.floor(v)] ??= []).push(m); } } }
-  for (let k = to[1] * N + to[0]; k >= 0 && d[k] > 0 && d[k] < 1e8; k = was[k]) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = k % N + a, j = Math.floor(k / N) + b, m = j * N + i; if (!s.inside(i, j)) continue; if (s.ground[m] === WATER) s.ground[m] = FORD; else if (s.ground[m] === ROCK) s.ground[m] = SLOPE; if (s.thing[m]) s.thing[m] = NONE; s.huts = s.huts.filter((h) => i < h[0] || j < h[1] || i > h[0] + 1 || j > h[1] + 1); }
+  for (let k = to[1] * N + to[0]; k >= 0 && d[k] > 0 && d[k] < 1e8; k = was[k]) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = k % N + a, j = Math.floor(k / N) + b, m = j * N + i; if (!s.inside(i, j)) continue; if (s.ground[m] === WATER) { if (!s.over(i, j)) s.ground[m] = FORD; } else if (s.ground[m] === ROCK) s.ground[m] = SLOPE; if (s.thing[m]) s.thing[m] = NONE; s.huts = s.huts.filter((h) => i < h[0] || j < h[1] || i > h[0] + 1 || j > h[1] + 1); }
 }
 
 // ---- kept in the browser: each map under a key of its own, a line with what the list shows and then the map

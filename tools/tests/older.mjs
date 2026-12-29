@@ -1,0 +1,15 @@
+// node tools/tests/older.mjs [saved game ...]: games that an older version kept, and broken ones. No browser. Every part of a saved game that came in later is left out in turn: the game must open and go on.
+// What is cut short, empty or of an unknown kind must be refused with an error (js/main.js then says so politely), never half opened. With files: real old games are opened and played for half a minute.
+import { readFileSync } from 'node:fs'; import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { freeze, thaw } from '../../js/save.js'; import { summon } from '../../js/campaigns.js';
+let faults = 0; const ok = (what, yes, more = '') => { console.log((yes ? 'ok    ' : 'FAULT ') + what + (more && !yes ? `  (${more})` : '')); if (!yes) faults++; };
+const go = (g, ai, s) => { for (let n = 0; n < s * 30 && !g.over; n++) { g.tick(1 / 30); if (ai) ai.update(1 / 30); g.events.length = 0; } };
+const opens = (text, s) => { try { const { game, ai } = thaw(text); go(game, ai, s); for (const e of game.ents) if (![e.x, e.y].every(Number.isFinite)) return `${e.type} stands nowhere`; thaw(freeze(game, ai)); return ''; } catch (e) { return e.message + ' ' + (e.stack || '').split('\n')[1]; } };
+if (process.argv.length > 2) { for (const f of process.argv.slice(2)) { const t = readFileSync(f, 'utf8'), m = JSON.parse(t).mission; if (m) await summon(m); const e = opens(t, 30); ok(f, !e, e); } process.exit(faults ? 1 : 0); }
+const LATER = ['match', 'groups', 'task', 'heard', 'vyuhas', 'checkT', 'damp', 'cleared', 'dried', 'gone', 'yards', 'eye', 'tally', 'grass', 'shots', 'rules', 'fallen', 'again', 'lastFell', 'bridges', 'own', 'cloth'], MEN = ['step', 'place', 'calm', 'since', 'ease', 'veer', 'housed', 'rally', 'seen', 'studies'], SIDE = ['got', 'known', 'market'];
+const open = new Game({ seed: 11, size: 128, age: 3, place: 'ganges' }), ai = new AI(open, 1); go(open, { update: (s) => ai.update(s) }, 90); await summon('ranthambore'); const battle = new Game({ seed: 3, mission: 'ranthambore' }); go(battle, null, 20);
+for (const [name, text, all] of [['an open match', freeze(open, ai), LATER], ['a battle', freeze(battle, null), LATER.filter((k) => k !== 'task')]]) {
+  let bad = []; for (const k of all) { const s = JSON.parse(text); if (s[k] === undefined) continue; delete s[k]; const e = opens(JSON.stringify(s), 2); if (e) bad.push(`${k}: ${e}`); } ok(`${name} without what came later`, !bad.length, bad.join(' | '));
+  { const s = JSON.parse(text); for (const e of s.ents) for (const k of MEN) delete e[k]; for (const p of s.players) for (const k of SIDE) delete p[k]; const e = opens(JSON.stringify(s), 10); ok(`${name} whose people know nothing new`, !e, e); }
+  for (const [what, t] of [['cut short', text.slice(0, text.length >> 1)], ['empty', ''], ['nothing in it', '{}'], ['of an unknown kind', text.replace('"type":"tree"', '"type":"cedar"')], ['of a later version', text.replace(/"v":\d+/, '"v":99')]]) { let threw = false; try { thaw(t); } catch (e) { threw = true; } ok(`${name}, ${what}: refused`, threw); }
+}
+console.log(faults ? `${faults} FAULTS` : 'all well'); process.exit(faults ? 1 : 0);

@@ -99,11 +99,18 @@ export class Puddles {
         if (p.any && (p.sun !== this.sun || (p.t !== Math.floor(this.drift) && !((i + j * 3 + this.count) & rest)))) this.mirrorIn(p); // a quarter of them in each frame, fewer on a slow device; but one sky for all, or a puddle on two pieces shows the seam
         ctx.drawImage(p.c, i * C, j * C); if (light > 0.02 && p.any) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 * light; ctx.drawImage(p.c, i * C, j * C); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } // the water shows the lightning
       } else if (plain && w) { ctx.fillStyle = plain; ctx.fillRect(i * C, j * C, C, C); }
-      const rank = !p.H ? 3 : !p.c || p.old ? 4 : p.key !== key ? 2 : p.worn !== F.worn ? 1 : 0; if (rank && (!want || rank > want.rank || (rank === want.rank && (p.done || 0) < (want.p.done || 0)))) want = { p, rank }; // the one that has waited longest
+      const rank = !p.H ? 3 : !p.c || p.old ? 4 : p.key !== key || p.ahead ? 2 : p.worn !== F.worn ? 1 : 0; if (rank && (!want || rank > want.rank || (rank === want.rank && (p.done || 0) < (want.p.done || 0)))) want = { p, rank }; // the one that has waited longest
+    }
+    if (!want && !this.work && w && this.pieces.size < KEEP) { // nothing is missing in view: one ring of pieces outside it is painted ahead, so that no straight edge comes into the picture while the view moves
+      const i0 = Math.floor(left / C) - 1, i1 = Math.ceil(right / C), j0 = Math.floor(top / C) - 1, j1 = Math.ceil(bottom / C);
+      for (let j = j0; j <= j1 && !want; j++) for (let i = i0; i <= i1 && !want; i++) {
+        if (i > i0 && i < i1 && j > j0 && j < j1) continue; const id = i + ',' + j; let p = this.pieces.get(id); if (!p) this.pieces.set(id, (p = { i, j, key: '' })); p.seen = this.count;
+        if (!p.H) want = { p, rank: 3 }; else if (!p.c || Math.abs(p.wet - w) * 7 > 1.5) want = { p, rank: 4, ahead: true }; // ahead: what stands on its bank is not known yet, so it is painted once more when it comes into view
+      }
     }
     const end = performance.now() + ms;
     do {
-      if (!this.work) { if (!want) break; const p = want.p, anew = want.rank === 3 || want.rank === 1; if (anew) p.worn = F.worn; this.work = anew ? this.lie(p, map) : this.paint(p, key, w, l, s, z, stands); want = null; }
+      if (!this.work) { if (!want) break; const p = want.p, anew = want.rank === 3 || want.rank === 1; if (anew) p.worn = F.worn; else p.ahead = !!want.ahead; this.work = anew ? this.lie(p, map) : this.paint(p, key, w, l, s, z, stands); want = null; }
       if (this.work.next().done) this.work = null;
     } while (performance.now() < end);
     if (this.pieces.size > KEEP) for (const [id, p] of this.pieces) if (p.seen < this.count - 60) this.pieces.delete(id);

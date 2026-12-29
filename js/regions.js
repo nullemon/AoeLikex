@@ -8,6 +8,7 @@ import { boast } from './kingdoms.js';
 import { mulberry32, shape, T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 import { Town, sightsOf } from './towns.js';
 import { broaden, dig, MARK } from './dock.js';
+import { span, middle, tilesOf, close } from './bridges.js';
 
 // tale, by the age the match begins in: heading, text, your side, the other side. woods, soil, inland, arid: how it looks (js/flora.js, js/ground.js).
 // The land and the powers are real, the match on it is not history, and the text says so.
@@ -104,15 +105,15 @@ function open(key, area) { // unpacked once: a sign for each place and the heigh
 }
 
 // The land for js/map.js. area: 161, 188 or 219 (72 to 152 in older saves). age: the one the match begins in, for lakes that were made later and for the names.
-export function region(key, area, age = 1, saved = 0, sides = 2) { // sides: 3 or 4 find further places for a town (places)
-  // saved: the stamp of a saved game, so that an older one gets its own land back // key with ~ behind it: the two sides have changed places, for tests of fairness
+export function region(key, area, age = 1, saved = 0, sides = 2, bridges) { // sides: 3 or 4 find further places for a town (places)
+  // saved: the stamp of a saved game, so that an older one gets its own land back; bridges: those of a saved game, js/bridges.js // key with ~ behind it: the two sides have changed places, for tests of fairness
   const swap = key.endsWith('~'), turned = (list) => (swap ? [...list].reverse() : list); if (swap) key = key.slice(0, -1);
   const G = groundOf(key, area), R = REGIONS[key], { W, H, N } = shape(area, false), near = APART[area], w = near ? near * 0.656 : W, h = near ? near * 0.7625 : H, at = ([u, v]) => [(v * h + N + u * w) / 2, (v * h + N - u * w) / 2], wide = w / 84, old = !!saved && saved === stampOf(key, area, OLD) + age, was = stampOf(key, area, ASKEW) + age, askew = old || (!!saved && (saved === was || saved === (was ^ MARK) >>> 0));
   const rivers = G.rivers.map((r) => ({ name: r.name, dry: !!r.dry, width: Math.max(r.dry ? 1.6 : 2.6, r.width * (0.35 + 0.65 * wide)), line: r.line.map(at), ford: r.ford.map(at) }));
   const land = { key: swap ? key + '~' : key, open: true, real: true, W, H, N, north: 0, age, title: R.tale[age][0], names: turned(R.tale[age].slice(2)), woods: R.woods, soil: R.soil, inland: R.inland, trees: { edge: 0.4, hill: 0.3, ...R.trees }, stamp: old ? saved : askew ? was : stampOf(key, area) + age, old, askew, near, w, h, starts: turned(G.starts).map(at), rivers, highways: G.roads.map((r) => r.line.map(at)), marks: Object.fromEntries(Object.entries(G.marks).map(([k, v]) => [k, at(v)])), sights: [], roads: [] };
   broaden(land, key, area, saved); // the great rivers in their full breadth, for boats
   if (sides > 2) land.starts.push(...places(land, key, area, sides - 2));
-  land.lay = (map, seed) => lay(map, seed, land);
+  land.bridges = bridges; land.lay = (map, seed) => lay(map, seed, land);
   return land;
 }
 
@@ -135,7 +136,7 @@ function places(land, key, area, count) {
 function lay(map, seed, land) {
   const key = land.key.replace('~', ''), R = REGIONS[key], old = land.old, room = old ? R.room || 11.5 : R.room ? R.room * 1.4 : Math.max(13, 11.5 * (land.near || map.area) / 100);
   const N = map.size, n = N * N, { W, H } = land, src = open(key, map.area), rnd = mulberry32(seed * 17 + 5), kind = new Array(n), high = new Float32Array(n), T = map.terrain, starts = map.starts = land.starts.map(([x, y]) => ({ x: Math.round(x), y: Math.round(y) }));
-  map.fords = []; land.keep = (x, y) => kind[Math.floor(y) * N + Math.floor(x)] === '#' || (land.towns || []).some((t) => t.holds(x, y)); // no wells, carts or cattle of js/flora.js there
+  map.fords = []; land.keep = (x, y) => kind[Math.floor(y) * N + Math.floor(x)] === '#' || close(map, x + map.off, y + map.off, 2) || (land.towns || []).some((t) => t.holds(x, y)); // no wells, carts or cattle of js/flora.js there
   const near = (row, reach, out = new Float32Array(n).fill(1e9)) => { // tiles from a row of points, for every tile within reach
     for (let q = 1; q < row.length; q++) { const [a, b] = row[q - 1], [c, d] = row[q], l = (c - a) ** 2 + (d - b) ** 2 || 1; for (let j = Math.max(0, Math.floor(Math.min(b, d) - reach)); j <= Math.min(N - 1, Math.max(b, d) + reach); j++) for (let i = Math.max(0, Math.floor(Math.min(a, c) - reach)); i <= Math.min(N - 1, Math.max(a, c) + reach); i++) { const x = i + 0.5, y = j + 0.5, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l)), v = Math.sqrt((x - a - (c - a) * t) ** 2 + (y - b - (d - b) * t) ** 2); if (v < out[j * N + i]) out[j * N + i] = v; } }
     return out;
@@ -175,9 +176,10 @@ function lay(map, seed, land) {
   // As much room to build near one hall as near the other: rock round the poorer one is levelled, the nearest first.
   { const by = starts.map((s) => { const r = [], q = old ? 16 : 24; for (let j = s.y - q; j <= s.y + q; j++) for (let i = s.x - q; i <= s.x + q; i++) { const d = Math.hypot(i - s.x, j - s.y); if (d < q && map.inside(i, j)) r.push([d, j * N + i]); } return r; }), room = by.map((r) => r.filter(([, k]) => !'#~='.includes(kind[k])).length), most = Math.max(...room);
     for (const poor of by.keys()) { let lack = Math.round(most * 0.98) - room[poor]; for (const [, k] of by[poor].filter(([, k]) => kind[k] === '#').sort((p, q) => p[0] - q[0])) if (lack-- > 0) kind[k] = '^'; } }
+  span(map, kind, land.age, seed, land.bridges); const { deck } = map; // in place of some fords
   for (let k = 0; k < n; k++) T[k] = kind[k] === '~' ? T_WATER : kind[k] === '=' ? T_FORD : kind[k] === 'd' ? T_DIRT : T_GRASS;
   for (let k = 0; k < n; k++) if (kind[k] === '~' && shores[k] > 0) shores[k] = 1e9; // the sea and lakes: no bank of a river runs through them
-  const walk = (k) => !map.out[k] && kind[k] !== '#' && T[k] !== T_WATER;
+  const walk = (k) => !map.out[k] && kind[k] !== '#' && (T[k] !== T_WATER || (deck !== null && deck[k] > 0));
   const steps = (s, care) => { // how far every tile is on foot; care: how much slower each one is
     const d = new Float32Array(n).fill(1e9), shelf = [[s.y * N + s.x]]; d[s.y * N + s.x] = 0;
     for (let q = 0; q < shelf.length; q++) for (const k of shelf[q] || []) { if (Math.floor(d[k] * 2) !== q) continue; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = k + b * N + a; if ((!a && !b) || !walk(m) || (a && b && (!walk(k + a) || !walk(k + b * N)))) continue; const v = d[k] + (a && b ? 1.414 : 1) * (care ? care[m] : 1); if (v < d[m]) { d[m] = v; (shelf[Math.floor(v * 2)] ??= []).push(m); } } }
@@ -189,6 +191,7 @@ function lay(map, seed, land) {
   land.long = long; const sides = starts.map((_, o) => o), share = 2 / sides.length; // share: with more towns each pair, three or four has fewer companions, so that the land does not fill up
   { // the high road between the towns, tile by tile, from the first to the second: a good way, two tiles off rocks and water, and the shortest over a ford. Armies take it too.
     const care = new Float32Array(n).fill(1); for (let j = 2; j < N - 2; j++) for (let i = 2; i < N - 2; i++) { const k = j * N + i; if (kind[k] === '=') { care[k] = 3; continue; } let bad = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const c = kind[k + b * N + a]; if (c === '#' || c === '~' || c === '=') bad = Math.max(bad, 3 - Math.max(Math.abs(a), Math.abs(b))); } care[k] = 1 + bad * 0.9; }
+    for (const b of map.bridges) { const c = middle(b); for (const [i, j] of tilesOf(b)) care[j * N + i] = 1 + 0.5 * Math.abs(b[3] === 'x' ? j + 0.5 - c.y : i + 0.5 - c.x); } // the road leads over the middle of a bridge
     const far = [steps(starts[0], care)];
     const way = [[starts[1].x, starts[1].y]]; let k = starts[1].y * N + starts[1].x;
     while (far[0][k] > 0) { let best = k; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = k + b * N + a; if (far[0][m] < far[0][best] && !(a && b && (!walk(k + a) || !walk(k + b * N)))) best = m; } if (best === k) break; k = best; way.push([k % N, Math.floor(k / N)]); }
@@ -205,7 +208,7 @@ function lay(map, seed, land) {
   const track = new Float32Array(n).fill(1e9); for (const r of roads) near(r, 2, track);
   land.roads = roads.map((r) => Object.assign(r.map(([x, y]) => [x - map.off, y - map.off]), { worn: [land.highways[0][0], land.highways[0].at(-1)].some((p) => p[0] === r.at(-1)[0] && p[1] === r.at(-1)[1]) ? 1.5 : 1 })); // for js/ground.js, counted from the old corner of the field
   const used = new Uint8Array(n), nodes = map.nodes, inner = (i, j) => map.inside(i, j) && Math.abs(i - j) < W - 1 && Math.abs(i + j + 1 - N) < H - 1;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, x = i + 0.5, y = j + 0.5; if (!inner(i, j) || '~=d#'.includes(kind[k]) || far[0][k] > 1e8 || land.towns.some((t) => t.holds(x, y)) || track[k] < 1.7 || map.fords.some((f) => Math.hypot(f.x - x, f.y - y) < 7)) used[k] = 1; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, x = i + 0.5, y = j + 0.5; if (!inner(i, j) || '~=d#'.includes(kind[k]) || far[0][k] > 1e8 || land.towns.some((t) => t.holds(x, y)) || track[k] < 1.7 || map.fords.some((f) => Math.hypot(f.x - x, f.y - y) < 7) || close(map, i, j, 4)) used[k] = 1; }
   const blob = (type, ci, cj, count) => { // as many as fit, close together
     const mine = [], pts = [[ci, cj]]; let tries = 0;
     while (mine.length < count && tries++ < count * 40) { const [pi, pj] = pts[Math.floor(rnd() * pts.length)], i = pi + Math.floor(rnd() * 3) - 1, j = pj + Math.floor(rnd() * 3) - 1, k = j * N + i; if (used[k] || !inner(i, j) || (type === 'tree' && starts.some((s) => Math.hypot(s.x - i, s.y - j) < 6.5))) continue; used[k] = 1; mine.push({ type, i, j }); pts.push([i, j]); }
@@ -267,6 +270,7 @@ function lay(map, seed, land) {
   // The river and the backwater may run through a hamlet: its well then stands on the nearest dry spot, or there is none.
   const wet = (i, j) => !map.inside(i, j) || T[j * N + i] === T_WATER || T[j * N + i] === T_FORD, dry = (i, j) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (wet(i + a, j + b)) return false; return true; };
   const ashore = (h) => { const x = Math.floor(h.x), y = Math.floor(h.y); if (land.askew || dry(x, y)) return h; let best = null, low = 1e9; for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++) { const d = a * a + b * b; if (d < low && dry(x + a, y + b)) { low = d; best = { x: x + a, y: y + b }; } } return best; };
+  if (deck) { const calm = land.calm; land.calm = (x, y) => close(map, x, y, 4) || !!(calm && calm(x, y)); } // no buffalo under the arches
   land.sights = [...sightsOf(map, land), ...(land.hamlets || []).map(ashore).filter(Boolean).map((h) => ['well', h.x + 0.5, h.y + 0.5])];
   if (!land.askew) { // js/flora.js counts both from the old corner of the field
     land.sights = land.sights.map(([name, x, y]) => [name, x - map.off, y - map.off]);
@@ -281,7 +285,7 @@ export const onWay = (land, owner, k, foe = 1 - owner) => { const own = land.way
 // The good ways on foot between all halls, for matches with more than two kingdoms: land.ways['2-0'] leads from the third to the first. Also for lands that have none yet (js/ownmap.js).
 export function waysOf(map, sides, care = null, rock = null) { // rock: in the middle of lay, when map.block does not know the hills yet
   const land = map.land, N = map.size, n = N * N, { terrain: T, starts } = map; if (land.ways) return; land.ways = {};
-  const walk = (k) => !map.out[k] && T[k] !== T_WATER && (rock ? !rock(k) : !map.block[k]);
+  const walk = (k) => !map.out[k] && (T[k] !== T_WATER || (map.deck && map.deck[k] > 0)) && (rock ? !rock(k) : !map.block[k]);
   if (!care) { care = new Float32Array(n).fill(1); for (let k = 0; k < n; k++) if (T[k] === T_FORD) care[k] = 3; }
   for (let o = 0; o < sides; o++) {
     const d = new Float32Array(n).fill(1e9), at = starts[o].y * N + starts[o].x, shelf = [[at]]; d[at] = 0;

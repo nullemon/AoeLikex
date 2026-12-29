@@ -12,7 +12,7 @@ function place(g, from) { // open ground with goods near, far from the player's 
   const map = g.map, own = g.active.filter((e) => e.owner === 0 && e.kind === 'building' && !e.def.line && !e.dead), men = g.active.filter((e) => e.owner === 0 && e.kind === 'unit' && !e.dead), all = [], R = 10;
   const goods = g.ents.filter((e) => e.kind === 'node' && !e.dead && e.type !== 'tree' && !e.def?.wet);
   for (let y = R + 3; y < map.size - R - 3; y += 4) for (let x = R + 3; x < map.size - R - 3; x += 4) {
-    if (!map.inside(x, y) || !map.passable(x, y)) continue; const c = { x, y }, d = Math.min(...own.map((e) => far(e, c)), 200); if (d < 45 || men.some((e) => far(e, c) < 22)) continue;
+    if (!map.inside(x, y) || !map.passable(x, y)) continue; const c = { x, y }, d = Math.min(...own.map((e) => far(e, c)), 200); if (d < 45 || men.some((e) => far(e, c) < 22) || (g.burnt || []).some((q) => far(q, c) < 40)) continue; // and never again where a town of theirs has been burned
     let free = 0, n = 0; for (let b = -R; b <= R; b += 2) for (let a = -R; a <= R; a += 2) { n++; if (map.inside(x + a, y + b) && map.passable(x + a, y + b)) free++; }
     if (free < n * 0.75) continue; all.push([free / n * 20 + Math.min(14, goods.filter((e) => far(e, c) < 20).length) * 1.2 - Math.abs(d - 75) * 0.12, c]);
   }
@@ -20,9 +20,14 @@ function place(g, from) { // open ground with goods near, far from the player's 
   for (const [, c] of all) { if (tried.some((q) => far(q, c) < 12)) continue; tried.push(c); if (tried.length > 10) break; map.findPath(from.x, from.y, { x: c.x + 0.5, y: c.y + 0.5 }); if (map.reached) return c; }
   return null;
 }
+// So many new towns can still come: the goal says so, and nobody says before that the match is won.
+export const towns = (g) => (g.mission || !mayCome(g) ? 0 : TIMES - (g.again || 0));
+// Whether a new town may still follow when the last one falls: nobody is promised the victory before (js/tidings.js).
+export const mayCome = (g) => !(g.time > LONG || (g.again || 0) >= TIMES || g.map.land.own || g.rules?.short);
 // Asked when the player would win (js/game.js, checkVictory). True: the match goes on.
 export function again(g) {
-  if (g.time > LONG || (g.again || 0) >= TIMES || g.map.land.own || g.rules?.short) return false;
+  if (!mayCome(g)) return false;
+  const olds = g.map.starts.slice(1).filter(Boolean).map((s) => ({ x: s.x, y: s.y })); g.burnt = [...(g.burnt || []), ...olds];
   const o = g.sides > 2 ? g.lastFell || g.against[0].at(-1) : 1, from = g.active.find((e) => e.owner === 0 && e.kind === 'building' && e.type === 'town' && !e.dead) || g.active.find((e) => e.owner === 0 && !e.dead), at = from && place(g, from); if (!at) return false;
   const hall = raise(g, 'town', o, at.x - 2, at.y - 2); if (!hall) return false; const p = g.players[o], lv = g.difficulty, k = 1 + (g.again || 0) * 0.35; g.again = (g.again || 0) + 1; g.fallen[o] = false; g.map.starts[o] = { ...g.map.starts[o], x: Math.floor(hall.x), y: Math.floor(hall.y) };
   for (const e of [...g.active]) if (e.owner === o && e.kind === 'building' && !e.dead && e !== hall && far(e, hall) > 25) g.kill(e); // the last huts of the old town are given up
@@ -30,5 +35,6 @@ export function again(g) {
   put(g, 'villager', o, hall.x, hall.y + 5, 10, 5); const us = g.active.filter((e) => e.owner === 0 && e.kind === 'unit' && !e.dead && e.type !== 'villager').length, n = Math.round(Math.max(LEAST[lv] || 9, us * (SHARE[lv] || 0.45)) * k); put(g, 'spearman', o, hall.x - 3, hall.y + 8, Math.ceil(n * 0.6), 6); put(g, 'archer', o, hall.x + 4, hall.y + 8, Math.floor(n * 0.4), 5);
   for (const r in p.res) p.res[r] = Math.max(p.res[r], Math.round((STOCK[lv] || 900) * k)); g.recomputePopCap(o);
   const N = g.map.size, seen = g.players[0].explored; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const x = Math.floor(hall.x) + i, y = Math.floor(hall.y) + j; if (g.map.inside(x, y) && i * i + j * j < 38) seen[y * N + x] = 1; } hall.seen = true;
-  const side = sideOf(g, hall.x, hall.y), name = p.realm || PLAYERS[o].name; g.events.push({ type: 'say', text: `The old town has fallen, but ${name} does not give up! A prince has founded a new town${side ? ` in the ${side}` : ''}.`, bad: true, x: hall.x, y: hall.y }, { type: 'land', x: hall.x, y: hall.y }); return true;
+  const side = sideOf(g, hall.x, hall.y), name = p.realm || PLAYERS[o].name, left = towns(g); g.events = g.events.filter((e) => !(e.type === 'say' && / has fallen\.$/.test(e.text) && e.text.toLowerCase().startsWith(name.toLowerCase()))); // not both at once: they have fallen, and they have not
+  g.events.push({ type: 'say', text: `The old town has fallen, but ${name} does not give up! A prince has founded a new town${side ? ` in the ${side}` : ''}. ${left ? `After this one ${left === 1 ? 'one more can' : `${left} more can`} follow, but none after minute ${LONG / 60}.` : 'It is the last: when it falls, the match is won.'}`, bad: true, x: hall.x, y: hall.y }, { type: 'land', x: hall.x, y: hall.y }); return true;
 }

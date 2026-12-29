@@ -18,7 +18,7 @@ const at=(sel)=>p.evaluate((sel)=>{const g=app.game,R=app.renderer,t=g.ents.find
 const scr=(id)=>p.evaluate((id)=>{const e=app.game.byId.get(id),R=app.renderer,r=R.canvas.getBoundingClientRect(),[x,y]=R.project(e.x,e.y);return [r.left+x*r.width/R.vw,r.top+y*r.height/R.vh]},id);
 const v=await at('villager');await p.waitForTimeout(600);let xy=await scr(v[0]);await p.mouse.click(xy[0],xy[1]-8);await p.waitForTimeout(400);ok('a villager is chosen by a click',await p.evaluate(()=>[...app.view.selected].some(i=>app.game.byId.get(i).type==='villager')));
 await p.evaluate(()=>{const s=document.querySelectorAll('#speed button');});
-await p.keyboard.press('h');await p.waitForTimeout(500);ok('the hall by H',await p.evaluate(()=>[...app.view.selected].some(i=>app.game.byId.get(i).type==='town')));
+await p.evaluate(()=>app.renderer.centerOn(94,94)); /* with the hall in view the first press chooses it at once */ await p.keyboard.press('h');await p.waitForTimeout(200);ok('H goes home, and who was chosen stays chosen',await p.evaluate(()=>[...app.view.selected].some(i=>app.game.byId.get(i).type==='villager')));await p.keyboard.press('h');await p.waitForTimeout(500);ok('H a second time at once: the hall',await p.evaluate(()=>[...app.view.selected].some(i=>app.game.byId.get(i).type==='town')));
 await p.keyboard.press('e');await p.waitForTimeout(600);ok('a villager is trained by the first key',await p.evaluate(()=>app.game.ents.find(e=>e.owner===0&&e.type==='town').queue.length>0));
 // friends: their men are seen, and the right button does not strike them
 const pal=await p.evaluate(()=>app.game.team.findIndex((t,o)=>o&&t===app.game.team[0]));ok('one of the three stands with the player',pal>0);

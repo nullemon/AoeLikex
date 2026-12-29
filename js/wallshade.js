@@ -4,7 +4,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, DX = 0.28, DY = -0.60; // how far a shadow reaches for each tile of height, along the two sides of the map
-const HIGH = { 1: 1.45, 2: 1.75, 3: 1.85, 4: 1.95, 5: 1.85, 7: 1.0 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43, 5: 0.43, 7: 0.3 }, GATE = { 1: 2.45, 2: 2.75, 3: 2.7 }; // by age; the gate of the fourth age has its shadow in the picture
+const HIGH = { 1: 1.45, 2: 1.75, 3: 1.85, 4: 1.95, 5: 1.85, 7: 1.0, soft: 0.9 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43, 5: 0.43, 7: 0.3, soft: 0.12 }, GATE = { 1: 2.45, 2: 2.75, 3: 2.7, soft: 1.3 }; // by age; the gate of the fourth age has its shadow in the picture
 
 // one block x0..x1, y0..y1 of height h: its foot and all the ground behind it that lies in the dark, always wound the same way round, so that blocks may overlap
 function block(ctx, x0, y0, x1, y1, h) {
@@ -14,14 +14,14 @@ function block(ctx, x0, y0, x1, y1, h) {
 
 // ways(e): how the neighbours of a piece of wall stand (1 west, 2 east, 4 north, 8 south, added up; 16 more: it ends there in open ground); age(e): the style it is built in
 export function wallShade(ctx, list, ways, age) {
-  const all = list.filter((e) => e.kind === 'building' && !e.dead && (e.type === 'wall' || e.def.door));
+  const all = list.filter((e) => e.kind === 'building' && !e.dead && (e.def.line || e.def.door));
   if (!all.length) return;
   ctx.save(); ctx.fillStyle = 'rgb(12,16,10)';
   for (const [more, alpha] of [[0.13, 0.12], [0.08, 0.13], [0.04, 0.14], [0, 0.14]]) { // a soft edge round the dark
     ctx.globalAlpha = alpha; ctx.beginPath();
     for (const e of all) {
-      const y = age(e), grown = e.built ? 1 : 0.15 + 0.85 * (e.progress || 0);
-      if (e.type === 'wall') {
+      const y = e.def.soft ? 'soft' : age(e), grown = e.built ? 1 : 0.15 + 0.85 * (e.progress || 0);
+      if (e.def.line) {
         const m = ways(e) & (y === 7 ? 15 : 31), t = (THICK[y] || 0.4) + more, h = HIGH[y] * grown + more, x = e.x, z = e.y;
         if (m & 16) { // it runs out in steps
           for (const [to, k] of [[-0.12, 1], [0.12, 0.62], [t, 0.28]]) if (m & 3) block(ctx, m & 1 ? x - 0.5 : x - to, z - t, m & 1 ? x + to : x + 0.5, z + t, h * k); else block(ctx, x - t, m & 4 ? z - 0.5 : z - to, x + t, m & 4 ? z + to : z + 0.5, h * k);

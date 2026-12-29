@@ -87,7 +87,7 @@ export const haldighati_amber = {
     }
     const f = FURY[g.difficulty] || 1, k = T.turn ? -1 : step(T);
     for (const u of riders) if (u.type !== 'elephant') { const home = k > 0 && u.y - O > ROUGH; /* below the plain they know every hole */ wear(u, like(u.type, `${g.difficulty}/${k}${home ? '/home' : ''}`, (d) => ({ atk: Math.round((home ? HOMELY : 1) * d.atk * (k < 0 ? (T.stand ? LAST[g.difficulty][0] : 0.78) : 1 + 0.1 * k * f)), armor: (d.armor || 0) + (k > 2 ? 1 : 0), speed: d.speed * (k > 2 ? 1.12 : k > 0 ? 1 : 0.9), ...(u.type === 'pratap' ? { flees: 0.3 } : {}) }))); }
-    for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: 0.02, desc: 'Rajput prince and the Padshah’s general, 25 years old. If he is carried from the field, the army breaks.' })));
+    for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: 0.02, desc: 'Rajput prince and the Padshah’s general, 25 years old. Badly wounded, he is carried home and comes back while the camp or the Royal Hall stands.' })));
 
     // whoever is badly hurt while the charge is fresh runs for the river, as the wings did. Only drums that are believed bring him back
     if (T.go && !T.turn && !T.won) for (const u of own) if (!u.def.hero && u.hp < u.maxHp * 0.35 && !(T.beat && T.breath < TIRED)) { u.fled = u.ran = true; u.order = null; if (!T.runs) { T.runs = 1; say(g, 'Our wounded are running for the river. The drums could call them back, but only when the charge is tired.', true); } }
@@ -146,7 +146,7 @@ export const haldighati_amber = {
   tasks(g) {
     const T = g.task, M = mine(g, 0, 'mansingh')[0], out = [], left = soldiers(g, 1).filter((u) => u.body < 4).length;
     if (T.won) out.push('Mewar is leaving the field');
-    else if (!T.go) out.push({ text: `Across the Banas: ${T.here || 0} of ${T.men || 0}`, bar: (T.here || 0) / (T.men || 1) }, T.all_over ? 'Stand together on the plain' : `At the latest they charge in ${clock(Math.max(0, CROSS - g.time))}`);
+    else if (!T.go) out.push({ text: `Across the Banas: ${T.here || 0} of ${T.men || 0}`, bar: (T.here || 0) / (T.men || 1) }, T.all_over ? 'Stand together on the plain' : `They charge in ${clock(Math.max(0, CROSS - g.time))} at the latest`);
     else if (T.stand) out.push({ text: 'Break the stand of the Jhala chief', bar: Math.min(1, left / T.all), bad: true });
     else if (!T.turn && !T.ripe) out.push({ text: 'The strength of their charge', bar: T.breath / 100, bad: true }, T.beat ? 'The drums are used up' : T.rough ? { text: 'Back to the open plain!', bad: true } : 'Give ground, and wait with the drums');
     else out.push(T.beat ? { text: 'Break the riders of Mewar', bar: Math.min(1, left / T.all), bad: true } : 'They are tired: beat the drums!');
@@ -529,7 +529,7 @@ export const ranthambore_akbar = {
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], k = T.blocks.findIndex((b) => b < 1), nails = T.guns.filter((G) => G.nail).length;
     if (T.offer) out.push(T.here ? 'Receive the sons of Rao Surjan' : 'The sons of Rao Surjan are on their way');
-    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is nailed up. Send men to it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep the men back from the edge', bad: !!T.mark }); }
+    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is blocked. Send men to clear it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep the men back from the edge', bad: !!T.mark }); }
     out.push({ text: `Keep Padshah Akbar safe${health(A)}`, bar: strength(A) }); return out;
   },
   risks: (g) => { const T = g.task; return T.peace ? [] : [alive('Padshah Akbar', mine(g, 0, 'akbar')[0]), T.offer ? T.here && until('Sons wait', T.here + 80 - g.time, true) : until('Great heat', heat(g) - g.time, true), atLeast(soldiers(g, 0).filter((u) => u.type !== 'cannon').length, Math.ceil(T.all * 0.35), true)]; },

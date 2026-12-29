@@ -150,7 +150,7 @@ export const haldighati = {
 
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pratap')[0], man = mine(g, 1, 'mansingh')[0], left = man && T.total ? Math.max(0, (man.hp / man.maxHp - 0.25) / 0.75) : T.won ? 0 : 1;
-    const out = [T.won ? 'Raja Man Singh is leaving the field' : { text: T.drums ? 'Drive Raja Man Singh from the field' : T.beat ? 'A short rest. They will come again' : T.firm ? 'Break the Sayyids of Barha' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 groups`, bar: T.drums ? left : undefined, bad: true }];
+    const out = [T.won ? 'Raja Man Singh is leaving the field' : { text: T.drums ? 'Drive Raja Man Singh from the field' : T.beat ? T.firm ? 'A short rest. They will come again' : 'Gather in the pass: not all of them have run' : T.firm ? 'Break the Sayyids of Barha' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 groups`, bar: T.drums ? left : undefined, bad: true }];
     if (man && man.away && !T.won) out.push(T.drums ? 'His guard has led Raja Man Singh away. He will come back with the whole centre' : 'His guard has led Raja Man Singh away: break their front');
     if (T.next && !T.won) out.push('A short rest. They will come again');
     if (T.way && !T.won) out.push(`Or bring Maharana Pratap home through the pass${P ? `: ${Math.round(Math.max(0, far(P, HOME) - 5))} steps` : ''}`);
@@ -258,7 +258,7 @@ export const gogunda = {
     guard(g, foes, 13);
     if (!T.close && P && near(g, 0, spot(55, 55), 18).length) { T.close = 1; say_('Too close! The town is full of soldiers and has towers. Stay among the trees.', true); }
     const storm = T.gone ? 0 : near(g, 0, spot(55, 55), 14.5).length; T.storm = storm > 5 ? (T.storm || 0) + dt : 0; // whoever attacks the town has the whole army of Man Singh against him, not only the watch at the gates
-    if (T.storm > 5 && g.time > (T.sally || 0) && foes.length < 110) { if (!T.sally) say_('The gates open, and the whole army of Man Singh comes out of the streets. Away from the town!', true); T.sally = g.time + 11; const n = many(g, 9); station([...put(g, 'rajput', 1, O + 55, O + 53, n, 4), ...put(g, 'mughalhorse', 1, O + 56, O + 57, n, 4), ...put(g, 'matchlockman', 1, O + 53, O + 55, Math.round(n * 0.6), 4)]); }
+    if (T.storm > 5 && g.time > (T.sally || 0) && foes.length < 110) { if (!T.sally) say_('The gates open, and the whole army of Raja Man Singh comes out of the streets. Away from the town!', true); T.sally = g.time + 11; const n = many(g, 9); station([...put(g, 'rajput', 1, O + 55, O + 53, n, 4), ...put(g, 'mughalhorse', 1, O + 56, O + 57, n, 4), ...put(g, 'matchlockman', 1, O + 53, O + 55, Math.round(n * 0.6), 4)]); }
 
     if (!T.gone && T.grain <= 0) { T.gone = g.time; say_('Their store is empty. The gates open, and the army marches off along the northern road!'); for (const u of mine(g, 1)) { u.post = null; u.cart = 0; u.fled = true; } }
     if (T.gone) for (const u of mine(g, 1)) { const out = spot(...ROADS[0].row[1]); if (far(u, out) < 5) leave(g, u); else go(g, [u], out); }

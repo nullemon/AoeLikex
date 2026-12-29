@@ -1,0 +1,8 @@
+// A rival who falls before minute 48 founds a new town (js/again.js): three at most, never where one was burned, and every message says what is so.
+const { Game } = await import('../../js/game.js'), { singleGame } = await import('../../js/single.js').catch(() => ({})); let bad = 0; const ok = (w, c, m = '') => { if (!c) bad++; console.log(c ? 'ok  ' : 'BAD ', w, m); };
+const { towns } = await import('../../js/again.js'), { Computer } = await import('../../js/ai.js').catch(() => ({}));
+const g = new Game({ seed: 5, size: 188, place: 'mewar', difficulty: 'easy', ...(process.env.OPT ? JSON.parse(process.env.OPT) : {}) }); const said = [], spots = []; const run = (s) => { for (let k = 0; k < s * 30 && !g.over; k++) { g.tick(1 / 30); for (const e of g.events.splice(0)) if (e.type === 'say') said.push(e.text); } };
+run(1); g.rules = {}; ok('three can come', towns(g) === 3, towns(g)); const hall = () => g.active.find((e) => e.type === 'town' && e.owner === 1 && !e.dead);
+for (let n = 0; n < 4; n++) { const h = hall(); ok('town ' + (n + 1) + ' stands', !!h); if (!h) break; spots.push([h.x, h.y]); for (const e of [...g.active]) if (e.owner === 1) { if (e.kind === 'building') g.kill(e); else e.dead = true; } run(2); if (n < 3) ok('the match goes on', !g.over); }
+ok('then it is won', g.over === 'victory', g.over); const near = Math.min(...spots.flatMap((a, i) => spots.slice(0, i).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])))); ok('never on an old place', near >= 35, Math.round(near)); console.log(said.filter((t) => /town|fallen|peace/.test(t)).join('\n')); ok('nobody "has fallen" while a new town stands', said.filter((t) => / has fallen\.$/.test(t)).length === 0);
+console.log(bad ? bad + ' BAD' : 'all well'); process.exit(bad ? 1 : 0);

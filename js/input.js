@@ -1,4 +1,6 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { cmdTend } from './healing.js';
+import { isMart, route } from './trade.js';
 import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { courtOf, yardAt } from './court.js';
@@ -77,8 +79,9 @@ export class Input {
       if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y);
       if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
-      const w = (9 + e.def.radius * 24) * z + pad, h = this.app.sprites.unitTop(e.type) * z;
-      if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
+      const w = (e.def.great ? e.def.wide * 0.42 : 9 + e.def.radius * 24) * z + pad, // of a great siege machine its whole body
+         h = this.app.sprites.unitTop(e.type) * z;
+      if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + (e.def.great ? 18 : 8) * z + pad && sy > by) { by = sy; best = e; }
     }
     if (best) return best;
     for (const e of g.ents) { // deer and sheep (js/herds.js). The other animals are only a picture: nobody can choose or harm them
@@ -99,12 +102,26 @@ export class Input {
       else if (e.built && !e.def.walkable) tall = this.app.sprites.tallness(e) - e.size * 9;
       if (dy <= tall) return e;
     }
-    return null;
+    return this.peep(px, py);
+  }
+  // Rocks, gold and fruit that look out over a roof: only their upper edge is seen, and that must be enough for a click.
+  peep(px, py) {
+    const g = this.game, R = this.app.renderer, z = R.cam.zoom, [wx, wy] = R.pick(px, py), i = Math.floor(wx), j = Math.floor(wy); let best = null, low = 1e9;
+    for (let y = j; y < j + 4; y++) for (let x = i; x < i + 4; x++) {
+      const e = g.map.inside(x, y) && g.byId.get(g.map.occ[g.map.idx(x, y)]); if (!e || e.kind !== 'node' || e.res === 'wood' || e.dead || !g.shown(e)) continue;
+      const [sx, sy] = R.project(e.x, e.y), d = Math.abs(px - sx); if (d <= 26 * z && py >= sy - this.app.sprites.tallness(e) * z - 3 && py <= sy && d < low) { low = d; best = e; }
+    }
+    return best;
   }
   // An old pipal, banyan or khejri under the pointer: its name
   holy(px, py) {
     const R = this.app.renderer, z = R.cam.zoom, g = this.game, m = flora(g.map).marks.find((o) => { if (!o.holy || !g.exploredAt(o.x, o.y)) return false; const [x, y] = R.project(o.x, o.y), f = this.app.sprites.man.nodes[o.name], h = f ? f.ay * 0.4 : 60; return Math.abs(px - x) < h * 0.55 * z && py > y - h * z && py < y + 12 * z; });
     return m && (/banyan/.test(m.name) ? 'banyan' : /peepal/.test(m.name) ? 'pipal' : 'khejri');
+  }
+  // A house of the villages in the wide country (js/flora.js): it looks like a house of the first age and is nobody's.
+  hut(px, py) {
+    const R = this.app.renderer, z = R.cam.zoom, g = this.game;
+    return flora(g.map).marks.some((m) => { if (m.name !== 'hut' || !g.exploredAt(m.x, m.y)) return false; const [x, y] = R.project(m.x, m.y); return Math.abs(px - x) < 42 * z && py > y - 78 * z && py < y + 24 * z; });
   }
   // A stack of straw (js/flora.js) looks like food and is none.
   straw(px, py) {
@@ -261,7 +278,7 @@ export class Input {
         return;
       }
       this.updateGhost(p.x, p.y);
-      if (!touch) this.place();
+      if (!touch) { const on = !v.placing.ok && this.entityAt(p.x, p.y), own = on && on.owner === 0 && on.kind === 'building' && on.built && on.type !== 'farm' && !on.def.line && !on.def.door && Math.hypot(on.x - (v.placing.tx + (BUILDINGS[v.placing.type].w || BUILDINGS[v.placing.type].size) / 2), on.y - (v.placing.ty + (BUILDINGS[v.placing.type].h || BUILDINGS[v.placing.type].size) / 2)) < on.size * 0.6; /* a click right on a house of his own means that house: he has forgotten the plan in his hand */ if (own) { this.stopPlacing(); this.click(on, false, p.x, p.y); } else this.place(); }
       return;
     }
     const ent = this.entityAt(p.x, p.y, touch);
@@ -290,7 +307,7 @@ export class Input {
       return;
     }
     if (units.length) { this.command(x, y, ent); return; }
-    if (sel.length && sel[0].owner === 0 && sel[0].kind === 'building' && sel[0].def.trains) { this.command(x, y, ent); return; }
+    if (sel.length && sel[0].owner === 0 && sel[0].kind === 'building' && (sel[0].def.trains || (sel[0].def.sends && ent && ent !== sel[0] && isMart(this.game, 0, ent)))) { this.command(x, y, ent); return; }
     this.setSelection(ent ? [ent] : []);
   }
 
@@ -315,26 +332,34 @@ export class Input {
       return;
     }
     if (!units.length) {
+      const marts = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.sends && g.trains(b).length); if (marts.length && ent && !marts.includes(ent) && isMart(g, 0, ent)) { for (const b of marts) b.route = ent.id; mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); this.app.ui.toast(`New caravans will go to the ${ent.def.name}`); return; }
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
       const foe = ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
       const risky = foe || g.ents.some((e) => e.owner > 0 && g.foe(0, e.owner) && !e.dead && !e.fled && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
       if (risky && !(old && now - old.t < 6000 && Math.hypot(old.x - tx, old.y - ty) < 5)) { // meant for soldiers most of the time: it is asked, not done
         this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
-        this.app.ui.toast(`No soldiers are chosen, but the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right click again if you want that.`, 'bad', 6000); return;
+        this.app.ui.toast(`No soldiers are chosen, only the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right-click again if you want that.`, 'bad', 6000); return;
       }
-      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
+      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.owner === 0 && (ent.kind === 'unit' || (ent.type === 'farm' && ent.built)))) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
-      this.app.ui.toast(`New people from the ${blds[0].def.name} will gather here`);
+      this.app.ui.toast(blds[0].type === 'town' && blds[0].rally?.res ? 'New villagers will go to work here' : `New people from the ${blds[0].def.name} will gather here`); // on a grove, a tree, a rock or a mine they begin by themselves
       return;
     }
     if (!front && g.mission && !(ent && ent.owner === 0) && !this.shift && units.some((u) => u.type !== 'villager')) ent = this.prize(px, py) || ent;
     const past = !front && ent && ent.kind === 'unit' && ent.owner === 0 && ent.hp >= ent.maxHp && units.every((u) => u.type === 'villager') && units.some((u) => u.carry) && courtOf(g, ent.x, ent.y), hall = past && past.owner === 0 ? past : null; if (hall) ent = hall; // villagers with a load mean the hall, not whoever stands in its court
     const yard = hall || ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
     if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
+    if (!ent && !front && !v.amove && units.every((u) => u.type === 'villager')) { // a click into thick wood meets the ground between the trees: the nearest tree is meant
+      const wood = g.ents.filter((e) => e.kind === 'node' && e.res === 'wood' && !e.dead && Math.abs(e.x - wx) < 2 && Math.abs(e.y - wy) < 2); if (wood.length > 1) { const d = (e) => Math.hypot(e.x - wx, e.y - wy), t = wood.reduce((a, e) => (d(e) < d(a) ? e : a)); if (d(t) < 1.3) ent = t; }
+    }
     if (ent && !yard && ent.owner === 0 && ent.def.room && this.goIn(units, ent, mark)) return;
     if (ent && ent.owner === 0 && ent.type === 'camp' && units.every((u) => u.type !== 'villager') && units.some((u) => g.walksIn(u, ent))) this.shut(units, ent); // they walk up to it
     if (!v.amove && fishWord(this, units, ent)) { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); return; } // js/dockview.js
+    if (!v.amove && ent && isMart(g, 0, ent) && units.some((u) => u.def.caravan)) { // js/trade.js
+      const carts = units.filter((u) => u.def.caravan), no = route(g, carts, ent); if (no) { this.app.ui.toast(no, 'bad'); this.app.audio.play('error'); } else { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); }
+      if (carts.length < units.length) g.cmdMarch(units.filter((u) => !u.def.caravan), wx, wy); return;
+    }
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled) { // trees, rocks and animals belong to nobody (-1): they are work, not enemies
@@ -360,7 +385,7 @@ export class Input {
       if (army.length) g.cmdMarch(army, wx, wy);
       mark(ent.x, ent.y, '#7dff7d');
     } else if (ent && ent.owner === 0 && ent.kind === 'unit' && army.length && !(army.length === 1 && army[0] === ent)) { // one of your own people: they follow him and guard him
-      g.cmdGuard(army, ent); if (vills.length) g.cmdMove(vills.filter((u) => u !== ent), ent.x, ent.y);
+      const heal = cmdTend(g, army, ent) ? army.filter((u) => !u.def.heals) : army; if (heal.length) g.cmdGuard(heal, ent); if (vills.length) g.cmdMove(vills.filter((u) => u !== ent), ent.x, ent.y);
       mark(ent.x, ent.y, '#ffd35a');
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
@@ -386,7 +411,7 @@ export class Input {
     if (pl.plan) { this.hoverTile = [Math.floor(wx), Math.floor(wy)]; if (pl.a) pl.b = this.hoverTile; this.planLine(); return; }
     if (BUILDINGS[pl.type].door && !pl.turned) { // lie along the wall it is put on
       const walls = (di, dj) => [-2, -1, 1, 2].filter((n) => this.game.wallAt(Math.floor(wx) + di * n, Math.floor(wy) + dj * n, 0)).length, x = walls(1, 0), y = walls(0, 1);
-      if (x !== y) pl.type = x > y ? 'gate_x' : 'gate_y';
+      if (x !== y) pl.type = pl.type.slice(0, -1) + (x > y ? 'x' : 'y');
     }
     const def = BUILDINGS[pl.type];
     [pl.tx, pl.ty] = beside(this.game, pl.type, wx - (def.w || def.size) / 2, wy - (def.h || def.size) / 2);
@@ -396,8 +421,8 @@ export class Input {
   turnPlacing() {
     const pl = this.view.placing;
     if (!pl || !BUILDINGS[pl.type].door) return;
-    const s = pl.type === 'gate_x' ? 1 : -1; // from lying along x to lying along y, or back
-    pl.type = s > 0 ? 'gate_y' : 'gate_x'; pl.tx += 2 * s; pl.ty -= 2 * s; pl.turned = true;
+    const s = pl.type.endsWith('_x') ? 1 : -1, half = Math.floor(BUILDINGS[pl.type].size / 2); // from lying along x to lying along y, or back
+    pl.type = pl.type.slice(0, -1) + (s > 0 ? 'y' : 'x'); pl.tx += half * s; pl.ty -= half * s; pl.turned = true;
     pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
     this.app.ui.dirty = true;
   }
@@ -409,7 +434,7 @@ export class Input {
   }
   planLine() {
     const pl = this.view.placing, one = pl.a || this.hoverTile, touch = matchMedia('(pointer: coarse)').matches;
-    pl.plan = one && (pl.a || !touch) ? this.game.wallLine(0, one, pl.b || one) : { tiles: [], n: 0, cost: {} };
+    pl.plan = one && (pl.a || !touch) ? this.game.wallLine(0, one, pl.b || one, pl.type) : { tiles: [], n: 0, cost: {} };
     pl.ok = !!pl.a && pl.plan.n > 0 && this.game.canAfford(0, pl.plan.cost);
   }
   // Which end of the row a press takes hold of. The mouse begins a row wherever it is pressed; a finger must be on one of its ends, or it moves the map.
@@ -438,8 +463,8 @@ export class Input {
     if (!pl) return;
     const builders = this.ownUnits().filter((u) => u.type === 'villager');
     if (pl.plan) {
-      if (!pl.a) { this.app.ui.toast('First choose where the wall begins'); return; }
-      const row = this.game.placeLine(0, pl.a, pl.b, builders);
+      if (!pl.a) { this.app.ui.toast('First choose where it begins'); return; }
+      const row = this.game.placeLine(0, pl.a, pl.b, builders, pl.type);
       pl.second = false;
       if (typeof row === 'string') { this.app.ui.toast(row); this.app.audio.play('error'); } else { this.app.audio.play('place'); pl.done = true; }
       pl.a = pl.b = null; this.planLine(); this.app.ui.dirty = true; // ready for the next row

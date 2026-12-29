@@ -1,0 +1,15 @@
+/* The row of everything in training and study, at the left edge under the goals (js/works.js). */
+#works { position: absolute; left: 10px; top: calc(var(--lin) + 60px); width: 244px; pointer-events: none; padding-right: 26px; box-sizing: border-box; }
+#works .line { display: flex; flex-wrap: wrap; gap: 7px 6px; align-items: center; }
+#works .chip { position: relative; width: 44px; height: 44px; padding: 0; border-width: 6px; border-image-width: 6px; pointer-events: auto; filter: drop-shadow(0 2px 3px #0008); }
+#works .chip.sign img { object-fit: contain; }
+#works .chip i { background-image: none; background-color: #140c0880; }
+#works .chip.stuck i { background-color: #7a1c10a6; }
+#works .chip b[hidden] { display: none; }
+#works .n { min-width: 26px; padding: 0 4px; color: var(--amber); font: 400 18px/26px var(--display); text-align: center; text-shadow: 0 1px 0 #140b06, 0 0 6px #140b06; }
+#works .fold { display: block; cursor: pointer; position: absolute; right: -4px; top: 6px; width: 30px; height: 30px; background: var(--zout) 0 0 / 100% 100% no-repeat; pointer-events: auto; }
+#works.shut { width: 78px; } #works.shut .fold { background-image: var(--zin); } #works.shut .line { min-height: 42px; }
+@media (hover: hover) { #works .fold:hover { background-image: var(--zout-h); } #works.shut .fold:hover { background-image: var(--zin-h); } }
+#works .fold:active { background-image: var(--zout-p); } #works.shut .fold:active { background-image: var(--zin-p); }
+#hud.placing #works .chip { pointer-events: none; opacity: .55; }
+@media (max-width: 899px), (max-height: 520px) { #works { left: 4px; width: 186px; } #works .chip { width: 40px; height: 40px; } }

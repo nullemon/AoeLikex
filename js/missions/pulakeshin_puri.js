@@ -91,7 +91,7 @@ export const puri = {
     if (w.low && T.sally) T.sally = 0;
     for (const u of foes) {
       if (near(g, 0, u, u.def.hero ? 7 : 10).some(side)) { hunt(g, [u]); continue; }
-      if (T.sally && !u.def.hero && !u.post.k && u.id % 3 && over.length) { if (!u.order) { const f = over.reduce((a, b) => (far(a, u) < far(b, u) ? a : b)); g.cmdMove([u], f.x, f.y, true); } continue; }
+      if (T.sally && !u.def.hero && !u.post?.k && u.id % 3 && over.length) { if (!u.order) { const f = over.reduce((a, b) => (far(a, u) < far(b, u) ? a : b)); g.cmdMove([u], f.x, f.y, true); } continue; }
       guard(g, [u], 9);
     }
     if (town.length < 9 && !T.few && !T.lord) { T.few = 1; say(g, 'Puri has hardly anybody left. Now for their lord!'); ping(g, K); }

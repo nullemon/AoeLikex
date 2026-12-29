@@ -6,7 +6,7 @@ import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { rivalsOf } from './ai.js';
 import { REGIONS, LINES, regionOf, riverFrom } from './regions.js';
-import { AGES, BUILDINGS, PLAYERS, LANDS, costOf, wear, proper } from './data.js';
+import { AGES, BUILDINGS, PLAYERS, LANDS, wear, proper } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 import { STUDIES } from './vidya.js';
 import { LEVEL_NAME, LEVEL_SAYS } from './levels.js';
@@ -39,6 +39,8 @@ import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
 import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
+import { allPage } from './almanacview.js';
+import { EYES, setEyes } from './eyes.js';
 import { FirstSteps } from './firststeps.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
@@ -69,7 +71,7 @@ const app = {
     const { seed, place, rules, own, map } = saved || this.play ? this.lot : this.again ? { seed: this.lot.seed, place: null, ...this.again } : this.deal(); this.again = null; // again: "Start again" on an own map, the same map and kingdoms
     if (saved) {
       const back = thaw(saved.text);
-      this.game = back.game; this.ai = back.ai; this.dress(...back.cloth);
+      this.game = back.game; this.ai = back.ai; this.dress(...(EYES.on ? [back.cloth[0]] : back.cloth)); // in clear colours the others wear what stays apart from it
       this.difficulty = this.game.difficulty; this.play = this.game.mission ? this.game.mission.id : null;
       if (!this.play) { this.startAge = this.game.began; if (LANDS.includes(this.game.map.area)) this.size = this.game.map.area; } // what "Start again" begins anew
     } else {
@@ -140,8 +142,10 @@ const app = {
   goHome(choose) {
     const g = this.game;
     const town = g.active.find((e) => e.owner === 0 && (e.type === 'town' || e.type === 'camp') && !e.dead && !e.fled) || g.ents.find((e) => e.owner === 0 && !e.dead);
+    const c = this.renderer.pick(this.renderer.vw / 2, this.renderer.vh * 0.45), here = town && Math.hypot(c[0] - town.x, c[1] - town.y) < 13; // the hall is in view already: whoever presses Home now wants the hall itself
     if (town) this.renderer.centerOn(town.x, town.y);
-    if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
+    const men = choose && !here && [...this.view.selected].some((id) => { const e = g.byId.get(id); return e && e.type === 'villager' && e.owner === 0; }), now = performance.now(), again = now - (this.homeT ?? -1e9) < 1500; if (choose) this.homeT = now; // villagers who are chosen stay chosen, to be sent to work there; a second press at once chooses the hall
+    if (town && choose && (!men || again) && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
   goTo(men) { // the view goes to them: there where most of them stand together
     let best = null, most = 0; const step = Math.max(1, Math.floor(men.length / 60)); for (let k = 0; k < men.length; k += step) { const n = men.filter((e) => Math.hypot(e.x - men[k].x, e.y - men[k].y) < 9).length; if (n > most) { most = n; best = men[k]; } }
@@ -161,7 +165,7 @@ const app = {
     if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(this.game.mission.apart || `${who} does not go with the army, to stay out of danger. To order only ${who}, click the picture of ${who}.`, '', 9000); }
   },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && !e.def.caravan && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     this.apart(chief);
@@ -176,15 +180,15 @@ const app = {
   deleteSelected() {
     const all = this.input.selectedEnts().filter((e) => e.owner === 0 && !e.def.hero && !(e.def.sacred && e.built)), key = all.map((e) => e.id).join(), now = performance.now(), n = all.length;
     if (!n) return;
-    if (!this.sure || this.sure.key !== key || now - this.sure.t > 5000) {
+    if (!this.sure || this.sure.key !== key || now - this.sure.t > 9000) {
       this.sure = { key, t: now }; for (const e of all) if (e.kind === 'building') this.sprites.fall(e);
-      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : 'Tear it down? Press again.', 'bad', 5000, null, true);
+      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : all.every((e) => !e.built) ? this.ui.givesBack(all) : 'Tear it down? Press again.', 'bad', 9000, null, true);
       return;
     }
     if (now - this.sure.t < 300) return; // a double click is one press
     this.sure = null;
     for (const e of all) {
-      if (e.kind === 'building' && !e.built) { const cost = e.paid || costOf(e.type, this.game.players[0].age), back = {}; for (const k in cost) back[k] = Math.floor(cost[k] * (1 - e.progress)); this.game.pay(0, back, 1); } // what was not yet used comes back
+      if (e.kind === 'building' && !e.built) { this.game.cmdGiveUp(e); continue; } // what is not built yet comes back
       e.sent = true; this.game.kill(e);
     }
     this.view.selected.clear();
@@ -193,6 +197,7 @@ const app = {
   // The pages of the menu, also in the middle of a match.
   showSound(on) { front(this, !on); $('menu-sound').hidden = !on; },
   showSaves(on, text) { front(this, !on); this.saves.show(on, text); if (!this.game) $('screen-menu').hidden = !on; }, // also over the first screen
+  showAll(on, realm) { front(this, !on); if (!this.game) $('screen-menu').hidden = !on; this.allOn(on, realm); }, // all buildings, soldiers and studies, js/almanacview.js; also over the first screen
   showKeys(on) {
     $('menu-keys').hidden = !on; front(this, !on); if (on) this.how.show('first'); // How to Play, js/howto.js
   },
@@ -207,7 +212,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.showQuit?.(false); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -247,7 +252,7 @@ const app = {
   advise(g, dt) {
     if (g.mission || g.stats[0].advised || (this.look = (this.look || 0) + dt) < 1) return;
     this.hacked = hacking(g) ? (this.hacked || 0) + this.look : 0; this.look = 0;
-    if (this.hacked >= 10) { g.stats[0].advised = true; this.hacked = 0; const age = g.players[0].age; this.ui.toast(age < BUILDINGS.siegeyard.age ? `Swords are slow against walls. From the ${AGES[2].name} on a ${BUILDINGS.siegeyard.name} builds engines that break them.` : `${age < BUILDINGS.elephantpen.age ? 'Engines break walls. Build' : `Elephants and engines break walls. Build an ${BUILDINGS.elephantpen.name} or`} a ${BUILDINGS.siegeyard.name}.`, '', 9000); }
+    if (this.hacked >= 10) { g.stats[0].advised = true; this.hacked = 0; const age = g.players[0].age; this.ui.toast(age < BUILDINGS.siegeyard.age ? `Swords are slow against walls. From the ${AGES[2].name} on a ${BUILDINGS.siegeyard.name} builds machines that break them.` : `${age < BUILDINGS.elephantpen.age ? 'Siege machines break walls. Build' : `Elephants and siege machines break walls. Build an ${BUILDINGS.elephantpen.name} or`} a ${BUILDINGS.siegeyard.name}.`, '', 9000); }
   },
   // One event that goes wrong is noted once in the console; all others and the rest of the picture go on, and it is never tried again.
   handleEvents() {
@@ -299,6 +304,7 @@ const app = {
         case 'idles': break; // js/tidings.js
         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
         case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+        case 'caravan': a.play('coins', ev.x, ev.y); break;
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
@@ -373,12 +379,12 @@ const app = {
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;
-      while (this.acc >= STEP && steps++ < 4 * this.speed) {
+      while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
         g.tick(STEP);
         if (this.ai) this.ai.update(STEP);
         this.acc -= STEP;
       }
-      if (steps >= 4 * this.speed) this.acc = 0;
+      if (steps >= 4 * Math.max(1, this.speed)) this.acc = 0;
       this.handleEvents();
       this.life.update(dt, g); this.folk.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
       warm(g); if (now - this.savedAt > 60000) { if (this.written && this.written.g === g) this.autosave(false, this.written.text); else this.written = { g, text: freeze(g, this.ai) }; } // in two pictures: written down in one, put away in the next
@@ -498,15 +504,18 @@ const anew = () => { const { land } = app.game.map; app.again = land.own ? { map
 $('btn-again').addEventListener('click', anew);
 $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike
-const PACES = [[1, 'normal'], [1.5, 'fast'], [2, 'very fast']], pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
-pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); });
+const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
+try { const was = parseFloat(localStorage.getItem(PACE)); if (PACES.some((q) => q[0] === was)) app.speed = was; } catch (e) { /* storage unavailable */ } showPace(); // the speed chosen last holds for the next match too
+pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); try { localStorage.setItem(PACE, app.speed); } catch (e) { /* storage unavailable */ } });
+const eyes = $('btn-eyes'), showEyes = () => { eyes.firstChild.textContent = EYES.on ? 'Colours: clear' : 'Colours: normal'; };
+eyes.addEventListener('click', () => { setEyes(!EYES.on); showEyes(); app.dress(PLAYERS[0].cloth ?? app.cloth); app.renderer.bits.made.clear(); app.ui.dirty = true; if (app.single) app.single.draw(); }); showEyes(); // blue for green and orange for red, js/eyes.js
 const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = (program ? program.on() : document.fullscreenElement) ? 'Leave full screen' : 'Full screen'; };
 full.disabled = !program && !root.requestFullscreen; program?.heard(showFull); showFull(); full.addEventListener('click', () => { if (program) { program.turn(); return; } (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
 try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch (e) { /* storage unavailable */ }
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app); desktop(app); app.how = howto(); app.stay();
+pausePanel(app); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');

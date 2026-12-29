@@ -1,7 +1,9 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
 import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, ageOf, hpOf, popOf, armorOf, reachOf, volleyOf, proper } from './data.js';
+import * as healing from './healing.js';
+import * as trade from './trade.js';
 import { IMPROVEMENTS, costNow, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
-import { swift } from './missions/village_life.js'; import { again } from './again.js';
+import { edge, shoots } from './highground.js'; import { swift } from './missions/village_life.js'; import { again } from './again.js';
 import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
 import { ride } from './scout.js';
@@ -17,11 +19,13 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { lock } from './liftgate.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
-import { level, ease, inSight, outfit, homestead, unveil } from './levels.js';
+import { level, ease, inSight, outdoors, outfit, homestead, unveil } from './levels.js';
+import { groundOf, fits } from './gathering.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
 import * as room from './room.js';
+import * as giant from './bigsiege.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
@@ -33,6 +37,7 @@ const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
 
 
 const CHASE = 13; // so many steps the guards of the town run after somebody who is going away
+const HELP = 46; // the same for villagers at work in the woods and at the rocks round the town: whoever has nothing to do comes to help them
 const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
 const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
 export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
@@ -53,7 +58,7 @@ export class Game {
     this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
     if (this.mission) size = MAP_SIZE;
     if (ownMap && !this.mission) size = ownMap.size;
-    this.map = new GameMap(size, seed, ownMap && !this.mission ? ownLand(ownMap) : this.mission ? this.mission.land : place && region(place, size, age, saved ? saved.land : 0, this.rules ? this.rules.names.length : 2), !!this.mission);
+    this.map = new GameMap(size, seed, ownMap && !this.mission ? ownLand(ownMap) : this.mission ? this.mission.land : place && region(place, size, age, saved ? saved.land : 0, this.rules ? this.rules.names.length : 2, saved ? saved.bridges || [] : undefined), !!this.mission);
     size = this.map.size;
     const n = size * size;
     this.ents = [];
@@ -86,7 +91,7 @@ export class Game {
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) if (!nd.far) { this.nextId += nd.skip || 0; this.addNode(nd.type, nd.i, nd.j); }
     this.nextId += this.map.skip || 0; this.plantFar(); country(this);
-    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); }
+    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); outdoors(this); }
     else this.map.starts.slice(0, sides).forEach((s, p) => {
       const hall = this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = hall.plan ? [[4, -1], [4, 1], [-1, 4], [0, 4], [4, 4]] : [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]]; // with a court: beside the right wing and before the gateway
@@ -100,7 +105,7 @@ export class Game {
     unveil(this);
     this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
-    if (!this.mission) { stock(this); this.lore(); } // shoals of fish: js/dock.js
+    if (!this.mission) { stock(this); this.lore(); trade.inns(this); } // shoals of fish: js/dock.js
     this.updateFog();
   }
   // What everybody in a town knows without having gone there: where the nearest gold rock and the nearest quarry are. The ground round each
@@ -171,7 +176,7 @@ export class Game {
   // if the ground is free, and otherwise this hall stands alone on its old plot (look 1: the old pictures).
   addBuilding(type, owner, tx, ty, built) {
     const def = BUILDINGS[type], alone = !!def.plan && built && (SABHA.alone.includes(this.missionId) || !this.canPlace(owner, type, tx - 1, ty, true, false)); if (def.plan && built && !alone) tx -= 1;
-    const w = alone ? 4 : def.w || def.size, h = alone ? 4 : def.h || def.size, hp = Math.round(hpOf(type, this.players[owner].age) * sturdy(this.players[owner], def)), cx = tx + w / 2, cy = ty + h / 2;
+    const w = alone ? 4 : def.w || def.size, h = alone ? 4 : def.h || def.size, hp = owner < 0 ? def.hp : Math.round(hpOf(type, this.players[owner].age) * sturdy(this.players[owner], def)), cx = tx + w / 2, cy = ty + h / 2;
     if (built && (def.line || def.door)) { // the wall of a battle: the trees on its line go
       const gone = new Set(); for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) { const n = this.map.inside(i, j) && this.byId.get(this.map.occ[this.map.idx(i, j)]); if (n && n.kind === 'node') { this.kill(n); this.byId.delete(n.id); gone.add(n); } }
       if (gone.size) this.ents = this.ents.filter((e) => !gone.has(e));
@@ -187,7 +192,7 @@ export class Game {
     if (def.sacred) { e.style = this.players[owner].age; e.count = def.count; } // stays as it was begun, whatever age follows
     if (def.wharf) e.look = Math.max(0, facing(this.map, tx, ty)); // which way it looks out over the water
     this.stand(e, true);
-    if (built) this.recomputePopCap(owner);
+    if (owner < 0) e.style = 2; else if (built) this.recomputePopCap(owner);
     return e;
   }
   addUnit(type, owner, x, y) {
@@ -223,11 +228,11 @@ export class Game {
   front(b) { return b.rally ? b.rally : b.plan ? { x: b.tx + 3, y: b.ty + 7 } : { x: b.x + b.size, y: b.y + b.size }; }
   rect(e) { return { tx: e.tx, ty: e.ty, size: e.size, w: e.w, h: e.h, walkable: e.kind === 'building' && e.def.walkable }; }
   dist(u, t) {
-    if (t.kind === 'unit' && t.def.boat) return off(t, u.x, u.y) - (u.def.boat ? 0 : u.def.radius || 0);
-    if (t.kind === 'unit') return Math.hypot(t.x - u.x, t.y - u.y) - (u.def.radius || 0) - t.def.radius;
+    if (t.kind === 'unit' && t.def.boat) return off(t, u.x, u.y) - (u.def.boat ? 0 : giant.hub(u.def));
+    if (t.kind === 'unit') return Math.hypot(t.x - u.x, t.y - u.y) - giant.hub(u.def) - t.def.radius;
     const dx = Math.max(t.tx - u.x, 0, u.x - (t.tx + (t.w || t.size)));
     const dy = Math.max(t.ty - u.y, 0, u.y - (t.ty + (t.h || t.size)));
-    return Math.hypot(dx, dy) - (u.kind === 'unit' ? u.def.radius : 0);
+    return Math.hypot(dx, dy) - (u.kind === 'unit' ? giant.hub(u.def) : 0);
   }
   forUnitsNear(x, y, r, fn) {
     const c0 = Math.max(0, Math.floor((x - r) / CELL)), c1 = Math.min(this.gridW - 1, Math.floor((x + r) / CELL));
@@ -237,18 +242,19 @@ export class Game {
       for (let n = 0; n < cell.length; n++) fn(cell[n]);
     }
   }
+  shortest(u) { return this.mission ? 0 : u.def.near || 0; } // stone throwers and cannon cannot hit who stands closer than this; in open matches only, no battle changes
   findEnemyNear(e, range, unitsOnly) {
-    let best = null, bd = 1e9;
+    let best = null, bd = 1e9; const least = this.shortest(e);
     const cx = e.x, cy = e.y;
     this.forUnitsNear(cx, cy, range + 1, (v) => {
-      if (!this.foe(v.owner, e.owner) || v.dead || v.fled || (v.behind && e.owner === 0) || ((v.def.boat || v.swim || e.def.boat) && !reaches(e, v, e.def.range))) return;
-      const d = Math.hypot(v.x - cx, v.y - cy);
-      if (d <= range && d < bd) { bd = d; best = v; }
+      if (!this.foe(v.owner, e.owner) || v.dead || v.fled || v.def.caravan || (v.behind && e.owner === 0) || ((v.def.boat || v.swim || e.def.boat) && !reaches(e, v, e.def.range))) return;
+      const d = Math.hypot(v.x - cx, v.y - cy); if (least && this.dist(e, v) < least) return;
+      if (d <= range && d + (v.def.sheds && e.def.projectile && e.def.projectile !== 'ball' ? 5 : 0) < bd) { bd = d + (v.def.sheds && e.def.projectile && e.def.projectile !== 'ball' ? 5 : 0); best = v; } // arrows are not wasted on a ram's roof while anybody else is near
     });
     if (best || unitsOnly) return best;
     for (const b of this.active) {
       if (b.kind !== 'building' || b.dead || !this.foe(b.owner, e.owner) || b.def.passive || b.fled) continue;
-      const d = Math.hypot(b.x - cx, b.y - cy) - b.size / 2;
+      const d = Math.hypot(b.x - cx, b.y - cy) - b.size / 2; if (least && this.dist(e, b) < least) continue;
       if (d <= range && d + (b.def.lowly ? 99 : 0) < bd) { bd = d + (b.def.lowly ? 99 : 0); best = b; } // a watchtower last of all
     }
     return best;
@@ -308,7 +314,7 @@ export class Game {
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) {
       if ((def.plan && def.plan[j - ty][i - tx] === ' ') || this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);
-      bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] && !(told && told[map.idx(i, j)]) ? 'Nobody has been there yet. Send somebody to look first' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
+      bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] && !(told && told[map.idx(i, j)]) ? 'Nobody has been there yet. Send somebody to look first' : map.deck && map.deck[map.idx(i, j)] ? 'The bridge must stay open' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
         : !e ? 'The ground is not free here. Try a little beside it' : e.kind === 'building' ? 'Another building stands there' : e.type === 'tree' ? 'Trees stand in the way' : e.type === 'berry' ? 'A fruit grove stands in the way' : 'Rocks stand in the way');
     }
     return [...bad][0] || 'Nobody can build there';
@@ -316,11 +322,11 @@ export class Game {
   // Does only something stand here that chance has put there: a tree, a rock, an old well? It gives way when a battle is laid out (unseen): the well always, a tree or rock (wood) only for walls and gates.
   loose(i, j, wood) {
     const map = this.map; if (!map.inside(i, j)) return false; const k = map.idx(i, j), e = this.byId.get(map.occ[k]);
-    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !map.tank.has(k) && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
+    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !(map.deck && map.deck[k]) && !map.tank.has(k) && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
   }
   tileFree(owner, def, i, j, unseen) {
     const map = this.map;
-    if (!map.areaFree(i, j, 1) && !(def.door && map.inside(i, j) && this.wallAt(i, j, owner, true)) && !(unseen && this.loose(i, j, def.line || def.door))) return false;
+    if (!map.areaFree(i, j, 1) && !this.under(owner, def, i, j) && !(unseen && this.loose(i, j, def.line || def.door))) return false;
     if (owner === 0 && !unseen && !this.players[0].explored[map.idx(i, j)]) return false;
     if (def.passive && !unseen) { // nobody is walled in on the spot he stands on
       let foe = false;
@@ -329,6 +335,8 @@ export class Game {
     }
     return true;
   }
+  // The own piece on this tile whose place a new gate or wall may take: a gate goes into any wall, a bamboo gate only into a bamboo fence, and a wall is laid over a fence. Or null.
+  under(owner, def, i, j) { const e = (def.door || def.line) && this.map.inside(i, j) ? this.wallAt(i, j, owner, true) : null; return e && (def.soft ? def.door && e.def.soft : def.door || e.def.soft) ? e : null; }
   // the piece of wall or gate of this side on a tile, or null
   wallAt(i, j, owner, plain) {
     if (!this.map.inside(i, j)) return null;
@@ -336,28 +344,31 @@ export class Game {
     return e && !e.dead && e.kind === 'building' && e.owner === owner && (e.def.line || (!plain && e.def.door)) ? e : null;
   }
   // A row of wall between two tiles: straight along the map, or with one corner. Tiles that cannot be built on are left out.
-  wallLine(owner, a, b) {
-    const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]), out = [], sx = Math.sign(b[0] - a[0]), sy = Math.sign(b[1] - a[1]), def = BUILDINGS.wall;
-    const add = (i, j) => { const has = !!this.wallAt(i, j, owner); out.push({ i, j, has, ok: !has && this.tileFree(owner, def, i, j) }); };
+  wallLine(owner, a, b, type = 'wall') {
+    const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]), out = [], sx = Math.sign(b[0] - a[0]), sy = Math.sign(b[1] - a[1]), def = BUILDINGS[type];
+    const add = (i, j) => { const has = !!this.wallAt(i, j, owner) && !this.under(owner, def, i, j); out.push({ i, j, has, ok: !has && this.tileFree(owner, def, i, j) }); };
     let i = a[0], j = a[1]; add(i, j);
     const alongX = () => { while (i !== b[0]) { i += sx; add(i, j); } }, alongY = () => { while (j !== b[1]) { j += sy; add(i, j); } };
     if (dx >= dy) { alongX(); alongY(); } else { alongY(); alongX(); }
-    const n = out.filter((t) => t.ok).length, one = costOf('wall', this.players[owner].age), cost = {};
+    const n = out.filter((t) => t.ok).length, one = costOf(type, this.players[owner].age), cost = {};
     for (const k in one) cost[k] = one[k] * n;
     return { tiles: out, n, cost };
   }
-  placeLine(owner, a, b, builders) {
-    const line = this.wallLine(owner, a, b);
+  placeLine(owner, a, b, builders, type = 'wall') {
+    if (ageOf(BUILDINGS[type], this.mission) > this.players[owner].age) return 'Needs the ' + AGES[ageOf(BUILDINGS[type], this.mission)].name;
+    const bar = barred(this, owner, type); if (bar) return bar; const line = this.wallLine(owner, a, b, type);
     if (!line.n) return 'Cannot build there';
     const miss = this.missing(owner, line.cost);
     if (miss) return 'Not enough ' + resWord(miss);
     this.pay(owner, line.cost);
-    const row = line.tiles.filter((t) => t.ok).map((t) => this.addBuilding('wall', owner, t.i, t.j, false)), crew = (builders || []).filter((u) => u.type === 'villager');
+    const row = line.tiles.filter((t) => t.ok).map((t) => { this.lift(owner, type, t.i, t.j); return this.addBuilding(type, owner, t.i, t.j, false); }), crew = (builders || []).filter((u) => u.type === 'villager');
     // the builders spread along the row, and each then goes on to the nearest piece that is not finished
     crew.forEach((u, n) => this.cmdBuild([u], row[Math.min(row.length - 1, Math.floor(((n + 0.5) * row.length) / crew.length))]));
     this.stepAside(row);
     return row;
   }
+  // what a new gate or wall takes the place of goes
+  lift(owner, type, tx, ty) { const def = BUILDINGS[type]; for (let j = 0; j < (def.h || 1); j++) for (let i = 0; i < (def.w || 1); i++) { const w = this.under(owner, def, tx + i, ty + j); if (w) { w.dead = true; this.stand(w, false); } } }
   // people standing idle or at work where something is going to be built walk off it, and then go on with what they did
   stepAside(blds) {
     const ids = new Set(blds.map((b) => b.id));
@@ -427,7 +438,7 @@ export class Game {
     let fx = x - mx, fy = y - my, far = Math.hypot(fx, fy);
     if (far < 1.5) { const u = units[0]; fx = Math.cos(u.dir * Math.PI / 4); fy = Math.sin(u.dir * Math.PI / 4); far = 1; } // on the spot: as they look now
     const q = Math.round(Math.atan2(fy, fx) / (Math.PI / 4)) * Math.PI / 4, look = ((Math.round(q / (Math.PI / 4)) % 8) + 8) % 8; fx = Math.cos(q); fy = Math.sin(q); // one of the eight ways a man can look
-    const rank = (u) => ({ inf: 0, villager: 0, elephant: 1, chariot: 2, cav: 2, archer: 3, gun: u.def.front ? 1 : 4 }[u.def.cls] ?? 2), side = (u) => (u.y - my) * fx - (u.x - mx) * fy, tall = (Math.abs(fx + fy) / 1.415) ** 2, more = 1 + 0.15 * tall, gap = (u) => u.def.boat ? u.def.beam * 1.2 : Math.max(0.64, u.def.space * 1.55, u.def.space > 0.55 ? u.def.space * 2.3 : 0) * (1.15 - 0.15 * tall); // one behind the other on the screen they need more room to be seen, whichever way they look: more, between the rows
+    const rank = (u) => ({ inf: 0, villager: 0, elephant: 1, chariot: 2, cav: 2, archer: 3, gun: u.def.front ? (u.def.great ? 1.5 : 1) : 4 }[u.def.cls] ?? 2), side = (u) => (u.y - my) * fx - (u.x - mx) * fy, tall = (Math.abs(fx + fy) / 1.415) ** 2, more = 1 + 0.15 * tall, gap = (u) => u.def.boat ? u.def.beam * 1.2 : Math.max(0.64, u.def.space * 1.55, u.def.space > 0.55 ? u.def.space * 2.3 : 0) * (1.15 - 0.15 * tall); // one behind the other on the screen they need more room to be seen, whichever way they look: more, between the rows
     const line = [...units].sort((a, b) => rank(a) - rank(b) || gap(b) - gap(a) || a.id - b.id), all = line.reduce((a, u) => a + (u.def.boat ? u.def.long * u.def.beam * 1.5 : gap(u) * more), 0), wide = Math.max(3.2, Math.min(17, Math.sqrt(line.reduce((a, u) => a + gap(u) ** 2, 0) * 2.4))); // broader than deep
     // the ground round the spot, by steps from it
     const R = Math.ceil(wide / 2 + Math.sqrt(all) + 6), W = 2 * R + 1, steps = new Int16Array(W * W).fill(-1), row = [R * W + R]; steps[row[0]] = 0;
@@ -440,9 +451,9 @@ export class Game {
       for (let r = 0; k < n && r < 60 && back < R * 1.4; r++) {
         const deep = line[k].def.boat ? line[k].def.long * 1.1 : gap(line[k]) * more / (1.15 - 0.15 * tall), men = []; let s = -wide / 2, last = null;
         while (k < n && s <= wide / 2 + 0.01) {
-          const u = line[k], g = gap(u); if (last !== null && rank(u) !== last && men.length && n - k > 3 && s > -wide / 6) break; // the next kind begins a row of its own
+          const u = line[k], g = gap(u); if (last !== null && rank(u) !== last && men.length && ((n - k > 3 && s > -wide / 6) || u.def.great || men[0].u.def.great)) break; // the next kind begins a row of its own
           const p = s + g / 2, px = cx - fx * (back + deep / 2) - fy * p, py = cy - fy * (back + deep / 2) + fx * p; if (p + g / 2 > wide / 2 + 0.6) break;
-          if (free || (good(px, py) && (!u.def.boat || lies(map, u.def, px, py, look)))) { men.push({ u, p, px, py }); last = rank(u); k++; s += g; } else s += 0.5;
+          if (free || (good(px, py) && giant.roomy(this, u, px, py) && (!u.def.boat || lies(map, u.def, px, py, look)))) { men.push({ u, p, px, py }); last = rank(u); k++; s += g; } else s += 0.5;
         }
         if (men.length) rows.push(men);
         back += deep;
@@ -451,14 +462,14 @@ export class Game {
     };
     const [, end] = lay(0, true), [got] = lay(-end / 2, false);
     for (const men of rows) { // a short row stands in the middle; whoever comes from the left stands on the left
-      const off = men.length > 1 || rows.length > 1 ? -(men[0].p + men[men.length - 1].p) / 2 : -men[0].p, moved = men.map((m) => [m.px - fy * off, m.py + fx * off]), ok = moved.every(([a, b], k) => good(a, b) && (!men[k].u.def.boat || lies(map, men[k].u.def, a, b, look))), kinds = new Map();
+      const off = men.length > 1 || rows.length > 1 ? -(men[0].p + men[men.length - 1].p) / 2 : -men[0].p, moved = men.map((m) => [m.px - fy * off, m.py + fx * off]), ok = moved.every(([a, b], k) => good(a, b) && giant.roomy(this, men[k].u, a, b) && (!men[k].u.def.boat || lies(map, men[k].u.def, a, b, look))), kinds = new Map();
       for (const m of men) { const g = gap(m.u); if (!kinds.has(g)) kinds.set(g, []); kinds.get(g).push(m.u); } // only men of the same breadth change places
       for (const l of kinds.values()) l.sort((a, b) => side(a) - side(b));
       men.forEach((m, k) => out.set(kinds.get(gap(m.u)).shift(), { x: ok ? moved[k][0] : m.px, y: ok ? moved[k][1] : m.py, look }));
     }
     if (got < n) { // too narrow for rows: the rest on any free ground, the nearest first
       const taken = [...out].map(([u, p]) => ({ x: p.x, y: p.y, r: Game.roomOf(u.def) })), rest = line.filter((u) => !out.has(u));
-      for (const close of [0, 1]) for (const c of row) for (const [di, dj] of [[0.25, 0.25], [0.75, 0.75], [0.75, 0.25], [0.25, 0.75]]) { if (!rest.length) break; const a = c % W, px = at[0] - R + a + di, py = at[1] - R + (c - a) / W + dj; const q = Game.roomOf(rest[0].def); if (rest[0].def.boat && !close && !lies(map, rest[0].def, px, py, look)) continue; if (rest[0].def.boat ? taken.some((t) => Math.abs((t.x - px) * fx + (t.y - py) * fy) < rest[0].def.long * (close ? 0.8 : 1.05) && Math.abs((t.y - py) * fx - (t.x - px) * fy) < rest[0].def.beam * (close ? 0.9 : 1.1)) : taken.some((t) => Math.hypot(t.x - px, t.y - py) < (close ? Math.max(0.48, rest[0].def.space * 1.1) : q + t.r))) continue; taken.push({ x: px, y: py, r: q }); out.set(rest.shift(), { x: px, y: py, look }); }
+      for (const close of [0, 1]) for (const c of row) for (const [di, dj] of [[0.25, 0.25], [0.75, 0.75], [0.75, 0.25], [0.25, 0.75]]) { if (!rest.length) break; const a = c % W, px = at[0] - R + a + di, py = at[1] - R + (c - a) / W + dj; const q = Game.roomOf(rest[0].def); if (!close && !giant.roomy(this, rest[0], px, py)) continue; if (rest[0].def.boat && !close && !lies(map, rest[0].def, px, py, look)) continue; if (rest[0].def.boat ? taken.some((t) => Math.abs((t.x - px) * fx + (t.y - py) * fy) < rest[0].def.long * (close ? 0.8 : 1.05) && Math.abs((t.y - py) * fx - (t.x - px) * fy) < rest[0].def.beam * (close ? 0.9 : 1.1)) : taken.some((t) => Math.hypot(t.x - px, t.y - py) < (close && !rest[0].def.great ? Math.max(0.48, rest[0].def.space * 1.1) : (q + t.r) * (close ? 0.85 : 1)))) continue; taken.push({ x: px, y: py, r: q }); out.set(rest.shift(), { x: px, y: py, look }); }
     }
     return out;
   }
@@ -466,14 +477,16 @@ export class Game {
   cmdAttack(units, target) {
     units = this.heeds(units);
     if (target.kind !== 'unit' && target.kind !== 'building') return; // no animal is ever attacked by an army
-    if (target.def.sacred || target.def.unarmed) { this.cmdMove(units, target.x, target.y, true); return; } // it cannot be harmed, only surrounded
+    if (target.def.caravan) { const men = units.filter((u) => u.def.atk > 0 && u.def.cls !== 'villager' && !u.def.walls); for (const u of men) { u.order = { t: 'rob', id: target.id, x: u.x, y: u.y }; u.path = null; } return; } // js/trade.js: its goods are taken, nobody is struck
+    if (target.def.sacred || target.def.unarmed || target.def.inn) { this.cmdMove(units, target.x, target.y, true); return; } // it cannot be harmed, only surrounded
     if (target.fled && target.owner !== units[0]?.owner) { this.cmdMove(units, target.x, target.y, target.prize === 2); return; } // it cannot be struck: the men go and stand beside it (tents burn that way, js/missions/shivaji_hills.js)
     if (target.kind === 'building' && target.def.atk > 0 && target.built && units.some((u) => u.def.cls === 'villager')) { // villagers do not run under the arrows of a tower or hall: they would die there without a word
       units = units.filter((u) => u.def.cls !== 'villager'); if (target.owner !== 0 && !(this.time < this.shyT)) { this.shyT = this.time + 8; this.events.push({ type: 'say', text: `Villagers will not attack the ${target.def.name}: it shoots. Send soldiers.`, bad: false }); } if (!units.length) return;
     }
     if (target.behind && units[0]?.owner === 0) { this.cmdMove(units, target.x, target.y, true); return; } // his guard stands around him (behind, set by the battle): the men beat the guard on the way to him
     if (target.spared && units.length) target = this.meant(units[0], target, 1e9);
-    const bare = units.filter((u) => !(u.def.atk > 0)); if (bare.length) { this.cmdMove(bare, target.x, target.y, false); units = units.filter((u) => u.def.atk > 0); } // who carries no weapon walks there and does not strike
+    if (target.kind !== 'building') { const rams = units.filter((u) => u.def.walls); if (rams.length) { this.cmdMove(rams, target.x, target.y, true); units = units.filter((u) => !u.def.walls); if (!units.length) return; } } // a ram strikes only buildings
+    const bare = units.filter((u) => !(u.def.atk > 0)); if (bare.length) { const docs = bare.filter((u) => u.def.heals), rest = bare.filter((u) => !u.def.heals); for (const u of docs) { const d = Math.hypot(target.x - u.x, target.y - u.y), k = Math.max(0, d - 6) / (d || 1); if (k) this.cmdMove([u], u.x + (target.x - u.x) * k, u.y + (target.y - u.y) * k, true); } if (rest.length) this.cmdMove(rest, target.x, target.y, false); units = units.filter((u) => u.def.atk > 0); } // who carries no weapon walks there and does not strike
     for (const u of units) { if (this.mission && this.mission.aim && this.mission.aim(this, u, target.x, target.y)) continue; if (u.vain) { if (u.owner && u.vain.id === target.id && this.time < u.vain.t) continue; delete u.vain; } u.order = { t: 'attack', id: target.id }; u.path = null; u.repathT = 0; }
   }
   cmdGather(units, node) {
@@ -614,7 +627,7 @@ export class Game {
   // A wounded soldier who stands idle beside his own hall gets well by and by.
   recover(u, dt) {
     if (u.hp >= u.maxHp || this.mission || this.time - (u.lastHit ?? -99) < 10) return;
-    const part = mending(this.players[u.owner], this.active.some((b) => b.type === 'town' && b.owner === u.owner && b.built && !b.dead && this.dist(u, b) < 7)); // js/vidya.js: surgeons heal anywhere, herbs faster
+    const part = mending(this.players[u.owner], this.active.some((b) => (b.type === 'town' || b.def.cares) && b.owner === u.owner && b.built && !b.dead && this.dist(u, b) < 7)); // js/vidya.js: surgeons heal anywhere, herbs faster
     if (part) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * part * dt);
   }
   // Pursue (as everybody does from the start) or hold ground: strike what comes within reach, never run after it. An order to attack somebody is obeyed all the same.
@@ -628,7 +641,7 @@ export class Game {
   leash(u) { return range(this.players[u.owner], u.def) + (u.def.hero ? LEASH : u.firm ? STEP : ROAM); }
   within(u, t) { const p = u.stay; return !p || !this.tied(u) || this.dist({ ...u, x: p.x, y: p.y }, t) <= this.leash(u); }
   // Open match: who stood in the town without an order comes back when an enemy leaves it. watchAt: where he stood.
-  posted(u) { if (this.mission || u.owner !== 0 || u.watchAt || u.def.cls === 'villager' || this.tied(u)) return; if (this.inTown(u, TOWN)) u.watchAt = { x: u.x, y: u.y }; }
+  posted(u) { if (this.mission || u.owner !== 0 || u.watchAt || u.def.cls === 'villager' || this.tied(u)) return; if (this.inTown(u, HELP)) u.watchAt = { x: u.x, y: u.y }; }
   inTown(e, r) { return this.active.some((b) => b.type === 'town' && b.owner === 0 && !b.dead && Math.hypot(b.x - e.x, b.y - e.y) < r); }
   toPost(u) { const p = u.watchAt; delete u.watchAt; u.path = null; u.order = p && Math.hypot(u.x - p.x, u.y - p.y) > 2 ? { t: 'move', x: p.x, y: p.y, auto: true } : null; }
   homeward(u) { // true when he has set out for it
@@ -641,8 +654,15 @@ export class Game {
   meant(u, t, far = 40) { if (!t || !t.spared || u.owner !== 0 || t.owner === 0) return t; const q = this.byId.get(t.spared); return q && !q.dead && !q.fled && q.owner !== 0 && (far > 99 || (Math.hypot(q.x - u.x, q.y - u.y) < far && (u.order || this.within(u, q)))) ? q : t; }
   // The enemy he goes for by himself.
   foeFor(u) { const t = this.meant(u, this.foeNear(u)); return t && u.vain && u.vain.id === t.id && this.time < u.vain.t && this.dist(u, t) > range(this.players[u.owner], u.def) ? null : t; } // vain: to him he found no way just now
+  // A ram strikes nothing but buildings: the nearest one in sight, houses that shoot first.
+  wallNear(u) {
+    const far = sight(this.players[u.owner], u.def); let best = null, low = far + 1;
+    for (const e of this.active) if (e.kind === 'building' && !e.dead && !e.def.sacred && !e.def.walkable && !e.def.passive && e.type !== 'farm' && this.foe(e.owner, u.owner)) { const d = this.dist(u, e) - (e.def.atk ? 1.5 : 0); if (d < low && (!u.firm || d < 1) && (u.owner || e.seen)) { low = d; best = e; } }
+    return best;
+  }
   foeNear(u) {
-    if (u.def.fishes) return null; // it has no weapon
+    if (u.def.fishes || u.def.heals) return null; // they have no weapon
+    if (u.def.walls) return this.wallNear(u);
     if (u.vyuha && orders.lying(u)) return null; // he lies in wait
     if (this.tied(u) && u.stay && !u.order) { const t = this.findEnemyNear(u, Math.min(sight(this.players[u.owner], u.def), this.leash(u) + 2)); return t && this.within(u, t) && (!u.firm || this.steps(u) || this.dist(u, t) <= range(this.players[u.owner], u.def) + 0.05) ? t : null; }
     if (!u.firm) return this.mission || u.def.projectile || u.def.cls === 'villager' ? this.findEnemyNear(u, sight(this.players[u.owner], u.def)) : this.freeFoe(u, u.def.los);
@@ -655,7 +675,7 @@ export class Game {
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
     if (IMPROVEMENTS[type]) { if (!offers(this, b).includes(type)) return 'You have that already'; }
     else if (UNITS[type] && this.mission && this.mission.raises) { if (!this.trains(b).includes(type)) return 'Not in this battle'; } // raises: what each building trains in this battle
-    else if (UNITS[type]) { if ((def.own || def.rest) && !mayTrain(this, b.owner, type)) return `Your kingdom has no ${def.name}`; if (ageOf(def, this.mission) > p.age) return 'Opens in the ' + AGES[ageOf(def, this.mission)].name; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
+    else if (UNITS[type]) { if ((def.own || def.rest || def.openly) && !mayTrain(this, b.owner, type)) return `Your kingdom has no ${def.name}`; if (ageOf(def, this.mission) > p.age) return 'Needs the ' + AGES[ageOf(def, this.mission)].name; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
     else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
@@ -669,15 +689,15 @@ export class Game {
   // What belongs to this building but to a later age (open matches): the menu shows it, dimmed, with the name of that age.
   shut(b) { const age = this.players[b.owner].age; return this.mission ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t]) > age); }
   // what this building can train in its owner's age
-  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); if (b.type === 'town' && !own.includes('villager') && this.task?.village) return ['villager', ...own]; return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t], this.mission) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); if (b.type === 'town' && !own.includes('villager') && this.task?.village) return ['villager', ...own]; return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || (!this.mission && b.def.sends) || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t], this.mission) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
   // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
   // Only in open matches: the battles are balanced without it.
   freeFoe(u, far) {
     let best = null, low = 1e9;
     this.forUnitsNear(u.x, u.y, far + 1, (v) => {
-      if (!this.foe(v.owner, u.owner) || v.dead || v.fled) return;
+      if (!this.foe(v.owner, u.owner) || v.dead || v.fled || v.def.caravan) return;
       const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > far) return;
-      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.radius > 0.5 ? 5 : 3)) * 1.1 - (mine ? 0.8 : 0);
+      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.great ? 9 : v.def.radius > 0.5 ? 5 : 3)) * 1.1 - (mine ? 0.8 : 0);
       if (s < low) { low = s; best = v; }
     });
     return best || this.findEnemyNear(u, far);
@@ -688,7 +708,7 @@ export class Game {
   static air = 1.35; // his own people leave a hero so much more room, so that he can be seen
   roomAt(u, x, y, part = 1, standing = false) {
     let ok = true; const su = u.def.space, k = Game.berth * part;
-    this.forUnitsNear(x, y, su + (standing ? 1.2 : 3.2), (v) => {
+    this.forUnitsNear(x, y, su + (standing ? 1.6 : 3.2), (v) => {
       if (!ok || v === u || v.dead) return;
       if (v.owner !== u.owner) { if (Math.hypot(v.x - x, v.y - y) < (u.def.radius + v.def.radius) * 1.25 * part) ok = false; return; }
       const w = v.path ? !standing && v.berth && v.order && v.order.t === 'attack' ? v.berth : null : v; if (w && Math.hypot(w.x - x, w.y - y) < (su + v.def.space) * k * (u.def.hero || v.def.hero ? Game.air : 1)) ok = false;
@@ -697,7 +717,7 @@ export class Game {
   }
   // A free place from which u can strike t, the nearest side first; archers look along the arc on which they stand.
   berthAt(u, t) {
-    const near = u.def.radius + t.def.radius, now = Math.hypot(u.x - t.x, u.y - t.y), far = range(this.players[u.owner], u.def), shoots = !!u.def.projectile, R = shoots ? Math.min(now, near + far * 0.95) : near + far * 0.85, a = Math.atan2(u.y - t.y, u.x - t.x), step = Math.min(0.6, (u.def.space * Game.berth) / Math.max(0.5, R)), most = shoots ? 8 : Math.floor(Math.PI / step), way = u.id % 2 ? 1 : -1;
+    const near = giant.hub(u.def) + t.def.radius, now = Math.hypot(u.x - t.x, u.y - t.y), far = range(this.players[u.owner], u.def), shoots = !!u.def.projectile, R = shoots ? Math.min(now, near + far * 0.95) : near + far * 0.85, a = Math.atan2(u.y - t.y, u.x - t.x), step = Math.min(0.6, (u.def.space * Game.berth) / Math.max(0.5, R)), most = shoots ? 8 : Math.floor(Math.PI / step), way = u.id % 2 ? 1 : -1;
     for (const part of [1, 0.64]) { let shut = 0;
     for (let n = 0; n <= most * 2; n++) {
       const b = a + (n % 2 ? way : -way) * Math.ceil(n / 2) * step, x = t.x + Math.cos(b) * R, y = t.y + Math.sin(b) * R;
@@ -715,11 +735,12 @@ export class Game {
   advancing(owner) { return this.active.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => q.type.startsWith('age'))); }
   get lastAge() { return (this.mission && (this.mission.lastAge || (this.mission.village && this.players[0].age))) || AGE_MAX; } // no battle outgrows its own time
   lacksFor(owner) { // what still has to be built before the next age, by name
-    const has = this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead); return has ? 'First build one more building that trains soldiers: an Archery Range or a Stable' : 'First build a Barracks, and an Archery Range or a Stable';
+    const has = this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead); return has ? 'First build one more building that trains soldiers: an Archery Yard or a Stable' : 'First build a Barracks, and an Archery Yard or a Stable';
   }
+  lacksShort(owner) { return this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead) ? 'Needs Archery or a Stable' : 'Needs a Barracks'; } // the same in a few words, for the button
   readyToAdvance(owner) {
     if (this.players[owner].age >= this.lastAge) return false;
-    const has = new Set(this.active.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town' && !e.def.wharf).map((e) => e.type));
+    const has = new Set(this.active.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town' && !e.def.wharf && !e.def.cares).map((e) => e.type));
     return has.has('barracks') && has.size >= 2;
   }
   enterAge(owner, age) {
@@ -737,7 +758,7 @@ export class Game {
   }
   placeBuilding(owner, type, tx, ty, builders) {
     const def = BUILDINGS[type], cost = this.costFor(owner, type);
-    if (ageOf(def, this.mission) > this.players[owner].age) return 'Opens in the ' + AGES[ageOf(def, this.mission)].name;
+    if (ageOf(def, this.mission) > this.players[owner].age) return 'Needs the ' + AGES[ageOf(def, this.mission)].name;
     const bar = barred(this, owner, type); if (bar) return bar; if (def.wharf && !navigable(this)) return this.mission ? 'Not in this battle' : 'No water here is broad enough for boats';
     if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && type !== 'town' && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
     if (def.one && this.active.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead)) return `You already have a ${def.name}`;
@@ -747,14 +768,17 @@ export class Game {
     const miss = this.missing(owner, cost);
     if (miss) return 'Not enough ' + resWord(miss);
     this.pay(owner, cost);
-    if (def.door) for (let j = 0; j < def.h; j++) for (let i = 0; i < def.w; i++) { const w = this.wallAt(tx + i, ty + j, owner, true); if (w) { w.dead = true; this.stand(w, false); } } // the gate takes the place of the wall
-    const b = this.addBuilding(type, owner, tx, ty, false); if (cost === NEW_HALL) b.paid = cost; // what comes back if it is given up
+    if (def.door || def.line) this.lift(owner, type, tx, ty); // the gate takes the place of the wall
+    const b = this.addBuilding(type, owner, tx, ty, false); if (cost !== def.cost) b.paid = cost; // what comes back if it is given up
     // whoever is in the middle of another house close by finishes that first: afterwards he goes on to this one by himself (updateBuild). Nobody leaves a begun house standing
     if (builders && builders.length) this.cmdBuild(owner === 0 && !def.line && !def.door && type !== 'town' ? builders.filter((u) => { const w = u.order && u.order.t === 'build' && this.byId.get(u.order.id); return !(w && !w.dead && !w.built && w.progress > 0 && Math.hypot(w.x - b.x, w.y - b.y) < 12); }) : builders, b);
     this.stepAside([b]);
     if (def.sacred) this.tell(b, 'begun');
     return b;
   }
+  // What comes back when a building that is not finished is given up: the part that is not built yet, of the price that was paid.
+  unbuilt(b) { const cost = b.paid || costOf(b.type, this.players[b.owner].age), back = {}; if (b.built) return back; for (const k in cost) { const n = Math.floor(cost[k] * (1 - Math.min(1, b.progress))); if (n > 0) back[k] = n; } return back; }
+  cmdGiveUp(b) { if (!b || b.dead || b.built || b.kind !== 'building') return null; const back = this.unbuilt(b); this.pay(b.owner, back, 1); b.sent = true; this.kill(b); return back; }
   hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead); }
   // Sell or buy a lot of one resource. Returns what stands in the way, or null.
   cmdTrade(owner, way, res) { if (!this.hasMarket(owner)) return 'Build a market first'; const no = deal(this.players[owner], way, res); if (!no) traded(this, owner); return no; }
@@ -782,11 +806,11 @@ export class Game {
     for (let n = 0, len = list.length; n < len; n++) {
       const e = list[n];
       if (e.dead) continue;
-      if (e.kind === 'unit') this.updateUnit(e, dt);
+      if (e.kind === 'unit') { const dir = e.dir; this.updateUnit(e, dt); if (e.def.great) giant.turned(this, e, dir); }
       else if (e.kind === 'building') this.updateBuilding(e, dt);
       else if (e.kind === 'beast') this.herds.step(e, dt);
     }
-    if (!this.mission) mendBoats(this, dt);
+    if (!this.mission) { mendBoats(this, dt); trade.step(this, dt); }
     this.separate(); this.trod.step(this);
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
@@ -813,7 +837,7 @@ export class Game {
   lookTo(u, dir) { if (u.def.boat) u.bound = dir; else u.dir = dir; } // a boat needs its time to come round
   pathTo(u, goal) {
     u.goal = goal; u.place = null; this.map.now = this.time;
-    u.path = this.map.findPath(u.x, u.y, goal, via(u));
+    u.path = this.map.findPath(u.x, u.y, goal, giant.way(u));
     u.pathI = 0;
     u.short = !this.map.reached; // the way ends before the goal
   }
@@ -829,7 +853,8 @@ export class Game {
       if ((u.aimT > (row ? 2.2 : 0.7) && far < 2.6) || (last && !row && u.aimT > 1.6 && far < 6)) { u.aimT = 0; if (++u.pathI >= u.path.length) return true; } // 6: sixty men sent to one spot fill so much round it
     }
     if (far < 5 && u.pathI === u.path.length - 1) room.arrive(this, u, far); // somebody stands there already: to a free place beside him
-    else if (far < 0.8 && Math.abs(u.veer) > 0.05 && u.path[u.pathI + 1] && this.map.lineClear(u.x, u.y, u.path[u.pathI + 1].x, u.path[u.pathI + 1].y, via(u))) u.pathI++; // in a crowd not everybody has to touch the same corner
+    else if (far < 0.8 && Math.abs(u.veer) > 0.05 && u.path[u.pathI + 1] && this.map.lineClear(u.x, u.y, u.path[u.pathI + 1].x, u.path[u.pathI + 1].y, giant.way(u))) u.pathI++; // in a crowd not everybody has to touch the same corner
+    if (u.waits > this.time) { u.aimT = 0; this.setAnim(u, 'idle'); return false; } // a great machine lets another one go first
     let rem = this.speedOf(u) * dt;
     while (rem > 0 && u.pathI < u.path.length) {
       const w = u.path[u.pathI], dx = w.x - u.x, dy = w.y - u.y, d = Math.hypot(dx, dy);
@@ -865,8 +890,8 @@ export class Game {
     if (this.map.work > BUSY) return true; // the next moment is early enough to ask
     let b = null; // where others are at work already he helps them
     this.forUnitsNear(u.x, u.y, 7, (v) => { const w = v.owner === u.owner && v !== u && !v.dead && v.order && v.order.t === 'attack' && v.order.breach && this.byId.get(v.order.id); if (w && !w.dead && !b) b = w; });
-    b = b || this.byId.get(this.map.findPath(u.x, u.y, goal, via(u), (id) => { const w = this.byId.get(id); return w ? 4 + (w.hp / 60) * (w.def.sacred || w.fled ? 99 : 1) : 4; })); // the weakest place, if it is not too far round
-    if (!b || b.kind !== 'building' || !this.foe(b.owner, u.owner) || b.def.sacred || b.fled || b.id === o.id) return false; // fled: the battle has taken it out of the fight, nobody strikes at it
+    b = b || this.byId.get(this.map.findPath(u.x, u.y, goal, via(u), (id) => { const w = this.byId.get(id); return w ? 4 + (w.hp / 60) * (w.def.sacred || w.def.inn || w.fled ? 99 : 1) : 4; })); // the weakest place, if it is not too far round
+    if (!b || b.kind !== 'building' || !this.foe(b.owner, u.owner) || b.def.sacred || b.def.inn || b.fled || b.id === o.id) return false; // fled: the battle has taken it out of the fight, nobody strikes at it
     u.order = { t: 'attack', id: b.id, breach: true, resume: o }; u.path = null; u.repathT = 0;
     return true;
   }
@@ -898,7 +923,7 @@ export class Game {
   reachable(u, far, but = 0, room = false) {
     const M = this.map, N = M.size, who = via(u), at = new Map();
     for (const e of this.active) {
-      if (e.dead || e.fled || e.housed || e.id === but || !this.foe(e.owner, u.owner) || (u.vain && u.vain.id === e.id && this.time < u.vain.t) || (e.kind === 'unit' ? (e.behind && u.owner === 0) || e.def.boat || this.meant(u, e) !== e : e.kind !== 'building' || room || e.def.sacred) || this.dist(u, e) > far) continue;
+      if (e.dead || e.fled || e.housed || e.def.caravan || e.def.inn || e.id === but || !this.foe(e.owner, u.owner) || (u.vain && u.vain.id === e.id && this.time < u.vain.t) || (e.kind === 'unit' ? (e.behind && u.owner === 0) || e.def.boat || this.meant(u, e) !== e : e.kind !== 'building' || room || e.def.sacred) || this.dist(u, e) > far) continue;
       if (e.kind === 'unit') { if (!room || this.berthAt(u, e)) at.set(Math.floor(e.y) * N + Math.floor(e.x), e); continue; }
       const w = e.w || e.size, h = e.h || e.size; for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) if (x < 0 || y < 0 || x === w || y === h) { const k = (e.ty + y) * N + e.tx + x; if (!at.has(k)) at.set(k, e); }
     }
@@ -938,6 +963,7 @@ export class Game {
     }
     if (u.aside && room.stepOn(this, u, dt)) return;
     if ((u.order || u.astray) && (u.stoodT = (u.stoodT ?? (u.id % 30) / 30) - dt) <= 0) { u.stoodT = 1; if (u.def.cls !== 'villager' && !u.def.boat) this.unstick(u); }
+    if (u.def.heals && (!u.order || u.order.t === 'amove' || u.order.t === 'guard' || (u.order.t === 'move' && u.order.auto)) && healing.step(this, u, dt)) return;
     const o = u.order;
     if (u.stay && u.stay.lx !== undefined && Math.hypot(u.x - u.stay.lx, u.y - u.stay.ly) > 2) u.stay = null; // the battle has set him somewhere else
     if (this.tied(u)) { if (!o) u.stay ||= { x: u.x, y: u.y }; else if (!o.auto) u.stay = null; if (u.stay) { u.stay.lx = u.x; u.stay.ly = u.y; } }
@@ -952,7 +978,7 @@ export class Game {
           if (!t && u.watchAt) { this.toPost(u); return; }
           if (t) { this.posted(u); u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
         }
-      }
+      } else if (!u.fled && Math.floor((this.time + u.id * 0.13) * 2) !== Math.floor((this.time + u.id * 0.13 - dt) * 2) && this.outside(u)) return; // the same for a villager, twice a second (no clock of his own: scanT would shift what he does later)
       return;
     }
     switch (o.t) {
@@ -986,6 +1012,9 @@ export class Game {
       case 'form': orders.marchStep(this, u, o, dt); break;
       case 'guard': orders.guardStep(this, u, o, dt); break;
       case 'attack': this.doAttack(u, o, dt); break;
+      case 'tend': healing.tend(this, u, o, dt); break;
+      case 'trade': trade.carts(this, u, o, dt); break;
+      case 'rob': trade.rob(this, u, o, dt); break;
       case 'gather': this.doGather(u, o, dt); break;
       case 'fish': fishing(this, u, o, dt); break;
       case 'board': goAboard(this, u, o, dt); break;
@@ -1005,25 +1034,26 @@ export class Game {
     if (o.from && Math.hypot(u.x - o.from.x, u.y - o.from.y) > 7) { u.order = o.resume; u.path = null; return; } // he does not run after him: back to the building
     if (o.resume && o.resume.t === 'guard' && orders.leash(this, u, o, t)) return; // a guard does not leave his charge far behind
     if (u.def.boat) { battle(this, u, o, dt, t, range(this.players[u.owner], u.def)); return; }
-    if (o.breach && (u.lookT = (u.lookT || 2 + (u.id % 5) * 0.4) - dt) <= 0) { // once there is a hole somewhere, through it
+    if (o.breach && !o.storm && (u.lookT = (u.lookT || 2 + (u.id % 5) * 0.4) - dt) <= 0) { // once there is a hole somewhere, through it
       u.lookT = 3;
       const q = o.resume, k = q && (q.t === 'amove' ? q : this.byId.get(q.id));
       if (k && !k.dead) { this.map.findPath(u.x, u.y, k.kind === 'building' ? this.rect(k) : { x: k.x, y: k.y }, via(u)); if (this.map.reached) { u.order = q; u.path = null; u.repathT = 0; return; } }
     }
-    if (!(u.def.atk > 0)) { u.order = null; u.path = null; if (!o.auto) this.cmdMove([u], t.x, t.y, false); return; } // no weapon: an order to attack, however it came, is a walk to that place
+    if (!(u.def.atk > 0) || (u.def.walls && t.kind !== 'building')) { u.order = null; u.path = null; if (!o.auto) this.cmdMove([u], t.x, t.y, false); return; } // no weapon: an order to attack, however it came, is a walk to that place
     if (t.behind && u.owner === 0) { if (o.resume) { u.order = o.resume; u.path = null; } else if (o.auto) { u.order = null; u.path = null; u.scanT = 0; } else this.cmdMove([u], t.x, t.y, true); return; } // his guard has closed around him
-    if (u.watchAt) { if (!o.auto) delete u.watchAt; else if (t.kind === 'unit' && !this.inTown(t, TOWN + 4)) { this.toPost(u); return; } } // he is driven off: nobody runs after him across the land
+    if (u.watchAt) { if (!o.auto) delete u.watchAt; else if (t.kind === 'unit' && !this.inTown(t, HELP + 4)) { this.toPost(u); return; } } // he is driven off: nobody runs after him across the land
     if (u.watchAt && t.kind === 'unit') { // nor through the whole town after somebody who strikes nobody any more
       if (!t.order || t.order.t === 'attack' || t.path === null) delete o.run; else { o.run ||= { x: u.x, y: u.y }; if (Math.hypot(u.x - o.run.x, u.y - o.run.y) > CHASE) { this.toPost(u); u.scanT = 3; return; } }
     }
     const d = this.dist(u, t), far = range(this.players[u.owner], u.def);
     const duel = t.kind === 'unit' && u.def.cls !== 'villager' && !u.firm && !u.machine && !o.breach, stands = !u.path && (u.anim === 'attack' || u.anim === 'guard');
+    if (u.def.near && (u.back || d < this.shortest(u)) && this.tooClose(u, o, t, d, dt)) return;
     const press = t.kind === 'building' && !t.def.line && !t.def.door && !u.def.projectile && !u.machine && !u.firm && !o.breach; // round a house or a tent everybody stands on ground of his own, up to three rows deep, and strikes from there: nobody on top of another
     if (press && (o.spot || (d <= far + 0.05 && o.at !== t.id)) && !room.atWork(this, u, o, t, dt, 3, far + 0.9)) return;
     if (d <= (press && o.at === t.id ? far + 0.95 : far + (stands ? 0.3 : 0.05)) && (!duel || stands || this.roomAt(u, u.x, u.y, u.berth && u.berth.tight ? 0.6 : u.def.projectile || t.path ? 0.8 : 0.9, true) || (o.tight && u.def.projectile))) { // who has begun to fight stays where he is, though the other moves a little
       u.path = null;
       this.face(u, t.x - u.x, t.y - u.y);
-      if (u.cooldown <= 0) {
+      if (u.cooldown <= 0 && giant.looks(u)) {
         u.cooldown = u.def.cooldown * reload(this.players[u.owner], u.def);
         u.anim = 'attack'; u.animT = 0; u.blow = (u.blow || 0) + 1;
         u.swing = { id: t.id, t: 0.32 };
@@ -1046,7 +1076,7 @@ export class Game {
       let to = this.berthAt(u, t);
       const turn = (v) => { if (v === t) return; if (o.auto || o.resume) o.id = v.id; else u.order = { t: 'attack', id: v.id, resume: o }; }; // sent at this very one: he comes back to him afterwards
       if (!to && !u.def.projectile) { // no room at this one: at another near him
-        const near = []; this.forUnitsNear(u.x, u.y, 8, (v) => { if (v !== t && this.foe(v.owner, u.owner) && !v.dead && !v.fled && !(v.behind && u.owner === 0) && this.meant(u, v) === v) { const q = Math.hypot(v.x - u.x, v.y - u.y); if (q < 8) near.push([q, v]); } });
+        const near = []; this.forUnitsNear(u.x, u.y, 8, (v) => { if (v !== t && this.foe(v.owner, u.owner) && !v.dead && !v.fled && !v.def.caravan && !(v.behind && u.owner === 0) && this.meant(u, v) === v) { const q = Math.hypot(v.x - u.x, v.y - u.y); if (q < 8) near.push([q, v]); } });
         near.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id); near.unshift([d, t]);
         const at = near.find(([, v]) => this.dist(u, v) <= far); // no better place, but he can strike from here: he does not stand by and let himself be hit
         if (at && this.roomAt(u, u.x, u.y, 0.62, true)) { turn(at[1]); u.path = u.berth = null; this.setAnim(u, 'guard'); return; }
@@ -1084,6 +1114,20 @@ export class Game {
     }
     if ((u.short || t.def.boat) && u.path && u.pathI >= u.path.length && !(o.hold > 0)) { this.setAnim(u, 'idle'); this.face(u, t.x - u.x, t.y - u.y); return; } // nobody walks on the spot at the end of his way
     this.walk(u, dt, goal);
+  }
+
+  // Under the shortest distance of a stone thrower or cannon. Did it choose him itself, it looks for another who stands farther off; sent at him, it goes back until it can hit him. Held at its place, it waits.
+  tooClose(u, o, t, d, dt) {
+    const least = this.shortest(u); u.berth = null;
+    if (o.auto) { const v = this.findEnemyNear(u, range(this.players[u.owner], u.def)); u.path = u.back = null; if (v) o.id = v.id; else { u.order = o.resume || null; u.scanT = 1; } return true; }
+    if (u.firm || (u.back && u.back.of !== t.id)) { u.back = null; if (u.firm) { u.path = null; this.setAnim(u, 'idle'); this.face(u, t.x - u.x, t.y - u.y); return true; } }
+    if (!u.back) {
+      const away = Math.atan2(u.y - t.y, u.x - t.x), r = least - d + 1.2;
+      for (const k of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const x = u.x + Math.cos(away + k) * r, y = u.y + Math.sin(away + k) * r; if (this.map.passableAt(x, y, via(u)) && this.map.lineClear(u.x, u.y, x, y, via(u))) { u.back = { x, y, of: t.id }; break; } }
+      if (!u.back) { u.path = null; this.setAnim(u, 'idle'); this.face(u, t.x - u.x, t.y - u.y); return true; } // hemmed in
+      this.pathTo(u, u.back);
+    }
+    this.setAnim(u, 'walk'); if (!u.path || this.follow(u, dt)) { u.back = null; u.path = null; } return true;
   }
 
   doGather(u, o, dt) {
@@ -1222,7 +1266,7 @@ export class Game {
           b.built = true; b.progress = 1;
           this.recomputePopCap(b.owner);
           if (b.def.door) this.stand(b, false), this.stand(b, true); // the leaves open for their owner from now on
-          this.events.push({ type: 'built', owner: b.owner, x: b.x, y: b.y, name: b.def.name }); raised(this, b);
+          this.events.push({ type: 'built', owner: b.owner, x: b.x, y: b.y, name: b.def.name, what: b.type }); raised(this, b);
           if (b.def.sacred) { b.seen = true; this.tell(b, 'done'); }
         }
       } else b.hp = Math.min(b.maxHp, b.hp + (b.maxHp / (this.timeOf(b) * 1.5)) * dt);
@@ -1249,7 +1293,7 @@ export class Game {
   }
 
   updateBuilding(b, dt) {
-    if (!b.built) return;
+    if (!b.built || b.owner < 0) return;
     if (b.def.sacred) { this.guard(b, dt); return; }
     if (!this.mission) { if (b.def.door) beam(this, b); else quench(this, b, dt); }
     if (b.guests && b.guests.some((u) => u.dead)) b.guests = b.guests.filter((u) => !u.dead); // whom a battle has taken off the field
@@ -1284,7 +1328,7 @@ export class Game {
   foesOf(b, far, n) {
     const t = this.findEnemyNear(b, far, true), foes = [];
     if (!t || n < 2) return t ? [t] : foes;
-    this.forUnitsNear(b.x, b.y, far + 1, (v) => { if (v !== t && this.foe(v.owner, b.owner) && !v.dead && !v.fled && Math.hypot(v.x - b.x, v.y - b.y) <= far) foes.push(v); });
+    this.forUnitsNear(b.x, b.y, far + 1, (v) => { if (v !== t && this.foe(v.owner, b.owner) && !v.dead && !v.fled && !v.def.caravan && Math.hypot(v.x - b.x, v.y - b.y) <= far) foes.push(v); });
     foes.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y) || p.id - q.id); foes.unshift(t);
     const few = foes.slice(0, n).sort((p, q) => (p.x - p.y) - (q.x - q.y) || p.id - q.id);
     return Array.from({ length: n }, (_, k) => few[Math.floor(k * few.length / n)]);
@@ -1328,7 +1372,7 @@ export class Game {
   // so that nobody finds himself beyond a wall or a river. null: there is none.
   homeSide(b) {
     const map = this.map, x0 = b.tx - 7, y0 = b.ty - 7, x1 = b.tx + b.size + 6, y1 = b.ty + b.size + 6, seen = new Set(), hall = this.active.find((e) => e.type === 'town' && e.owner === b.owner && e.built && !e.dead) || b;
-    const fixed = (x, y) => { const e = map.inside(x, y) && this.byId.get(map.occ[map.idx(x, y)]); return !e || e.dead || e.type === 'wall' || !!e.def.door; }; // water, rock, the edge of the land, a wall: no way over it
+    const fixed = (x, y) => { const e = map.inside(x, y) && this.byId.get(map.occ[map.idx(x, y)]); return !e || e.dead || !!e.def.line || !!e.def.door; }; // water, rock, the edge of the land, a wall: no way over it
     let best = null, bv = 1e9;
     for (let r = 1; r <= 7 && bv >= 1e4; r++) for (let j = b.ty - r; j < b.ty + b.size + r; j++) for (let i = b.tx - r; i < b.tx + b.size + r; i++) {
       if (!map.passable(i, j) || seen.has(map.idx(i, j))) continue;
@@ -1347,59 +1391,44 @@ export class Game {
     const { x: tx, y: ty } = this.front(b);
     let best = null, bd = 1e9;
     const side = b.owner ? null : this.homeSide(b);
-    for (let r = 1; r <= (side ? 7 : 3) && (!best || (side && !b.rally && r <= 4)); r++) { // the player's men may take a few steps more to a place where he sees them
+    for (const full of UNITS[type].great ? [true, false] : [false]) for (let r = full ? 2 : 1; r <= (side ? 7 : full ? 5 : 3) && (!best || (side && !b.rally && r <= 4)); r++) { // the player's men may take a few steps more to a place where he sees them
       for (let j = b.ty - r; j < b.ty + b.size + r; j++) for (let i = b.tx - r; i < b.tx + b.size + r; i++) {
         if (i >= b.tx && i < b.tx + b.size && j >= b.ty && j < b.ty + b.size) continue;
         if (side ? !side.has(this.map.idx(i, j)) : !this.map.passable(i, j)) continue;
+        if (full && this.map.room(i, j, b.owner) < 2) continue; // a great machine comes out where its whole body has room
         const d = Math.hypot(i + 0.5 - tx, j + 0.5 - ty) + (b.rally || b.owner ? 0 : this.veiled(i, j) * 2);
         if (d < bd) { bd = d; best = [i, j]; }
       }
     }
     if (!best) best = [b.tx - 1, b.ty - 1];
-    const u = this.addUnit(type, b.owner, best[0] + 0.5, best[1] + 0.5); this.stats[b.owner].raised = (this.stats[b.owner].raised || 0) + 1; trained(this, u);
+    const u = this.addUnit(type, b.owner, best[0] + 0.5, best[1] + 0.5); this.stats[b.owner].raised = (this.stats[b.owner].raised || 0) + 1; trained(this, u); if (type === 'caravan') { this.events.push({ type: 'trained', owner: b.owner, x: u.x, y: u.y, unit: type }); trade.begin(this, u, b); return u; }
     this.events.push({ type: 'trained', owner: b.owner, x: u.x, y: u.y, unit: type });
     if (b.rally) {
       const t = b.rally.id ? this.byId.get(b.rally.id) : null;
-      const more = type === 'villager' && b.rally.res && (!t || t.dead || (t.type === 'farm' && this.farmBusy(t))) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) || (t && !t.dead ? this.nearWork(u, 14) : null) : null; // the grove he was meant for is used up: the next one
+      const more = type === 'villager' && b.rally.res && (!t || t.dead || (t.type === 'farm' && this.farmBusy(t))) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, b.owner ? 12 : 20, u) || ((t && !t.dead) || !b.owner ? this.nearWork(u, 14) : null) : null; // the grove he was meant for is used up: the next one; is none left, the player's man takes other work near by and does not stand at the empty place
       if (t && t.kind === 'unit' && orders.joins(this, u, t)) { b.rally.x = t.x; b.rally.y = t.y; }
       else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
       if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
-    } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
-      const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }
+    } else if (!b.owner && type !== 'villager') { // nobody has said where: beside the house, not before it, one next to the other (js/gathering.js)
+      let y = groundOf(this, b), s = y && this.placeInRow(u, y.x, y.y, y, b); if (y && !s) { y = groundOf(this, b, true); s = y && this.placeInRow(u, y.x, y.y, y, b); } /* that ground is full: the next one */ if (s) { this.cmdMove([u], s.x, s.y, false); if (u.order) { u.order.look = 1; if (this.mission) u.order.own = 1; } }
     }
     return u;
   }
 
-  // Open ground of 9 by 9 tiles near a building where its soldiers can stand and be seen: free of houses, fields and trees, not in a gate. Smaller if there is none. null: nowhere.
-  yardOf(b) {
-    const map = this.map, side = this.homeSide(b), free = (i, j) => map.passable(i, j) && !map.occ[map.idx(i, j)], y0 = b.yard; if (y0 && this.time - y0.t < 60 && this.open(y0.i, y0.j, y0.r, free)) return y0;
-    for (const r of [4, 3, 2]) {
-      let best = null, low = 1e9;
-      for (let j = Math.floor(b.y) - 15; j <= b.y + 15; j++) for (let i = Math.floor(b.x) - 15; i <= b.x + 15; i++) {
-        const d = Math.hypot(i + 0.5 - b.x, j + 0.5 - b.y), v = d + (i + j + 1 < b.x + b.y ? 3 : 0); // rather before the house than behind it, as the player looks at it
-        if (v >= low || d > 15 || !this.open(i, j, r, free)) continue;
-        const e = map.idx(Math.max(b.tx - 7, Math.min(b.tx + b.size + 6, i)), Math.max(b.ty - 7, Math.min(b.ty + b.size + 6, j))); if (side && !side.has(e)) continue; // on this side of the wall and the river
-        low = v; best = { x: i + 0.5, y: j + 0.5, i, j, r, t: this.time };
-      }
-      if (best) return (b.yard = best);
-    }
-    return null;
-  }
-  open(i, j, r, free) { for (let y = j - r; y <= j + r; y++) for (let x = i - r; x <= i + r; x++) if (!free(x, y)) return false; return true; }
   // The next free place in rows round a point: facing the player, seven or so side by side, the front row first.
-  placeInRow(u, x, y, yard = null) {
+  placeInRow(u, x, y, yard = null, house = null) {
     const busy = [], q = Math.SQRT1_2, wide = yard ? yard.r * 3 + 1 : 12, step = (n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2); // 0, 1, -1, 2, -2 ...
     this.forUnitsNear(x, y, 14, (v) => { if (v !== u && !v.dead && v.owner === u.owner) busy.push(v.order && (v.order.t === 'move' || v.order.t === 'amove') ? { x: v.order.x, y: v.order.y, s: Game.roomOf(v.def) } : { x: v.x, y: v.y, s: Game.roomOf(v.def) }); });
     const w = this.map.passableAt(x, y, via(u)) && this.map.occ[this.map.idx(Math.floor(x), Math.floor(y))] === 0;
     for (let r = 0; w && r < 13; r++) for (let n = 0; n < wide; n++) {
       const c = step(n) * 0.74, d = (yard ? yard.r * 0.7 : 0) - r * 0.86, px = x + c * q + d * q, py = y - c * q + d * q, i = Math.floor(px), j = Math.floor(py);
-      if (!this.map.passable(i, j, via(u)) || this.map.occ[this.map.idx(i, j)] || (r + n && !this.map.lineClear(x, y, px, py, via(u)))) continue;
+      if (!this.map.passable(i, j, via(u)) || this.map.occ[this.map.idx(i, j)] || (house && !fits(this, house, yard, px, py)) || !giant.roomy(this, u, px, py) || (r + n && !this.map.lineClear(x, y, px, py, via(u)))) continue;
       if (busy.every((v) => Math.hypot(v.x - px, v.y - py) >= Math.max(0.62, v.s + Game.roomOf(u.def)))) return { x: px, y: py };
     }
-    return { x, y };
+    return house ? null : { x, y };
   }
 
   // ------------------------------------------------------------ combat
@@ -1431,7 +1460,7 @@ export class Game {
   }
   strike(u, t) {
     this.damage(u.def, u.owner, u, t);
-    this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, from: u.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
+    this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, from: u.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' || !!u.def.walls });
     if (u.def.sweep) { let n = u.def.sweep - 1; this.forUnitsNear(u.x, u.y, 2, (v) => { if (n > 0 && v !== t && !v.dead && !v.fled && this.foe(v.owner, u.owner) && this.dist(u, v) <= u.def.range + 0.35) { n--; this.damage(u.def, u.owner, u, v, 0.7); } }); }
     if (u.def.splash) {
       this.forUnitsNear(t.x, t.y, u.def.splash + 1, (v) => {
@@ -1445,12 +1474,12 @@ export class Game {
     if (!(def.atk > 0)) return; // no weapon, no blow: a missing atk is nothing, and nothing is never rounded up to one
     if (t.kind === 'beast') { this.herds.hit(t, def, src); return; }
     if (t.housed || t.swim || t.climb) return; // nobody is struck down from a rope
-    const cls = t.kind === 'building' ? 'building' : t.def.cls;
-    const mult = ((def.bonus && def.bonus[cls]) || (!this.mission && def.open && def.open[cls]) || 1) * (t.def.frail && def.projectile ? t.def.frail : 1);
+    const cls = t.kind === 'building' ? 'building' : t.def.cls; if (!this.mission && src && src.x !== undefined && shoots(def)) scale *= edge(this.map, src, t); // from a slope down, or up at one
+    const mult = ((def.bonus && def.bonus[cls]) || (!this.mission && def.open && def.open[cls]) || 1) * (t.def.frail && def.projectile ? t.def.frail : 1) * (t.def.sheds && def.projectile && def.projectile !== 'ball' ? t.def.sheds : t.def.hewn && (def.cls === 'inf' || def.cls === 'villager') ? t.def.hewn : t.def.hewn && def.cls === 'cav' ? 0.6 : 1);
     const more = t.kind === 'unit' ? plate(this.players[t.owner], t.def) : 0; // js/vidya.js
     const axes = this.mission && t.base && t.kind === 'building' && (this.task?.foe?.hall === t.id || this.task?.village?.free?.camps?.some((c) => c.hall === t.id)) && src && src.kind === 'unit' && !def.projectile ? AXES : 0; // the main house of an enemy camp: many battles have no elephants and no engines, and there the men break it with axes and fire
-    const dmg = Math.max(1, axes, def.atk * force(this.players[owner], def) * (t.kind === 'building' ? breach(this.players[owner], def) : 1) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : def.pierce ? Math.min((t.def.armor || 0) + more, Math.max(0, (t.def.armor || 0) + more - def.pierce)) : (t.def.armor || 0) + more));
-    if (t.fled || t.def.sacred) return;
+    const dmg = Math.max(t.def.sheds && def.projectile && def.projectile !== 'ball' ? 0.2 : 1, axes, def.atk * force(this.players[owner], def) * (t.kind === 'building' ? breach(this.players[owner], def) : 1) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : def.pierce ? Math.min((t.def.armor || 0) + more, Math.max(0, (t.def.armor || 0) + more - def.pierce)) : (t.def.armor || 0) + more));
+    if (t.fled || t.def.sacred || t.def.caravan || t.def.inn) return;
     if (!Number.isFinite(dmg)) return; // a thing without a weapon strikes nobody, and health always stays a number
     const held = this.mission && t.owner === 0 && t.def.hero && t.hp < t.maxHp * 0.45 ? 0.4 : 1; // round a wounded leader the men close up with their shields: there is time to bring him out
     t.hp -= t.guests && t.owner === 0 && this.mission ? doors(this, t, dmg) : dmg * held; // the leader is inside: js/missions/chief.js
@@ -1471,14 +1500,16 @@ export class Game {
       return;
     }
     if (!src || src.dead) return;
+    if (t.def.heals && t.kind === 'unit') { healing.away(this, t, src); }
     if (t.warded || t.vyuha) orders.struck(this, t, src);
     if (t.kind === 'unit' && t.def.cls === 'villager') { this.flee(t, src); if (t.owner) this.forUnitsNear(t.x, t.y, 5, (v) => { if (v !== t && v.type === 'villager' && v.owner === t.owner && !v.dead && !v.housed && Math.hypot(v.x - t.x, v.y - t.y) < 5) this.flee(v, src); }); } // the rival's run in together
     // fight back, and call idle friends nearby
     const lord = t.kind === 'unit' && t.owner === 0 && !!t.def.hero && !!src && src.kind === 'unit'; // the player's leader is struck: his men within 15 steps who have nothing to do come and fight for him, and are not called back half way
     const wide = lord || !this.mission && t.kind === 'building' && src && src.kind === 'unit'; // in an open match no soldier stands and watches while a house of his town burns in sight
-    const home = !(this.time < this.homeT) && !this.mission && t.owner === 0 && src.kind === 'unit' && (t.kind === 'building' || t.def.cls === 'villager') && this.inTown(t, TOWN); // in the own town everybody who has nothing to do comes, from whichever end of it; asked once a second
+    const home = !(this.time < this.homeT) && !this.mission && t.owner === 0 && src.kind === 'unit' && (t.kind === 'building' || t.def.cls === 'villager') && this.inTown(t, t.def.cls === 'villager' ? HELP : TOWN); // in the own town everybody who has nothing to do comes, from whichever end of it; asked once a second
     if (home) this.homeT = this.time + 1;
     const respond = (v) => {
+      if (v.def.heals || (v.def.walls && src.kind !== 'building') || (v.def.near && this.dist(v, src) < this.shortest(v))) return;
       if (v.dead || v.fled || v.owner !== t.owner || ((src.def.boat || v.def.boat || v.swim) && !reaches(v, src, v.def.range)) || v.def.cls === 'villager' || (v.firm && !this.steps(v) && this.dist(v, src) > range(this.players[v.owner], v.def) + 0.05) || !this.within(v, src)) return;
       if (!v.order || (v.order.t === 'attack' && (v.order.auto || v.order.breach) && this.byId.get(v.order.id)?.kind === 'building')) {
         if (v.order && v.order.breach && src.kind === 'building') return;
@@ -1493,7 +1524,7 @@ export class Game {
     };
     if (!this.mission && t.owner === 0 && t.kind === 'unit' && src.kind === 'unit' && src.def.atk > 0) this.forUnitsNear(t.x, t.y, 5, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < 5) answer(v); });
     const call = home ? 2 * TOWN : lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
-    this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call && (!home || Math.hypot(v.x - t.x, v.y - t.y) < 17 || this.inTown(v, TOWN))) respond(v); });
+    this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call && (!home || Math.hypot(v.x - t.x, v.y - t.y) < 17 || this.inTown(v, HELP))) respond(v); });
   }
   // Villagers at work run from a soldier to the nearest hall or tower that shoots, wait there a moment, and then go on with their work.
   flee(u, src) {
@@ -1519,19 +1550,19 @@ export class Game {
   }
   kill(e, by = -1) { // by: the side whose doing it is
     if (e.dead) return;
-    if (e.kind === 'unit' && e.def.hero && !e.sent) { this.carry(e); return; }
+    if (e.kind === 'unit' && e.def.hero && e.sent !== true) { this.carry(e); return; }
     e.dead = true; this.sweepT = 0; gone(this, e, by);
     if (e.kind === 'unit') {
       this.players[e.owner].pop -= e.def.pop;
-      this.stats[e.owner].lost++;
+      if (e.sent !== true) this.stats[e.owner].lost++; // whoever is sent home is not among the dead
       this.corpses.push({ type: e.type, id: e.id, owner: e.owner, x: e.x, y: e.y, dir: e.dir, t: 0 }); if (e.def.boat) founder(this, e, this.corpses[this.corpses.length - 1]);
-      this.events.push({ type: 'death', what: e.type, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, cls: e.def.cls, dir: e.dir, drawn: e.def.cls === 'gun' && !e.def.lob && !e.def.front && e.anim === 'walk', wreck: !this.mission && e.def.cls === 'gun' && (e.def.lob || e.def.front) });
+      this.events.push({ type: 'death', what: e.type, sent: e.sent === true, by, x: e.x, y: e.y, owner: e.owner, cls: e.def.cls, dir: e.dir, drawn: e.def.cls === 'gun' && !e.def.lob && !e.def.front && e.anim === 'walk', wreck: !this.mission && e.def.cls === 'gun' && (e.def.lob || e.def.front) });
     } else if (e.kind === 'building') {
       this.stand(e, false); if (e.guests) this.cmdOut(e); this.trod.flat(e, this.time);
       if (e.built && !e.def.walkable && !e.def.passive && (e.owner === 0 || e.seen)) this.yards.push({ id: e.id, x: e.x, y: e.y, tx: e.tx, ty: e.ty, w: e.w, h: e.h, size: e.size, type: e.type, owner: e.owner, built: true, pitched: e.pitched, age: this.players[e.owner]?.age || 1 });
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       if (e.studies) dropAll(this, e); // what was being studied stops; the cost comes back like that of a queue
-      this.recomputePopCap(e.owner); if (e.type === 'town' && e.built) this.hallFell(e.owner);
+      if (e.owner >= 0) this.recomputePopCap(e.owner); if (e.type === 'town' && e.built) this.hallFell(e.owner);
       if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, pitched: e.pitched, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.def.plan || e.def.wharf ? e.look ?? e.id : e.id, age: e.style || this.players[e.owner].age, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', what: e.type, tent: e.pitched, id: e.id, age: e.style || this.players[e.owner]?.age, built: !!e.built, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
     } else {
@@ -1549,19 +1580,20 @@ export class Game {
   // a man in one step is added up first and then moves him once, never faster than a slow walk; a trifle too close is close enough, so that nobody trembles. Who fights keeps his place.
   // People of one side never push each other: they pass close by, and who stands is moved by nobody (js/room.js).
   separate() {
-    const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
+    const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0, great = false; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
     const engaged = (u) => !u.path && (u.swing || u.anim === 'attack' || u.anim === 'guard') && u.order && u.order.t === 'attack';
     for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
-      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
+      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.def.great) great = true; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
     }
     for (const cell of grid) for (let a = 0; a < cell.length; a++) {
       const u = cell[a]; if (u.dead || u.def.boat) continue;
-      const su = u.def.space, r = su + Math.min(1.25, big + 0.3), walks = u.anim === 'walk', foot = su < 0.55 && !u.def.hero, c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
+      const su = u.def.space, r = su + Math.min(great ? 1.75 : 1.25, big + 0.3), walks = u.anim === 'walk', foot = su < 0.55 && !u.def.hero, c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
       for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {
         const other = grid[gy * W + gx];
         for (let n = 0; n < other.length; n++) {
           const v = other[n]; if (v.id <= u.id || v.dead || v.def.boat) continue;
           let dx = v.x - u.x, dy = v.y - u.y; const sum = su + v.def.space, d2 = dx * dx + dy * dy; if (d2 >= sum * sum) continue;
+          if ((u.def.great || v.def.great) && (u.owner === v.owner || giant.walksInto(u, v))) giant.shove(this, u, v, dx, dy, Math.sqrt(d2));
           if (u.owner === v.owner) {
             const goes = v.anim === 'walk'; if (!walks && !goes) { if (d2 > sum * sum * 0.33 && foot && v.def.space < 0.55 && !v.def.hero) continue; const w = room.crowded(this, u, v, Math.sqrt(d2)); if (w) tight.push(w); continue; } // men on foot shoulder to shoulder: the usual case
             const d = Math.sqrt(d2); if (walks) room.steer(u, v, dx, dy, d, sum); if (goes) room.steer(v, u, -dx, -dy, d, sum); continue;
@@ -1581,9 +1613,11 @@ export class Game {
     for (const u of all) {
       if (u.anim === 'walk' && (u.bend || u.slack || u.veer || u.ease)) room.veer(this, u);
       if (u.still === 0.3 && (u.wx || u.wy || was[n] || was[n + 1])) { u.wx = was[n] * 0.8 + u.wx * 0.2; u.wy = was[n + 1] * 0.8 + u.wy * 0.2; } n += 2; // who stands in the press gives way evenly, and does not tremble between two neighbours
-      if (!u.wx && !u.wy) continue; const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) { if (u.still === 0.3 && l < 1e-6) u.wx = u.wy = 0; continue; } const k = Math.min(1, (u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
+      if (!u.wx && !u.wy) continue; const shoved = u.shoved; if (shoved) delete u.shoved; const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) { if (u.still === 0.3 && l < 1e-6) u.wx = u.wy = 0; continue; } const k = Math.min(1, (shoved ? shoved : u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
       if (map.passableAt(x, y, via(u))) { u.x = x; u.y = y; } else if (map.passableAt(x, u.y, via(u))) u.x = x; else if (map.passableAt(u.x, y, via(u))) u.y = y;
     }
+    // nobody slips through between the corners of two trees or houses that touch: behind them may be a spot with no way out (one stood in a wood for the rest of the match)
+    for (const u of all) { const i = Math.floor(u.x), j = Math.floor(u.y), a = Math.floor(u.px), b = Math.floor(u.py); if (i !== a && j !== b && Math.abs(i - a) === 1 && Math.abs(j - b) === 1 && !u.def.boat && !map.passable(i, b, via(u)) && !map.passable(a, j, via(u)) && map.passable(a, b, via(u))) { u.x = u.px; u.y = u.py; u.path = null; } }
     for (const u of tight) if (!u.aside && !(u.calm > this.time)) room.stepAside(this, u);
   }
 
@@ -1665,7 +1699,8 @@ export class Game {
     this.fallen[o] = true; if (!o) return; this.lastFell = o;
     for (const e of [...this.active]) if (e.owner === o && e.kind === 'building' && !e.dead) this.kill(e);
     for (const e of this.ents) if (e.owner === o && e.kind === 'unit') e.dead = true;
-    this.players[o].pop = 0; this.events.push({ type: 'say', text: proper(`${this.players[o].realm} has fallen.`), bad: !this.foe(0, o) });
+    this.players[o].pop = 0; if (this.foe(0, o) && this.against[0].every((q) => this.fallen[q])) return; // the last one: the page of the victory says it, or a prince founds a new town (js/again.js), and then it has not fallen
+    this.events.push({ type: 'say', text: proper(`${this.players[o].realm} has fallen.`), bad: !this.foe(0, o) });
   }
   // The rival's hall is down and only a few of the buildings are left that keep the kingdom alive: the country people tell where they stand, so that nobody searches for them in the dark.
   showLast(o) {

@@ -2,6 +2,7 @@
 // Four ages: Gram (village), Nagar (city), Kila (fort) and Shahi (royal).
 
 import { IMPROVEMENTS } from './improve.js';
+import { EYES, SIDES } from './eyes.js';
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -23,7 +24,7 @@ export const AGES = {
     desc: 'The age of cities. Brick and stone make all buildings a quarter stronger. New: Market, Vidyapitha, Siege Yard, towers and walls, Swordsman, Horseman.', then: 'The age of cities. Brick and stone make all buildings a quarter stronger. New: Royal Guard, Elephant Archers.',
     news: 'The town is built anew in brick, tile and stone.' },
   3: { name: 'Kila Age', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
-    desc: 'The age of forts. Granite makes all buildings stronger again. New: Elephant Yard, War Elephant, Royal Guard, Rajput Horseman, Chola Spearman.',
+    desc: 'The age of forts. Granite makes all buildings stronger again. New: Elephant Yard, Fort, War Elephant, Royal Guard, Rajput Horseman, Chola Spearman.',
     news: 'Stonecutters raise the town again in carved granite.' },
   4: { name: 'Shahi Age', roman: 'IV', cost: { food: 1000, wood: 400, stone: 450, iron: 300 }, time: 90, sturdier: 1.9,
     desc: 'The royal age. Buildings are stronger still. New: Elephant Archers, Matchlock Man, Armoured Savar, Bronze Cannon.',
@@ -56,7 +57,7 @@ export const COLOURS = [
 ];
 // mine: number of the player's colour. The other side wears indigo, or vermilion against indigo and peacock; further sides whatever is not easily taken for one of these.
 const ALIKE = [[0, 7], [1, 6], [2, 7]];
-export const clothsOf = (mine) => { const out = [mine]; for (const c of [1, 0, 2, 3, 5, 4, 6, 7]) if (out.length < 4 && !out.includes(c) && !ALIKE.some((p) => p.includes(c) && p.some((q) => q !== c && out.includes(q)))) out.push(c); return out; };
+export const clothsOf = (mine) => { if (EYES.on && SIDES[mine]) return [mine, ...SIDES[mine]]; const out = [mine]; for (const c of [1, 0, 2, 3, 5, 4, 6, 7]) if (out.length < 4 && !out.includes(c) && !ALIKE.some((p) => p.includes(c) && p.some((q) => q !== c && out.includes(q)))) out.push(c); return out; };
 export function wear(...asked) { // the colours of the sides; those not given follow from the first
   const all = asked.filter((c, n) => COLOURS[c] && asked.indexOf(c) === n); for (const c of [...clothsOf(asked[0]), 4, 5, 6, 7]) if (all.length < 4 && !all.includes(c)) all.push(c);
   all.forEach((c, n) => { PLAYERS[n].cloth = c; PLAYERS[n].color = COLOURS[c].color; });
@@ -96,12 +97,41 @@ export const UNITS = {
     brief: 'Good against men on foot, weak close by.',
     desc: 'Shoots far with a bamboo bow as tall as he is. Weak when the enemy is close.',
   },
+  // openly: only in open matches. Its way and its gold: js/trade.js. Nobody ever strikes it: the oxen are never hurt.
+  caravan: {
+    name: 'Caravan', age: 2, openly: true, art: 'supplycart', sight: 'cart', unarmed: true, caravan: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.7, los: 5, pop: 1,
+    cls: 'villager', cost: { wood: 120, iron: 40 }, time: 25, radius: 0.60, space: 1.1,
+    brief: 'Goes to far markets and rest houses, brings gold.',
+    desc: 'Goes by itself to a rest house or a far market and brings gold home. The longer the way, the more gold. Enemies take its goods, but the oxen run off unhurt.',
+  },
+  // openly: only in open matches. A beam under a roof, pushed by men, no animal draws it. walls: it strikes only buildings. sheds: so much of an arrow, javelin or bullet gets through the roof; hewn: so much harder men on foot strike it.
+  ram: {
+    name: 'Wall Breaker', age: 2, openly: true, front: true, walls: true, sheds: 0.12, hewn: 1.5, hp: 260, atk: 25, armor: 2, range: 0.7, cooldown: 2.4, speed: 1.3, los: 6, pop: 3,
+    cls: 'gun', cost: { food: 40, wood: 150 }, time: 32, radius: 0.62, space: 1.15, sound: 'ram', bonus: { building: 3 },
+    brief: 'Breaks gates and houses. Arrows glance off its roof.',
+    desc: 'A heavy beam under a roof, pushed by men. Breaks gates, walls and houses. Arrows hardly hurt it, but men on foot hew it to pieces. Send guards along.',
+  },
+  // openly: only in open matches. heals: so much health he gives back in a second (js/healing.js). A physician, no man of religion, and he wins nobody over.
+  vaidya: {
+    name: 'Vaidya', age: 3, openly: true, heals: 2.4, hp: 45, atk: 0, range: 0.5, cooldown: 1.5, speed: 2.3, los: 7, pop: 1,
+    cls: 'inf', cost: { food: 80, iron: 30 }, time: 22, radius: 0.28, space: 0.42,
+    brief: 'Heals the wounded. Has no weapon.',
+    desc: 'A physician with a bag of herbs. He walks with the army and heals wounded men and animals. He has no weapon. Keep him behind the others.',
+  },
+  // openly: only in open matches; frail below 1: his cane shield takes part of every shot. History: docs/buildings/javelin.md
+  javelin: {
+    name: 'Javelin Thrower', openly: true, hp: 40, atk: 4, range: 4.5, cooldown: 1.8, speed: 2.5, los: 6, pop: 1, frail: 0.65,
+    cls: 'archer', cost: { food: 35, wood: 25 }, time: 13, radius: 0.28, space: 0.42, projectile: 'javelin',
+    bonus: { archer: 2.7 },
+    brief: 'Cheap. Beats archers, weak against all others.',
+    desc: 'A lightly armed man with a bundle of javelins and a cane shield. Costs little. Strong against archers and gunmen on foot, weak against everybody else.',
+  },
   horseman: {
     name: 'Horseman', age: 2, was: 1, hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
     cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.36, space: 0.60,
     bonus: { archer: 2, villager: 1.5 }, open: { gun: 1.5 }, // open: only in open matches
-    brief: 'Fast raider. Runs down archers.',
-    desc: 'Fast raider. Runs down archers and the men at the engines.',
+    brief: 'Fast raider. Strong against archers.',
+    desc: 'Fast raider. Strong against archers and the crews of siege engines.',
   },
   scout: {
     name: 'Scout', hp: 60, atk: 4, range: 0.6, cooldown: 1.6, speed: 4.3, los: 11, pop: 1, scouts: true,
@@ -140,7 +170,7 @@ export const UNITS = {
     name: 'Rajput Horseman', art: 'horseman', age: 3, hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
     cls: 'cav', cost: { food: 90, iron: 60 }, time: 23, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 }, open: { gun: 1.5 },
     brief: 'Rides down archers. Avoid spears.',
-    desc: 'Heavy rider with a straight sword. Beats archers, swordsmen and the men at the engines. Keep him away from spears.',
+    desc: 'Heavy rider with a straight sword. Beats archers, swordsmen and the crews of siege engines. Keep him away from spears.',
   },
   cholaguard: {
     name: 'Chola Spearman', art: 'guardsman', age: 3, hp: 125, atk: 9, armor: 2, range: 0.7, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
@@ -162,7 +192,7 @@ export const UNITS = {
     desc: 'Savar, a rider: he and his horse wear armour. Arrows hardly hurt him, and he is good against guns.',
   },
   cannon: {
-    name: 'Bronze Cannon', art: 'chariot', age: 4, hp: 150, atk: 42, armor: 1, range: 8.5, cooldown: 6, speed: 1.1, los: 9, pop: 3,
+    name: 'Bronze Cannon', art: 'chariot', age: 4, hp: 150, atk: 42, armor: 1, range: 8.5, near: 3, cooldown: 6, speed: 1.1, los: 9, pop: 3,
     cls: 'gun', cost: { food: 60, wood: 120, iron: 170 }, time: 42, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 1.1, bonus: { building: 6, elephant: 1.6 },
     brief: 'Breaks walls from afar. Helpless at close range.',
     desc: 'Breaks walls and groups of soldiers from far away. Oxen pull it. Helpless when the enemy is close.',
@@ -188,8 +218,8 @@ export const UNITS = {
   porus: {
     name: 'King Porus', art: 'elephant', hp: 720, atk: 24, armor: 3, range: 0.8, cooldown: 2.1, speed: 1.8, los: 7, pop: 3, hero: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
-    brief: 'The king. If he is carried from the field, the battle is lost.',
-    desc: 'King of the Pauravas, on his elephant. If he is carried from the field, the battle is lost. His wounds heal slowly when he is out of the fight.',
+    brief: 'The king. Wounded, he gets well at home.',
+    desc: 'King of the Pauravas, on his elephant. Badly wounded, he gets well at home while the Royal Hall stands. His wounds heal slowly when he is out of the fight.',
   },
   prince: {
     name: 'Son of King Porus', short: 'King’s Son', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
@@ -200,8 +230,8 @@ export const UNITS = {
   ashoka: {
     name: 'Samrat Ashoka', art: 'horseman', hp: 480, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The emperor. If he is carried from the field, the war is lost.',
-    desc: 'The Samrat, in the eighth year of his reign. If he is carried from the field, the war is lost. Wounds heal slowly away from the fight.',
+    brief: 'The emperor. Wounded, he gets well at home.',
+    desc: 'The Samrat, in the eighth year of his reign. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   kalingaking: {
     name: 'King of Kalinga', art: 'warelephant', hp: 760, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 1.7, los: 8, pop: 3, hero: true, flees: true,
@@ -230,8 +260,8 @@ export const UNITS = {
   prithviraj: {
     name: 'Prithviraj Chauhan', art: 'ashoka', hp: 620, atk: 17, armor: 2, range: 5.5, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { archer: 1.4 },
-    brief: 'The Chauhan king. He must live to win.',
-    desc: 'King of the Chauhans, with his bow. If he is carried from the field, the battle is lost. When he rests, his wounds heal slowly.',
+    brief: 'The Chauhan king. Keep him out of danger.',
+    desc: 'King of the Chauhans, with his bow. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   govindrai: {
     name: 'Govind Rai of Delhi', short: 'Govind Rai', art: 'elephant', hp: 680, atk: 22, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 7, pop: 3, hero: true, flees: true,
@@ -285,14 +315,14 @@ export const UNITS = {
   samudragupta: {
     name: 'Samrat Samudragupta', art: 'horseman', hp: 680, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'His father chose him as king. Keep him alive.',
-    desc: 'His father chose him as king. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'His father chose him as king. Keep him out of danger.',
+    desc: 'His father chose him as king. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   chandragupta: {
     name: 'Chandragupta Maurya', art: 'rajput', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The pupil of Chanakya. Keep him alive.',
-    desc: 'Nobody can say for certain where he comes from. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'The pupil of Chanakya. Keep him out of danger.',
+    desc: 'Nobody can say for certain where he came from. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   chanakya: { // nobody strikes at him: he is surrounded
     name: 'Chanakya', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.35, los: 6, pop: 0, hero: true,
@@ -328,8 +358,8 @@ export const UNITS = {
   krishnadevaraya: {
     name: 'Emperor Krishnadevaraya', art: 'rajput', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The new ruler of Vijayanagara. Keep him alive.',
-    desc: 'The new ruler of Vijayanagara. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'The new ruler of Vijayanagara. Keep him out of danger.',
+    desc: 'The new ruler of Vijayanagara. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   timmarasu: { // nobody strikes at him
     name: 'Minister Timmarasu', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.4, los: 6, pop: 0, hero: true,
@@ -358,8 +388,8 @@ export const UNITS = {
   krishnadevarayafoot: { // the Emperor on foot, where no horse can go quietly: js/missions/krishnadevaraya_sieges.js
     name: 'Emperor Krishnadevaraya', art: 'swordsman', hp: 640, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.3, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
-    brief: 'The ruler of Vijayanagara, on foot. Keep him alive.',
-    desc: 'The ruler of Vijayanagara, on foot among his men. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'The ruler of Vijayanagara, on foot. Keep him out of danger.',
+    desc: 'The ruler of Vijayanagara, on foot among his men. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   paychest: { // two porters carry it on a pole; no animal draws it. Nobody strikes at it or at them: it is led away, or brought in
     name: 'Pay chest', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.15, los: 4, pop: 0,
@@ -443,7 +473,7 @@ export const UNITS = {
     name: 'Prince Vishnugopa', art: 'warelephant', hp: 1000, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.9, los: 8, pop: 1, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
     brief: 'Prince in Kanchi. When wounded, he gives up.',
-    desc: 'A Pallava. He holds Kanchi for his young nephew. When he is wounded, he gives himself up.',
+    desc: 'A prince in Kanchi, probably of the Pallava house. When he is wounded, he gives himself up.',
   },
   // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   puriking: {
@@ -455,8 +485,8 @@ export const UNITS = {
   pulakeshin: {
     name: 'Pulakeshin II', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The Chalukya king. He must live to win.',
-    desc: 'King of the Chalukyas. If he is carried from the field, all is lost. Wounds heal slowly away from the fight.',
+    brief: 'The Chalukya king. Keep him out of danger.',
+    desc: 'King of the Chalukyas. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   harsha: {
     name: 'Samrat Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
@@ -481,20 +511,20 @@ export const UNITS = {
     name: 'Rani Naiki Devi and the child king', short: 'Rani Naiki Devi', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'Rani of the Chaulukyas, with her son, the king.',
-    desc: 'The Rani, with her son, the king, beside her. Whoever sees him fights better. If she must flee, all is lost.',
+    desc: 'The Rani, with her son, the king, beside her. Whoever sees him fights better. Badly wounded, she gets well at home while the Royal Hall stands.',
   },
   // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   bajirao: {
     name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 22, pop: 1, hero: true, flees: 0.05,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
-    brief: 'Peshwa of the Marathas. If he must flee, all is lost.',
-    desc: 'First minister of the Marathas. He sleeps in the saddle and eats raw millet from his hand. If he must leave the field, all is lost.',
+    brief: 'Peshwa of the Marathas. Wounded, he gets well at home.',
+    desc: 'First minister of the Marathas. He sleeps in the saddle and eats raw millet from his hand. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   malharrao: {
     name: 'Malhar Rao Holkar', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
     brief: 'Maratha captain. Good against guns.',
-    desc: 'Captain of the Marathas. He began as a shepherd’s son, and nobody watches a road better.',
+    desc: 'Captain of the Marathas. He was born in a family of shepherds, and nobody watches a road better.',
   },
   ranojishinde: {
     name: 'Ranoji Shinde', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
@@ -585,8 +615,8 @@ export const UNITS = {
   durgavati: {
     name: 'Rani Durgavati', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 2.4, los: 10, pop: 3, hero: true, flees: 0.05, // led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
-    brief: 'Rani of Garha. If she leaves, all is lost.',
-    desc: 'The Rani, on the fastest elephant of Garha. If she must leave the field, all is lost. When she rests, her wounds heal slowly.',
+    brief: 'Rani of Garha. Wounded, she gets well at home.',
+    desc: 'The Rani, on the fastest elephant of Garha. Badly wounded, she gets well at home while the Royal Hall stands. When she rests, her wounds heal slowly.',
   },
   bazbahadur: {
     name: 'Sultan Baz Bahadur', art: 'savar', hp: 720, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: true,
@@ -646,8 +676,8 @@ export const UNITS = {
   pratap: {
     name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana of Mewar. He must live to win.',
-    desc: 'Maharana of Mewar, lance in hand. If he is carried from the field, all is lost. Wounds heal slowly away from the fight.',
+    brief: 'Maharana of Mewar. Keep him out of danger.',
+    desc: 'Maharana of Mewar, lance in hand. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   hakimkhan: {
     name: 'Hakim Khan Sur', art: 'ghuridlancer', hp: 400, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true,
@@ -676,8 +706,8 @@ export const UNITS = {
   amarsingh: {
     name: 'Prince Amar Singh', art: 'horseman', hp: 640, atk: 17, armor: 3, range: 0.8, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana Pratap’s eldest son. Keep him alive.',
-    desc: 'Eldest son of Maharana Pratap. If he is carried from the field, the battle is lost.',
+    brief: 'Maharana Pratap’s eldest son. Keep him out of danger.',
+    desc: 'Eldest son of Maharana Pratap. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   bhamashah: {
     name: 'Bhamashah', art: 'horseman', hp: 340, atk: 14, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -742,8 +772,8 @@ export const UNITS = {
   shivaji: {
     name: 'Shivaji Maharaj', art: 'swordsman', hp: 720, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
-    brief: 'He leads his people. If he is carried from the field, all is lost.',
-    desc: 'He leads the Marathas. If he is carried from the field, all is lost. Wounds heal slowly away from the fight.',
+    brief: 'He leads his people. Wounded, he gets well at home.',
+    desc: 'He leads the Marathas. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   kanhoji: {
     name: 'Kanhoji Jedhe', art: 'guardsman', hp: 440, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -772,7 +802,7 @@ export const UNITS = {
   shivajirides: {
     name: 'Shivaji Maharaj', art: 'marathahorse', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    desc: 'The Maharaj, on horseback. If he is carried from the field, all is lost.',
+    desc: 'The Maharaj, on horseback. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   bajiprabhu: {
     name: 'Bajiprabhu Deshpande', art: 'guardsman', hp: 640, atk: 20, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -863,7 +893,7 @@ export const UNITS = {
     name: 'Kondaji Farzand', art: 'guardsman', hp: 560, atk: 22, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
     brief: 'He asked for only sixty men.',
-    desc: 'Captain of Shivaji Maharaj. He asked for only sixty men and a few trumpets. If he is carried from the field, the night is lost.',
+    desc: 'Captain of Shivaji Maharaj. He asked for only sixty men and a few trumpets. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   annajidatto: {
     name: 'Annaji Datto', art: 'mavala', hp: 420, atk: 14, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true,
@@ -904,8 +934,8 @@ export const UNITS = {
   shivajiraja: {
     name: 'Chhatrapati Shivaji Maharaj', short: 'Shivaji Maharaj', art: 'shivaji', hp: 760, atk: 19, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
-    brief: 'The crowned Chhatrapati. If he is carried from the field, all is lost.',
-    desc: 'Chhatrapati since last summer. If he is carried from the field, all is lost. His wounds heal slowly away from the fight.',
+    brief: 'The crowned Chhatrapati. Wounded, he gets well at home.',
+    desc: 'Chhatrapati since last summer. Badly wounded, he gets well at home while the Royal Hall stands. His wounds heal slowly away from the fight.',
   },
   muhammadkhan: {
     name: 'Muhammad Khan', art: 'guardsman', hp: 520, atk: 17, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: true, // he was spared
@@ -923,7 +953,7 @@ export const UNITS = {
     name: 'Narahari Rudra', art: 'annajidatto', hp: 460, atk: 15, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 1.3 },
     brief: 'He was left behind to take Vellore.',
-    desc: 'The officer whom Chhatrapati Shivaji Maharaj left behind with some thousand men to take Vellore. If he is carried from the field, the siege is over.',
+    desc: 'The officer whom Chhatrapati Shivaji Maharaj left behind with some thousand men to take Vellore. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   abdullahkhan: {
     name: 'Abdullah Khan', art: 'guardsman', hp: 600, atk: 16, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.4, los: 8, pop: 1, hero: true, flees: 0.1,
@@ -934,8 +964,8 @@ export const UNITS = {
   shivajiraider: {
     name: 'Chhatrapati Shivaji Maharaj', short: 'Shivaji Maharaj', art: 'shivajirides', hp: 760, atk: 19, armor: 3, range: 0.7, cooldown: 1.3, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The Maharaj on horseback. If he is carried from the field, all is lost.',
-    desc: 'The Maharaj on horseback, on his last campaign. If he is carried from the field, all is lost.',
+    brief: 'The Maharaj on horseback. Wounded, he gets well at home.',
+    desc: 'The Maharaj on horseback, on his last campaign. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   bahirji: {
     name: 'Bahirji Naik', art: 'marathahorse', hp: 380, atk: 13, armor: 2, range: 0.6, cooldown: 1.2, speed: 4.2, los: 13, pop: 1, hero: true, flees: 0.05,
@@ -946,7 +976,7 @@ export const UNITS = {
   tiredrider: {
     name: 'Tired Rider', art: 'marathahorse', hp: 84, atk: 10, range: 0.6, cooldown: 1.4, speed: 2.2, los: 7, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8, gun: 2 },
-    brief: 'His horse has gone for days. It is slow now.',
+    brief: 'He has ridden for days. His horse is slow now.',
     desc: 'He has been in the saddle for days, and his horse is slow now. The horses of the enemy are fresh: do not try to outrun them.',
   },
   sidhoji: {
@@ -1041,8 +1071,8 @@ export const UNITS = {
   siegegun: {
     name: 'Siege Gun', art: 'cannon', sight: 'siegegun', hp: 240, atk: 24, armor: 2, range: 10.5, cooldown: 7, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: { building: 5 },
-    brief: 'Go out by night and nail it up. It fires by day.',
-    desc: 'It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire.',
+    brief: 'It fires by day. Go out by night and silence it.',
+    desc: 'It breaks walls by day. By night its crew sleeps: ride out and drive a nail into its fuse hole, so that it cannot fire.',
   },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
@@ -1065,9 +1095,9 @@ export const UNITS = {
     desc: 'The long blade is fixed to his iron glove. One stroke can hit three men. Weak against arrows and guns.',
   },
   mahashila: {
-    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 180, atk: 42, armor: 2, range: 8.5, cooldown: 9, speed: 0.8, los: 9, pop: 3,
+    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 180, atk: 42, armor: 2, range: 8.5, near: 3, cooldown: 9, speed: 0.8, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 185, stone: 75 }, time: 44, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.3, bonus: { building: 5 },
-    brief: 'Greater stones, but slower than others.', desc: 'Breaks walls and crowds with great stones, as the old Jain books tell. Slower than other throwers, and helpless when the enemy is close.',
+    brief: 'Throws greater stones, but more slowly.', desc: 'Breaks walls and crowds with great stones, as the old Jain books tell. Slower than other throwers, and helpless when the enemy is close.',
   },
   // Rathamusala: a heavy cart with maces that turn; men push it from inside, no animal draws it (docs/weapons.md). front: it goes with the first rank
   rathamusala: {
@@ -1076,7 +1106,7 @@ export const UNITS = {
     brief: 'Mows down men on foot, as the old Jain books tell.', desc: 'A heavy cart with turning maces, as the old Jain books tell. Mows down foot soldiers. Slow, poor against walls, and riders bring it down.',
   },
   thrower: {
-    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 2, /* the Arthashastra knows stones thrown by machines (docs/weapons.md) */ hp: 170, atk: 34, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
+    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 2, /* the Arthashastra knows stones thrown by machines (docs/weapons.md) */ hp: 170, atk: 34, armor: 2, range: 8.5, near: 3, cooldown: 8, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
     brief: 'Breaks walls from far away, but slowly.', desc: 'Breaks walls and houses with heavy stones, from far away but slowly. Helpless when the enemy is close.',
   },
@@ -1133,8 +1163,8 @@ export const UNITS = {
   hammira: {
     name: 'Hammir Dev Chauhan', short: 'Hammir Dev', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
-    brief: 'King of Ranthambore. If he is carried from the field, all is over.',
-    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. If he is carried from the field, all is over.',
+    brief: 'King of Ranthambore. Wounded, he gets well at home.',
+    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   delhihorse: {
     name: 'Horseman of Delhi', art: 'ghuridlancer', hp: 125, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 7, pop: 1,
@@ -1205,15 +1235,15 @@ export const UNITS = {
   sanga: {
     name: 'Maharana Sanga', art: 'rajput', hp: 760, atk: 24, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana of Mewar. If he is carried from the field, all is over.',
-    desc: 'Maharana of Mewar. He lost an eye long ago. If he is carried from the field, all is over.',
+    brief: 'Maharana of Mewar. Wounded, he gets well at home.',
+    desc: 'Maharana of Mewar. He lost an eye long ago. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   // only a face: how he looks after Khatoli, one arm lost and one leg stiff (tools/blender/mewar.py). In battle he stays 'sanga', see SCARS in js/missions/sanga.js.
   sangascars: {
     name: 'Maharana Sanga', art: 'sanga', hp: 760, atk: 24, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana of Mewar. If he is carried from the field, all is over.',
-    desc: 'Maharana of Mewar. He lost an eye long ago. If he is carried from the field, all is over.',
+    brief: 'Maharana of Mewar. Wounded, he gets well at home.',
+    desc: 'Maharana of Mewar. He lost an eye long ago. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   lodihorse: {
     name: 'Afghan Rider', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1,
@@ -1358,7 +1388,7 @@ export const UNITS = {
     name: 'Padshah Akbar', art: 'ghuridlancer', hp: 800, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.35,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'The young emperor. He likes to aim the guns.',
-    desc: 'Emperor since he was thirteen, now twenty-six years old. He likes to aim the guns himself.',
+    desc: 'Emperor since he was thirteen. He likes to aim the guns himself.',
   },
   aliquli: {
     name: 'Ali Quli Khan Shaibani', art: 'ghuridlancer', hp: 1150, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.2,
@@ -1501,7 +1531,7 @@ export const BUILDINGS = {
   },
   range: {
     name: 'Archery Yard', size: 3, hp: 650, cost: { wood: 150, stone: 30 }, time: 35, los: 5, armor: 2,
-    trains: ['archer', 'longbowman'],
+    trains: ['archer', 'javelin', 'longbowman'],
     desc: 'Trains archers.',
   },
   stable: {
@@ -1519,12 +1549,31 @@ export const BUILDINGS = {
   // engines: in the battles of the campaigns nobody builds it, unless a battle names it in `raises` (js/kingdoms.js barred)
   siegeyard: {
     name: 'Siege Yard', age: 2, engines: true, size: 4, hp: 800, cost: { wood: 200, stone: 80 }, time: 45, los: 5, armor: 2,
-    trains: ['thrower', 'mahashila', 'rathamusala', 'cannon', 'owncamelgun'],
-    brief: 'Engines and guns to break walls.',
+    trains: ['thrower', 'mahashila', 'ram', 'rathamusala', 'cannon', 'owncamelgun'],
+    brief: 'Siege machines and guns to break walls.',
     desc: 'Carpenters and smiths build stone throwers here, and cannon in the Shahi Age. They break walls from far away.',
   },
+  // Stands in the middle of the land from the start (js/trade.js); nobody builds, owns or harms it. History: docs/buildings/sarai.md
+  sarai: {
+    name: 'Rest House', age: 1, openly: true, inn: true, passive: true, size: 3, hp: 1000, cost: {}, time: 1, los: 0, armor: 0,
+    brief: 'Keep soldiers here alone: 30 gold a minute.',
+    desc: 'A house for travellers on the old road. It belongs to nobody and nobody harms it. The side that alone keeps soldiers beside it gets 30 gold a minute. Caravans can trade here.',
+  },
+  // History: docs/buildings/arogya.md. The wounded who rest beside it get well, as beside the Royal Hall.
+  arogya: {
+    name: 'House of Healing', age: 3, openly: true, size: 3, hp: 600, cost: { wood: 175 }, time: 35, los: 5, armor: 2,
+    trains: ['vaidya'], cares: true,
+    brief: 'Trains the Vaidya. The wounded rest beside it.',
+    desc: 'Physicians live here among their herbs. Trains the Vaidya, who walks with the army and makes the wounded well. Wounded soldiers who rest beside the house get well too.',
+  },
+  // openly: only in open matches. It trains nobody; its rows of improvements stand in js/improve.js. History: docs/buildings/smithy.md
+  smithy: {
+    name: 'Weapon Smithy', age: 2, openly: true, size: 3, hp: 650, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
+    brief: 'Better weapons and armour. Trains nobody.',
+    desc: 'Smiths make better blades, arrows and armour for the whole army, one step in each age. It trains nobody.',
+  },
   market: {
-    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true, sends: ['caravan'], // sends: only in open matches (js/trade.js)
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },
@@ -1561,14 +1610,14 @@ export const BUILDINGS = {
     name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 100, los: 12, armor: 5,
     atk: 80, range: 12, cooldown: 18, projectile: 'ball', sound: 'greatgun', splash: 2.1, bonus: { gun: 2, elephant: 1.6 },
     brief: 'Shoots far, loads slowly.', // on the panel, where one line is left
-    desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit who stands close.',
+    desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit anybody who stands close.',
   },
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
     name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees' }, age: 2, was: 1, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 }, 4: { stone: 18 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
-    brief: 'Elephants and engines break it. Swords are slow.',
+    brief: 'Elephants and siege machines break it. Swords are slow.',
     desc: 'Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it.',
   },
   // w, h: tiles along the two sides of the map, where a building is not square. door: which of them the owner's people can walk through
@@ -1577,6 +1626,17 @@ export const BUILDINGS = {
     cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     brief: 'Opens for your people. Enemies must break it. You can keep it shut.',
     desc: 'Opens for your own people. Enemies must break it. You can put it into a wall.',
+  },
+  // The fence of the first age (docs/buildings/fence.md), one look for all ages. soft: a wall or a gate of stone may be laid over it, and its own gate takes the place of nothing but fence.
+  fence: {
+    name: 'Bamboo Fence', openly: true, size: 1, hp: 110, cost: { wood: 3 }, time: 3.5, los: 1, armor: 0, passive: true, line: true, soft: true,
+    brief: 'Cheap and weak. It only holds enemies up.',
+    desc: 'Choose where it begins and ends. Costs only wood and is quickly built, but every sword breaks it soon. Later a wall can be laid over it.',
+  },
+  fence_gate_x: {
+    name: 'Bamboo Gate', openly: true, size: 3, w: 3, h: 1, door: [1], hp: 220, cost: { wood: 20 }, time: 10, los: 2, armor: 0, passive: true, soft: true,
+    brief: 'Opens for your people. Enemies break it soon.',
+    desc: 'A small gate for a bamboo fence. It opens for your own people. Enemies must break it.',
   },
   // only in battles: a fire to call for help. lit is set on it by the battle, and nobody can break it
   beacon: {
@@ -1651,6 +1711,7 @@ export const BUILDINGS = {
 export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, siegeyard: 45, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
+BUILDINGS.fence_gate_y = { ...BUILDINGS.fence_gate_x, w: 1, h: 3 };
 // What a siege leaves before a wall (Ponda): ladders, a dry ditch, a bank of earth. _e: the wall runs along y and is climbed from the side of the larger x; _n: along x, from the smaller y. _a and _b: the closed ends of a row.
 {
   const piece = (id, name, size, walkable, brief) => { BUILDINGS[id] = { name, sight: id, size, hp: 300, cost: {}, time: 10, los: 1, armor: 9, passive: true, walkable, brief, desc: brief }; };
@@ -1678,7 +1739,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'lookout', 'tower', 'fort', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'smithy', 'arogya', 'lookout', 'tower', 'fort', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

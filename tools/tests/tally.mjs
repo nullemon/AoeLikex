@@ -7,7 +7,7 @@ import { sum, soldier } from '../../js/tally.js';
 
 const LONG = +process.argv[2] || 900, SEEDS = +process.argv[3] || 1; let bad = 0, spent = 0;
 const is = (what, a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) { bad++; console.log(`FAIL ${what}: told ${x}, seen ${y}`); } };
-const sorted = (o) => Object.fromEntries(Object.entries(o).filter((e) => e[1]).sort());
+const sorted = (o) => Object.fromEntries(Object.entries(o).filter((e) => e[1] && e[0] !== 'caravan').sort()); // a caravan that goes home for good is not lost
 for (let seed = 1; seed <= SEEDS; seed++) {
   let g = new Game({ seed, size: 100, difficulty: 'hard', age: 2 }), ais = [new AI(g, 0), new AI(g, 1)];
   const born = () => ({ came: {}, lost: {}, gone: {}, raised: {}, got: { food: 0, wood: 0, stone: 0, iron: 0 }, army: 0, folk: 0, fields: 0 }), S = [born(), born()], plus = (o, k) => { o[k] = (o[k] || 0) + 1; };

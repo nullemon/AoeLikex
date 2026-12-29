@@ -1,4 +1,6 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
+import { standins } from './standins.js';
+import { bigsiege } from './bigsiege.js';
 import './boats.js'; // first: so that the boats are among the units when paces and portraits are handed on to those who borrow a picture
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
@@ -10,7 +12,9 @@ import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { barred } from './kingdoms.js';
 import { NEEDS } from './needs.js';
+import { nearby } from './nearby.js';
 import { FACES, navigable } from './dock.js';
+import { clad } from './cloths.js';
 import { freshJson, freshImage, fresh, stamped, pic, hoard, later, owe, lain, laid } from './fresh.js';
 
 // What a building is drawn as: a house of the enemy's camp may be drawn as a tent (js/missions/foecamp.js), and then whole, hurt, burning and fallen as that tent.
@@ -66,22 +70,23 @@ function hexRgb(h) {
 // walk frames per tile covered, so that feet do not slide over the ground
 const SOON = ['spearman', 'archer', 'horseman', 'elephant']; // whoever a match often begins with, or trains first
 const LATER = /^(malik|waterengine|waterjet|beam|dock)/; // fetched only by a match that needs them
-const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, trader: 9, hunter: 6.6, mastersmith: 6.6, jalnaload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, scout: 4.1, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8, jinjicart: 9.8 };
+const PACE = { ram: 7.4, siegegun: 8.0, mahashila: 4.5, stonethrower: 4.5, caravan: 9.8, vaidya: 6.6, javelin: 5.7, bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, trader: 9, hunter: 6.6, mastersmith: 6.6, jalnaload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, scout: 4.1, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, rathamusala: 6.8, supplycart: 9.8, jinjicart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
-const CROPS = {
+const CROPS = { rathamusala: [0, 14, 109, 169], siegegun: [0, -18, 99, 163], caravan: [0, 0, 78, 108], vaidya: [0, 3, 42, 31], javelin: [1, 3, 52, 36],
   bachari: [2, -2, 96, 155], kosa: [2, -2, 96, 155], galbat: [2, 3, 138, 210], rivghurab: [2, -6, 225, 285], fisher: [2, 5, 78, 112], rivferry: [3, 7, 80, 110], // boats: seen aslant, most of the hull with its men
   villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], robber: [0, 1, 46, 31], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   scout: [0, 4, 61, 46], horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],
   rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, -2, 57, 42], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
-  supplycart: [0, 0, 74, 100], jinjicart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90], rathamusala: [0, 2, 80, 84],
+  supplycart: [0, 0, 74, 100], jinjicart: [0, 0, 74, 100], stonethrower: [0, -7, 127, 188], mahashila: [0, -18, 144, 192], ram: [0, 0, 104, 142], caravan: [0, 0, 74, 100],
   mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48], shivajirides: [0, 4, 62, 46], fazlkhan: [0, 4, 66, 48], murarbaji: [0, 1, 49, 32], litter: [0, 0, 54, 70],
   narahari: [0, 1, 49, 32], abdullahkhan: [0, 1, 50, 33], grainbearer: [0, 1, 46, 32], jalnaload: [3, 0, 66, 70], ranmastkhan: [0, 4, 67, 48],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
   lodihorse: [0, 4, 66, 48], gujarathorse: [0, 4, 66, 48], malwahorse: [0, 4, 66, 48], mewatihorse: [0, 4, 66, 48], camelgun: [0, 4, 80, 58],
 };
+const SMALL = { stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90] }; // as long as the great pictures (js/bigsiege.js) are not there: else the small machine is lost in the middle of its button
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
@@ -108,10 +113,11 @@ export class Sprites {
     // When they are, they become the first look of the hall, and the old pictures its second: the look of a hall that stands alone (look 1).
     const AGES_ = ['', '_a2', '_a3', '_a4'], sabha = AGES_.every((a) => this.man.buildings['sabha' + a]); court(sabha);
     ROYAL = !!(this.man.buildings.tentcourt_white && this.man.buildings.tentcourt_ochre);
-    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const a of AGES_) {
+    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds', 'cloths']) for (const a of AGES_) {
       const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
     }
+    bigsiege(this.man); standins(this.man); // the sizes first: a picture that is only lent makes nothing great
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
     BUILDINGS.fort.unseen = !this.man.buildings.fort_a3 && !this.man.buildings.fort;
     BUILDINGS.vidya.unseen = !this.man.buildings.vidya; // nor builds the Vidyapitha, the computer neither (js/ai.js)
@@ -133,13 +139,13 @@ export class Sprites {
     const pictures = new Map([...GROUND_FILES, ...GROUND_SHEETS].map((k) => [soil(k), 1])), files = new Map(); // file -> its turn
     for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k] && !pictures.has(this.man[group][k].file)) pictures.set(this.man[group][k].file, 2);
     for (const k of usual) { const f = this.man.buildings[k].file; files.set(f, Math.min(files.get(f) || 9, /_a\d/.test(k) ? 5 : 2)); } if (this.man.decor.umbrella) files.set(this.man.decor.umbrella.file, 5);
-    this.pins = [...files.keys()]; for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
+    this.pins = [...files.keys()]; const hung = new Set(); for (const [k, m] of Object.entries(this.man.cloths || {})) if (!LATER.test(k)) { files.set(m.file, /_a\d/.test(k) ? 5 : 2); hung.add(m.file); } /* js/cloths.js: kept like the houses, but no match waits in vain for one */ for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
     this.must = [...pictures.keys()]; // without these no match can be drawn
     const image = (f, more) => freshImage(BASE + f, more).then((img) => { this.raw[f] = img; });
     let done = 0; const all = first.size + plates.size, step = () => { onProgress && onProgress(++done / all); };
     await Promise.all([...[...first].map((f) => image(f).then(step)), ...[...plates].map((f) => this.open(f, this.pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
     for (const [f, turn] of pictures) if (!first.has(f)) owe(later(turn, (more) => image(f, more)).catch(() => {})); // js/fresh.js has asked three times; whoever begins a match asks once more (land)
-    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f), more)));
+    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f) || hung.has(f), more)));
     // Then the soldiers a match may begin with, and the portraits of all others that can be trained, one after the other; the sheets of these are put away again until somebody trains one.
     this.rest = lain().then(async () => {
       this.calmed = true; loadEffects(BASE, this.man.effects);
@@ -231,7 +237,7 @@ export class Sprites {
   async bring(campaign) {
     await lain(); // first what every battle needs
     const asked = this.had ||= new Set(), files = [...new Set((NEEDS[campaign] || []).filter((k) => UNITS[k]).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f) && !asked.has(f)); for (const f of files) asked.add(f);
-    let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); } };
+    let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) { if (!this.faces.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); else { await this.open(f, false, { priority: 'low' }); const q = this.sheets.get(f); if (q && q.bad) asked.delete(f); if (q && !q.asked && !q.pin) this.sheets.delete(f); } } } }; // with his portrait in it: that is cut out and kept, so that he can be seen at once when he comes (meanwhile)
     await Promise.all([work(), work(), work()]);
   }
   // What a building may soon have to look like when it is struck: its fall.
@@ -243,7 +249,7 @@ export class Sprites {
     this.next = now + 1; this.game = game;
     const types = new Set(), wounded = new Set();
     for (const e of game.ents) {
-      if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
+      if (e.kind === 'unit') { if (!nearby(game, e, now)) continue; types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
         const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
@@ -409,6 +415,17 @@ export class Sprites {
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
   }
+  // Whoever comes into a battle from one moment to the next, while his sheets are still on their way: until then he stands there as in his portrait, whose picture is always at hand (minis); if even that has never been cut,
+  // as somebody like him. Nobody is ever not to be seen.
+  meanwhile(type, owner) {
+    const d = UNITS[type] || {}; if (d.boat) return null; // js/boatview.js
+    for (const k of [type, d.art, ...(d.cls === 'gun' ? ['thrower', 'mahashila', 'cannon', 'rathamusala'] : d.cls === 'cav' ? ['horseman'] : []), 'spearman']) {
+      const m = k && this.man.units[k]; if (!m || !m.frames) continue; const x = (CROPS[k] || CROPS.villager)[0], f = m.frames[m.dirs.indexOf(x) * (m.frames.length / m.dirs.length) + m.anims.idle[0]]; if (!f) continue;
+      const file = this.fileOf(m, f); if (!(this.sheets.get(file) || {}).s && !this.minis.has(file + '|' + f[0] + ',' + f[1])) continue;
+      const [sx, sy, sw, sh, ax, ay] = f, img = this.tintFrame(file, owner, sx, sy, sw, sh, m.pixel, true); if (img) return { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel, row: m.dirs.indexOf(x) };
+    }
+    return null;
+  }
   // What a villager carries on his head, seen from the same side as he is.
   headLoad(u, row) {
     const m = this.man.units[faceOf(u)], k = ['food', 'wood', 'stone', 'iron'].indexOf(u.carry.res);
@@ -449,7 +466,7 @@ export class Sprites {
   }
   building(type, owner, variant = 0, age = this.ages[owner] || 1) {
     const looks = this.looks(type, age);
-    const end = type === 'wall' && variant > 15 && this.wallEnd(looks[0], owner, variant, 0); if (end) return end;
+    const end = BUILDINGS[type]?.line && variant > 15 && this.wallEnd(looks[0], owner, variant, 0); if (end) return end;
     const m = this.man.buildings[looks[variant % looks.length]], img = this.tint(m.file, owner, m.pixel);
     if (m.frames) { // a wall: one picture for each way its neighbours can stand (1: west, 2: east, 4: north, 8: south, added up)
       const [sx, sy, sw, sh, ax, ay] = m.frames[variant % m.frames.length];
@@ -459,7 +476,7 @@ export class Sprites {
   }
   // The end of a wall in open ground (tools/blender/wallends.py): whole, battered, broken for a neighbour in the west, east, north or south. Null while loading or when that wall has none.
   wallEnd(key, owner, look, bad) {
-    const m = this.man.buildings[key.replace('wall', 'wall_end')], way = { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15], f = m && way !== undefined && this.sheet(m.file) && this.site(m, owner, way + bad); // a wall hit before it was ever drawn has no look yet
+    const m = this.man.buildings[key.replace(/^(wall|fence)/, '$1_end')], way = { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15], f = m && way !== undefined && this.sheet(m.file) && this.site(m, owner, way + bad); // a wall hit before it was ever drawn has no look yet
     return f ? { ...f, file: m.file + look + bad } : null;
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
@@ -473,7 +490,7 @@ export class Sprites {
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
   // Null while the picture is loading or when there is none: then the whole building is shown.
   hurt(e, variant, bad, open = false) {
-    const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
+    const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.def.line && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
     const m = this.hurtSheet(key); if (!m) return null;
     const n = m.frames.length;
     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
@@ -586,11 +603,11 @@ export class Sprites {
     if (this.icons.has(key)) return this.icons.get(key);
     const S = wide ? 272 : 120, T = wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long
     c.width = S; c.height = T;
-    const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
+    const ctx = c.getContext('2d'), crop = kind === 'unit' && ((!UNITS[type]?.great && SMALL[UNITS[type]?.art || type]) || CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
     else if (kind === 'beast') s = this.beast(type); // set by js/life.js
-    else if (kind === 'building') s = this.building(type, owner, type === 'wall' ? 3 : 0, +age);
+    else if (kind === 'building') s = clad(this, type, +owner, BUILDINGS[type]?.line ? 3 : 0, +age, this.building(type, owner, BUILDINGS[type]?.line ? 3 : 0, +age));
     else s = this.node({ type, variant: +owner || 0 }); // for a tree, owner is its kind
     if (!s || !s.img) { if (kind === 'unit') this.portrait(type); return ''; }
     const tmp = document.createElement('canvas');
@@ -621,7 +638,7 @@ export class Sprites {
     bc.imageSmoothingEnabled = false; bc.drawImage(tmp, -x * n, -y * n, s.sw * n, s.sh * n);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(big, 0, 0, S, S);
     const url = c.toDataURL();
-    this.icons.set(key, url);
+    this.icons.set(key, url); if (s.late) s.late.then((q) => { if (!q || this.icons.get(key) !== url) return; this.icons.delete(key); for (const i of document.querySelectorAll(`img[data-pic^="building:${type}:"]`)) i.src = this.icon(...i.dataset.pic.split(':')); }); // its cloth has come (js/cloths.js)
     return url;
   }
 }

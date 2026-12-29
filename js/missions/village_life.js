@@ -8,6 +8,7 @@ import { LOT, priceOf, stall } from '../market.js';
 const FIRST = 120, LAST = 120, GAP = [150, 300], MOST = 5; // seconds: none before, none after (counted back from the battle), between two; how many at the most
 const STAY = { trader: 120, shelter: 100, riders: 110, hunter: 60, master: 180, volunteers: 90, cart: 140 }; // how long each lasts
 const SWIFT = 1.2, SHOWN = 2, MEN = 3, MEAL = 100, GRAIN = 150, DEALS = 5; // the master smith: so much quicker; new places to work; volunteers, and what they eat; grain on the lost cart; how often the trader deals
+const CALM = ' This does not begin the battle.'; // he was told to keep his army at home: a few soldiers may go out for this
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
 const luck = (g, n) => { let h = (g.seed * 2654435761 + n * 40503 + 977) >>> 0; for (const c of String(g.missionId)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -49,7 +50,7 @@ const DOES = {
     each(g, E) { const us = people(g, E), hall = hallOf(g); if (!us.length || !hall || far(us[0], hall) > 9 || room(g) < us.length) return; for (const u of us) { put(g, 'villager', 0, u.x, u.y); leave(g, u); } say(g, `There is room for them. ${many(us.length)} new villagers stay and wait for work.`, false, us[0]); E.until = g.time; },
   },
   riders: { can: (g, left) => !!g.task.foe && !g.task.foe.found && left > g.task.village.grace / 2 + 90 && soldiers(g, 0).length > 0, wide: 27,
-    start(g, E) { const kind = (g.active.find((u) => u.kind === 'unit' && u.owner === 1 && !u.dead && u.def.cls === 'cav' && !u.def.hero && !u.def.unarmed) || { type: 'horseman' }).type; come(g, E, 'rider', kind, E.at, 2, 1); say(g, 'Two riders of the enemy look at the village from afar. Whoever reaches them learns where their camp is.', false, E.at); },
+    start(g, E) { const kind = (g.active.find((u) => u.kind === 'unit' && u.owner === 1 && !u.dead && u.def.cls === 'cav' && !u.def.hero && !u.def.unarmed) || { type: 'horseman' }).type; come(g, E, 'rider', kind, E.at, 2, 1); say(g, 'Two riders of the enemy look at the village from afar. Whoever reaches them learns where their camp is.' + CALM, false, E.at); },
     each(g, E) { const us = people(g, E), own = soldiers(g, 0); if (us.some((u) => own.some((o) => far(o, u) < 3))) { g.task.foe.early = 1; say(g, 'The two riders are caught. They tell where their camp is, and may go.', false, us[0]); E.until = g.time; } },
   },
   hunter: { can: () => true,
@@ -66,7 +67,7 @@ const DOES = {
     act(g, E) { const p = g.players[0], us = people(g, E); if (room(g) < MEN || p.res.food < MEAL || !us.length) return; p.res.food -= MEAL; for (const u of us) { put(g, E.type, 0, u.x, u.y); leave(g, u); } say(g, `${many(us.length)} volunteers have eaten, and take up arms.`, false, us[0]); E.until = g.time; },
   },
   cart: { can: (g) => soldiers(g, 0).length > 0, wide: 24,
-    start(g, E) { come(g, E, 'grain', 'supplycart', E.at, 1, 1); say(g, 'A grain cart of the enemy has lost its way near the village. Send some soldiers there.', false, E.at); },
+    start(g, E) { come(g, E, 'grain', 'supplycart', E.at, 1, 1); say(g, 'A grain cart of the enemy has lost its way near the village. Send some soldiers there.' + CALM, false, E.at); },
     each(g, E) { const [c] = people(g, E); if (!c || !soldiers(g, 0).some((o) => far(o, c) < 3)) return; g.players[0].res.food += GRAIN; say(g, `The driver runs away and leaves the cart. ${GRAIN} food for the village.`, false, c); E.until = g.time; },
   },
 };

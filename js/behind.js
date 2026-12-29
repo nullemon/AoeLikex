@@ -36,7 +36,7 @@ export class Behind {
     const own = list.filter((o) => o.kind === 'building' && o.owner === 0 && o.built), stray = own.length ? list.filter((e) => e.kind === 'unit' && e.owner > 0 && !e.fled && own.some((b) => b.z > e.z && Math.abs(b.sx - e.sx) < 60 + b.size * 40 && b.sy - e.sy < 90 + b.size * 40)).slice(0, 40) : [];
     const who = list.filter((e) => e.kind === 'unit' && (view.selected.has(e.id) || e === view.hover)), plain = new Set(stray.filter((e) => !who.includes(e))); who.push(...plain); if (!who.length) return;
     const R = this.R, k = R.k, covers = [], hidden = [], needed = new Set();
-    for (const o of [...list, ...(R.old || [])]) { const f = o.kind !== 'unit' && o.kind !== 'ruin' && this.cover(o); if (f && f.pixel) covers.push([o, f, (o.e || o).sx - f.ax / f.pixel, (o.e || o).sy - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel]); }
+    for (const o of [...list, ...(R.old || [])]) { const f = o.kind !== 'unit' && o.kind !== 'ruin' && this.cover(o); if (f && f.img && f.pixel) covers.push([o, f, (o.e || o).sx - f.ax / f.pixel, (o.e || o).sy - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel]); }
     for (const e of who) {
       let over = false;
       for (const c of covers) { const [o, , x, y, w, h] = c; if (o.z > e.z && !(plain.has(e) && !(o.kind === 'building' && o.owner === 0)) && x < e.sx + 24 && x + w > e.sx - 24 && y < e.sy && y + h > e.sy - 40) { needed.add(c); over = true; } }

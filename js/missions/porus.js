@@ -40,7 +40,7 @@ export const hydaspes = {
   story: 'Alexander of Macedon had come over the mountains, and most kings on his road had bowed. <b>King Porus</b> of the Pauravas did not. He held the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river was high and a storm was breaking. Alexander’s camp fires burned on the other bank, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt.',
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
   // The camp was a village from the first day: now only a guard stands before it, and the army is trained while the storm hides the river (js/missions/village.js).
-  village: { at: [HX, HY], hall: false, yards: [], nodes: [], villagers: 3, res: { food: 600, wood: 450, stone: 250, iron: 250 }, guard: 0.4, keep: ['chariot'], grace: 180, most: 75, foe: 'King Alexander' },
+  village: { at: [HX, HY], hall: false, yards: [], nodes: [], villagers: 3, res: { food: 600, wood: 450, stone: 250, iron: 250 }, guard: 0.4, keep: ['chariot'], grace: 180, most: 75, camp: { weakens: 1 }, foe: 'King Alexander' },
   hint: 'Set the villagers to work and train spearmen and archers while the storm hides the river. Hold the camp and leave some elephants at the ford. General Craterus crosses as soon as they are gone.',
 
   setup(g) {
@@ -57,6 +57,7 @@ export const hydaspes = {
     put(g, 'horseman', 0, f.x - 6, f.y + 6, 3);
     put(g, 'prince', 0, son.x, son.y); put(g, 'chariot', 0, son.x + 1, son.y + 2, 2, 1);
     for (const [x, y] of [[12, 53], [16, 49], [8, 57]]) { const b = raise(g, 'camp', 1, O + x, O + y); if (b) b.fled = true; } // the camp of Craterus, out of reach
+    for (const f of [UPSTREAM, MIDDLE, OPPOSITE]) for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (i * i + j * j < 84 && g.map.inside(Math.floor(f.x) + i, Math.floor(f.y) + j)) g.players[0].explored[(Math.floor(f.y) + j) * g.map.size + Math.floor(f.x) + i] = 1; // King Porus knows the fords of his own river: whoever is told to guard them sees the water
     g.map.starts.length = 2;
   },
   // Called once a second.

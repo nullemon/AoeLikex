@@ -28,11 +28,25 @@ export function onFoot(map, i0, j0, most = 26, who = -1) {
 // Gold and stone are never hidden: the trees that would stand before them, seen from where the player looks, were never there. Once, when a new match is laid out.
 const BEFORE = [[1, 0], [0, 1], [1, 1], [1, 2], [2, 1], [2, 2], [3, 3]];
 export function unveil(game) {
-  const map = game.map; let n = 0;
+  const map = game.map, was = game.mission ? null : woods(game); let n = 0;
   for (const o of game.ents) if (o.kind === 'node' && (o.type === 'iron' || o.type === 'stone')) for (const [a, b] of BEFORE) {
     const e = map.inside(o.tx + a, o.ty + b) && game.byId.get(map.occ[map.idx(o.tx + a, o.ty + b)]); if (e && e.type === 'tree' && !e.dead) { game.stand(e, false); e.dead = true; game.byId.delete(e.id); n++; }
   }
+  if (was) n += even(game, was);
   if (n) game.ents = game.ents.filter((e) => !(e.dead && e.type === 'tree'));
+}
+// Nobody loses more wood near his hall than the others by it: whoever kept more gives up as many trees, the ones farthest out in each ring, until the woods differ by no more than a tenth. A few trees more or less do not matter and are left.
+const RINGS = [14, 20], woods = (game) => game.map.starts.slice(0, game.players.length).map((s) => RINGS.map((r) => game.ents.filter((e) => e.type === 'tree' && !e.dead && Math.hypot(e.x - s.x, e.y - s.y) < r).length));
+function even(game, was) {
+  let n = 0;
+  for (let k = 0; k < RINGS.length; k++) {
+    const now = woods(game), lost = now.map((w, p) => was[p][k] - w[k]), most = Math.max(...lost);
+    now.forEach((w, p) => {
+      const s = game.map.starts[p], d = (e) => Math.hypot(e.x - s.x, e.y - s.y); let give = Math.min(most - lost[p], w[k] - Math.ceil(1.1 * Math.min(...now.map((q) => q[k])))); if (give <= 0) return;
+      for (const e of game.ents.filter((t) => t.type === 'tree' && !t.dead && d(t) < RINGS[k] && d(t) >= (RINGS[k - 1] || 0)).sort((a, b) => d(b) - d(a) || a.id - b.id).slice(0, give)) { game.stand(e, false); e.dead = true; game.byId.delete(e.id); n++; }
+    });
+  }
+  return n;
 }
 // Tells how much of the two tiles by two whose middle is x, y stands behind trees and houses, which would hide it: 0 to 3.
 export function cover(game) {
@@ -184,3 +198,13 @@ export const stockOf = (game, base) => Object.fromEntries(Object.entries(base).m
 // When something of the enemy is due that the battle sets at `seconds` on Medium, and how many men a party of `n` has on this level (never fewer than one).
 export const quietOf = (game, seconds) => Math.round(seconds * rulesOf(game).quiet);
 export const forceOf = (game, n) => Math.max(1, Math.round(n * rulesOf(game).force));
+// Called once, when a battle is laid out: nobody begins inside a house that stands where he was put. Whoever does stands beside it, each on a place of his own, the nearest first.
+export function outdoors(game) {
+  const map = game.map, at = (u) => map.idx(Math.floor(u.x), Math.floor(u.y)), taken = new Set(), shut = (u) => { const b = game.byId.get(map.occ[at(u)]); return b && b.kind === 'building' && !b.dead && !b.def.walkable && !b.def.door && map.block[at(u)]; };
+  for (const u of game.ents) {
+    if (u.kind !== 'unit' || u.dead || u.def.boat || u.up || u.on || u.housed || !shut(u)) continue;
+    let best = null, low = 1e9; const X = Math.floor(u.x), Y = Math.floor(u.y);
+    for (let j = Y - 9; j <= Y + 9; j++) for (let i = X - 9; i <= X + 9; i++) { const d = Math.hypot(i - X, j - Y); if (d < low && map.inside(i, j) && !taken.has(map.idx(i, j)) && map.passable(i, j, u.owner) && !map.occ[map.idx(i, j)]) { low = d; best = [i, j]; } }
+    if (best) { taken.add(map.idx(...best)); u.x = u.px = best[0] + 0.5; u.y = u.py = best[1] + 0.5; }
+  }
+}

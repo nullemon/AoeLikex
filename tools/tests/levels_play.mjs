@@ -9,10 +9,11 @@ import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; im
 
 // hand: orders a second. think: seconds between two looks at the whole kingdom. houseLate: seconds he stands at the limit before he thinks of a house.
 // war: from when he builds his first barracks. tower: archer towers he sets. scout: sends his first soldier to look. counters: trains against what he has seen.
+// heeds: a careful beginner who does what the game tells him (js/tidings.js, the messages of js/ai.js): see heed().
 // last: from then on he wants an end, as somebody does who sees that he is ahead (newcomer from minute 35, ordinary 25, good 20). The rest as LEVELS in js/ai.js.
 export const KINDS = {
   // one order every three seconds; follows the first hint (houses, then a barracks) late; a tower only when he has been attacked for a while; no counters, improvements, market or walls
-  newcomer: { digs: 370, hand: 1 / 3, think: 3, villagers: 16, houseLate: 25, war: 240, tower: 1, towerAt: 900, firstAttack: 900, wave: 14, waveGrow: 2, waveMax: 24, rest: 150, raid: 0, raidAt: 0, nerve: 0, spare: 6, age2: 840, age3: 1500, age4: 2300, walls: 0, masons: 0, menders: 1, wonder: 1e9, gains: 1e9, gainRest: 300, late: 1500, last: 2100, waveLate: 30, moreHands: 22, people: 90, market: 0 },
+  newcomer: { heeds: 1, digs: 370, hand: 1 / 3, think: 3, villagers: 16, houseLate: 25, war: 240, tower: 1, towerAt: 900, firstAttack: 900, wave: 14, waveGrow: 2, waveMax: 24, rest: 150, raid: 0, raidAt: 0, nerve: 0, spare: 6, age2: 840, age3: 1500, age4: 2300, walls: 0, masons: 0, menders: 1, wonder: 1e9, gains: 1e9, gainRest: 300, late: 1500, last: 2100, waveLate: 30, moreHands: 22, people: 90, market: 0 },
   // two orders in three seconds; houses a little late; barracks in the third minute, all three yards, two towers, improvements and market; trains against what has attacked him; no walls, no scout
   ordinary: { digs: 240, hand: 2 / 3, think: 2, villagers: 24, houseLate: 6, war: 150, tower: 2, towerAt: 420, firstAttack: 600, wave: 16, waveGrow: 4, waveMax: 34, rest: 90, raid: 0, raidAt: 0, nerve: 0.3, spare: 8, age2: 560, age3: 900, age4: 1400, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 600, gainRest: 90, late: 1000, last: 1500, waveLate: 50, moreHands: 36, people: 140, market: 1, counters: 1 },
   // five orders in three seconds; houses in time; barracks at once, scout, towers, a wall from the seventh minute, every improvement, ages as soon as they can be paid; goes home when a march fails
@@ -54,6 +55,23 @@ export class Person extends AI {
       if (u) { this.g.cmdMove([u], s.x + (o.x - s.x) * 0.84, s.y + (o.y - s.y) * 0.84, false); this.scouted = 1; }
     }
     super.update(dt);
+    if (this.q.heeds) this.heed(g);
+  }
+  // "Keep spearmen near the hall": five stay at home when he marches. "Soldiers are on the march to your town": he looks at what comes into his sight, and five seconds later an army that is not
+  // yet close to the other town turns back, if fewer stand at home than come. When villagers are struck and nobody is there to help, he rings the bell (they come out by themselves: callOut in js/ai.js).
+  // And nobody of his waits for the slow ones on the road: that is the computer's art (together in js/wits.js), and it cost him no order.
+  heed(g) {
+    this.marched = this.lastAttack; this.waited = 1e9; if (g.time < (this.heedT || 0)) return; this.heedT = g.time + 1;
+    const s = g.map.starts[0], o = g.map.starts[this.foe], far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), vis = g.players[0].visible, N = g.map.size, men = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.def.atk > 0 && e.type !== 'villager' && !e.def.boat);
+    const own = men.filter((u) => u.owner === 0), here = own.filter((u) => far(u, s) < 20).length, foes = men.filter((u) => g.foe(u.owner, 0) && far(u, s) < 26 && vis[Math.floor(u.y) * N + Math.floor(u.x)]).length;
+    if (this.attackers.size && this.guarded !== this.lastAttack) {
+      const stay = own.filter((u) => u.type === 'spearman' && this.attackers.has(u.id) && far(u, s) < 25).slice(0, 5);
+      if (!stay.length || this.g.cmdMove(stay, s.x, s.y + 6, true) !== 'no hand free') { this.guarded = this.lastAttack; for (const u of stay) this.attackers.delete(u.id); }
+    }
+    if (foes < 3) { this.newsAt = 0; return; } this.newsAt = this.newsAt || g.time; if (g.time - this.newsAt < 5 || here >= foes) return;
+    const away = own.filter((u) => this.attackers.has(u.id)), x = away.reduce((a, u) => a + u.x, 0) / away.length, y = away.reduce((a, u) => a + u.y, 0) / away.length;
+    if (away.length && Math.hypot(x - o.x, y - o.y) > 25 && this.g.cmdMove(away, s.x, s.y + 6, true) !== 'no hand free') { this.attackers.clear(); this.phase = null; this.lastAttack = this.guarded = g.time; }
+    if (g.time > (this.rangT || 0) && this.hand.orders >= 1 && g.ents.some((e) => e.owner === 0 && e.type === 'villager' && !e.dead && e.lastHit && g.time - e.lastHit < 4)) { this.hand.orders--; this.hand.given++; this.rangT = g.time + 90; this.rang = (this.rang || 0) + 1; g.ring(0); }
   }
   // digs: from then on he sends villagers to gold and stone when it runs out and nobody digs (the newcomer because the game tells him to, js/tidings.js). The computer's own way moves only people who stand idle.
   assign(vills, blds, town, pending, goal) {
@@ -86,6 +104,7 @@ export class Person extends AI {
       ['siegeyard', BUILDINGS.siegeyard && n('siegeyard') < 1 && vc >= 13 && soldiers >= 6 && t > (q.hand < 1 ? 1500 : 420)],
       ['age' + next, AGES[next] && t > q['age' + next] && g.readyToAdvance(0) && !g.advancing(0) && !['stone', 'iron'].some((r) => p.res[r] < AGES[next].cost[r] && this.lost(r))],
       ['barracks', q.hand >= 1 && p.res.wood > 500 && n('barracks') < (q.hand > 1 ? 3 : 2) && vc >= 16],
+      ['smithy', q.hand >= 1 && !BUILDINGS.smithy.unseen && n('smithy') < 1 && vc >= 14 && soldiers >= 6],
       ['lookout', q.scout && n('lookout') < 1 && t > 240 && vc >= 10],
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > (q.hand < 1 ? 1500 : 420) && p.age >= (BUILDINGS.elephantpen.age || 1)],
       ['tower', q.tower >= 2 && n('tower') < 2 && t > q.towerAt + 200],

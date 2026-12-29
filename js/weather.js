@@ -150,7 +150,7 @@ export class Weather {
     for (const d of S) {
       d.t += this.step || 0; if (d.t >= 0.34 || !d.on || d.x < left - 9 || d.x > left + w + 9 || d.y < top - 9 || d.y > top + h + 9) {
         d.x = left + Math.random() * w; d.y = top + Math.random() * h; d.t = -Math.random() * 0.12; d.v = Math.floor(Math.random() * 3); const i = Math.floor((d.y / HH + d.x / HW) / 2), j = Math.floor((d.y / HH - d.x / HW) / 2);
-        d.on = !map.inside(i, j) || Math.random() > this.gust(d.x, d.y) * 1.3 ? 3 : map.terrain[j * N + i] >= T_WATER || (this.pool > 0.03 && this.pools && this.pools.at(d.x, d.y)) ? 1 : 2;
+        d.on = !map.inside(i, j) || Math.random() > this.gust(d.x, d.y) * 1.3 ? 3 : map.floor(j * N + i) >= T_WATER || (this.pool > 0.03 && this.pools && this.pools.at(d.x, d.y)) ? 1 : 2;
       }
       if (d.t < 0 || d.on === 3) continue; const u = d.t / 0.341;
       if (d.on === 1) this.put(ctx, 'ring', Math.floor(u * 7), d.x, d.y, 0.42, 0.72); else this.put(ctx, 'tick', d.v % 2 * 3 + Math.floor(u * 3), d.x, d.y, 0.44, 0.8);
@@ -193,7 +193,7 @@ export class Weather {
     if (!w) { this.films.set(n, (w = { m })); const i = new Image(); i.onload = () => { w.img = i; w.at = this.t; }; i.src = stamped(BASE + 'wet_' + n + '.png'); } w.used = this.t; return w;
   }
   soak(ctx, f, sx, sy) {
-    if (this.off || !f) return; if (this.stands && this.cloud > 0.3) this.stands.push([f, sx, sy]); if (this.dim < 0.04) return; const w = this.film(f); let img = w && w.img, x = f.sx, y = f.sy; if (w && !img) return;
+    if (this.off || !f || !f.img) return; /* its picture is still on the way */ if (this.stands && this.cloud > 0.3) this.stands.push([f, sx, sy]); if (this.dim < 0.04) return; const w = this.film(f); let img = w && w.img, x = f.sx, y = f.sy; if (w && !img) return;
     if (img && (f.sw > img.width || f.file.includes('_open'))) img = null;
     if (!img) { img = this.plain(f); if (!img) return; }
     ctx.globalAlpha = Math.min(1, this.dim) * 0.62 * (w ? clamp((this.t - w.at) * 2.5) : 1); this.R.blit(ctx, { img, pixel: f.pixel, sx: x, sy: y, sw: f.sw, sh: f.sh, ax: f.ax, ay: f.ay }, sx, sy); ctx.globalAlpha = 1;
@@ -227,7 +227,7 @@ export class Weather {
   }
   // A tree in the rain: darker when wet. It stands still in every wind (the owner, 27 December: many trees, and each new picture of one costs time). The pictures are made beforehand; drawing one costs no more than the dry one.
   tree(f, e) {
-    if (this.off || !f || !f.file) return f; if (this.stands && e.sx && e.type === 'tree' && this.cloud > 0.3) this.stands.push([f, e.sx, e.sy]); const d = Math.round(this.dim * 3); if (!d) return f;
+    if (this.off || !f || !f.file || !f.img) return f; if (this.stands && e.sx && e.type === 'tree' && this.cloud > 0.3) this.stands.push([f, e.sx, e.sy]); const d = Math.round(this.dim * 3); if (!d) return f;
     const lean = 0, key = f.file; let c = this.trees.get(key);
     if (!c || c.d !== d) { if (this.made === this.last && c) return { ...f, img: c.img, sw: f.sw + 8 }; if (this.made === this.last) return f; this.made = this.last; c = this.bend(f, lean, d, c && c.img); c.img.turn = (c.img.turn || 0) + 1; this.trees.set(key, c); }
     /* turn: painted anew on the same canvas (render.js lesser()) */ return { ...f, img: c.img, sw: f.sw + 8, cut: f.cut && [f.cut[0], f.cut[1], f.cut[2] + 8, f.cut[3], f.cut[4] + 8] };
@@ -261,7 +261,7 @@ export class Weather {
           const c = this.cells['drop' + slant][long], k = size / PX; ctx.drawImage(this.img, c[0], c[1], c[2], c[3], x - c[4] * k, y - c[5] * k, c[2] * k, c[3] * k);
         } else {
           if (before < FALL) { // it lands: on the river or a puddle, on earth, on a roof, or on leaves and people, where nothing is seen
-            const at = on(d.x, d.y), i = Math.floor((d.y / HH + d.x / HW) / 2), j = Math.floor((d.y / HH - d.x / HW) / 2); d.on = !game.map.inside(i, j) || at === 1 || at === 3 ? 9 : at === 2 ? 3 : T[j * N + i] >= T_WATER ? 1 : 2;
+            const at = on(d.x, d.y), i = Math.floor((d.y / HH + d.x / HW) / 2), j = Math.floor((d.y / HH - d.x / HW) / 2); d.on = !game.map.inside(i, j) || at === 1 || at === 3 ? 9 : at === 2 ? 3 : game.map.floor(j * N + i) >= T_WATER ? 1 : 2;
           }
           if (d.on === 3 && z > 0.5 && on(d.x, d.y) < 3) { const u = (d.t - FALL) / SPLASH; if (u < 0.6) this.put(ctx, 'tick', Math.floor(u * 5), d.x, d.y, 0.55), (ctx.globalAlpha = 0.62 + 0.3 * this.rain); }
           if (d.t > FALL + SPLASH) { if (D.length > most) { D[n] = D[D.length - 1]; D.pop(); } else { d.x = left + Math.random() * (w + 60) - 30; d.y = top + Math.random() * (h + 40); d.t = 0; d.on = 9; if (Math.random() > this.gust(d.x, d.y)) d.t = -Math.random() * 0.3; } }

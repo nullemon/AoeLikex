@@ -3,6 +3,7 @@
 //   together(): the first of an army wait for the slow ones on the road, above all for the cannon;       hopeless(): an army that is clearly too weak goes home;
 //   answer(): somebody rides or runs against archers who shoot and whom nobody troubles;                 cover(): those beside a cannon strike whoever comes at it;
 //   wary(): one, two or three men alone do not run at a tower or a hall that shoots.
+import { climb } from './highground.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (all) => ({ x: all.reduce((n, u) => n + u.x, 0) / all.length, y: all.reduce((n, u) => n + u.y, 0) / all.length });
 const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, standard: 2, hard: 3 }; // so many together dare to go near a tower; seconds an army waits for its slow ones on one march; so many it sends against archers at a time
@@ -28,8 +29,8 @@ function together(ai, wave, goal) {
 function answer(ai, men, towers) {
   const g = ai.g, hit = men.filter((u) => u.lastHit !== undefined && g.time - u.lastHit < 3); if (!hit.length) return; let n = SENDS[g.difficulty] || 2;
   const busy = new Set(men.filter((u) => u.order && u.order.t === 'attack').map((u) => u.order.id)), archers = new Set(); for (const u of hit) for (const v of seen(ai, u, 9)) if (v.def.projectile && !v.def.boat && v.def.cls !== 'elephant' && far(u, v) < v.def.range + 1) archers.add(v);
-  for (const v of archers) {
-    if (n <= 0) return; if (busy.has(v.id) || men.some((u) => far(u, v) < 1.8)) continue; const near = men.filter((u) => far(u, v) < 14); if (near.length < FEW && towers.some((b) => under(b, v, 1))) continue;
+  for (const v of [...archers].sort((a, b) => (b.def.near || 0) - (a.def.near || 0))) { // stone throwers and cannon first: whoever stands beside them is safe from them
+    if (n <= 0) return; if (busy.has(v.id) || men.some((u) => far(u, v) < 1.8 && !(v.def.near && !strikes(u)))) continue; const near = men.filter((u) => far(u, v) < 14); if (near.length < FEW && towers.some((b) => under(b, v, 1))) continue;
     const best = near.filter((u) => strikes(u) && free(u) && !seen(ai, u, 1.6).length).sort((a, b) => far(a, v) - (a.def.cls === 'cav' ? 6 : 0) - far(b, v) + (b.def.cls === 'cav' ? 6 : 0))[0]; if (best) { g.cmdAttack([best], v); n--; }
   }
 }
@@ -47,5 +48,5 @@ function wary(ai, men, wave, towers, home) {
 // army: all its soldiers; wave: those who are on the march or in the enemy's town; goal: the enemy's hall; home: where its own men stand.
 export function wits(ai, army, wave, goal, home) {
   if (ai.g.mission) return; const towers = shooting(ai).filter((b) => army.some((u) => under(b, u, 8)));
-  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
+  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); climb(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
 }

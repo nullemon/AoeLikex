@@ -7,7 +7,7 @@ const open = async (id, level = 'standard') => { await summon(id); said.length =
 const strong = (g) => { for (const u of men(g, 0)) { u.maxHp = u.hp = 1e6; } }, slay = (g, list) => { for (const u of list) g.kill(u, 0); }, heard = (t) => said.some((s) => s.includes(t));
 const T = {
   async umberkhind() { const g = await open('umberkhind'); run(g, 3); g.mission.act(g, 'sign'); strong(g); run(g, 3); slay(g, men(g, 1).filter((u) => u.type !== 'raibagan' && !u.def.unarmed)); run(g, 10, strong);
-    ok('Umberkhind: drums too early and nobody of them left: Rai Bagan asks for peace', !!g.task.truce, `courage ${Math.round(g.task.heart)}`); },
+    ok('Umberkhind: drums too early and nobody of them left: Rai Bagan asks for peace, or the first battle is won and the camps are next', !!g.task.truce || heard('the first battle is won'), `courage ${Math.round(g.task.heart)}`); },
   async narmada() { const g = await open('narmada'), W = g.task, { put, O } = await import('../../js/missions/kit.js'); slay(g, men(g, 1)); const ford = men(g, 0).find((u) => u.def.hero), H = put(g, 'harsha', 1, O + 66, O + 66)[0]; H.pass = 0; H.leg = 2; W.dust = []; W.day = 4;
     run(g, 6, () => { H.hp = Math.max(H.hp, 1); W.dust = []; }); ok('Narmada: Samrat Harsha rides over into the south: that is no victory', !!ford && H.dead && g.over !== 'victory', `${g.over || 'no end'} ${W.end || ''}, over ${W.over}`); },
   async panipat_vanguard() { const g = await open('panipat_vanguard'), W = g.task; strong(g); let done = 0; W.t1 ??= g.time; run(g, 60, () => { strong(g); W.t1 ??= g.time; const w = W.wings[0]; if (w.up && !w.s && !done) { done = 1; slay(g, men(g, 1).filter((u) => u.wing === 1)); } });

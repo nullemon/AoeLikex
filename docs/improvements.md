@@ -23,3 +23,17 @@ A second kind of learning, the studies of the Vidyapitha, of which many run at t
 How much each one gives (10 to 20 percent) is a rule of the game, not a measured fact. "Farther" for the gun carriages stands for a better aim.
 
 Left out: stone wedges for the quarry (no Indian source was found) and stores of stone in the towers (the text that should name them, the Arthashastra, book II, could not be opened from here). No animal is used up or harmed by any of these; the oxen of the cart are only drawn as its yoke.
+
+## The Weapon Smithy (open matches; as soon as its pictures are there)
+
+The smithy (150 wood, Nagar Age) trains nobody. It has five rows with one step in each age; a step waits for the one before it. Wootz Blades, Strong Bowstrings, Quilted Coats and Stirrups are bought there and no longer in the barracks, yard and stable. In the battles of the campaigns, and before the pictures of the smithy are there, they stay in their old houses. What somebody has learned in an older saved game stays learned. History: [smithy](buildings/smithy.md).
+
+| Row | Nagar | Kila | Shahi |
+|---|---|---|---|
+| Blades | Wootz Blades, 15% | Hardened Edges, 8% | Watered Blades, 8% |
+| Arrows | Strong Bowstrings, 15% | Steel Arrow Heads, 8% | Narrow Arrow Heads, 8% |
+| On foot | Iron Helmets, 6% | Quilted Coats, 15% | Coats of Mail, 8% |
+| Horses | Quilts for Horses, 6% | Stirrups, 15% | Mail for Horses, 8% |
+| Archers | Arm Guards, 6% | Light Scale Coats, 6% | Coats with Plates, 8% |
+
+On Medium the computer buys the later steps only from minute 25 on, on Easy from minute 40, and slowly.

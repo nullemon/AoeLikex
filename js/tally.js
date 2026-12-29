@@ -11,7 +11,7 @@ import { UNITS } from './data.js';
 const MARKS = 180; // so many points of the curves are kept; when there are more, every second one goes and the step is doubled
 const add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 export const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);
-export const soldier = (u) => u.def.cls !== 'villager' && !u.def.unarmed && u.type !== 'supplycart';
+export const soldier = (u) => u.def.cls !== 'villager' && !u.def.unarmed && u.type !== 'supplycart' && !u.def.heals && !u.def.caravan;
 const side = (age) => ({ came: {}, trained: {}, lost: {}, sent: 0, beat: {}, raised: {}, gone: {}, razed: {}, fields: 0, walls: 0, learned: [], ages: [[age, 0]], trades: 0, most: 0, army: 0, folk: 0, people: [], men: [], might: [] });
 // What one soldier is worth in a fight: how long they stand and how hard they strike, measured by the Spearman; a wounded one is worth less.
 const worth = new WeakMap(), raw = (d) => Math.sqrt(Math.max(1, d.hp || 1) * Math.max(0, d.atk || 0) / (d.cooldown || 1));
@@ -29,7 +29,7 @@ export const raised = (g, b) => { const s = of(g, b.owner); if (!s) return; if (
 // Somebody or something of a side is gone. by: the side that did it, or -1 for fire, a mine or a plan of the battle.
 export function gone(g, e, by = -1) {
   const s = of(g, e.owner); if (!s) return; const f = by === e.owner ? null : of(g, by);
-  if (e.kind === 'unit') { if (e.sent) { s.sent++; return; } if (e.def.hero) return; add(s.lost, e.type); if (f) add(f.beat, e.type); return; }
+  if (e.kind === 'unit') { if (e.sent === true) { /* sent away by the player; 1: a soldier of the enemy on his march (js/missions/goon.js) */ s.sent++; return; } if (e.def.hero) return; add(s.lost, e.type); if (f) add(f.beat, e.type); return; }
   if (e.kind !== 'building' || e.sent || e.type === 'farm' || bare(e)) return;
   if (!e.built) return; // a site that was only marked out: it was never raised, so it is not lost
   add(s.gone, e.type); if (f) add(f.razed, e.type);

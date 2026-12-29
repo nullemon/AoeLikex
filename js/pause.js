@@ -13,7 +13,7 @@ addEventListener('keydown', (e) => {
 }, true);
 
 export function pausePanel(app) {
-  const all = [['Go on', () => app.togglePause()], ['Save', () => app.showSaves(true)], ['Sound', () => $('btn-volume').click()], ['How to Play', () => app.showKeys(true)], ['Start again', () => $('btn-restart').click()], ['Save and leave', () => $('btn-title').click()]];
+  const all = [['Go on', () => app.togglePause()], ['Save', () => app.showSaves(true)], ['Sound', () => $('btn-volume').click()], ['Your kingdom', () => app.showAll(true)], ['How to Play', () => app.showKeys(true)], ['Start again', () => $('btn-restart').click()], ['Save and leave', () => $('btn-title').click()]];
   const at = document.createElement('div'); at.id = 'menu-short'; at.className = 'sheet closed'; at.hidden = true;
   at.innerHTML = `<h2 class="title">${document.querySelector('#screen-menu .title').innerHTML}</h2><p class="menu-note" role="status"></p><div id="menu-line" hidden></div><div class="stack"></div>`;
   at.querySelector('.stack').append(...all.map(([name, act], n) => { const b = document.createElement('button'); b.type = 'button'; b.className = n ? 'plain' : 'primary'; b.textContent = name; if (name === 'Start again') b.append(Object.assign(document.createElement('small'), { textContent: AGAIN })); if (name === 'Save and leave') b.classList.add('menu-leave'); b.addEventListener('click', act); return b; }));

@@ -9,7 +9,7 @@ const RULES = {
   ahmednagar_murad: (T, has) => (T.s === 'dig' ? 'Dig the three tunnels' : T.offer ? 'Answer her offer of peace' : has(/Call them back|Go back!/) ? 'Call the men back to the camp' : has(/rest/i) ? 'Let the men rest in the camp' : has(/Strike again/) ? 'Strike at the gap again' : 'Fight at the gap'),
   bayana: (T, has) => (has(/^Dust/) ? 'Ride to the dust and beat the riders' : has(/^(Riders on|Beat Abdul|Out of the)/) ? 'Beat them before they reach the fort' : 'Watch the four roads for dust'),
   bazbahadur: (T, has) => has(/^Attack .* in /) && 'Get your men to the pass',
-  bhopal: (T) => (T.phase === 'shut' ? 'Take their grass and grain. Shun the guns' : T.phase === 'march' && 'Ride round him. Keep out of the gun fire'),
+  bhopal: (T) => (T.phase === 'shut' ? 'Take their grass and grain. Avoid the guns' : T.phase === 'march' && 'Ride round him. Keep out of the gun fire'),
   dholpur: (T, has) => (T.rear ? has(/^On the road/) && 'Clear the road to Bayana' : 'Break their three camps'),
   dindori: () => 'Ride beside the pack train and guard it',
   diwani: (T, has, g) => (T.sultan === 2 ? null : T.back ? 'Beat the last men at Kovilkonda' : T.joined ? 'Beat the lords, though they have joined' : g.time < T.watch ? 'Rest until they quarrel again' : 'Beat the next lord before they agree'),

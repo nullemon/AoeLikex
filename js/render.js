@@ -1,8 +1,10 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
+import { papers, covered, free } from './papers.js';
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, resWord } from './data.js';
 import { LOOK } from './looks.js';
 import { groundWork, wearGround, groundDensity, ROUGH, AWAY, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
+import { EYES, seen as hue, sign } from './eyes.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { drawTide } from './tide.js';
@@ -10,13 +12,14 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { LiftGates } from './liftgate.js'; import { engines, doused, tremble, hangs } from './fortworks.js';
-import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
+import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js'; import { raise, rails, rail, decks } from './bridgeview.js'; import { lift } from './bridges.js';
 import { shoal } from './dockview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
+import { hang } from './cloths.js';
 import { Hearth } from './hearth.js';
 import { atHall, atGate, atHero, leads } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
@@ -43,9 +46,9 @@ export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 const WIDEST = 24; // tiles from the left to the right edge of the window at the farthest zoom, a quarter of a small land, about as in the great games of this kind (the owner, 27 December: 41 were too many)
 
 const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
-const YARD = ['banana', 'banana', 'banana', 'pots', 'pots', 'woodpile', 'woodpile', 'bed', 'bed', '', '', ''], YARDS = { bed: [[-0.75, 0.12], [0.12, -0.72]], any: [[-0.12, 0.05], [0.14, -0.35]] }; // beside a house: at its left or its right corner
 
 import { slits } from './vidya.js';
+import { keeps, clear } from './yardlife.js';
 const LAMP = { x: 1.42, y: 2.55, z: 36 }; // the braziers at the gate of a royal tent court: tiles from its middle, and map pixels up (tools/blender/tents.py)
 
 export class Renderer {
@@ -83,6 +86,7 @@ export class Renderer {
   // The land of another match can have another size.
   fit(game) {
     this.land = game.map; this.far = false;
+    this.pings.length = this.effects.length = 0; this.burning.clear(); this.fogVersion = -1; // marks, dust and fires of the match before
     if (this.N === game.map.size) return;
     this.N = game.map.size;
     this.fog.width = this.fog.height = this.N + 4;
@@ -334,7 +338,7 @@ export class Renderer {
       if (e.type === 'town' && e.kind === 'building' && e.built) list.push({ kind: 'mast', e, sx, z: Math.max(e.z + 0.01, e.sy + (e.plan ? TILE_W / 2 + 2 : 2)) }); // the flag stands before whoever is behind its foot
       if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
         const open = this.gateOpen(game, e);
-        for (let n = 0; n < 4; n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
+        for (let n = 0; n < Math.max(e.w, e.h); n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
       } else if (e.kind === 'unit' && map.inside(Math.floor(x), Math.floor(y)) && map.side[map.idx(Math.floor(x), Math.floor(y))] > 8) { // in the gateway: behind the front of the gate
         const g = game.byId.get(map.occ[map.idx(Math.floor(x), Math.floor(y))]);
         if (g) e.z = (g.tx + g.ty + 1) * HH - 0.5;
@@ -346,7 +350,7 @@ export class Renderer {
       if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !(r.seen ||= game.visibleAt(r.x, r.y))) continue; // once seen it stays, until it is overgrown
       r.sx = sx; r.sy = r.z = sy; (r.t < COLLAPSE ? list : heaps).push(r);
     }
-    list.sort((a, b) => a.z - b.z);
+    list.sort((a, b) => a.z - b.z); raise(map, list); // js/bridgeview.js
     this.tall.begin(game, list, left, right, top, bottom, dt);
 
     // ground layer: farms, corpses, selection rings, markers
@@ -358,14 +362,14 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my); this.tall.shadows(ctx);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list);
+    const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list); const box = [left, right, top, bottom]; decks(this, ctx, map, list, box, (e) => this.bits.load(ctx, e, hull(this, ctx, game, e)));
     for (const c of game.corpses) {
       if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
-      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
+      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.floor(m.idx(i, j)) === T_WATER || m.floor(m.idx(i, j)) === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
       const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : t, undefined, c); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
-      const [sx, sy] = toScreen(c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
+      const [sx, foot] = toScreen(c.x, c.y), sy = foot - lift(map, c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my || (wreck && c.t > 0.9)) continue;
       ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : t > fade ? 1 - (t - fade) / (gone - fade) : 1;
       if (!bones && !carried && !wet && !engine) {
@@ -380,6 +384,7 @@ export class Renderer {
     }
     groundLight(this, ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
+    if (EYES.on) for (const e of list) if (e.kind === 'unit' && !e.dead && !e.fled && !view.selected.has(e.id) && game.foe(0, e.owner)) this.ring(ctx, e, '#ff5a4d', 0.95); // clear colours: every enemy stands in a ring, so that nobody is known by his cloth alone
     if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) { const foe = game.foe(0, view.hover.owner) && !view.hover.fled && (view.hover.kind === 'unit' || view.hover.kind === 'building'); this.ring(ctx, view.hover, foe ? '#ff5a4d' : '#ffffff', foe ? 1 : 0.45); } // an enemy under the pointer stands in a red ring: in some battles both sides wear the same cloth
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
@@ -422,18 +427,20 @@ export class Renderer {
 
     // sprites in depth order
     this.old = []; const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
-    heaps.sort((a, b) => a.z - b.z);
+    heaps.sort((a, b) => a.z - b.z); if (rails(map, list, box)) list.sort((a, b) => a.z - b.z);
     for (const e of list) {
       while (seen < sights.length && sights[seen].sy <= e.z) { this.tall.upTo(ctx, sights[seen].sy); this.sight(ctx, sights[seen++], game.time); }
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
       this.bits.upTo(ctx, e.z); this.tall.upTo(ctx, e.z);
       if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+      else if (e.kind === 'rail') rail(this, ctx, e);
+      else if (e.kind === 'unit' && e.beneath && map.deck && e.def.boat) continue; // under a bridge: drawn already
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
         const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
-        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rests ? 'idle' : e.anim, rests ? game.time - q.moved : walks ? q.d : e.animT, walks ? 1 : game.speedOf(e), e, game.time) || q.f; this.sprites.frugal = false;
+        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rests ? 'idle' : e.anim, rests ? game.time - q.moved : walks ? q.d : e.animT, walks ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
@@ -452,7 +459,7 @@ export class Renderer {
     while (seen < sights.length) { this.tall.upTo(ctx, sights[seen].sy); this.sight(ctx, sights[seen++], game.time); }
     shineThrough(this, ctx, wait, Infinity, game.time);
     this.bits.upTo(ctx, Infinity); this.tall.upTo(ctx, Infinity);
-    this.behind.draw(ctx, list, view, game.time);
+    this.behind.draw(ctx, map.deck ? list.filter((e) => e.kind !== 'rail') : list, view, game.time);
     while (burnt < heaps.length) this.drawEmbers(ctx, heaps[burnt++]);
     if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size); // over trees and houses, so that one always sees what one is about to do
 
@@ -530,7 +537,7 @@ export class Renderer {
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       if (host && sel && e.kind === 'unit' && e.hp >= e.maxHp && e.breath === undefined) continue;
-      const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
+      const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * (e.def.great ? 32 : 20);
       const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
       const y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
       if (e.owner !== 0 && !game.exploredAt(...toWorld(e.sx, y))) continue; // its top is still in the dark
@@ -540,8 +547,8 @@ export class Renderer {
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!((this.aimT = (this.aimT || 0) + 1) % 10) || !this.papers) this.papers = [document.getElementById('tasks'), ...document.querySelectorAll('#toasts > *')].map((b) => b && !b.hidden && b.getBoundingClientRect()).filter((r) => r && r.width); // no name under the text of the goals or of a message
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !this.papers.some((P) => x > P.left - 70 && x < P.right + 70 && top > P.top - 12 && top < P.bottom + 12)) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
+    if (!((this.aimT = (this.aimT || 0) + 1) % 10) || !this.papers) this.papers = papers(); // no name under the text of the goals, of a message or of a leader (js/papers.js)
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !covered(this.papers, x, top, 6 + q.name.length * 4.6 * (this.grown || 1))) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * (this.grown || 1), 15, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)
@@ -576,10 +583,8 @@ export class Renderer {
       const sx = (m.x - m.y) * HW, sy = (m.x + m.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !game.exploredAt(m.x, m.y)) continue;
       const f = this.sprites.building('house', 10 + m.look % 6, Math.floor(m.look / 6), 1); if (f && f.img) out.push({ sx, sy, f });
     } else if (!FLAT.has(m.name) && game.exploredAt(m.x, m.y) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
-    for (const e of list) if (e.kind === 'building' && e.built && e.type === 'house' && !e.pitched) { // one house in four has bananas, others pots, wood, a bed of vegetables or nothing: always the same at the same place
-      const h = Math.imul(e.tx * 73 + e.ty * 179 + 11, 2654435761) >>> 8, name = YARD[h % YARD.length], s = e.size, [x, y] = (YARDS[name] || YARDS.any)[(h >> 9) % 2]; if (!name) continue;
-      const a = e.tx + (x < 0 ? x : s + x), b = e.ty + (y < 0 ? y : s + y); if (map.inside(Math.floor(a), Math.floor(b)) && map.terrain[Math.floor(b) * N + Math.floor(a)] < T_WATER) add(name, a, b, true);
-    }
+    for (const e of list) if (e.kind === 'building' && e.built && !e.pitched && e.owner >= 0) for (const [name, a, b] of keeps(e, game.players[e.owner]?.age || 1)) // js/yardlife.js
+      if (map.inside(Math.floor(a), Math.floor(b)) && map.terrain[Math.floor(b) * N + Math.floor(a)] < T_WATER && clear(e, name, a, b, (i, j) => map.inside(i, j) && map.occ[j * N + i])) add(name, a, b, true);
     for (const [what, x, y] of game.task?.foe?.dress || []) if (game.exploredAt(x, y)) {
       add(what, x, y, true); // what stands about in the enemy's camp (js/missions/foecamp.js)
       if (what.startsWith('cookplace')) { const a = x - 0.46, b = y + 0.22, sx = (a - b) * HW, sy = (a + b) * HH; if (sx > left && sx < right && sy > top && sy < bottom) out.push({ sx, sy: sy + 1, paint: (ctx) => fire(ctx, sx, sy, 0.4, performance.now() / 1000, Math.round(x * 7 + y * 13)) }); } // the flame under the pots
@@ -843,12 +848,12 @@ export class Renderer {
     return near;
   }
   drawStrip(ctx, s) {
-    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner, 0, e.style), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
-    const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
+    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner, 0, e.style), p = f.pixel, alongX = e.w > e.h, N = Math.max(e.w, e.h), q = alongX ? s.n - (N + 1) / 2 : (N - 1) / 2 - s.n; // left edge, in half tiles from the middle
+    const first = alongX ? s.n === 0 : s.n === N - 1, last = alongX ? s.n === N - 1 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
-    if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); }
+    if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); hang(this, ctx, e, 0, f, { open: s.open, strip: [first ? 0 : x0, last ? Infinity : x1] }); }
     hangs(this, ctx, e, f, x0, x1, first, last);
-    if (s.n !== 3) return;
+    if (s.n !== N - 1) return;
     if (this.weather) this.weather.shed(ctx, e, f);
     if (this.game) atGate(this, ctx, this.game, e, this.game.time + (this.weather ? this.weather.flap || 0 : 0));
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
@@ -876,7 +881,7 @@ export class Renderer {
         const q = f.pixel ? 1 / f.pixel : 0.5;
         ctx.globalAlpha = 0.92;
         ctx.imageSmoothingEnabled = f.pixel ? this.blend(f.pixel) : !LOOK.pixel;
-        ctx.drawImage(f.img, f.sx, f.sy + cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
+        if (f.img) ctx.drawImage(f.img, f.sx, f.sy + cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
         ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;
       }
@@ -886,17 +891,17 @@ export class Renderer {
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
     const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
-    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
+    if (e.type !== 'farm') { if (pic.img) this.weathering.draw(ctx, e, look, pic); if (this.weather) this.weather.soak(ctx, pic, e.sx, e.sy); hang(this, ctx, e, look, pic); if (this.weather) this.weather.shed(ctx, e, pic); this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
     if (e.type === 'farm') { this.scorch(ctx, e); return; }
     const f = this.changing(e, now) && sp.building(kindOf(e), e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
-    if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
+    if (f) { const old = (was.was && sp.hurt(e, look, was.was)) || f; ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, old, e.sx, e.sy); hang(this, ctx, e, look, old, { bad: was.was }); ctx.globalAlpha = 1; }
     if (w && w.n >= 0 && now - w.done < 0.45) {
       const f = sp.rise(e, look, w.n);
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
     }
-    if (e.type === 'tower' && !e.lit && !e.dry) this.men.draw(this, ctx, this.game, e, pic);
+    if ((e.type === 'tower' || e.type === 'fort') && !e.lit && !e.dry) this.men.draw(this, ctx, this.game, e, pic);
     if (e.type === 'lookout' && e.built) this.men.lookout(this, ctx, this.game, e, pic);
     if (e.hp < e.maxHp) this.mending(ctx, e, now);
     this.burn(ctx, e);
@@ -953,7 +958,7 @@ export class Renderer {
   // A name in our own letters with a dark edge, no tablet: over a ring on the land and on the small map. It stays between left and right.
   word(ctx, name, x, y, size, bad, left, right) {
     const b = this.grown || 1; ctx.save(); ctx.font = `600 ${size * (size > 12 ? b : 1)}px "Bharat Text", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = size > 12 ? 4 * b : 3; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? '#ffb39a' : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
+    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = size > 12 ? 4 * b : 3; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? hue('#ffb39a') : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
   }
   // The names on the small map stand over, under or beside their rings, where no other name and no other ring is; one that finds no room is left out, for the land shows it too.
   placeNames(ctx, names) {
@@ -981,13 +986,13 @@ export class Renderer {
     ctx.save(); ctx.scale(big, big); // as large as the stone round the land (app.fit in js/main.js)
     ctx.font = '600 15px "Bharat Text", sans-serif'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = true;
     const wide = (t) => ctx.measureText(t).width, pad = goods.length ? 15 : 20, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + (goods.length ? 28 : 40)));
-    const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) / big + 10, Math.min(vh - (this.padBottom || 0) / big - 96, y - 66 * this.cam.zoom / big - 36));
+    const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), low = vh - (this.padBottom || 0) / big - 96, top = Math.max((this.padTop || 0) / big + 10, Math.min(low, y - 66 * this.cam.zoom / big - 36)), py = free(this.papers || [], px * big, top * big, w * big, 42 * big, low * big) / big; // never under a message: it goes below it
     for (let at = 13; at < w - 13; at += 50) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) { const n = Math.min(50, w - 13 - at); ctx.drawImage(slab, 26, sy, n * 2, sh, px + at, py + dy, n, dh); }
     for (const [sx, dx] of [[0, 0], [126, w - 13]]) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) ctx.drawImage(slab, sx, sy, 26, sh, px + dx, py + dy, 13, dh); // a small tablet
-    ctx.fillStyle = bad ? '#ff9d78' : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);
+    ctx.fillStyle = bad ? hue('#ff9d78') : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);
     let at = px + pad + wide(head);
     for (const [k, v] of goods) {
-      const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#ff9d78' : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
+      const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? hue('#ff9d78') : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
       if (icon) ctx.drawImage(icon, at, py + 11, 20, 20); at += 24;
     }
     ctx.restore();
@@ -1071,13 +1076,13 @@ export class Renderer {
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
     const wood = [42, 88, 36], rock = [146, 122, 92];
     for (let q = from * N; q < to * N; q++) {
-      const n = map.near[q], t = map.terrain[n];
+      const n = map.near[q], t = map.deck && map.deck[n] ? T_DIRT : map.terrain[n];
       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
       if (!p.explored[n] && !(this.told && this.told[n])) { d[q * 4 + 3] = 0; continue; } // the bare cloth shows
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
-        if (map.land.track && map.land.track[n] && t !== T_FORD) c = [240, 214, 158]; // the high road of an open match, as far as it is known
+        if (map.land.track && map.land.track[n] && t !== T_FORD) c = [240, 214, 158]; else if (map.deck && map.deck[n]) c = [226, 206, 176]; // the high road of an open match, as far as it is known
         if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = hill && map.steep[n] ? [98, 100, 62] : wood; }
         if (hill) f *= 1 + (map.shade[n] - 1) * 1.7; // light and shadow of the hills
         if (!p.visible[n]) f *= 0.68;
@@ -1107,15 +1112,17 @@ export class Renderer {
       if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
       const [x, y] = at(e); ctx.fillStyle = goods[e.type]; ctx.fillRect(x - u * 0.6, y - u * 0.6, u * 1.2, u * 1.2);
     }
-    const seen = game.ents.filter((e) => e.owner >= 0 && !e.dead && !e.housed && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
+    const seen = game.ents.filter((e) => (e.owner >= 0 || e.def.inn) && !e.dead && !e.housed && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
     for (const pass of ['building', 'unit']) for (const edge of [true, false]) for (const e of seen) { // the dark edge of all first, so that crowds stay one shape
       if (e.kind !== pass || e.def.sacred || (edge && e.def.line)) continue;
       const [x, y] = at(e), r = u * (pass === 'unit' ? e.def.hero ? 2.3 : 1.5 : e.type === 'town' ? 3.4 : e.def.line ? 0.9 : e.def.walkable ? 1.3 : 2.2) + (edge ? 0.8 : 0);
-      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : e.kind === 'building' && e.fled ? '#c9b48c' : PLAYERS[e.owner].color; // a village or camp that nobody fights for is clay, no army
+      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : e.def.inn ? (e.keeper >= 0 ? PLAYERS[e.keeper].color : '#c9b48c') : e.kind === 'building' && e.fled ? '#c9b48c' : PLAYERS[e.owner].color; // a village or camp that nobody fights for is clay, no army
+      const side = e.def.inn ? e.keeper : e.owner;
+      if (EYES.on && side > 0) { if (e.def.line) { if ((Math.floor(e.x) + Math.floor(e.y)) % 2) ctx.fillRect(x - r, y - r, r * 2, r * 2); continue; } if (!(e.kind === 'building' && e.fled) && sign(ctx, side, x, y, pass === 'unit' ? r + u * 0.35 : r + u * 0.15)) continue; } // clear colours: each side has its own shape as well, and its walls are broken lines
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
-    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? '#ff6a55' : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
+    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
     if (names.length) this.placeNames(ctx, names);
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);

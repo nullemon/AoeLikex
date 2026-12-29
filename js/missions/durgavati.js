@@ -395,7 +395,7 @@ export const narrai2 = {
     else if (T.phase === 'night' && T.won) out.push('Bring the Rani back to the village');
     else if (T.phase === 'night') { out.push({ text: `Take the cannon on the road: ${T.gone} of 3`, bar: T.gone / 3 }); out.push(`Morning in ${clock(Math.max(0, T.t + DAWN - g.time))}`); if (T.there) out.push({ text: `At the pass already: ${T.there}`, bad: true }); if (mine(g, 1).some((u) => u.search && !u.fled)) out.push({ text: 'Their riders are looking for the Rani', bad: true }); }
     else { const D = g.time - T.day; out.push({ text: `Silence the cannon at the gorge: ${T.gone} of 3`, bar: T.gone / 3 }); if (D < RIVER) out.push(`The river rises in ${clock(RIVER - D)}`); else out.push(D < LAST ? { text: `They bring the cannon forward in ${clock(LAST - D)}`, bad: true } : { text: 'The cannon are coming into the valley', bad: true }); }
-    if (!taking && T.gone + (T.phase === 'night' ? T.there : 0) < 3 && (T.phase === 'night' || T.phase === 'day')) out.push('How: right click on a cannon. Three men with swords or spears beside it, and no enemy near');
+    if (!taking && T.gone + (T.phase === 'night' ? T.there : 0) < 3 && (T.phase === 'night' || T.phase === 'day')) out.push('How: right-click on a cannon. Three men with swords or spears beside it, and no enemy near');
     if (T.phase === 'day' && T.gone >= 3) out.push('Beat back the last attack'); else if (T.phase === 'day') { const A = mine(g, 1, 'khanofkara')[0]; if (A && !A.fled) out.push(`If Asaf Khan is wounded${health(A)}, no new men come to the cannon`); }
     if (taking) out.push({ text: 'Your men are at the cannon', bar: Math.min(1, taking.take / (T.phase === 'day' ? NAIL : TAKE)) });
     out.push(`Keep Rani Durgavati safe${health(R)}`); return out;

@@ -28,10 +28,18 @@ export class TowerMen {
       .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ }));
   }
   ageOf(e) { return Math.min(4, this.sprites.ages[e.owner] || 1); }
+  // Where they stand in this building; what they look like is the same everywhere.
+  plan(type, age) {
+    const m = this.m && this.m.ages[age]; if (!m || type !== 'fort') return m; if (!this.fort) { // the first fort of the match (docs/buildings/fort.md): the same men, one on each of its three near towers and one on the keep
+      this.fort = {}; Promise.all([freshJson(BASE + 'fortmen.json'), freshImage(BASE + 'fortfront.png')]).then(([q, front]) => { this.fort = q; this.fortFront = front; }).catch(() => { this.fort = null; });
+    }
+    const f = this.fort.ages && this.fort.ages[age]; if (!f) return null;
+    return f.whole || (f.whole = { ...m, ...f, sheet: this.fortFront, key: 'f' });
+  }
   harm(e) { const part = e.hp / e.maxHp; return part < 0.33 ? 2 : part < 0.66 ? 1 : 0; }
 
   // Whom each man looks at. Looked up a few times a second; a man keeps his last direction when nobody is left.
-  watch(game, e, n) {
+  watch(game, e, n, m) {
     let s = this.state.get(e);
     if (!s) this.state.set(e, (s = { next: 0, near: false, dir: [] }));
     if (game.time >= s.next || game.time < s.next - 1 || s.dir.length < n) { // at once when a new age brings more men
@@ -40,7 +48,7 @@ export class TowerMen {
       for (let k = 0; k < n; k++) {
         const t = foes[k];
         if (t) s.dir[k] = (Math.round(Math.atan2(t.y - e.y, t.x - e.x) / TURN) + 8) % 8;
-        else if (s.dir[k] === undefined) { const [X, Y] = this.m.ages[this.ageOf(e)].stand[k]; s.dir[k] = (Math.round(Math.atan2(-Y, X) / TURN) + 8) % 8; } // at rest: outwards from where he stands
+        else if (s.dir[k] === undefined) { const [X, Y] = m.stand[k]; s.dir[k] = (Math.round(Math.atan2(-Y, X) / TURN) + 8) % 8; } // at rest: outwards from where he stands
       }
     }
     return s;
@@ -55,13 +63,13 @@ export class TowerMen {
   }
   // The men of a finished tower. f: the picture the tower was just drawn with.
   draw(R, ctx, game, e, f) {
-    const age = this.ageOf(e), m = this.m && this.m.ages[age];
+    const age = this.ageOf(e), m = this.plan(e.type, age), gone = e.type === 'tower' ? GONE[age] : undefined;
     if (!m || !f || !game) return;
     const all = volleyOf(e.type, game.players[e.owner].age), down = e.quit === undefined ? 0 : Math.floor((game.time - e.quit) / 0.7), n = Math.min(m.stand.length, Math.max(all - down, game.bows(e))); if (n < 1) return; // one after the other they come down from a tower that burns badly
-    const s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
+    const s = this.watch(game, e, n, m), bad = f.file ? 0 : this.harm(e);
     for (const k of m.order) {
-      if (k >= n || (bad === 2 && GONE[age] === k)) continue;
-      R.blit(ctx, this.man(e.owner, age, bad, k, s.dir[k] * m.count + this.pose(game, e, k, s.near)), e.sx, e.sy);
+      if (k >= n || (bad === 2 && gone === k)) continue;
+      R.blit(ctx, this.man(e.owner, age, bad, k, s.dir[k] * m.count + this.pose(game, e, k, s.near), m), e.sx, e.sy);
     }
   }
   // The man on a watchtower: one of the archers, who stands in the middle of the stand and looks round. The screen in front hides his legs. He never draws his bow.
@@ -84,13 +92,13 @@ export class TowerMen {
     this.made.set(key, f); return f;
   }
   // One picture of man k, without what the tower hides of him. Made once for each pose and place.
-  man(owner, age, bad, k, n) {
-    const key = owner + '|' + PLAYERS[owner].cloth + '|' + age + '|' + bad + '|' + k + '|' + n; let f = this.made.get(key); if (f) return f;
-    const m = this.m.ages[age], [x, y] = m.spot[k], [sx, sy, w, h, ax, ay] = m.frames[n], [fx, fy, fw, fh, ox, oy] = m.front[bad][k];
+  man(owner, age, bad, k, n, m) {
+    const key = (m.key || '') + owner + '|' + PLAYERS[owner].cloth + '|' + age + '|' + bad + '|' + k + '|' + n; let f = this.made.get(key); if (f) return f;
+    const [x, y] = m.spot[k], [sx, sy, w, h, ax, ay] = m.frames[n], [fx, fy, fw, fh, ox, oy] = m.front[bad][k];
     const from = this.sprites.tintFrame('towermen.png', owner, sx, sy, w, h, 2, true); if (!from) return null; // the sheet is still on its way
     const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w + 2; c.height = h + 2; f = { img: c, sx: 0, sy: 0, sw: w + 2, sh: h + 2, ax: ax + 1 - x, ay: ay + 1 - y, pixel: 2 };
     q.drawImage(from, 0, 0);
-    if (fw) { q.globalCompositeOperation = 'destination-out'; q.drawImage(this.front, fx, fy, fw, fh, f.ax + ox, f.ay + oy, fw, fh); }
+    if (fw) { q.globalCompositeOperation = 'destination-out'; q.drawImage(m.sheet || this.front, fx, fy, fw, fh, f.ax + ox, f.ay + oy, fw, fh); }
     if (this.made.size > 240) this.made.clear();
     this.made.set(key, f); return f;
   }
@@ -99,9 +107,9 @@ export class TowerMen {
   start(game, e, p) {
     if (e.def.turns) return muzzle(e);
     const age = this.ageOf(e), k = p.man || 0;
-    if (e.type === 'tower') {
-      const m = this.m && this.m.ages[age]; if (!m) return null;
-      const i = GONE[age] === k && this.harm(e) === 2 ? 0 : k % m.stand.length, d = (Math.round(Math.atan2(p.ty - e.y, p.tx - e.x) / TURN) + 8) % 8, [X, Y, Z] = m.stand[i], [a, b, c] = m.nock[d], s = this.state.get(e);
+    if (e.type === 'tower' || e.type === 'fort') {
+      const m = this.plan(e.type, age); if (!m) return null;
+      const i = e.type === 'tower' && GONE[age] === k && this.harm(e) === 2 ? 0 : k % m.stand.length, d = (Math.round(Math.atan2(p.ty - e.y, p.tx - e.x) / TURN) + 8) % 8, [X, Y, Z] = m.stand[i], [a, b, c] = m.nock[d], s = this.state.get(e);
       if (s) s.dir[i] = d;
       return [e.x + X + a, e.y - Y - b, Z + c]; // the model's y axis runs against the map's
     }

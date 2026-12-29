@@ -117,12 +117,12 @@ export const khatoli = {
     const P = T.won && mine(g, 1).find((u) => u.lord);
     out.push(T.won ? T.caught ? 'The Lodi prince is a prisoner' : `Take the Lodi prince prisoner${health(P)}` : T.wave > 3 ? `Drive Sultan Ibrahim Lodi off${health(I)}` : { text: T.next ? 'A short rest. They will come again' : T.wave ? `Attack ${T.wave} of 4` : 'They are coming from the north', bad: T.wave > 0 && !T.next });
     if (g.time < T.rage) out.push(`Your men are furious: ${Math.ceil(T.rage - g.time)}`); else if (T.lost) out.push({ text: 'Nobody sees the Maharana', bad: true });
-    if (T.scars) out.push(T.scars > 1 ? 'He has lost an arm and a leg' : 'He has lost an arm');
+    if (T.scars) out.push(T.scars > 1 ? 'He has lost an arm, and one leg is lame' : 'He has lost an arm');
     out.push({ text: `Keep Maharana Sanga safe${health(S)}`, bad: T.scars > 1 }); return out;
   },
 
   truth: '<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne.',
-  ending: (g) => (g.over === 'victory' ? ['Khatoli', 'Sultan Ibrahim Lodi left the field, and his army followed him. ' + (g.task.scars > 1 ? 'The Maharana had paid for this day with an arm and a leg, and he still sat upright.' : g.task.scars ? 'The Maharana had paid for this day with an arm, and he still sat upright.' : 'The Maharana sat upright in his saddle until the last of them was gone.')] : ['Maharana Sanga is wounded and carried away', 'The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.']),
+  ending: (g) => (g.over === 'victory' ? ['Khatoli', 'Sultan Ibrahim Lodi left the field, and his army followed him. ' + (g.task.scars > 1 ? 'On this day the Maharana had lost an arm and been lamed in one leg, and he still sat upright.' : g.task.scars ? 'The Maharana had paid for this day with an arm, and he still sat upright.' : 'The Maharana sat upright in his saddle until the last of them was gone.')] : ['Maharana Sanga is wounded and carried away', 'The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.']),
 };
 
 // ================================================================ 2. Dholpur, 1518 or 1519. Three camps that do not trust each other: whoever is attacked is alone for a minute, because the next general first asks himself whether he is sorry.
@@ -240,7 +240,7 @@ export const MAHMUD = spot(64.3, 95), ASAF = spot(45, 100), START3 = spot(14, 71
 const RESTED = 300, YIELD = 7, GUARD = 12, WAITS = 75, BEARS = { easy: 95, standard: 75, hard: 0 }, KHAN = { easy: 12, standard: 14, hard: 5 }; // seconds until they are fresh; how long the Maharana must be beside him; men of his guard; when he attacks by himself; alone in the ring, so many seconds at least pass before he falls: time to call the men out. KHAN: with how many riders the general of Gujarat comes at last
 
 const ROAD3 = spot(64, 104), HELPS = { easy: 12, standard: 12, hard: 14 }; // the road by which the rest of the army of Malwa comes; so many friends of Medini Rai come up each time
-const COLUMNS = [{ men: { spearman: 11, swordsman: 9, archer: 7 }, say: 'Half of his army was still on the road. The first of them come up now, covered with dust.' }, { men: { spearman: 13, swordsman: 9, archer: 8 }, say: 'In the middle of the army comes the baggage, and good foot walk beside it. They form up on the road.' }, { men: { malwahorse: 10, swordsman: 11, archer: 7 }, say: 'The rear of the army of Malwa comes up the road. After this one there is no other.' }];
+const COLUMNS = [{ men: { spearman: 11, swordsman: 9, archer: 7 }, say: 'Half of his army was still on the road. The first of them come up now, covered with dust.' }, { men: { spearman: 13, swordsman: 9, archer: 8 }, say: 'In the middle of the army comes the baggage, and good foot soldiers walk beside it. They form up on the road.' }, { men: { malwahorse: 10, swordsman: 11, archer: 7 }, say: 'The rear of the army of Malwa comes up the road. After this one there is no other.' }];
 
 export const gagron = {
   names: ['Mewar', 'Malwa'], flags: ['mewar', 'malwa'], weather: 'fair', nobuild: true, notrain: true,
@@ -272,7 +272,7 @@ export const gagron = {
     const own = soldiers(g, 0), foes = soldiers(g, 1), M = foes.find((u) => u.lord), done = (end, over) => { T.end = end; g.over = over; };
     if (!M) return done('dead', 'defeat'); if (!S) return done('king', 'defeat');
     if (T.s !== 'alone' && !g.active.some((b) => b.kind === 'building' && b.owner === 0 && !b.dead && !b.fled && b.def.trains) && T.fell === g.stats[1].lost) { // the village is gone and nobody strikes back: he would only be hunted round and round
-      T.none = (T.none || 0) + dt; if (T.none > (own.length < 2 ? 30 : 150) && !T.nobody) { T.nobody = T.none; say(g, own.length < 2 ? 'Maharana Sanga has no soldiers left.' : 'The village has fallen, and nobody strikes back. Attack them, or the day is lost!', true); } if (T.nobody && T.none > T.nobody + 90) return done('men', 'defeat');
+      T.none = (T.none || 0) + dt; if (T.none > (own.length < 2 ? 30 : 150) && !T.nobody) { T.nobody = T.none; say(g, own.length < 2 ? 'Maharana Sanga has no soldiers left.' : 'The village has fallen, and nobody strikes back. Attack them, or Sultan Mahmud keeps the field!', true); } if (T.nobody && T.none > T.nobody + 90) return done('men', 'defeat');
     } else { T.none = T.nobody = 0; T.fell = g.stats[1].lost; }
     // the leaders alone, with no soldier for three minutes: the day is over, also when there is still a village nobody trains in
     if (T.s !== 'rest' && T.s !== 'alone' && own.every((u) => u.def.hero)) { if (!T.lone) say(g, 'Maharana Sanga has no soldiers left.', true); T.lone = (T.lone || 0) + dt; if (T.lone > 180) return done('alone', 'defeat'); } else T.lone = 0;
