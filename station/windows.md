@@ -98,3 +98,9 @@ Pictures a second, one run each, nothing else running: new match 149; the 45-min
 Not tested: the enemy's village, Accessibility, the key `,`; and as for Version 95.
 
 **Built again at 02:00 with the new opening film (85e9faa).** The film runs through to the menu (1 picture dropped of the 880 shown by 36.5 s), no errors, without sound. "A Game by Kang Way" comes in at about 36.5 s, stands clearly from about 37 s and goes with the picture at about 38.5 s: about one and a half to two seconds to read. The other tests were not repeated.
+
+## Version 105 (fd84fa6), 30 December, about 02:10
+
+Built by "Teaser shots recording". 1060 MB: game 735. It calls itself 0.105.0 (set only in my copy). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens; the owner's folder is unchanged.
+Pictures a second, one run each, nothing else running: new match 163; the 45-minute town in the rain 72 standing (slowest 1 % 27 ms, longest 54), 117 moving (25 ms, longest 45).
+Not tested: whether a war now takes about an hour; and as for Version 104.
