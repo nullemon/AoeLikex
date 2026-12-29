@@ -350,7 +350,7 @@ const app = {
     const quiet = won && !!(g.mission && g.mission.quiet); $('screen-end').classList.toggle('quiet', quiet); // a victory nobody cheers: no golden word, no garlands, and the dead of both sides are counted together
     if (g.wonderWon) {
       $('end-title').textContent = won ? 'Your wonder stands' : `The wonder of ${PLAYERS[g.winner || 1].name} stands`;
-      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${many ? 'The others lay down their' : them + ' lays down its'} arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${PLAYERS[g.winner || 1].name}.`;
+      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${many ? 'The others lay down their' : them + ' lays down its'} arms.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${PLAYERS[g.winner || 1].name}.`;
     }
     if (g.rules) { $('end-text').textContent = proper($('end-text').textContent); $('end-title').textContent = proper($('end-title').textContent); }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told) told[1] = told[1].replace(/\b0 of /g, 'none of ').replace(/\b0 (?=men|riders|carts|soldiers)/g, 'no ').replace(/(^|[.!?] )n(?=o)/g, '$1N'); /* a count of nothing is said in words */ if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }

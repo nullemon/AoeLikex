@@ -278,6 +278,7 @@ export class AI {
   strong(vc) {
     const g = this.g, me = this.owner, p = g.players[me];
     if (g.mission || p.age < BUILDINGS.wonder.age || g.time < this.cfg.wonder || vc < this.cfg.villagers * 0.7 || g.wonderOf(me) || g.advancing(me)) return false;
+    if (g.difficulty !== 'hard' && g.players.some((q, k) => k && k !== me && g.wonderOf(k))) return false; // one wonder of the rivals at a time: three at once cannot be stopped by one army (Easy, 42 minutes)
     if (Object.keys(price('wonder')).some((r) => p.res[r] < price('wonder')[r] && this.lost(r))) return false;
     const army = g.active.filter((e) => e.owner === me && e.kind === 'unit' && !e.dead && e.type !== 'villager'), foes = Object.values(this.known).filter((k) => k !== 'villager').length;
     return army.length >= this.host() && army.length >= foes;
