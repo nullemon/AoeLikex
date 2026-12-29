@@ -779,7 +779,7 @@ export class Game {
   // What comes back when a building that is not finished is given up: the part that is not built yet, of the price that was paid.
   unbuilt(b) { const cost = b.paid || costOf(b.type, this.players[b.owner].age), back = {}; if (b.built) return back; for (const k in cost) { const n = Math.floor(cost[k] * (1 - Math.min(1, b.progress))); if (n > 0) back[k] = n; } return back; }
   cmdGiveUp(b) { if (!b || b.dead || b.built || b.kind !== 'building') return null; const back = this.unbuilt(b); this.pay(b.owner, back, 1); b.sent = true; this.kill(b); return back; }
-  hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead); }
+  hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead && !e.fled); } // the market of a village of the country beside the field is nobody's
   // Sell or buy a lot of one resource. Returns what stands in the way, or null.
   cmdTrade(owner, way, res) { if (!this.hasMarket(owner)) return 'Build a market first'; const no = deal(this.players[owner], way, res); if (!no) traded(this, owner); return no; }
   cmdRally(b, x, y, target) {
@@ -1276,7 +1276,7 @@ export class Game {
   }
   // For a builder of the player who had no work before (new, or called from idleness): of what lies within twelve steps, the good of which least is in store. Not in the middle of a battle: there he stays where he was sent.
   nearWork(u, far = 12) {
-    if (u.owner !== 0 || (this.mission && !(this.task?.village?.t0 === null))) return null;
+    const V = this.task?.village; if (u.owner !== 0 || (this.mission && !(V && (V.t0 === null || V.free)))) return null; // in a battle only while the village is built, and in the long war for the camps (js/missions/goon.js)
     const have = { ...this.players[0].res }; let best = null, low = Infinity;
     for (const v of this.active) if (v.type === 'villager' && v.owner === 0 && !v.dead && v !== u) { const r = v.order && (v.order.res || (v.order.then && v.order.then.res)); if (r in have) have[r] += 80; } // so that not all go to the same
     for (const [res, more] of [['food', 0], ['wood', 0], ['iron', 200], ['stone', 300]]) { if (have[res] + more >= low) continue; const n = this.findNode(u.x, u.y, res, far, u); if (n && this.exploredAt(n.x, n.y)) { best = n; low = have[res] + more; } } // food and wood first

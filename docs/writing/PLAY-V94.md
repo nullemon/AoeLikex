@@ -8,6 +8,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 |---|---|---|---|---|
 | Open match, Chola against Satiyaputra, the Kaveri | Easy | 1 | won | 40:26 |
 | Open match, the same two on the Kaveri | Medium | 1 | won | 35:39 |
+| Dholpur (Maharana Sanga) | Medium | 1 | won, in the war for the camps | 53:03 |
 
 ## Open match on Easy: won at the first try
 
@@ -64,3 +65,38 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 4. **"0 improvements" on the last page, and 8 of the enemy.** That is true: I never thought of them, and nothing in the whole match told me that a Vidyapitha makes the soldiers better. One word about it in the Kila Age would help a newcomer.
 
 **What is good:** the last page is beautiful and says all that one wants to know.
+
+## Dholpur on Medium: won at the first try, after the battle itself was lost
+
+| Time | What happened |
+|---|---|
+| 2:52 | By a wrong click of my own on "The army is ready" the battle began, 17 minutes too early, with 39 men |
+| 3:40 to 4:45 | I attacked the first camp at once. Nobody of 39 came back. |
+| 5:22 | All three generals march on the village |
+| 7:04 | Maharana Sanga is badly wounded and carried home. The Royal Hall stands, so the battle goes on. |
+| 8:20 | He stands before the hall again |
+| 18:28 | My first attack on a camp fails, but its main house is down to 38 parts in a hundred |
+| 28:48, 33:21, 46:43 | The three camps fall. At 36:00 all my houses for soldiers were burned, and I built four new ones. |
+| 50:44 | The last army of the enemy pitches a camp |
+| 53:03 | Victory |
+
+**This was the best hour of all.** From "nobody of 39 is left" to the victory there was always a way to go on, and the village was in danger again and again.
+
+**The new rule of the wounded leader reads well.** "Maharana Sanga is badly wounded and carried home. Nothing is lost while the Royal Hall stands: hold it, and the Maharana is back in 1:15." After it I knew what to do. The line at the left, "Lost only when the Royal Hall has fallen and Maharana Sanga is badly wounded", says the rest.
+
+**Faults**
+
+1. **New soldiers walked to the empty camp in the field while the village burned. Mended.** The gathering point that the battle sets for the army stayed there also in the long war. 41 men stood in the field, far away, and 13 villagers died at home. Now new soldiers stay beside their houses as soon as the long war begins. Test `longwar.mjs`.
+2. **Villagers without work stood idle in the long war. Mended.** In a battle they found new work by themselves only while the village was built. Now also in the war for the camps, which lasts 45 minutes. Test `longwar.mjs`.
+3. **"The Market changes one for the other", and there was no market. Mended.** The game counted a market of the country people, which nobody can use. Test `longwar.mjs`.
+4. **"Your army before Delhi is beaten". Mended.** It was beaten at a camp near Dholpur. Now: "at the camp of the enemy".
+5. **"3 villagers of the country have joined. They will work for the army."** They stood in a field and did nothing. Mended: "They wait there for work: the Idle button finds them."
+6. **"The main camp: main house 82%, 1 men"**, "0 men". Mended: "1 man", "nobody left".
+7. **"His camps are weaker now. This is the time to strike!"** came when no camp was left. Mended.
+8. **The words of the improvements in the Barracks ran out of their button** as soon as three were in training. Mended. Test in `played94.cjs`.
+
+**Not mended**
+
+- **"The army is ready" begins the battle at one click, without a question.** A slip of the hand costs 17 minutes of building. The button could ask once, "17 minutes are left. Begin now?", like the enemy's flag does.
+- The list at the left is very long while the battle goes on: eleven lines with "Then comes the war for their camps. It begins at once when Mian Makhan, Mian Farmuli, Mian Maruf and Mian Husain are badly wounded". It covers a quarter of the height and nobody reads it in the fight.
+- Villagers sent to a place one step beside a tree stand there. The flag of the hall understands such a click, a right-click with villagers does not.
