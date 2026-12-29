@@ -358,7 +358,7 @@ const NEWS = [{ t: 14, men: { mughalbow: 7 } }, { t: 62, wind: 1 }, { t: 80, men
 export const bayana = {
   names: ['Mewar', 'Padshah Babur'], flags: ['mewar', 'timurid'], weather: 'haze', nobuild: true, notrain: true,
   walkin: true,
-  village: { most: 90, foe: 'The first relief from Agra', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
+  village: { standard: { war: { tire: 1100 } }, most: 90, foe: 'The first relief from Agra', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: rock.with({ woods: 'hills', wells: 0, starts: [[34, 86], [26, 58]], sights: [['well', 81.5, 25.5], ['well', 49.5, 61.5], ['well', 36.5, 88.5], ['well', 23.5, 57.5], ['cart', 30.5, 88.5], ['cart', 71.5, 74.5], ['haystack', 52.5, 64.5], ['cart', 77.5, 30.5]] }),
   story: 'Babur, the ruler of Kabul, had beaten the Sultan of Delhi at Panipat. Many thought that he would take the treasure and go home. He stayed. Now the fight for Hindustan was between him and <b>Maharana Sanga</b>. Hasan Khan of Mewat had joined the Maharana, and so had Prince Mahmud Lodi, the dead Sultan’s brother. So Afghans and Rajputs shared one camp. Babur’s men sat in the fort of Bayana, and riders were on the way to help them. Keep the riders away from the walls.',
   hint: 'Gather, build and train soldiers first. Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort.',
