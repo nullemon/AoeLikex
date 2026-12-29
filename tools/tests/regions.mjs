@@ -11,7 +11,8 @@ for (const place of names) for (const size of (process.env.SIZES || "128,161,188
   m.findPath(s[0].x + 4, s[0].y + 4, { x: s[1].x + 4, y: s[1].y + 4 }); ok(m.reached, at + ' no way to the other hall'); ok(m.fords.length >= 2 || !m.land.rivers.length, at + ' fewer than two fords');
   const near = (o, f, r) => g.ents.filter((e) => f(e) && Math.hypot(e.x - s[o].x, e.y - s[o].y) < r);
   for (const [type, r, least, off] of [['berry', 14.5, 10, 1], ['stone', 17.5, 4, 1], ['iron', 17.5, 4, 1], ['tree', 14, 15, 0.15], ['tree', 20, 40, 0.15]]) {
-    const [a, b] = [0, 1].map((o) => near(o, (e) => e.type === type, r).length); ok(Math.min(a, b) >= least, `${at} only ${a} and ${b} of ${type} within ${r}`); ok(Math.abs(a - b) <= (off < 1 ? off * Math.min(a, b) : off), `${at} ${type} within ${r}: ${a} against ${b}`);
+    const [a, b] = [0, 1].map((o) => near(o, (e) => e.type === type, r).length); ok(Math.min(a, b) >= least, `${at} only ${a} and ${b} of ${type} within ${r}`); const plan = [0, 1].map((o) => m.nodes.filter((q) => q.type === type && Math.hypot(q.i + 0.5 - s[o].x, q.j + 0.5 - s[o].y) < r).length); // how the land was laid out, before js/levels.js (unveil) takes the trees away that hide gold and stone
+    ok(Math.abs(a - b) <= (off < 1 ? off * Math.min(a, b) : off), `${at} ${type} within ${r}: ${a} against ${b} (laid out: ${plan.join(' against ')})`);
   }
   ok(g.ents.filter((e) => e.type === 'tree').length > 5.5 * size && g.ents.filter((e) => e.type === 'iron').length > 11, at + ' the wider land is empty');
   const food = [0, 0], far = [0, 1].map((o) => (e) => Math.hypot(e.x - s[o].x, e.y - s[o].y)); for (const e of g.ents) if (e.kind === 'beast') { food[far[0](e) < far[1](e) ? 0 : 1] += e.amount; ok(m.passableAt(e.x, e.y), `${at} an animal stands in the way`); }

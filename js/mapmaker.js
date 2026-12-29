@@ -16,6 +16,7 @@ import * as O from './ownmap.js';
 import { BUILDINGS } from './data.js';
 import { NAMES as BRIDGES, KINDS, unseen, covers, lay, middle, sizeOf } from './bridges.js';
 import { aside, close } from './lanes.js';
+import { clad } from './cloths.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, $ = (id) => document.getElementById(id);
 const COUNTRY = { ganges: 'Ganges plain', mewar: 'Mewar', kaveri: 'Kaveri', punjab: 'Punjab', narmada: 'Narmada', godavari: 'Godavari', odisha: 'Odisha', tungabhadra: 'Tungabhadra' };
@@ -198,7 +199,7 @@ export class Maker {
     if (tool[0] === 'o') { const m = (sp.man.bridges || {})[name + '_x_mid']; f = m && this.seen.get(m.file); if (f) f = { img: f, sx: 0, sy: 0, sw: m.w, sh: m.h }; else { tex('water'); x.save(); x.beginPath(); x.moveTo(0, 22); x.lineTo(42, 0); x.lineTo(116, 60); x.lineTo(116, 116); x.lineTo(100, 116); x.clip(); tex(name === 'stone' ? 'rock' : 'fallow'); x.restore(); return (this.pics[tool] = c.toDataURL()); } }
     else if (tool === 'wipe') return (this.pics[tool] = stamped('assets/ui/i_demolish.png'));
     if (f) soil = 'water'; else if (tool === 'mix') f = node(PICS[O.picture('mango', 3, 3)]); else if (/^w\d/.test(tool)) f = node(PICS[O.picture(O.WOOD[+tool.slice(1)], 3, 3)]); else if (/^t\d/.test(tool)) { const url = sp.icon('node', O.TYPES[+tool[1]]); if (url) return (this.pics[tool] = url); }
-    else if (tool === 'hut') f = sp.building('house', 12, 1, 1); else if (tool[0] === 'k') f = sp.building('town', OWNER[+tool[1]], 0, 1); else if (tool.startsWith('b:')) f = sp.building(typeOf(tool), name === 'sarai' ? -1 : OWNER[this.side], O.isRow(name) ? 3 : 0, ageOf(typeOf(tool)));
+    else if (tool === 'hut') f = sp.building('house', 12, 1, 1); else if (tool[0] === 'k') f = clad(sp, 'town', OWNER[+tool[1]], 0, 1); else if (tool.startsWith('b:')) f = clad(sp, typeOf(tool), name === 'sarai' ? -1 : OWNER[this.side], O.isRow(name) ? 3 : 0, ageOf(typeOf(tool)));
     else if (O.HOLY.includes(name)) f = node(O.holyPicture(name, 3, 3)); else f = { deer: () => beast('chital'), sheep: () => beast('sheep_a'), cow: () => beast('cow_a') || node('cow'), cow3: () => beast('cow_b') || node('cow3'), buffalo: () => beast('buffalo') || node('buffalo'), goat: () => beast('goat_a'), buck: () => beast('buck'), langur: () => beast('langur'), peafan: () => beast('peacock') || node('peafan') }[name]?.() || node(name);
     if (!f || !f.img) return ''; const t = make('canvas', '', undefined, { width: f.sw, height: f.sh }), q = t.getContext('2d', { willReadFrequently: true }); if (f.flip) { q.translate(f.sw, 0); q.scale(-1, 1); } q.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
     const d = q.getImageData(0, 0, f.sw, f.sh).data; let x0 = f.sw, y0 = f.sh, x1 = 0, y1 = 0; for (let j = 0; j < f.sh; j += 2) for (let i = 0; i < f.sw; i += 2) if (d[(j * f.sw + i) * 4 + 3] > 200 && d[(j * f.sw + i) * 4] + d[(j * f.sw + i) * 4 + 1] > 70) { // not the shadow
@@ -378,8 +379,8 @@ export class Maker {
   }
   stand(left, right, top, bottom, out) { // halls with their flags, and the ready buildings, among the trees
     const { S, R } = this, sp = R.sprites, bits = R.bits, put = (x, y, f, add = 0) => { const sx = (x - y) * HW, sy = (x + y) * HH; if (sx > left - 200 && sx < right + 200 && sy > top - 200 && sy < bottom + 300 && f && f.img) out.push({ sx, sy: sy + add, f, up: add }); };
-    for (const [name, side, i, j] of S.buildings) { if (BUILDINGS[name].unseen) continue; const [w, h] = O.footOf(name); put(i + w / 2, j + h / 2, sp.building(name, name === 'sarai' ? -1 : OWNER[side], O.isRow(name) ? this.line3(i, j, name) : (i * 7 + j) % 3, ageOf(name))); }
-    S.starts.forEach(([i, j], n) => { put(i, j, sp.building('town', OWNER[n], 0, 1)); if (!bits.cells) return; const x = (i - j) * HW, y = (i + j) * HH + 78, f = this.cloth(n, Math.floor(this.G.time * 9) % 8); if (x < left - 100 || x > right + 100 || y < top - 100 || y > bottom + 100) return; out.push({ sx: x, sy: y, paint: (ctx) => { R.blit(ctx, { ...f, pixel: 1 }, x, y); this.number(ctx, n + 1, x - 30, y + 6, 1.5); } }); });
+    for (const [name, side, i, j] of S.buildings) { if (BUILDINGS[name].unseen) continue; const [w, h] = O.footOf(name); put(i + w / 2, j + h / 2, clad(sp, name, name === 'sarai' ? -1 : OWNER[side], O.isRow(name) ? this.line3(i, j, name) : (i * 7 + j) % 3, ageOf(name))); }
+    S.starts.forEach(([i, j], n) => { put(i, j, clad(sp, 'town', OWNER[n], 0, 1)); if (!bits.cells) return; const x = (i - j) * HW, y = (i + j) * HH + 78, f = this.cloth(n, Math.floor(this.G.time * 9) % 8); if (x < left - 100 || x > right + 100 || y < top - 100 || y > bottom + 100) return; out.push({ sx: x, sy: y, paint: (ctx) => { R.blit(ctx, { ...f, pixel: 1 }, x, y); this.number(ctx, n + 1, x - 30, y + 6, 1.5); } }); });
   }
   line3(i, j, row) { const S = this.S, gate = row === 'wall' ? 'gate_' : 'fence_gate_', has = (a, b) => S.buildings.some((q) => (q[0] === row || q[0].startsWith(gate)) && this.on(q, a, b)); return (has(i - 1, j) ? 1 : 0) | (has(i + 1, j) ? 2 : 0) | (has(i, j - 1) ? 4 : 0) | (has(i, j + 1) ? 8 : 0); }
 }

@@ -3,6 +3,7 @@
 // Soldiers stand, strike, walk off to the right and come again from the left. Nothing here is a match: nobody is hurt.
 import { UNITS, BUILDINGS } from './data.js';
 import { stamped } from './fresh.js';
+import { clad } from './cloths.js';
 
 const TILE = 90; // so many points of a sheet is a tile wide, for whoever walks straight to the right
 const CLOSE = { inf: 1.5, archer: 1.5, cav: 1.25, chariot: 1.05, elephant: 1.05, gun: 1.1 }, ROOM = { inf: 62, archer: 62, cav: 104, chariot: 150, elephant: 150, gun: 130, boat: 170 };
@@ -23,11 +24,11 @@ export class Stage {
   }
   // What can be seen of a building in its picture, without its shadow: [left, top, right, bottom] from its foot.
   box(key, s) {
-    const was = this.boxes.get(key); if (was) return was; const c = document.createElement('canvas'); c.width = s.sw; c.height = s.sh; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, 0, 0, s.sw, s.sh);
+    if (s.clad) key += '+'; const was = this.boxes.get(key); if (was) return was; const c = document.createElement('canvas'); c.width = s.sw; c.height = s.sh; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, 0, 0, s.sw, s.sh);
     const d = q.getImageData(0, 0, s.sw, s.sh).data; let x0 = s.sw, y0 = s.sh, x1 = 0, y1 = 0; for (let j = 0; j < s.sh; j += 3) for (let i = 0; i < s.sw; i += 3) if (d[(j * s.sw + i) * 4 + 3] > 200) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
     const b = [x0 - s.ax, y0 - s.ay, x1 - s.ax, y1 - s.ay]; this.boxes.set(key, b); return b;
   }
-  house(type, age) { const s = this.app.sprites.building(type, 0, BUILDINGS[type].line ? 3 : 0, age); return s && s.img ? s : null; }
+  house(type, age) { const s = clad(this.app.sprites, type, 0, BUILDINGS[type].line ? 3 : 0, age); return s && s.img ? s : null; }
   put(s, x, y) { if (!s || !s.img) return; const g = this.g; if (s.flip) { g.save(); g.translate(Math.round(x), 0); g.scale(-1, 1); g.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, -s.ax, Math.round(y - s.ay), s.sw, s.sh); g.restore(); } else g.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, Math.round(x - s.ax), Math.round(y - s.ay), s.sw, s.sh); }
   plant(name, x, y) { const m = this.app.sprites.man.nodes[name], img = m && this.app.sprites.raw[m.file]; if (img) this.put({ img, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, x, y); }
   soil(name, W, H) { const img = name === 'water' ? water.complete && water.naturalWidth && water : this.app.sprites.raw['../ground/' + name + '.png']; if (img) for (let x = 0; x < W; x += 1024) for (let y = 0; y < H; y += 512) this.g.drawImage(img, 0, 0, 1024, 512, x, y, 1024, 512); }
@@ -54,7 +55,7 @@ export class Stage {
       this.plant(low(1), W * 0.03, foot - 10); const gap = ROOM[unit.cls] || 70, troop = unit.pop > 2 || unit.cls === 'gun' || unit.cls === 'elephant' || unit.caravan || unit.heals || unit.fast || x.type === 'scout' ? [[0, 0]] : [[-gap * 1.05, -14], [gap * 1.05, -14], [0, 6]];
       troop.forEach(([dx, dy], n) => this.man(x.type, n, t, W * 0.47 + dx, foot + dy, W, still)); this.plant(low(2), W * 0.98, foot + 26);
     } else {
-      this.soil('grass', W, H); if (!h) return; const cx = kind === 'studies' ? W * 0.62 : W * 0.56, foot = H - 12 - b[3]; this.plant(wood(1), W * 0.97, H * 0.62); if (kind !== 'studies' && BUILDINGS[x.type].line) for (let n = -4; n <= 4; n++) this.put(S.building(home, 0, 3, this.age), cx + n * 64, foot + n * 32 - 40); /* a row of it, tile beside tile */ else this.put(h, cx - (b[0] + b[2]) / 2, foot);
+      this.soil('grass', W, H); if (!h) return; const cx = kind === 'studies' ? W * 0.62 : W * 0.56, foot = H - 12 - b[3]; this.plant(wood(1), W * 0.97, H * 0.62); if (kind !== 'studies' && BUILDINGS[x.type].line) for (let n = -4; n <= 4; n++) this.put(h, cx + n * 64, foot + n * 32 - 40); /* a row of it, tile beside tile */ else this.put(h, cx - (b[0] + b[2]) / 2, foot);
       const v = 1.1 * TILE, way = W + 200, folk = [['villager', 0], ['villagerw', way * 0.45]]; for (const [who, lag] of folk) { const q = still ? W * 0.2 + lag * 0.4 : ((t * v * 0.75 + lag + W * 0.3) % way) - 100; S.need(who); this.put(S.unitFrame(who, 0, 7, still ? 'idle' : 'walk', still ? 0 : t + lag, 0.85, null, t), q, H - 14 + (lag ? 4 : 0)); }
       this.plant(low(0), W * 0.02, H - 6);
     }
