@@ -128,3 +128,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 08:38 City houses: slow hand from the back has begun: 6 battles, none lost (`new/slowhand/lines.txt`).
 - 08:41 City houses: slow hand from the back: 11 battles so far, 0 not won (`new/slowhand/lines.txt`).
 - 08:45 City houses: slow hand from the back: 17 battles so far, 0 not won. Too long: Sixty Men (`panhala1673`), 91.0 minutes; I am looking why.
+- 09:01 City houses: **slow hand from the back is finished: 37 battles (69 to 33), all won, none under 40 minutes.** Six over 75: Sixty Men 91.0, Purandar Again 85.9, Gogunda 85.4, The Last Hunt 82.4, Salher 81.5, Chakan 80.9. Reasons as measured in `new/slowhand/NOTES.md`. The two accounts have met; 29, 30 and 32 are left to the other one. City houses is free.
