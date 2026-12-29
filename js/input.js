@@ -340,7 +340,7 @@ export class Input {
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
       const foe = ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
-      const risky = foe || g.ents.some((e) => e.owner > 0 && g.foe(0, e.owner) && !e.dead && !e.fled && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
+      const risky = foe || g.ents.some((e) => e.owner > 0 && g.foe(0, e.owner) && !e.dead && !e.fled && g.shown(e) && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
       if (risky && !(old && now - old.t < 6000 && Math.hypot(old.x - tx, old.y - ty) < 5)) { // meant for soldiers most of the time: it is asked, not done
         this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
         this.app.ui.toast(`No soldiers are chosen, only the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right-click again if you want that.`, 'bad', 6000); return;

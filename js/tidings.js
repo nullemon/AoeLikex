@@ -4,6 +4,7 @@ import { towns, mayCome } from './again.js';
 import { BUILDINGS, UNITS, PLAYERS, nameOf, proper } from './data.js';
 import { NAMES as TREE_NAMES } from './grove.js';
 import { flora } from './flora.js';
+import { royalTent } from './sprites.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1), an = (s) => (/^[AEIOaeiou]/.test(s) ? 'an ' : 'a ') + s;
 // Spearman: Spearmen, Archer: Archers, Barracks: Barracks, Horseman of Malwa: Horsemen of Malwa.
@@ -56,7 +57,7 @@ export class Tidings {
     if (now - this.restT < 450) return; if (!v.placing && !(now - this.askT < 250)) { this.askT = now; v.hover = inp.entityAt(inp.hoverX, inp.hoverY); } // the view may have moved below it, or he may have walked away
     const e = v.hover; if (!e && !v.placing && !v.box && !inp.pointers.size && app.renderer.canvas.matches(':hover') && inp.hut(inp.hoverX, inp.hoverY)) { v.name = 'A village house: nobody’s enemy'; v.nameX = inp.hoverX; v.nameY = inp.hoverY; return; }
     if (!e || e.dead || v.placing || v.box || inp.pointers.size || !app.renderer.canvas.matches(':hover') || v.selected.has(e.id) || !app.game.shown(e)) { v.name = null; return; }
-    v.name = (e.kind === 'building' ? nameOf(e.type, e.style) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; if (e.kind === 'node' && e.type === 'tree') v.name += ': wood'; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
+    v.name = (e.kind === 'building' ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, e.style)) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; if (e.kind === 'node' && e.type === 'tree') v.name += ': wood'; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
   }
   // Who is attacked.
   attacked(g, ev) {
@@ -93,9 +94,20 @@ export class Tidings {
     if (g.active.some((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.def.unarmed && e.owner > 0 && g.foe(0, e.owner) && g.visibleAt(e.x, e.y) && full.some((b) => Math.hypot(b.x - e.x, b.y - e.y) < 24))) { this.calm = 0; return; }
     this.calm ||= t; if (t - this.calm > 12) { this.calm = -1; const h = g.active.find((e) => e.owner === 0 && e.type === 'town' && !e.dead) || full[0]; this.say(g, 'The enemy is gone, and the villagers are still inside. Choose the Royal Hall and press “Come out”: they go back to work.', '', [h.x, h.y], true, 9000); }
   }
+  // A house that is only begun and stands alone: whoever gets three building orders one after the other goes to the last. Said once for each house, after 45 seconds, and only when no enemy is near (docs/writing/PLAY-V94.md).
+  sites(g) {
+    const t = g.time; if (t < (this.siteT ?? 0) || (g.mission && g.mission.lesson)) return; this.siteT = t + 2; const at = this.siteAt ||= new Map(), busy = new Set(), folk = g.active.filter((e) => e.owner === 0 && e.type === 'villager' && !e.dead && !e.fled);
+    for (const u of folk) for (let o = u.order, n = 0; o && n < 12; o = o.then, n++) if (o.t === 'build') busy.add(o.id);
+    for (const b of g.active) {
+      if (b.kind !== 'building' || b.owner !== 0 || b.built || b.dead || b.fled || b.def.line) continue; const was = at.get(b.id);
+      if (busy.has(b.id) || was === undefined) { if (was !== Infinity) at.set(b.id, t); continue; }
+      if (t - was < 45 || was === Infinity || !folk.length || g.active.some((e) => e.kind === 'unit' && e.owner > 0 && !e.dead && !e.fled && g.foe(0, e.owner) && Math.hypot(e.x - b.x, e.y - b.y) < 18)) continue;
+      at.set(b.id, Infinity); this.siteT = t + 30; this.say(g, `The ${nameOf(b.type, g.players[0].age)} is only begun, and nobody is building it. Send a villager to it.`, '', [b.x, b.y], true, 9000); return;
+    }
+  }
   // An army that is beaten far from the eye, the own hall, and the last people: once a second, in open matches.
   army(g) {
-    const t = g.time, V = g.mission && g.task && g.task.village; this.quiet(g); if ((g.mission && !(V && V.t0 !== null)) || t < this.lookT) return; this.lookT = t + 1; // in a battle, once it has begun, only the last part: that an army is beaten
+    const t = g.time, V = g.mission && g.task && g.task.village; this.quiet(g); this.sites(g); if ((g.mission && !(V && V.t0 !== null)) || t < this.lookT) return; this.lookT = t + 1; // in a battle, once it has begun, only the last part: that an army is beaten
     if (!V && this.ownHall && t - this.ownHall.t > 1) {
       const h = this.ownHall; this.ownHall = null;
       if (g.active.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) /* the last one: js/game.js has said it, with the price of a new one */ this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);

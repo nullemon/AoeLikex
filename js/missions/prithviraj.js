@@ -16,7 +16,7 @@ export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   village: { most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
-  story: 'Horsemen from the hills of Ghor had taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, had told <b>Prithviraj Chauhan</b> to bow to him, and he refused. The king of the Chauhans had come with elephants and horsemen to meet him on the plain of Tarain. There was no town here to fall back on. Where exactly the field lay is still debated.',
+  story: 'Horsemen from the hills of Ghor had taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, had told <b>Prithviraj Chauhan</b> to bow to him, and he refused. The king of the Chauhans had come with elephants and horsemen to meet him on the plain of Tarain. It was a long way home. Where exactly the field lay is still debated.',
   hint: 'Gather, build and train soldiers first. Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan safe.',
 
   setup(g) {

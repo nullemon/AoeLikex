@@ -90,9 +90,11 @@ function defend(g, F, men, begun) {
 }
 const helpers = (g) => g.ents.filter((e) => e.called && !e.dead && !e.fled && far(e, g.task.foe.at) < 45);
 
+// Is a place inside a fort, or beside an old hall of the enemy that nobody can strike? Two halls side by side, and only one counts: that is not understood.
+export const walled = (g, c, near = 24) => { const S = new Set(); for (const e of g.active) { if (e.kind !== 'building' || e.dead) continue; if (e.type === 'town' && e.owner > 0 && e.fled && far(e, c) < near) return true; if (!(e.def.line || e.def.door) || far(e, c) > 60) continue; const dx = e.x - c.x, dy = e.y - c.y; if (Math.abs(dx) < 2.6) S.add(dy > 0 ? 's' : 'n'); if (Math.abs(dy) < 2.6) S.add(dx > 0 ? 'e' : 'w'); } return S.size > 2; }; // a wall in three of four directions: one side may be broken down
 // FROM: tiles from the player's hall at the least; R: room round it; clear: from anybody of the player's.
 // Open level ground on the enemy's side, far from the player's people, to which a way leads.
-function place(g, home, FROM = 55, R = 8, clear = 42, others = [], from = home, level = 0.8, apart0 = 38) { // from: the way is looked for from there. level: how much of the ground must be free. others: camps that stand already, and are kept apart
+function place(g, home, FROM = 55, R = 8, clear = 42, others = [], from = home, level = 0.8, apart0 = 38, afield = false) { // afield: rather not inside a fort or beside an old hall; from: the way is looked for from there. level: how much of the ground must be free. others: camps that stand already, and are kept apart
   const map = g.map, mine = g.active.filter((e) => e.owner === 0 && !e.dead && (e.kind === 'unit' || (e.kind === 'building' && !e.def.line))), foes = g.active.filter((e) => e.owner === 1 && !e.dead && !e.def.passive), s = map.starts[1];
   const f = foes.length ? { x: foes.reduce((n, e) => n + e.x, 0) / foes.length, y: foes.reduce((n, e) => n + e.y, 0) / foes.length } : s || { x: map.size - home.x, y: map.size - home.y }, all = [];
   const L = map.land, apart = [...Object.values(L.marks || {}), ...(L.sights || []).map((p) => [p[1], p[2]])].filter((p) => Number.isFinite(p[0] + p[1])).map((p) => ({ x: p[0] + map.off, y: p[1] + map.off }));
@@ -100,7 +102,7 @@ function place(g, home, FROM = 55, R = 8, clear = 42, others = [], from = home, 
     if (!map.inside(x, y) || !map.passable(x, y)) continue; const c = { x, y }, d = far(c, home); if (d < FROM || others.some((o) => far(o, c) < apart0) || mine.some((e) => far(e, c) < clear)) continue;
     let free = 0, n = 0, gone = false; for (let b = -R; b <= R && !gone; b += 2) for (let a = -R; a <= R; a += 2) { if (!map.inside(x + a, y + b)) { gone = true; break; } const i = map.idx(x + a, y + b); n++; if (map.passable(x + a, y + b) && !(map.steep && map.steep[i]) && !map.occ[i]) free++; }
     if (gone || free < n * level) continue;
-    all.push([free / n * 24 - far(c, f) * 0.45 - Math.max(0, d - 100) * 0.4 - (apart.some((p) => far(p, c) < 7) ? 8 : 0), c]);
+    all.push([free / n * 24 - far(c, f) * 0.45 - Math.max(0, d - 100) * 0.4 - (apart.some((p) => far(p, c) < 7) ? 8 : 0) - (afield && walled(g, c, 28) ? 80 : 0), c]);
   }
   all.sort((a, b) => b[0] - a[0]);
   const tried = []; for (const [, c] of all) { if (tried.some((q) => far(q, c) < 9)) continue; tried.push(c); if (tried.length > 14) break; map.findPath(from.x, from.y, { x: c.x + 0.5, y: c.y + 0.5 }); if (map.reached) return c; }
@@ -129,7 +131,7 @@ function post(g, K, home, others) {
 }
 // One more camp, for the war after the battle: on ground the player does not see just now. base: 2 and more. Gives its notes, or null when there is no room in this country.
 export function outpost(g, K, base, home, others, men, n, walls = 2) { // n: men of the guard; walls: how much harder the main house is than usual
-  const from = g.task.foe?.at || others[0] || home, at = post(g, K, home, others) || place(g, home, 50, 8, 34, others, from) || place(g, home, 40, 7, 26, others, from) || place(g, home, 32, 6, 22, others, from, 0.62, 26); if (!at) return null;
+  const from = g.task.foe?.at || others[0] || home, at = post(g, K, home, others) || place(g, home, 50, 8, 34, others, from, 0.8, 38, K.afield) || place(g, home, 40, 7, 26, others, from, 0.8, 38, K.afield) || place(g, home, 32, 6, 22, others, from, 0.62, 26, K.afield); if (!at) return null;
   const hall = raise(g, 'town', 1, Math.round(at.x) - 2, Math.round(at.y) - 2); if (!hall) return null; hall.base = base;
   const camp = lay(g, { ...K, camp: null }, hall, base), door = { x: hall.x, y: hall.y + (hall.h || hall.size || 4) / 2 + 2 }; hall.maxHp = hall.hp = Math.round(hall.maxHp * walls);
   for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, 5, 4)) u.base = base;

@@ -44,7 +44,7 @@ export const hotdish = {
     keep: (x, y) => wooded(x, y) || glade(x, y) || Math.hypot(x - 43, y - 25) < 9,
     sights: [['well', 38, 11], ['cart', 49.5, 13.5], ['well', 73.5, 74.5], ['haystack', 69, 66], ['well', 50.5, 85], ['haystack', 44, 76.5], ['well', 95, 59], ['cart', 100.5, 55.5]],
   }),
-  story: '<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle cannot be won. Everything can still be lost.',
+  story: '<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle could not be won. Everything could still be lost.',
   hint: 'Do not fight for the city, but bring the men back to the hills by three different roads.',
 
   setup(g) {

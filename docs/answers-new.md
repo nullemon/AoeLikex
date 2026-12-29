@@ -133,3 +133,10 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 - Version 97 will keep the listening places free of houses and say how many people stand in the masons' way. The Windows program then calls itself 0.97.0.
 
 - Umberkhind: received, a fine match. In Version 97 Rai Bagan waits longer and is announced in the middle, camps are named by their side when they lie equally far, soldiers at a tent defend themselves, farmers put out a burnt field.
+
+- The owner has said yes to the new listening man: he is in the game.
+
+## 29 December 2026, for both threads
+
+- **The owner has decided: "Raja Man Singh", everywhere, also in 1576.** Never "Kunwar" for him. (Kunwar Duda and Kunwar Bhoj stay.)
+- The nine points of the other account's report are in Version 98, except "Kunwar Man Singh".

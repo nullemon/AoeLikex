@@ -14,7 +14,7 @@ const FIND = { easy: 34, standard: 42, hard: 45 }, HOLDS = { easy: 250, standard
 const PACE = { easy: 0.6, standard: 0.7, hard: 0.75 }, SEES = 8, SCENT = 16, TAKES = 60, PACKS = 28; // how fast the pursuers follow the track; how far one sees at night; from how far they come for a load; seconds the pursuers need to gather it up, and the guards of a way out to pack it and carry it off
 // Two fights. That Ranmast Khan fell on the rear and that Sidhoji Nimbalkar turned to face him is told; that the others struck once beside him, and that riders came round the hill before the gate of Patta, is ours.
 const CHARGE = [[10, 'Ranmast Khan’s riders fall on the rear of the column! Turn round and stand beside Sidhoji Nimbalkar.'], [10, 'They come a second time, from the side. Keep them away from the loads!']], CHARGES = { easy: 0.8, standard: 0.9, hard: 0.75 }, ROUND = { easy: 8, standard: 10, hard: 8 }, HELP = 14; // ROUND: who comes round the hill at the end; HELP: riders of the fort
-const NIGHTFALL = 170, DAWN = 16;
+const NIGHTFALL = 170, DAWN = 16, BESIDE = 26, ALONE = 240; // BESIDE: who rides with him; ALONE: seconds with fewer than NEED beside him, until the ride is given up
 // The guards: where, how many. They stand a little beside the way out of each hidden path. A load left before them is worth more to them than their post: they pack it and carry it off to the pass they came from (BACK), and are gone. The last ones come only when the ring closes.
 const POSTS = [[P.Pass1, 14], [back('east', 6), 18], [on('gap', 21), 14], [back('gap', 6), 18], [{ x: (P.Exit2.x + P.Patta.x) / 2 - 4, y: (P.Exit2.y + P.Patta.y) / 2 - 4 }, 0]], RING = 120, CLOSES = 14, BACK = { 1: 0, 3: 2, 4: 3 };
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
@@ -58,6 +58,9 @@ export const lastride = {
     for (const u of mine(g, 1)) if (u.flown && g.time > u.flown + 14) leave(g, u);
     if (T.go) once('start', "Sidhoji Nimbalkar holds them. He says: ride on."); if (T.won) { if (g.time > T.won + 5) g.over = 'victory'; return; }
     if (T.go) for (const u of mine(g, 0)) if (u.rear) { u.scanT = 3; if (far(u, P.Start) > 24 || g.time > T.go + 36) leave(g, u); else go(g, [u], { x: P.Start.x + 2, y: P.Start.y - 22 }); } // back to the fight, over the edge of the picture
+
+    // ---- the men of the village are soldiers of his, too, but far away. Only those beside him ride with him; without them the gate never opens, and the ride would have no end
+    T.beside = us.filter((u) => u !== S && far(u, S) < BESIDE).length; if (T.go && !T.won) { T.alone = T.beside < NEED ? (T.alone || 0) + dt : 0; if (T.alone > 6) once('alone', `There are not ${NEED} riders left around the Maharaj. Send soldiers from the village to him, or he has to turn back.`, true); if (T.alone > ALONE) { T.end = 'few'; g.over = 'defeat'; return; } }
 
     // ---- Bahirji looks for the hidden paths
     const B = mine(g, 0, 'bahirji').find((u) => !u.fled); LOOK.forEach((d, k) => {
@@ -118,10 +121,10 @@ export const lastride = {
   },
 
   tasks(g) {
-    const T = g.task, S = mine(g, 0, 'shivajiraider')[0], n = loads(g).length, k = T.found[0] < 1 ? 0 : 1, men = soldiers(g, 0).filter((u) => u.type === 'tiredrider').length, out = []; if (T.won) return ['The riders have reached Patta'];
+    const T = g.task, S = mine(g, 0, 'shivajiraider')[0], n = loads(g).length, k = T.found[0] < 1 ? 0 : 1, men = T.beside ?? soldiers(g, 0).filter((u) => u.type === 'tiredrider').length, out = []; if (T.won) return ['The riders have reached Patta'];
     if (!T.go) { const m = soldiers(g, 1).filter((u) => u.charge).length; return [T.charge ? { text: `Beat Ranmast Khan’s riders: ${m} still fight`, bar: 1 - m / Math.max(1, T.chargers) } : 'Stand by Sidhoji Nimbalkar. They are coming', `Loads: ${loads(g).length}`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }]; }
     if (T.barred) out.push({ text: `Fight before the gate: ${T.barred} riders are left`, bar: 1 - T.barred / Math.max(1, T.rounds), bad: true });
-    out.push({ text: `Bring the Maharaj and at least ${NEED} riders to Patta. You have ${men}`, bad: men < NEED + 6 }); const L1 = loads(g).reduce((a, v) => (!a || this.way(v) < this.way(a) ? v : a), null); if (T.packing) out.push('The guards are packing the load. Wait until they ride off with it'); else if (T.guarded && L1) out.push({ text: this.seen(g, L1) ? 'The guards see the first load: press “Leave the first load”' : 'Riders watch the way out. Halt the riders, and bring a load near the guards', bad: true });
+    out.push({ text: `Bring the Maharaj and at least ${NEED} riders to Patta. Beside him: ${men}`, bad: men < NEED + 6 }); if (T.alone > 6) out.push({ text: `Send soldiers to him from the village: he turns back in ${clock(Math.max(0, ALONE - T.alone))}`, bad: true }); const L1 = loads(g).reduce((a, v) => (!a || this.way(v) < this.way(a) ? v : a), null); if (T.packing) out.push('The guards are packing the load. Wait until they ride off with it'); else if (T.guarded && L1) out.push({ text: this.seen(g, L1) ? 'The guards see the first load: press “Leave the first load”' : 'Riders watch the way out. Halt the riders, and bring a load near the guards', bad: true });
     if (T.holds > 0) out.push({ text: `Sidhoji Nimbalkar holds them: ${clock(T.holds)}`, bar: Math.min(1, T.holds / HOLDS[g.difficulty]) }); else out.push(T.gap ? { text: `Ranmast Khan: ${Math.round(T.gap)} steps behind`, bar: Math.max(0, 1 - T.gap / 60), bad: true } : 'Nobody is on the track now');
     if (T.found[k] < 1) out.push({ text: T.found[k] || mine(g, 0, 'bahirji').some((u) => far(u, LOOK[k]) < NEAR + 1.5) ? `Bahirji Naik looks for the ${k ? 'second' : 'first'} path` : `Send Bahirji Naik to the ring: he finds the ${k ? 'second' : 'first'} path there`, bar: T.found[k] }); else out.push('Both hidden paths are found'); if (T.ring && !T.shut) out.push({ text: `The ring closes in ${clock(T.ring + RING + ({ easy: 90, standard: 50 }[g.difficulty] || 0) - g.time)}`, bad: true });
     out.push(`Loads: ${n} kept, ${T.dropped} left behind`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;

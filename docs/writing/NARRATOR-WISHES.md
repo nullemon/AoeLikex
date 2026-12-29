@@ -1,6 +1,6 @@
 # Wishes for the narrator
 
-Read on 29 December 2026: all recorded stories and truths (`assets/voice/stories/stories.json`, about 2,000 sentences) and the texts under the pictures (`assets/story/*.json`). **Nothing was changed.** Take the list from the top when he records again. It joins the lists in `WORDS-V93.md`, `LOSING-V94.md` and `LANGUAGE.md`: of the 72 recorded places of `LANGUAGE.md` all are mended by now.
+Read on 29 December 2026: all recorded stories and truths (`assets/voice/stories/stories.json`, about 2,000 sentences) and the texts under the pictures (`assets/story/*.json`). **Recorded on 29 December 2026: parts 1, 3 and 4** (30 recordings, for Version 98). One decision of the owner's differs from the list: it is always **Raja Man Singh**, also in 1576. Part 2 waits until those legends open. Take the list from the top when he records again. It joins the lists in `WORDS-V93.md`, `LOSING-V94.md` and `LANGUAGE.md`: of the 72 recorded places of `LANGUAGE.md` all are mended by now.
 
 The names are the names of the recordings. Numbers are written as he says them.
 

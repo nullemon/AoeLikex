@@ -10,7 +10,7 @@
 
 **Not done, on purpose**
 - Recorded lines were not touched. Three that fit less well are listed at the end of `LOSING-V94.md`.
-- `js/tidings.js` tells in an open match that "the match is won" when the last houses fall; before minute 48 a prince founds a new town. This speaks of winning and was only noted.
+- (Mended later) `js/tidings.js` told in an open match that "the match is won" when the last houses fall, though a prince may found a new town. It says "this town is beaten" now.
 
 **Not sure**
 - "At least 6 must live" stays as a goal. Falling below it ends the plan of the battle, not the war.
