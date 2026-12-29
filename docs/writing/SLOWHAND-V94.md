@@ -6,7 +6,7 @@
 
 How it was played: Medium, 1/30 second a step, "The army is ready" after 6 minutes, at most two hours of the game. "Not one order" waits until the battle begins by itself after 20 minutes.
 
-**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 37, won 0, not finished 5, not run 27.
+**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 47, won 0, not finished 7, not run 15.
 - Lost: none
 - Won in less than 40 minutes: none
 - Longer than 70 minutes: none
@@ -57,21 +57,21 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 38 | Maharana Pratap: Kumbhalgarh | won | 53.4 | won at 13.6 | 7 of 7 | 0 | lost at 52.1 | tire: 1100 (before: won at 69.3) |
 | 39 | Maharana Pratap: Dewair | won | 51.6 | won at 14.9 | 5 of 5 | 0 | lost at 57.6 |  |
 | 40 | Maharana Pratap: The Last Hunt | won | 63.0 | won at 15.7 | 5 of 5 | 0 | lost at 25.2 | tire: 700 (before: won at 82.4) |
-| 41 | Chhatrapati Shivaji Maharaj: Purandar | won | 63.8 | won at 13.3 | 5 of 5 | 0 | not run | tire: 700 (before: won at 70.9) |
+| 41 | Chhatrapati Shivaji Maharaj: Purandar | won | 63.8 | won at 13.3 | 5 of 5 | 0 | lost at 62.9 | tire: 700 (before: won at 70.9) |
 | 42 | Chhatrapati Shivaji Maharaj: Pratapgad | won | 54.7 | won at 13.1 | 5 of 5 | 0 | lost at 81.8 | tire: 700 (not measured again) |
-| 43 | Chhatrapati Shivaji Maharaj: Kolhapur | won | 63.9 | won at 11.0 | 5 of 5 | 0 | not run |  |
-| 44 | Chhatrapati Shivaji Maharaj: Out of Panhala | won | 50.0 | won at 17.1 | 3 of 3 | 0 | not run |  |
-| 45 | Chhatrapati Shivaji Maharaj: The Pass | won | 60.3 | won at 17.3 | 3 of 3 | 0 | not run |  |
-| 46 | Chhatrapati Shivaji Maharaj: Chakan | won | 49.3 | won at 14.2 | 4 of 4 | 0 | not run | tire: 700 (before: won at 80.9) |
-| 47 | Chhatrapati Shivaji Maharaj: Umberkhind | won | 59.3 | won at 12.5 | 5 of 5 | 0 | not run |  |
-| 48 | Chhatrapati Shivaji Maharaj: A Night in Pune | won | 52.2 | won at 12.5 | 4 of 4 | 0 | not run | tire: 700 (before: won at 73.7) |
+| 43 | Chhatrapati Shivaji Maharaj: Kolhapur | won | 63.9 | won at 11.0 | 5 of 5 | 0 | lost at 111.6 |  |
+| 44 | Chhatrapati Shivaji Maharaj: Out of Panhala | won | 50.0 | won at 17.1 | 3 of 3 | 0 | not finished at 120.0 |  |
+| 45 | Chhatrapati Shivaji Maharaj: The Pass | won | 60.3 | won at 17.3 | 3 of 3 | 0 | not finished at 120.0 |  |
+| 46 | Chhatrapati Shivaji Maharaj: Chakan | won | 49.3 | won at 14.2 | 4 of 4 | 0 | lost at 46.6 | tire: 700 (before: won at 80.9) |
+| 47 | Chhatrapati Shivaji Maharaj: Umberkhind | won | 59.3 | won at 12.5 | 5 of 5 | 0 | lost at 71.5 |  |
+| 48 | Chhatrapati Shivaji Maharaj: A Night in Pune | won | 52.2 | won at 12.5 | 4 of 4 | 0 | lost at 61.5 | tire: 700 (before: won at 73.7) |
 | 49 | Chhatrapati Shivaji Maharaj: Purandar Again | won | 56.5 | won at 15.2 | 3 of 3 | 0 | lost at 52.6 | tire: 700 (before: won at 85.9) |
-| 50 | Chhatrapati Shivaji Maharaj: Sinhagad | won | 57.0 | won at 15.2 | 5 of 5 | 0 | not run |  |
-| 51 | Chhatrapati Shivaji Maharaj: The Road from Surat | won | 49.4 | won at 15.9 | 5 of 5 | 0 | not run | tire: 1100 (before: won at 68.6) |
-| 52 | Chhatrapati Shivaji Maharaj: Salher | won | 49.1 | won at 14.8 | 5 of 5 | 0 | not run | tire: 700 (before: won at 81.5) |
+| 50 | Chhatrapati Shivaji Maharaj: Sinhagad | won | 57.0 | won at 15.2 | 5 of 5 | 0 | lost at 98.4 |  |
+| 51 | Chhatrapati Shivaji Maharaj: The Road from Surat | won | 49.4 | won at 15.9 | 5 of 5 | 0 | lost at 43.3 | tire: 1100 (before: won at 68.6) |
+| 52 | Chhatrapati Shivaji Maharaj: Salher | won | 49.1 | won at 14.8 | 5 of 5 | 0 | lost at 54.5 | tire: 700 (before: won at 81.5) |
 | 53 | Chhatrapati Shivaji Maharaj: Sixty Men | won | 47.0 | setback at 18.2 | 4 of 4 | 0 | lost at 100.1 | men: 4, part: 0.11, more: 0.3, most: 18, camp: 0.17, gift: 1.7, tire: 700 (before: won at 91.0) |
-| 54 | Chhatrapati Shivaji Maharaj: The Lake and the Seven | won | 50.3 | won at 17.9 | 5 of 5 | 0 | not run |  |
-| 55 | Chhatrapati Shivaji Maharaj: Ponda | won | 61.5 | won at 14.1 | 5 of 5 | 0 | not run |  |
+| 54 | Chhatrapati Shivaji Maharaj: The Lake and the Seven | won | 50.3 | won at 17.9 | 5 of 5 | 0 | lost at 71.0 |  |
+| 55 | Chhatrapati Shivaji Maharaj: Ponda | won | 61.5 | won at 14.1 | 5 of 5 | 0 | lost at 52.5 |  |
 | 56 | Chhatrapati Shivaji Maharaj: Vellore | won | 53.4 | setback at 21.2 | 3 of 3 | 0 | not run | tire: 1100 (beside its older figures) (before: won at 69.6) |
 | 57 | Chhatrapati Shivaji Maharaj: The Last Ride | won | 49.4 | won at 14.9 | 5 of 5 | 0 | not run |  |
 | 58 | Peshwa Bajirao: Palkhed | won | 49.4 | won at 12.1 | 4 of 4 | 1 | lost at 33.4 |  |
