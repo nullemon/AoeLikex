@@ -12,6 +12,7 @@ let faults = 0; const check = (ok, what) => { console.log(ok ? '  ok   ' : '  FA
       const { faceOf } = await import(new URL('js/data.js', document.baseURI).href), R = app.renderer, draw = R.draw, image = CanvasRenderingContext2D.prototype.drawImage; window.seen = { draws: 0, bare: new Set(), pools: 0, heroes: new Set() };
       CanvasRenderingContext2D.prototype.drawImage = function (i, ...a) { if (i.width === 128 && i.height === 64 && a.length === 4) seen.pools++; return image.call(this, i, ...a); };
       R.draw = function (g, ...a) { seen.pools = 0; const r = draw.call(this, g, ...a); if (g === app.game && !app.hold) { seen.draws++; for (const e of g.ents) if (e.kind === 'unit' && e.def.hero && !e.dead) { seen.heroes.add(e.type); if (!app.sprites.there(faceOf(e))) seen.bare.add(e.type); } } return r; };
+      const { summon } = await import(new URL('js/campaigns.js', document.baseURI).href); await summon(id); // the files of a battle are fetched when it is asked for
       app.play = id; app.told.add(id); // not the story before it
     }, id);
     await p.click('#btn-start'); await p.waitForFunction(() => app.game && app.game.mission && !app.hold && seen.draws > 12, {}, { timeout: 240000 });
