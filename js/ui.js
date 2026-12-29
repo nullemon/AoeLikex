@@ -28,9 +28,11 @@ const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have 
 const SORTS = [['town', 'Town', 'house', 'Houses, fields, the mill, stores, the market and the house of learning.'], ['army', 'Soldiers', 'barracks', 'The houses where soldiers are trained and their weapons made.'], ['guard', 'Defence', 'tower', 'Watchtowers, towers, the fort, walls and gates.'], ['orders', 'Orders', '', 'The orders for the soldiers among those chosen.']];
 const TRAY = { barracks: 'army', range: 'army', stable: 'army', elephantpen: 'army', siegeyard: 'army', smithy: 'army', lookout: 'guard', tower: 'guard', fort: 'guard', malik: 'guard', fence: 'guard', fence_gate_x: 'guard', wall: 'guard', gate_x: 'guard' }, trayOf = (t) => TRAY[t] || 'town';
 const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
-const GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
+const ADVICE = 'age-of-india-advice', GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
 const needs = (what) => (/ Age$/.test(what) ? `Needs the <u>${what}</u>` : what.replace(/(this battle)$/, '<u>$1</u>')); // why a button is dark; the name of the age stays on one line
+// What a button does, in one sentence: what is missing or needed stays, and the first sentence that says what it is. The whole text is in its label for those who listen.
+const brisk = (text) => { const l = text.replace(/ Press( again)?: .*$/, '').split(/(?<=[.!?])\s+(?=[A-Z])/); let said = 0; return l.filter((t, n) => (n === 0 && /\(/.test(t)) || /^(Missing|Needs|Not |You have|With Shift)/.test(t) || !said++).join(' '); };
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 // Why no more people come, in one plain sentence: houses are missing, or the age holds no more.
@@ -88,11 +90,11 @@ export class UI {
       const b = e.target.closest('button[data-hint]');
       if (!b) return;
       const touch = matchMedia('(hover: none)').matches, menu = this.lettered, letter = touch ? '' : menu ? (b.dataset.act === 'build' && letterOf(b.dataset.arg)) : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
-      this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
+      this.tell(touch ? b.dataset.hint : brisk(b.dataset.hint), b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
       const key = letter || (touch ? '' : b.dataset.key) || '';
       if (key) { const s = document.createElement('small'); s.textContent = `Key ${key.toUpperCase()}`; this.el.hint.append(' ', s); }
       const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(), z = app.scale || 1; // over the button it speaks of; the bar may be enlarged (app.fit in js/main.js)
-      h.style.left = Math.max(half, Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
+      h.style.left = Math.max(half + (this.el.toasts.children.length && innerWidth > 900 ? this.el.toasts.offsetWidth + 14 : 0), Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
     };
     for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerover', showHint); el.addEventListener('focusin', showHint); }
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
@@ -100,6 +102,7 @@ export class UI {
     for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
     this.passOn(this.el.toasts); this.passOn($('tasks')); this.works = new Works(this);
     $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && (!app.view.placing || (g.mission.lesson && (b.dataset.do === 'where' || !app.input.stopPlacing()))) && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.foldGoals(); else if (this.brief) this.foldGoals(false); else return; }); // only the small arrow folds the goals; a touch anywhere opens them again
+    $('tasks').addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest('.asks > b, #tasks > b, .fold')) this.over = true; }); $('tasks').addEventListener('pointerleave', () => { this.over = false; });
     $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.foldGoals(); } });
     $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
     $('news').addEventListener('click', (e) => { const r = e.target.closest('[data-n]'), m = r && this.news[+r.dataset.n]; if (m && m.at) { this.showNews(false); this.show(m.at); } });
@@ -144,6 +147,12 @@ export class UI {
   // What is lacking, in numbers.
   // The words over a button that is dark for its price: what is missing comes first.
   short(cost, says) { const l = this.lack(cost, ''); return l ? `Missing:${l.slice(6, -5)}. ${says}` : says; }
+  openTray(type) { if (type && trayOf(type) !== this.sort && this.el.cmds.querySelector('.sorts')) { this.sort = trayOf(type); this.dirty = true; } }
+  // Advice is given the first two times only (kept in this browser): whoever knows the game does not need it.
+  fresh(text, placing) {
+    if (!text) return false; const key = placing ? 'placing' : text.slice(0, 18); if (!this.known) try { this.known = JSON.parse(localStorage.getItem(ADVICE)) || {}; } catch (e) { this.known = {}; }
+    if (this.known[key] >= 2) return false; this.known[key] = (this.known[key] || 0) + 1; try { localStorage.setItem(ADVICE, JSON.stringify(this.known)); } catch (e) { /* storage unavailable */ } return true;
+  }
   givesBack(all) { const sum = {}; for (const b of all) for (const [k, v] of Object.entries(this.app.game.unbuilt(b))) sum[k] = (sum[k] || 0) + v; const l = Object.entries(sum).map(([k, v]) => `${v} ${resWord(k)}`); return `Stop building${all.length > 1 ? ` all ${all.length}` : ''}? ${l.length ? `${l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0]} ${l.length > 1 || Object.values(sum)[0] > 1 ? 'come' : 'comes'} back.` : 'Nothing comes back.'} Press again.`; }
   lack(cost, what) {
     const have = this.app.game.players[0].res, short = Object.entries(cost || {}).filter(([k, v]) => have[k] < v).map(([k, v]) => `${Math.ceil(v - have[k])} ${resWord(k)}`);
@@ -166,7 +175,7 @@ export class UI {
     box.appendChild(d);
     d.keep = stay >= 9000;
     while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d && !(kind === 'bad' && c.classList.contains('bad'))) || [...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
-    setTimeout(() => gone(d), stay);
+    setTimeout(() => d.classList.add('leaves'), stay - 600); setTimeout(() => gone(d), stay);
   }
 
   // A box that begins on a message or on the goals is meant for the land: as soon as the mouse moves with a button held, the press is handed to the land where it began. A short click stays with the message.
@@ -205,7 +214,7 @@ export class UI {
   aside() {
     const box = this.el.cmds, b = box.querySelector('.raze'); if (!b || b.dataset.at === String(innerWidth)) return; b.dataset.at = innerWidth; b.style.gridArea = ''; if (innerWidth < 561 || innerHeight < 521) return;
     const css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/g) || [])[css.gridAutoColumns.includes('minmax') ? 1 : 0]) + gap, n = Math.floor((box.clientWidth + gap) / col);
-    const used = Math.max(0, ...[...box.children].filter((q) => q !== b).map((q) => { const at = (q.offsetLeft - box.firstElementChild.offsetLeft + gap) / col; return Math.round(q.classList.contains('queue') ? at + (+(getComputedStyle(q).gridColumnEnd.match(/\d+/) || [3])[0]) : at + q.offsetWidth / col); })); if (used < n) b.style.gridArea = `2 / ${n}`;
+    const used = Math.max(0, ...[...box.children].filter((q) => q !== b).map((q) => { const at = (q.offsetLeft - box.firstElementChild.offsetLeft + gap) / col; return Math.round(q.classList.contains('queue') ? at + (+(getComputedStyle(q).gridColumnEnd.match(/\d+/) || [3])[0]) : at + q.offsetWidth / col); })); if (used < n) b.style.gridArea = `${innerWidth > 900 && !box.querySelector('.trade') ? 3 : 2} / ${n}`;
   }
   act(act, arg) {
     const app = this.app, g = app.game, inp = app.input;
@@ -289,7 +298,7 @@ export class UI {
     return '<div id="kinds">' + [...slots].map((t) => {
       const many = n[t] || 0, well = many ? Math.round(hp[t] / full[t] * 100) : 0, name = esc(UNITS[t].name), say = !many ? (UNITS[t].hero ? `${name} is not in the field` : `No ${name} is in the field`) : `${chosen[t] && Object.keys(chosen).length > 1 ? `Keep only the chosen: ${name}` : `Select ${UNITS[t].hero ? '' : 'every '}${name}`}. With Shift: ${chosen[t] ? 'leave them out' : 'these too'}`;
       now['n' + t] = chosen[t] || many; now['h' + t] = well;
-      return `<button class="cmd folk${royal(t)}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}${t === 'villager' ? '' : armTag(t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
+      return `<button class="cmd folk${royal(t)}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
     }).join('') + '</div>';
   }
 
@@ -340,7 +349,8 @@ export class UI {
     $('btn-idle').classList.toggle('alert', idle > 0);
     $('army-count').textContent = army;
     $('btn-box').classList.toggle('on', app.view.boxMode);
-    if (this.brief === undefined) { let was = null; try { was = localStorage.getItem(GOALS); } catch (e) { /* storage unavailable */ } this.brief = small() || was === 'hidden'; } // on a phone the first task only; a tap opens the rest
+    if (this.brief === undefined) { let was = null; try { was = localStorage.getItem(GOALS); } catch (e) { /* storage unavailable */ } this.pinned = was === 'shown'; this.brief = small(); }
+    if (!small()) this.brief = !this.openGoals(g); // on a phone the first task only; a tap opens the rest
     if (g.mission) { // the words change every second, the buttons must stay as they are, or nobody could press them
       const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><i class="fold" role="button" tabindex="0"></i><div class="does"></div>'; box.sig = null; }
       if (box.classList.contains('brief') !== !!this.brief || !box.querySelector('.fold').title) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show the goals' : 'Hide the goals'; f.setAttribute('aria-label', f.title); }
@@ -366,11 +376,18 @@ export class UI {
     this.acted = { of: g, list: out }; return out;
   }
   // The goals are hidden or shown again with the carved minus and plus; a computer remembers it for the next battle.
-  foldGoals(on = !this.brief) { this.brief = on; this.dirty = true; if (!small()) try { localStorage.setItem(GOALS, on ? 'hidden' : 'shown'); } catch (e) { /* storage unavailable */ } }
+  // On a computer the goals are short by themselves: the title, the first line and whatever is in danger. All of them stand there for a moment when the battle begins and when one of them is new, while the mouse rests on them, and for as long as the player has opened them with the arrow.
+  openGoals(g) {
+    const now = performance.now(), words = (g.mission ? g.mission.tasks(g).map((t) => (t.count ? '' : t.text || t)) : this.app.tidings.goal(g).lines).map((t) => String(t).replace(/[\d:%]+/g, '')).join('|');
+    if (this.asked?.g !== g) this.asked = { g, words, till: now + 14000, next: 0 };
+    else if (this.asked.words !== words && now > this.asked.next) { this.asked.words = words; this.asked.till = now + 7000; this.asked.next = now + 25000; }
+    return this.pinned || this.over || now < this.asked.till;
+  }
+  foldGoals(on = !this.brief) { this.brief = on; if (!small()) { this.pinned = !on; this.over = false; if (this.asked) this.asked.till = 0; } this.dirty = true; if (!small()) try { localStorage.setItem(GOALS, on ? 'hidden' : 'shown'); } catch (e) { /* storage unavailable */ } }
   // All tasks on a computer. On a phone the first one, and under it in few words whatever can lose the battle: risks(g) of the battle, or without that what its tasks say of it.
   taskLines(g) {
     const m = g.mission, own_ = m.tasks(g), all = firstLine(g, own_), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
-    if (this.brief && !small()) return ''; // on a computer hidden is hidden: the name of the battle and its buttons stay
+    if (this.brief && !small()) return all.slice(0, 1).map((t) => this.taskLine(t)).join('') + all.slice(1).filter((t) => t.bad && t.bar !== undefined && t.bar < .5).slice(0, 1).map((t) => this.taskLine(t)).join('');
     if (!this.brief) return all.filter((t) => !t.count).slice(0, all.length > own_.length ? 10 : 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
     const LIFE = /must live|alive|\bsafe \(/i, guess = () => all.slice(1).map((t) => (typeof t === 'string' ? { text: t } : t)).filter((t) => t.text.length < 60 && (LIFE.test(t.text) || /\bhold|standing|lost:|slipped|got through|until|in \d+:\d\d|^(grain|water)\b(?! in his)/i.test(t.text)))
       .sort((a, b) => LIFE.test(b.text) - LIFE.test(a.text)).slice(0, 4).map((t) => ({ text: t.text.replace(/^Keep (.+?) (alive|safe)/, '$1').replace(' must live', '').replace(/ \((\d+%)\)$/, ' $1'), bad: t.bad }));
@@ -493,7 +510,7 @@ export class UI {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t), gone = taken(g, 0, t), why = shut(g, t), lock = gone ? `${gone.split(' ')[0]} has it` : why.replace('Needs the ', ''), glows = (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0)) || (t === 'town' && homeless);
           btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${gone ? gone + '. ' : why ? why + '. ' : ''}${d.desc}`, (why || gone ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (glows && !why ? ' glows' : ''), cost, lock);
           }
-          for (let n = cells(mine); n < most + most % 2; n++) btns.push(EMPTY); } // the same breadth in every tray: Stop and Delete never move
+          for (let n = cells(mine); n < Math.ceil(most / 3) * 3; n++) btns.push(EMPTY); } // the same breadth in every tray: Stop and Delete never move
         } else {
           const places = this.menu.all, order = homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU; // whatever opens later comes at the end, and nothing changes its place
           for (const t of [...places.keys(), ...order.filter((k) => !places.has(k))]) {
@@ -588,7 +605,7 @@ export class UI {
           (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + (job ? '' : armTag(t) + `<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div>`) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
       }
     }
-    if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
+    if (hint !== this.said) { this.said = hint; const full = first && first.popBlocked; this.defaultHint = hint = full || this.fresh(hint, v.placing) ? hint : ''; this.tell(hint, null, v.placing || full ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
     this.setHtml(this.el.cmds, btns.join(''), vals); this.fitNames(this.el.cmds); this.aside();
     this.studies(g, mine && first.kind === 'building' && first.def.studies && first.built && sel.length === 1 && !v.placing ? first : null);
 

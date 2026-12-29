@@ -33,7 +33,6 @@ import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle, letGo, goneText, plateWord } from './chapters.js';
 import { Tidings } from './tidings.js';
-import { Leaders } from './leader.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
@@ -363,6 +362,7 @@ const app = {
     // First one's own result: the sheet with Victory or Defeat and the numbers. What truly happened comes after it, behind its button, and says so on top.
     const page = $('screen-end'), tale = $('btn-tale'), year = g.mission && find(g.mission.id)?.chapter.year;
     const sheet = (first) => { if (this.game !== g) return; if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth', !first); };
+    $('btn-stay').hidden = !!g.mission || !won;
     tale.hidden = true; tale.textContent = 'The history';
     if (g.mission) this.story.list().then((list) => { if (this.game === g && list[g.mission.id]) { tale.hidden = false; truth.hidden = true; } });
     tale.onclick = () => { page.hidden = true; this.story.play([g.mission.id], { head: `This is what truly happened${year ? `: ${year}` : ''}` }).then(() => sheet()); };
@@ -394,7 +394,7 @@ const app = {
     }
     if (!this.paused && g.over && !this.ended) { this.ended = true; this.finish(); } // outside: a button of the battle may end it between two steps
     this.input.update(dt);
-    this.ui.update(dt); this.leaders.update(g, dt); this.tidings.rest(this); this.first.watch(g);
+    this.ui.update(dt); this.tidings.rest(this); this.first.watch(g);
     this.renderer.draw(g, this.view, this.paused ? 1 : this.acc / STEP, dt);
   },
 };
@@ -412,7 +412,7 @@ app.life = app.renderer.life = new Life(app.renderer, app.audio);
 app.folk = app.renderer.folk = new Folk(app.renderer, app.life);
 app.weather = app.renderer.weather = app.life.weather = new Weather(app.renderer);
 app.ui = new UI(app); app.tidings = new Tidings(app);
-app.input = new Input(app); app.leaders = new Leaders(app);
+app.input = new Input(app);
 window.addEventListener('resize', () => { app.fit(); app.renderer.resize(); });
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));
 document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); const c = app.audio.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
@@ -505,6 +505,7 @@ const showLook = () => { $('btn-look').textContent = 'Look: ' + LOOK.name; }; sh
 $('btn-look').addEventListener('click', () => { const s = $('look'); s.selectedIndex = (s.selectedIndex + 1) % s.length; s.dispatchEvent(new Event('change')); });
 const anew = () => { const { land } = app.game.map; app.again = land.own ? { map: land.own, rules: app.game.rules } : null; app.keepZoom = app.renderer.zoomTo || app.renderer.cam.zoom; begin(); }; // the same land once more, seen from as near or as far as before
 $('btn-again').addEventListener('click', anew);
+$('btn-stay').addEventListener('click', () => { const g = app.game; if (!g || g.over !== 'victory' || g.mission) return; g.kept = true; g.over = null; app.ended = false; app.lastT = 0; app.savedAt = performance.now() - 50000; app.written = null; $('screen-end').hidden = true; app.music.want = ''; app.ui.dirty = true; app.ui.toast('The land is yours. Build for as long as you like: the menu ends the match.', 'good', 9000); }); // an open match that is won does not take the town away
 $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike
 const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };

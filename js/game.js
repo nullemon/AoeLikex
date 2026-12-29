@@ -1383,7 +1383,7 @@ export class Game {
     const was = b.count;
     b.count -= dt;
     for (const m of [240, 60]) if (was > m && b.count <= m) this.tell(b, 'left', m / 60);
-    if (b.count <= 0) { b.count = 0; this.wonderWon = true; this.over = this.foe(0, b.owner) ? 'defeat' : 'victory'; this.winner = b.owner; }
+    if (b.count <= 0 && !this.kept) { b.count = 0; this.wonderWon = true; this.over = this.foe(0, b.owner) ? 'defeat' : 'victory'; this.winner = b.owner; }
   }
   tell(b, what, n) {
     const mine = b.owner === 0, name = nameOf(b.type, b.style), who = PLAYERS[b.owner].name, min = Math.round(b.def.count / 60);
@@ -1734,7 +1734,7 @@ export class Game {
     return this.exploredAt(e.x, e.y);
   }
   checkVictory() {
-    count(this);
+    count(this); if (this.kept) return; // won already, and the player goes on for as long as he likes
     if (this.mission) { stray(this); const lords = this.active.filter((e) => e.kind === 'unit' && e.owner > 0 && e.def.hero && !e.dead), was = lords.map((e) => [e.hp, e.maxHp]); this.mission.judge(this); this.retire(lords, was); lone(this); return; }
     const alive = this.players.map(() => false);
     for (const e of this.active) {

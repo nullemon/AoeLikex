@@ -210,7 +210,7 @@ export class Sprites {
     return q.s ? q : null;
   }
   // The portraits of the leaders of this battle lie ready before anybody asks for them.
-  portraits(game) { return hoard([...new Set(game.ents.filter((e) => e.kind === 'unit' && BUSTS.has(e.type)).map((e) => `assets/busts/${e.type}.png`))]); }
+  portraits(game) { return hoard([...new Set(game.ents.filter((e) => e.kind === 'unit' && BUSTS.has(e.type)).map((e) => `assets/faces/${e.type}.webp`))]); }
   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
   // Can he be drawn now, in every pose? (Those whose pictures cannot be had are drawn as somebody else.)
   there(type) { return this.sheetsOf(type).every((f) => { const q = this.sheets.get(f); return q && (q.s || q.bad); }); }
@@ -598,7 +598,7 @@ export class Sprites {
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   beast() { return null; }
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
-    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return pic('assets/busts/' + type + '.png'); // the leaders have a portrait of their own (tools/blender/busts.py)
+    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return pic('assets/faces/' + type + '.webp'); // the leaders have a portrait of their own (tools/blender/busts.py)
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
     const tile = wide === 'tile', S = tile ? 180 : wide ? 272 : 120, T = tile ? 116 : wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long

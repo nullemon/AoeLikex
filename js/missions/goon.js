@@ -8,6 +8,7 @@
 import { put, soldiers, say, hero, alive, clock, leave, rankOf } from './kit.js';
 import { outpost, keepPost, back } from './foecamp.js';
 import { weakens, held, lend, lineOf } from './worn_camp.js';
+import { turns, turnLine } from './turns.js';
 import { NEW_HALL } from '../data.js';
 
 // The enemy measures himself against the player, so that a slow hand can come back and a strong one finds a real fight:
@@ -30,7 +31,7 @@ const lords = (g) => (g.task.leaders || []).filter((l) => !l.soft && !l.away);
 const here = (g, l) => { const u = g.byId.get(l.id); return u && !u.dead && !u.fled ? u : null; };
 const home = (g) => g.active.find((e) => e.kind === 'building' && e.owner === 0 && e.type === 'town' && !e.dead && !e.fled);
 const people = (g) => g.active.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests] : [e])).filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.def.hero && (e.type === 'villager' || !e.def.unarmed)); // also those who sit in a house
-const fighters = (g) => soldiers(g, 1).filter((u) => !u.def.hero && !u.def.unarmed && !u.def.boat && !u.def.passive && !u.housed);
+const fighters = (g) => soldiers(g, 1).filter((u) => !u.def.hero && !u.def.unarmed && !u.def.boat && !u.def.passive && !u.housed && !u.turn);
 const names = (g) => lords(g).map((l) => l.name), join = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l.at(-1)}` : l[0]);
 const stands = (g, C) => { const h = g.byId.get(C.hall); return !!h && !h.dead && !h.fled; }; // fled: it was given up, nobody can strike it any more
 
@@ -152,7 +153,7 @@ export function war(g, V) {
     S.thin = g.time; for (const C of S.camps) { if (C.fell || C.base === FIELD) continue; const N = notes(g, C), keep = Math.max(3, Math.ceil((N.full ??= Math.max(N.n || 0, 3)) * worn(g))), men = g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && !e.fled && e.type !== 'villager' && !e.def.hero && !e.sent);
       N.cap = Math.min(N.cap ?? 1e9, keep); const u = men.length > keep && !held(g, N) && men.find((e) => !g.visibleAt(e.x, e.y) && (!e.order || e.order.t !== 'attack')); if (u) leave(g, u); } }
   if (S.second && g.time > S.second) second(g, S, h || to0(g));
-  relief(g, S); rout(g, S);
+  relief(g, S); turns(g, S, h, P); rout(g, S);
   if (S.fell && g.time > S.t + (g.difficulty === 'hard' ? 4600 : 4000) && g.time > (S.gave || 0) + 240 && strong(g) >= 8) { // after a long war, and only when at least one camp was broken by force: a camp with hardly a man left is given up
     const C = S.camps.filter((c) => !c.fell).find((c) => g.active.filter((e) => e.base === c.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length <= 5), b = C && g.byId.get(C.hall);
     if (b && !b.dead) { S.gave = g.time; say(g, `The enemy has hardly any men left. He gives up ${C.name} and marches away by night.`, false, C.at); g.kill(b); } }
@@ -216,6 +217,7 @@ function fall(g, S, C) {
 export const goals = (g) => {
   const S = g.task.village.free, all = [S.all ? `Break the main house of every camp: ${S.fell} of ${S.all}` : `Drive off all of the enemy: ${fighters(g).length} left`];
   if (g.time < S.t + 240) all.unshift(S.won ? 'The first battle is won. Now the war for his camps begins' : { text: 'The first battle is lost, but the war goes on', bad: true }); // four minutes long: the message is gone when somebody has just been busy in his village (Raichur, 23:00)
+  const now = turnLine(g, S); if (now) all.splice(all.length - 1, 0, now);
   if (S.second) all.push(`Their ${S.late ? 'last' : NTH[S.army + 1]} army comes in ${clock(S.second - g.time)}`);
   else if (S.all && S.army) all.push(S.late || S.army >= ARMIES || g.time > LONG ? 'This is his last army' : 'If they fall early, he sends one more army');
   for (const C of S.camps) if (!C.fell) { const b = g.byId.get(C.hall); if (b && weakens(g)) all.push(lineOf(g, notes(g, C), g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length)); else if (b) all.push(`${big(C.name)}: main house ${Math.ceil(b.hp / b.maxHp * 100)}%, ${menOf(g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length)}`); }
