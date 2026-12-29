@@ -7,8 +7,9 @@
 **For the assistant:** this page is the newest state. Read it whole, then the "owner's rules" in `HANDOFF.md`, then `tools/BUILDERS.md`. `docs/continue/` holds the unfinished work and the small programs used for testing and publishing. Last written: 29 December 2026.
 
 ## 1. Where things stand
+- The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
-- **Online: Version 104** (commit 005399c7; later commits only take the old credits film away and add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
+- **Online: Version 105** (commit 85e9faae; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
   1. The Royal Hall, towers and forts reach everybody as far from their *walls* as they shoot (`wallward` in `js/game.js`). Before, six archers burnt down a hall unanswered.
   2. **No countdown** at the start of a battle or before the enemy's attacks. The button "The army is ready" stays; scouts say when he is near (`js/missions/village.js`, `goon.js`).
@@ -25,7 +26,7 @@
 5. Go on playing by hand like a hardcore gamer: 300 people at once, long sieges, saving in the middle of a fight. Mend what annoys.
 6. "Teaser shots recording" (laptop thread) builds the Windows program from the newest version.
 
-**Waiting for the owner:** his yes to the line "A Game by Kang Way" under the title at the end of the opening film (letters: `python3 tools/blender/letters.py <dir> gameby`, 400 points wide, top at 247 of 1080); Steam sign-up and price; listening once on the iMac; typing "look for new jobs" in the laptop threads.
+**Waiting for the owner:**  Steam sign-up and price; listening once on the iMac; typing "look for new jobs" in the laptop threads.
 **Later, only when he says so:** the eight "Coming soon" legends, phone, new weapons, achievements and cloud saves, cheat codes.
 
 ## 3. The owner's rules, newest first
