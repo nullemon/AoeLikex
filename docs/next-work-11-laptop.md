@@ -39,6 +39,6 @@ Last all other `i_*.png`, the improvements: each one thing, as big as possible.
 ## Thread "City market": the faces
 Head and shoulders, turned a little to the side, **the whole head with everything on it (turban, crown, helmet) inside the picture, with 6 percent of air above it**. The eyes lie at 45 percent of the height. Nothing is cut off but the body. No weapon signs in the corner any more: he holds his own weapon upright beside his face, large enough to be seen at 44 pixels (spear, sword, bow, matchlock). For horsemen the head of the horse is in the picture, for elephant riders the head of the elephant with the rider above it.
 1. The kinds everybody trains: `villager` (man), `spearman`, `swordsman`, `archer`, `guardsman`, `horseman`, `scout`, `chariot`, `elephant`, `warelephant`, `matchlockman`, `cannon`, `javelin`, `vaidya`, `caravan`, `ram`, `rathamusala`, `mahashila`, `siegegun`, `stonethrower`. His dress and arms as his figure in the game has them.
-2. All 135 leaders: `tools/blender/busts.py` has them already; it only makes them 43 x 52 pixels. Render them at 192 x 192 without `W, H, SS` and without the pixel step, with the crown whole. **The faces themselves are approved and stay exactly as they are.**
+2. (The 135 leaders are done by the first account, in the cloud. Not your work.)
 3. All other kinds in `js/data.js` (UNITS) that a player can lead.
 File names: `faces/<type>.png`.
