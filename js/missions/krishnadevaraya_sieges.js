@@ -160,7 +160,7 @@ const GOLD = { easy: 4, standard: 5, hard: 5 }, STAY = { easy: 330, standard: 30
 const CAMPLOST = 45; // seconds the enemy must hold the camp of Kondavidu before the day is lost
 export const kondavidu = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
-  village: { standard: { war: { tire: 700 } }, hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. One minute more.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { standard: { war: { tire: 700, camp: 0.17 } }, hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. One minute more.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: ridge.with({
     starts: [V.Camp, V.Fort], wells: 0, soil: [1.1, 0.96, 0.78],
     keep: (x, y) => Math.hypot(x + O - TENTS.x, y + O - TENTS.y) < 13 || Math.hypot(x + O - DITCH.x, y + O - DITCH.y) < 9 || (x > KEEP.x0 - 3 && x < KEEP.x1 + 3 && y > KEEP.y0 - 3 && y < KEEP.y1 + 3) || Math.hypot(x + O - HAMLET.x, y + O - HAMLET.y) < 7,
