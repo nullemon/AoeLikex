@@ -15,7 +15,7 @@ let faults = 0; const check = (ok, what) => { console.log(ok ? '  ok   ' : '  FA
       const { summon } = await import(new URL('js/campaigns.js', document.baseURI).href); await summon(id); // the files of a battle are fetched when it is asked for
       app.play = id; app.told.add(id); // not the story before it
     }, id);
-    await p.click('#btn-start'); await p.waitForFunction(() => app.game && app.game.mission && !app.hold && seen.draws > 12, {}, { timeout: 240000 });
+    await p.evaluate(() => document.getElementById('btn-start').click()); await p.waitForFunction(() => app.game && app.game.mission && !app.hold && seen.draws > 12, {}, { timeout: 240000 });
     const s = await p.evaluate(() => [[...seen.heroes], [...seen.bare]]); check(s[0].length && !s[1].length, `the curtain rises on ${s[0].join(', ')}; without a picture: ${s[1].join(', ') || 'nobody'}`);
     if (S) await p.screenshot({ path: path.join(S, `glow_${id}_${width}_open.png`) });
     await p.evaluate(() => { app.frame = () => {}; app.sprites.sheets.delete('bangash.png'); app.game.ents = app.game.ents.filter((e) => e.kind !== 'unit'); app.game.revealAll(); });

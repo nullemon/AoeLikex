@@ -29,7 +29,7 @@ Branch `claude/vigilant-bell-0fwbxz`, night of 28 to 29 December 2026. The base 
 
 Run in the last hours of the night on the state of the branch; the whole suite of 136 `.mjs` and 39 `.cjs` tests.
 
-- **All well, among them after being mended this night:** `heaps`, `newplay`, `open_points`, `played`, `tally`, `village_points`, `leaders`, `broken` (the test itself unchanged; the game had forgotten one thing in a saved game), `goldword`, `single_mouse`, `newpages`, `memory`, `gather`, `press_again`, `story`, `task_buttons`, `names`. New: `losing`, `rounds`, `slowhand`, `field_army`, `gathering` (two), `worn_camp`, `cloths`, `greatsheets`, `played94`, `spares`, `hamlet`, `used_up`, `prince`, `toldmost`, `mendhall`, `afield`, `sites`.
+- **All well, among them after being mended this night:** `heaps`, `newplay`, `open_points`, `played`, `tally`, `village_points`, `leaders`, `broken` (the test itself unchanged; the game had forgotten one thing in a saved game), `goldword`, `single_mouse`, `newpages`, `memory`, `gather`, `press_again`, `story`, `task_buttons`, `names`, `glow` (Kanchi). New: `losing`, `rounds`, `slowhand`, `field_army`, `gathering` (two), `worn_camp`, `cloths`, `greatsheets`, `played94`, `spares`, `hamlet`, `used_up`, `prince`, `toldmost`, `mendhall`, `afield`, `sites`.
 - **`goon` (all battles, in three parts), `leader_home` (six parts):** all well, about ten minutes a part.
 
 **Not well, and the same on the untouched base** (nobody made them worse):
@@ -40,7 +40,7 @@ Run in the last hours of the night on the state of the branch; the whole suite o
 | `land` | 5 faults on the grounds of two battles | same five lines on the base; not looked into |
 | `alarm.cjs` | at the first blow the "error" sound comes before the conch | the sounds belong to somebody else |
 | `seeds` | in the battle `stone` (Hammir Dev Chauhan) the mill is missing in one start of twenty | the mill is placed by `homestead` in `js/levels.js` |
-| `solid.cjs` | small differences while zooming quickly (2.509 px, 2.5 allowed), and here and there a pixel in the ground by 3 of 255 | being compared with the base again |
+| `solid.cjs` | small differences while zooming quickly (2.509 px, 2.5 allowed), and sometimes the ground differs by 3 of 255 instead of 2 | goes up and down from run to run, on the base in the same way |
 **Not finished:** `mended` and `village_life` are measuring runs that need more than 25 minutes; no fault in what they did. `inside`, `naiki`, `pratap`, `prithviraj`, `pulakeshin`, `shivaji` play whole campaigns for hours; they were stopped after nine minutes, and every battle they had finished ended as it should. `slowhand` covers the same battles. `akbar_play` and other `*_play` files are no tests.
 
 **Still running while this is written:** all 69 battles a second time with another seed on the final rules, and the seven battles whose camps were moved.
