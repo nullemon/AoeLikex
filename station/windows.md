@@ -21,3 +21,10 @@ Windows 11, screen 2560 x 1600 at 175 %, RTX 4060 Laptop and Intel Arc. Sound wa
 Not tested: how it sounds, ten minutes of play, the icon by eye, a second screen, Steam.
 
 For the first account: `build.mjs` said "version marks are old". Here `stamp.py --check` names css/game.css, css/mapmaker.css and index.html; my copy has Windows line ends (autocrlf), so that may be the only reason. Not looked into. The program still calls itself 0.88.0 in `package.json`.
+
+## Version 94 (8082bc0), 29 December, about 09:30
+
+Built again: 1089 MB (game 764). Repeated, all good and without errors: battle, Alt+F4 with *Back* and *Quit*, *Continue* with the volumes, the save after a kill, Alt+Tab. Version 93 in between: only the start; the new intro ran through to the menu (3 of 867 pictures dropped).
+A save of 45 minutes made with an older version (about Version 87) opens in Version 94, with the cloths on its buildings.
+Pictures a second, one run each, while other threads used the card for 25 to 35 %: new match 146 (slowest 1 % 13 ms, longest 26); the 45-minute town in the rain 69 standing (31 ms, longest 42) and 93 moving (30 ms, longest 54).
+Not repeated: window and browser keys, second copy. Not tried: the great machines in a battle, sound by ear, ten minutes of play.
