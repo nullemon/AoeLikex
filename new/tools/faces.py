@@ -204,7 +204,8 @@ def game(kind, anim='idle', i=0, coat=None, bare=False):
     b = set(bpy.data.objects); import people as pe, gunpowder
     if kind in MACHINES: import siege; J = siege.own.Unit(kind)
     elif kind == 'cannon': J = gunpowder.Cannon()
-    elif kind == 'caravan': import newcarts; J = newcarts.caravan()(); J = J() if isinstance(J, type) else J
+    elif kind == 'camelgun': import camelgun; J = camelgun.CamelGun(); J.men = [J.J]
+    elif kind == 'caravan': sys.argv[2:] = ['caravan:0']; import newcarts; J = newcarts.caravan()(); J = J() if isinstance(J, type) else J
     else:
         import mounted, horse; H = horse.Beast
         if coat or bare:
@@ -278,6 +279,178 @@ def do_siegegun(): return machine('siegegun', at=(-.13, -.12, .8), size=.235)
 def do_stonethrower(): return machine('stonethrower', at=(-.24, -.14, .8), size=.165)
 
 
+# ------------------------------------------------------------------ all other kinds
+def F_(p, x, y, z=.14, lean=0): f = p.frame(z); k = joint(f, (x, y, 0)); k.rotation_euler = (0, 0, R(lean)); return k
+def wood_(c=WOOD): return mat(c, .6, noise=.25, scale=14, grain=(6, .6, 6))
+def slab(k, pts, t, m, z=0.): o = mesh([(x, y, z) for x, y in pts], [tuple(range(len(pts)))], m, k, smooth=False); q = o.modifiers.new('t', 'SOLIDIFY'); q.thickness = t; q.offset = 0; return o
+
+
+def pennant(p, x, y, z, side=1, c=RED, w=.17, h=.085):
+    f = p.frame(z); n = 14; v = [(x + side * w * i / n, y + h * (.5 - .32 * i / n) * s_ - .02 * i / n, .018 * math.sin(5 * i / n)) for i in range(n + 1) for s_ in (1, -1)]; mesh(v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], mat(c, .8), f).modifiers.new('t', 'SOLIDIFY').thickness = .006
+
+
+def axe(p, x, y=0):
+    k = F_(p, x, 0); rod((0, -.6, 0), (0, .41, 0), .019, wood_(), k, seg=20); slab(k, [(-.02, .39), (.05, .385), (.135, .43), (.155, .34), (.135, .245), (.05, .30), (-.02, .30)], .026, metal()); return k
+def hammer(p, x):
+    k = F_(p, x, 0); rod((0, -.6, 0), (0, .38, 0), .019, wood_(), k, seg=20); box(.20, .095, .09, (.01, .37, 0), mat('#7d8794', .4, .5), k); return k
+def club(p, x): k = F_(p, x, 0); rod((0, -.6, 0), (0, .10, 0), .020, wood_(DARKW), k, .030, 20); rod((0, .10, 0), (0, .38, 0), .030, wood_(DARKW), k, .050, 20); ball(.050, wood_(DARKW), k, (0, .38, 0)); [ball(.012, mat('#8d96a3', .4, .5), k, (.047 * math.cos(a), y, .047 * math.sin(a))) for y in (.22, .29, .36) for a in np.linspace(.3, 6.5, 7)]
+def oar(p, x): k = F_(p, x, 0); rod((0, -.6, 0), (0, .20, 0), .018, wood_(), k, seg=20); slab(k, [(-.02, .16), (.02, .16), (.055, .22), (.060, .36), (.035, .43), (-.035, .43), (-.060, .36), (-.055, .22)], .022, wood_('#c08a4a')); rod((-.058, .33, 0), (.058, .33, 0), .013, mat(RED, .7), k)
+def sickle(p, x):
+    k = F_(p, x, 0); a = np.linspace(R(-60), R(165), 16); rod((0, -.30, 0), (0, .07, 0), .020, wood_(), k, seg=20); c = Vector((.085, .245, 0)); out = [(c.x - .155 * math.sin(R(35) + t) , c.y - .155 * math.cos(R(35) + t)) for t in np.linspace(0, R(215), 18)]; inn = [(c.x - q * math.sin(R(35) + t), c.y - q * math.cos(R(35) + t)) for t, q in zip(np.linspace(0, R(215), 18), np.linspace(.110, .152, 18))]
+    for i in range(17): slab(k, [out[i], out[i + 1], inn[i + 1], inn[i]], .018, metal())
+    rod((0, .05, 0), (.0, .11, 0), .024, brass(), k)
+def staff(p, x, bundle=None):
+    k = F_(p, x, 0); rod((0, -.6, 0), (0, .42, 0), .018, wood_(), k, .022, 20)
+    if bundle: ball(.105, mat(bundle, .85, noise=.15), k, (.0, .27, .05), (1.05, .95, .8)); ball(.030, mat(bundle, .85), k, (0, .372, .07)); [ball(.026, mat(bundle, .85), k, (a, .372, .06), (1.7, .7, .7), (0, 0, R(b))) for a, b in ((-.055, 18), (.055, -18))]; tube([(-.095, .30, .10), (-.05, .24, .135), (0, .22, .142), (.05, .24, .135), (.095, .30, .10)], .009, mat(GOLD, .7), k)
+def horn(p, x):
+    """The curved brass horn."""
+    k = F_(p, x, 0); q = [(.17, -.06, .02), (.08, -.12, .02), (-.02, -.05, .02), (-.05, .08, .02), (-.02, .22, .02), (.02, .32, .02)]; v = [Vector(a) for a in core.spline(q, 8)] if hasattr(core, 'spline') else q; n = len(v)
+    for i in range(n - 1): t = i / (n - 1); rod(v[i], v[i + 1] + (v[i + 1] - v[i]) * .15, .012 + .018 * t, brass(), k, .012 + .018 * (t + 1 / n), 20)
+    d = (v[-1] - v[-2]).normalized(); rod(v[-1], v[-1] + d * .09, .030, brass(), k, .092, 32); rod(v[-1] + d * .088, v[-1] + d * .092, .078, mat('#5a3410', 1), k, .078, 32); [rod(v[i], v[i] + (v[i + 1] - v[i]) * .8, .034 - .004 * (i < 20), mat(RED, .7), k) for i in (n // 3, 2 * n // 3)]; return k
+def pot(p, x, y, r_=.13, c='#b5623a', z=.10):
+    k = F_(p, x, y, z); prof = [(0, -.95), (.45, -.92), (.85, -.55), (1., -.05), (.86, .45), (.50, .74), (.42, .86), (.60, 1.0), (.62, 1.06), (.50, 1.08), (.40, .98), (0, .95)]; n = 40; mesh([(a * r_ * math.cos(2 * math.pi * i / n), b * r_, a * r_ * math.sin(2 * math.pi * i / n)) for a, b in prof for i in range(n)], [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i) for a in range(len(prof) - 1) for i in range(n)], mat(c, .6, noise=.15, scale=6), k); [tube([(r_ * q * math.cos(t), h * r_, r_ * q * math.sin(t)) for t in np.linspace(0, 6.28, 40)], .007, mat(IVORY, .8), k, closed=True) for h, q in ((.18, .99), (.05, 1.02))]; return k
+def sack(k, at, sc=(1, 1, 1), rot=0, c='#d8bf8a', r_=.13):
+    """A tied sack of grain, the neck to one side."""
+    j = joint(k, at); j.rotation_euler = (0, 0, R(rot)); n = 40; prof = [(-1.55, 0), (-1.5, .45), (-1.25, .86), (-.6, 1.06), (.2, 1.08), (.8, .92), (1.2, .52), (1.32, .26), (1.42, .28), (1.68, .52), (1.64, .1)]; f = lambda a, i: 1 + .05 * math.sin(5 * i * 2 * math.pi / n + 3 * a)
+    mesh([(a * r_ * sc[0], b * r_ * f(a, i) * math.cos(2 * math.pi * i / n), b * r_ * f(a, i) * math.sin(2 * math.pi * i / n)) for a, b in prof for i in range(n)], [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i) for a in range(len(prof) - 1) for i in range(n)], mat(c, .9, noise=.2, scale=10), j).modifiers.new('s', 'SUBSURF').render_levels = 2; tube([(1.32 * r_, .29 * r_ * math.cos(t), .29 * r_ * math.sin(t)) for t in np.linspace(0, 6.28, 24)], .012, mat('#8a5a2a', .8), j, closed=True); return j
+def bales(p, x=-.24, y=-.16, z=.12, cs=('#a8342c', '#2f7f96', '#d08a2c')):
+    k = F_(p, x, y, z)
+    for (a, b, w, h), c in zip(((-.02, -.16, .40, .16), (.01, .02, .33, .15), (-.02, .175, .25, .125)), cs):
+        box(w, h, .22, (a, b, 0), mat(c, .85, noise=.15, scale=8), k).modifiers.new('b', 'BEVEL'); q = k.children[-1].modifiers[-1]; q.width = .030; q.segments = 5; q.harden_normals = False; [setattr(f, 'use_smooth', True) for f in k.children[-1].data.polygons]
+        for t in (-.3, .3): box(.022, h + .012, .232, (a + w * t, b, 0), mat('#e6cf9a', .8), k)
+    return k
+def chest(p, x=-.21, y=-.16, z=.14):
+    """The open pay chest full of gold."""
+    k = F_(p, x, y, z); k.rotation_euler = (R(18), R(18), 0); w = wood_('#7a4626'); box(.40, .20, .24, (0, -.08, 0), w, k); box(.40, .19, .03, (0, .115, -.13), w, k, (R(-12), 0, 0)); g = np.random.RandomState(2)
+    for a in (-.19, 0, .19): box(.030, .21, .25, (a, -.08, 0), brass(), k); box(.030, .19, .04, (a, .115, -.127), brass(), k, (R(-12), 0, 0))
+    box(.07, .07, .02, (0, -.03, .13), brass(), k); ball(.10, brass(), k, (0, .0, .0), (1.75, .75, 1.0))
+    for i in range(70): a, b = g.uniform(-.165, .165), g.uniform(-.09, .10); q = joint(k, (a, .035 + .055 * (1 - (a / .17) ** 2) * (1 - (b / .12) ** 2), b)); q.rotation_euler = (g.uniform(-.7, .9), 0, g.uniform(-.6, .6)); rod((0, -.004, 0), (0, .004, 0), .026, mat('#f2bd3c', .28, .55), q, seg=20)
+def shield(p, x, y, z, r_=.17, c='#8e1f16'):
+    k = F_(p, x, y, z); n = 40; prof = [(0, .30), (.35, .27), (.75, .15), (1., 0), (1.0, -.04), (0, -.02)]; mesh([(a * r_ * math.cos(2 * math.pi * i / n), a * r_ * math.sin(2 * math.pi * i / n), b * r_) for a, b in prof for i in range(n)], [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i) for a in range(5) for i in range(n)], mat(c, .5), k); tube([(r_ * math.cos(t), r_ * math.sin(t), 0) for t in np.linspace(0, 6.28, 48)], .012, brass(), k, closed=True); [ball(.020, brass(), k, (.45 * r_ * a, .45 * r_ * b, .25 * r_)) for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1))]; ball(.030, brass(), k, (0, 0, .30 * r_))
+def palanquin(p, x=-.20, y=-.19, z=.10, c='#b3202a'):
+    k = F_(p, x, y, z); k.rotation_euler = (R(10), R(24), 0); w = wood_('#8a5228'); box(.44, .035, .26, (0, -.20, 0), w, k); [rod((a, -.21, b), (a, .10, b), .012, brass(), k) for a in (-.205, .205) for b in (-.115, .115)]
+    n = 36; [mesh([(-.205 + .41 * i / n, h, b + .012 * math.sin(i * 1.75)) for h in (-.185, .10) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], mat(c, .85), k) for b in (.115, -.115)]; mesh([(.205 + .010 * math.sin(i * 1.75), h, -.115 + .23 * i / 20) for h in (-.185, .10) for i in range(21)], [(i, i + 1, 22 + i, 21 + i) for i in range(20)], mat(c, .85), k); [box(.43, .030, .012, (0, h, .128), mat(GOLD, .5, .4), k) for h in (-.175, .090)]
+    m = 14; mesh([(a, .10 + .085 * math.sin(math.pi * i / m), -.145 * math.cos(math.pi * i / m)) for a in (-.24, .24) for i in range(m + 1)], [(i, i + 1, m + 2 + i, m + 1 + i) for i in range(m)] + [tuple(range(m + 1)), tuple(range(m + 1, 2 * m + 2))], mat('#e2c98e', .85, noise=.2), k); tube([(-.60, .215, 0), (-.25, .245, 0), (0, .255, 0), (.25, .245, 0), (.42, .215, 0)], .020, w, k, seg=14); [rod((a, .17, 0), (a, .26, 0), .012, brass(), k) for a in (-.18, .18)]
+
+
+def woman_face(f):
+    """A red cloth over the hair, no veil before the face."""
+    veil = B.veil(f, False, 'robe', 'gold')
+
+
+SK = ('#a4683c', '#8f5a34', '#b57c4c', '#96603a', '#a8703f', '#7f4c2d'); hg = lambda n, **k: (n, k)
+def T(skin=0, hat='turban', face='soft', beard_='short', cloth='#ecdcb4', **k): return dict(hat=hat, face=face, beard_=beard_, skin=SK[skin], cloth=cloth, **{**dict(age=34, robe='#8e1f16', curl=.25), **k})
+SC = dict(cloth='#c98f34', body='scale', two='#7a4a16'); PL = dict(cloth='#9aa3ad', body='plates', two='#59626e'); HE = dict(hat='helm', metal='#aab4c0'); BR = dict(face='young', beard_='none', tache=.3, curl=0., brow=.8)
+FOOT = {      # name: (the man, what he holds, how he stands in the picture, sleeve)
+    'robber': (T(1, 'hair', 'hard', 'short', '#6f6248', red='#8a8060', robe='#4a3a28', parts=[lambda f: lathe(f, 'cloth_brow', 'turban', [(10.0, 5.2), (10.9, 5.6), (10.9, 7.4), (10.0, 7.8)], tilt=3.4)]), club, {}, '#6f6248'),
+    'cholaguard': (T(5, 'hair', 'proud', 'none', SK[5], robe='#e0932c', tache=.7, parts=[small_knot, bare_chest] + lg), lambda p, x: (spear(p, x, size=1.1), shield(p, .40, -.36, .10)), dict(eye=.0, big=.90), None),
+    'phalangite': (T(2, 'steel', 'lean', 'short', '#ecdcb4', metal='#d9a53a', robe='#b3202a', shawl=True, age=30, parts=[lambda f: B.plumes(f, 'crest', at=[(q, 0, 13.6 - .035 * (q + 1) ** 2) for q in (5, 3, 1, -1, -3, -5)], high=5.5, wide=2.2, lean=-.3)], paints=dict(crest='#b3202a')), lambda p, x: spear(p, x, size=.75, tassel=None), dict(eye=-.04, big=.80), None),
+    'ferryman': (T(1, 'turban', 'soft', 'full', '#d9cfae', red='#4f86a0', robe='#2f5f78', grey='grey', age=50), oar, {}, None),
+    'stonecutter': (T(5, 'turban', 'broad', 'none', SK[5], red='#f0e6d0', tache=.9, parts=[bare_chest]), hammer, {}, None),
+    'forestking': (T(5, 'hair', 'proud', 'none', SK[5], tache=.8, red='#c0232c', parts=[feather, bare_chest, does(rings, 1.8, .32)]), lambda p, x: (bow(p, -.265, -.02), arrows(p, .40, .08)), dict(eye=-.01, big=.90, gx=-.375), None),
+    'puriking': (T(0, 'turban', 'proud', 'full', '#2f8a8a', red='#f0e6d0', robe='#5b2a78', shawl=True, parts=[tq] + lg), lambda p, x: sword(p, x, -.145), {}, '#2f8a8a'),
+    'countryfolk': (T(3, 'turban', 'soft', 'none', '#e2d2a4', red='#d9722c', tache=.6, curl=0., brow=.7, age=40), sickle, {}, '#e2d2a4'),
+    'traveller': (T(4, 'turban', 'lean', 'short', '#cfd8c4', red='#7f9a58', robe='#5a6f3a', shawl=True), lambda p, x: staff(p, x, '#c9722c'), {}, '#cfd8c4'),
+    'hunter': (T(5, 'hair', 'young', 'short', SK[5], red='#6d7a3a', age=30, parts=[small_knot, bare_chest]), lambda p, x: (bow(p, -.265, -.02), arrows(p, .40, .08)), dict(eye=-.01, big=.90, gx=-.375), None),
+    'mastersmith': (T(1, 'turban', 'soft', 'full', SK[1], red='#f0e6d0', grey='old', age=66, curl=0., brow=.7, parts=[bare_chest]), hammer, {}, None),
+    'watercarrier': (T(3, 'turban', 'soft', 'none', '#e9dcbc', red='#3f86a8', robe='#2f6f8f', tache=.6, curl=0.), None, {}, None),
+    'gondarcher': (T(5, 'turban', 'young', 'none', SK[5], red='#5f7a34', tache=.5, parts=[bare_chest]), lambda p, x: (bow(p, -.265, -.02), arrows(p, .40, .08)), dict(eye=.0, big=.92, gx=-.375), None),
+    'bhil': (T(1, 'turban', 'lean', 'short', '#ecdcb4', red='#e0932c', robe='#8e1f16', shawl=True), lambda p, x: (bow(p, -.265, -.02), arrows(p, .40, .08)), dict(eye=.0, big=.92, gx=-.375), None),
+    'trumpeter': (T(0, 'turban', 'soft', 'none', '#e0882c', red='#c0232c', tache=.8, curl=.6), horn, dict(gy=.0), '#e0882c'),
+    'killedar': (T(2, 'helm', 'proud', 'full', red='#c0232c', robe='#f0eadc', shawl=True, hat_=hg('cone'), cap='#c0232c', metal_='#e0a83c', **PL), lambda p, x: sword(p, x, -.145, curve=.05), dict(eye=-.03, big=.84), '#f0eadc'),
+    'axeman': (T(3, 'turban', 'broad', 'short', '#8f8a4a', robe='#5a5a2a'), axe, {}, '#8f8a4a'),
+    'narahari': (T(4, 'turban', 'lean', 'none', '#3f7fae', red='#e0932c', body='dots', two='#e8d9a0', robe='#b3202a', tache=.9, hat_=hg('maratha')), lambda p, x: sword(p, x, -.145), {}, '#3f7fae'),
+    'abdullahkhan': (T(2, 'turban', 'hard', 'full', '#2f7a68', red='#f0e6d0', robe='#1d4f44', hat_=hg('ball', h=.85, w=.95), age=50), lambda p, x: sword(p, x, -.145, curve=.05), dict(eye=.02, big=.92), '#2f7a68'),
+    'grainbearer': (T(1, 'turban', 'soft', 'short', SK[1], parts=[bare_chest]), None, {}, None),
+    'miner': (T(5, 'turban', 'broad', 'none', SK[5], tache=.8, parts=[bare_chest]), lambda p, x: do_hoe(p, x), {}, None),
+    'mavala': (T(0, 'turban', 'lean', 'none', '#efe6d0', hat_=hg('maratha'), tache=1., robe='#8e1f16', strap=True, age=26), lambda p, x: (sword(p, x, -.145), shield(p, .40, -.36, .10, c='#3a2a22')), {}, '#efe6d0'),
+    'longbowman': (T(4, 'turban', 'lean', 'short', '#f0eadc', red='#f0e6d0', robe='#b3202a', shawl=True, age=30), lambda p, x: (bow(p, -.265, -.02, h=.44), arrows(p, .40, .08)), dict(eye=.0, big=.92, gx=-.375), '#f0eadc'),
+    'khandait': (T(2, 'turban', 'proud', 'full', red='#e8b02c', robe='#2f7f96', shawl=True, curl=.9, **PL), lambda p, x: sword(p, x, -.145, w=.050, wide=1.3), {}, '#9aa3ad'),
+    'pattabaz': (T(0, 'turban', 'hard', 'none', '#8a2f6e', red='#e8b02c', robe='#e0a540', tache=1.), lambda p, x: patta(p, x), {}, 'none'),
+    'carter': (T(1, 'turban', 'soft', 'short', '#e2d2a4', red='#8a9a4a', robe='#5a5a2a', shawl=True), lambda p, x: staff(p, x), {}, '#e2d2a4'),
+}
+RIDE = {      # name: (the man, the horse of the game, its coat, weapon, plain harness)
+    'rajput': (T(2, 'turban', 'proud', 'full', '#f0eadc', red='#e8821e', robe='#b3202a', shawl=True, curl=.9), 'rajput', None, 'sword', 0),
+    'savar': (T(2, 'helm', 'hard', 'full', red='#c0232c', metal='#aab4c0', **PL), 'savar', None, 'lance', 0),
+    'companion': (T(2, 'steel', 'young', 'none', '#ecdcb4', metal='#d9a53a', robe='#5b2a78', shawl=True, tache=.05), 'horseman', '#8a5a34', 'spear', 0),
+    'ghuridarcher': (T(2, 'turban', 'steppe', 'point', '#a8242c', red='#e9dcbc', cap='#7a4a24', robe='#e0a540', hat_=hg('timur')), 'ghuridarcher', None, 'bow', 0),
+    'ghuridlancer': (T(2, 'helm', 'hard', 'full', red='#c0232c', hat_=hg('cone'), metal_='#aab4c0', robe='#e0a540', **PL), 'ghuridlancer', None, 'lance', 0),
+    'ugrasena': (T(3, 'turban', 'proud', 'full', red='#e8a82c', robe='#b3202a', parts=[tq] + lg, **SC), 'horseman', '#2f2624', 'sword', 0),
+    'bangash': (T(2, 'turban', 'lean', 'full', '#8a4a24', red='#f0e6d0', cap='#8e1f16', robe='#e0a540', grey='grey', age=60, hat_=hg('afghan')), 'ghuridarcher', None, 'bow', 0),
+    'qaimkhan': (T(2, 'helm', 'young', 'short', '#c98f34', red='#f0e6d0', body='scale', two='#7a4a16', robe='#2f6f8f', shawl=True, hat_=hg('fluted'), metal_='#c3cad2', age=26), 'horseman', '#a85a2a', 'lance', 0),
+    'mirhasankhan': (T(4, 'turban', 'young', 'short', '#a8443c', red='#e8c02c', body='dots', two='#f0d080', robe='#e0a540', age=24), 'horseman', '#cfc8bc', 'lance', 0),
+    'shivsingh': (T(0, 'turban', 'hard', 'full', '#f0eadc', red='#b8322c', robe='#6d7480', shawl=True, grey='old', age=60, curl=.9), 'rajput', '#3a302c', 'sword', 0),
+    'nizamhorse': (T(2, 'helm', 'broad', 'full', red='#2f7a4a', metal='#c9973e', **PL), 'savar', None, 'lance', 0),
+    'malwarider': (T(4, 'helm', 'lean', 'short', '#6a4a8a', body='quilt', two='#452f60', red='#e9dcbc', metal='#aab4c0'), 'ghuridlancer', None, 'lance', 0),
+    'mughalhorse': (T(2, 'helm', 'proud', 'full', '#2f7a4a', body='scale', two='#184a2a', red='#f0e6d0', robe='#e0a540', hat_=hg('fluted'), metal_='#d9a53a'), 'savar', None, 'lance', 0),
+    'mughalbow': (T(2, 'turban', 'steppe', 'short', '#2f7a4a', red='#f0e6d0', cap='#2f7a4a', robe='#e0a540', hat_=hg('kulah', h=.8)), 'ghuridarcher', None, 'bow', 0),
+    'mewarhorse': (T(0, 'turban', 'proud', 'full', '#f0eadc', red='#e8821e', robe='#e8821e', curl=1.), 'horseman', '#8a4a2a', 'spear', 0),
+    'bahirji': (T(1, 'turban', 'lean', 'short', '#8a7a52', red='#3f6f4a', robe='#4a3a28', shawl=True, hat_=hg('maratha')), 'horseman', '#7a4a2a', 'sword', 1),
+    'tiredrider': (T(1, 'turban', 'lean', 'short', '#cfc4a4', red='#b0605a', robe='#8a8060', hat_=hg('maratha'), curl=0.), 'horseman', '#8a6240', 'none', 1),
+    'sidhoji': (T(0, 'turban', 'hard', 'full', '#e8c04c', body='quilt', two='#a8782c', red='#f0e6d0', robe='#b3202a', hat_=hg('maratha')), 'horseman', '#cfc8bc', 'sword', 0),
+    'ranmastkhan': (T(2, 'helm', 'broad', 'full', '#2f7a4a', body='plates', two='#184a2a', red='#f0e6d0', hat_=hg('cone'), metal_='#aab4c0'), 'savar', None, 'lance', 0),
+    'marathahorse': (T(0, 'turban', 'young', 'none', '#efe6d0', robe='#8e1f16', tache=1., hat_=hg('maratha'), strap=True, age=26), 'horseman', '#8a5a34', 'lance', 1),
+    'bijapurhorse': (T(2, 'helm', 'hard', 'full', '#3f6f5a', body='plates', two='#20402f', red='#e0c060', metal='#aab4c0'), 'savar', None, 'lance', 0),
+    'delhihorse': (T(2, 'helm', 'lean', 'full', '#4a4038', body='scale', two='#241c18', red='#8e1f2c', metal='#8d96a3', robe='#e0a540'), 'ghuridlancer', None, 'lance', 0),
+    'delhibow': (T(4, 'turban', 'steppe', 'full', '#5a3a6a', red='#f0e6d0', cap='#8e1f2c', robe='#e0a540', hat_=hg('timur')), 'ghuridarcher', None, 'bow', 0),
+    'mongolguest': (T(2, 'turban', 'steppe', 'none', '#3a5f86', red='#6a4526', cap='#b3202a', robe='#e0a540', tache=.45, curl=0., hat_=hg('timur', h=.9)), 'horseman', '#b08a58', 'bow', 1),
+    'lodihorse': (T(2, 'turban', 'broad', 'full', '#2f62a8', red='#f0e6d0', cap='#2f62a8', robe='#e0a540', hat_=hg('afghan')), 'horseman', '#7c4a2a', 'spear', 0),
+    'malwaguard': (T(4, 'helm', 'proud', 'full', '#7a4a96', body='plates', two='#452860', red='#e8c04c', metal='#d9a53a'), 'savar', None, 'lance', 0),
+    'malwahorse': (T(4, 'turban', 'lean', 'short', '#7a4a96', red='#f0e6d0', cap='#7a4a96', robe='#e0a540', hat_=hg('afghan')), 'horseman', '#6a4028', 'spear', 0),
+    'gujarathorse': (T(0, 'turban', 'soft', 'full', '#e0a02c', red='#f0e6d0', robe='#8e1f16', body='quilt', two='#a06a14'), 'horseman', '#8a4a2a', 'spear', 0),
+    'mewatihorse': (T(3, 'turban', 'hard', 'short', '#4f9a4a', red='#f0e6d0', cap='#2f6a2f', robe='#e0a540', hat_=hg('afghan')), 'horseman', '#4a3024', 'spear', 0),
+    'shivajiraider': ('shivaji', 'rajput', '#e6e0d4', 'sword', 0), 'sangascars': ('sanga', 'rajput', None, 'sword', 0),
+}
+LEAD = {      # upon elephants
+    'valleyking': (T(5, 'hair', 'proud', 'full', SK[5], red='#5f7a34', robe='#4f6a2c', shawl=True, grey='grey', age=56, parts=[feather, bare_chest, does(rings, 1.8, .32)]), 'elephant', 'bow'),
+    'hastivarman': (T(1, 'turban', 'broad', 'full', red='#e8821e', robe='#8e1f16', shawl=True, parts=[tq] + lg, **SC), 'elephant', 'spear'),
+    'vishnugopa': (T(3, 'turban', 'young', 'none', '#3f6fae', body='dots', two='#f0d080', red='#e0a82c', robe='#b3202a', shawl=True, tache=.6, age=24, parts=[tq] + lg), 'warelephant', 'bow'),
+}
+CARTS = dict(tradecart=T(2, 'turban', 'soft', 'full', '#e9dcbc', red='#3f86a8', robe='#2f6f8f', shawl=True), supplycart=T(1, 'turban', 'hard', 'none', '#cfc09a', red='#8a3a4a', robe='#5a2a38', tache=.9), jinjicart=T(3, 'turban', 'soft', 'none', '#e2d2a4', red='#f0e6d0', robe='#4f7a3a', shawl=True, tache=.7))
+SAME = dict(thrower='stonethrower', ownmavala='mavala', ownmaratha='marathahorse', ownafghan='lodihorse', ownmalwa='malwahorse', owngujarat='gujarathorse', ownmewati='mewatihorse', owncamelgun='camelgun', ledelephant='elephant')
+
+
+def do_hoe(p, x):
+    k = F_(p, x, 0); rod((0, -.6, 0), (0, .40, 0), .019, wood_(), k, seg=20); q = mat('#7d8794', .4, .5); rod((-.02, .385, 0), (.15, .355, 0), .020, q, k, .004, 14); rod((.02, .385, 0), (-.13, .350, 0), .020, q, k, .006, 14); return k
+def patta(p, x):
+    """The gauntlet sword: the blade grows out of a gilt sleeve."""
+    k = F_(p, x, -.10); blade(k, [(.06 + .47 * t, w, 0 * t) for t, w in ((0, .036), (.5, .036), (.9, .032), (1, .001))], metal(), .008); rod((.0, -.10, 0), (0, .06, 0), .062, brass(), k, .046, 28); [rod((0, y, 0), (0, y + .016, 0), .064, mat(RED, .6), k, seg=28) for y in (-.09, -.03)]; e = Vector((.36, -.62, -.1)); rod((0, -.09, 0), e, .058, brass(), k, .085, 28)
+
+
+def held(p, what, x, z, top):
+    if what in ('spear', 'lance'): spear(p, x, z=z, size=.9, top=top, tassel=None if what == 'lance' else RED)
+    if what == 'lance': pennant(p, x, top - .27, z + .01, -1 if x > 0 else 1, w=.12)
+    if what == 'sword': sword(p, x - .01, .02, z=z, top=top, w=.030)
+    if what == 'bow': bow(p, x - .06, .16, z=z, h=.27, bend=-.10)
+
+
+def other(n):
+    if n in SAME: return globals()['do_' + SAME[n]]() if 'do_' + SAME[n] in globals() else other(SAME[n])
+    face = lambda who_, n=n: bust(who_ if isinstance(who_, str) else man(n, **who_)); hat = lambda w: 0 if isinstance(w, str) else dict(cone=.10, fluted=.07, kulah=.07, timur=.05, afghan=.05).get(w.get('hat_', ('',))[0], 0)
+    if n in FOOT:
+        w, tool, q, sleeve = FOOT[n]; q = dict(q); gx, gy = q.pop('gx', -.335), q.pop('gy', -.185); p = Picture(x=.07 if gx > -.37 else .085, **q); b, m = face(w)
+        if tool: tool(p, -.335)
+        if n == 'watercarrier': pot(p, -.27, -.09, .16); grip(p, -.29, -.30, .20, m)
+        elif n == 'grainbearer': k = F_(p, -.275, .10, .10); sack(k, (0, 0, 0), rot=84, r_=.145); grip(p, -.29, -.235, .20, m)
+        elif sleeve != 'none': grip(p, gx, gy if gx > -.37 else -.05, .14, m, sleeve=sleeve, **({} if gx > -.37 else dict(arm=(.16, -.42))))
+        return p
+    if n in RIDE:
+        w, kind, coat, arm, bare = RIDE[n]; h = hat(w); p = Picture(x=.14, eye=.09 - h * .8, big=.78 - h * .8); b, m = face(w); J, o = game(kind, coat=coat, bare=bool(bare)); p.set(o, (.80, 0, 1.30), (-.22, -.03, .5), .86, -38, 5); held(p, arm, .425, -.3, .44); return p
+    if n in LEAD: w, kind, arm = LEAD[n]; p = Picture(x=.12, eye=.17, big=.58); b, m = face(w); J, o = game(kind); p.set(o, (.95, 0, 1.15), (-.14, -.14, .5), .50, -42, 6); held(p, arm, .41, -.2, .45); return p
+    if n in CARTS: p = Picture(x=.18, eye=.12, big=.74); b, m = face(CARTS[n]); J, o = game('caravan'); p.set(o, (-.5, 0, .85), (-.17, -.06, .6), .50, -32, 12); [sack(F_(p, x, y, .9), (0, 0, 0), rot=q, r_=.075) for x, y, q in {'supplycart': ((-.36, -.36, 5), (-.13, -.38, 8), (-.25, -.27, 3)), 'jinjicart': ((-.33, -.36, 84),)}.get(n, ())]; return p
+    if n == 'camelgun': p = Picture(x=.15, eye=.13, big=.72); b, m = face(T(2, 'turban', 'lean', 'full', '#2f62a8', red='#f0e6d0', robe='#e0a540', shawl=True)); J, o = game('camelgun'); p.set(o, (1.15, 0, 1.95), (-.08, .13, .5), .66, -38, 6); return p
+    if n in ('litter', 'maharajlitter', 'kashidlitter'): p = Picture(x=.21, eye=.10, big=.80); b, m = face('shivaji' if n == 'maharajlitter' else T(1, 'turban', 'lean', 'none', '#efe6d0', tache=.9) if n == 'litter' else T(4, 'turban', 'lean', 'short', '#f0eadc', red='#e8821e', robe='#8e1f16', shawl=True, hat_=hg('maratha'), parts=[tq])); palanquin(p); return p
+    if n == 'paychest': p = Picture(x=.17, eye=.08, big=.82); b, m = face(T(3, 'turban', 'broad', 'short', '#ecdcb4', robe='#2f5f78', shawl=True)); chest(p); return p
+    if n in ('trader', 'packload', 'jalnaload'):
+        p = Picture(x=.17, eye=.08, big=.82); b, m = face(dict(trader=T(2, 'turban', 'soft', 'full', '#efe6d0', red='#d9622c', robe='#8e1f16', shawl=True, age=48), packload=T(1, 'turban', 'broad', 'none', '#e2d2a4', red='#c0232c', robe='#5a3a28', tache=.8), jalnaload=T(3, 'turban', 'young', 'none', '#efe6d0', red='#c0232c', robe='#5a3a28', tache=.6))[n])
+        if n == 'jalnaload': J, o = game('horseman', coat='#7a4a2a', bare=True); p.set(o, (.80, 0, 1.30), (-.22, .02, .5), .80, -38, 5); k = F_(p, -.34, -.30, .7); box(.22, .16, .12, (0, 0, 0), mat('#a8342c', .85), k).modifiers.new('b', 'BEVEL').width = .025; [box(.02, .172, .132, (a, 0, 0), mat('#e6cf9a', .8), k) for a in (-.06, .06)]
+        else: bales(p, cs=('#a8342c', '#2f7f96', '#d08a2c') if n == 'trader' else ('#d8bf8a', '#b3202a', '#c9a45a'))
+        return p
+    if n == 'villagerw':
+        w = dict(hat='hair', face='young', beard_='none', skin=SK[0], age=26, cloth='#e9dcbc', robe='#b3202a', beard=0., tache=0., brow=.62, wide=.90, jaw=.62, chin=.74, cheek=.95, nose=.81, hook=.08, nosew=.81, lip=1.25, lips='#b0343a', lipred=1., woman=1., lean=.03, full=0., parts=[woman_face, B.tikka, does(rings, 1.6, .28)]); p = Picture(x=.08); b, m = face(w); sickle(p, -.335); grip(p, -.335, -.185, .14, m, sleeve='#e0932c', size=.78); return p
+    raise SystemExit('no such kind: ' + n)
+
+
 def finish(p, name):
     from PIL import Image, ImageFilter
     raw = os.path.join(OUT, name + '_raw.png'); p.scene.render.filepath = raw; bpy.ops.render.render(write_still=True); a = np.array(Image.open(raw).convert('RGBA')).astype(float); os.remove(raw)
@@ -288,4 +461,4 @@ def finish(p, name):
 
 
 if __name__ == '__main__':
-    for n in JOBS: finish(globals()['do_' + n](), n); print('END', n, flush=True)
+    for n in JOBS: finish(globals()['do_' + n]() if 'do_' + n in globals() else other(n), n); print('END', n, flush=True)
