@@ -157,6 +157,7 @@ export function war(g, V) {
     if (C) for (const b of g.active) if (b.owner === 1 && b.kind === 'building' && !b.dead && !b.fled && (b.type === 'tower' || b.def.door) && Math.hypot(b.x - C.at.x, b.y - C.at.y) < 30) { n++; if (b.def.door) b.hp = Math.min(b.hp, Math.ceil(b.maxHp * 0.08)); else { b.fled = true; b.cooldown = 1e9; } }
     if (n) say(g, 'The scouts say: nobody stands on the towers of the enemy any more, and the gate is hardly mended. Gather your soldiers and go in!', false, C.at);
   }
+  if (!S.tried && S.camps.some((C) => { const b = g.byId.get(C.hall); return C.fell || (b && b.hp < b.maxHp); })) S.tried = 1; // tire counts only for somebody who has struck at a camp himself: whoever only waits is not helped by it
   if (worn(g) < 0.9 && !S.worn && S.camps.some((C) => !C.fell)) { S.worn = 1; say(g, 'The scouts say: the enemy is running short of men and food. His camps are weaker now. This is the time to strike!'); }
   const refill = Math.round((P.least + P.camp * strong(g)) * worn(g)); if (F0(g)) F0(g).n = refill; for (const C of S.camps) C.n = Math.round(refill * (S.late ? 1 : 1 + 0.33 * (S.army - 1))); // whoever has lost his army finds the camps weaker, too: no new men take the places of those who fell there
   if (worn(g) < 0.9 && Math.floor(g.time) % 12 === 0) for (const C of S.camps) if (!C.fell) { const men = g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.hero), u = men.length > C.n && men.find((e) => !g.visibleAt(e.x, e.y)); if (u) { leave(g, u); g.byId.delete(u.id); g.ents = g.ents.filter((e) => e !== u); } } // and some of his men go home by night
@@ -173,8 +174,8 @@ export function war(g, V) {
   if (!men.length) return; for (const u of men) { u.sent = 1; delete u.post; } g.cmdMove(men, to.x, to.y, true);
   say(g, `${men.length} men of the enemy are leaving ${C ? C.name : 'their place'} and come to the village!`, true, men[0]); ping(g, men[0]);
 }
-// A round shall be long, but never without end: after a time of war the enemy runs short of men. 1: all of his strength; at the least a third.
-const worn = (g) => Math.max(0.3, Math.min(1, 1 - 0.7 * (g.time - g.task.village.free.t - (plan(g).tire || (g.difficulty === 'hard' ? 2600 : 2400))) / 1200));
+// A round shall be long, but never without end: after a time of war the enemy runs short of men. 1: all of his strength; at the least a third. Against somebody who never struck at a camp he keeps two thirds, or a village that nobody leads would stand for ever.
+const worn = (g) => Math.max(g.task.village.free.tried ? 0.3 : 0.65, Math.min(1, 1 - 0.7 * (g.time - g.task.village.free.t - ((g.task.village.free.tried && plan(g).tire) || (g.difficulty === 'hard' ? 2600 : 2400))) / 1200));
 const strong = (g) => soldiers(g, 0).filter((u) => !u.def.hero && !u.def.unarmed && !u.def.boat).length;
 const size = (g, k) => Math.round(Math.max(plan(g).least, plan(g).camp * Math.min(60, strong(g))) * k);
 // A camp whose main house is struck calls the others for help, and on Hard once more when the house is half broken: men come from there on foot.
