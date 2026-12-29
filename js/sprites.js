@@ -90,6 +90,8 @@ const SMALL = { stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90] }; // as
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
+const KINDS = new Set('villager spearman swordsman archer guardsman horseman scout chariot elephant warelephant matchlockman cannon javelin vaidya caravan ram rathamusala mahashila siegegun stonethrower abdullahkhan axeman bahirji bangash bhil bijapurhorse camelgun carter cholaguard companion countryfolk delhibow delhihorse ferryman forestking ghuridarcher ghuridlancer gondarcher grainbearer gujarathorse hastivarman hunter jalnaload jinjicart kashidlitter khandait killedar ledelephant litter lodihorse longbowman maharajlitter malwaguard malwahorse malwarider marathahorse mastersmith mavala mewarhorse mewatihorse miner mirhasankhan mongolguest mughalbow mughalhorse narahari nizamhorse ownafghan owncamelgun owngujarat ownmalwa ownmaratha ownmavala ownmewati packload pattabaz paychest phalangite puriking qaimkhan rajput ranmastkhan robber sangascars savar shivajiraider shivsingh sidhoji stonecutter supplycart thrower tiredrider tradecart trader traveller trumpeter ugrasena valleyking villagerw vishnugopa watercarrier'.split(' ')); // everybody else with a face in HD (tools/blender/faces.py)
+const faced = (type) => BUSTS.has(type) || KINDS.has(type);
 const BUSTS = new Set(['husainmirza', 'ikhtiyar', 'azizkoka', 'ramya', 'shadikhan', 'shahbazkhan', 'dewaircommander', 'jalaluddin', 'chhatrasal', 'krishnadevaraya', 'krishnadevarayafoot', 'timmarasu', 'mahmudbahmani', 'yusufadil', 'ismailadil', 'virabhadra', 'rautaraya', 'figueiredo', 'prataprao', 'ikhlaskhan', 'daudkhan', 'suryajikakde', 'kondaji', 'annajidatto', 'chandragupta', 'chandraguptaking', 'chanakya', 'bhaddasala', 'seleucus', 'surjanhada', 'shaistakhan', 'ranamalla', 'duda', 'akbarboy', 'bhoj', 'akbar', 'bairamkhan', 'samrathemu', 'aliquli', 'rustamzaman', 'ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides', 'shivajiraja', 'hambirrao', 'anandrao', 'bahlolkhan', 'muhammadkhan',
   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nilaraja', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
@@ -135,7 +137,7 @@ export class Sprites {
     // The start screen itself needs the pictures on its own plates and the grass under them. All else that belongs to every match follows behind it (js/fresh.js, the line).
     const trained = new Set(Object.values(BUILDINGS).flatMap((b) => (b.wharf ? [] : b.trains || []))), usual = Object.keys(this.man.buildings).filter((k) => !LATER.test(k)), small = typeof matchMedia === 'function' && !matchMedia('(min-width: 901px) and (min-height: 521px)').matches; // small: there the list of the battles shows an elephant, on a wide screen it is never seen
     const soil = (k) => '../ground/' + k + '.png', first = new Set(['grass', 'drygrass'].map(soil)), plates = new Set();
-    for (const i of document.querySelectorAll('#screen-start img[data-pic]')) { const [kind, type, owner, age] = i.dataset.pic.split(':'); if (kind === 'building') plates.add(this.man.buildings[this.looks(type, +age || this.ages[owner] || 1)[0]].file); else if (kind === 'unit' && small && !BUSTS.has(type)) plates.add(this.faceFile(type)); }
+    for (const i of document.querySelectorAll('#screen-start img[data-pic]')) { const [kind, type, owner, age] = i.dataset.pic.split(':'); if (kind === 'building') plates.add(this.man.buildings[this.looks(type, +age || this.ages[owner] || 1)[0]].file); else if (kind === 'unit' && small && !faced(type)) plates.add(this.faceFile(type)); }
     const pictures = new Map([...GROUND_FILES, ...GROUND_SHEETS].map((k) => [soil(k), 1])), files = new Map(); // file -> its turn
     for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k] && !pictures.has(this.man[group][k].file)) pictures.set(this.man[group][k].file, 2);
     for (const k of usual) { const f = this.man.buildings[k].file; files.set(f, Math.min(files.get(f) || 9, /_a\d/.test(k) ? 5 : 2)); } if (this.man.decor.umbrella) files.set(this.man.decor.umbrella.file, 5);
@@ -210,7 +212,7 @@ export class Sprites {
     return q.s ? q : null;
   }
   // The portraits of the leaders of this battle lie ready before anybody asks for them.
-  portraits(game) { return hoard([...new Set(game.ents.filter((e) => e.kind === 'unit' && BUSTS.has(e.type)).map((e) => `assets/faces/${e.type}.webp`))]); }
+  portraits(game) { return hoard([...new Set(game.ents.filter((e) => e.kind === 'unit' && faced(e.type)).map((e) => `assets/faces/${e.type}.webp`))]); }
   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
   // Can he be drawn now, in every pose? (Those whose pictures cannot be had are drawn as somebody else.)
   there(type) { return this.sheetsOf(type).every((f) => { const q = this.sheets.get(f); return q && (q.s || q.bad); }); }
@@ -598,7 +600,7 @@ export class Sprites {
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   beast() { return null; }
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
-    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return pic('assets/faces/' + type + '.webp'); // the leaders have a portrait of their own (tools/blender/busts.py)
+    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && faced(type)) return pic('assets/faces/' + type + '.webp'); // the leaders have a portrait of their own (tools/blender/busts.py)
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
     const tile = wide === 'tile', S = tile ? 180 : wide ? 272 : 120, T = tile ? 116 : wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long
