@@ -6,7 +6,7 @@
 
 How it was played: Medium, 1/30 second a step, "The army is ready" after 6 minutes, at most two hours of the game. "Not one order" waits until the battle begins by itself after 20 minutes.
 
-**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 47, won 0, not finished 7, not run 15.
+**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 60, won 0, not finished 7, not run 2.
 - Lost: none
 - Won in less than 40 minutes: none
 - Longer than 70 minutes: none
@@ -72,17 +72,17 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 53 | Chhatrapati Shivaji Maharaj: Sixty Men | won | 47.0 | setback at 18.2 | 4 of 4 | 0 | lost at 100.1 | men: 4, part: 0.11, more: 0.3, most: 18, camp: 0.17, gift: 1.7, tire: 700 (before: won at 91.0) |
 | 54 | Chhatrapati Shivaji Maharaj: The Lake and the Seven | won | 50.3 | won at 17.9 | 5 of 5 | 0 | lost at 71.0 |  |
 | 55 | Chhatrapati Shivaji Maharaj: Ponda | won | 61.5 | won at 14.1 | 5 of 5 | 0 | lost at 52.5 |  |
-| 56 | Chhatrapati Shivaji Maharaj: Vellore | won | 53.4 | setback at 21.2 | 3 of 3 | 0 | not run | tire: 1100 (beside its older figures) (before: won at 69.6) |
-| 57 | Chhatrapati Shivaji Maharaj: The Last Ride | won | 49.4 | won at 14.9 | 5 of 5 | 0 | not run |  |
+| 56 | Chhatrapati Shivaji Maharaj: Vellore | won | 53.4 | setback at 21.2 | 3 of 3 | 0 | lost at 107.9 | tire: 1100 (beside its older figures) (before: won at 69.6) |
+| 57 | Chhatrapati Shivaji Maharaj: The Last Ride | won | 49.4 | won at 14.9 | 5 of 5 | 0 | lost at 89.1 |  |
 | 58 | Peshwa Bajirao: Palkhed | won | 49.4 | won at 12.1 | 4 of 4 | 1 | lost at 33.4 |  |
-| 59 | Peshwa Bajirao: The Ring Around the Ring | won | 60.8 | setback at 16.2 | 3 of 3 | 0 | not run |  |
-| 60 | Peshwa Bajirao: Before Delhi | won | 64.7 | won at 13.9 | 3 of 3 | 0 | not run |  |
-| 61 | Peshwa Bajirao: Bhopal | won | 53.6 | won at 11.1 | 3 of 3 | 0 | not run |  |
-| 62 | Sultana Chand Bibi: The Gap in the Wall | won | 64.0 | won at 14.6 | 5 of 5 | 0 | not run |  |
-| 63 | Sultana Chand Bibi: Sonpet | won | 51.7 | won at 13.7 | 8 of 8 | 0 | not run |  |
-| 64 | Padshah Akbar: Panipat: The Vanguard | won | 41.6 | setback at 11.4 | 11 of 11 | 0 | not run |  |
-| 65 | Padshah Akbar: Ranthambore: The Guns of Ran | won | 49.9 | won at 15.4 | 10 of 10 | 0 | not run |  |
-| 66 | Padshah Akbar: The Ride to Gujarat | won | 48.1 | won at 14.3 | 11 of 11 | 0 | not run |  |
-| 67 | Padshah Akbar: Haldighati: Kunwar Man Singh | won | 43.7 | won at 12.1 | 11 of 11 | 0 | not run |  |
-| 68 | Padshah Akbar: Gogunda: The Hungry Winner | won | 48.1 | won at 14.0 | 10 of 10 | 0 | not run |  |
-| 69 | Padshah Akbar: Ahmadnagar: Prince Murad | won | 48.7 | won at 14.5 | 11 of 11 | 0 | not run |  |
+| 59 | Peshwa Bajirao: The Ring Around the Ring | won | 60.8 | setback at 16.2 | 3 of 3 | 0 | lost at 58.4 |  |
+| 60 | Peshwa Bajirao: Before Delhi | won | 64.7 | won at 13.9 | 3 of 3 | 0 | lost at 58.2 |  |
+| 61 | Peshwa Bajirao: Bhopal | won | 53.6 | won at 11.1 | 3 of 3 | 0 | lost at 35.7 |  |
+| 62 | Sultana Chand Bibi: The Gap in the Wall | won | 64.0 | won at 14.6 | 5 of 5 | 0 | lost at 66.8 |  |
+| 63 | Sultana Chand Bibi: Sonpet | won | 51.7 | won at 13.7 | 8 of 8 | 0 | lost at 38.6 |  |
+| 64 | Padshah Akbar: Panipat: The Vanguard | won | 41.6 | setback at 11.4 | 11 of 11 | 0 | lost at 33.4 |  |
+| 65 | Padshah Akbar: Ranthambore: The Guns of Ran | won | 49.9 | won at 15.4 | 10 of 10 | 0 | lost at 41.0 |  |
+| 66 | Padshah Akbar: The Ride to Gujarat | won | 48.1 | won at 14.3 | 11 of 11 | 0 | lost at 29.6 |  |
+| 67 | Padshah Akbar: Haldighati: Kunwar Man Singh | won | 43.7 | won at 12.1 | 11 of 11 | 0 | lost at 38.4 |  |
+| 68 | Padshah Akbar: Gogunda: The Hungry Winner | won | 48.1 | won at 14.0 | 10 of 10 | 0 | lost at 104.0 |  |
+| 69 | Padshah Akbar: Ahmadnagar: Prince Murad | won | 48.7 | won at 14.5 | 11 of 11 | 0 | lost at 32.3 |  |
