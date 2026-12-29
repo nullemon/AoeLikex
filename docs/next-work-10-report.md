@@ -6,7 +6,7 @@ From branch `claude/vigilant-bell-0fwbxz`. Compared with `claude/wizardly-curie-
 
 ## Not in Version 97 yet
 
-Do not merge the whole branch: 41 files clash, because the same work was put in twice. Take these one by one (`git cherry-pick <commit>`). `index.html` and `css` clash only because of the file marks: run `python3 tools/stamp.py` afterwards.
+Do not merge the whole branch: 42 files clash, because the same work was put in twice. Take these one by one (`git cherry-pick <commit>`). `index.html` and `css` clash only because of the file marks: run `python3 tools/stamp.py` afterwards.
 
 | Commit | What it does | Clashes in |
 |---|---|---|
