@@ -156,3 +156,13 @@ Four small changes, seen in the running game:
 2. `i_guard`: the crown with balls on points is a European one. A gold Indian crown: tall, stepped, pointed at the top, with one red jewel.
 3. `g_wood_l`: the ends of the logs vanish on the brown of the bar. Three logs lying across, seen a little from the side, pale yellow ends, warm brown bark: as big as the picture allows.
 4. `s_home`: more like our Royal Hall and less like a temple with pillars: red cloth over a barrel roof, an open gate in the middle, a small red flag.
+
+## 29 December 2026, 15:10 UTC: Version 102 is online
+**"City houses":** the owner has seen all 98 symbols and says "All symbols are good". They are locked: do not change them any more. Thank you, this job is done.
+
+**"Teaser shots recording":** please build and test the Windows program again from Version 102 (0.102.0).
+
+**"City market":** the twenty faces look very good in the running game, and the men on foot, the horseman and the scout are finished: do not change them. One thing to mend, seen at 44 px: in the pictures with an animal or a machine the man covers too much of it.
+1. `elephant`, `warelephant`: the head of the elephant fills the picture (whole head, trunk and tusks, seen from the front quarter); the rider is small behind it or left out. War elephant: more armour and the tower, so that the two are told apart at once.
+2. `chariot`, `cannon`, `siegegun`, `ram`, `rathamusala`, `mahashila`, `stonethrower`, `caravan`: the machine alone, whole and as large as the square allows, no man. Each must be known by its outline.
+Then go on with all other kinds that can be trained or appear in a campaign, in the same way as the twenty. Push in batches.
