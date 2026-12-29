@@ -148,13 +148,17 @@ export class Input {
     return out;
   }
   most(n, all) { return `At most ${MOST} can go at once` + (n ? `: the nearest ${n} of ${all} are chosen.` : '.'); } // the one wording for this limit
+  tellMost(n, all, more = '', ms = 6000) { // the same word again at every press only hides the fight: at most once a minute, and anew in every game
+    const now = performance.now(), l = this.toldMost; if (l && l.game === this.game && now - l.t < 60000) return;
+    this.toldMost = { game: this.game, t: now }; this.app.ui.toast(this.most(n, all) + more, 'bad', ms);
+  }
   // At most MOST of one's own people are chosen, and so sent, at once: of more the nearest to the middle of the view. With add, those chosen already stay and count. Says so, unless quiet.
   few(list, add, quiet) {
     const own = (e) => e.kind === 'unit' && e.owner === 0, s = this.view.selected, room = MOST - (add ? this.ownUnits().filter((e) => !list.includes(e)).length : 0), men = list.filter(own);
     if (men.length <= room) return list;
     const R = this.app.renderer, far = new Map(men.map((e) => { const [x, y] = R.project(e.x, e.y); return [e, add && s.has(e.id) ? -1 : Math.hypot(x - R.vw / 2, y - ((R.padTop || 0) + R.vh - (R.padBottom || 0)) / 2)]; }));
     const keep = new Set(men.sort((a, b) => far.get(a) - far.get(b) || a.id - b.id).slice(0, Math.max(0, room)));
-    if (!quiet) this.app.ui.toast(this.most(Math.max(0, room), men.length), 'bad', 6000);
+    if (!quiet) this.tellMost(Math.max(0, room), men.length);
     return list.filter((e) => !own(e) || keep.has(e));
   }
   // Of a troop the leader with whom the battle is lost is left out, however it was chosen (box, number, picture). Clicked alone, also with Shift, the leader is chosen.
