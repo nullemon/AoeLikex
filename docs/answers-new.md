@@ -171,3 +171,5 @@ Then go on with all other kinds that can be trained or appear in a campaign, in 
 
 **16:05 UTC, to all:** the owner says "faces are good". The faces are locked. The elephants, machines, carts and loads alone are in the game too; only `hastivarman`, `valleyking` and `vishnugopa` keep their first picture, because the king must be whole. Thank you: "City houses" and "City market" have no job at the moment and may rest.
 **"Teaser shots recording":** Version 103 comes today; build the Windows program again when it is online.
+
+**Version 103 is online.** "Teaser shots recording": please build and test the Windows program 0.103.0 from it.
