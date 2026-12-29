@@ -172,7 +172,7 @@ const app = {
     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && (now - r.t < 10000 || (r.part.length && this.input.selectedEnts().every((e) => r.part.includes(e.id)) && this.input.selectedEnts().length)) ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
     const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had, part: part.map((e) => e.id) };
-    if (part.length < army.length) this.ui.toast(`${this.input.most(part.length, army.length)} Press Army again for the others.`, 'bad', 7000);
+    if (part.length < army.length) this.input.tellMost(part.length, army.length, ' Press Army again for the others.', 7000);
     this.input.setSelection(part);
   },
   // Asked twice, so that a slip of the finger costs nobody his life.

@@ -39,7 +39,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 - **The three new towns are the same thing three times.** They fall in one or two minutes each on Easy. What takes the time is the march. To me this was the dull part of the match: from 28:45 on nothing could go wrong any more. (`js/again.js`: on Easy the prince has 5 men, or a quarter of the player's.) One new town with twice the men would be better than three.
 - **A villager who gets three building orders one after the other builds only the last.** The other two sites stand there untouched, and nothing says so. Shift makes a row, but a newcomer does not know that.
 - **The goal at the left has no ground of its own.** When my army stood under it, the words lay over health bars and could hardly be read.
-- **"At most 60 can go at once"** comes at every press of Army, in a large fight every few seconds, and lies over the middle of the picture.
+- **"At most 60 can go at once"** came at every press of Army, in a large fight every few seconds, and lay over the middle of the picture. **Mended:** once a minute at most. Test `toldmost.mjs`.
 - Without a scout the way to the enemy is a guess. "North-east" was right, but I came past his town on the wrong side and found it only by the yellow ring on the small map.
 
 **What is good:** the town grows beautiful with each age; the evening light in the houses; the word about the march of the enemy; "Lost: 1 Stone Thrower" with the eye that leads there; the reasons why a house cannot stand here; the market explains itself.
