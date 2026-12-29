@@ -23,7 +23,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
 { // V13: attacked while they are on their guard, every camp sends help, and none of those lords is beaten for it
   const { CAMPS } = await import('../../js/missions/krishnadevaraya.js'), g = await open('diwani'); g.mission.act(g, 'village'); run(g, 2); const A = CAMPS[4].at, own = men(g, 0).filter((u) => !u.def.hero); for (const u of own) { u.x = A.x + (u.id % 9) - 4; u.y = A.y + 6 + (u.id % 4); u.hp = u.maxHp = 5000; }
   g.task.watch = 1e3; run(g, 6); const sent = g.ents.filter((u) => u.aid && !u.dead).length; ok('V13 every camp sends help', !!heard(/Every camp is sending help/) && sent > 20, sent); const b = g.task.beaten; ok('V13 nobody is beaten because he helps', b === 0 && !heard(/is going home/), `${b} beaten`);
-  g.task.end = 'spent'; g.over = 'defeat'; ok('V13 the advice speaks of the guard', /on their guard/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'diwani' }, task: g.task })));
+  g.task.end = 'spent'; g.over = 'defeat'; ok('V13 the advice speaks of the guard', /on their guard/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'diwani' }, task: { ...g.task, village: null } }))); ok('V13 with a village the advice speaks of the hall: a battle there is lost only with hall and leader', /beside the Royal Hall/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'diwani' }, task: g.task })));
 }
 { // V1: Bahlol Khan himself comes into the pass, and the battle goes on until he has fought
   const g = await open('umrani'); g.mission.act(g, 'village'); run(g, 2); g.mission.nesari(g, Object.assign(g.task, { choice: 'truce' })); for (const u of men(g, 0)) { u.maxHp = u.hp = 1e5; } let khan = 0, fought = 0;

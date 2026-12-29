@@ -57,7 +57,7 @@ export const gudapura = {
 
   judge(g) {
     const T = g.task, P = hero(g, 'prithviraj', 'Prithviraj Chauhan'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time); T.now = g.time;
-    if (!T.said && g.time > 4) { T.said = 1; say(g, 'A commander obeys only inside Prithviraj Chauhan’s ring of flowers. Fight beside him to win his trust.'); }
+    if (!T.said && g.time > 4) { T.said = 1; say(g, 'A commander obeys only inside Prithviraj Chauhan’s ring of flowers. Where the king fights, the commander beside him trusts him more.'); }
 
     // the three commanders and their trust
     CHIEFS.forEach((c, k) => {
