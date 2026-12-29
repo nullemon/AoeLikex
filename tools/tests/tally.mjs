@@ -14,7 +14,7 @@ for (let seed = 1; seed <= SEEDS; seed++) {
   const all = () => g.ents.flatMap((e) => [e, ...(e.guests || [])]).filter((e) => e.kind === 'unit' || e.kind === 'building'), known = new Map(), bare = (e) => e.def.line || e.def.door || e.type === 'wall' || e.def.passive;
   const look = (first) => {
     const now = new Set(); for (const e of all()) { if (e.dead) continue; now.add(e.id); const k = known.get(e.id); if (!k) { known.set(e.id, { e, built: e.built }); if (e.kind === 'unit') plus(S[e.owner].came, e.type); } else if (e.kind === 'building' && e.built && !k.built) { k.built = true; if (e.type === 'farm') S[e.owner].fields++; else if (!bare(e)) plus(S[e.owner].raised, e.type); } }
-    for (const [id, k] of known) if (!now.has(id)) { known.delete(id); if (k.e.kind === 'unit') plus(S[k.e.owner].lost, k.e.type); else if (k.e.type !== 'farm' && !bare(k.e)) plus(S[k.e.owner].gone, k.e.type); }
+    for (const [id, k] of known) if (!now.has(id)) { known.delete(id); if (k.e.def.caravan && k.e.hp > 0) continue; /* robbed, not killed: the oxen run off and the driver walks home (js/trade.js) */ if (k.e.kind === 'unit') plus(S[k.e.owner].lost, k.e.type); else if (k.e.type !== 'farm' && !bare(k.e)) plus(S[k.e.owner].gone, k.e.type); }
   };
   const compare = (name) => {
     look(); g.tally.sides.forEach((s, n) => { for (const k of ['came', 'lost', 'gone', 'raised']) is(`${name} side ${n} ${k}`, sorted(s[k]), sorted(S[n][k])); is(`${name} side ${n} fields`, s.fields, S[n].fields); is(`${name} side ${n} army at most`, s.army, S[n].army); is(`${name} side ${n} villagers at most`, s.folk, S[n].folk);
