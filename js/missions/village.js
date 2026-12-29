@@ -39,7 +39,7 @@ import { chiefs } from './chief.js';
 import { free, goOn, war, nobody, goals, dangers, due, last, only, fallen } from './goon.js';
 import { walkIn } from './arrive.js';
 import { BUILDINGS } from '../data.js';
-import { pitch, tend, yields, wayOut, giveUp, yielded } from './foecamp.js';
+import { pitch, tend, yields, wayOut, giveUp, yielded, pressed } from './foecamp.js';
 import { live, lifeActs, lifeAct } from './village_life.js';
 import { rulesOf, stockOf, quietOf, homestead } from '../levels.js';
 import { health } from '../improve.js';
@@ -225,7 +225,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
   out.ending = (g) => (free(g) || (g.over === 'defeat' && g.task.village && !(K.final || []).includes(g.task.end)) ? last(g) : /* lost only when the hall and the leader are both gone: these words, not those of the battle's own plan */ g.over === 'victory' && g.task.yield ? giveUp(g, own(g, K)) : under(g, () => m.ending(g)));
   out.count = (g) => { const V = g.task.village; if (V && V.free) return due(g); return V && V.t0 === null ? { text: K.comes || `${K.foe || 'The enemy'} comes`, left: Math.max(0, V.grace - g.time) } : null; }; // the clock at the top of the screen (js/ui.js)
   out.tasks = (g) => {
-    const V = g.task.village; if (V && V.free) return goals(g); if (!V || V.t0 !== null) { const all = under(g, () => m.tasks(g)), way = wayOut(g, own(g, K)); if (way) all.splice(Math.min(all.length, 8), 0, way); return all; }
+    const V = g.task.village; if (V && V.free) return goals(g); if (!V || V.t0 !== null) { const all = under(g, () => m.tasks(g)), way = wayOut(g, own(g, K)), hot = pressed(g); if (way) all.splice(Math.min(all.length, 8), 0, way); if (hot) all.push(hot); return all; }
     const left = V.grace - g.time;
     return ['Gather, build and train soldiers', { text: `${K.comes || `${K.foe || 'The enemy'} comes`} in ${clock(Math.max(0, left))}`, bad: left < 60, count: 1 }, K.needs ? { text: `Soldiers: ${soldiers(g, 0).length} of about ${need(g, K)[0]}, elephants: ${herd(g)} of about ${need(g, K)[1]}`, bad: false } : `Soldiers: ${soldiers(g, 0).length}`];
   };

@@ -1,4 +1,4 @@
-// The cloths in the player's colour (js/cloths.js), a layer over a building: in every age, dry and wet, whole, battered and broken; none on a building site or a ruin; and nothing at all changes as long as there is no layer.
+// The cloths in the player's colour (js/cloths.js), a layer over a building: in every age, dry and wet, whole, battered and broken; none on a building site or a ruin; on the buttons, in the book of buildings and on the house under the pointer while one chooses a place; and nothing at all changes as long as there is no layer.
 // Needs Playwright and the game served:  node tools/tests/cloths.cjs [address, default http://localhost:8123]       OTHER=<address of an untouched copy>: compare with that too, point for point      SHOTS=<folder>/: keep the pictures
 // The layers are made here while the test runs and handed to the page in place of files; none of them lies in assets/.
 const { chromium } = require('playwright'), zlib = require('zlib'), fs = require('fs'), path = require('path');
@@ -31,7 +31,7 @@ for (const a of ['', '_a2', '_a3', '_a4']) {
     await p.goto(url + '/?seed=7'); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, null, { timeout: 90000 });
     await p.evaluate(() => { let g = app.game; Object.defineProperty(app, 'game', { configurable: true, get: () => g, set: (v) => { g = v; if (v) v.tick = () => {}; } }); document.getElementById('btn-start').click(); }); // time stands still from the first moment
     await p.waitForFunction(() => app.game && !app.hold, null, { timeout: 90000 });
-    await p.evaluate(() => {
+    await p.evaluate(async () => {
       app.paused = true; /* the ground is painted bit by bit as time allows, never twice in the same steps: here a plain one */ window.requestAnimationFrame = () => 0; const g = app.game, R = app.renderer, W = app.weather, M = g.map; let t = 1e7; performance.now = () => t; R.life = R.folk = null; R.tall = { begin() {}, shadows() {}, upTo() {} }; // no grass in the wind, no beasts
       app.life = app.folk = null; app.savedAt = 1e12; R.drawTerrain = (c, m, l, r, t2, b2) => { c.fillStyle = '#6d7a45'; c.fillRect(l, t2, r - l, b2 - t2); };
       g.revealAll(); g.players[0].visible.fill(1); g.fogVersion++; g.ents = g.ents.filter((e) => e.kind !== 'beast' && e.kind !== 'unit'); g.time = 500; g.damp = 500;
@@ -40,25 +40,34 @@ for (const a of ['', '_a2', '_a3', '_a4']) {
       put('barracks', 'barracks', 3, 3); put('house', 'house', 2, 2); put('stable', 'stable', 3, 3); put('gate', 'gate_x', 4, 2); g.ents = [];
       const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647; const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
       // one picture of the thing in the middle: all points, as the renderer left them
-      window.shot = async (k, { age = 1, part = 1, wet = 0, site = 0, ruin = 0, z = 1 } = {}) => {
+      window.shot = async (k, { age = 1, part = 1, wet = 0, site = 0, ruin = 0, z = 1, place = 0 } = {}) => {
         const e = T[k], c = document.getElementById('view'); g.players[0].age = age; R.effects.length = 0; R.harm = new WeakMap(); R.sites = new WeakMap(); e.hp = e.maxHp * part; e.built = !site; e.progress = site || 1; e.dead = !!ruin; g.ruins.length = 0;
-        if (ruin) { g.ruins.push({ type: e.type, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, owner: 0, look: 0, age, t: 8 }); g.ents = []; } else g.ents = [e]; // it stands alone
+        if (ruin) { g.ruins.push({ type: e.type, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, owner: 0, look: 0, age, t: 8 }); g.ents = []; } else g.ents = place ? [] : [e]; // it stands alone
+        app.view.placing = place ? { type: e.type, tx: e.tx, ty: e.ty, ok: place > 0 } : null; // or is only about to be placed
         Object.assign(W, { cloud: 0, rain: 0, storm: 0, wind: 0, haze: 0, heat: 0, light: 0, flap: 0, drift: 0, pool: 0, run: 0, wet, q: 1 });
         for (let n = 0; n < 60; n++) { // until all of it has come, then four times more, for what is made one in a frame
           R.zoomTo = null; R.cam.zoom = z; R.centerOn(e.x, e.y); t += 1000; Math.random = rnd(77); W.last = n; W.t = 1e4 + n; R.draw(g, app.view, 1, 0); const late = [...app.sprites.sheets.values()].some((q) => !q.s && !q.bad); await wait(late ? 60 : 8); if (!late && n > 12) break; }
         t = 9e7 + age * 1e5; Math.random = rnd(77); W.t = 2e4; for (const f of W.films.values()) f.at = 0; R.centerOn(e.x, e.y); R.draw(g, app.view, 1, 0); R.draw(g, app.view, 1, 0);
         const d = c.getContext('2d').getImageData(0, 0, c.width, c.height); return { d: d.data, w: c.width, url: c.toDataURL() };
       };
+      // the picture on a button, and the living picture of the book of buildings, at a moment that never moves on
+      const { Stage } = await import(new URL('./js/almanacstage.js', location.href)), desk = document.createElement('canvas'); Object.assign(desk.style, { position: 'fixed', left: 0, top: 0, width: '520px', height: '360px', visibility: 'visible' }); document.body.append(desk); const stage = new Stage(app, desk);
+      const whole = (c) => ({ d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data, w: c.width, url: c.toDataURL() });
+      window.button = async (k, { age = 1, wide = '' } = {}) => { let u; for (let n = 0; n < 40; n++) { u = app.sprites.icon('building', T[k] ? T[k].type : k, 0, age, wide); if (![...app.sprites.sheets.values()].some((q) => !q.s && !q.bad)) break; await wait(60); } u = app.sprites.icon('building', T[k] ? T[k].type : k, 0, age, wide); const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); return whole(c); };
+      window.leaf = async (k, { age = 1 } = {}) => { const all = (await import(new URL('./js/almanac.js', location.href))), x = all.almanac(all.book('Magadha')).buildings.find((q) => q.type === (T[k] ? T[k].type : k)); for (let n = 0; n < 40; n++) { t = 5e7; stage.on = true; stage.show('buildings', { ...x, from: 1 }, age); stage.t0 = t - 4000; stage.draw(t); await wait(40); if (n > 3 && ![...app.sprites.sheets.values()].some((q) => !q.s && !q.bad)) break; } stage.draw(t); return whole(desk); };
       // in short: one number for the whole picture, and the points of the player's colour in the middle of it
-      window.sum = async (k, how) => { const q = await shot(k, how), v = new Uint32Array(q.d.buffer); let h = 2166136261; for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v[i], 16777619) >>> 0; window.LAST = q; return h; };
+      window.sum = async (k, how) => { if (how.on) app.view.placing = null; const q = await window[how.on || 'shot'](k, how), v = new Uint32Array(q.d.buffer); let h = 2166136261; for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v[i], 16777619) >>> 0; window.LAST = q; return h; };
     });
     return p;
   }
-  const dyed = (p) => p.evaluate(() => { const { d, w } = LAST, H = d.length / 4 / w, [r, g, bl] = [1, 3, 5].map((k) => parseInt(window.COLOUR.slice(k, k + 2), 16)); let n = 0; for (let y = H / 2 - 220; y < H / 2 + 80; y++) for (let x = w / 2 - 150; x < w / 2 + 150; x++) { const i = ((y | 0) * w + (x | 0)) * 4; if (Math.hypot(d[i] - r, d[i + 1] - g, d[i + 2] - bl) < 34) n++; } return n; });
+  const dyed = (p) => p.evaluate(() => { const { d, w } = LAST, H = d.length / 4 / w, pl = app.view.placing, on = [109, 122, 69], wash = pl && (pl.ok ? [90, 235, 80, 0.24] : [235, 40, 25, 0.42]); let [r, g, bl] = [1, 3, 5].map((k) => parseInt(window.COLOUR.slice(k, k + 2), 16)); if (pl) [r, g, bl] = [r, g, bl].map((c, k) => (c * (1 - wash[3]) + wash[k] * wash[3]) * 0.88 + on[k] * 0.12); /* washed green or red over the plain ground (js/bits.js, washed) */ let n = 0; for (let y = Math.max(0, H / 2 - 220); y < Math.min(H, H / 2 + 80); y++) for (let x = Math.max(0, w / 2 - 150); x < Math.min(w, w / 2 + 150); x++) { const i = ((y | 0) * w + (x | 0)) * 4; if (Math.hypot(d[i] - r, d[i + 1] - g, d[i + 2] - bl) < 34) n++; } return n; });
   const states = []; for (const age of [1, 2, 3, 4]) for (const k of ['barracks', 'house', 'gate']) for (const [name, part] of [['whole', 1], ['battered', 0.5], ['broken', 0.2]]) for (const wet of part === 1 || age === 3 ? [0, 1] : [0]) states.push([`${k} age ${age} ${name} ${wet ? 'wet' : 'dry'}`, k, { age, part, wet }]);
   for (const [name, part] of [['whole', 1], ['battered', 0.5], ['broken', 0.2]]) states.push(['stable ' + name, 'stable', { part }]);
   const bare = []; for (const age of [1, 3]) for (const k of ['barracks', 'house']) { bare.push([`${k} age ${age} building site`, k, { age, site: 0.7 }]); bare.push([`${k} age ${age} ruin`, k, { age, ruin: 1 }]); }
-  const run = async (p, keep, all = [...states, ...bare]) => { const out = {}; for (const [name, k, how] of all) { out[name] = [await p.evaluate(([a, b]) => sum(a, b), [k, how]), keep ? await dyed(p) : 0]; if (keep && shots) fs.writeFileSync(shots + keep + '_' + name.replace(/ /g, '_') + '.png', Buffer.from((await p.evaluate(() => LAST.url)).split(',')[1], 'base64')); } return out; };
+  const other3 = []; for (const age of [1, 2, 3, 4]) for (const k of ['barracks', 'house', 'gate']) { other3.push([`button: ${k} age ${age}`, k, { on: 'button', age }]); if (k !== 'gate') other3.push([`book: ${k} age ${age}`, k, { on: 'leaf', age }]); other3.push([`place chosen: ${k} age ${age}`, k, { age, place: 1 }]); }
+  other3.push(['button: stable', 'stable', { on: 'button' }], ['book: stable', 'stable', { on: 'leaf' }], ['place refused: stable', 'stable', { place: -1 }]);
+  const plain3 = [['button: wall', 'wall', { on: 'button' }], ['book: wall', 'wall', { on: 'leaf' }], ['button: farm', 'farm', { on: 'button' }], ['button: the hall across', 'town', { on: 'button', wide: 'wide' }], ['book: archery', 'range', { on: 'leaf' }]];
+  const run = async (p, keep, all = [...states, ...bare, ...other3, ...plain3]) => { const out = {}; for (const [name, k, how] of all) { out[name] = [await p.evaluate(([a, b]) => sum(a, b), [k, how]), keep ? await dyed(p) : 0]; if (keep && shots) fs.writeFileSync(shots + keep + '_' + name.replace(/ /g, '_') + '.png', Buffer.from((await p.evaluate(() => LAST.url)).split(',')[1], 'base64')); } return out; };
   const colour = (p) => p.evaluate(async () => { window.COLOUR = (await import('/js/data.js')).PLAYERS[0].color; });
   const p0 = await page(at); await colour(p0); const none = await run(p0, 'none'); // every page goes through the same row of pictures from its beginning: marks on the ground stay from one to the next
   if (other) { const p = await page(other), o = await run(p), diff = Object.keys(none).filter((k) => none[k][0] !== o[k][0]); ok(!diff.length, `without layers: ${Object.keys(o).length} pictures are the same, point for point, as in ${other}`, diff.join('; ')); await p.close(); }
@@ -66,8 +75,12 @@ for (const a of ['', '_a2', '_a3', '_a4']) {
   const p = await page(at, cloths); await colour(p); const w = await run(p, 'cloth');
   for (const [name] of states) { const more = w[name][1] - none[name][1]; ok(w[name][0] !== none[name][0] && (/ (battered|broken)/.test(name) ? true : more > 150 || / wet/.test(name)), name + ': the cloth hangs', `${more} points more in the player's colour`); }
   for (const [name] of bare) ok(w[name][0] === none[name][0], name + ': nothing hangs');
+  for (const [name] of other3) ok(w[name][0] !== none[name][0] && w[name][1] - none[name][1] > (/button/.test(name) ? 40 : 150), name + ': the cloth hangs', `${w[name][1] - none[name][1]} points more in the player's colour`);
+  for (const [name] of plain3) ok(w[name][0] === none[name][0], name + ': has no layer and does not change');
   ok(w['stable whole'][1] > w['stable battered'][1] && w['stable battered'][1] > w['stable broken'][1], 'a layer with three pictures: whole, battered, broken', ['whole', 'battered', 'broken'].map((k) => w['stable ' + k][1]).join(', '));
   ok(await p.evaluate(() => Object.keys(app.sprites.man.cloths).every((k) => app.sprites.sheets.get(app.sprites.man.cloths[k].file)?.pin)), 'the layers were there before the match');
+  const slow = await p.evaluate(async () => { const S = app.sprites, f = S.man.cloths.barracks.file, i = document.createElement('img'); i.dataset.pic = 'building:barracks:0:1'; document.body.append(i); S.sheets.delete(f); S.tinted.clear(); S.icons.clear(); app.ui.fillPics(document.body); const was = i.src; for (let n = 0; n < 50 && i.src === was; n++) await new Promise((ok) => setTimeout(ok, 100)); const is = i.src; S.icons.clear(); return [was.length > 500, is !== was, is === S.icon('building', 'barracks', 0, 1)]; });
+  ok(slow.every(Boolean), 'a button drawn before its cloth was there gets it when it comes', slow.join());
   // a file that cannot be had keeps nobody out of a match
   const lost = await page(at, { barracks: { ...cloths.barracks, file: 'cloth_lost.png' } }), [n0, k0, h0] = states[0]; ok((await lost.evaluate(([a, b]) => sum(a, b), [k0, h0])) === none[n0][0], 'a layer that cannot be had: the match begins, the building stands without it');
   await b.close(); console.log(bad ? bad + ' FAULTS' : 'all well'); process.exit(bad ? 1 : 0);

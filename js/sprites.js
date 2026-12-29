@@ -14,6 +14,7 @@ import { barred } from './kingdoms.js';
 import { NEEDS } from './needs.js';
 import { nearby } from './nearby.js';
 import { FACES, navigable } from './dock.js';
+import { clad } from './cloths.js';
 import { freshJson, freshImage, fresh, stamped, pic, hoard, later, owe, lain, laid } from './fresh.js';
 
 // What a building is drawn as: a house of the enemy's camp may be drawn as a tent (js/missions/foecamp.js), and then whole, hurt, burning and fallen as that tent.
@@ -606,7 +607,7 @@ export class Sprites {
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
     else if (kind === 'beast') s = this.beast(type); // set by js/life.js
-    else if (kind === 'building') s = this.building(type, owner, BUILDINGS[type]?.line ? 3 : 0, +age);
+    else if (kind === 'building') s = clad(this, type, +owner, BUILDINGS[type]?.line ? 3 : 0, +age, this.building(type, owner, BUILDINGS[type]?.line ? 3 : 0, +age));
     else s = this.node({ type, variant: +owner || 0 }); // for a tree, owner is its kind
     if (!s || !s.img) { if (kind === 'unit') this.portrait(type); return ''; }
     const tmp = document.createElement('canvas');
@@ -637,7 +638,7 @@ export class Sprites {
     bc.imageSmoothingEnabled = false; bc.drawImage(tmp, -x * n, -y * n, s.sw * n, s.sh * n);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(big, 0, 0, S, S);
     const url = c.toDataURL();
-    this.icons.set(key, url);
+    this.icons.set(key, url); if (s.late) s.late.then((q) => { if (!q || this.icons.get(key) !== url) return; this.icons.delete(key); for (const i of document.querySelectorAll(`img[data-pic^="building:${type}:"]`)) i.src = this.icon(...i.dataset.pic.split(':')); }); // its cloth has come (js/cloths.js)
     return url;
   }
 }
