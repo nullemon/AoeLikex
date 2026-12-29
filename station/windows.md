@@ -50,3 +50,9 @@ Not tested: the great machines in a battle, sound by ear, ten minutes of play, t
 Built by "Teaser shots recording". 1089 MB. The same automatic tests as for Version 95, all good, no errors (the brightness at the start was measured again but not looked at). `build.mjs` no longer says that the version marks are old. The program still calls itself 0.95.0 (`package.json`).
 Pictures a second, one run each, with other tests running on the laptop: new match 111; the 45-minute town in the rain 64 standing (slowest 1 % 33 ms, longest 52), 79 moving (30 ms, longest 59).
 Not tested: as for Version 95.
+
+## Version 97 (f8b589b), 29 December, about 15:05
+
+Built by "Teaser shots recording". 1089 MB; the program calls itself 0.97.0. The same automatic tests as for Version 95, all good, no errors, no white flash; black for about 0.6 s after the window appeared.
+Pictures a second, one run each, with other tests running on the laptop: new match 116; the 45-minute town in the rain 63 standing (slowest 1 % 37 ms, longest 48), 78 moving (28 ms, longest 59).
+Not tested: as for Version 95.
