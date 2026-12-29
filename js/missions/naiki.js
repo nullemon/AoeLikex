@@ -35,7 +35,7 @@ const proud = {}, sees = (type) => (proud[type] ||= { ...UNITS[type], atk: UNITS
 
 export const kasahrada = {
   names: ['Chaulukyas', 'Ghurids'], flags: ['chaulukya', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
-  village: { standard: { war: { tire: 1300 } }, guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+  village: { guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: country.with({
     wells: 0, woods: 'dry', starts: [M.Camp, M.Rear], soil: [1.05, 0.99, 0.9], grow: groves(country), trees: { edge: 0.1, hill: 0.16 },
     sights: [['well', 33.5, 62.5], ['cart', 53.5, 73.5], ['cow2', 55.1, 74.6], ['haystack', 28.5, 63.5], ['haystack', 30.5, 65.5], ['cow', 27.5, 66.5], ['cow3', 25.5, 63.5], ['peafan', 47.5, 78.5]],
