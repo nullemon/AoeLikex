@@ -334,10 +334,10 @@ def chest(p, x=-.21, y=-.16, z=.14):
 def shield(p, x, y, z, r_=.17, c='#8e1f16'):
     k = F_(p, x, y, z); n = 40; prof = [(0, .30), (.35, .27), (.75, .15), (1., 0), (1.0, -.04), (0, -.02)]; mesh([(a * r_ * math.cos(2 * math.pi * i / n), a * r_ * math.sin(2 * math.pi * i / n), b * r_) for a, b in prof for i in range(n)], [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i) for a in range(5) for i in range(n)], mat(c, .5), k); tube([(r_ * math.cos(t), r_ * math.sin(t), 0) for t in np.linspace(0, 6.28, 48)], .012, brass(), k, closed=True); [ball(.020, brass(), k, (.45 * r_ * a, .45 * r_ * b, .25 * r_)) for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1))]; ball(.030, brass(), k, (0, 0, .30 * r_))
 LONG = .60
-def palanquin(p, x=-.20, y=-.19, z=.10, c='#b3202a'):
+def palanquin(p, x=-.20, y=-.19, z=.10, c='#b3202a', roof='#e2c98e'):
     k = F_(p, x, y, z); k.rotation_euler = (R(10), R(24), 0); w = wood_('#8a5228'); box(.44, .035, .26, (0, -.20, 0), w, k); [rod((a, -.21, b), (a, .10, b), .012, brass(), k) for a in (-.205, .205) for b in (-.115, .115)]
     n = 36; [mesh([(-.205 + .41 * i / n, h, b + .012 * math.sin(i * 1.75)) for h in (-.185, .10) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], mat(c, .85), k) for b in (.115, -.115)]; mesh([(.205 + .010 * math.sin(i * 1.75), h, -.115 + .23 * i / 20) for h in (-.185, .10) for i in range(21)], [(i, i + 1, 22 + i, 21 + i) for i in range(20)], mat(c, .85), k); [box(.43, .030, .012, (0, h, .128), mat(GOLD, .5, .4), k) for h in (-.175, .090)]
-    m = 14; mesh([(a, .10 + .085 * math.sin(math.pi * i / m), -.145 * math.cos(math.pi * i / m)) for a in (-.24, .24) for i in range(m + 1)], [(i, i + 1, m + 2 + i, m + 1 + i) for i in range(m)] + [tuple(range(m + 1)), tuple(range(m + 1, 2 * m + 2))], mat('#e2c98e', .85, noise=.2), k); tube([(-LONG, .215, 0), (-.25, .245, 0), (0, .255, 0), (.25, .245, 0), (min(LONG, .42), .215, 0)], .020, w, k, seg=14); [rod((a, .17, 0), (a, .26, 0), .012, brass(), k) for a in (-.18, .18)]
+    m = 14; mesh([(a, .10 + .085 * math.sin(math.pi * i / m), -.145 * math.cos(math.pi * i / m)) for a in (-.24, .24) for i in range(m + 1)], [(i, i + 1, m + 2 + i, m + 1 + i) for i in range(m)] + [tuple(range(m + 1)), tuple(range(m + 1, 2 * m + 2))], mat(roof, .85, noise=.2), k); tube([(-LONG, .215, 0), (-.25, .245, 0), (0, .255, 0), (.25, .245, 0), (min(LONG, .42), .215, 0)], .020, w, k, seg=14); [rod((a, .17, 0), (a, .26, 0), .012, brass(), k) for a in (-.18, .18)]
 
 
 def woman_face(f):
@@ -443,7 +443,7 @@ def other(n):
         return p
     if n in RIDE:
         w, kind, coat, arm, bare = RIDE[n]; h = hat(w); p = Picture(x=.14, eye=.09 - h * .8, big=.78 - h * .8); b, m = face(w); J, o = game(kind, coat=coat, bare=bool(bare)); p.set(o, (.80, 0, 1.30), (-.22, -.03, .5), .86, -38, 5); held(p, arm, .425, -.3, .44); return p
-    if n in LEAD: w, kind, arm = LEAD[n]; p = Picture(x=.26, eye=.24, big=.50); b, m = face(w); J, o = game(kind); p.set(o, (.95, 0, 1.15), (-.13, -.13, .5), .64, -36, 6); held(p, arm, .41, -.2, .45); return p
+    if n in LEAD: w, kind, arm = LEAD[n]; p = Picture(x=.29, eye=.27, big=.46); b, m = face(w); J, o = game(kind); no_javelins(J, o); top = p.set(o, (.95, 0, 1.15), (0, 0, 1.6), .5, -24, 5); T = np.array(top.matrix_world.inverted() @ p.frame().matrix_world); fit(p, [top, *top.children_recursive], lambda q: (lambda a: (a[:, 0] > .50) & (a[:, 2] > .72))(np.c_[q, np.ones(len(q))] @ T.T), (-.47, .20, -.47, .30), 1.6); held(p, arm, .41, -.2, .45); return p
     if n in CARTS: p = Picture(x=.18, eye=.12, big=.74); b, m = face(CARTS[n]); J, o = game('caravan'); p.set(o, (-.5, 0, .85), (-.17, -.06, .6), .50, -32, 12); [sack(F_(p, x, y, .9), (0, 0, 0), rot=q, r_=.075) for x, y, q in {'supplycart': ((-.36, -.36, 5), (-.13, -.38, 8), (-.25, -.27, 3)), 'jinjicart': ((-.33, -.36, 84),)}.get(n, ())]; return p
     if n == 'camelgun': p = Picture(x=.15, eye=.13, big=.72); b, m = face(T(2, 'turban', 'lean', 'full', '#2f62a8', red='#f0e6d0', robe='#e0a540', shawl=True)); J, o = game('camelgun'); p.set(o, (1.15, 0, 1.95), (-.08, .13, .5), .66, -38, 6); return p
     if n in ('litter', 'maharajlitter', 'kashidlitter'): p = Picture(x=.21, eye=.10, big=.80); b, m = face('shivaji' if n == 'maharajlitter' else T(1, 'turban', 'lean', 'none', '#efe6d0', tache=.9) if n == 'litter' else T(4, 'turban', 'lean', 'short', '#f0eadc', red='#e8821e', robe='#8e1f16', shawl=True, hat_=hg('maratha'), parts=[tq])); palanquin(p); return p
@@ -459,14 +459,14 @@ def other(n):
 
 
 # ------------------------------------------------------------------ animals and machines alone, as large as the square allows
-def fit(p, objs, part=None, box=(-.445, .445, -.445, .445), stay=0):
+def fit(p, objs, part=None, box=(-.445, .445, -.445, .445), deep=0.):
     """Moves and scales objs so that they fill box; part(points of the world before) -> which points count, the rest may go over the edge."""
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); I = np.array(p.frame().matrix_world.inverted()); L = []
     for o in objs:
         if o.type != 'MESH' or o.hide_render: continue
         e = o.evaluated_get(dg); me = e.to_mesh(); a = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', a); a = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)] @ np.array(o.matrix_world).T; e.to_mesh_clear(); L.append(a @ I.T)
     q = np.vstack(L)[:, :3]; q = q[part(q)] if part else q; lo, hi = q.min(0), q.max(0); k = min((box[1] - box[0]) / (hi[0] - lo[0]), (box[3] - box[2]) / (hi[1] - lo[1])); c = (lo + hi) / 2; f = p.frame(); W = f.matrix_world
-    M = W @ Matrix.Translation(((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0)) @ Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(c)) @ W.inverted()
+    M = W @ Matrix.Translation(((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, deep)) @ Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(c)) @ W.inverted()
     for o in [o for o in objs if o.parent is None or o.parent not in objs]: o.matrix_world = M @ o.matrix_world
     bpy.context.view_layer.update(); return k
 
@@ -565,7 +565,8 @@ def do_jalnaload(): return alone('horseman', -40, 10, coat='#7a4a2a', bare=True,
 def thing(f):
     def go(): p = Picture(); b = set(bpy.data.objects); f(p); fit(p, new(b)); return p
     return go
-def short(p): global LONG; LONG = .32; palanquin(p)
+def short(p, **k): global LONG; LONG = .32; palanquin(p, **k)
+do_maharajlitter, do_kashidlitter = thing(lambda p: short(p, c='#e88a1c', roof='#b3202a')), thing(lambda p: short(p, c='#e88a1c'))
 do_litter, do_paychest, do_packload = thing(short), thing(chest), thing(lambda p: bales(p, cs=('#c9a45a', '#b3202a', '#2f7f96')))
 
 
