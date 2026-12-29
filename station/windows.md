@@ -56,3 +56,9 @@ Not tested: as for Version 95.
 Built by "Teaser shots recording". 1089 MB; the program calls itself 0.97.0. The same automatic tests as for Version 95, all good, no errors, no white flash; black for about 0.6 s after the window appeared.
 Pictures a second, one run each, with other tests running on the laptop: new match 116; the 45-minute town in the rain 63 standing (slowest 1 % 37 ms, longest 48), 78 moving (28 ms, longest 59).
 Not tested: as for Version 95.
+
+## Version 98 (db2a3f9), 29 December, about 16:40
+
+Built by "Teaser shots recording". 1090 MB; `package.json` still says 0.97.0. The same automatic tests as for Version 95, all good, no errors, no white flash.
+Pictures a second, one run each, nobody else on the graphics card: new match 181; the 45-minute town in the rain 92 standing (slowest 1 % 23 ms, longest 39), 127 moving (24 ms, longest 48). The mouse lay at the upper edge of the screen, so the view also scrolled by itself: "standing" and the places seen are not quite those of the runs before.
+Not tested: as for Version 95.
