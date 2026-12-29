@@ -96,3 +96,5 @@ Not tested: as for Version 95.
 Built by "Teaser shots recording". 1059 MB: game 734 (the old credits film is gone). It calls itself 0.104.0 (set only in my copy; `package.json` on the branch still says 0.97.0). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens, now without the line "Their next attack in"; the owner's folder is unchanged. "Kang Way Games" stands on the start screen, the credits button is gone.
 Pictures a second, one run each, nothing else running: new match 149; the 45-minute town in the rain 82 standing (slowest 1 % 26 ms, longest 68), 118 moving (23 ms, longest 47).
 Not tested: the enemy's village, Accessibility, the key `,`; and as for Version 95.
+
+**Built again at 02:00 with the new opening film (85e9faa).** The film runs through to the menu (1 picture dropped of the 880 shown by 36.5 s), no errors, without sound. "A Game by Kang Way" comes in at about 36.5 s, stands clearly from about 37 s and goes with the picture at about 38.5 s: about one and a half to two seconds to read. The other tests were not repeated.
