@@ -167,7 +167,7 @@ export class Tidings {
       if (all.length) {
         for (const q of all) { const at = whereabouts(g, q.x, q.y); this.app.ui.keep(`${cap(some(1, q.name))} is destroyed${at ? ', ' + at : ''}`, 'bad', [q.x, q.y], true); }
         const p = g.players[0], last = all[all.length - 1], at = all.length === 1 && whereabouts(g, last.x, last.y), room = !g.mission && p.popCap < p.pop;
-        this.say(g, `${cap(row(sums(all.map((q) => q.name))))} ${all.length > 1 ? 'are' : 'is'} destroyed${at ? ', ' + at : ''}${room ? `. There is room for ${p.popCap} people only: build houses` : ''}`, 'bad', [last.x, last.y]);
+        this.say(g, `${cap(row(sums(all.map((q) => q.name))))} ${all.length > 1 ? 'are' : 'is'} destroyed${at ? ', ' + at : ''}${room ? `. ${p.popCap ? `There is room for ${p.popCap} people only` : "There is no room for new people"}: build houses` : ''}`, 'bad', [last.x, last.y]);
       }
     }
     if (this.hall && t - this.hall.t > 1.5) {

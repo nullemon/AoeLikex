@@ -1,4 +1,5 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { ACCESS } from './access.js';
 import { cmdTend } from './healing.js';
 import { isMart, route } from './trade.js';
 import { touches } from './boatview.js';
@@ -551,7 +552,7 @@ export class Input {
     else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
     else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
     else if (k === '.' || (e.shiftKey && e.code === 'Period')) app.nextIdle(e.shiftKey);
-    else if (k === ',') app.selectArmy();
+    else if (k === ',') document.getElementById('btn-army').click(); // like the button: a second press goes to where they are
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
     else if (k === 'r' && v.placing) this.turnPlacing();
     else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
@@ -594,7 +595,7 @@ export class Input {
     if (k.has('arrowright') || k.has('d')) gx++;
     if (k.has('arrowup') || k.has('w')) gy--;
     if (k.has('arrowdown') || k.has('s')) gy++;
-    if (this.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
+    if (this.edge && !ACCESS.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
       const [x, y] = this.edge, at = 10;
       if (x < at) gx--; else if (x >= innerWidth - at) gx++;
       if (y < at) gy--; else if (y >= innerHeight - at) gy++;

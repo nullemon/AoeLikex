@@ -1,4 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
+import { slow, read } from './access.js';
 import { kindOf, royalTent } from './sprites.js';
 import { firstLine } from './missions/first_line.js';
 import { roam, roams } from './scout.js';
@@ -161,8 +162,10 @@ export class UI {
 
   untoast(end) { for (const c of [...this.el.toasts.children]) if (c.textContent.endsWith(end)) c.remove(); }
   toast(text, kind = '', stay = 3200, at = null, told = false) { // told: it stands in the News already, or shall not
+    stay = slow(stay);
     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
+    read(text, kind === 'bad');
     if (!told && (stay >= 5000 || at)) this.keep(text, kind, at);
     // Two lines at once: a third waits until there is room, at most twelve seconds. An answer to a click comes at once, and an alarm takes the place of a plain line.
     const most = innerHeight < 520 ? 1 : 2, now = performance.now(), wait = (this.later ||= []);

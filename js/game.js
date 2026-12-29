@@ -234,6 +234,12 @@ export class Game {
     const dy = Math.max(t.ty - u.y, 0, u.y - (t.ty + (t.h || t.size)));
     return Math.hypot(dx, dy) - (u.kind === 'unit' ? giant.hub(u.def) : 0);
   }
+  // How far somebody is from a building that shoots, counted from its walls and not from its middle: at the corner of the great hall archers stood outside a circle round its middle, and six of
+  // them burnt it down with twenty people inside. And whoever sends arrows at a Royal Hall can be answered from its roofs, although his bow has learnt to carry farther. Guns still outrange it.
+  wallward(b, v) {
+    if (b.kind !== 'building' || v.kind !== 'unit') return Math.hypot(v.x - b.x, v.y - b.y);
+    const d = this.dist(v, b), o = v.order; return Math.max(0, d - (b.type === 'town' && v.def.projectile === 'arrow' && o && o.t === 'attack' && o.id === b.id && d <= range(this.players[v.owner], v.def) + 0.3 ? 2.2 : 0)) + b.size / 2;
+  }
   forUnitsNear(x, y, r, fn) {
     const c0 = Math.max(0, Math.floor((x - r) / CELL)), c1 = Math.min(this.gridW - 1, Math.floor((x + r) / CELL));
     const r0 = Math.max(0, Math.floor((y - r) / CELL)), r1 = Math.min(this.gridW - 1, Math.floor((y + r) / CELL));
@@ -246,9 +252,9 @@ export class Game {
   findEnemyNear(e, range, unitsOnly) {
     let best = null, bd = 1e9; const least = this.shortest(e);
     const cx = e.x, cy = e.y;
-    this.forUnitsNear(cx, cy, range + 1, (v) => {
+    this.forUnitsNear(cx, cy, range + (e.kind === 'building' ? 4 : 1), (v) => {
       if (!this.foe(v.owner, e.owner) || v.dead || v.fled || v.def.caravan || (v.behind && e.owner === 0) || ((v.def.boat || v.swim || e.def.boat) && !reaches(e, v, e.def.range))) return;
-      const d = Math.hypot(v.x - cx, v.y - cy); if (least && this.dist(e, v) < least) return;
+      const d = this.wallward(e, v); if (least && this.dist(e, v) < least) return;
       if (d <= range && d + (v.def.sheds && e.def.projectile && e.def.projectile !== 'ball' ? 5 : 0) < bd) { bd = d + (v.def.sheds && e.def.projectile && e.def.projectile !== 'ball' ? 5 : 0); best = v; } // arrows are not wasted on a ram's roof while anybody else is near
     });
     if (best || unitsOnly) return best;
@@ -1054,6 +1060,12 @@ export class Game {
     }
   }
 
+  treesOnly(a, b) { // between the two stands nothing but trees
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 5); let trees = 0;
+    for (let k = 1; k < n; k++) { const x = Math.floor(a.x + (b.x - a.x) * k / n), y = Math.floor(a.y + (b.y - a.y) * k / n); if (this.map.passable(x, y, a.owner)) continue; const e = this.byId.get(this.map.occ[this.map.idx(x, y)]); if (!e || e.type !== 'tree') return false; trees++; }
+    return trees > 0;
+  }
+
   doAttack(u, o, dt) {
     let t = this.byId.get(o.id); if (t && t.housed) { const b = this.byId.get(t.housed); if (b && b.kind === 'building') { o.id = b.id; t = b; u.path = null; } } // he has gone inside: then for the house
     if (!t || t.dead || t.fled || !this.foe(t.owner, u.owner)) {
@@ -1074,7 +1086,8 @@ export class Game {
     if (u.watchAt && t.kind === 'unit') { // nor through the whole town after somebody who strikes nobody any more
       if (!t.order || t.order.t === 'attack' || t.path === null) delete o.run; else { o.run ||= { x: u.x, y: u.y }; if (Math.hypot(u.x - o.run.x, u.y - o.run.y) > CHASE) { this.toPost(u); u.scanT = 3; return; } }
     }
-    const d = this.dist(u, t), far = range(this.players[u.owner], u.def);
+    const d = this.dist(u, t); let far = range(this.players[u.owner], u.def);
+    if (!u.def.projectile && t.kind === 'unit' && d < 2.4 && d > far) { if (!o.across && u.short && u.path && u.pathI >= u.path.length && this.treesOnly(u, t)) o.across = t.id; if (o.across === t.id) far = 2.4; } // he stands in a thicket that no way leads into: he is struck across the trees, for else nobody could ever reach him
     const duel = t.kind === 'unit' && u.def.cls !== 'villager' && !u.firm && !u.machine && !o.breach, stands = !u.path && (u.anim === 'attack' || u.anim === 'guard');
     if (u.def.near && (u.back || d < this.shortest(u)) && this.tooClose(u, o, t, d, dt)) return;
     const press = t.kind === 'building' && !t.def.line && !t.def.door && !u.def.projectile && !u.machine && !u.firm && !o.breach; // round a house or a tent everybody stands on ground of his own, up to three rows deep, and strikes from there: nobody on top of another
@@ -1356,14 +1369,14 @@ export class Game {
     }
   }
   // The enemy whom the player has pointed out to this building, as long as he can be hit.
-  aimed(b, far) { const t = this.byId.get(b.aim); if (!t || t.dead || t.fled || t.housed || !this.foe(t.owner, b.owner)) { delete b.aim; return null; } return Math.hypot(t.x - b.x, t.y - b.y) - (t.kind === 'building' ? t.size / 2 : 0) <= far && !(this.shortest(b) && this.dist(b, t) < this.shortest(b)) ? t : null; }
+  aimed(b, far) { const t = this.byId.get(b.aim); if (!t || t.dead || t.fled || t.housed || !this.foe(t.owner, b.owner)) { delete b.aim; return null; } return this.wallward(b, t) - (t.kind === 'building' ? t.size / 2 : 0) <= far && !(this.shortest(b) && this.dist(b, t) < this.shortest(b)) ? t : null; }
   // Point out an enemy to towers, halls and forts. Gives how many of them can hit him from where they stand.
   cmdAim(list, t) { let n = 0; for (const b of list) if (b.kind === 'building' && b.def.atk && b.built && !b.dead) { b.aim = t.id; if (this.aimed(b, reachOf(b.type, this.players[b.owner].age) + slits(this.players[b.owner], b.type) + b.size / 2)) { n++; b.cooldown = Math.min(b.cooldown, 0.1); } } return n; }
   // Whom each of the n archers of a building shoots at: they share the nearest enemies among them, those on the left of the picture for the man on the left.
   foesOf(b, far, n) {
     const t = this.findEnemyNear(b, far, true), foes = [];
     if (!t || n < 2) return t ? [t] : foes;
-    this.forUnitsNear(b.x, b.y, far + 1, (v) => { if (v !== t && this.foe(v.owner, b.owner) && !v.dead && !v.fled && !v.def.caravan && Math.hypot(v.x - b.x, v.y - b.y) <= far) foes.push(v); });
+    this.forUnitsNear(b.x, b.y, far + 4, (v) => { if (v !== t && this.foe(v.owner, b.owner) && !v.dead && !v.fled && !v.def.caravan && this.wallward(b, v) <= far) foes.push(v); });
     foes.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y) || p.id - q.id); foes.unshift(t);
     const few = foes.slice(0, n).sort((p, q) => (p.x - p.y) - (q.x - q.y) || p.id - q.id);
     return Array.from({ length: n }, (_, k) => few[Math.floor(k * few.length / n)]);

@@ -6,7 +6,6 @@
 // window.FILM at the top of index.html switches it on. There the page is also made dark from its first moment on (class film on <html>), so that no start screen is seen before the film.
 //   app.intro = new Intro(app); app.intro.first();      once, when the page opens
 //   app.intro.play();                                    from the button
-//   app.credits = new Intro(app, 'assets/film/credits', 'Credits');      the credits: the same player with its own film
 import { stamped } from './fresh.js';
 import { strength } from './volume.js';
 const FILM = 'assets/film/intro', SEEN = 'aoi-intro-2', RISE = 800, PATIENCE = 9000;      // ms: how long the sheet takes to go; how long a film may keep one waiting

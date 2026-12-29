@@ -37,7 +37,7 @@ export const hide = (g) => { const us = soldiers(g, 0); for (const u of us) u.hi
 
 export const hotdish = {
   names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', folk: true,
-  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. One minute more.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
+  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. It will not be long.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
   land: plain.with({
     starts: [[43, 25], [41, 9]], wells: 0, soil: [1.0, 0.98, 0.86],
     grow(x, y, rnd) { if ('~=d#'.includes(plain.kind(x, y))) return plain.grow.call(this, x, y, rnd); if (wooded(x, y)) return rnd() < (ROADS.some((r) => off(x, y, r.line) < 1.5) ? 0.04 : 0.4) ? 'tree' : null; return glade(x, y) ? null : plain.grow.call(this, x, y, rnd); },
@@ -198,7 +198,7 @@ const hutsAt = [[-5, -4], [-1, -6], [4, -5], [5, 2], [-6, 2], [1, 5]];
 
 export const pataliputra = {
   names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
-  village: { guard: 0.65, most: 110, comes: 'The march begins', near: 'The villages at the edge of the realm are waiting. One minute more.', here: 'The army is on the march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { guard: 0.65, most: 110, comes: 'The march begins', near: 'The villages at the edge of the realm are waiting. It will not be long.', here: 'The army is on the march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: edge.with({
     starts: [[56, 74], [39, 8]], wells: 0, soil: [1.02, 1.0, 0.88],
     grow(x, y, rnd) { if ('~=d#'.includes(edge.kind(x, y))) return edge.grow.call(this, x, y, rnd); const d = Math.min(...VILLAGES.map((v) => Math.hypot(x + O - v.at.x, y + O - v.at.y))); return d > 8.5 && d < 12 && off(x, y, edge.road('main')) > 3 && rnd() < 0.16 ? 'tree' : edge.grow.call(this, x, y, rnd); },

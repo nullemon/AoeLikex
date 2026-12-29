@@ -9,7 +9,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
 
 { // V6: the button asks once while more than a minute is left, and a direct call (a test, a later version) still begins at once
   const g = await open('khatoli'); run(g, 5); const label = () => g.mission.acts(g)[0].label;
-  ok('V6 the first press only asks', !g.mission.sure(g, 'village') && g.task.village.t0 === null && /^Begin now,/.test(label()), label()); ok('V6 the second press is an answer', g.mission.sure(g, 'village')); run(g, 13); ok('V6 after a while the button is as before', label() === 'The army is ready' && !g.mission.sure(g, 'village'));
+  ok('V6 the first press only asks', !g.mission.sure(g, 'village') && g.task.village.t0 === null && /^Begin the battle now/.test(label()), label()); ok('V6 the second press is an answer', g.mission.sure(g, 'village')); run(g, 13); ok('V6 after a while the button is as before', label() === 'The army is ready' && !g.mission.sure(g, 'village'));
   g.task.village.grace = g.time + 30; g.task.village.ask = null; ok('V6 in the last minute nothing is asked', g.mission.sure(g, 'village'));
 }
 { // V12: orders given early, none for minutes afterwards; and nobody is trained into an order
@@ -49,6 +49,6 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
   const g = await open('forestkings'); g.mission.act(g, 'village'); run(g, 17); ok('V17 the grain of the village stays there, and it is said', !!heard(/village is too far away/) && /Grain on the carts/.test(lines(g)), lines(g).slice(0, 60));
   ok('V17 four kings: another piece of advice', /All four kings had joined/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'forestkings' }, task: { end: 'hunger', k: [2, 2, 2, 2, 1] } })));
 }
-{ const g = await open('diwani'); run(g, 3); ok('V14 the army is ready, nobody comes', /The army is ready in/.test(lines(g)), lines(g)); g.mission.act(g, 'village'); }
+{ const g = await open('diwani'); run(g, 3); ok('V14 no clock and nobody comes', !/\d:\d\d|comes/.test(lines(g)), lines(g)); g.mission.act(g, 'village'); }
 { const g = await open('umrani'); run(g, 27); ok('V11 the three waters are named in time', !!heard(/three waters/)); }
 console.log(bad ? `${bad} BAD` : 'all well'); process.exit(bad ? 1 : 0);

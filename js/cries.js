@@ -7,6 +7,7 @@ import { stamped } from './fresh.js';
 import { woman } from './data.js';
 import { ROOM } from './audio.js';
 import { sizeOf, unpack } from './tune.js';
+import { said } from './access.js';
 
 // cry: in battle; ask: when a group is chosen; go: when sent; gather, build: when given work.
 const TONGUES = {
@@ -106,7 +107,7 @@ export class Cries {
     if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
     if (what === 'work') what = !VILLAGE.includes(p) ? 'go' : u.order && u.order.t === 'build' ? 'build' : 'gather';
     const w = this.word(u, say(of[what] ? what : 'go'), this.lastWord); if (!w) return;
-    this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
+    said(w, u.type === 'villager' ? 'Villager' : u.def.name); this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
     this.voice(this.take(w, p, takesOf(p, tongue)), undefined, 0, LOUD.answer, pitchOf(u)).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
   }
   hush() { this.turn++; if (this.talk) try { this.talk.stop(); } catch (e) { /* it has ended */ } this.talk = null; }

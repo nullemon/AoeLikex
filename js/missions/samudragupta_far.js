@@ -28,7 +28,7 @@ const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled
 
 export const forestkings = {
   names: ['Guptas', 'Kings of the forest'], flags: ['gupta', 'forest'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, hard: { camp: { king: [] } }, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. One minute more.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { hall: 'camp', guard: 0.6, hard: { camp: { king: [] } }, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. It will not be long.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: valleys.with({ starts: [valleys.marks.Khoh, valleys.marks.Rock], sights: [['well', 90.5, 30.5], ['well', 57.5, 66.5], ['cart', 83.5, 22.5], ['haystack', 91.5, 22.5], ['haystack', 101.5, 79.5], ['banana', 33.5, 36.5], ['log1', 36.5, 10.5]] }),
   story: '<b>Samrat Samudragupta</b> ruled the great plain. But south of it the hills begin, and in every valley of the hills ruled another king. The forest kings paid nobody, and no army had ever counted them. He could have fought them one by one until the valleys were empty. But then he would have ruled over trees. He needed these men. They knew the paths to the south, and he wanted to go there. So win them. Every king stands behind his warriors, and a second path leads to every king.',
   hint: 'Gather, build and train soldiers first. Take the back path and go straight for the king. Spare his men, for they will soon be with us.',
@@ -132,7 +132,7 @@ const COAST = [
 ];
 export const kanchi = {
   names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 95, comes: 'The march begins', near: 'The road to the first king is open. One minute more.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 95, comes: 'The march begins', near: 'The road to the first king is open. It will not be long.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: plain.with({ starts: [AT.Camp, AT.Kanchi], sights: [['well', 43.5, 46.5], ['well', 28.5, 12.5], ['cart', 25.5, 5.5], ['haystack', 60.5, 9.5], ['haystack', 14.5, 57.5], ['cart', 77.5, 21.5], ['banana', 69.5, 72.5]] }),
   story: 'For months <b>Samrat Samudragupta</b> had marched along the eastern coast, and king after king had bowed. Now he stood before Kanchi, more than a thousand kilometres from home. Vishnugopa held the city. Three kings had come to help him, and each had his camp outside the walls. Take them alive. Then decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and the road home is long.',
   hint: 'Gather, build and train soldiers first. Take the three kings alive, one after another. The whole south is watching what you do with them.',

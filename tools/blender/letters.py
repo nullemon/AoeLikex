@@ -95,6 +95,8 @@ def word(name, text, size, paint=None, colours=96, two=None, lotus=True, track=6
 GILT = dict(deep=13, bev=17, wear=.55, nicks=0, gold='#e2a53e', ridge=1)
 WORDS = {
     'title': lambda: word('title', 'Age of India', 300, None, 128, lotus=False, track=16, **{**GILT, 'spread': 4.5, 'deep': 17, 'bev': 24}),
+    'maker': lambda: word('maker', 'Kang Way Games', 190, None, 128, lotus=False, track=14, **{**GILT, 'spread': 3}),   # who makes the game: stands on the hanging of the start screen
+    'gameby': lambda: word('gameby', 'A Game by Kang Way', 150, None, 128, lotus=False, track=14, **{**GILT, 'spread': 2.4}),   # for the opening film
     't_victory': lambda: word('t_victory', 'Victory', 220, None, 96, lotus=False, track=10, **{**GILT, 'spread': 3}),
     't_defeat': lambda: word('t_defeat', 'Defeat', 220, None, 80, lotus=False, track=10, **{**GILT, 'spread': 3, 'gold': '#9c9486', 'wear': 1.0}),
     't_paused': lambda: word('t_paused', 'Paused', 150, None, 64, lotus=False, **GILT),

@@ -268,7 +268,7 @@ const isGun = (u) => u.gun >= 0;
 export const narrai2 = {
   names: ['Garha', 'Mughals'], flags: ['gondwana', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   // The battle opens with the village behind the gorge (js/missions/village.js): a few of the tired men stand, the others are called up and trained before the council.
-  village: { at: [70, 66], keep: ['ledelephant'], res: { food: 1100, wood: 650, stone: 100, iron: 350 }, guard: 0.5, most: 85, comes: 'The council meets', near: 'The fires are lit. The officers are coming to the Rani: one minute more.', here: 'The officers sit down around the Rani.', dusk: 0.45, hard: { foes: 1.08 }, folk: [[73, 82, 4], [52, 57, 2]],
+  village: { at: [70, 66], keep: ['ledelephant'], res: { food: 1100, wood: 650, stone: 100, iron: 350 }, guard: 0.5, most: 85, comes: 'The council meets', near: 'The fires are lit. The officers are coming to the Rani: it will not be long.', here: 'The officers sit down around the Rani.', dusk: 0.45, hard: { foes: 1.08 }, folk: [[73, 82, 4], [52, 57, 2]],
     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
   night: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, 0.85 - (g.time - T.day) / 25) : 0.85; },
   storm: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, Math.min(0.6, (g.time - T.day - RIVER + 45) / 40)) : 0; },

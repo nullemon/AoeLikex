@@ -13,7 +13,7 @@ from pavilion import Kept
 import hall, letters
 from shapely import affinity, contains_xy
 
-OWNER = 'Juke'
+OWNER = 'Kang Way'
 WORDS = 'A game by ' + OWNER                         # nothing else is said: no tools, no sources (docs/licences.md keeps those)
 HT, PIL, REL = 810, 58, 566                 # screen pixels: height of the wall, width of a pilaster, of a relief
 UP, LOW = 104, 648                                     # upper and lower edge of the panels

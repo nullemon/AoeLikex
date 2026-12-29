@@ -183,7 +183,7 @@ const vspot = (k) => spot(...VILLAGES[k].at), homeward = (u) => far(u, spot(...S
 const IDLE = 720; // so many seconds may pass without one order to the army
 export const mahoba = {
   names: ['Chauhans', 'Chandelas'], flags: ['chauhan', 'chandela'], weather: 'fair', nobuild: true, notrain: true, aged: 90,
-  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. One minute more.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
+  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. It will not be long.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
   land: ground.with({
     woods: 'hills', starts: [START2, [53, 31]], soil: [1.02, 0.94, 0.84], trees: { forest: 0.8 },
     sights: VILLAGES.flatMap((v) => { const [x, y] = v.at; return [['well', Math.floor(x) + 1.5, Math.floor(y) - 1.5], ['haystack', Math.floor(x) - 5.5, Math.floor(y) + 1.5], ['cow', x + 3.2, y + 4.6], ['cow3', x - 2.8, y + 5.6]]; })

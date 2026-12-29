@@ -1,4 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
+import { accessPage, struck } from './access.js'; // first: it answers for the wish for less movement
 import { hoard, SIGNS, later, owe, flow } from './fresh.js';
 import { kindOf } from './sprites.js';
 import { volumePanel } from './volume.js';
@@ -120,6 +121,15 @@ const app = {
     const at = $('screen-wait'); clearTimeout(this.lift); this.sprites.busy = on; if (on) this.far('The land is being laid out.');
     if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
   },
+  // The lamp stands until the frames, faces and signs of both bars are there as well: whoever pressed Skip at once saw a battle with bare boxes for a moment. Four seconds at the most.
+  settle() {
+    const urls = new Set(), frame = () => new Promise((ok) => setTimeout(ok, 60)), show = (i) => i.decode().catch(() => {});
+    for (const sheet of document.styleSheets) { let rules = []; try { rules = sheet.cssRules; } catch (e) { continue; /* a sheet from elsewhere */ }
+      for (const r of rules) if (r.selectorText && /^body/.test(r.selectorText) && r.selectorText.split(',').some((q) => { try { return document.body.matches(q); } catch (e) { return false; } })) for (const m of r.cssText.matchAll(/--[\w-]+:\s*url\("?([^")]+)"?\)/g)) urls.add(new URL(m[1], sheet.href || location.href).href); }
+    const all = Promise.all([...urls].map((u) => { const i = new Image(); i.src = u; (this.frames ||= new Map()).set(u, i); return show(i); }))
+      .then(frame).then(() => Promise.all([...document.querySelectorAll('#panel img, #top img')].filter((i) => i.getAttribute('src')).map(show))).then(frame);
+    return Promise.race([all, new Promise((ok) => setTimeout(ok, 4000))]);
+  },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(...cloths) {
     const was = PLAYERS.map((p) => p.color).join();
@@ -214,7 +224,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); forget(); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showAccess?.(false); this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); forget(); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -328,7 +338,7 @@ const app = {
             this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
             const [sx, sy] = R.project(ev.x, ev.y), sees = !ev.building && sx > 60 && sx < R.vw - 60 && sy > (R.padTop || 0) + 60 && sy < R.vh - (R.padBottom || 0) - 40, words = fresh > 1 ? `You are under attack in ${fresh} places` : this.tidings.attacked(g, ev);
             if (sees && fresh < 2) this.ui.keep(words, 'bad', this.trouble); else this.ui.toast(words, 'bad', 7000, this.trouble); // whoever looks at the fight is not told of it: it stands in the News
-            R.ping(ev.x, ev.y, '#ff5a4d');
+            R.ping(ev.x, ev.y, '#ff5a4d'); struck(ev.x, ev.y);
             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
           break;
@@ -378,9 +388,9 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game === g) this.cover(false); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
     if (!this.paused && !g.over) {
-      this.acc += dt * this.speed;
+      this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
       while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
         g.tick(STEP);
@@ -508,7 +518,7 @@ $('btn-again').addEventListener('click', anew);
 $('btn-stay').addEventListener('click', () => { const g = app.game; if (!g || g.over !== 'victory' || g.mission) return; g.kept = true; g.over = null; app.ended = false; app.lastT = 0; app.savedAt = performance.now() - 50000; app.written = null; $('screen-end').hidden = true; app.music.want = ''; app.ui.dirty = true; app.ui.toast('The land is yours. Build for as long as you like: the menu ends the match.', 'good', 9000); }); // an open match that is won does not take the town away
 $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike
-const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
+const PACES = [[0.4, 'very slow'], [0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 try { const was = parseFloat(localStorage.getItem(PACE)); if (PACES.some((q) => q[0] === was)) app.speed = was; } catch (e) { /* storage unavailable */ } showPace(); // the speed chosen last holds for the next match too
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); try { localStorage.setItem(PACE, app.speed); } catch (e) { /* storage unavailable */ } });
 const eyes = $('btn-eyes'), showEyes = () => { eyes.firstChild.textContent = EYES.on ? 'Colours: clear' : 'Colours: normal'; };
@@ -519,7 +529,7 @@ try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
+pausePanel(app); accessPage(app, front); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');
@@ -534,7 +544,7 @@ sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(
 showSky();
 
 // the opening film; window.FILM at the top of index.html switches it on
-if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); app.credits = new Intro(app, 'assets/film/credits', 'Credits'); }
+if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); }
 
 chooser(app); endpage();
 document.querySelector('[data-play=""]').addEventListener('click', tale);

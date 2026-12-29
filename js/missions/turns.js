@@ -81,7 +81,7 @@ const RUN = {
   },
   captain(g, S, T, h, P) {
     const a = g.byId.get(T.captain); if (a && !a.dead && !a.fled) return false;
-    S.next = Math.max(S.next, g.time) + P.gap; say(g, `The captain is beaten! Without him the enemy has to gather his men again: the next attack comes in ${clock(S.next - g.time)}.`, false, T.at); return true;
+    S.next = Math.max(S.next, g.time) + P.gap; say(g, `The captain is beaten! Without him the enemy has to gather his men again: the next attack comes much later.`, false, T.at); return true;
   },
   gate(g, S, T) {
     const C = S.camps.find((c) => c.base === T.base); if (!C || C.fell) return true;
