@@ -467,7 +467,7 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
   /* letters a little larger */
   #tasks { max-width: 272px; width: 272px; font-size: 15px; line-height: 19px; } #tasks b { font-size: 19px; line-height: 23px; } .toast { font-size: 15px; line-height: 18px; } #hint { font-size: 15px; line-height: 19px; }
   /* the commands: every button carries its name on the stone below its picture; the procession is seen where no button stands */
-  #cmds { grid-template-rows: 72px 72px; grid-auto-columns: minmax(60px, 67px); } .queue:has(> :nth-child(7)) { grid-column: auto / span 4; gap: 6px 3px; } /* more than six in training need a fourth column */
+  #cmds { grid-template-rows: 72px 72px; grid-auto-columns: minmax(60px, 67px); } .queue:not(:has(> :nth-child(3))) { grid-column: auto / span 2; } .queue:has(> :nth-child(7)) { grid-column: auto / span 4; gap: 6px 3px; } /* more than six in training need a fourth column */
   :is(#cmds, #kinds) .cmd:not(.gain, .trade, .gone) { border-width: 7px 7px 18px; border-image: var(--tiles) 14 14 52 14 / 7px 7px 18px stretch; }
   :is(#cmds, #kinds) .cmd.on:not(.gain, .trade, .gone), :is(#cmds, #kinds) .cmd.go:not(.gain, .trade, .gone) { border-image-source: var(--tiles-on); }
   :is(#cmds, #kinds) .cmd.poor:not(.gain, .trade, .gone), :is(#cmds, #kinds) .cmd.folk.none { border-image-source: var(--tiles-x); }

@@ -2,6 +2,8 @@
 // Things that happen close together are gathered into one message; in the News every lost building has a line of its own.
 import { BUILDINGS, UNITS, PLAYERS, nameOf, proper } from './data.js';
 import { NAMES as TREE_NAMES } from './grove.js';
+import { flora } from './flora.js';
+import { mayCome } from './again.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1), an = (s) => (/^[AEIOaeiou]/.test(s) ? 'an ' : 'a ') + s;
 // Spearman: Spearmen, Archer: Archers, Barracks: Barracks, Horseman of Malwa: Horsemen of Malwa.
@@ -20,7 +22,7 @@ const wind = (g, dx, dy) => { const turn = Math.atan2(dx + dy, dx - dy) * 180 / 
 // The side alone, 'north-west'; '' where there is no hall to count from.
 export const sideOf = (g, x, y) => { const w = whereabouts(g, x, y); return / of the /.test(w) ? w.split(' of the ')[0] : ''; };
 // Where the kingdoms lie that must still be beaten, as long as none of their buildings has been seen: the side only, the place must be found. A newcomer marched about for five minutes and more before he found the other town.
-const lies = (g) => { const by = foes(g).filter((o) => g.map.starts[o] && !g.active.some((e) => e.kind === 'building' && e.type === 'town' && e.owner === o && e.seen && !e.dead)).map((o) => [PLAYERS[o].name, sideOf(g, g.map.starts[o].x, g.map.starts[o].y)]).filter(([, w]) => w); return by.length ? `${row(by.map(([name, w], n) => `${name} ${n ? '' : 'lies '}${w}`))}${by.length > 1 ? '' : ` of the ${nameOf('town', g.players[0].age)}`}.${Math.abs(g.map.north || 0) > 12 ? ' The compass beside the small map shows north.' : ''}` : ''; };
+const lies = (g) => { const by = foes(g).filter((o) => g.map.starts[o] && !g.active.some((e) => e.kind === 'building' && e.type === 'town' && e.owner === o && e.seen && !g.again && !e.dead)).map((o) => [PLAYERS[o].name, sideOf(g, g.map.starts[o].x, g.map.starts[o].y)]).filter(([, w]) => w); return by.length ? `${row(by.map(([name, w], n) => `${name} ${n ? '' : 'lies '}${w}`))}${by.length > 1 ? '' : ` of the ${nameOf('town', g.players[0].age)}`}.${Math.abs(g.map.north || 0) > 12 ? ' The compass beside the small map shows north.' : ''}` : ''; };
 // The buildings that keep a side alive: the rule of Game.checkVictory.
 export const strong = (g, side) => g.active.filter((e) => e.kind === 'building' && e.owner === side && !e.dead && e.type !== 'farm' && !e.def.passive && !e.def.lowly);
 
@@ -34,7 +36,7 @@ const USE = { vidya: 'Click it and choose what the scholars study.', market: 'Cl
 
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.ready = new Set(); this.dryT = 360; this.heapT = 420; }
+  begin(g) { this.of = g; this.passed = 0; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.ready = new Set(); this.dryT = 360; this.heapT = 420; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
@@ -52,7 +54,8 @@ export class Tidings {
     const v = app.view, inp = app.input, now = performance.now(), at = inp.hoverX + ',' + inp.hoverY + ',' + Math.round(app.renderer.cam.x) + ',' + Math.round(app.renderer.cam.y);
     if (at !== this.restAt) { this.restAt = at; this.restT = now; v.name = null; return; }
     if (now - this.restT < 450) return; if (!v.placing && !(now - this.askT < 250)) { this.askT = now; v.hover = inp.entityAt(inp.hoverX, inp.hoverY); } // the view may have moved below it, or he may have walked away
-    const e = v.hover; if (!e || e.dead || v.placing || v.box || inp.pointers.size || !app.renderer.canvas.matches(':hover') || v.selected.has(e.id) || !app.game.shown(e)) { v.name = null; return; }
+    const e = v.hover; if (!e && !v.placing && !v.box && !inp.pointers.size && app.renderer.canvas.matches(':hover') && inp.hut(inp.hoverX, inp.hoverY)) { v.name = 'A village house: nobody’s enemy'; v.nameX = inp.hoverX; v.nameY = inp.hoverY; return; }
+    if (!e || e.dead || v.placing || v.box || inp.pointers.size || !app.renderer.canvas.matches(':hover') || v.selected.has(e.id) || !app.game.shown(e)) { v.name = null; return; }
     v.name = (e.kind === 'building' ? nameOf(e.type, e.style) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; if (e.kind === 'node' && e.type === 'tree') v.name += ': wood'; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
   }
   // Who is attacked.
@@ -102,6 +105,8 @@ export class Tidings {
     if (!V && room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
     let all = 0, last = null; const soldiers = [];
     for (const e of g.active) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.filter((u) => u.housed === true).length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
+    // The villages of the wide country look like a small town. Who marches out for the first time takes them for the enemy, and his men stand there and do nothing. Said once, before the first house of the enemy has been seen.
+    if (!g.mission && !this.passed) { if (g.active.some((e) => e.kind === 'building' && e.owner > 0 && g.foe(0, e.owner) && e.seen)) this.passed = 1; else { const at = flora(g.map).marks.find((m) => m.name === 'hut' && soldiers.filter((u) => Math.hypot(u.x - m.x, u.y - m.y) < 9).length > 2); if (at) { this.passed = 1; this.say(g, `This village belongs to no kingdom. March on. ${lies(g)}`, '', [at.x, at.y], true, 9000); } } }
     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
     if (!V && this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
     // A new age that stands in the queue behind villagers for whom there is no room would wait for ever. Said once each time.
@@ -150,7 +155,7 @@ export class Tidings {
       if (left.length && !left.some((e) => e.type === 'town')) { // now is the time: whoever waits finds the town built up again
         const dx = left.reduce((n, e) => n + e.x - h.x, 0) / left.length, dy = left.reduce((n, e) => n + e.y - h.y, 0) / left.length, near = left.reduce((a, e) => (Math.hypot(e.x - h.x - dx, e.y - h.y - dy) < Math.hypot(a.x - h.x - dx, a.y - h.y - dy) ? e : a));
         const where = Math.hypot(dx, dy) < 4 ? 'around the hall' : `${left.length > 2 ? 'mostly ' : ''}${wind(g, dx, dy)} of the hall`, one = left.length === 1, back = g.active.some((e) => e.owner === h.of && e.type === 'villager' && !e.dead);
-        this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Strike now${back ? ', before its villagers build it again' : ''}: ${one ? 'one more building stands' : 'its other buildings stand'} ${where}. When ${one ? 'it falls' : 'they fall'} too, ${foes(g).length > 1 ? `${foe} is beaten` : 'the match is won'}.`, '', [near.x, near.y], true, 9000);
+        this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Strike now${back ? ', before its villagers build it again' : ''}: ${one ? 'one more building stands' : 'its other buildings stand'} ${where}. When ${one ? 'it falls' : 'they fall'} too, ${foes(g).length > 1 ? `${foe} is beaten` : mayCome(g) ? 'this town is beaten' : 'the match is won'}.`, '', [near.x, near.y], true, 9000);
       }
     }
     if (!g.mission && g.difficulty === 'standard' && !this.warned && t >= 420) { // the first visit on Medium comes after nine minutes (js/ai.js, soft)
