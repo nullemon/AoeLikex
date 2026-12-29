@@ -8,9 +8,17 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles open · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, five open · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
+
+0. **Kalinga: an empty tent that cannot be destroyed, beside the real camps.** After the far camp had fallen (25:12) a whole
+   Royal Tent with blue cloths stayed standing on its ground, "Royal Tent, Kalinga, 2000 / 2000". Mouse over it says "Royal Hall".
+   The goal then says "Break the main house of every camp", so I led my army to it (35:54 to 42:50). Right click and Attack are taken, the elephants
+   stand around it, and it stays at 2000: no word that it does not count. The archer tower beside it and the enemy's camp just north shot
+   my army to pieces meanwhile: 24 men came, five were left at 38:27. It cost me about 25 minutes. Only the enlarged small map shows it pale instead of blue. The real camp to
+   the north, attacked later with 7 elephants, burned down in about 40 seconds. Such a tent should fall with its camp, or not be
+   clickable. Pictures `kal1_tent100.jpg`, `kal1_smallmap.jpg`.
 
 1. **The beaten enemy comes back three times, and the messages say the opposite.** Match on Easy: the town of Vidarbha was
    burned to the last house at 21:24. Then, in the same moment: "Vidarbha has fallen." and "The old town has fallen, but
@@ -135,6 +143,31 @@ Pictures `mb_1_start` to `mb_9_enemy`.
   2. "Keep" says nothing. Only the colour of its letters changes. One word, "The map is kept", would do.
   3. The list of trees is cut off at its right edge at 1920x1080 ("Date p", "Arec"); nothing shows that there is more.
   4. The two starts do not show on the small map while building (they do on the small picture in "My maps").
+
+## Match 4: Kalinga, Samrat Ashoka, Medium. WON at the first try, at 67:21
+
+573 orders. Pictures `kal1_*`. A newcomer can win it at the first try; the wrong tent (fault 0) made it 25 minutes longer than needed.
+
+- 0:21 to 13:30 building up: 57 soldiers with 9 elephants. I began 6:51 early. Enemy hall down at 19:44, the three camps at
+  21:49, 23:58 and 25:12, the two camps of the second army at 61:21 and 67:21.
+- **First attack on my village:** announced at 23:58, "9 men of the enemy are leaving the far camp". They burned houses and the storehouse from about 24:45.
+- **Faults:**
+  1. **"The dead on both sides: 18" before the first blow** (13:36, `kal1_dead18.jpg`). I had sent away 18 villagers to make room for soldiers.
+     They are counted as dead. In this battle, whose last page shows nothing but this number (415, `kal1_dead415.jpg`), it must be right.
+  2. **The number of people.** The goal asks for "about 60 soldiers, about 8 elephants", the limit is 80, and an elephant takes 3 places. That
+     leaves room for about four villagers. Nobody says so. I had 23 villagers when it said "You have 80 people, as many as there can be".
+  3. "Send away these 15 people for good? Press again" and "Begin now, 6:51 early?" wait less than five seconds for the
+     second press. Too short for slow hands; I needed three tries.
+  4. **19 soldiers stand still while two or three archers burn the market and the houses in the same picture** (28:59,
+     `kal1_idle_army.jpg`). The same as fault 5 above, but on one screen. The villagers' own houses should call the soldiers near them.
+  5. The camps of the second army fill up again to 17 men without end and send 11 or 12 every three and a half minutes. When
+     the fruit, the gold near the hall and the market are gone, a newcomer can only just keep up.
+  6. "Idle" once led me to a villager in the middle of the enemy's town; the field I ordered then was laid there. (The villager may
+     have been sent there by my own wrong click.)
+- **What was good:** nearly everything else. The first texts say what to do, where the gates have few guards, how many
+  soldiers are enough and how long there is time. "Samrat Ashoka does not go with the army, to stay out of danger". The streets, the
+  market, the place before the hall one after the other. "The king of Kalinga is wounded, and his men lead his elephant away through the streets".
+  "Lost only when ..." stands on the screen. "Food is running out, but your stores hold 1840 wood. Build a Market". And the last page.
 
 ## Point 5: the pages in three sizes
 
