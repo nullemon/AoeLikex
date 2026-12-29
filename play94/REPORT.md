@@ -8,7 +8,7 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, five open · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, four open · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
@@ -168,6 +168,34 @@ Pictures `mb_1_start` to `mb_9_enemy`.
   soldiers are enough and how long there is time. "Samrat Ashoka does not go with the army, to stay out of danger". The streets, the
   market, the place before the hall one after the other. "The king of Kalinga is wounded, and his men lead his elephant away through the streets".
   "Lost only when ..." stands on the screen. "Food is running out, but your stores hold 1840 wood. Build a Market". And the last page.
+
+## Match 5: Khatoli, Maharana Sanga, Medium. Lost at the first try (about 30:40), WON at the second, at 62:23
+
+271 and 510 orders. Pictures `kha_*` (first try) and `kha2_*` (second). A newcomer can win it, but only after learning one thing:
+**archer towers at the banner**. I had to find that out by losing; nothing in the text says it.
+
+- **First try, lost.** I trained until 14:10 with one barracks and began with 63 soldiers. The first attack was seen at about 14:59, some 25
+  horsemen with a second line behind; the others at 16:50, 19:30 and 22:50 (with the Sultan). Two soldiers were left at 23:56. The hall fell at 28:12 and
+  the battle went on ("Your villagers can build a new one"); it was lost when the Maharana too was caught, at about 30:40. So the rule "lost only when the hall
+  is gone and the leader has fallen" holds here.
+- **Second try, won.** Two barracks, both studies, seven archer towers and a barracks beside the banner (`kha2_towers.jpg`), 60 soldiers, begun at 16:15.
+  The first attack now cost about 12 men instead of 16 and later ones hardly any. Sultan beaten 26:41, prince taken 31:26, the three camps
+  about 37:40, 39:00 and 42:40, the two camps of the second army at about 61:00 and 62:20. 216 of my 285 soldiers fell, 275 of theirs.
+- **Faults:**
+  1. **Wrong words** (26:56, `kha2_words.jpg`): "It begins at once when Sultan Ibrahim Lodi and Afghan Rider are badly wounded". The
+     second name should be the Lodi prince.
+  2. **The Maharana leaves the place I gave him** and fights in the front line by himself (second try 23:09). His fall is half of the defeat, so he should stay
+     where he is put.
+  3. **Two thirds of an army stand and look on** while the rest fight in the same picture (60:14, `kha2_watch.jpg`): after "Attack" on open ground the men
+     who reach the spot stop there, though the enemy's tent and tower are in sight. The same as fault 5 above.
+  4. **The battle is long after it is decided.** The Sultan is beaten at 26:41, and then come five camps, 36 minutes more. The second
+     army's camps grew while I built up (16 and 19 men at 48:39, 27 and 23 at 58:33), so waiting makes it harder; nobody says so.
+  5. While the army is away at the camps, small bands burn houses and the barracks at home. Three towers in the town ended that at once. A hint
+     "Build an archer tower at home before you march" would help.
+- **What was good:** "The Maharana is hit! His arm is lost, but he will not leave the field", and the men fight more fiercely after it: the best moment of
+  all matches so far (`kha_arm.jpg`). "He will not be harmed" about the prince. "Fresh men of Mewar have come up". The defeat page
+  with its "Next time". The last page says honestly where the old books disagree. The strength of both armies as small figures on the statistics page.
+  The two camps of the second army fell in three and a half minutes to one army of 58: a good end.
 
 ## Point 5: the pages in three sizes
 
