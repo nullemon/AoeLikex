@@ -104,3 +104,9 @@ Not tested: the enemy's village, Accessibility, the key `,`; and as for Version 
 Built by "Teaser shots recording". 1060 MB: game 735. It calls itself 0.105.0 (set only in my copy). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens; the owner's folder is unchanged.
 Pictures a second, one run each, nothing else running: new match 163; the 45-minute town in the rain 72 standing (slowest 1 % 27 ms, longest 54), 117 moving (25 ms, longest 45).
 Not tested: whether a war now takes about an hour; and as for Version 104.
+
+## Version 106 (eaa2f07), 30 December, about 02:45
+
+Built by "Teaser shots recording". 1060 MB. It calls itself 0.106.0 (set only in my copy). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens, its grass is fresher; the owner's folder is unchanged.
+Pictures a second, one run each, nothing else running: new match 147; the 45-minute town in the rain 76 standing (slowest 1 % 32 ms, longest 42), 116 moving (28 ms, longest 46).
+Not looked at: the new water (no river or sea in my pictures); and as for Version 105.
