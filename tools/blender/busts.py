@@ -642,6 +642,19 @@ def own(P, who):
     p['extra'] = extra
 
 
+CAST.update(      # nine who had only their small picture; made again after it, December 2026. Faces ours, after the small pictures
+    dewaircommander=who('helm', 'young', 'none', '#b87c4e', 34, '#9a948c', red='#e8941c', mail=True, curl=.5, metal='#5f6f8c', parts=(tr, rings)),
+    husainmirza=who('helm', 'steppe', 'none', '#c99a6c', 36, '#d9a92c', 'plates', '#8a5a1c', None, red='#efe8d8', metal='#d9a53a', curl=.0, tache=.7, parts=(tr,)),
+    shadikhan=who('turban', 'hard', 'full', '#a8703f', 40, '#33453f', 'plates', '#22302b', None, red='#d8cba0', curl=.0, parts=(does(torque, .5),)),
+    ikhtiyar=who('turban', 'soft', 'short', '#b57c50', 58, '#d99a1e', 'quilt', '#a86a12', None, red='#f0e8d4', grey='old', curl=.0),
+    ramya=who('turban', 'young', 'none', '#8f5630', 38, '#8f8a84', red='#e0851c', mail=True, curl=.5, parts=(tq, rings)),
+    shahbazkhan=who('flat', 'proud', 'full', '#b98254', 45, '#2f7a4a', 'dots', '#e0c85a', None, red='#f0e8d4', curl=.0, parts=(tq,)),
+    chhatrasal=who('flat', 'proud', 'full', '#b57c4c', 75, '#f0eadc', red='#e8782a', grey='old', curl=.0, parts=(one, tq)),
+    jalaluddin=who('flat', 'lean', 'full', '#c08c62', 62, '#2f4670', robe='#8a4f22', red='#efeaf0', grey='old', curl=.0, parts=(one,)),
+    azizkoka=who('flat', 'soft', 'none', '#c4925f', 42, '#7fc4a4', red='#eef0ea', curl=.0, tache=.9, parts=(one,)))
+CAST['shivajirides'], CAST['krishnadevarayafoot'] = [dict(CAST[k]) for k in ('shivaji', 'krishnadevaraya')]
+
+
 def draw(out, who):
     import bpy, portrait as P
     from mathutils import Vector
