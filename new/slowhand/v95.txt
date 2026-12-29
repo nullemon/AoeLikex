@@ -1,0 +1,29 @@
+# Version 95, ab4cacc2 of claude/wizardly-curie-rkbddg, Medium. First the slow hand, then not one order
+khanwa standard slow 1 | victory | war | 48.9 | began 6.2 | won (won) at 14.7 | attacks 8 | camps 4/4, army 2, fell at 15.7 17.4 43.2 | halls lost 0 | wounded 0 | men 129 | dead 427/379 | 153 s
+bayana standard slow 1 | victory | war | 50.1 | began 6.2 | won (won) at 14.3 | attacks 9 | camps 5/5, army 2, fell at 16.0 37.6 39.0 44.9 | halls lost 0 | wounded 0 | men 87 | dead 304/261 | 155 s
+kalinga standard slow 1 | victory | war | 57.7 | began 6.2 | won (-) at 21.1 | attacks 10 | camps 5/5, army 2, fell at 28.5 30.8 32.3 48.0 | halls lost 0 | wounded 0 | men 55 | dead 320/331 | 163 s
+gagron standard slow 1 | victory | war | 52.4 | began 6.2 | won (won) at 11.9 | attacks 11 | camps 5/5, army 2, fell at 12.8 15.9 25.9 32.3 | halls lost 0 | wounded 0 | men 71 | dead 312/373 | 163 s
+khatoli standard slow 1 | victory | war | 59.7 | began 6.2 | won (won) at 15.5 | attacks 11 | camps 5/5, army 2, fell at 16.7 18.3 40.9 48.1 | halls lost 0 | wounded 0 | men 73 | dead 348/385 | 168 s
+dholpur standard slow 1 | victory | war | 56.9 | began 6.2 | won (won) at 15.0 | attacks 11 | camps 3/3, army 1, fell at 16.0 35.7 | halls lost 0 | wounded 0 | men 81 | dead 372/395 | 186 s
+salher standard slow 1 | victory | war | 51.6 | began 6.2 | won (-) at 14.8 | attacks 8 | camps 5/5, army 2, fell at 15.8 27.6 37.8 45.1 | halls lost 0 | wounded 0 | men 75 | dead 321/268 | 128 s
+chakan standard slow 1 | victory | war | 62.7 | began 6.2 | won (held) at 14.2 | attacks 11 | camps 3/3, army 1, fell at 15.6 33.3 | halls lost 0 | wounded 0 | men 66 | dead 327/256 | 135 s
+lasthunt standard slow 1 | victory | war | 63.1 | began 6.2 | won (-) at 15.0 | attacks 12 | camps 5/5, army 2, fell at 16.0 17.3 30.8 45.1 | halls lost 0 | wounded 0 | men 79 | dead 291/227 | 138 s
+panhala1673 standard slow 1 | victory | war | 65.9 | began 6.2 | setback (dawn) at 18.2 | attacks 11 | camps 3/3, army 1, fell at 54.4 57.4 | halls lost 0 | wounded 0 | men 49 | dead 273/114 | 139 s
+gogunda standard slow 1 | victory | war | 81.4 | began 6.2 | won (-) at 14.7 | attacks 15 | camps 3/3, army 1, fell at 16.7 37.6 | halls lost 0 | wounded 0 | men 62 | dead 454/175 | 174 s
+purandar1665 standard slow 1 | NO END |  | 120.0 | began 6.2 | won (terms) at 15.2 | attacks 19 | camps 0/3, army 1, fell at - | halls lost 0 | wounded 0 | men 66 | dead 323/236 | 240 s
+purandar1665 standard slow 3 | victory | war | 57.7 | began 6.2 | won (terms) at 15.2 | attacks 10 | camps 3/3, army 1, fell at 24.2 46.2 | halls lost 0 | wounded 0 | men 67 | dead 306/222 | 117 s
+purandar1665 standard slow 2 | victory | war | 81.2 | began 6.2 | setback (spent) at 10.5 | attacks 15 | camps 3/3, army 1, fell at 46.7 77.2 | halls lost 0 | wounded 0 | men 64 | dead 378/154 | 159 s
+
+pavankhind standard idle 1 | NO END |  | 120.0 | began 20.5 | setback (past) at 22.5 | attacks 20 | camps 0/3, army 1, fell at - | halls lost 0 | wounded 0 | men 34 | dead 56/155 | 261 s
+kolhapur standard idle 1 | NO END |  | 120.0 | began 20.6 | setback (spent) at 22.6 | attacks 22 | camps 0/3, army 1, fell at - | halls lost 0 | wounded 0 | men 28 | dead 31/139 | 267 s
+panhala standard idle 1 | NO END |  | 120.0 | began 20.1 | setback (dawn) at 29.1 | attacks 20 | camps 0/3, army 1, fell at - | halls lost 0 | wounded 0 | men 26 | dead 35/146 | 287 s
+narrai2 standard idle 1 | NO END |  | 120.0 | began 20.7 | setback (guns) at 27.2 | attacks 20 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 60 | dead 74/221 | 287 s
+vellore standard idle 1 | defeat | leader | 118.0 | began 20.5 | setback (long) at 35.5 | attacks 17 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 33 | dead 50/103 | 303 s
+narrai standard idle 1 | NO END |  | 120.0 | began 20.5 | setback (men) at 24.1 | attacks 20 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 25 | dead 47/160 | 271 s
+bazbahadur standard idle 1 | NO END |  | 120.0 | began 20.9 | setback (men) at 25.2 | attacks 18 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 31 | dead 23/138 | 226 s
+tarain2 standard idle 1 | NO END |  | 120.0 | began 20.4 | setback (spent) at 24.8 | attacks 18 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 35 | dead 51/115 | 204 s
+hinduvat standard idle 1 | NO END |  | 120.0 | began 20.8 | setback (slow) at 36.1 | attacks 17 | camps 0/3, army 1, fell at - | halls lost 0 | wounded 0 | men 42 | dead 85/247 | 222 s
+gudapura standard idle 1 | NO END |  | 120.0 | began 20.5 | setback (alone) at 34.0 | attacks 16 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 24 | dead 25/124 | 233 s
+stone standard idle 1 | NO END |  | 120.0 | began 20.0 | setback (hall) at 28.0 | attacks 21 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 66 | dead 47/411 | 270 s
+lastgate standard idle 1 | NO END |  | 120.0 | began 20.0 | setback (hall) at 28.4 | attacks 21 | camps 0/3, army 1, fell at - | halls lost 1 | wounded 0 | men 51 | dead 50/522 | 281 s
+mahoba standard idle 1 | NO END |  | 120.0 | began 20.3 | setback (still) at 32.3 | attacks 20 | camps 0/3, army 1, fell at - | halls lost 0 | wounded 0 | men 25 | dead 55/139 | 203 s
