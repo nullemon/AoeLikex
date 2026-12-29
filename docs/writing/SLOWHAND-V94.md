@@ -6,7 +6,7 @@
 
 How it was played: Medium, 1/30 second a step, "The army is ready" after 6 minutes, at most two hours of the game (four for nine battles in which the player who gives no order was still standing). "Not one order" waits until the battle begins by itself after 20 minutes.
 
-**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 68, won 0, not finished 0, not run 1.
+**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 69, won 0, not finished 0, not run 0.
 - Lost: none
 - Won in less than 40 minutes: none
 - Longer than 70 minutes: none. The longest is Khatoli with 65.9.
@@ -41,7 +41,7 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 21 | Hammir Dev Chauhan: The Last Gate | won | 49.3 | won at 12.0 | 4 of 4 | 0 | lost at 141.8 |  |
 | 22 | Emperor Krishnadevaraya: The First Year | won | 57.1 | won at 15.8 | 3 of 3 | 0 | lost at 87.0 | tire: 700 (before: won at 75.5) |
 | 23 | Emperor Krishnadevaraya: The Road Up the Rock | won | 60.9 | won at 17.0 | 5 of 5 | 0 | lost at 57.0 |  |
-| 24 | Emperor Krishnadevaraya: The Eastern Gate | won | 55.1 | won at 13.7 | 3 of 3 | 0 | not run | tire: 700, camp: 0.17 (before: won at 80.4) |
+| 24 | Emperor Krishnadevaraya: The Eastern Gate | won | 55.1 | won at 13.7 | 3 of 3 | 0 | lost at 43.0 | tire: 700, camp: 0.17 (before: won at 80.4) |
 | 25 | Emperor Krishnadevaraya: Raichur | won | 65.2 | won at 16.0 | 5 of 5 | 0 | lost at 38.8 | tire: 700 (before: won at 77.1) |
 | 26 | Maharana Sanga: Khatoli | won | 65.9 | won at 15.7 | 5 of 5 | 0 | lost at 64.0 |  |
 | 27 | Maharana Sanga: Dholpur | won | 53.3 | won at 15.1 | 3 of 3 | 0 | lost at 54.6 |  |
