@@ -23,11 +23,11 @@
 1. The tests, before every release: `node tools/tests/<name>.mjs` for `foe_village hall_corner village_points worn_camp storm_camp goon camps_fall losing goes_on inside fort texts saves campaign shift_queue freedom`; in the browser `access clicks single_mouse newpages broken_play campaign_screens played94 press_again memory names first_steps` (`.cjs`). Known and accepted in `freedom`: purandar1665 siegegun, narrai2 cannon, ranthambore_akbar archer.
 2. Balance with the enemy's village: on Medium ten battles were all won by the slow hand (44 to 73 minutes, purandar1665 83: a little long). Hard is still to be tried: `SHARE=1 node tools/tests/slowhand.mjs <file> slow 1 hard <battles>`.
 3. Every release: publish, check that the branch on GitHub has the same commit, tell the owner in plain words what is new.
-4. Take in what the laptop threads write (branch `claude/laptop-reports`, `docs/writing/PLAY-V10*.md`) and mend it. The job they work on: `docs/next-work-12-play.md`.
+4. No play reports from the laptop: the owner finds them a waste of time (29 December). Do not ask for them again; play by hand here instead.
 5. Go on playing by hand like a hardcore gamer: 300 people at once, long sieges, saving in the middle of a fight. Mend what annoys.
 6. "Teaser shots recording" (laptop thread) builds the Windows program from the newest version.
 
-**Waiting for the owner:**  Steam sign-up and price; listening once on the iMac; typing "look for new jobs" in the laptop threads.
+**Waiting for the owner:**  Steam sign-up and price; listening once on the iMac.
 **Later, only when he says so:** the eight "Coming soon" legends, phone, new weapons, achievements and cloud saves, cheat codes.
 
 ## 3. The owner's rules, newest first
