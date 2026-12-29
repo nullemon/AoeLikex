@@ -13,6 +13,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 | Bayana (Maharana Sanga) | Medium | 1 | won: the battle itself at 22:27, then the camps | 49:56 |
 | The Cousin, Gudapura (Prithviraj Chauhan) | Medium | 1 | won: the battle itself at 17:50, then the camps | 51:47 |
 | The Last Gate, Ranthambore (Hammir Dev Chauhan) | Medium | 1 | won: the battle itself at 18:14, then the camps | 69:49 |
+| The Road from Surat, Dindori (Shivaji Maharaj) | Medium | 1 | won: the battle itself at 26:20, then the camps | 48:50 |
 
 ## Open match on Easy: won at the first try
 
@@ -213,4 +214,37 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 - **After the first victory comes the longest and emptiest part.** From 33 to 61 minutes the same thing happened every four minutes: 12 men came, I lost as many as I had trained. The help of the country (260 gold, 250 wood) keeps one alive, but does not bring one forward. The line at 61:06 was the way out; it could come ten minutes earlier.
 - "They come to the village!" is said here too, though it is a fort.
 - "Muhammad Shah" and "Ranamalla" are very small under their pictures.
-- While the ramp is already near, the box in the corner says "10 of the king's men stand too close to Ratipala and Ranamalla" from the first second: the game itself had put them there.
+- "10 of the king’s men stand too close to Ratipala and Ranamalla" stood in the box before the battle had begun, although I had sent nobody to them: new soldiers simply gather there.
+
+## The Road from Surat (Dindori) on Medium: won at the first try
+
+| Time | What happened |
+|---|---|
+| 17:36 | I begin three minutes early with 66 soldiers |
+| 17:43 | "The train has stopped. It will not move without riders beside it." I send a third of my men to each part, and it moves. |
+| 18:15 | "Young Ikhlas Khan is charging without waiting for his friends!" At 19:10 he is wounded. |
+| 21:52 | All men at the end of the train have fallen. I send help at once, but at 22:50 eight loads are lost, and ten are the most that may be. Two that were already being led away I win back. |
+| 24:58 | "Daud Khan is coming himself. Turn and meet him!" |
+| 25:29 | "They are turning back. Their horses can do no more. Let them go!" |
+| 26:20 | 22 loads are in the hills: the first battle is won |
+| 28:47, 39:34, 48:50 | The three camps fall: victory |
+
+**A very fine battle, and the clearest of all.** Three circles with their names go along with the three parts of the train: gold when men are there, red when nobody is. One sees at once where one is needed. The bridge between looking after the train and hitting back is exactly right. Winning back a stolen load ("The load is ours again. It goes back to the train.") is the best moment. The village before it is the most lively of all six: a hunter finds gold, a smith makes the training quicker, a trader comes with a bullock, three hungry young men want to join. Picture: `played94/surat-train.jpg`.
+
+**Fault, mended**
+
+1. **The same tent had two names:** "Royal Tent" in the panel, "Royal Hall" under the mouse. Now it is a Royal Tent in both places. Test in `played94.cjs`.
+
+**Not mended**
+
+- **Building sites were left alone for two minutes and nothing said so** (Stable and Archery Yard, from 7:50 to 10:00). It is the same as with one villager and three orders: he goes to the last one. The Idle button counts nobody, because he works. A line such as "The Stable is only begun, and nobody builds it" would have saved me two minutes. With the question for the owner below.
+- **While the army is away, the west side of the village burns** (two stables and several houses). The town had 100 places for people before, 74 after. Nothing asks whether some men should stay at home, except one line ("Leave some men in the village") when they are already gone.
+- The names "The front of the train", "The middle of the train" lie over each other on the small map, until the train is spread out.
+- The last camp fell at 48:50. Fifty seconds earlier, and a second army would have come (see Bayana). Nobody can know that.
+
+## Questions for the owner
+
+1. Should soldiers without an order help when a house near them is struck? (Bayana)
+2. Should a villager who gets three building orders, one after the other, build all three? Today he builds only the last, and nothing says so.
+3. Should a quick player really have to beat more armies than a slow one? (camps that fall before minute 48 bring a new army)
+4. Should there be some trees inside the walls of Ranthambore, or a line that says how long the way round the fort is?

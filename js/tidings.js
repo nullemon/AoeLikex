@@ -4,6 +4,7 @@ import { BUILDINGS, UNITS, PLAYERS, nameOf, proper } from './data.js';
 import { NAMES as TREE_NAMES } from './grove.js';
 import { flora } from './flora.js';
 import { mayCome } from './again.js';
+import { royalTent } from './sprites.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1), an = (s) => (/^[AEIOaeiou]/.test(s) ? 'an ' : 'a ') + s;
 // Spearman: Spearmen, Archer: Archers, Barracks: Barracks, Horseman of Malwa: Horsemen of Malwa.
@@ -56,7 +57,7 @@ export class Tidings {
     if (now - this.restT < 450) return; if (!v.placing && !(now - this.askT < 250)) { this.askT = now; v.hover = inp.entityAt(inp.hoverX, inp.hoverY); } // the view may have moved below it, or he may have walked away
     const e = v.hover; if (!e && !v.placing && !v.box && !inp.pointers.size && app.renderer.canvas.matches(':hover') && inp.hut(inp.hoverX, inp.hoverY)) { v.name = 'A village house: nobody’s enemy'; v.nameX = inp.hoverX; v.nameY = inp.hoverY; return; }
     if (!e || e.dead || v.placing || v.box || inp.pointers.size || !app.renderer.canvas.matches(':hover') || v.selected.has(e.id) || !app.game.shown(e)) { v.name = null; return; }
-    v.name = (e.kind === 'building' ? nameOf(e.type, e.style) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; if (e.kind === 'node' && e.type === 'tree') v.name += ': wood'; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
+    v.name = (e.kind === 'building' ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, e.style)) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; if (e.kind === 'node' && e.type === 'tree') v.name += ': wood'; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
   }
   // Who is attacked.
   attacked(g, ev) {
