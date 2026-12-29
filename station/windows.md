@@ -28,3 +28,7 @@ Built again: 1089 MB (game 764). Repeated, all good and without errors: battle, 
 A save of 45 minutes made with an older version (about Version 87) opens in Version 94, with the cloths on its buildings.
 Pictures a second, one run each, while other threads used the card for 25 to 35 %: new match 146 (slowest 1 % 13 ms, longest 26); the 45-minute town in the rain 69 standing (31 ms, longest 42) and 93 moving (30 ms, longest 54).
 Not repeated: window and browser keys, second copy. Not tried: the great machines in a battle, sound by ear, ten minutes of play.
+
+## Version 95
+
+Being built and tested now (10:41) by "Teaser shots recording", who made the builds above. "City market" need not do it.
