@@ -716,7 +716,7 @@ export const UNITS = {
     desc: 'Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it.',
   },
   mansingh: {
-    name: 'Kunwar Man Singh of Amber', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
+    name: 'Kunwar Man Singh of Amber', short: 'Kunwar Man Singh', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'Rajput prince and general of Padshah Akbar.',
     desc: 'A Rajput prince and Padshah Akbar’s general, 25 years old. He knows how the men of Mewar fight.',
@@ -1434,7 +1434,7 @@ export const UNITS = {
   },
   // leaders who were played by an ordinary soldier's picture until they had their own (tools/blender/standins.py)
   husainmirza: {
-    name: 'Muhammad Husain Mirza', art: 'lodihorse', hp: 900, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    name: 'Muhammad Husain Mirza', short: 'Muhammad Husain', art: 'lodihorse', hp: 900, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Leader of the Mirzas. He looks for the Padshah.',
     desc: 'He comes from the house of Timur, as the Padshah does. He wanted Gujarat for himself and his brothers, and he fights well.',
