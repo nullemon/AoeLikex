@@ -1,5 +1,7 @@
 # Handover of part 10
 
+What Version 97 has of this and what not: `next-work-10-report.md`.
+
 Branch `claude/vigilant-bell-0fwbxz`, night of 28 to 29 December 2026. The base is d68e441a9 "Base: Version 94 in the making", followed by 59d00080d, which only stamps the files. Everything after that is ours. Each point has a page of its own in `docs/handover10/`.
 
 **In one line:** all nine points are done. All 69 battles are won by a practice player with a slow hand and lost by one that gives no order. A second round with another seed found one battle without an end (The Last Ride); it is mended. Eight whole matches were won by hand in the browser. Not touched: `js/ai.js`, `js/rivals.js`, `js/levels.js`, `tools/tests/broken.mjs`, the fort, the drawing, the narrator's recordings, the sounds, the opening film.
@@ -13,7 +15,7 @@ Branch `claude/vigilant-bell-0fwbxz`, night of 28 to 29 December 2026. The base 
 | 3 | Every battle, slow hand, Medium | done | 69 of 69 won, 42 to 66 minutes; without an order 69 of 69 lost. Second round, seed 2: 68 of 69 won (half under 54 minutes, the longest 84), and the 69th is mended. 22 battles got shorter wars | `point3.md`, `../writing/SLOWHAND-V94.md` |
 | 4 | Soldiers gather beside their house | done | In rows beside it, never before its picture, its door, a gate or on the way of carts | `point4.md` |
 | 5 | Hydaspes: the camp weakens | done | A camp under attack trains nobody and shrinks, and the goals show it | `point5.md` |
-| 6 | Old tests | done, but for `regions` | Many tests know today's game again. The mend for `regions` lies ready as a patch, because it belongs into `js/levels.js` | `point6.md`, `regions.patch` |
+| 6 | Old tests | done | Many tests know today's game again. The mend for `regions` is in `js/levels.js` since the morning, at the owner's word, the same as in Version 97 | `point6.md` |
 | 7 | Cloth in the player's colour | done, waits for the pictures | On buildings, buttons, in the book and on the place one chooses. Tried with the laptop's 102 real layers: they sit right | `point7.md`, `../cloths.md` |
 | 8 | Five great machines | done | Both kinds together take 68 MB, no picture is missing any more. The pause when four appear at once (0.22 s here) should be looked at on a real laptop | `point8.md` |
 | 9 | History in the book | done | 105 sentences checked, 14 corrected, two (`khandait`, `tower`) still have one source only | `point9.md`, `loose-ends.md` |
@@ -37,7 +39,6 @@ Run in the last hours of the night on the state of the branch; the whole suite o
 
 | Test | What it says | Why it was left |
 |---|---|---|
-| `regions` | 13 faults: uneven woods near the two halls | mend ready in `regions.patch`; `js/levels.js` is not ours. The patch then leaves one fault in `levels` (Mewar, seed 4), see `point6.md` |
 | `land` | 5 faults on the grounds of two battles | same five lines on the base; not looked into |
 | `alarm.cjs` | at the first blow the "error" sound comes before the conch | the sounds belong to somebody else |
 | `seeds` | in the battle `stone` (Hammir Dev Chauhan) the mill is missing in one start of twenty | the mill is placed by `homestead` in `js/levels.js` |
