@@ -8,7 +8,7 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**; Umberkhind and Raichur are locked for a newcomer, see the end of match 6 · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**, Umberkhind **done**, Raichur open (both are locked for a newcomer; opened with the test address `?all`) · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
@@ -265,6 +265,36 @@ lines in `docs/campaigns.md` that explain the rules of Raichur; so I am no longe
   in the gap. Those who had fled are coming back", "It is getting light. The wall is as high as a man!", and the morning (`ahm_gap.jpg`, `ahm_morning.jpg`).
   Matchlock men in a row are a joy to use. "Nearly all soldiers are on the way to the camp. Leave some men in the village" is the hint I had missed at Khatoli.
   The last page tells what is known and what is tradition.
+
+## Match 8: Umberkhind, Shivaji Maharaj, Medium. WON at the first try, at 62:46
+
+578 orders. Pictures `umb_*`. A newcomer sees this battle only after winning six others; I opened it with the project's own test address (`?all`), which changes nothing else.
+
+- 0:00 to 13:47 building up, begun 6:16 early with 62 soldiers. Their army walked into the gorge past my hidden men; "Drums, now!" at about 14:35.
+- **First attack:** at the barrier, about 14:38, riders first. My two hidden bands (about 13 men) were lost within half a minute because I split them as told:
+  "5 men each" was far too few. With the whole army the barrier held, the pool was ours at about 16:25, the way back at 19:25. Rai Bagan asked for peace at about 20:15.
+- Camps: 23:35, about 25:00, 45:13; second army about 52:40 and 62:46. 227 of my 280 soldiers fell, 173 of theirs.
+- **Faults:**
+  1. **The peace offer nearly passed me by.** I saw it with 13 seconds left and pressed with about 3. While I looked at my village there was only a changed
+     line in the text on the left. The best moment of this battle needs a message in the middle, a sound, and more time. (What follows when it runs out I did not see.)
+  2. **"5 men each" is misleading.** It is enough to hold a place where nobody attacks, but five men sent to the pool die there. Better: "hold it with 15 or more".
+  3. **Fourteen men vanished on the way to "Way back"** (about 17:20 to 18:50). No message, and in the empty picture I saw nobody who had beaten them. "Your men on the way
+     back are beaten" would have told me to send more.
+  4. **Wrong words** (53:10, `umb_words.jpg`): "Your army before Mughals is beaten, nobody of 34 is left". It should be "before the camp of the Mughals".
+     The same sentence was wrong at Purandar. It also came although the camp had fallen.
+  5. **I could place an archer tower where no villager can go.** The barrier closes the gorge; the place was green, the 120 stone were gone, and only
+     then: "A villager finds no way to the work". Another tower beside "Way back" was "destroyed" within seconds although nobody was to be seen (`umb_ghost.jpg`);
+     the message does not say by whom.
+  6. **Ordered onto the tent, soldiers do not defend themselves.** At 29:38 38 men beat on the tent of the main camp while 19 guards cut them down; one minute later
+     12 were left, and that includes the men who fell at home. With "Attack" on the ground beside it the same thing went well later. Slow hands cannot repair this in time.
+  7. **"The far camp" is the nearest one** to my village on the small map (`umb_farcamp.jpg`), and it was the first I reached.
+  8. **A burned field burns for ever** (40:56 to about 55:30, `umb_burningfield.jpg`), with a villager standing at work in it. It is mended only when another villager
+     gets the order with a right click. Nobody says so.
+  9. After "Home" the hall was chosen, so my right click for the army only moved the hall's gathering flag; 17 men stayed four minutes in the
+     burned camp (see fault 3 above, here the other way round).
+- **What was good:** the idea. Letting them pass, the drums, the rain, "The way back is shut. Now they are in the trap", "A cart is ours. The drivers run into the
+  forest, and nobody runs after them", and an ending with mercy: "Peace is made, and Kartalab Khan's army walks home". And when my army was gone: "8 young men of the country
+  come to defend the village. The enemy believes that it is beaten, and takes his time." That is kind to a newcomer. The last page is honest about its sources.
 
 ## Point 5: the pages in three sizes
 
