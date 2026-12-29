@@ -17,7 +17,7 @@ await p.goto(`http://127.0.0.1:${PORT}/index.html?seed=${E.SEED||7}`+(E.PLACE?'&
 if(LAND)await p.evaluate(async L=>{const m=await import('/js/campaigns.js');await m.summon(L);m.MISSIONS[L].village=undefined},LAND);
 await p.evaluate(([A,L])=>{if(L){app.play=L;app.told.add(L)}else{app.startAge=A;document.querySelector('[data-age="'+A+'"]')?.click()}document.getElementById('btn-start').click()},[AGE,LAND]);
 await p.waitForFunction(()=>app.game&&!app.hold&&app.weather.cells&&app.weather.pools&&app.sprites.whole);await p.waitForTimeout(3000);
-if(!UI)await p.addStyleTag({content:'#panel,#top,#toasts,.toast,#tasks{display:none!important}'});else await p.addStyleTag({content:'#toasts,.toast,#tasks{display:none!important}'});
+if(!UI)await p.addStyleTag({content:'#panel,#top,#toasts,.toast,#tasks{display:none!important}'});else await p.addStyleTag({content:'#toasts,.toast,#tasks,#hint{display:none!important}'});
 await p.evaluate((UI)=>{window.__T=0;let vt=performance.now();performance.now=()=>vt;window.step=(ms)=>{vt+=ms};window.requestAnimationFrame=()=>0;app.weather.pace=()=>{app.weather.last=(app.weather.last||0)+1;app.weather.q=1};app.weather.ms=60;app.autosave=()=>{};app.savedAt=1e12;app.music.update=()=>{};if(!UI)app.ui.update=()=>{},app.renderer.padTop=app.renderer.padBottom=0;window.RA=mk(4711);Math.random=RA},UI);
 say(await p.evaluate(fs.readFileSync(path.resolve(__dirname,SCENE),'utf8')));await p.evaluate(()=>{Math.random=RB;for(const n in app.weather.runs)app.weather.film({file:n+'.png'})});
 for(let i=0;i<120;i++){const w=await p.evaluate(()=>app.audio.busy+app.audio.queue.length);if((!w&&i>4)||ST.length&&i>16)break;await p.waitForTimeout(500)}
