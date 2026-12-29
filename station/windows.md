@@ -44,3 +44,9 @@ Speed, the 45-minute town in the rain, Versions 95 and 94 in turn, three times e
 
 So 95 is not slower than 94. Both are slower than the single run of 94 at 09:30 (69 and 93); other tests were running on the laptop (about 5 processors of node, a browser), which is probably the reason, not proved. New match with 95: 102 a second, one run.
 Not tested: the great machines in a battle, sound by ear, ten minutes of play, the icon by eye, a second screen, Steam.
+
+## Version 96 (0e48e7c), 29 December, about 12:55
+
+Built by "Teaser shots recording". 1089 MB. The same automatic tests as for Version 95, all good, no errors (the brightness at the start was measured again but not looked at). `build.mjs` no longer says that the version marks are old. The program still calls itself 0.95.0 (`package.json`).
+Pictures a second, one run each, with other tests running on the laptop: new match 111; the 45-minute town in the rain 64 standing (slowest 1 % 33 ms, longest 52), 79 moving (30 ms, longest 59).
+Not tested: as for Version 95.
