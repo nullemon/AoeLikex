@@ -8,7 +8,7 @@ export const full = D ? { can: true, on: () => D.full(), turn: () => D.turn(), h
 export function desktop(app) {
   if (!D) return;
   const at = document.createElement('div'); at.id = 'menu-quit'; at.className = 'sheet closed'; at.hidden = true;
-  at.innerHTML = '<h2>Quit Age of India?</h2><p class="menu-note" role="status"></p><div class="stack"><button id="btn-quit-yes" class="primary" type="button">Quit</button><button id="btn-quit-back" class="plain" type="button">Back</button></div>';
+  at.innerHTML = '<h2>Quit Legends of India?</h2><p class="menu-note" role="status"></p><div class="stack"><button id="btn-quit-yes" class="primary" type="button">Quit</button><button id="btn-quit-back" class="plain" type="button">Back</button></div>';
   $('menu-saves').after(at);
   const running = () => !!app.game && !app.game.over && !app.hold;
   app.showQuit = (on) => {

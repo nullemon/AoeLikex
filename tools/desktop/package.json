@@ -1,8 +1,8 @@
 {
-  "name": "age-of-india",
-  "productName": "Age of India",
-  "version": "0.106.0",
-  "description": "Age of India",
+  "name": "legends-of-india",
+  "productName": "Legends of India",
+  "version": "0.108.0",
+  "description": "Legends of India",
   "author": "Kang Way Games",
   "private": true,
   "type": "module",

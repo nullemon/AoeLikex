@@ -1,4 +1,4 @@
-# A small web server for playing Age of India from this folder (play.bat, play.command). Python's own (python -m http.server) lets only five requests wait,
+# A small web server for playing Legends of India from this folder (play.bat, play.command). Python's own (python -m http.server) lets only five requests wait,
 # while the game asks for some 700 files at once: some were refused, and the game did not start. This one lets them all wait and keeps connections open.
 import http.server, os, socket, sys, threading, webbrowser
 
@@ -38,7 +38,7 @@ def main():
     try: threading.Thread(target=Server6(('::1', port), Files).serve_forever, daemon=True).start()
     except OSError: pass
     page = f'http://localhost:{port}/'
-    print(f'Age of India is running at {page}\nKeep this window open while you play. Close it to stop.', flush=True)
+    print(f'Legends of India is running at {page}\nKeep this window open while you play. Close it to stop.', flush=True)
     if 'quiet' not in sys.argv: threading.Timer(0.5, webbrowser.open, (page,)).start()
     try: server.serve_forever()
     except KeyboardInterrupt: pass

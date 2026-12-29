@@ -61,9 +61,9 @@ const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 export const cleanName = (v) => (typeof v === 'string' ? v : '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`\\]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim() || 'My map';
 // Strict: whatever is not exactly as this version writes it is refused, in words a player understands. what: a text or data. Gives a Sketch.
 export function read(what) {
-  let d = what; if (typeof what === 'string') { if (what.length > 900000) no('The file is too large for a map.'); try { d = JSON.parse(what); } catch (e) { no('This file is not a map of Age of India.'); } }
-  if (!d || typeof d !== 'object' || Array.isArray(d) || d.what !== WHAT) no('This file is not a map of Age of India.');
-  if (!whole(d.v, 1, 1e6)) no('This file is not a map of Age of India.'); if (d.v > VERSION) no('This map was made with a newer version of the game.');
+  let d = what; if (typeof what === 'string') { if (what.length > 900000) no('The file is too large for a map.'); try { d = JSON.parse(what); } catch (e) { no('This file is not a map of Legends of India.'); } }
+  if (!d || typeof d !== 'object' || Array.isArray(d) || d.what !== WHAT) no('This file is not a map of Legends of India.');
+  if (!whole(d.v, 1, 1e6)) no('This file is not a map of Legends of India.'); if (d.v > VERSION) no('This map was made with a newer version of the game.');
   if (!SIZES.includes(d.size)) no('The size of this map is not one the game knows.');
   if (typeof d.country !== 'string' || !Object.hasOwn(REGIONS, d.country)) no('The country of this map is not one the game knows.');
   const s = new Sketch(d.size, d.country, cleanName(d.name)), all = [...s.tiles()], damaged = 'This map is damaged and cannot be opened.';
