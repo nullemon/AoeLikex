@@ -52,3 +52,9 @@
 - The laptop threads cannot be written to from a cloud chat. They read jobs from `docs/next-work-*.md` when the owner types "look for new jobs". Threads: "City houses", "City market", "Night of lamps", "Teaser shots recording", "Age of India rain clip filming".
 - Test hands-on in the browser before saying that something works. A property and a function of `Game` must not share a name: saved games write properties (this nearly went wrong with `eye`).
 - Older papers: `HANDOFF.md` (long history and all rules), `docs/campaign-start.md`, `docs/levels.md`, `docs/laptop-play.md`.
+
+
+## 29 December, evening
+- **Version 107 online (39acba66):** the owner: "All areas should be bright only ... Only it get darker when it rains." No cloud shadows over the land, no dimming when clouds only gather, a light veil (52 of 255 instead of 105) over known land out of sight. LOCKED: do not bring cloud shadows back.
+- **Steam:** the owner wants to begin submitting. His part: partner.steamgames.com, 100 dollars, price, upload with his login. Ours: `tools/desktop/STEAM.md`, `docs/writing/steam-page.md`, new pictures (`tools/shop/shots.cjs`), trailer filmed again with the same cut and sound (`tools/film/teaser2`, then the join). The trailer needs his look before use.
+- **Names searched on the web, 29 December:** nobody found with "Kang Way Games" or a game "Age of India". Close: THE AGE OF BHAARAT (a trademark filing for game software), and Microsoft, which opposed the mark "Rise of Empires". No legal check has been made.
