@@ -243,6 +243,7 @@ const ROAD3 = spot(64, 104), HELPS = { easy: 12, standard: 12, hard: 14 }; // th
 const COLUMNS = [{ men: { spearman: 11, swordsman: 9, archer: 7 }, say: 'Half of his army was still on the road. The first of them come up now, covered with dust.' }, { men: { spearman: 13, swordsman: 9, archer: 8 }, say: 'In the middle of the army comes the baggage, and good foot soldiers walk beside it. They form up on the road.' }, { men: { malwahorse: 10, swordsman: 11, archer: 7 }, say: 'The rear of the army of Malwa comes up the road. After this one there is no other.' }];
 
 export const gagron = {
+  spares: true, // his king is to be taken alive: the line about the camps does not name him
   names: ['Mewar', 'Malwa'], flags: ['mewar', 'malwa'], weather: 'fair', nobuild: true, notrain: true,
   village: { grace: 490, lead: 1.4, most: 85, foe: 'Sultan Mahmud Khalji', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: rivers.with({ woods: 'hills', wells: 0, starts: [[14, 71], [64, 95]], sights: [['well', 38.5, 35.5], ['well', 58.5, 32.5], ['cart', 66.5, 99.5], ['cart', 69.5, 92.5], ['cart', 60.5, 101.5], ['cart', 11.5, 77.5], ['haystack', 8.5, 66.5], ['cart', 48.5, 103.5]] }),

@@ -164,7 +164,7 @@ export function tend(g, K, begun, left) {
   }
   work(g, crew, F.at);
   if (!defend(g, F, men, begun)) guard(g, men, 12); if (begun) press(g, F, men, 1);
-  if (begun && !F.alone) alone(g, F);
+  if (begun && !F.alone && g.task.s !== 'alone') alone(g, F); // not while everybody steps back for a king to yield (Gagron)
   F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
   if (begun && stands && F.stock >= 1 && men.length < Math.min(F.n, room(F)) && !held(g, F) && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
   if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : crew.length ? 'Their main house has fallen. Only the workers are left.' : 'Their main house has fallen.', false, F.at); }
@@ -177,7 +177,7 @@ export function yields(g, K) { // 'king', 'camp' or nothing
 // The line while the camp is attacked in the first battle.
 export const pressed = (g) => { const F = g.task.foe; return F && weakens(g) && held(g, F) ? lineOf(g, F, list(g).filter((e) => e.kind === 'unit' && e.type !== 'villager').length) : null; };
 export function wayOut(g, K) { // the line under the goals
-  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K).map((n) => (/^(Commander|Captain|Governor|Lord|Keeper)\b/.test(n) ? 'the ' + n : n));
+  const F = g.task.foe; if (!F) return null; const names = (g.mission.spares ? [] : kingOf(g, K)).map((n) => (/^(Commander|Captain|Governor|Lord|Keeper)\b/.test(n) ? 'the ' + n : n));
   return `Then comes the war for their camps${names.length ? `. It begins at once when ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded` : ''}`;
 }
 export function yielded(g, K) { // the same in one short line, when the war goes on
