@@ -27,7 +27,7 @@
   #cmds:not(:has(.trade)) .queue { grid-row: 1 / 4; grid-column: auto / span 3; grid-template-rows: repeat(3, 44px); grid-auto-columns: 44px; gap: 4px; } #cmds:not(:has(.trade)) .queue .chip { width: 44px; height: 44px; }
   #cmds:not(:has(.trade)) .sorts { grid-area: 1 / 1 / span 3 / span 1; height: 147px; width: 47px; gap: 3px; grid-auto-rows: 47px; } #cmds:not(:has(.trade)) .sorts:has(> :nth-child(4)) { grid-auto-rows: 1fr; } #cmds .sorts button { grid-template-columns: 1fr; justify-items: center; padding: 0; } .sorts b { display: none; } .sorts img { width: 34px; height: 30px; }
   #cmds .sorts:has(> :nth-child(4)) img { height: 24px; }
-  #cmds .deal { font-size: 14px; } #cmds .cmd:not(.trade) > span { display: none; } #top #quick .quick span { display: none; } #top #quick .quick { width: 46px; }
+  #cmds .deal { font-size: 14px; } #cmds .cmd:not(.trade) > span { display: none; } #top #quick .quick span { display: none; } #top #quick .quick { width: 46px; } #top #quick .quick > img { left: 5px; top: 5px; width: 28px; height: 28px; border-radius: 0; object-fit: contain; }
   #cmds .cmd:is(.plate, .gain, .folk) { background: #2b1a10 !important; } /* a plain dark ground: the stone behind it does not mix with the sign */
   #cmds:not(:has(.trade)) .cmd:is([data-act="build"], [data-arg^="age"]) > img { transform: scale(1.28); clip-path: inset(10.9%); } /* nearer to the house */
   #cmds .sorts button { border: 4px solid transparent; border-image: var(--chip) 18 fill / 5px stretch; background: #4a2c1a; box-shadow: none; } #cmds .sorts button[aria-pressed="true"] { border-image-source: var(--chip-h); box-shadow: 0 0 0 2px #f4cf4a; } #cmds .sorts img { transform: scale(1.3); clip-path: inset(11.5%); }
@@ -42,3 +42,6 @@
   #cmds .queue .chip i { opacity: .5; } /* who waits is still seen */
   .toast.leaves { opacity: 0; transition: opacity .6s; } #hint { font-size: 13px; line-height: 17px; max-width: min(420px, 60vw); }
 }
+@media (min-width: 901px) and (min-height: 521px) { #top #quick, #top #quick .quick { flex: none; } }
+@media (min-width: 901px) and (max-width: 1420px) and (min-height: 521px) { #top #goods .res { width: 108px; } #top #goods .res b { font-size: 17px; } #count .face { font-size: 13px; padding: 0 2px; } #top #quick { padding: 0 6px 0 8px; } #top #quick .quick { width: 42px; } }
+@media (min-width: 901px) and (max-width: 1220px) and (min-height: 521px) { #top #goods .res { width: 80px; padding-left: 36px; } #top #goods .res b { font-size: 14px; } #top #quick .quick { width: 38px; } #top:has(#count:not([hidden])) .clock:not(#count) { display: none; } #count .face { font-size: 12px; } }
