@@ -1,0 +1,7 @@
+# slow hand, Medium, seed 1, from battle 69 backwards; state 7c80510b of claude/vigilant-bell-0fwbxz
+ahmednagar_murad standard slow 1 | victory | war | 48.7 | began 6.2 | won (peace) at 14.5 | attacks 7 | camps 11/11, army 5, fell at 15.9 17.5 19.6 25.1 26.6 32.0 33.5 39.0 40.6 46.1 | halls lost 0 | wounded 0 | men 76 | dead 170/616 | 133 s
+gogunda_amber standard slow 1 | victory | war | 48.1 | began 6.2 | won (out) at 14.0 | attacks 7 | camps 10/10, army 5, fell at 15.3 16.6 17.9 23.3 26.3 31.9 33.7 39.2 42.5 | halls lost 0 | wounded 0 | men 86 | dead 195/441 | 123 s
+haldighati_amber standard slow 1 | victory | war | 43.7 | began 6.2 | won (field) at 12.1 | attacks 6 | camps 11/11, army 5, fell at 13.0 14.7 16.1 21.6 23.3 28.6 30.1 35.5 36.9 42.3 | halls lost 0 | wounded 0 | men 97 | dead 177/495 | 112 s
+ahmedabad_akbar standard slow 1 | victory | war | 48.1 | began 6.2 | won (field) at 14.3 | attacks 7 | camps 11/11, army 5, fell at 15.1 16.4 17.7 23.3 24.2 29.9 31.7 37.6 39.2 45.6 | halls lost 0 | wounded 0 | men 106 | dead 179/648 | 130 s
+panipat_vanguard standard slow 1 | victory | war | 41.6 | began 6.2 | setback (road) at 11.4 | attacks 6 | camps 11/11, army 5, fell at 13.0 14.3 15.6 20.7 22.0 27.1 28.4 33.5 35.0 40.3 | halls lost 0 | wounded 0 | men 76 | dead 101/539 | 104 s
+sonpet standard slow 1 | victory | war | 51.7 | began 6.2 | won (won) at 13.7 | attacks 7 | camps 8/8, army 4, fell at 24.6 26.2 30.9 36.8 38.8 44.2 46.3 | halls lost 0 | wounded 0 | men 73 | dead 231/346 | 107 s
