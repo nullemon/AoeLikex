@@ -29,6 +29,18 @@ A save of 45 minutes made with an older version (about Version 87) opens in Vers
 Pictures a second, one run each, while other threads used the card for 25 to 35 %: new match 146 (slowest 1 % 13 ms, longest 26); the 45-minute town in the rain 69 standing (31 ms, longest 42) and 93 moving (30 ms, longest 54).
 Not repeated: window and browser keys, second copy. Not tried: the great machines in a battle, sound by ear, ten minutes of play.
 
-## Version 95
+## Version 95 (ab4cacc), 29 December, 10:43 to 11:00
 
-Being built and tested now (10:41) by "Teaser shots recording", who made the builds above. "City market" need not do it.
+Built by "Teaser shots recording" (as were all builds above; "City market" need not do it). 1089 MB: game 764, Electron 325. The program now calls itself 0.95.0.
+Good, without errors: start without a white flash, F11 and Alt+Enter, remembered window, nine browser keys and mouse gestures do nothing, a second copy ends at once, Quit in the menu, battle, Alt+F4 with *Back* and *Quit*, *Continue* with the volumes, the save after a kill, Alt+Tab, the 45-minute save of about Version 87 opens. No connection to another computer at one look.
+At this start it was black for about 0.8 s after the window appeared (Version 92: a third of a second); one start each.
+
+Speed, the 45-minute town in the rain, Versions 95 and 94 in turn, three times each, pictures a second:
+
+| | standing | moving over the land |
+|---|---|---|
+| Version 95 | 42.7, 44.0, 44.8 | 55.7, 61.6, 58.2 |
+| Version 94 | 41.4, 42.3, 42.7 | 58.1, 58.2, 59.9 |
+
+So 95 is not slower than 94. Both are slower than the single run of 94 at 09:30 (69 and 93); other tests were running on the laptop (about 5 processors of node, a browser), which is probably the reason, not proved. New match with 95: 102 a second, one run.
+Not tested: the great machines in a battle, sound by ear, ten minutes of play, the icon by eye, a second screen, Steam.
