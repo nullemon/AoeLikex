@@ -36,7 +36,7 @@ const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'h
 export const narmada = {
   names: ['Chalukyas', 'Samrat Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
   // The battle opens with the camp south of the river (js/missions/village.js): thin pickets at the passes and a small reserve stand, the army is trained.
-  village: { at: [M.Camp[0] + 6, M.Camp[1] + 5], guard: 0.55, easy: { guard: 0.33 }, most: 85, foe: 'Samrat Harsha', folk: [[43, 63, 3], [50, 72, 2]],
+  village: { standard: { war: { tire: 1300 } }, at: [M.Camp[0] + 6, M.Camp[1] + 5], guard: 0.55, easy: { guard: 0.33 }, most: 85, foe: 'Samrat Harsha', folk: [[43, 63, 3], [50, 72, 2]],
     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: country.with({
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),
@@ -150,7 +150,7 @@ const night = (g) => g.time > DUSK;
 
 export const vatapi = {
   names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { most: 90, foe: 'The Pallava army', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 1300 } }, most: 90, foe: 'The Pallava army', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
   story: '<b>Pulakeshin II</b> had been king for more than thirty years. He had once driven the Pallavas back to the walls of Kanchi. Then he marched there again, and three times they threw him back. Now they had followed him home. Their general Paranjothi stood on the plain before Vatapi, the king’s capital, with more men than the king had left. The town lay at the mouth of a narrow valley between two rocky hills, and behind it was the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night the men of Vatapi know the paths, and his do not.',
   hint: 'Gather, build and train soldiers first. Archers shoot further from the hills. Hold both. After dark, go down from the southern hill to his camp.',
