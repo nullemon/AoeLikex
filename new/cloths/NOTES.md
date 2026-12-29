@@ -1,6 +1,6 @@
 # Cloths in the colours of the sides
 
-- `<building>.png`: the whole cloth, `<building>_torn.png`: for the damaged building, `<building>_wet.png`: after rain (the same cloth, darker). `entries.json` gives the same w, h, ax, ay and pixel as the building, so the layer goes at the same place, over the finished picture. The buildings themselves are not changed.
+- `<building>.png`: the cloth, one for each picture of a building. `entries.json` gives the same w, h, ax, ay and pixel as the building, so the layer goes at the same place, over the finished picture. The buildings themselves are not changed. No torn or wet ones: the game does that itself.
 - Magenta is the colour of the side, as everywhere. The half transparent dark pixels are the shadow which the cloth throws on the building. In the first age: plain cloth with an undyed border, no gold.
 - The four views of the dock (`dock`, `_l`, `_u`, `_r`) and both gates, open and shut, have their own layers.
 - Overview of all in four colours: `all.jpg`. The first five without and with cloths: `look.jpg`.
@@ -8,6 +8,6 @@
 - Colour share: most buildings 7 to 13 %. Less: the third age's gate_x 5.8 %, the stone gates of the fourth age 4 to 5.5 % (there is little roof), the Sarai 3.4 %.
 - **Sarai**: first it was to have no colour, because it belongs to nobody; the newest answer names it. The layer is there; leave it away if the Sarai has no owner.
 - The model of the Siege Yard was not kept anywhere I could find. Its cloths lie on a simple roof measured from the picture and keep clear of the great beam.
-- Not there: the fifth look of the gates (`gate_*_a5`) and the small flags for the Great Stupa.
+- The fifth look of the gates (`gate_*_a5`) has banners on its towers (about 5 %); before it had no colour at all. Not there: the small flags for the Great Stupa.
 - Tried only on the pictures, not yet in a running match. A falling, burning or growing building has no layer: take the cloth away there.
 - Script: `tools/blender/cloths.py` (helper), `cloths_plan.py` (what hangs where), `cloths_pack.py` (pictures).

@@ -7,6 +7,7 @@ import sys, os, runpy
 OUT_, NAME = os.path.abspath(sys.argv[1]), sys.argv[2]; TORN = 'torn' in sys.argv[3:]; MAP = 'map' in sys.argv[3:]
 MODEL = {'siegeyard': 'siegeworks', 'mill': 'mill', 'market': 'bazaar', 'vidya': 'vidya', 'dock': 'dock', 'lookout': 'lookout', 'gate': 'walls', 'house': 'houses', 'house2': 'houses', 'house3': 'houses', 'stable': 'bld_animals', 'elephantpen': 'bld_animals', 'town': 'bld_hall', 'barracks': 'bld_military', 'range': 'bld_military', 'storehouse': 'bld_military', 'sabha': 'hallcourt', 'smithy': 'new8', 'arogya': 'new8', 'sarai': 'new8'}
 base = NAME.split('_')[0]; age = next((a for a in ('a2', 'a3', 'a4') if a in NAME.split('_')), ''); own = ('siegeworks', 'mill', 'bazaar', 'vidya', 'dock', 'lookout', 'walls', 'hallcourt', 'new8'); file = MODEL[base] if MODEL[base] in own or not age else {'a2': 'age2', 'a3': 'age3', 'a4': 'age4'}[age]
+if base == 'gate' and 'a5' in NAME: file, age = 'basalt_gate', 'a5'
 if base in ('gate', 'barracks', 'range', 'stable', 'elephantpen') and age == 'a4': file = 'age4_war'
 sys.argv = [file + '.py', OUT_, NAME]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit

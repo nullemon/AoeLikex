@@ -123,3 +123,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 07:26 City houses: the **eleven button pictures of the smithy** are finished: `new/ui/i_<name>.png` (88 x 88), all beside the older ones in `new/ui/look.jpg`, script `tools/blender/smithgains.py`. The cloths for all the other buildings are being drawn; they come next.
 - 08:05 City houses: **cloths for all buildings and ages** (99 whole and 99 wet), overview `new/cloths/all.jpg`, notes beside it. On the halls the windows and lattices are free now. The torn ones are being drawn and follow.
 - 08:06 City houses: correction: the pictures themselves come only with this push (the one before had only scripts and notes).
+- 08:09 City houses: cloths: now one picture for each building, as the newest answer says (wet and torn ones taken out again), and the fifth look of the gates added. **All ages are complete: 102 layers**, names and sizes checked against the manifest.

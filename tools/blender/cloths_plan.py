@@ -109,3 +109,5 @@ for a, xs, y0, y1, w, h in (('', [-1.0], 1.26, .44, .62, .16), ('_a2', [-1.42, -
     PLAN['dock%s_u' % a] = lambda C, a=a, xs=xs, y0=y0, y1=y1, w=w, h=h: Y(C, [-x for x in xs], y0, y1, w, h)
     PLAN['dock%s_r' % a] = lambda C, a=a, xs=xs, y0=y0, y1=y1, w=w, h=h: X(C, xs, -y0, -y1, w, h)
 put('sarai', y_([-.22], -1.20, -1.58, .56, .14), y_([.70], .86, .28, .50, .14), x_([.62], 1.12, 1.52, .44, .34))
+gate('x', {'_a5': [ban((x, -.58, 2.34), 'y', .46, 1.20, out=.06) for x in (-1.24, 1.72)]})
+gate('y', {'_a5': [ban((.58, y, 2.34), 'x', .46, 1.20, out=.06) for y in (-1.72, 1.24)]})
