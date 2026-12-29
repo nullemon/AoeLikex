@@ -12,6 +12,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 | Gagron (Maharana Sanga) | Medium | 1 | won: the battle itself at 17:42, then the camps | 48:59 |
 | Bayana (Maharana Sanga) | Medium | 1 | won: the battle itself at 22:27, then the camps | 49:56 |
 | The Cousin, Gudapura (Prithviraj Chauhan) | Medium | 1 | won: the battle itself at 17:50, then the camps | 51:47 |
+| The Last Gate, Ranthambore (Hammir Dev Chauhan) | Medium | 1 | won: the battle itself at 18:14, then the camps | 69:49 |
 
 ## Open match on Easy: won at the first try
 
@@ -155,7 +156,7 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 
 - **The road from Hindaun is unfair when it comes first.** The other roads are long; this one is so short that the riders are at the west gate about eleven seconds after they come out of the dust. The army stood in the middle, as the game had told me, and 7 of 10 were in before it had turned round. Three more, and the battle would have been lost after two minutes. Cause: `ROADS` and `NEWS` in `js/missions/sanga.js`; the order of the roads is drawn by lot. Not taking this road first would be enough.
 - **The Royal Hall fell while my 60 soldiers stood beside the village and did nothing.** They stood about 15 steps away, where new men gather. The word "Your Royal Hall is under attack" came six times, and I was busy with the market. A newcomer expects that men standing beside the hall defend it. A question for the owner, because it changes the battles: should soldiers without an order help when the hall near them is struck?
-- **The better one plays, the more camps one has to break.** The long war ends by the clock, at about 48 to 53 minutes, in all three battles. At Gagron I was quick and had to break eight camps in four armies; here I lost an army and a hall and needed only five camps. Nobody will understand that.
+- **The better one plays, the more camps one has to break.** A camp that falls before minute 48 of the game brings a new army with new camps; one that falls later does not. So the war ended at about 48 to 53 minutes in all three battles, however well I played. At Gagron I was quick and had to break eight camps in four armies; here I lost an army and a hall and needed only five camps. Nobody will understand that.
 - "Royal" (among the buildings) opens a second row, and only there one finds "Royal Hall". When the hall has just fallen, the button for it should be in the first row.
 
 ## The Cousin (Gudapura) on Medium: won at the first try
@@ -182,3 +183,34 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 - **Two halls stand side by side in the fort, both with a blue flag, and only one counts.** The first belongs to the families of Gudapura and cannot be struck; the second is the main house of a later camp, set down in the same fort. I searched for it for two minutes. A camp should not be pitched inside the fort that has just been won (`js/missions/goon.js`, the place of the camps).
 - **Eleven pictures of people make the names too small to read:** "Minister Kadambavasa" and "Bhuvanaikamalla" at 1280x720. Shorter names under the pictures ("Kadambavasa") would help.
 - 10 villagers died while the army broke the last camp. The bell that calls them into the hall is there, but nothing speaks of it in that moment.
+
+## The Last Gate (Ranthambore) on Medium: won at the first try
+
+| Time | What happened |
+|---|---|
+| 11:36 | The Sultan comes, on time. I have 66 soldiers behind the walls. |
+| 12:32 | The ramp of sandbags reaches the rocks below the western tower |
+| 13:13, 15:17, 17:04 | It burns three times, as soon as men stand on the wall above it |
+| 13:27 | The gate is broken |
+| 14:47 | "They come up out of the ground, inside the wall!" I had come too late with the oil. |
+| 15:54 | "The grain is gone. Ratipala and Ranamalla have led their men out." |
+| 18:07 | "Rain! The sandbags slide, and the lower camp stands in water." The first battle is won. |
+| 33:18 | The near camp falls, with 30 of my 43 men |
+| 33:30 to 62:00 | Half an hour without getting anywhere (see below) |
+| 61:06 | "The enemy is running short of men and food. His camps are weaker now. This is the time to strike!" |
+| 68:10 | The far camp falls |
+| 69:49 | The main camp falls: victory |
+
+**The best battle of all I played.** The ramp that grows, the grain that goes down, the tunnel, the two men nobody can trust, and at last the clouds in the south: something new every minute, and every line says what to do. The page at the end tells honestly that the fort fell in July 1301. Picture: `played94/lastgate-ramp.jpg`.
+
+**Fault, mended**
+
+1. **The question about the gathering point betrayed an enemy nobody had seen.** "No soldiers are chosen. New people would walk to the enemy" came at an empty spot in the dark of the forest. It now counts only enemies that are shown. Test in `played94.cjs`.
+
+**Not mended**
+
+- **Villagers sent to a tree close behind the wall walk out at the gate and round the whole fort, past the enemy.** The tree south of the hall is 10 steps away; the way there is ten times as long. About 40 of my villagers died on it in half an hour before I understood why. Inside the walls there is no wood at all. A line would help ("The way there leads out of the gate and round the fort"), or a few trees inside the walls. A question for the owner, because it changes the battle.
+- **After the first victory comes the longest and emptiest part.** From 33 to 61 minutes the same thing happened every four minutes: 12 men came, I lost as many as I had trained. The help of the country (260 gold, 250 wood) keeps one alive, but does not bring one forward. The line at 61:06 was the way out; it could come ten minutes earlier.
+- "They come to the village!" is said here too, though it is a fort.
+- "Muhammad Shah" and "Ranamalla" are very small under their pictures.
+- While the ramp is already near, the box in the corner says "10 of the king's men stand too close to Ratipala and Ranamalla" from the first second: the game itself had put them there.
