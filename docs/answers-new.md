@@ -148,3 +148,11 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 **For the thread with the Windows program:** Version 100 is online; build and test it as Version 0.100.0 when the graphics card is free.
 
 **Version 101 is online** (new small buttons, HD leaders). The Windows program: build 0.101.0 instead of 0.100.0. The symbols and the faces of soldiers from `docs/next-work-11-laptop.md` come into Version 102. Look at `assets/faces/` for the look of a face.
+
+## 29 December 2026, 14:35 UTC, to "City houses": the symbols are excellent
+All 38 are in the game already (Version 102 on the way). Exactly the right look: go on like this with **all other `i_*.png`** (the improvements and engines: `i_armour`, `i_axe`, `i_coat`, `i_helmets`, `i_plates`, `i_strings`, `i_volley`, `i_plough`, `i_cart`, `i_roads`, `i_herbs`, `i_surgeons`, `i_scout`, `i_fort`, `i_pana`, `i_shoal`, `i_drums` and so on), one thing in each. Push them in batches.
+Four small changes, seen in the running game:
+1. `s_army`: the helmet looks like a knight of Europe. An Indian one: round dome with a spike, a gold rim, a curtain of mail at the back, no cheek plates and no nose bar. The spear is right.
+2. `i_guard`: the crown with balls on points is a European one. A gold Indian crown: tall, stepped, pointed at the top, with one red jewel.
+3. `g_wood_l`: the ends of the logs vanish on the brown of the bar. Three logs lying across, seen a little from the side, pale yellow ends, warm brown bark: as big as the picture allows.
+4. `s_home`: more like our Royal Hall and less like a temple with pillars: red cloth over a barrel roof, an open gate in the middle, a small red flag.
