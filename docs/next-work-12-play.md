@@ -1,4 +1,4 @@
-# Job 12 for the laptop: play Version 103 like a hardcore gamer, at 10x speed
+# Job 12 for the laptop: play Version 104 like a hardcore gamer, at 10x speed
 
 The owner asked for this on 29 December: *play on my PC at 10x speed as a hardcore gamer and find the issues that gamers normally hate.*
 
@@ -9,6 +9,8 @@ The owner asked for this on 29 December: *play on my PC at 10x speed as a hardco
 | **City houses** | Open match on Hard, one rival, all four ages to the end; then one on Medium with three rivals and 300 people |
 | **City market** | Campaigns on Medium: Haldighati, Palkhed, Kanchi, each to the end; then Bhopal on Hard |
 | **Night of lamps** | Campaigns on Medium: Raichur, Khanwa, Pratapgad, each to the end; then First Steps as somebody who has never played |
+
+**New in Version 104, look at it closely:** no countdown any more; the enemy has a whole village with workers (does he grow, is he too strong or too weak, does a battle last 40 to 60 minutes?); Accessibility in the battle menu; the key `,`. Who has already begun with Version 103 finishes his battle and plays the next one on 104.
 
 **What gamers hate. Try each of these on purpose:**
 1. **Orders.** A soldier ignores an order, does it late, stops fighting, chases for ever, or stands by while his neighbour is hit. Right click on: a unit in a crowd, a wall, a gate, a ship, a gun, a man behind a house.
@@ -22,6 +24,6 @@ The owner asked for this on 29 December: *play on my PC at 10x speed as a hardco
 9. **Speed.** Frames per second with 200 people in one fight, with the whole map uncovered and after an hour. Write down the numbers.
 10. **Save, load, pause, leave, come back**, in the middle of a fight and in the middle of building.
 
-**Report** in `docs/writing/PLAY-V103-<thread>.md` on `claude/laptop-reports`, with small pictures. For each fault: what you did, what happened, what a gamer expects, the battle and the minute, how often out of how many tries, and how bad (*stops the game / makes angry / small*). The worst first. Say as well what was fun. Do not invent faults to fill the list, and do not mend anything yourself. Push after every battle, not only at the end.
+**Report** in `docs/writing/PLAY-V104-<thread>.md` on `claude/laptop-reports`, with small pictures. For each fault: what you did, what happened, what a gamer expects, the battle and the minute, how often out of how many tries, and how bad (*stops the game / makes angry / small*). The worst first. Say as well what was fun. Do not invent faults to fill the list, and do not mend anything yourself. Push after every battle, not only at the end.
 
 Locked, not to be reported as faults: symbols, faces, sounds, voices, layout of the bars, the start screen.

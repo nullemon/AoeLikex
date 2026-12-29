@@ -8,25 +8,22 @@
 
 ## 1. Where things stand
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
-- **Online: Version 103** (commit 4b247843; later commits only add papers).
-- **In work: Version 104, not online.** All its changes to the program are in `docs/continue/v104.patch`. To have them: `git apply --exclude=index.html docs/continue/v104.patch` on this branch, then set the version line in `index.html` (search `id="version"`) to "Version 104", then `python3 tools/stamp.py` (it writes the marks `?v=` of all files).
+- **Online: Version 104** (commit 005399c7; later commits only take the old credits film away and add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
   1. The Royal Hall, towers and forts reach everybody as far from their *walls* as they shoot (`wallward` in `js/game.js`). Before, six archers burnt down a hall unanswered.
   2. **No countdown** at the start of a battle or before the enemy's attacks. The button "The army is ready" stays; scouts say when he is near (`js/missions/village.js`, `goon.js`).
   3. **The enemy has a full village** (`js/missions/foevillage.js`): his people bring goods home, and mill, fields, houses, barracks, archery yard, stable, smithy, tower and market rise from them. Without workers or barracks he gets fewer new men.
   4. **Accessibility** (`js/access.js`), all off at first: captions, light when attacked, longer messages, read aloud, large letters, clear colours, less movement, Backspace stops the time, window edge does not move the map. Doors: battle menu, page Sound.
-  5. "Kang Way Games" on the start screen, no credits page (after the release delete assets/film/credits*).
+  5. "Kang Way Games" on the start screen, no credits page.
   6. The key `,` pressed twice goes to the army; the lamp waits until frames and faces are there; "There is no room for new people".
-- Still to do before it goes online: see 2.
 
 ## 2. Next steps, in this order
-1. Finish the checks of Version 104: `node tools/tests/<name>.mjs` for `foe_village hall_corner village_points worn_camp storm_camp goon camps_fall losing goes_on inside fort texts saves campaign shift_queue`, and `freedom 1/6 … 6/6`; in the browser `access.cjs clicks.cjs single_mouse.cjs newpages.cjs broken_play.cjs campaign_screens.cjs played94.cjs press_again.cjs memory.cjs names.cjs first_steps.cjs`. Known and accepted misses of `freedom`: forestkings archer, purandar1665 siege guns, narrai2 cannon, ranthambore_akbar archer.
-2. Balance with the enemy's village: the slow hand on Medium (`SHARE=1 node tools/tests/slowhand.mjs <file> slow 1 standard <battles>`) for khanwa pratapgad bhopal raichur hydaspes haldighati salher kanchi purandar1665 gogunda. All should be victories, 40 to 75 minutes long. Then some on Hard.
-3. Publish Version 104, check that the branch on GitHub has the same commit, tell the owner in plain words what is new.
-4. Take in what the laptop threads write (branch `claude/laptop-reports`, `docs/writing/PLAY-V103-*.md`) and mend it. The job they work on: `docs/next-work-12-play.md`.
+1. The tests, before every release: `node tools/tests/<name>.mjs` for `foe_village hall_corner village_points worn_camp storm_camp goon camps_fall losing goes_on inside fort texts saves campaign shift_queue freedom`; in the browser `access clicks single_mouse newpages broken_play campaign_screens played94 press_again memory names first_steps` (`.cjs`). Known and accepted in `freedom`: purandar1665 siegegun, narrai2 cannon, ranthambore_akbar archer.
+2. Balance with the enemy's village: on Medium ten battles were all won by the slow hand (44 to 73 minutes, purandar1665 83: a little long). Hard is still to be tried: `SHARE=1 node tools/tests/slowhand.mjs <file> slow 1 hard <battles>`.
+3. Every release: publish, check that the branch on GitHub has the same commit, tell the owner in plain words what is new.
+4. Take in what the laptop threads write (branch `claude/laptop-reports`, `docs/writing/PLAY-V10*.md`) and mend it. The job they work on: `docs/next-work-12-play.md`.
 5. Go on playing by hand like a hardcore gamer: 300 people at once, long sieges, saving in the middle of a fight. Mend what annoys.
 6. "Teaser shots recording" (laptop thread) builds the Windows program from the newest version.
-7. Forest kings: the archer who has no room (freedom test) was promised to the owner.
 
 **Waiting for the owner:** his yes to the line "A Game by Kang Way" under the title at the end of the opening film (letters: `python3 tools/blender/letters.py <dir> gameby`, 400 points wide, top at 247 of 1080); Steam sign-up and price; listening once on the iMac; typing "look for new jobs" in the laptop threads.
 **Later, only when he says so:** the eight "Coming soon" legends, phone, new weapons, achievements and cloud saves, cheat codes.
