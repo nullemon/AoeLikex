@@ -80,8 +80,8 @@ The table is made by `node tools/tests/losing.mjs table`, which begins each batt
 | Panipat: The Vanguard (`panipat_vanguard`) | village | Ali Quli Khan | - | camp or Royal Hall fallen and the leader badly wounded, or nobody left |
 | Ranthambore: The Guns of Ran (`ranthambore_akbar`) | village | Padshah Akbar | - | camp or Royal Hall fallen and the leader badly wounded, or nobody left |
 | The Ride to Gujarat (`ahmedabad_akbar`) | village | Padshah Akbar | - | camp or Royal Hall fallen and the leader badly wounded, or nobody left |
-| Haldighati: Raja Man Singh (`haldighati_amber`) | village | Raja Man Singh | - | camp or Royal Hall fallen and the leader badly wounded, or nobody left |
-| Gogunda: The Hungry Winner (`gogunda_amber`) | village | Raja Man Singh | - | Royal Hall fallen and the leader badly wounded, or nobody left |
+| Haldighati: Kunwar Man Singh (`haldighati_amber`) | village | Kunwar Man Singh | - | camp or Royal Hall fallen and the leader badly wounded, or nobody left |
+| Gogunda: The Hungry Winner (`gogunda_amber`) | village | Kunwar Man Singh | - | Royal Hall fallen and the leader badly wounded, or nobody left |
 | Ahmadnagar: Prince Murad (`ahmednagar_murad`) | village | Prince Murad | - | camp or Royal Hall fallen and the leader badly wounded, or nobody left |
 
 ## Old and new
@@ -137,7 +137,7 @@ These stood in the panel whenever a leader was chosen, and were the main fault.
 
 | Where | Old | New |
 |---|---|---|
-| Raja Man Singh at Haldighati (`akbar.js`) | If he is carried from the field, the army breaks. | Badly wounded, he is carried home and comes back while the camp or the Royal Hall stands. |
+| Kunwar Man Singh at Haldighati (`akbar.js`) | If he is carried from the field, the army breaks. | Badly wounded, he is carried home and comes back while the camp or the Royal Hall stands. |
 | Warning at 30 of 100 (`kit.js`), battles that begin with a tent | ... Bring the Samrat out of the fight at once, or the battle is lost. | ... Bring the Samrat out of the fight at once! |
 | The same warning at Sinhagad, when only one brother is left (there it is true) | ... out of the fight at once! | ... out of the fight at once, or the battle is lost. |
 | Plate of the last brother at Sinhagad (`leader.js`) | carried home when badly wounded. The battle is lost only when the Royal Hall has fallen too. | if badly wounded, the battle is lost. |

@@ -26,3 +26,6 @@
 ## Not sure
 
 - How it looks with real cloths. Whether a cloth on a broken wall should stay is a matter of taste; the limit is `HOLDS` in `js/cloths.js`.
+
+**Tried with the laptop's real cloths** (`new/cloths`, 102 layers, 29 December 2026; not put into the game here, they come with Version 95). Every entry has the same foot point as its building and the size of its file. Seen in a real match of the fourth age: both gates, one open and one shut, the dock, Siege Yard, Elephant Yard, Barracks and Royal Hall, in red and in blue. All of them sit right: `cloths-real.jpg`. Not seen: the fifth gate, the other three views of the dock, Smithy, Arogya and Sarai.
+The entries lie in `new/cloths/entries.json` and name the files without `cloth_` in front. They go into the group `"cloths"` of the manifest, and each `"file"` must become `cloth_<name>.png`.
