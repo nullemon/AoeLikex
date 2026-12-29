@@ -1573,7 +1573,7 @@ export const BUILDINGS = {
     desc: 'Smiths make better blades, arrows and armour for the whole army, one step in each age. It trains nobody.',
   },
   market: {
-    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true, sends: ['caravan'], // sends: only in open matches (js/trade.js)
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Market', 4: 'Royal Market' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true, sends: ['caravan'], // sends: only in open matches (js/trade.js)
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },
@@ -1678,7 +1678,7 @@ export const BUILDINGS = {
     desc: 'Big stones above the path. Put one man beside them and roll them down when the bend is full. Works once.',
   },
   stoneheap_rolled: {
-    name: 'Empty Log Rack', sight: 'stoneheap_rolled', size: 1, hp: 300, cost: {}, time: 10, los: 1, armor: 9, passive: true,
+    name: 'Empty Log Rack', sight: 'stoneheap_rolled', size: 1, hp: 300, cost: {}, time: 10, los: 14, /* the place still looks down on the bend: else the stones, and whom they met, would be lost in the dark the moment they roll */ armor: 9, passive: true,
     brief: 'It is empty. Its stones lie below the slope.',
     desc: 'The logs lie loose, and the stones are at the bottom of the slope.',
   },

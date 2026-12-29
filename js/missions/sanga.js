@@ -37,7 +37,7 @@ export const khatoli = {
     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: plain.with({ woods: 'plains', wells: 0, starts: [[48, 84], [58, 17]], sights: [['well', 65.5, 55.5], ['cart', 40.5, 99.5], ['cart', 50.5, 104.5], ['haystack', 38.8, 102.6], ['haystack', 68.5, 51.5], ['cow2', 70.5, 58.5], ['cart', 52.5, 13.5], ['haystack', 22.5, 96.5]] }),
   story: '<b>Maharana Sangram Singh</b>, called Sanga, was the ruler of Mewar. He had lost an eye long ago, in a quarrel with his own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army. His nobles were Afghans and good riders. So were the Maharana’s Rajputs. There was no wall here and no river to hide behind. Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana.',
-  hint: 'Gather, build and train an army in the camp. Then break the Sultan’s horsemen in the open field and keep Maharana Sanga safe.',
+  hint: 'Gather, build and train an army in the camp. Archer towers beside the banner break the charge of the Sultan’s horsemen, and one or two at home keep the village safe. Keep Maharana Sanga safe.',
 
   setup(g) {
     begin(g, { wave: 0, t: 16, said: 0, scars: 0, rage: 0, seen: 1, away: 0 });

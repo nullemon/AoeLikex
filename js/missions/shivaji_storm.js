@@ -16,7 +16,7 @@ const day = (g) => Math.min(DAYS, 1 + Math.floor(g.time / END * DAYS));
 
 export const purandar1665 = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'hot',
-  village: { standard: { war: { tire: 700 } }, hall: 'own', folk: [], guard: 0.6, most: 85, foe: 'Diler Khan', raises: { town: ['villager'], barracks: ['mavala', 'matchlockman'], range: ['archer'] } },
+  village: { standard: { war: { tire: 400, camp: 0.13, least: 5, most: 16, more: 0.24 } }, hall: 'own', folk: [], guard: 0.6, most: 85, foe: 'Diler Khan', raises: { town: ['villager'], barracks: ['mavala', 'matchlockman'], range: ['archer'] } },
   land: hill.with({ sights: [['well', 60.5, 89.4], ['haystack', 66.4, 86.5], ['neem_1', 66.5, 89.5], ['mango_2', 47.4, 85.5], ['tuft1', 50.4, 85.4], ['tuft2', 63.5, 86.5], ['shrub', 55.5, 89.6]], woods: 'hills', starts: [M.Fort, M.Camp], soil: [1.1, 0.9, 0.76], keep: () => true }),
   story: 'This was the hill where it had begun. Then a few heaps of stones had been enough. Now <b>Mirza Raja Jai Singh</b> of Amber had come for the emperor: a Rajput prince of more than fifty, who had led armies since his youth and did not lose his patience. With him were the Afghan <b>Diler Khan</b> and heavy guns. The fort was in the hands of <b>Murarbaji Deshpande</b>. The enemy would take the small fort, Vajragad, first. From there they could bring the guns to the wall of Purandar. Shivaji Maharaj was writing to Jai Singh. Every day that the fort held gave his words more weight.',
   hint: 'Gather, build and train soldiers first. Hold Vajragad as long as you can. When their guns are near the wall, attack them once with Murarbaji Deshpande.',

@@ -10,6 +10,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 | Open match, the same two on the Kaveri | Medium | 1 | won | 35:39 |
 | Dholpur (Maharana Sanga) | Medium | 1 | won, in the war for the camps | 53:03 |
 | Gagron (Maharana Sanga) | Medium | 1 | won: the battle itself at 17:42, then the camps | 48:59 |
+| Bayana (Maharana Sanga) | Medium | 1 | won: the battle itself at 22:27, then the camps | 49:56 |
 
 ## Open match on Easy: won at the first try
 
@@ -39,7 +40,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 - **The three new towns are the same thing three times.** They fall in one or two minutes each on Easy. What takes the time is the march. To me this was the dull part of the match: from 28:45 on nothing could go wrong any more. (`js/again.js`: on Easy the prince has 5 men, or a quarter of the player's.) One new town with twice the men would be better than three.
 - **A villager who gets three building orders one after the other builds only the last.** The other two sites stand there untouched, and nothing says so. Shift makes a row, but a newcomer does not know that.
 - **The goal at the left has no ground of its own.** When my army stood under it, the words lay over health bars and could hardly be read.
-- **"At most 60 can go at once"** comes at every press of Army, in a large fight every few seconds, and lies over the middle of the picture.
+- **"At most 60 can go at once"** came at every press of Army, in a large fight every few seconds, and lay over the middle of the picture. **Mended:** once a minute at most. Test `toldmost.mjs`.
 - Without a scout the way to the enemy is a guess. "North-east" was right, but I came past his town on the wrong side and found it only by the yellow ring on the small map.
 
 **What is good:** the town grows beautiful with each age; the evening light in the houses; the word about the march of the enemy; "Lost: 1 Stone Thrower" with the eye that leads there; the reasons why a house cannot stand here; the market explains itself.
@@ -125,4 +126,33 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 **Not mended**
 
 - **The long war is too long after a good victory.** The battle is over after seven minutes, the most beautiful ones. Then 31 minutes follow with eight camps in four armies, always the same work: march, break, march home, train. The headline "Break the main house of every camp: 3 of 3" was twice followed by "3 of 5", "5 of 7". A buyer feels cheated there: the number should say from the start that more will come. Two armies would be enough for a player who won the first battle. Not changed: battles stay as they are unless the owner says so (`js/missions/goon.js`).
-- In the war for the camps the Maharana marches with the army when one gives the order to all, although a word says that he stays out of danger. That word is meant for the "Army" button only.
+
+## Bayana on Medium: won at the first try, after the Royal Hall had fallen
+
+| Time | What happened |
+|---|---|
+| 14:01 | I begin six minutes early with 60 soldiers |
+| 14:15 | Dust on the road from Hindaun. 28 seconds later 7 of the 10 riders who may get in are in the fort. |
+| 15:21 to 19:30 | Three troops of riders beaten on the roads. "Only the wind" came twice. |
+| 21:10 | Abdul Aziz comes on the Agra road with two troops, and the soldiers of the fort come out. The best fight of all. |
+| 22:27 | His standard is taken, the first battle is won |
+| 26:36 | The near camp falls. I march on without waiting, and lose the whole army at the main camp. |
+| 37:07 | The Royal Hall falls |
+| 39:50, 40:59 | With 60 men I break two camps, then build a new hall |
+| 49:56 | Victory |
+
+**The dust is a fine idea.** Is it riders or the wind? One has to look, guess and go. Picture: `played94/bayana-agra-road.jpg`.
+
+**The fall of the hall was not the end**, exactly as the rule says. "The enemy believes that the war is over, and most of his men go home. Use the time: build a new Royal Hall!" That saved me, and I felt it was fair.
+
+**Faults**
+
+1. **When the hall is gone, Home went to a house before the fort, far from my village. Mended.** In the worst minute I did not find my own village again. Now Home goes to the houses of the village. Test in `played94.cjs`.
+2. **"At most 60 can go at once" at every press. Mended:** once a minute. Here it even said "the nearest 60 of 61".
+
+**Not mended**
+
+- **The road from Hindaun is unfair when it comes first.** The other roads are long; this one is so short that the riders are at the west gate about eleven seconds after they come out of the dust. The army stood in the middle, as the game had told me, and 7 of 10 were in before it had turned round. One more man of the next troop too many, and the battle is lost after two minutes. Cause: `ROADS` and `NEWS` in `js/missions/sanga.js`; the order of the roads is drawn by lot. Not taking this road first would be enough.
+- **The Royal Hall fell while my 60 soldiers stood beside the village and did nothing.** They stood about 15 steps away, where new men gather. The word "Your Royal Hall is under attack" came six times, and I was busy with the market. A newcomer expects that men standing beside the hall defend it. A question for the owner, because it changes the battles: should soldiers without an order help when the hall near them is struck?
+- **The better one plays, the more camps one has to break.** The long war ends by the clock, at about 48 to 53 minutes, in all three battles. At Gagron I was quick and had to break eight camps in four armies; here I lost an army and a hall and needed only five camps. Nobody will understand that.
+- "Royal" (among the buildings) opens a second row, and only there one finds "Royal Hall". When the hall has just fallen, the button for it should be in the first row.

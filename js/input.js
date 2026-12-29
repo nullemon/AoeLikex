@@ -148,13 +148,17 @@ export class Input {
     return out;
   }
   most(n, all) { return `At most ${MOST} can go at once` + (n ? `: the nearest ${n} of ${all} are chosen.` : '.'); } // the one wording for this limit
+  tellMost(n, all, more = '', ms = 6000) { // the same word again at every press only hides the fight: at most once a minute, and anew in every game
+    const now = performance.now(), l = this.toldMost; if (l && l.game === this.game && now - l.t < 60000) return;
+    this.toldMost = { game: this.game, t: now }; this.app.ui.toast(this.most(n, all) + more, 'bad', ms);
+  }
   // At most MOST of one's own people are chosen, and so sent, at once: of more the nearest to the middle of the view. With add, those chosen already stay and count. Says so, unless quiet.
   few(list, add, quiet) {
     const own = (e) => e.kind === 'unit' && e.owner === 0, s = this.view.selected, room = MOST - (add ? this.ownUnits().filter((e) => !list.includes(e)).length : 0), men = list.filter(own);
     if (men.length <= room) return list;
     const R = this.app.renderer, far = new Map(men.map((e) => { const [x, y] = R.project(e.x, e.y); return [e, add && s.has(e.id) ? -1 : Math.hypot(x - R.vw / 2, y - ((R.padTop || 0) + R.vh - (R.padBottom || 0)) / 2)]; }));
     const keep = new Set(men.sort((a, b) => far.get(a) - far.get(b) || a.id - b.id).slice(0, Math.max(0, room)));
-    if (!quiet) this.app.ui.toast(this.most(Math.max(0, room), men.length), 'bad', 6000);
+    if (!quiet) this.tellMost(Math.max(0, room), men.length);
     return list.filter((e) => !own(e) || keep.has(e));
   }
   // Of a troop the leader with whom the battle is lost is left out, however it was chosen (box, number, picture). Clicked alone, also with Shift, the leader is chosen.
@@ -278,7 +282,7 @@ export class Input {
         return;
       }
       this.updateGhost(p.x, p.y);
-      if (!touch) { const on = !v.placing.ok && this.entityAt(p.x, p.y), own = on && on.owner === 0 && on.kind === 'building' && on.built && on.type !== 'farm' && !on.def.line && !on.def.door && Math.hypot(on.x - (v.placing.tx + (BUILDINGS[v.placing.type].w || BUILDINGS[v.placing.type].size) / 2), on.y - (v.placing.ty + (BUILDINGS[v.placing.type].h || BUILDINGS[v.placing.type].size) / 2)) < on.size * 0.6; /* a click right on a house of his own means that house: he has forgotten the plan in his hand */ if (own) { this.stopPlacing(); this.click(on, false, p.x, p.y); } else this.place(); }
+      if (!touch) { const on = !v.placing.ok && this.entityAt(p.x, p.y), own = on && on.owner === 0 && on.kind === 'building' && on.built && on.type !== 'farm' && !on.def.line && !on.def.door && Math.hypot(on.x - (v.placing.tx + (BUILDINGS[v.placing.type].w || BUILDINGS[v.placing.type].size) / 2), on.y - (v.placing.ty + (BUILDINGS[v.placing.type].h || BUILDINGS[v.placing.type].size) / 2)) < on.size * (v.placing.miss ? 9 : 0.6); /* at the second try beside a refused plan every click on a house of his own means the house; a click right on a house of his own means that house: he has forgotten the plan in his hand */ if (own) { this.stopPlacing(); this.click(on, false, p.x, p.y); } else { if (on && on.owner === 0 && on.kind === 'building') v.placing.miss = 1; this.place(); } }
       return;
     }
     const ent = this.entityAt(p.x, p.y, touch);
@@ -484,7 +488,10 @@ export class Input {
     if (!go.length || (!b.fled && !g.shelters(b))) return false;
     if (b.fled) { this.shut(go, b); return false; } // they walk up to it
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return true; }
-    g.cmdEnter(go, b);
+    // Of soldiers only as many as find room go in, the nearest; the others stay where they are. One slip of the hand must not make a whole army vanish into the houses (Ahmadnagar).
+    const men = go.filter((u) => u.type !== 'villager').sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)), free = Math.max(0, b.def.room - (b.guests ? b.guests.length : 0) - (go.length - men.length)), out = new Set(men.slice(free));
+    if (out.size) this.app.ui.toast(`${men.length - out.size || 'None'} of them find${men.length - out.size === 1 ? 's' : ''} room inside. The others stay where they are.`, '', 5000);
+    g.cmdEnter(go.filter((u) => !out.has(u)), b);
     for (const u of rest) {
       if (u.type !== 'villager') g.cmdMove([u], b.x, b.y);
       else if (b.hp < b.maxHp) g.cmdBuild([u], b);

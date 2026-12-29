@@ -409,12 +409,19 @@ export class Bits {
     for (const [p, f] of this.fly) if (p.done) { this.fly.delete(p); if (game.visibleAt(p.tx, p.ty)) this.land(game, p, f); }
   }
   at(p, f, k) {
+    if (p.roll) return [p.sx + (p.tx - p.sx) * k, p.sy + (p.ty - p.sy) * k, Math.abs(Math.sin(k * Math.PI * (3 + p.roll % 3))) * 0.55 * (1 - k * 0.7)]; // it leaps down the slope, close to the ground
     const e = f.end, ex = e ? e.x : p.tx, ey = e ? e.y : p.ty, ez = e ? e.z : f.lost ? 0.05 : 0.6;
     const [x, y, z] = f.s || [p.sx, p.sy, f.z0]; // from above an arrow flies flatter
     return [x + (ex - x) * k, y + (ey - y) * k, z * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.lob ? Math.min(4.5, p.dur * 2.6) : p.def.projectile === 'ball' ? 0.12 : f.s ? Math.min(0.6, p.dur * 0.8) : Math.min(1.5, p.dur * 1.9)) * f.bow];
   }
 
   // ---------------------------------------------------------------- drawing
+  // A stone of a heap that rolls down (Purandar): turned as it goes, its shadow under it.
+  boulder(ctx, p, f) {
+    const l = this.cells.boulder, X = (f.x - f.y) * HW, Y = (f.x + f.y) * HH; if (!l) return;
+    ctx.globalAlpha = 0.34; ctx.fillStyle = '#0c100a'; ctx.beginPath(); ctx.ellipse(X + 5 + f.z * 6, Y + 2, 11, 5, 0, 0, TWO); ctx.fill(); ctx.globalAlpha = 1;
+    this.put(ctx, this.cell('boulder', (p.roll % 3) * 8 + Math.floor(p.t * 13 + p.roll) % 8), f.x, f.y, f.z + 0.12);
+  }
   put(ctx, f, x, y, z = 0) { this.R.blit(ctx, f, (x - y) * HW, (x + y) * HH - z * UP); }
   // Stains, chips at rest and arrow shadows: on the ground, under everything.
   ground(ctx, game) {
@@ -478,6 +485,7 @@ export class Bits {
   }
   flying(ctx, game) {
     for (const [p, f] of this.fly) {
+      if (p.roll && f.x !== undefined && p.t > 0) { if (!f.dust || p.t - f.dust > 0.16) { f.dust = p.t; this.puff(f.x, f.y, 0.5, 'earth', true); } this.boulder(ctx, p, f); continue; }
       if (f.x === undefined || p.t <= 0 || !game.visibleAt(f.x, f.y)) continue;
       if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, p.def.lob ? [0.72, 0.68, 0.6] : [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
       let best = 0; for (let k = 1; k < PITCH.length; k++) if (Math.abs(PITCH[k] - f.pitch) < Math.abs(PITCH[best] - f.pitch)) best = k;

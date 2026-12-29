@@ -1,4 +1,5 @@
 // Shivaji, chapters 1 and 3: Purandar (1648) and Kolhapur (1659). Facts and sources: docs/campaigns.md, section 6.
+import { UNITS } from '../data.js';
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, march, quarter, tough } from './shivaji_land.js';
@@ -9,6 +10,7 @@ const M = hill.marks, FORT = tiles(M.Fort), CAMP = tiles(M.Camp), PATH = hill.ro
 const HEAPS = [['Stones1', 'Bend1', 'first'], ['Stones2', 'Bend2', 'second'], ['Stones3', 'Bend3', 'third']].map(([a, b, name]) => ({ at: tiles(M[a]), bend: tiles(M[b]), name }));
 const WAVES = [{ swordsman: 12, spearman: 5 }, { swordsman: 15, spearman: 5, archer: 5 }, { swordsman: 16, spearman: 5, matchlockman: 4 }], WAIT = [45, 44, 48]; // the attacks, and how long each lets you wait
 const SECOND = [{ swordsman: 5, spearman: 2 }, { swordsman: 7, archer: 2 }, { swordsman: 8, matchlockman: 2 }], BEHIND = 46; // the second line of each attack, so many seconds behind the first
+const alone = (g) => HEAPS.filter((h, k) => g.task.heaps?.[k] && !near(g, 0, h.at, 3).length && !(g.time - (g.task.sent?.[h.name] ?? -99) < 25)), spare = (g) => soldiers(g, 0).filter((u) => u.heap === undefined && !u.def.hero && !HEAPS.some((h) => far(u, h.at) < 3) && !(u.order && u.order.t === 'attack')); // heaps with nobody beside them, and who may go there
 const TENTS = [[-4, -3], [4, -4], [-4, 5]];
 const REACH = 6.6, onBend = (g, h) => soldiers(g, 1).filter((u) => far(u, h.bend) < REACH).length; // how far the stones of a heap strike round its bend, and how many soldiers stand there
 
@@ -38,6 +40,7 @@ export const purandar = {
 
   judge(g) {
     tough(g, 1.15);
+    if (g.task.fall && g.time >= g.task.fall.t) { const h = HEAPS[g.task.fall.k]; g.task.fall = null; g.mission.strike(g, h); }
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are at the foot of the hill. Put one man beside each heap of stones. Below each heap a golden ring marks its bend: roll the stones when many soldiers are inside it.'); }
     const climb = foes.filter((u) => u.wave), up = T.wave && !T.beaten;
@@ -79,13 +82,19 @@ export const purandar = {
     mend(g);
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.held > 20) { T.end = 'fort'; g.over = 'defeat'; } else if (us.length < 4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.burnt >= TENTS.length) { T.end = 'burnt'; g.over = 'victory'; } else if (T.last && g.time > T.last + DAYLIGHT) { T.end = 'evening'; g.over = 'defeat'; }
   },
-  acts(g) { return HEAPS.flatMap((h, k) => (g.task.heaps[k] && near(g, 0, h.at, 3).length ? [{ key: 'heap' + k, label: `Stones on the ${h.name} bend: ${onBend(g, h)} there` }] : [])); },
+  acts(g) { return HEAPS.flatMap((h, k) => (g.task.heaps[k] && near(g, 0, h.at, 3).length ? [{ key: 'heap' + k, label: `Stones on the ${h.name} bend: ${onBend(g, h)} there` }] : [])).concat(alone(g).length && spare(g).length ? [{ key: 'watch', label: alone(g).length > 1 ? 'Send a man to each heap' : `Send a man to the ${alone(g)[0].name} heap` }] : []); },
   rings: (g) => HEAPS.flatMap((h, k) => (g.task.heaps[k] ? [{ x: h.bend.x, y: h.bend.y, r: REACH, bad: onBend(g, h) > 7, name: `${h.name[0].toUpperCase()}${h.name.slice(1)} bend` }] : [])), // where the stones of each heap strike: red when the bend is full
   act(g, key) {
+    if (key === 'watch') { for (const h of alone(g)) { const u = spare(g).sort((a, b) => far(a, h.at) - far(b, h.at))[0]; if (!u) return; g.cmdMove([u], h.at.x, h.at.y + 1, false); g.task.sent = { ...g.task.sent, [h.name]: g.time }; } return; }
     const T = g.task, k = +key.slice(4), h = HEAPS[k], b = h && g.byId.get(T.heaps[k]); if (!b || !near(g, 0, h.at, 3).length) return;
     if (!onBend(g, h) && !(T.sure?.k === k && g.time - T.sure.t < 8)) { T.sure = { k, t: g.time }; say(g, `Nobody is on the ${h.name} bend now, and each heap works only once. Press again to roll it all the same.`, true); return; }
-    T.heaps[k] = 0; const [x, y] = [Math.floor(b.x), Math.floor(b.y)]; g.stand(b, false); b.dead = true; calm(raise(g, 'stoneheap_rolled', 0, x, y)); let n = 0;
-    for (const u of soldiers(g, 1)) if (far(u, h.bend) < REACH) { n++; g.damage({ atk: 95, cls: 'gun' }, 0, null, u); if (!u.dead) { u.path = null; u.order = { t: 'wait', left: 2.5 }; } }
+    T.heaps[k] = 0; const [x, y] = [Math.floor(b.x), Math.floor(b.y)]; g.stand(b, false); b.dead = true; calm(raise(g, 'stoneheap_rolled', 0, x, y)); T.fall = { k, t: g.time + 1.5 };
+    for (let n = 0; n < 11; n++) { const w = n * 2.4, r = REACH * 0.8 * Math.sqrt((n + 0.5) / 11), tx = h.bend.x + Math.cos(w) * r, ty = h.bend.y + Math.sin(w) * r; g.projectiles.push({ sx: h.at.x, sy: h.at.y, sz: 1, x: h.at.x, y: h.at.y, z: 1, tx, ty, id: 0, t: -n * 0.09, dur: 1.25 + (n % 3) * 0.15, def: UNITS.mahashila, owner: 0, srcId: 0, roll: n + 1 }); } // the stones themselves, seen all the way down
+    g.events.push({ type: 'collapse', x: h.at.x, y: h.at.y, owner: 0, size: 1 });
+  },
+  // They have come down on the bend.
+  strike(g, h) {
+    let n = 0; for (const u of soldiers(g, 1)) if (far(u, h.bend) < REACH) { n++; g.damage({ atk: 95, cls: 'gun' }, 0, null, u); if (!u.dead) { u.path = null; u.order = { t: 'wait', left: 2.5 }; } }
     g.events.push({ type: 'collapse', x: (h.at.x + h.bend.x) / 2, y: (h.at.y + h.bend.y) / 2, owner: 0, size: 2 }, { type: 'collapse', x: h.bend.x, y: h.bend.y, owner: 0, size: 3 });
     say(g, n > 7 ? 'The stones leap down the slope and sweep the bend clean!' : n ? `The stones go down. ${n === 1 ? 'One man was' : n + ' men were'} on the bend.` : 'The stones roll over an empty path.', !n);
   },

@@ -23,7 +23,7 @@ const WORKS = [ // what the cousin holds outside the walls
 const DAY = { easy: 720, standard: 660, hard: 570 }, START = { easy: 50, standard: 42, hard: 28 };
 export const gudapura = {
   names: ['Prithviraj Chauhan', 'Nagarjuna Chauhan'], flags: ['chauhan', null], weather: 'fair', nobuild: true, notrain: true, aged: 60, // both sides are Chauhans; the flag of the house flies over its king
-  village: { standard: { war: { tire: 1100 } }, most: 85, foe: 'Nagarjuna Chauhan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 700 } }, most: 85, foe: 'Nagarjuna Chauhan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: plain.with({ // the real ground of Gurugram (tools/geo/places/gudapura.json); that this was Gudapura is likely, not certain, and the plan of the fort is ours
     woods: 'dry', starts: [slant(116, 0), [32, 32]], soil: [1.05, 0.98, 0.9],
     sights: [['well', 40.5, 62.5], ['cart', 44.5, 65.5], ['cow2', 46.1, 66.6], ['haystack', 6.5, 48.5], ['haystack', 7.6, 53.5], ['cow', 14.5, 56.5], ['cow3', 17.5, 58.5], ['well', 55.5, 12.5], ['haystack', 53.5, 10.5], ['herostone', 28.5, 53.5], ['peafan', 66.5, 60.5], ['cow', 71.5, 40.5]],

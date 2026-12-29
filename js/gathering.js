@@ -1,6 +1,6 @@
 // WHERE NEW SOLDIERS GATHER. Nobody has set a flag: the men of a house go to open ground beside it as the player looks at it, a little farther off. Never before its picture or its door,
 // so that a click meant for the house finds the house; never in a gate or right before one, on a field, or on the way of the carts. A gathering point of the player's own counts always (js/game.js, spawn).
-//   groundOf(game, house, full){ x, y, i, j, r, t, not }: the middle of the ground, r steps free to each side, kept for a minute in house.ground, not in a saved game; null: there is none
+//   groundOf(game, house, full){ x, y, i, j, r, t, not }: the middle of the ground, r steps free to each side, kept for a minute in LATELY, not in a saved game; null: there is none
 //   before(house, x, y)        would a man on x, y stand before the house: on its picture or on the ground before its door?
 //   rows(yard)                 the places in the rows on that ground, the front row first, as Game.placeInRow fills them
 // Seen by the player x - y goes to the right and x + y comes nearer; a house of n tiles is 2n wide and 2n deep in these steps.
@@ -35,8 +35,9 @@ function steps(g, b) {
   return (i, j) => { const a = i - x0, c = j - y0; return a < 0 || c < 0 || a >= W || c >= W ? -1 : far[c * W + a]; };
 }
 const open = (i, j, r, free) => { for (let y = j - r; y <= j + r; y++) for (let x = i - r; x <= i + r; x++) if (!free(x, y)) return false; return true; };
+const LATELY = new WeakMap(); // house: the ground it had last; found again after a game is opened
 export function groundOf(g, b, full = false) { // full: the ground he had has no place left
-  const M = g.map, bare = (i, j) => M.inside(i, j) && M.passable(i, j) && !M.occ[M.idx(i, j)], old = b.ground; if (old && !full && g.time - old.t < 60 && g.time >= old.t && open(old.i, old.j, old.r, bare)) return old;
+  const M = g.map, bare = (i, j) => M.inside(i, j) && M.passable(i, j) && !M.occ[M.idx(i, j)], old = LATELY.get(b); if (old && !full && g.time - old.t < 60 && g.time >= old.t && open(old.i, old.j, old.r, bare)) return old;
   delete b.yard; /* so it was called in older saved games */ const not = kept(g, b.owner, b.x, b.y), walk = steps(g, b), free = (i, j) => bare(i, j) && !not.has(M.idx(i, j)), own = g.active.filter((e) => e !== b && e.kind === 'building' && !e.dead && e.built && e.owner === b.owner && (e.def.trains || e.def.studies) && Math.hypot(e.x - b.x, e.y - b.y) < REACH + 12);
   if (full) for (const u of g.active) if (u.kind === 'unit' && !u.dead && u.owner === b.owner && !u.housed) { const o = u.order && (u.order.t === 'move' || u.order.t === 'amove') ? u.order : u; not.add(M.idx(Math.floor(o.x), Math.floor(o.y))); }
   const foes = g.mission ? g.active.filter((u) => u.kind === 'unit' && u.owner > 0 && !u.dead && !u.fled && g.foe(u.owner, b.owner) && Math.hypot(u.x - b.x, u.y - b.y) < REACH + 16) : []; // in a battle nobody walks towards the enemy by himself
@@ -48,7 +49,7 @@ export function groundOf(g, b, full = false) { // full: the ground he had has no
       for (const p of men) { if (own.some((e) => before(e, p[0], p[1], 3))) v += 1.2; v += g.veiled(Math.floor(p[0]), Math.floor(p[1])) * 0.4; if (v >= low) break; }
       if (v >= low || foes.some((u) => Math.hypot(u.x - y.x, u.y - y.y) < 15)) continue; low = v; best = { ...y, i, j, t: g.time, by: strict };
     }
-    if (best) { best.not = not; return (b.ground = best); }
+    if (best) { best.not = not; LATELY.set(b, best); return best; }
   }
   return null;
 }

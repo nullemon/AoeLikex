@@ -305,12 +305,15 @@ export class Game {
   canPlace(owner, type, tx, ty, unseen = false, alone = unseen) { // alone: the Royal Hall without its court, on its old plot. A battle that is laid out (unseen) names the corner of the hall itself, see addBuilding
     if (alone && BUILDINGS[type].plan) { for (let j = ty; j < ty + 4; j++) for (let i = tx; i < tx + 4; i++) if (!this.tileFree(owner, BUILDINGS[type], i, j, unseen)) return false; return true; }
     const def = BUILDINGS[type], w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size; if (def.wharf) return !yardBar(this, owner, tx, ty);
+    if (owner === 0 && !unseen && this.heapNear(tx, ty, w, h)) return false;
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) if (!(def.plan && def.plan[j - ty][i - tx] === ' ') && !this.tileFree(owner, def, i, j, unseen)) return false;
     return true;
   }
+  // A battle with heaps of stones (Purandar): nothing is built round them, or it would hide them and take the clicks.
+  heapNear(tx, ty, w, h) { return !!this.task?.heaps && [].concat(this.task.heaps).some((id) => { const b = this.byId.get(id); return b && !b.dead && b.type === 'stoneheap' && b.x > tx - 3 && b.x < tx + w + 3 && b.y > ty - 3 && b.y < ty + h + 3; }); }
   // In words, for the player: what stands in the way of a building here.
   whyNot(owner, type, tx, ty, told) { // told: unseen ground whose nature is plain, since all round it is seen (js/render.js round)
-    const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size, bad = new Set(); if (def.wharf) return yardBar(this, owner, tx, ty) || 'Nobody can build there';
+    const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size, bad = new Set(); if (def.wharf) return yardBar(this, owner, tx, ty) || 'Nobody can build there'; if (this.heapNear(tx, ty, w, h)) return 'Keep the ground round the heap of stones free';
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) {
       if ((def.plan && def.plan[j - ty][i - tx] === ' ') || this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);

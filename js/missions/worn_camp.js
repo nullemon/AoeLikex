@@ -34,7 +34,8 @@ function burn(g, C, base) {
 // The line of the goals. all: its men now.
 export function lineOf(g, C, all) {
   const b = g.byId.get(C.hall); if (!b || b.dead) return null; const house = `main house ${Math.ceil(b.hp / b.maxHp * 100)}%`;
-  return held(g, C) ? `${big(nameOf(C))} under attack: ${house}, ${all} of ${Math.max(all, C.had)} men left${C.more > 0 ? `, ${C.more} small troop${C.more > 1 ? 's' : ''} still on the way` : ''}` : `${big(nameOf(C))}: ${house}, ${all} men`;
+  const bows = !all && g.active.some((e) => e.kind === 'building' && e.owner === 1 && !e.dead && !e.fled && e.type === 'tower' && e.built && far(e, b) < 14);
+  return held(g, C) ? `${big(nameOf(C))} under attack: ${house}, ${all} of ${Math.max(all, C.had)} men left${C.more > 0 ? `, ${C.more} small troop${C.more > 1 ? 's' : ''} still on the way` : ''}` : `${big(nameOf(C))}: ${house}, ${bows ? 'no men, but its tower still shoots' : `${all} men`}`;
 }
 // Men who help a camp come out of another one. Gives those who go: half of its guard at the most.
 export function lend(g, from, n) {

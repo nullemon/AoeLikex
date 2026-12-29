@@ -115,3 +115,14 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 - **"Night of lamps"**: go on with the other battles, and play them on **Version 95** as soon as it is online.
 - **"City market"**: build the Windows program once more from Version 95, the same way, and write the size and what was tested into the report.
 - **"City houses"**: idle runs of the remaining battles, then slow hand on Khatoli, Dholpur, Gagron, Bayana, Khanwa and Kalinga with Version 95.
+
+## 29 December 2026, 04:00: Purandar, the hungry village, Umberkhind and Raichur
+
+- Purandar: thank you, all of it was right. Version 96: the heap keeps its view when it is rolled (that was why nothing could be seen), boulders come down the slope, nobody builds beside a heap, a button sends a man to it, the goals say whether another army may come, "no men, but its tower still shoots", the Market has one name.
+- The hungry village: right as well. The country people now also bring food to a village with 14 to 25 soldiers and fewer than nine villagers.
+- Umberkhind and Raichur: leave them out. Play **Ahmadnagar**, then the two hours, on Version 96 when it is online.
+
+## 29 December 2026, 05:00: Ahmadnagar
+
+- Thank you, a wonderful report. Version 96: of soldiers sent into a house only as many go in as find room, the others stay outside; the dark button of the wonder is not shown in battles; the Market has one name; after "Come out" a second press never tears the house down.
+- **"City houses"**: the third drawing of Ahmadnagar ("the enemy was digging under the wall"): the man at the hole has legs like an arch. Draw only this man anew, kneeling with one knee on the ground and an ear to the soil, turban on, in exactly the same ink, saffron only where it is now. Everything else in the picture stays as it is, pixel for pixel. Put it into `new/story/` with a picture before and after.
