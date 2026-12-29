@@ -43,7 +43,7 @@ const breathing = (g, T) => { const s = Math.ceil((T.eat || 0) - g.time), m = Ma
 
 export const tarain2 = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
-  village: { guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 1100 } }, guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: ground.with({ // the same plain as a year ago, a little south of it the camp
     woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92],
     sights: [['well', ...slant(110, 11).map((v) => Math.floor(v) + 0.5)], ['cart', 65.5, 57.5], ['cow2', 67.1, 58.6], ['cart', 62.5, 64.5], ['haystack', 60.5, 66.5], ['haystack', 47.5, 65.5], ['herostone', ...slant(80, -14).map((v) => Math.floor(v) + 0.5)], ['log1', 52.5, 57.5], ['herostone', ...slant(77, 17).map((v) => Math.floor(v) + 0.5)]],
