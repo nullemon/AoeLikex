@@ -141,10 +141,14 @@ const app = {
   },
   goHome(choose) {
     const g = this.game;
-    const town = g.active.find((e) => e.owner === 0 && (e.type === 'town' || e.type === 'camp') && !e.dead && !e.fled) || g.ents.find((e) => e.owner === 0 && !e.dead);
+    const town = g.active.find((e) => e.owner === 0 && (e.type === 'town' || e.type === 'camp') && !e.dead && !e.fled) || this.middle(g) || g.ents.find((e) => e.owner === 0 && !e.dead);
     if (town) this.renderer.centerOn(town.x, town.y);
     const men = choose && [...this.view.selected].some((id) => { const e = g.byId.get(id); return e && e.type === 'villager' && e.owner === 0; }), now = performance.now(), again = now - (this.homeT ?? -1e9) < 1500; if (choose) this.homeT = now; // villagers who are chosen stay chosen, to be sent to work there; a second press at once chooses the hall
     if (town && choose && (!men || again) && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
+  },
+  middle(g) { // no hall any more: the house in the middle of the own village, not any house of the country far away (in Bayana the first one stands before the fort)
+    const own = g.active.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.fled && !e.def.wall), n = (b) => own.reduce((s, e) => s + (Math.hypot(e.x - b.x, e.y - b.y) < 14 ? (e.def.trains ? 6 : e.type === 'house' ? 1 : 2) : 0), 0);
+    let best = null, most = 0; for (const b of own) { const k = n(b); if (k > most) { most = k; best = b; } } return best;
   },
   goTo(men) { // the view goes to them: there where most of them stand together
     let best = null, most = 0; const step = Math.max(1, Math.floor(men.length / 60)); for (let k = 0; k < men.length; k += step) { const n = men.filter((e) => Math.hypot(e.x - men[k].x, e.y - men[k].y) < 9).length; if (n > most) { most = n; best = men[k]; } }
