@@ -112,3 +112,9 @@ Pictures a second, one run each, nothing else running: new match 147; the 45-min
 Not looked at: the new water (no river or sea in my pictures); and as for Version 105.
 
 **Built again at 04:20 with the new recipe (e374239).** `SOURCES.txt` lies beside the program; the version 0.106.0 now comes from the branch itself. The same automatic tests: all good, no errors. Pictures a second: new match 144; town in the rain 88 standing, 129 moving. The owner's folder is unchanged.
+
+## Version 107 (efe5c7e), 30 December, about 04:50
+
+Built by "Teaser shots recording". 1060 MB. It calls itself 0.107.0 (set only in my copy; the branch says 0.106.0). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens, the land in view is bright; the owner's folder is unchanged.
+Pictures a second, one run each, nothing else running: new match 177; the 45-minute town in the rain 71 standing (slowest 1 % 30 ms, longest 53), 110 moving (27 ms, longest 55).
+Not looked at: known land out of sight (the lighter veil), gathering clouds, the new water; and as for Version 105.
