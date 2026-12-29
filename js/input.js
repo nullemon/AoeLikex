@@ -102,12 +102,26 @@ export class Input {
       else if (e.built && !e.def.walkable) tall = this.app.sprites.tallness(e) - e.size * 9;
       if (dy <= tall) return e;
     }
-    return null;
+    return this.peep(px, py);
+  }
+  // Rocks, gold and fruit that look out over a roof: only their upper edge is seen, and that must be enough for a click.
+  peep(px, py) {
+    const g = this.game, R = this.app.renderer, z = R.cam.zoom, [wx, wy] = R.pick(px, py), i = Math.floor(wx), j = Math.floor(wy); let best = null, low = 1e9;
+    for (let y = j; y < j + 4; y++) for (let x = i; x < i + 4; x++) {
+      const e = g.map.inside(x, y) && g.byId.get(g.map.occ[g.map.idx(x, y)]); if (!e || e.kind !== 'node' || e.res === 'wood' || e.dead || !g.shown(e)) continue;
+      const [sx, sy] = R.project(e.x, e.y), d = Math.abs(px - sx); if (d <= 26 * z && py >= sy - this.app.sprites.tallness(e) * z - 3 && py <= sy && d < low) { low = d; best = e; }
+    }
+    return best;
   }
   // An old pipal, banyan or khejri under the pointer: its name
   holy(px, py) {
     const R = this.app.renderer, z = R.cam.zoom, g = this.game, m = flora(g.map).marks.find((o) => { if (!o.holy || !g.exploredAt(o.x, o.y)) return false; const [x, y] = R.project(o.x, o.y), f = this.app.sprites.man.nodes[o.name], h = f ? f.ay * 0.4 : 60; return Math.abs(px - x) < h * 0.55 * z && py > y - h * z && py < y + 12 * z; });
     return m && (/banyan/.test(m.name) ? 'banyan' : /peepal/.test(m.name) ? 'pipal' : 'khejri');
+  }
+  // A house of the villages in the wide country (js/flora.js): it looks like a house of the first age and is nobody's.
+  hut(px, py) {
+    const R = this.app.renderer, z = R.cam.zoom, g = this.game;
+    return flora(g.map).marks.some((m) => { if (m.name !== 'hut' || !g.exploredAt(m.x, m.y)) return false; const [x, y] = R.project(m.x, m.y); return Math.abs(px - x) < 42 * z && py > y - 78 * z && py < y + 24 * z; });
   }
   // A stack of straw (js/flora.js) looks like food and is none.
   straw(px, py) {
@@ -329,7 +343,7 @@ export class Input {
       }
       this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
-      this.app.ui.toast(`New people from the ${blds[0].def.name} will gather here`);
+      this.app.ui.toast(blds[0].type === 'town' && blds[0].rally?.res ? 'New villagers will go to work here' : `New people from the ${blds[0].def.name} will gather here`); // on a grove, a tree, a rock or a mine they begin by themselves
       return;
     }
     if (!front && g.mission && !(ent && ent.owner === 0) && !this.shift && units.some((u) => u.type !== 'villager')) ent = this.prize(px, py) || ent;

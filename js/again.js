@@ -20,9 +20,11 @@ function place(g, from) { // open ground with goods near, far from the player's 
   for (const [, c] of all) { if (tried.some((q) => far(q, c) < 12)) continue; tried.push(c); if (tried.length > 10) break; map.findPath(from.x, from.y, { x: c.x + 0.5, y: c.y + 0.5 }); if (map.reached) return c; }
   return null;
 }
+// Whether a new town may still follow when the last one falls: nobody is promised the victory before (js/tidings.js).
+export const mayCome = (g) => !(g.time > LONG || (g.again || 0) >= TIMES || g.map.land.own || g.rules?.short);
 // Asked when the player would win (js/game.js, checkVictory). True: the match goes on.
 export function again(g) {
-  if (g.time > LONG || (g.again || 0) >= TIMES || g.map.land.own || g.rules?.short) return false;
+  if (!mayCome(g)) return false;
   const o = g.sides > 2 ? g.lastFell || g.against[0].at(-1) : 1, from = g.active.find((e) => e.owner === 0 && e.kind === 'building' && e.type === 'town' && !e.dead) || g.active.find((e) => e.owner === 0 && !e.dead), at = from && place(g, from); if (!at) return false;
   const hall = raise(g, 'town', o, at.x - 2, at.y - 2); if (!hall) return false; const p = g.players[o], lv = g.difficulty, k = 1 + (g.again || 0) * 0.35; g.again = (g.again || 0) + 1; g.fallen[o] = false; g.map.starts[o] = { ...g.map.starts[o], x: Math.floor(hall.x), y: Math.floor(hall.y) };
   for (const e of [...g.active]) if (e.owner === o && e.kind === 'building' && !e.dead && e !== hall && far(e, hall) > 25) g.kill(e); // the last huts of the old town are given up

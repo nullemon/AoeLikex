@@ -85,6 +85,7 @@ const CROPS = { caravan: [0, 0, 78, 108], vaidya: [0, 3, 42, 31], javelin: [1, 3
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
   lodihorse: [0, 4, 66, 48], gujarathorse: [0, 4, 66, 48], malwahorse: [0, 4, 66, 48], mewatihorse: [0, 4, 66, 48], camelgun: [0, 4, 80, 58],
 };
+const SMALL = { stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90] }; // as long as the great pictures (js/bigsiege.js) are not there: else the small machine is lost in the middle of its button
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
@@ -601,7 +602,7 @@ export class Sprites {
     if (this.icons.has(key)) return this.icons.get(key);
     const S = wide ? 272 : 120, T = wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long
     c.width = S; c.height = T;
-    const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
+    const ctx = c.getContext('2d'), crop = kind === 'unit' && ((!UNITS[type]?.great && SMALL[UNITS[type]?.art || type]) || CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
     else if (kind === 'beast') s = this.beast(type); // set by js/life.js
