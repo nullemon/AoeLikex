@@ -9,7 +9,7 @@
 ## 1. Where things stand
 - The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
-- **Online: Version 105** (commit 85e9faae; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
+- **Online: Version 105** (commit dd5c4a6b; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
   1. The Royal Hall, towers and forts reach everybody as far from their *walls* as they shoot (`wallward` in `js/game.js`). Before, six archers burnt down a hall unanswered.
   2. **No countdown** at the start of a battle or before the enemy's attacks. The button "The army is ready" stays; scouts say when he is near (`js/missions/village.js`, `goon.js`).
