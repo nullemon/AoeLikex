@@ -69,7 +69,7 @@ export class Weather {
     try { this.off = localStorage.getItem('age-of-india-weather') === 'off'; } catch (e) { this.off = false; }
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'); this.still = () => !!still && still.matches;
     const get = (n) => later(4, (more) => freshJson(BASE + n, more)).catch(() => null), pic = (n) => later(4, (more) => freshImage(BASE + n, more)).catch(() => null);
-    owe(Promise.all([get('weather.json'), pic('weather.png'), pic('weather_cloud.png'), pic('weather_damp.png'), pic('weather_mirror.png'), get('wet.json')]).then(([cells, img, cloud, damp, mirror, films]) => { if (cells && img) { this.cells = cells; this.img = img; } this.cloudPic = cloud; this.dampPic = damp; if (damp && mirror) this.pools = new Puddles(mirror, damp); this.runs = films || {}; }));
+    owe(Promise.all([get('weather.json'), pic('weather.png'), pic('weather_damp.png'), pic('weather_mirror.png'), get('wet.json')]).then(([cells, img, damp, mirror, films]) => { if (cells && img) { this.cells = cells; this.img = img; } this.dampPic = damp; if (damp && mirror) this.pools = new Puddles(mirror, damp); this.runs = films || {}; }));
   }
   zero() { this.wet = this.pool = this.rain = this.wind = this.cloud = this.storm = this.run = this.haze = this.heat = this.light = 0; }
   set(on) { this.off = !on; this.zero(); this.drops.length = this.gusts.length = 0; try { localStorage.setItem('age-of-india-weather', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
@@ -97,8 +97,8 @@ export class Weather {
   }
   // The low sun after the rain, for a while: wet ground and puddles gleam.
   get low() { return this.rain > 0.02 ? 0 : clamp(1.5 - this.cloud * 1.7) * clamp(this.pool * 4) * clamp(this.wet * 3); }
-  // How much darker wet and clouded things are.
-  get dim() { return Math.max(this.wet, 0.35 * clamp(this.cloud * 2 - 1)); }
+  // How much darker things are in the rain and while they are wet.
+  get dim() { return Math.max(this.wet, 0.35 * clamp(this.rain * 3)); }
 
   // Fewer drops as soon as pictures take too long.
   pace() {
@@ -113,16 +113,8 @@ export class Weather {
   under(ctx, game, left, right, top, bottom) {
     this.pace(); if (this.off || game !== this.game) return;
     const w = right - left, h = bottom - top, was = ctx.imageSmoothingEnabled; this.view = [left, right, top, bottom];
-    // Never more than one or two layers over the whole view: phones pay for every one. In the rain the wet earth carries the grey of the sky as well.
-    const cover = clamp(0.12 + 0.18 * this.cloud) * (this.heat ? 0.4 : 1) * clamp(1.15 - 1.3 * this.wet);
-    if (this.cloudPic && this.q > 0.45 && cover > 0.02) { // shadows of clouds, joined into one grey in the rain
-      const W = this.cloudPic.width * 8, H = this.cloudPic.height * 8, dx = this.drift % W, dy = (this.drift * 0.22) % H; ctx.globalAlpha = cover; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
-      for (let y = Math.floor((top - dy) / H) * H + dy; y < bottom; y += H) for (let x = Math.floor((left - dx) / W) * W + dx; x < right; x += W) { // only the part in view
-        const x0 = Math.max(x, left), y0 = Math.max(y, top), x1 = Math.min(x + W, right), y1 = Math.min(y + H, bottom); if (x1 > x0 && y1 > y0) ctx.drawImage(this.cloudPic, (x0 - x) / 8, (y0 - y) / 8, (x1 - x0) / 8, (y1 - y0) / 8, x0, y0, x1 - x0, y1 - y0);
-      }
-      ctx.imageSmoothingQuality = 'medium';
-    }
-    ctx.imageSmoothingEnabled = false; const lvl = Math.min(7, Math.ceil(this.wet * 7 - 0.05)), gloom = 0.09 * clamp(this.cloud * 2 - 1) * clamp(1 - 1.2 * this.wet);
+    // Fair weather is bright everywhere: no shadows of clouds pass over the land any more (the owner, 29 December). It grows darker only when it rains.
+    ctx.imageSmoothingEnabled = false; const lvl = Math.min(7, Math.ceil(this.wet * 7 - 0.05)), gloom = 0.09 * clamp(this.rain * 3) * clamp(1 - 1.2 * this.wet);
     if (gloom > 0.01) { ctx.globalAlpha = gloom; ctx.fillStyle = '#18243c'; ctx.fillRect(left, top, w, h); }
     if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: 0, /* what a puddle mirrors stands still (the owner, 27 December) */ rest: this.q > 0.5 ? 3 : 15, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
     this.stood = this.stands; this.stands = [];

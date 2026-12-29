@@ -1046,11 +1046,11 @@ export class Renderer {
 
   updateFog(game) {
     this.fogVersion = game.fogVersion;
-    const N = this.N, p = game.players[0];
+    const N = this.N, p = game.players[0], OUT = 52; // land known but out of sight: only a light veil, so that the land is bright everywhere (the owner, 29 December)
     const id = this.fogCtx.createImageData(N, N), d = id.data;
     const a = new Float32Array(N * N);
     const told = this.told = this.round(game.map, p.explored);
-    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? 105 : 255; } // beyond the edge as at the edge
+    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? OUT : 255; } // beyond the edge as at the edge
     // The edge is soft on the seen side only, over two tiles: ground nobody has seen is dark, for nothing can be built there. dim: how light the seen tiles near by are; dark: how much unseen land is near.
     // (1 4 6 4 1 along the rows, then the same down the columns, written out so that a very wide land costs little; at the edge of the land the last tile counts for those beyond it)
     const none = new Float32Array(N * N), dim = new Float32Array(N * N), row = new Float32Array(N * N), rowW = new Float32Array(N * N); for (let k = 0; k < N * N; k++) { none[k] = a[k] === 255 ? 1 : 0; dim[k] = none[k] ? 0 : a[k]; }
@@ -1060,7 +1060,7 @@ export class Renderer {
     }
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
       const p = j > 0 ? k - N : k, pp = j > 1 ? k - 2 * N : p, q = j < N - 1 ? k + N : k, qq = j < N - 2 ? k + 2 * N : q;
-      const dark = none[k] ? 1 : (row[pp] + 4 * row[p] + 6 * row[k] + 4 * row[q] + row[qq]) / 16, light = dark < 1 ? Math.min(105, (rowW[pp] + 4 * rowW[p] + 6 * rowW[k] + 4 * rowW[q] + rowW[qq]) / 16 / (1 - dark)) : 0, t = Math.min(1, dark * 2.2);
+      const dark = none[k] ? 1 : (row[pp] + 4 * row[p] + 6 * row[k] + 4 * row[q] + row[qq]) / 16, light = dark < 1 ? Math.min(OUT, (rowW[pp] + 4 * rowW[p] + 6 * rowW[k] + 4 * rowW[q] + rowW[qq]) / 16 / (1 - dark)) : 0, t = Math.min(1, dark * 2.2);
       d[k * 4] = 8; d[k * 4 + 1] = 10; d[k * 4 + 2] = 8; d[k * 4 + 3] = light + (255 - light) * t;
     }
     this.fogCtx.fillStyle = 'rgb(8,10,8)'; this.fogCtx.fillRect(0, 0, N + 4, N + 4); this.fogCtx.putImageData(id, 2, 2);
