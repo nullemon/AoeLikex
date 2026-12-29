@@ -20,3 +20,5 @@ The table of all battles: [../writing/SLOWHAND-V94.md](../writing/SLOWHAND-V94.m
 - Easy and Hard were not played.
 
 **Tests**: field_army, losing, texts and leader_home all well; goon: one sixth of the battles all well, the rest not run. The whole suite was not run by me.
+
+**A second round, seed 2, on the final numbers** (added in the morning): 68 of 69 won, half of them in less than 54 minutes, the longest in 84. The one that was not won, The Last Ride, had no end at all; that was a fault in the game and is mended (`tools/tests/alone.mjs`). The tables stand at the end of `../writing/SLOWHAND-V94.md`.
