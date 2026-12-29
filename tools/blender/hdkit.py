@@ -4,7 +4,7 @@ import bpy, math, os, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 IVORY, GOLD, RED, STEEL, BLUE, DARK, GREEN, WOOD, SKIN, STONE = '#f8ecd0', '#f8a812', '#d01c10', '#9fc0dc', '#1f68b4', '#23140c', '#2fae2c', '#94501c', '#bd6f38', '#e8cf98'
-INK = (30, 17, 10); S = 640
+INK = (30, 17, 10); S = 768
 lin = lambda h: tuple(((c / 12.92) if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))
 def start():
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 24; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 3)); s.cycles.use_denoising = False; s.render.film_transparent = True; s.render.resolution_x = s.render.resolution_y = S; s.view_settings.view_transform = 'Standard'; s.render.image_settings.color_mode = 'RGBA'
@@ -56,14 +56,14 @@ def arcarrow(r, w, a0, a1, head=.30, long=34, c=(0, 0)):
     """A thick arrow along a circle, from a0 to a1 degrees (clockwise when a1 < a0)."""
     s = 1 if a1 > a0 else -1; e = a1 - s * long; f = lambda q, a: (c[0] + q * math.cos(math.radians(a)), c[1] + q * math.sin(math.radians(a))); A = np.linspace(a0, e, 40); return [f(r + w, a) for a in A] + [f(r + head, e), f(r, a1 + s * 4), f(r - head, e)] + [f(r - w, a) for a in A[::-1]]
 def shot(path, fit=True, fill=.905, size=192, line=5., thin=2.6):
-    s = bpy.context.scene; tmp = os.path.abspath(path + '_t.png'); s.render.filepath = tmp; bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(tmp).convert('RGBA')).astype(np.float32)
+    s = bpy.context.scene; s.camera.data.ortho_scale = 3.5 if fit else 2.7; tmp = os.path.abspath(path + '_t.png'); s.render.filepath = tmp; bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(tmp).convert('RGBA')).astype(np.float32)
     obs = [o for o in s.objects if 'g' in o]; ids = {}; keep = []
     for o in obs:
         g = o['g']
         if g not in ids: m = bpy.data.materials.new('id'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); e = t.nodes.new('ShaderNodeEmission'); k = len(ids); e.inputs[0].default_value = ((k % 5) / 4, (k // 5 % 5) / 4, 1, 1); q = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(e.outputs[0], q.inputs[0]); ids[g] = m
         o.data.materials.clear(); o.data.materials.append(ids[g])
     n = s.cycles.samples; s.cycles.samples = 1; f = s.cycles.pixel_filter_type; s.cycles.pixel_filter_type = 'BOX'; s.cycles.filter_width = .01; s.view_settings.view_transform = 'Raw'; bpy.ops.render.render(write_still=True); d = np.asarray(Image.open(tmp).convert('RGBA')).astype(int); os.remove(tmp)
-    on = a[..., 3] > 127; ys, xs = np.nonzero(on); w = max(xs.max() - xs.min(), ys.max() - ys.min()) + 1; want = size * fill - 2 * line; z = want / w if fit else size / S; u = 1 / z       # u: points of the big picture for one point of the finished one
+    on = a[..., 3] > 127; ys, xs = np.nonzero(on); assert min(xs.min(), ys.min()) > 0 and max(xs.max(), ys.max()) < S - 1, 'cut off: ' + path; w = max(xs.max() - xs.min(), ys.max() - ys.min()) + 1; want = size * fill - 2 * line; z = want / w if fit else size / S; u = 1 / z       # u: points of the big picture for one point of the finished one
     e = np.zeros(on.shape, bool); sure = nd.binary_erosion(on & (d[..., 3] > 127), iterations=4)
     for ax in (0, 1): q = (np.abs(np.diff(d[..., :2], axis=ax)).max(-1) > 40); q &= np.take(sure, range(S - 1), ax) & np.take(sure, range(1, S), ax); np.logical_or.at(e, (np.nonzero(q)[0], np.nonzero(q)[1]), True)
     pad = int(line * u + 6 + (0 if not fit else size * u * .6)); P = lambda q: np.pad(q, [(pad, pad)] * 2 + [(0, 0)] * (q.ndim - 2)); a, on, e = P(a), P(on), P(e); al = a[..., 3:] / 255
