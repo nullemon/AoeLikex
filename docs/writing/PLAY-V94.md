@@ -11,6 +11,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 | Dholpur (Maharana Sanga) | Medium | 1 | won, in the war for the camps | 53:03 |
 | Gagron (Maharana Sanga) | Medium | 1 | won: the battle itself at 17:42, then the camps | 48:59 |
 | Bayana (Maharana Sanga) | Medium | 1 | won: the battle itself at 22:27, then the camps | 49:56 |
+| The Cousin, Gudapura (Prithviraj Chauhan) | Medium | 1 | won: the battle itself at 17:50, then the camps | 51:47 |
 
 ## Open match on Easy: won at the first try
 
@@ -152,7 +153,32 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 
 **Not mended**
 
-- **The road from Hindaun is unfair when it comes first.** The other roads are long; this one is so short that the riders are at the west gate about eleven seconds after they come out of the dust. The army stood in the middle, as the game had told me, and 7 of 10 were in before it had turned round. One more man of the next troop too many, and the battle is lost after two minutes. Cause: `ROADS` and `NEWS` in `js/missions/sanga.js`; the order of the roads is drawn by lot. Not taking this road first would be enough.
+- **The road from Hindaun is unfair when it comes first.** The other roads are long; this one is so short that the riders are at the west gate about eleven seconds after they come out of the dust. The army stood in the middle, as the game had told me, and 7 of 10 were in before it had turned round. Three more, and the battle would have been lost after two minutes. Cause: `ROADS` and `NEWS` in `js/missions/sanga.js`; the order of the roads is drawn by lot. Not taking this road first would be enough.
 - **The Royal Hall fell while my 60 soldiers stood beside the village and did nothing.** They stood about 15 steps away, where new men gather. The word "Your Royal Hall is under attack" came six times, and I was busy with the market. A newcomer expects that men standing beside the hall defend it. A question for the owner, because it changes the battles: should soldiers without an order help when the hall near them is struck?
 - **The better one plays, the more camps one has to break.** The long war ends by the clock, at about 48 to 53 minutes, in all three battles. At Gagron I was quick and had to break eight camps in four armies; here I lost an army and a hall and needed only five camps. Nobody will understand that.
 - "Royal" (among the buildings) opens a second row, and only there one finds "Royal Hall". When the hall has just fallen, the button for it should be in the first row.
+
+## The Cousin (Gudapura) on Medium: won at the first try
+
+| Time | What happened |
+|---|---|
+| 13:38 | I begin seven minutes early with 51 soldiers |
+| 14:21 | The gate is down. Devabhata gathers his men before the hall. |
+| 14:33 to 16:34 | Twice my foot soldiers go in alone and fall. The commanders do not move, because the king is far. |
+| 17:42 | The king rides in the middle. Now the commanders come too, and Devabhata lays down his sword. |
+| 24:18, 27:50 | The three camps fall. Meanwhile 10 villagers die at home. |
+| 42:44 | My Royal Hall has 121 of 2480 left |
+| 51:47 | Victory, after seven camps in three armies |
+
+**The three commanders who look at the young king are a very good idea**, and one learns it by failing: "The men of General Skanda look round for the king, and stay where they are." The rain in the evening, with light in the windows, is beautiful. Picture: `played94/cousin-hall-burnt.jpg`.
+
+**Faults**
+
+1. **Nothing in the game says that villagers can mend a damaged hall. Mended.** Mine stood at 121 of 2480, black and burning, for five minutes. With 25 villagers it was whole again in ten seconds. Now, when it is quiet: "The Royal Hall is badly damaged. Villagers can mend it: choose some and send them to it." At most once in five minutes. Test `mendhall.mjs`.
+2. **"Fight beside him to win his trust": beside whom, and whose trust? Mended:** "Where the king fights, the commander beside him trusts him more."
+
+**Not mended**
+
+- **Two halls stand side by side in the fort, both with a blue flag, and only one counts.** The first belongs to the families of Gudapura and cannot be struck; the second is the main house of a later camp, set down in the same fort. I searched for it for two minutes. A camp should not be pitched inside the fort that has just been won (`js/missions/goon.js`, the place of the camps).
+- **Eleven pictures of people make the names too small to read:** "Minister Kadambavasa" and "Bhuvanaikamalla" at 1280x720. Shorter names under the pictures ("Kadambavasa") would help.
+- 10 villagers died while the army broke the last camp. The bell that calls them into the hall is there, but nothing speaks of it in that moment.

@@ -126,3 +126,10 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 
 - Thank you, a wonderful report. Version 96: of soldiers sent into a house only as many go in as find room, the others stay outside; the dark button of the wonder is not shown in battles; the Market has one name; after "Come out" a second press never tears the house down.
 - **"City houses"**: the third drawing of Ahmadnagar ("the enemy was digging under the wall"): the man at the hole has legs like an arch. Draw only this man anew, kneeling with one knee on the ground and an ear to the soil, turban on, in exactly the same ink, saffron only where it is now. Everything else in the picture stays as it is, pixel for pixel. Put it into `new/story/` with a picture before and after.
+
+## 29 December 2026, 07:00
+
+- The new listening man and the Windows program of Version 96: received, thank you. The drawing waits for the owner's own yes, since the ink drawings are approved work.
+- Version 97 will keep the listening places free of houses and say how many people stand in the masons' way. The Windows program then calls itself 0.97.0.
+
+- Umberkhind: received, a fine match. In Version 97 Rai Bagan waits longer and is announced in the middle, camps are named by their side when they lie equally far, soldiers at a tent defend themselves, farmers put out a burnt field.

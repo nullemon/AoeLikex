@@ -305,15 +305,17 @@ export class Game {
   canPlace(owner, type, tx, ty, unseen = false, alone = unseen) { // alone: the Royal Hall without its court, on its old plot. A battle that is laid out (unseen) names the corner of the hall itself, see addBuilding
     if (alone && BUILDINGS[type].plan) { for (let j = ty; j < ty + 4; j++) for (let i = tx; i < tx + 4; i++) if (!this.tileFree(owner, BUILDINGS[type], i, j, unseen)) return false; return true; }
     const def = BUILDINGS[type], w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size; if (def.wharf) return !yardBar(this, owner, tx, ty);
-    if (owner === 0 && !unseen && this.heapNear(tx, ty, w, h)) return false;
+    if (owner === 0 && !unseen && (this.heapNear(tx, ty, w, h) || this.quietNear(tx, ty, w, h))) return false;
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) if (!(def.plan && def.plan[j - ty][i - tx] === ' ') && !this.tileFree(owner, def, i, j, unseen)) return false;
     return true;
   }
   // A battle with heaps of stones (Purandar): nothing is built round them, or it would hide them and take the clicks.
   heapNear(tx, ty, w, h) { return !!this.task?.heaps && [].concat(this.task.heaps).some((id) => { const b = this.byId.get(id); return b && !b.dead && b.type === 'stoneheap' && b.x > tx - 3 && b.x < tx + w + 3 && b.y > ty - 3 && b.y < ty + h + 3; }); }
+  // Places a battle needs open (task.hearing: Ahmadnagar, where one listens at the ground): a house on them would shut the listener out.
+  quietNear(tx, ty, w, h) { return !!this.task?.hearing && this.task.hearing.some((q) => Math.hypot(q.x - Math.max(tx, Math.min(tx + w, q.x)), q.y - Math.max(ty, Math.min(ty + h, q.y))) < q.r); }
   // In words, for the player: what stands in the way of a building here.
   whyNot(owner, type, tx, ty, told) { // told: unseen ground whose nature is plain, since all round it is seen (js/render.js round)
-    const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size, bad = new Set(); if (def.wharf) return yardBar(this, owner, tx, ty) || 'Nobody can build there'; if (this.heapNear(tx, ty, w, h)) return 'Keep the ground round the heap of stones free';
+    const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size, bad = new Set(); if (def.wharf) return yardBar(this, owner, tx, ty) || 'Nobody can build there'; if (this.heapNear(tx, ty, w, h)) return 'Keep the ground round the heap of stones free'; if (owner === 0 && this.quietNear(tx, ty, w, h)) return 'Keep this place free. Somebody must listen at the ground here';
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) {
       if ((def.plan && def.plan[j - ty][i - tx] === ' ') || this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);
@@ -1164,6 +1166,7 @@ export class Game {
     if (reach) {
       if (!farm && !room.atWork(this, u, o, t, dt)) return; // to a side of it where nobody stands yet
       u.path = null; o.fail = 0; if (o.no) delete o.no;
+      if (farm && t.hp < t.maxHp && this.time - (t.lastHit ?? -99) > 10) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * dt / 40); // whoever works in a burnt field puts out the fire and sets it right himself
       if (this.outside(u)) return;
       this.face(u, t.x - u.x + 0.01, t.y - u.y);
       this.setAnim(u, farm ? (t.amount < t.def.food / 2 ? 'reap' : 'hoe') : { wood: 'chop', stone: 'mine', iron: 'mine', food: 'forage' }[o.res]);
@@ -1528,12 +1531,12 @@ export class Game {
       }
     };
     if (t.kind === 'unit') respond(t);
-    // Sent at a building, and somebody who stands near strikes one of them: he and those beside him answer first, and then go on with the building. Elephants and engines are not put off their work. Open matches only.
+    // Sent at a building, and somebody who stands near strikes one of them: he and those beside him answer first, and then go on with the building. Elephants and engines are not put off their work. Open matches, and the war for the camps after a battle: there nobody stands at a tent and lets himself be struck down (Umberkhind, 29:38).
     const answer = (v) => {
       const o = v.order; if (!o || o.t !== 'attack' || o.auto || o.resume || v.dead || v.owner !== t.owner || !['inf', 'archer', 'cav', 'chariot'].includes(v.def.cls) || this.byId.get(o.id)?.kind !== 'building' || this.dist(v, src) > Math.max(4, range(this.players[v.owner], v.def))) return;
       v.order = { t: 'attack', id: src.id, resume: o, from: { x: v.x, y: v.y } }; v.path = null;
     };
-    if (!this.mission && t.owner === 0 && t.kind === 'unit' && src.kind === 'unit' && src.def.atk > 0) this.forUnitsNear(t.x, t.y, 5, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < 5) answer(v); });
+    if ((!this.mission || this.task?.village?.free) && t.owner === 0 && t.kind === 'unit' && src.kind === 'unit' && src.def.atk > 0) this.forUnitsNear(t.x, t.y, 5, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < 5) answer(v); });
     const call = home ? 2 * TOWN : lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
     this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call && (!home || Math.hypot(v.x - t.x, v.y - t.y) < 17 || this.inTown(v, HELP))) respond(v); });
   }

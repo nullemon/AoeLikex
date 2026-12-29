@@ -362,7 +362,7 @@ export const raichur = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'krishnadevaraya', 'Emperor Krishnadevaraya'), done = (end, over) => { T.end = end; g.over = over; }; mend(g); this.dress(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = men(g), broke = mine(g, 0).filter((u) => u.broke), all = mine(g, 1), guns = all.filter((u) => u.gun), I = all.find((u) => u.type === 'ismailadil');
     if (!K) return done('king', 'defeat'); if (us.length + broke.length < (T.town ? ATGATE : 14)) return done(T.town ? 'few' : 'spent', 'defeat'); // a city does not open its gate to a handful
-    if (g.time > 6) once('trenches', 'Trenches in the fields, and guns behind them.', GUNS); if (g.time > 24) once('reach', 'Three rows of guns, and each reaches as far as its red ring. Send a few men into one ring, and keep all the others outside it.', off(GUNS, -GUNREACH, 0));
+    if (g.time > 6) once('trenches', 'Trenches in the fields, and guns behind them.', GUNS); if (g.time > 24) once('reach', `Three rows of guns, and each reaches as far as its red ring. Send ${FIRST[lvl] + 2} fast men into one ring, and keep all the others outside it.`, off(GUNS, -GUNREACH, 0));
     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (far(u, LEAGUER) < 13 ? 0.02 : 0.014));
     for (const u of broke) { if (g.time > u.broke || (K && far(u, K) < 9)) { u.fled = false; u.broke = 0; u.order = null; } else walk(g, u, FIELD, 5); } // who was hit runs back, until he has his breath again or sees the Emperor
 
@@ -431,10 +431,11 @@ export const raichur = {
   tasks(g) {
     const T = g.task, lvl = g.difficulty, all = mine(g, 1), out = [];
     if (!T.rout) {
-      T.b.forEach((B, b) => { const n = ['West', 'East', 'Rear'][b]; out.push(!B.n && B.gone ? `${n} guns: taken` : B.held ? { text: `${n} guns: loaded${B.in ? ', ' + B.in + ' men in' : ''}`, bad: true } : { text: `${n} guns: silent ${clock(Math.max(0, B.fired + LOAD[lvl] - g.time))}`, bar: Math.max(0, Math.min(1, (B.fired + LOAD[lvl] - g.time) / LOAD[lvl])) }); });
-      out.push({ text: `${T.stand ? 'The line before the tents' : 'Bijapur’s line'}: ${all.filter((u) => u.field && !u.fled).length} men` }); const b = mine(g, 0).filter((u) => u.broke).length; if (b) out.push({ text: `Running from the guns: ${b}`, bad: true });
+      T.b.forEach((B, b) => { const n = ['West', 'East', 'Rear'][b]; out.push(!B.n && B.gone ? `${n} guns: taken` : B.held ? { text: `${n} guns: loaded${B.in ? `, ${B.in} men in, they fire at ${FIRST[lvl]}` : ''}`, bad: true } : { text: `${n} guns: silent ${clock(Math.max(0, B.fired + LOAD[lvl] - g.time))}`, bar: Math.max(0, Math.min(1, (B.fired + LOAD[lvl] - g.time) / LOAD[lvl])) }); });
+      out.push({ text: `${T.stand ? 'The line before the tents' : 'Bijapur’s line'}: ${all.filter((u) => u.field && !u.fled).length} men` }); const b = mine(g, 0).filter((u) => u.broke).length; if (b) out.push({ text: `Running from the guns: ${b}. They do not listen yet`, bad: true });
       if (T.volleys && !T.adv && T.b.some((B) => B.n)) out.push(T.crossed >= HELP ? 'All the help from over the river has come' : `Help from over the river: ${T.crossed || 0} of ${HELP} groups`);
       if (!T.volleys && !T.adv) out.push({ text: `Bijapur attacks in ${clock(Math.max(0, ADVANCE[lvl] - g.time))}`, bad: ADVANCE[lvl] - g.time < 40 }); if (T.adv) out.push({ text: 'Their whole line is coming', bad: true });
+      if (men(g).length + b >= 28) out.push('At least 14 men must live');
     } else if (!T.town) out.push('Let them go over the river');
     else if (!T.clear) { out.push({ text: `Archers on the wall: ${all.filter((u) => u.wall).length} of ${ONWALL[g.difficulty]}`, bad: true }); out.push({ text: `Marksmen: ${mine(g, 0).filter((u) => u.long || u.type === 'figueiredo').length}` }); }
     else { const n = by(g, 0, DOORWAY, 7).length; out.push({ text: `Men at the gate: ${Math.min(n, ATGATE)} of ${ATGATE}`, bar: Math.min(1, n / ATGATE) }); }

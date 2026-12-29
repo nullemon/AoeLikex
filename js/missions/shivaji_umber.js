@@ -9,6 +9,7 @@ const WAY = gorge.road('column'), LEN = [0]; for (let k = 1; k < WAY.length; k++
 const along = (s, d = 0) => { let k = 1; while (k < WAY.length - 1 && LEN[k] < s) k++; const [a, b] = WAY[k - 1], [x, y] = WAY[k], l = LEN[k] - LEN[k - 1] || 1, t = (s - LEN[k - 1]) / l, ux = (x - a) / l, uy = (y - b) / l; return { x: O + a + (x - a) * t + uy * d, y: O + b + (y - b) * t - ux * d }; };
 const reach = (mark) => { let best = 0, bd = 1e9; for (let s = 0; s < LEN[LEN.length - 1]; s++) { const p = along(s), d = Math.hypot(p.x - O - mark[0], p.y - O - mark[1]); if (d < bd) { bd = d; best = s; } } return best; };
 const M = gorge.marks, FOOT = reach(M.Foot), MOUTH = reach(M.Mouth), BAR = MOUTH - 7, TAIL = along(FOOT + 2), BLOCK = along(BAR), SPRING = tiles(M.Spring), OUT = along(MOUTH + 14);
+const WAITS = 90; // seconds that Rai Bagan waits for an answer
 const GAP = 8, PACE = 0.72, HELD = 5, PUSHES = 8, EVENING = 780; // tiles between the parts of the column; how fast its head walks; so many men hold a place; so many times they try to break out before they ask for peace; seconds until evening
 // The parts of the column, from its head. Kartalab Khan and Rai Bagan ride with the last.
 const PARTS = [{ mughalhorse: 7, swordsman: 6 }, { spearman: 9, matchlockman: 5 }, { spearman: 8 }, { swordsman: 9, matchlockman: 5 }, { guardsman: 6, mughalhorse: 6 }];
@@ -70,7 +71,8 @@ export const umberkhind = {
     if (T.truce) { // everybody waits for one word
       for (const u of [...us, ...foes]) { u.scanT = 3; u.cooldown = Math.max(u.cooldown, 1); still(u); if (u.order.t === 'attack') u.order = null; }
       if (lady && far(lady, S) > 3) go(g, [lady], S);
-      if (g.time > T.truce + 40) { T.truce = 0; T.heart = 35; T.refused = (T.refused || 0) + 1; say(g, 'There was no answer. Rai Bagan rides back. Now they have no hope left, and they will fight harder.', true); if (g.time > EVENING) { T.end = 'evening'; g.over = 'defeat'; } }
+      const S0 = mine(g, 0, 'shivaji')[0]; for (const [k, at] of [[1, 30], [2, 65]]) if (g.time > T.truce + at && (T.asked || 0) < k) { T.asked = k; say(g, k > 1 ? 'Rai Bagan turns her horse. A word now, or there is no peace! Press “Let them go home”.' : 'Rai Bagan still waits for an answer. Press “Let them go home”, and the battle is won.', true, lady || S0); }
+      if (g.time > T.truce + WAITS) { T.truce = 0; T.asked = 0; T.heart = 35; T.refused = (T.refused || 0) + 1; say(g, 'There was no answer. Rai Bagan rides back. Now they have no hope left, and they will fight harder.', true); if (g.time > EVENING) { T.end = 'evening'; g.over = 'defeat'; } }
       return;
     }
 
@@ -88,7 +90,7 @@ export const umberkhind = {
     for (const u of us) if (u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // whoever is left alone for a while gets his breath back
     if (T.told && !foes.some((u) => u !== lady && u.type !== 'raibagan')) { T.turn = Math.max(T.turn || 0, PUSHES); T.heart = 0; } // nobody of them is left in the gorge
     if (T.heart < 50 && !T.word) { T.word = 1; if (lady) ping(g, lady); say(g, 'Rai Bagan says to Kartalab Khan: “You have led us into a lion’s forest. I told you so.”'); }
-    if (T.heart <= 0) { T.truce = g.time; for (const u of [...us, ...foes]) { u.order = null; u.path = null; } if (lady) ping(g, lady); say(g, 'The drums over there fall silent. Rai Bagan comes riding alone, with a white cloth. She asks for peace.'); return; }
+    if (T.heart <= 0) { T.truce = g.time; for (const u of [...us, ...foes]) { u.order = null; u.path = null; } if (lady) ping(g, lady); say(g, 'The drums over there fall silent. Rai Bagan comes riding alone, with a white cloth. She asks for peace. Press “Let them go home”, and the battle is won.', true, lady); return; }
 
     // what they do: the head breaks forward, parties go for the pool, the rear turns back
     if (g.time > T.push) {
@@ -133,8 +135,8 @@ export const umberkhind = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [];
     if (!T.sign) { const inn = inside(T); out.push({ text: `Let their army walk into the gorge: ${inn} of 5 parts are in`, bar: inn / 5 }, 'Place your bands at the edge of the forest, near the pool and near the way back'); }
-    else if (T.truce) out.push(`Rai Bagan asks for peace. She waits ${clock(Math.max(0, T.truce + 40 - g.time))}`);
-    else { out.push({ text: 'Their courage', bar: T.heart / 100 }, `${HELD} men each: barrier ${T.held[0] ? 'held' : 'open'}, pool ${T.held[1] ? 'held' : 'open'}, way back ${T.held[2] ? 'shut' : 'open'}`); if (T.out) out.push(`Out of the gorge: ${T.out} of ${THROUGH}`); }
+    else if (T.truce) out.push(`Rai Bagan asks for peace. She waits ${clock(Math.max(0, T.truce + WAITS - g.time))}`);
+    else { out.push({ text: 'Their courage', bar: T.heart / 100 }, `${HELD} men hold a place, 15 or more where they attack: barrier ${T.held[0] ? 'held' : 'open'}, pool ${T.held[1] ? 'held' : 'open'}, way back ${T.held[2] ? 'shut' : 'open'}`); if (T.out) out.push(`Out of the gorge: ${T.out} of ${THROUGH}`); }
     out.push(`Your men: ${soldiers(g, 0).length}. You need at least ${Math.ceil(T.n / 4)}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => { const T = g.task; return [T.out > 0 && { text: `Out of the gorge ${T.out} of ${THROUGH}`, bad: T.out > THROUGH * 0.5 }, alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.n / 4)), until('Evening', EVENING - g.time, true)]; },
