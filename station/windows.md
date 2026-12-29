@@ -84,3 +84,9 @@ Not tested: as for Version 95.
 Built by "Teaser shots recording". 1093 MB: game 769. It calls itself 0.102.0 (set only in my copy; `package.json` on the branch still says 0.97.0). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens; the owner's folder is unchanged. The new symbols of the top bar are there; not every button was looked at.
 Pictures a second, one run each: new match 113; the 45-minute town in the rain 66 standing (slowest 1 % 29 ms, longest 43), 54 moving (47 ms, longest 72). Within the swings of this laptop seen before (Version 101: 37 to 67 and 56 to 91).
 The note "version marks are old" of `build.mjs`: with the files exactly as they are on the branch, `stamp.py --check` has nothing to say. It comes only from the Windows line ends in my copy.
+
+## Version 103 (df03a8d), 29 December, about 23:50
+
+Built by "Teaser shots recording". 1095 MB: game 770. It calls itself 0.103.0 (set only in my copy). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens; the owner's folder is unchanged. The new faces are in the rows at the lower left; not every face was looked at.
+Pictures a second, one run each, nothing else running: new match 147; the 45-minute town in the rain 70 standing (slowest 1 % 33 ms, longest 49), 94 moving (29 ms, longest 63).
+Not tested: as for Version 95.
