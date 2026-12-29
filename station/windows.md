@@ -78,3 +78,9 @@ Speed, the 45-minute town in the rain, Versions 98 and 101 in turn, nothing else
 
 So 101 is not slower than 98. The laptop itself swings a lot, even when it is quiet (98 had 92 and 127 at 16:40); why was not found. New match with 101: 125, one run.
 Not tested: as for Version 95.
+
+## Version 102 (848361b), 29 December, about 23:00
+
+Built by "Teaser shots recording". 1093 MB: game 769. It calls itself 0.102.0 (set only in my copy; `package.json` on the branch still says 0.97.0). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens; the owner's folder is unchanged. The new symbols of the top bar are there; not every button was looked at.
+Pictures a second, one run each: new match 113; the 45-minute town in the rain 66 standing (slowest 1 % 29 ms, longest 43), 54 moving (47 ms, longest 72). Within the swings of this laptop seen before (Version 101: 37 to 67 and 56 to 91).
+The note "version marks are old" of `build.mjs`: with the files exactly as they are on the branch, `stamp.py --check` has nothing to say. It comes only from the Windows line ends in my copy.
