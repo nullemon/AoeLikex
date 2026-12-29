@@ -15,7 +15,8 @@
   2. **No countdown** at the start of a battle or before the enemy's attacks. The button "The army is ready" stays; scouts say when he is near (`js/missions/village.js`, `goon.js`).
   3. **The enemy has a full village** (`js/missions/foevillage.js`): his people bring goods home, and mill, fields, houses, barracks, archery yard, stable, smithy, tower and market rise from them. Without workers or barracks he gets fewer new men.
   4. **Accessibility** (`js/access.js`), all off at first: captions, light when attacked, longer messages, read aloud, large letters, clear colours, less movement, Backspace stops the time, window edge does not move the map. Doors: battle menu, page Sound.
-  5. The key `,` pressed twice goes to the army; the lamp waits until frames and faces are there; "There is no room for new people".
+  5. "Kang Way" on the start screen, no credits page (after the release delete assets/film/credits*).
+  6. The key `,` pressed twice goes to the army; the lamp waits until frames and faces are there; "There is no room for new people".
 - Still to do before it goes online: see 2.
 
 ## 2. Next steps, in this order
@@ -41,7 +42,7 @@
 - Rain never at the start, 7 to 15 minutes, about 22% darker; houses show warm lantern light, no flames. Trees stand still, cutting makes no dust.
 - Respect: full titles always (Maharana Pratap, Chhatrapati Shivaji Maharaj, before 6 June 1674 Shivaji Maharaj, Samrat Ashoka, Raja Man Singh, Padshah Akbar …). Nobody "is" a legend; stories in the third person and past tense, never "you". In battle named people are only wounded; the true story afterwards tells deaths plainly, with sources and differing opinions. Nobody is simply the villain.
 - Cow, ox, buffalo, peacock, langur, blackbuck, dog and wild birds are never harmed. No gods on flags or in cries, no religious figure playable or drawn, no temple, mosque or church as a target, no cross-like or hooked shapes. Never the word "ram" on the screen ("Horned Sheep", "Wall Breaker").
-- Everything is made in Blender in our own style; no ready-made fonts, no boxes drawn by code, ornament only on the great frames. No camera shake, nothing flickers. Credits name only "Juke". Sharp, old-style sprites. Original names and art only.
+- Everything is made in Blender in our own style; no ready-made fonts, no boxes drawn by code, ornament only on the great frames. No camera shake, nothing flickers. The studio and site are "Kang Way Games"; the name "Kang Way" stands in gold on the hanging of the start screen; there is no credits page any more ("Juke" is gone). Sharp, old-style sprites. Original names and art only.
 - Single player, computer first. No public web page, no uploads to file hosts. The owner's own voice recording never leaves his machine or goes into the repository.
 - Talk to the owner in short, plain sentences; name laptop threads by their titles; show pictures; say honestly what is not tested.
 
