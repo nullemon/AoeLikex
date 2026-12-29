@@ -9,6 +9,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 | Open match, Chola against Satiyaputra, the Kaveri | Easy | 1 | won | 40:26 |
 | Open match, the same two on the Kaveri | Medium | 1 | won | 35:39 |
 | Dholpur (Maharana Sanga) | Medium | 1 | won, in the war for the camps | 53:03 |
+| Gagron (Maharana Sanga) | Medium | 1 | won: the battle itself at 17:42, then the camps | 48:59 |
 
 ## Open match on Easy: won at the first try
 
@@ -70,7 +71,7 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 
 | Time | What happened |
 |---|---|
-| 2:52 | By a wrong click of my own on "The army is ready" the battle began, 17 minutes too early, with 39 men |
+| 2:52 | My own mistake: I clicked "The army is ready" and its question "Begin now?" twice while I looked for a villager behind it. The battle began 17 minutes early, with 39 men. |
 | 3:40 to 4:45 | I attacked the first camp at once. Nobody of 39 came back. |
 | 5:22 | All three generals march on the village |
 | 7:04 | Maharana Sanga is badly wounded and carried home. The Royal Hall stands, so the battle goes on. |
@@ -97,6 +98,31 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 
 **Not mended**
 
-- **"The army is ready" begins the battle at one click, without a question.** A slip of the hand costs 17 minutes of building. The button could ask once, "17 minutes are left. Begin now?", like the enemy's flag does.
 - The list at the left is very long while the battle goes on: eleven lines with "Then comes the war for their camps. It begins at once when Mian Makhan, Mian Farmuli, Mian Maruf and Mian Husain are badly wounded". It covers a quarter of the height and nobody reads it in the fight.
 - Villagers sent to a place one step beside a tree stand there. The flag of the hall understands such a click, a right-click with villagers does not.
+
+## Gagron on Medium: won at the first try
+
+| Time | What happened |
+|---|---|
+| 10:42 | I begin ten minutes early with 52 soldiers. 85 people are the most, and nothing better was left to do. |
+| 11:42 | His first line is broken: 28 of my men are gone |
+| 13:05 to 15:20 | Three bodies of tired men come up the road, then the horsemen of Gujarat |
+| 16:19 | "He stands alone. Get the men out of the ring!" |
+| 17:42 | Maharana Sanga rides into the ring, the Sultan yields, the first battle is won |
+| 20:24 to 24:35 | The three camps fall. "But the scouts see the second army of the enemy on its way." |
+| 33:18, 43:29 | The second and the third army are beaten as well |
+| 48:59 | The last camp falls: victory |
+
+**The ring round the lonely Sultan is the finest idea I met.** Everybody steps back, one king rides to the other, both under their parasols. Picture: `played94/gagron-ring.jpg`.
+
+**Faults**
+
+1. **"Keep Sultan Mahmud safe" and, in the same list, "It begins at once when Sultan Mahmud Khalji is badly wounded". Mended.** One line forbids what the other seems to advise. Here the line now ends after "Then comes the war for their camps". Test `spares.mjs`.
+2. **In the moment of the ring came: "Nearly all soldiers are on the way to the camp. Leave some men in the village."** They had only stepped back, as they were told. Mended: not while the king waits in the ring.
+3. **The yellow frame on the small map cut through the names of places. Mended** in `js/render.js` (seen at Khatoli: "The b nner").
+
+**Not mended**
+
+- **The long war is too long after a good victory.** The battle is over after seven minutes, the most beautiful ones. Then 31 minutes follow with eight camps in four armies, always the same work: march, break, march home, train. The headline "Break the main house of every camp: 3 of 3" was twice followed by "3 of 5", "5 of 7". A buyer feels cheated there: the number should say from the start that more will come. Two armies would be enough for a player who won the first battle. Not changed: battles stay as they are unless the owner says so (`js/missions/goon.js`).
+- In the war for the camps the Maharana marches with the army when one gives the order to all, although a word says that he stays out of danger. That word is meant for the "Army" button only.
