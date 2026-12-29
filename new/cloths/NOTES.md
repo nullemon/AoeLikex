@@ -9,5 +9,5 @@
 - **Sarai**: first it was to have no colour, because it belongs to nobody; the newest answer names it. The layer is there; leave it away if the Sarai has no owner.
 - The model of the Siege Yard was not kept anywhere I could find. Its cloths lie on a simple roof measured from the picture and keep clear of the great beam.
 - The fifth look of the gates (`gate_*_a5`) has banners on its towers (about 5 %); before it had no colour at all. Not there: the small flags for the Great Stupa.
-- Tried only on the pictures, not yet in a running match. A falling, burning or growing building has no layer: take the cloth away there.
+- Tried in the game with `js/cloths.js` of the branch `claude/vigilant-bell-0fwbxz`: fourteen kinds of building, all four ages whole, the third also hurt: `in_game.jpg` (the ground is black only because time stands still in the trial). Not tried: the docks, the open gates, the fifth gate, Smithy, Arogya and Sarai.
 - Script: `tools/blender/cloths.py` (helper), `cloths_plan.py` (what hangs where), `cloths_pack.py` (pictures).

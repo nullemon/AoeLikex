@@ -124,3 +124,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 08:05 City houses: **cloths for all buildings and ages** (99 whole and 99 wet), overview `new/cloths/all.jpg`, notes beside it. On the halls the windows and lattices are free now. The torn ones are being drawn and follow.
 - 08:06 City houses: correction: the pictures themselves come only with this push (the one before had only scripts and notes).
 - 08:09 City houses: cloths: now one picture for each building, as the newest answer says (wet and torn ones taken out again), and the fifth look of the gates added. **All ages are complete: 102 layers**, names and sizes checked against the manifest.
+- 08:14 City houses: the cloths were tried in the game with the finished code: they sit right, also on hurt buildings (`new/cloths/in_game.jpg`). **City houses has finished its list** (siege weapons, bridges, smithy's buttons, cloths) and is free.
