@@ -9,7 +9,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
 { // 1. Haldighati: Man Singh, led out of the fight by his guard, does not stand among the Maharana's men, and the panel says where he is
   await summon('haldighati'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'haldighati' })); run(g, 6);
   const man = men(g, 1).find((u) => u.type === 'mansingh'), camp = { x: man.x, y: man.y }; man.hp = man.maxHp * 0.5; run(g, 3);
-  ok('Haldighati: pressed before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led (Raja )?Man Singh away/.test(lines(g)), lines(g));
+  ok('Haldighati: pressed before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led Kunwar Man Singh away/.test(lines(g)), lines(g));
   const mine = men(g, 0).filter((u) => !u.def.hero).slice(0, 8); for (const [k, u] of mine.entries()) { u.x = u.px = camp.x + 1 + (k % 4); u.y = u.py = camp.y + 2 + (k >> 2); u.order = null; u.path = null; }
   for (const u of men(g, 1)) if (u !== man && far(u, camp) < 14) g.kill(u);
   g.cmdAttack(mine, man); ok('Haldighati: an order to strike him while he is led away is a walk, not a fight that never ends', mine.every((u) => !u.order || u.order.t !== 'attack'));
@@ -48,7 +48,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
 }
 { // 6. whoever gives no order does not win: at Chittor the masons wait for the player's word (the practice players' "idle" plans measure the whole battle: 0 of 6 on each level, also at Ranthambore, where only men who were sent carry torches)
   await summon('chittor'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'chittor' })); run(g, 84); const masons = men(g, 0).filter((u) => u.mason) /* the village's own villagers are not masons */, open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built);
-  ok('Chittor: a piece of wall is open in the first night', open.length > 0, `${open.length} pieces`); ok('Chittor: without a word the masons wait', !g.task.sent && masons.every((u) => !u.order || u.order.t !== 'build')); ok('Chittor: the panel says so', /masons wait/.test(lines(g)));
+  ok('Chittor: a piece of wall is open in the first night', open.length > 0, `${open.length} pieces`); ok('Chittor: without a word the masons wait', !g.task.sent && masons.every((u) => !u.order || u.order.t !== 'build')); ok('Chittor: the panel says so', /masons.* wait: send them to a gap/.test(lines(g)), lines(g));
   if (open.length) { g.cmdBuild(masons.slice(0, 1), open[0]); run(g, 3); ok('Chittor: one mason sent, and all go to work', !!g.task.sent && masons.filter((u) => u.order && u.order.t === 'build').length === masons.length, `${masons.filter((u) => u.order && u.order.t === 'build').length} of ${masons.length} at work`); }
 }
 { // 7. six battles could be won without one order (docs/writing/LEVELS-all.md). Five open with a village now (docs/campaign-start.md, js/missions/village.js); at the Pass the men have halted behind it. Whole games: node tools/tests/village.mjs <battle> all idle
@@ -61,7 +61,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
     if (folk.length) { const f = folk[0], v = men(g, 0).find((u) => u.type === 'villager'), n = men(g, 0).filter((u) => u.type === 'villager').length; v.x = v.px = f.x + 2; v.y = v.py = f.y + 2; v.order = null; v.path = null; run(g, 3); ok(`${name}: villagers of the country join when somebody comes to them`, men(g, 0).filter((u) => u.type === 'villager').length > n && !men(g, 0).some((u) => u.type === 'countryfolk' && far(u, f) < 3)); }
     g.mission.act(g, 'village'); run(g, 3); ok(`${name}: the button begins the battle`, V.t0 !== null && !/Gather, build and train/.test(lines(g)), lines(g));
   }
-  await summon('pavankhind'); const g = new Game({ seed: 3, difficulty: 'easy', mission: 'pavankhind' }), us = men(g, 0), east = Math.max(...us.map((u) => u.x)); run(g, 6);
+  await summon('pavankhind'); const g = new Game({ seed: 3, difficulty: 'easy', mission: 'pavankhind' }); run(g, 6); ok('The Pass: opens with a village, and the panel says so', !!g.task.village && /Gather, build and train/.test(lines(g)), lines(g)); begun(g); const us = men(g, 0).filter((u) => u.type !== 'villager' && u.type !== 'countryfolk'), east = Math.max(...us.map((u) => u.x)); run(g, 20); // the word comes after fourteen seconds
   ok('The Pass: the men have halted behind the pass and hold their ground', us.every((u) => u.firm) && /stands open/.test(lines(g)), lines(g)); for (let k = 0; k < 120 && !g.over; k++) run(g, 10); // until it is over
   ok('The Pass: without an order nobody goes forward, and it is not won (Easy)', g.over !== 'victory' && Math.max(...men(g, 0).map((u) => u.x)) < east + 3, `${g.over}, ${g.task.end}, after ${Math.round(g.time)} s`);
 }
