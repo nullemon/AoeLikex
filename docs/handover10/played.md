@@ -30,12 +30,12 @@ All were played to the end. Nothing was lost, so there was no second try.
 | "Fight beside him to win his trust": beside whom? | `js/missions/prithviraj_early.js` | words only |
 | The question about the gathering point betrayed an enemy nobody had seen | `js/input.js` | `played94.cjs` |
 | The tent of the enemy was "Royal Hall" under the mouse and "Royal Tent" in the panel | `js/tidings.js` | `played94.cjs` |
+| The short road from Hindaun could be the first at Bayana; now it comes later | `js/missions/sanga.js` | `afield.mjs` |
+| Camps of the war stood right beside the old hall of a fort that was just won (Kanchi, Mahoba, Gudapura, Bayana, Vellore, Bhopal, Delhi) | `js/missions/foecamp.js`, `goon.js` | `afield.mjs` |
 
 ## Not mended
 
 - The four questions for the owner at the end of the report.
-- The road from Hindaun at Bayana is too short when it comes first (`js/missions/sanga.js`).
-- A later camp stands inside the fort of Gudapura that has just been won, with two halls side by side (`js/missions/goon.js`).
 - The enemy of the open match founds a new town three times after his fall, and says that he "asks for peace" when he does not (`js/ai.js`, `js/rivals.js`: not touched).
 - "Royal Hall" is hidden in the second row, behind "Royal". Names under eleven pictures are too small. The list of aims is long.
 - On the drawn map of Maharana Sanga, "Chittor" is cut off at the left edge of the paper (part of the drawing: not touched).

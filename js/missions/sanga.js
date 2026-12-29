@@ -365,7 +365,7 @@ export const bayana = {
   hint: 'Gather, build and train soldiers first. Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort.',
 
   setup(g) {
-    const lot = [0, 1, 2]; for (let k = 2; k > 0; k--) { const n = Math.floor(g.rnd() * (k + 1)); [lot[k], lot[n]] = [lot[n], lot[k]]; }
+    const lot = [0, 1, 2]; for (let k = 2; k > 0; k--) { const n = Math.floor(g.rnd() * (k + 1)); [lot[k], lot[n]] = [lot[n], lot[k]]; } if (ROADS[lot[0]].west) [lot[0], lot[1]] = [lot[1], lot[0]]; // the road from Hindaun is the shortest: nobody is ready for it as the first
     begin(g, { news: 0, sally: 0, in: 0, said: 0, dust: [], roads: [lot[0], lot[1], lot[2], lot[1], lot[0], lot[2], 3, 3], mewat: 0 });
     const F = [[3, 41], [11, 41], [11, 46], [28, 46], [28, 54], [34, 54], [34, 61], [16, 61], [16, 55], [3, 55]], inside = (e) => { const x = e.x - O, y = e.y - O; return (x > 1 && x < 13 && y > 39 && y < 58) || (x > 9 && x < 30 && y > 44 && y < 63) || (x > 26 && x < 38 && y > 52 && y < 63); };
     clear(g, (e) => inside(e) || POSTS.some((p) => far(e, p) < 11) || far(e, spot(47, 61)) < 8 || far(e, spot(78, 27)) < 11 || ROADS.some((r) => r.way.some((p) => far(e, p) < 4)));
