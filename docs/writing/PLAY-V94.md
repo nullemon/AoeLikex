@@ -125,4 +125,3 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 **Not mended**
 
 - **The long war is too long after a good victory.** The battle is over after seven minutes, the most beautiful ones. Then 31 minutes follow with eight camps in four armies, always the same work: march, break, march home, train. The headline "Break the main house of every camp: 3 of 3" was twice followed by "3 of 5", "5 of 7". A buyer feels cheated there: the number should say from the start that more will come. Two armies would be enough for a player who won the first battle. Not changed: battles stay as they are unless the owner says so (`js/missions/goon.js`).
-- In the war for the camps the Maharana marches with the army when one gives the order to all, although a word says that he stays out of danger. That word is meant for the "Army" button only.
