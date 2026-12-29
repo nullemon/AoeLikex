@@ -9,7 +9,6 @@
 ## 1. Where things stand
 - The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Colours B (light turquoise water, fresher grass; `js/ground.js`, `js/groundfill.js`, `assets/ground/water.png`): chosen by the owner on 29 December, locked.
-- Small thing still open: the shaded side of a low hill on the Hydaspes, by the village at the river, ends in a straight upright edge (`raise()` in `js/ground.js`).
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
 - **Online: Version 106** (commit 12809f84; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
