@@ -6,10 +6,10 @@
 
 How it was played: Medium, 1/30 second a step, "The army is ready" after 6 minutes, at most two hours of the game. "Not one order" waits until the battle begins by itself after 20 minutes.
 
-**So far**: slow hand won 26, lost 0, not run 43. Not one order: lost 4, won 0, not finished 0, not run 65.
+**So far**: slow hand won 35, lost 0, not run 34. Not one order: lost 4, won 0, not finished 0, not run 65.
 - Lost: none
 - Won in less than 40 minutes: none
-- Longer than 70 minutes: Kasahrada (71.1), The Cousin (77.7), Second Tarain (88.1), The First Year (82.0), The Eastern Gate (80.5), Raichur (82.7), Khatoli (75.6)
+- Longer than 70 minutes: Kasahrada (81.1), The Cousin (77.7), Second Tarain (81.4), The First Year (82.4), The Eastern Gate (80.7), Raichur (83.5), Khanwa (70.4), Sultan Baz Bahadur (72.0)
 
 **What makes a round long.** The slow hand loses its army at a camp, and its new men walk to the camp one by one. The enemy began to run short of men only 40 minutes after the first battle. In the battles with a number in the last column he does so sooner (`war: { tire: seconds }`; the usual figure is 2400). Nothing else in them was changed.
 
@@ -25,33 +25,33 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 6 | Samrat Samudragupta: Three Kings | won | 58.9 | won at 11.2 | 7 of 7 | 0 | not run |  |
 | 7 | Samrat Samudragupta: The Kings of the Forest | won | 48.3 | won at 13.5 | 7 of 7 | 0 | not run |  |
 | 8 | Samrat Samudragupta: Kanchi | won | 50.7 | won at 13.5 | 8 of 8 | 0 | not run |  |
-| 9 | Pulakeshin II: The Uncle | won | 70.0 | won at 12.7 | 3 of 3 | 0 | not run | tire: 1300 (not measured again) |
+| 9 | Pulakeshin II: The Uncle | won | 55.0 | won at 12.7 | 3 of 3 | 0 | not run | tire: 1300 (before: won at 70.0) |
 | 10 | Pulakeshin II: Puri of the Western Sea | won | 48.6 | setback at 17.0 | 7 of 7 | 1 | not run |  |
 | 11 | Pulakeshin II: The Narmada | won | 65.7 | won at 13.4 | 3 of 3 | 0 | not run | tire: 1300 (before: won at 76.5) |
 | 12 | Pulakeshin II: Vatapi | won | 68.7 | won at 14.1 | 3 of 3 | 0 | not run | tire: 1300 (before: won at 87.1) |
-| 13 | Rani Naiki Devi: Kasahrada | won | 71.1 | won at 14.4 | 5 of 5 | 0 | not run | tire: 1300 (not measured again) |
+| 13 | Rani Naiki Devi: Kasahrada | won | 81.1 | won at 14.4 | 5 of 5 | 0 | not run | tire: 1300 (before: won at 71.1) |
 | 14 | Prithviraj Chauhan: The Cousin | won | 77.7 | won at 10.9 | 5 of 5 | 0 | not run | tire: 1300 (before: won at 77.8) |
 | 15 | Prithviraj Chauhan: Mahoba | won | 53.7 | won at 13.0 | 3 of 3 | 1 | not run |  |
 | 16 | Prithviraj Chauhan: First Tarain | won | 66.3 | won at 13.7 | 5 of 5 | 0 | not run |  |
-| 17 | Prithviraj Chauhan: Second Tarain | won | 88.1 | won at 14.6 | 5 of 5 | 0 | not run | tire: 900 (not measured again) |
+| 17 | Prithviraj Chauhan: Second Tarain | won | 81.4 | won at 14.6 | 5 of 5 | 0 | not run | tire: 900 (before: won at 88.1) |
 | 18 | Hammir Dev Chauhan: The First Siege | won | 53.4 | won at 11.3 | 3 of 3 | 0 | lost at 50.9 |  |
 | 19 | Hammir Dev Chauhan: The Guests | won | 61.9 | won at 14.4 | 3 of 3 | 0 | not run |  |
 | 20 | Hammir Dev Chauhan: The Stone | won | 54.5 | won at 19.2 | 3 of 3 | 0 | not run |  |
 | 21 | Hammir Dev Chauhan: The Last Gate | won | 61.8 | won at 12.4 | 5 of 5 | 0 | not run |  |
-| 22 | Emperor Krishnadevaraya: The First Year | won | 82.0 | won at 15.8 | 3 of 3 | 0 | not run | tire: 900 (not measured again) |
+| 22 | Emperor Krishnadevaraya: The First Year | won | 82.4 | won at 15.8 | 3 of 3 | 0 | not run | tire: 900 (before: won at 82.0) |
 | 23 | Emperor Krishnadevaraya: The Road Up the Rock | won | 65.7 | won at 17.0 | 5 of 5 | 0 | not run |  |
-| 24 | Emperor Krishnadevaraya: The Eastern Gate | won | 80.5 | won at 13.7 | 3 of 3 | 0 | not run | tire: 900 (not measured again) |
-| 25 | Emperor Krishnadevaraya: Raichur | won | 82.7 | won at 16.0 | 5 of 5 | 1 | not run | tire: 900 (not measured again) |
-| 26 | Maharana Sanga: Khatoli | won | 75.6 | won at 15.7 | 5 of 5 | 0 | not run | tire: 1300 (not measured again) |
-| 27 | Maharana Sanga: Dholpur | not run | - | - | - | - | not run |  |
-| 28 | Maharana Sanga: Gagron | not run | - | - | - | - | not run |  |
-| 29 | Maharana Sanga: Bayana | not run | - | - | - | - | not run |  |
-| 30 | Maharana Sanga: Khanwa | not run | - | - | - | - | not run |  |
-| 31 | Rani Durgavati: Sultan Baz Bahadur | not run | - | - | - | - | not run |  |
-| 32 | Rani Durgavati: Narrai | not run | - | - | - | - | not run |  |
-| 33 | Rani Durgavati: The Second Day | not run | - | - | - | - | not run |  |
-| 34 | Maharana Pratap: Chittor | not run | - | - | - | - | lost at 52.2 |  |
-| 35 | Maharana Pratap: Haldighati | not run | - | - | - | - | lost at 66.8 |  |
+| 24 | Emperor Krishnadevaraya: The Eastern Gate | won | 80.7 | won at 13.7 | 3 of 3 | 0 | not run | tire: 900 (before: won at 80.5) |
+| 25 | Emperor Krishnadevaraya: Raichur | won | 83.5 | won at 16.0 | 5 of 5 | 0 | not run | tire: 900 (before: won at 82.7) |
+| 26 | Maharana Sanga: Khatoli | won | 58.6 | won at 15.7 | 5 of 5 | 0 | not run | tire: 1300 (before: won at 75.6) |
+| 27 | Maharana Sanga: Dholpur | won | 57.1 | won at 15.1 | 3 of 3 | 0 | not run |  |
+| 28 | Maharana Sanga: Gagron | won | 57.2 | won at 11.5 | 5 of 5 | 0 | not run |  |
+| 29 | Maharana Sanga: Bayana | won | 61.7 | won at 14.4 | 3 of 3 | 0 | not run |  |
+| 30 | Maharana Sanga: Khanwa | won | 70.4 | won at 15.2 | 3 of 3 | 0 | not run |  |
+| 31 | Rani Durgavati: Sultan Baz Bahadur | won | 72.0 | won at 15.2 | 9 of 9 | 0 | not run |  |
+| 32 | Rani Durgavati: Narrai | won | 50.3 | won at 10.6 | 9 of 9 | 0 | not run |  |
+| 33 | Rani Durgavati: The Second Day | won | 64.2 | won at 14.2 | 7 of 7 | 0 | not run |  |
+| 34 | Maharana Pratap: Chittor | won | 66.4 | won at 16.5 | 5 of 5 | 0 | lost at 52.2 |  |
+| 35 | Maharana Pratap: Haldighati | won | 51.6 | won at 14.6 | 6 of 6 | 0 | lost at 66.8 |  |
 | 36 | Maharana Pratap: Gogunda | not run | - | - | - | - | not run |  |
 | 37 | Maharana Pratap: Mohi | not run | - | - | - | - | not run |  |
 | 38 | Maharana Pratap: Kumbhalgarh | not run | - | - | - | - | not run |  |

@@ -1405,7 +1405,7 @@ export class Game {
     this.events.push({ type: 'trained', owner: b.owner, x: u.x, y: u.y, unit: type });
     if (b.rally) {
       const t = b.rally.id ? this.byId.get(b.rally.id) : null;
-      const more = type === 'villager' && b.rally.res && (!t || t.dead || (t.type === 'farm' && this.farmBusy(t))) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) || (t && !t.dead ? this.nearWork(u, 14) : null) : null; // the grove he was meant for is used up: the next one
+      const more = type === 'villager' && b.rally.res && (!t || t.dead || (t.type === 'farm' && this.farmBusy(t))) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, b.owner ? 12 : 20, u) || ((t && !t.dead) || !b.owner ? this.nearWork(u, 14) : null) : null; // the grove he was meant for is used up: the next one; is none left, the player's man takes other work near by and does not stand at the empty place
       if (t && t.kind === 'unit' && orders.joins(this, u, t)) { b.rally.x = t.x; b.rally.y = t.y; }
       else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
@@ -1697,7 +1697,8 @@ export class Game {
     this.fallen[o] = true; if (!o) return; this.lastFell = o;
     for (const e of [...this.active]) if (e.owner === o && e.kind === 'building' && !e.dead) this.kill(e);
     for (const e of this.ents) if (e.owner === o && e.kind === 'unit') e.dead = true;
-    this.players[o].pop = 0; this.events.push({ type: 'say', text: proper(`${this.players[o].realm} has fallen.`), bad: !this.foe(0, o) });
+    this.players[o].pop = 0; if (this.foe(0, o) && this.against[0].every((q) => this.fallen[q])) return; // the last one: the page of the victory says it, or a prince founds a new town (js/again.js), and then it has not fallen
+    this.events.push({ type: 'say', text: proper(`${this.players[o].realm} has fallen.`), bad: !this.foe(0, o) });
   }
   // The rival's hall is down and only a few of the buildings are left that keep the kingdom alive: the country people tell where they stand, so that nobody searches for them in the dark.
   showLast(o) {

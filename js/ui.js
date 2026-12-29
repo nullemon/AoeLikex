@@ -197,11 +197,11 @@ export class UI {
     return true;
   }
 
-  // "Demolish" stands by itself in the last corner of the bar, away from the buttons that train, wherever there is room for that.
+  // "Demolish" stands by itself in the last corner of the bar, away from the buttons that train, wherever there is room for that. The row of those in training counts with all the columns it takes, also when only one waits in it: else it was pushed off the end and all buttons shrank.
   aside() {
     const box = this.el.cmds, b = box.querySelector('.raze'); if (!b || b.dataset.at === String(innerWidth)) return; b.dataset.at = innerWidth; b.style.gridArea = ''; if (innerWidth < 561 || innerHeight < 521) return;
     const css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/g) || [])[css.gridAutoColumns.includes('minmax') ? 1 : 0]) + gap, n = Math.floor((box.clientWidth + gap) / col);
-    const used = Math.max(0, ...[...box.children].filter((q) => q !== b).map((q) => Math.round((q.offsetLeft - box.firstElementChild.offsetLeft + q.offsetWidth + gap) / col))); if (used < n) b.style.gridArea = `2 / ${n}`;
+    const used = Math.max(0, ...[...box.children].filter((q) => q !== b).map((q) => { const at = (q.offsetLeft - box.firstElementChild.offsetLeft + gap) / col; return Math.round(q.classList.contains('queue') ? at + (+(getComputedStyle(q).gridColumnEnd.match(/\d+/) || [3])[0]) : at + q.offsetWidth / col); })); if (used < n) b.style.gridArea = `2 / ${n}`;
   }
   // The villager's menu where the bar has no room for every building: a group of them behind one button. An open group lies over its neighbours, and its way back stands where its button stood: no building ever has a second place.
   fold(btns, [from, to], group) {
