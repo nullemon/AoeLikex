@@ -100,6 +100,13 @@ export class Tidings {
       const h = this.ownHall; this.ownHall = null;
       if (g.active.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) /* the last one: js/game.js has said it, with the price of a new one */ this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
     }
+    // The own hall is half burnt and it is quiet again: nothing in the game says that villagers mend it. At most once in five minutes, and not while somebody is at it.
+    if (t > (this.mendT ?? 0) && !(g.mission && g.mission.lesson)) {
+      const h = g.active.find((e) => e.owner === 0 && e.type === 'town' && e.built && !e.dead && !e.fled && e.hp < e.maxHp * 0.6), near = (e) => Math.hypot(e.x - h.x, e.y - h.y) < 18;
+      if (h && t - (h.lastHit ?? -99) > 12 && !g.active.some((e) => e.kind === 'unit' && !e.dead && !e.fled && (e.owner > 0 && g.foe(0, e.owner) && near(e) || e.owner === 0 && e.order && e.order.t === 'build' && e.order.id === h.id)) && g.active.some((e) => e.owner === 0 && e.type === 'villager' && !e.dead)) {
+        this.mendT = t + 300; this.say(g, `The ${nameOf('town', g.players[0].age)} is badly damaged. Villagers can mend it: choose some and send them to it.`, '', [h.x, h.y], true, 9000);
+      }
+    }
     // Three places are left, those in training counted: said once, and again only when houses have made more room since. A house takes its time, and "No room" comes too late for it.
     const p = g.players[0], own = g.active.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead && !e.fled), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
     if (!V && room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
