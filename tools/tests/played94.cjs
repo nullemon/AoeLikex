@@ -18,4 +18,7 @@ const { chromium } = require('playwright'); let bad = 0; const ok = (w, y, m = '
   ok('the rock behind the house', at && at.stone && !at.nothing, JSON.stringify(at));
   const hut = await p.evaluate(async () => { const { flora } = await import('../../js/flora.js').catch(() => import('/js/flora.js')), g = app.game, m = flora(g.map).marks.find((o) => o.name === 'hut'), N = g.map.size; if (!m) return null; g.players[0].explored[Math.floor(m.y) * N + Math.floor(m.x)] = 1; app.renderer.centerOn(m.x, m.y); const [x, y] = app.renderer.project(m.x, m.y); return [app.input.hut(x, y - 20), app.input.hut(x + 300, y)]; });
   ok('a village house is known under the mouse', hut && hut[0] && !hut[1], JSON.stringify(hut));
+  // The hall has fallen: Home goes to the village, not to a house of the country far away that is first in the list (Bayana).
+  const mid = await p.evaluate(() => { const b = (type, x, y, o = {}) => ({ kind: 'building', owner: 0, type, x, y, def: {}, ...o }); return app.middle({ active: [b('house', 90, 90), b('house', 91, 95), b('house', 94, 92), b('house', 10, 12), b('barracks', 14, 12, { def: { trains: ['spearman'] } }), b('house', 12, 40, { dead: true }), b('town', 88, 90, { owner: 1 })] }).x; });
+  ok('without a hall Home goes to the village', mid < 20, String(mid));
 } finally { await b.close(); } console.log(bad ? bad + ' BAD' : 'all well'); process.exitCode = bad ? 1 : 0; })().catch((e) => { console.log('STOPPED', e.message.slice(0, 400)); process.exit(1); });
