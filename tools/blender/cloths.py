@@ -5,13 +5,15 @@ Out come <building>.npz (the layer in the frame of the building's picture) and, 
 """
 import sys, os, runpy
 OUT_, NAME = os.path.abspath(sys.argv[1]), sys.argv[2]; TORN = 'torn' in sys.argv[3:]; MAP = 'map' in sys.argv[3:]
-MODEL = {'siegeyard': 'siegeworks', 'mill': 'mill', 'market': 'bazaar', 'vidya': 'vidya', 'dock': 'dock', 'lookout': 'lookout', 'gate': 'walls', 'house': 'houses', 'house2': 'houses', 'house3': 'houses', 'stable': 'bld_animals', 'elephantpen': 'bld_animals', 'town': 'bld_hall', 'barracks': 'bld_military', 'range': 'bld_military', 'storehouse': 'bld_military', 'sabha': 'hallcourt', 'smithy': 'new8', 'arogya': 'new8'}
-base = NAME.split('_')[0]; age = next((a for a in ('a2', 'a3', 'a4') if NAME.endswith(a)), ''); own = ('siegeworks', 'mill', 'bazaar', 'vidya', 'dock', 'lookout', 'walls', 'hallcourt', 'new8'); file = MODEL[base] if MODEL[base] in own or not age else {'a2': 'age2', 'a3': 'age3', 'a4': 'age4'}[age]
+MODEL = {'siegeyard': 'siegeworks', 'mill': 'mill', 'market': 'bazaar', 'vidya': 'vidya', 'dock': 'dock', 'lookout': 'lookout', 'gate': 'walls', 'house': 'houses', 'house2': 'houses', 'house3': 'houses', 'stable': 'bld_animals', 'elephantpen': 'bld_animals', 'town': 'bld_hall', 'barracks': 'bld_military', 'range': 'bld_military', 'storehouse': 'bld_military', 'sabha': 'hallcourt', 'smithy': 'new8', 'arogya': 'new8', 'sarai': 'new8'}
+base = NAME.split('_')[0]; age = next((a for a in ('a2', 'a3', 'a4') if a in NAME.split('_')), ''); own = ('siegeworks', 'mill', 'bazaar', 'vidya', 'dock', 'lookout', 'walls', 'hallcourt', 'new8'); file = MODEL[base] if MODEL[base] in own or not age else {'a2': 'age2', 'a3': 'age3', 'a4': 'age4'}[age]
+if base in ('gate', 'barracks', 'range', 'stable', 'elephantpen') and age == 'a4': file = 'age4_war'
 sys.argv = [file + '.py', OUT_, NAME]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 from kit import *
 import core as pa
 MAG, GOLD, DARKGOLD = np.array(lin(TEAM)), np.array(lin('#c98a2a')), np.array(lin('#8f5c18')); rng = np.random.RandomState(sum(map(ord, NAME)))
+if not age: GOLD, DARKGOLD = np.array(lin('#cfb98a')), np.array(lin('#94794a'))      # the first age: plain woven cloth with an undyed border
 smooth = lambda t: t * t * (3 - 2 * t)
 
 
@@ -25,9 +27,9 @@ class Cloths:
         n, m = len(P), len(P[0]); keep = np.ones((n - 1, m - 1), bool)
         if TORN and holes:
             I, J = np.indices(keep.shape); r = rng
-            for _ in range(max(2, int(n * m / 700))):
-                a, b, ra, rb = r.uniform(.15, 1) * n, r.uniform(0, 1) * m, r.uniform(.05, .13) * n, r.uniform(.05, .12) * m; w = r.uniform(-.8, .8); keep &= ((I - a) / ra) ** 2 + ((J - b + w * (I - a) * m / n) / rb) ** 2 > 1 + .35 * np.sin(I * 1.7 + J * 2.3)
-            edge = np.interp(np.arange(m - 1), np.linspace(0, m - 1, 13), r.uniform(0, .30, 13) ** 1.4) + r.uniform(0, .03, m - 1); keep &= I < n * (1 - edge)[None]
+            for _ in range(max(3, int(n * m / 420))):
+                a, b, ra, rb = r.uniform(.15, 1) * n, r.uniform(0, 1) * m, r.uniform(.05, .13) * n, r.uniform(.09, .20) * m; w = r.uniform(-.8, .8); keep &= ((I - a) / ra) ** 2 + ((J - b + w * (I - a) * m / n) / rb) ** 2 > 1 + .35 * np.sin(I * 1.7 + J * 2.3)
+            edge = np.interp(np.arange(m - 1), np.linspace(0, m - 1, 13), r.uniform(.02, .62, 13) ** 1.3) + r.uniform(0, .03, m - 1); keep &= I < n * (1 - edge)[None]
         v = [tuple(p) for row in P for p in row]; f = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n - 1) for j in range(m - 1) if keep[i, j]]
         o = mesh(v, f, s.cloth, None, cols=[c for row in col for c in row]); s.objs.append(o)
         if TORN and holes:
@@ -103,6 +105,8 @@ def layer(things):
         for y in np.arange(h, -h - .01, -.25): print('%5.2f  ' % y + ' '.join('%5.2f' % C.H(x, y) for x in xs))
         sys.stdout.flush(); os._exit(0)
     import cloths_plan; cloths_plan.PLAN[NAME](C); new = C.objs; bpy.context.view_layer.update(); red = lambda x: x.reshape(H, SS, W, SS, -1).mean((1, 3))
+    P = np.array([tuple(o.matrix_world @ Vector(c)) for o in new for c in o.bound_box]); px, py = AX + (P[:, 0] + P[:, 1]) * 64, AY + (P[:, 0] - P[:, 1]) * 32 - P[:, 2] * 78.4      # only the part of the frame with cloths and their shadow
+    x0, x1, y0, y1 = max(0, int(px.min()) - 14), min(W, int(px.max()) + 50), max(0, int(py.min()) - 14), min(H, int(py.max()) + 50); s.render.use_border, s.render.use_crop_to_border = True, False; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0 / W, x1 / W, 1 - y1 / H, 1 - y0 / H
     for o in new: o.hide_render = True
     a0 = shot(W, H)
     for o in new: o.hide_render = False; o.visible_camera = False
@@ -110,7 +114,7 @@ def layer(things):
     for o in new: o.visible_camera = True
     for o in was: o.is_holdout = True
     a = deepen(shot(W, H), W, H); so = a[..., 3:] / 255; cov = red(so); rgb = red(a[..., :3] * so) / np.maximum(cov, 1e-4)
-    np.savez_compressed(os.path.join(OUT_, NAME + ('_torn' if TORN else '') + '.npz'), rgb=rgb, cov=cov[..., 0], sh=sh, body=body, base=red(a0[..., :3]), at=np.array([AX, AY])); print('done', NAME); sys.stdout.flush()
+    np.savez_compressed(os.path.join(OUT_, NAME + ('_torn' if TORN else '') + '.npz'), rgb=rgb, cov=cov[..., 0], sh=sh, body=body, base=red(a0[..., :3]), at=np.array([AX, AY]), part=np.array([x0, x1, y0, y1])); print('done', NAME); sys.stdout.flush()
     if os.path.exists(TMP): os.remove(TMP)
     os._exit(0)
 
@@ -125,6 +129,10 @@ def yard():
         mesh(o, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (3, 2, 1, 0)], m, None, smooth=False); slab(X0 + i, X1 - i, Y0 + i, Y0 + i + .08, 1.78, 1.89, m); slab(X1 - i - .08, X1 - i, Y0 + i, Y1 - .1, 1.78, 1.89, m)
         for x in (-1.45, -.45, .55, 1.5): slab(x - .07, x + .07, .52, .66, 0, 1.74, m)
         slab(1.43, 1.57, 1.55, 1.69, 0, 1.74, m)
+    else:      # hipped roofs: left, right, front, back and height of the eave; left and right end and height of the ridge
+        X0, X1, Y0, Y1, z, r0, r1, h = {'a1': (-1.88, 2.08, .35, 1.8, 1.66, -1.29, 1.23, 2.42), 'a2': (-1.89, 1.86, .30, 1.92, 1.64, -1.03, 1.0, 2.48), 'a3': (-1.69, 1.78, .30, 1.81, 1.74, -1.02, 1.16, 2.49)}[a]; yr = (Y0 + Y1) / 2; o = [(X0, Y0, z), (X1, Y0, z), (X1, Y1, z), (X0, Y1, z), (r0, yr, h), (r1, yr, h)]
+        mesh(o, [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)], m, None, smooth=False)
+        for x in (-1.45, -.45, .55, 1.5): slab(x - .07, x + .07, .52, .66, 0, z, m)
     slab(-2, 2, -2, 2, -.02, .04, m)
 
 
