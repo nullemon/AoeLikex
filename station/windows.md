@@ -62,3 +62,19 @@ Not tested: as for Version 95.
 Built by "Teaser shots recording". 1090 MB; `package.json` still says 0.97.0. The same automatic tests as for Version 95, all good, no errors, no white flash.
 Pictures a second, one run each, nobody else on the graphics card: new match 181; the 45-minute town in the rain 92 standing (slowest 1 % 23 ms, longest 39), 127 moving (24 ms, longest 48). The mouse lay at the upper edge of the screen, so the view also scrolled by itself: "standing" and the places seen are not quite those of the runs before.
 Not tested: as for Version 95.
+
+## Version 101 (2c32a27), 29 December, about 22:20
+
+Built by "Teaser shots recording". 1091 MB: game 767, Electron 325. It calls itself 0.101.0; that was set only in my copy, `package.json` on the branch still says 0.97.0. `build.mjs` says again that the version marks are old (see Version 92, may be only the Windows line ends).
+**The owner has played Version 98: "Game works fine, but some issues which I pointed out in main thread".**
+The tests ran on a second copy with a save folder of its own, for the owner's games now lie in `%APPDATA%\Age of India`; that folder was compared before and after and is unchanged. The same automatic tests as for Version 95: all good, no errors, no white flash. A copy of the owner's saved game from an older version opens in 101.
+
+Speed, the 45-minute town in the rain, Versions 98 and 101 in turn, nothing else running, pictures a second:
+
+| | standing | moving over the land |
+|---|---|---|
+| Version 98 | 42, 50 | 69, 71 |
+| Version 101 | 47, 67 (and 37 shortly before) | 64, 91 (56) |
+
+So 101 is not slower than 98. The laptop itself swings a lot, even when it is quiet (98 had 92 and 127 at 16:40); why was not found. New match with 101: 125, one run.
+Not tested: as for Version 95.
