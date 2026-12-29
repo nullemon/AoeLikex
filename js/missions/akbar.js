@@ -60,7 +60,7 @@ export const haldighati_amber = {
   },
 
   judge(g) {
-    const T = g.task, M = hero(g, 'mansingh', 'Raja Man Singh'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, M = hero(g, 'mansingh', 'Kunwar Man Singh'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1), riders = foes.filter((u) => u.body < 4), done = (end, over) => { T.end = end; g.over = over; };
     const P = mine(g, 1, 'pratap')[0], J = mine(g, 1, 'jhala')[0];
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'Bring the army over the Banas and gather on the plain of Rakt Talai. There is a ford below Khamnor and one farther east.'); ping(g, PLAIN); }
@@ -124,7 +124,7 @@ export const haldighati_amber = {
     }
     for (const u of mine(g, 1)) if (u.away || (T.won && u.body)) { u.fled = true; const to = far(u, MOUTH) > 4 && u.y < MOUTH.y ? MOUTH : HOME; if (far(u, HOME) < 6) leave(g, u); else go(g, [u], to); }
     if (T.gone && g.time > T.gone + 6 && !T.won && !J && (T.stand ? g.time > T.stand + 14 && alive < T.all * 0.12 : alive < T.all * 0.4)) {
-      T.won = g.time; say(g, 'The men of Mewar turn back to the hills. Raja Man Singh lifts his hand: nobody rides after them.');
+      T.won = g.time; say(g, 'The men of Mewar turn back to the hills. Kunwar Man Singh lifts his hand: nobody rides after them.');
     }
     if (T.won && g.time > T.won + 9) return done('field', 'victory');
     if (T.won) return;
@@ -152,15 +152,15 @@ export const haldighati_amber = {
     else out.push(T.beat ? { text: 'Break the riders of Mewar', bar: Math.min(1, left / T.all), bad: true } : 'They are tired: beat the drums!');
     if (T.gone && !T.won) out.push('Maharana Pratap is getting away. Let him go');
     { const n = mine(g, 0).filter((u) => u.ran).length; if (n && !T.beat) out.push({ text: `${n} men have run`, bad: true }); }
-    out.push({ text: `Keep Raja Man Singh safe${health(M)}`, bar: strength(M) }); return out;
+    out.push({ text: `Keep Kunwar Man Singh safe${health(M)}`, bar: strength(M) }); return out;
   },
-  risks: (g) => { const T = g.task; return T.won ? [] : [alive('Raja Man Singh', mine(g, 0, 'mansingh')[0]), T.go && atLeast(soldiers(g, 0).length, 9, true)]; },
+  risks: (g) => { const T = g.task; return T.won ? [] : [alive('Kunwar Man Singh', mine(g, 0, 'mansingh')[0]), T.go && atLeast(soldiers(g, 0).length, 9, true)]; },
 
   truth: '<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Padshah Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. The Padshah was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on Man Singh’s side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other.',
   ending(g) {
     const lost = g.stats[0].lost;
-    if (g.over === 'victory') return ['The field is won', `${lost} of Raja Man Singh’s men were dead. The Maharana was in the hills, alive. Someone asked Raja Man Singh why he had not followed him. Raja Man Singh looked at the pass and gave no answer.`];
-    return [g.task.end === 'hero' ? 'Raja Man Singh is wounded and carried away' : 'The army runs', 'The riders of Mewar went through the lines of Amber as far as the Banas. Padshah Akbar had to send someone else.'];
+    if (g.over === 'victory') return ['The field is won', `${lost} of Kunwar Man Singh’s men were dead. The Maharana was in the hills, alive. Someone asked Kunwar Man Singh why he had not followed him. Kunwar Man Singh looked at the pass and gave no answer.`];
+    return [g.task.end === 'hero' ? 'Kunwar Man Singh is wounded and carried away' : 'The army runs', 'The riders of Mewar went through the lines of Amber as far as the Banas. Padshah Akbar had to send someone else.'];
   },
 };
 
@@ -195,7 +195,7 @@ export const gogunda_amber = {
   },
 
   judge(g) {
-    const T = g.task, M = hero(g, 'mansingh', 'Raja Man Singh'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, M = hero(g, 'mansingh', 'Kunwar Man Singh'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
     T.inside = own.filter(home).length;
     if (!T.said && g.time > 3) { T.said = 1; words('The store is not even half full. Every sack must come over the hills, and he knows every path there.'); }
@@ -291,20 +291,20 @@ export const gogunda_amber = {
   rings: (g) => { const T = g.task, n = CARTS[T.n]; if (T.leave) return [{ x: EXIT.x, y: EXIT.y, r: 6, name: 'The way out' }]; return [...(T.warned && n ? [n[1]] : []), ...mine(g, 0, 'supplycart').filter((c) => c.load && !c.hit).map((c) => c.road)].map((k) => ({ x: MEET[k].x, y: MEET[k].y, r: 4, name: 'Cart road' })); },
 
   tasks(g) {
-    const T = g.task, M = mine(g, 0, 'mansingh')[0], safe = { text: `Keep Raja Man Singh safe${health(M)}`, bar: strength(M) };
+    const T = g.task, M = mine(g, 0, 'mansingh')[0], safe = { text: `Keep Kunwar Man Singh safe${health(M)}`, bar: strength(M) };
     if (T.leave) return [...(soldiers(g, 1).some((u) => u.tail) ? [{ text: 'Drive off the riders behind the column', bad: true }] : []), { text: `On the northern road: ${T.out || 0} of ${soldiers(g, 0).length}`, bar: (T.out || 0) / Math.max(1, soldiers(g, 0).length) }, `Be gone in ${clock(Math.max(0, T.leave + 100 - g.time))}`, safe];
     const n = CARTS[T.n], on = [...new Set(mine(g, 0, 'supplycart').filter((c) => c.load).map((c) => PATHS[c.road].name))], out = [{ text: T.food > 0 ? `Grain in the town: ${Math.ceil(T.food)}%` : 'The store is empty', bar: T.food / 100, bad: T.food < 20 }];
     out.push(on.length ? `Carts on the ${on.join(' and ')} road` : n ? `Next cart: ${PATHS[n[1]].name} road, ${clock(Math.max(0, n[0] * SLOW[g.difficulty] - g.time))}` : 'No more carts are coming');
     out.push({ text: `Guards in the town: ${T.inside || 0} (${NEED} needed)`, bad: (T.inside || 0) < NEED }); if (T.gone) out.push({ text: `${T.gone} men have gone home`, bad: true });
     out.push(safe); return out;
   },
-  risks: (g) => { const T = g.task; return [alive('Raja Man Singh', mine(g, 0, 'mansingh')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.45), true), T.leave && until('Be gone in', T.leave + 100 - g.time)]; },
+  risks: (g) => { const T = g.task; return [alive('Kunwar Man Singh', mine(g, 0, 'mansingh')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.45), true), T.leave && until('Be gone in', T.leave + 100 - g.time)]; },
 
   truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind its barriers and had too little grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. The army soon left, and Maharana Pratap came back; the usual date is July 1576, but it is poorly recorded. Padshah Akbar was not pleased with Man Singh, and for a time he was not welcome at court. How long that lasted, nobody knows for certain. In October the Padshah set out for Mewar himself, with a much larger army. The fights for the carts in this chapter are our own idea of those weeks. No chronicle describes them one by one.',
   ending(g) {
     const T = g.task, n = soldiers(g, 0).length;
-    if (g.over === 'victory') return ['The army has left Gogunda', `${n} of ${T.all} men were still with Raja Man Singh. Behind the army Maharana Pratap rode down to his town. Raja Man Singh had won the battle, and the Maharana had his house back.`];
-    return { hero: ['Raja Man Singh is wounded and carried away', 'Without him nobody kept the men together. They left the town by night, each by a different road.'], hunger: ['The army has gone home', 'Nobody was beaten here. The men were hungry, and in the end there were too few to guard the barriers.'], late: ['The army stayed too long', 'The road was closed again, and there was nothing left to eat. The emperor would ask why his order had not been obeyed.'] }[T.end] || ['The army is broken', 'Too many men were lying on the roads and in the hills. The town could not be held.'];
+    if (g.over === 'victory') return ['The army has left Gogunda', `${n} of ${T.all} men were still with Kunwar Man Singh. Behind the army Maharana Pratap rode down to his town. Kunwar Man Singh had won the battle, and the Maharana had his house back.`];
+    return { hero: ['Kunwar Man Singh is wounded and carried away', 'Without him nobody kept the men together. They left the town by night, each by a different road.'], hunger: ['The army has gone home', 'Nobody was beaten here. The men were hungry, and in the end there were too few to guard the barriers.'], late: ['The army stayed too long', 'The road was closed again, and there was nothing left to eat. The emperor would ask why his order had not been obeyed.'] }[T.end] || ['The army is broken', 'Too many men were lying on the roads and in the hills. The town could not be held.'];
   },
 };
 
