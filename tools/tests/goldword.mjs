@@ -9,3 +9,8 @@ for (const land of lands.length ? lands : NAMES) for (const digs of ways) { cons
   for (let i = 0; i < 20 * 60 * 20; i++) { g.tick(1 / 20); t.hear(g, g.events); g.events.length = 0; if (digs) g.players[0].res.iron = Math.min(g.players[0].res.iron, 20); }
   const w = said.filter(([, s]) => /^Nobody gathers/.test(s)); ok(`${land}, ${digs ? 'digs' : 'only cuts wood'}: ${w.map(([a, s]) => a + ' s ' + s).join(' | ') || 'nothing said'} (${Math.round((performance.now() - t0) / 1000)} seconds)`, !t.fault && (digs ? !w.length : w.length > 0 && w.length < 3 && w[0][0] >= 360));
 }
+{ // rocks that nobody of his has seen yet: he is told to look for them, for the eye would show him black ground
+  for (const known of [false, true]) { const g = new Game({ seed: 5, size: 188, place: 'kaveri', difficulty: 'easy' }), said = [], t = new Tidings({ ui: { news: [], keep() {}, toast: (text) => said.push(text) } }), h = g.ents.find((e) => e.owner === 0 && e.type === 'town'); t.begin(g);
+    for (let k = 0; k < 4; k++) g.addUnit('villager', 0, h.x + 4, h.y + 4 + k / 2); const p = g.players[0]; p.res.stone = 900; p.res.iron = 0; p.explored.fill(known ? 1 : 0); g.time = 400; t.hear(g, []); g.time = 403; t.hear(g, []);
+    const l = said.find((s) => /gold/.test(s)) || ''; ok(`${known ? 'rocks that are known' : 'rocks in the dark'}: ${l}`, known ? /^Nobody gathers gold.*gold rocks/.test(l) : /where nobody of yours has been yet/.test(l)); }
+}
