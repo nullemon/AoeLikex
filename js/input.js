@@ -341,7 +341,7 @@ export class Input {
         this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
         this.app.ui.toast(`No soldiers are chosen, only the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right-click again if you want that.`, 'bad', 6000); return;
       }
-      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
+      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.owner === 0 && (ent.kind === 'unit' || (ent.type === 'farm' && ent.built)))) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
       this.app.ui.toast(blds[0].type === 'town' && blds[0].rally?.res ? 'New villagers will go to work here' : `New people from the ${blds[0].def.name} will gather here`); // on a grove, a tree, a rock or a mine they begin by themselves
       return;

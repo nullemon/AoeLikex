@@ -119,8 +119,8 @@ export class Tidings {
       if (k) {
         const NAME = { iron: 'gold', stone: 'stone' }, rocks = dry.map((r) => [NAME[r], g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && Math.hypot(e.x - hall.x, e.y - hall.y) < 30).sort((a, b) => Math.hypot(a.x - hall.x, a.y - hall.y) - Math.hypot(b.x - hall.x, b.y - hall.y))[0]]), there = rocks.filter(([, e]) => e), both = dry.length > 1;
         if (there.length || !g.hasMarket(0)) {
-          this.dryT += 480; const at = there[0] && there[0][1];
-          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : p.age < BUILDINGS.market.age && !g.mission ? 'Send a Scout out to find some.' : (stalls(g) ? `A Market sells ${both ? 'them' : NAME[k]}: build one.` : 'Send somebody to look for more.')}`, '', at ? [at.x, at.y] : null, true, 9000);
+          this.dryT += 480; const at = there[0] && there[0][1], seen = p.explored, dark = at && seen && !seen[Math.floor(at.y) * g.map.size + Math.floor(at.x)]; // rocks that he has not found: the eye would show him black ground
+          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? (dark ? `There is ${there[0][0]} ${whereabouts(g, at.x, at.y)}, where nobody of yours has been yet. Send three villagers there to look for the rocks.` : `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.`) : p.age < BUILDINGS.market.age && !g.mission ? 'Send a Scout out to find some.' : (stalls(g) ? `A Market sells ${both ? 'them' : NAME[k]}: build one.` : 'Send somebody to look for more.')}`, '', at ? [at.x, at.y] : null, true, 9000);
         }
       }
     }

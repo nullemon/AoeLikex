@@ -7,6 +7,7 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 | What | Level | Tries | Result | At |
 |---|---|---|---|---|
 | Open match, Chola against Satiyaputra, the Kaveri | Easy | 1 | won | 40:26 |
+| Open match, the same two on the Kaveri | Medium | 1 | won | 35:39 |
 
 ## Open match on Easy: won at the first try
 
@@ -40,3 +41,26 @@ How: Chromium at 1280x720, mouse and keys only, one order every few seconds of t
 - Without a scout the way to the enemy is a guess. "North-east" was right, but I came past his town on the wrong side and found it only by the yellow ring on the small map.
 
 **What is good:** the town grows beautiful with each age; the evening light in the houses; the word about the march of the enemy; "Lost: 1 Stone Thrower" with the eye that leads there; the reasons why a house cannot stand here; the market explains itself.
+
+## Open match on Medium: won at the first try
+
+| Time | What happened |
+|---|---|
+| 5:39, 10:19, 14:46 | Nagar, Kila and Shahi Age |
+| 15:01 | "Soldiers of Satiyaputra are on the march to your town". My 26 men beside the Archery Yard beat them without an order. |
+| 21:00 | March with 63 men along the way the enemy had come |
+| 22:10 | At his walls. Walls, open gate and burning houses in the rain are the finest picture of the match. |
+| 24:10 | The old town is gone, two minutes after the first blow |
+| 24:10, 27:24, 31:17 | The three new towns |
+| 35:39 | Victory. 77 of my 112 men fell, and 141 of his 144. |
+
+It was quicker than on Easy because I knew the way now and lost no time at the village. The new towns of Medium fight better than those of Easy: at the last one I lost twenty men.
+
+**Faults**
+
+1. **"Send three villagers to the gold rocks north of the Royal Hall", and there is only black ground. Mended.** Nobody had ever been there. The eye beside the word showed a black picture, and my five men went to the wrong place and stood in the dark. Now it says: "There is gold north of the Royal Hall, where nobody of yours has been yet. Send three villagers there to look for the rocks." Test in `goldword.mjs`.
+2. **The gathering point of the hall on a rice field did nothing. Mended.** Three new villagers stood on the field, idle, while another worked. Now the first works on the field, and the next ones take the next free field or other work near by. Test in `rally.mjs`.
+3. **"Satiyaputra can fight no more. Its people ask for peace."** and twenty seconds later "Satiyaputra does not give up!". Three times. The word comes from `js/ai.js` (line 106), which is not mine: it should be kept back as long as `mayCome(g)` of `js/again.js` is true.
+4. **"0 improvements" on the last page, and 8 of the enemy.** That is true: I never thought of them, and nothing in the whole match told me that a Vidyapitha makes the soldiers better. One word about it in the Kila Age would help a newcomer.
+
+**What is good:** the last page is beautiful and says all that one wants to know.
