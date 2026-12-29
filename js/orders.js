@@ -497,21 +497,22 @@ function barrier(g, men, x, y) {
   const b = g.byId.get(g.map.findPath(u.x, u.y, { x, y }, via(u), (id) => { const w = g.byId.get(id); return w ? 4 + (w.hp / 60) * (w.def.sacred || w.def.inn || w.fled ? 99 : 1) : 4; }));
   return b && b.kind === 'building' && (b.def.line || b.def.door) && g.foe(b.owner, u.owner) && !b.fled && !b.dead ? b : null;
 }
+// Sent into a walled town, or against a house in it: not in a long file round all of it, but up to the gate or the weakest place of the wall, all together, and through it. Returns those who are not told so here.
+// then: what they do once they are through (without it: fight their way to that place).
+export function storm(g, units, x, y, then = null) {
+  if (g.mission) return units; const men = units.filter((u) => soldier(u) && !u.def.boat && u.def.atk > 0), b = men.length > 5 && barrier(g, men, x, y); if (!b) return units;
+  const mx = men.reduce((s, u) => s + u.x, 0) / men.length, my = men.reduce((s, u) => s + u.y, 0) / men.length, d = Math.hypot(b.x - mx, b.y - my), k = d > 14 ? (d - 9) / d : 0, slow = Math.min(...men.map((u) => g.quick(u)));
+  if (k) { const at = g.map.nearestPassable(Math.floor(mx + (b.x - mx) * k), Math.floor(my + (b.y - my) * k), 6, via(men[0])); g.cmdMove(men, at ? at[0] + 0.5 : b.x, at ? at[1] + 0.5 : b.y, true, false, false); }
+  for (const u of men) { if (u.vyuha) delete u.vyuha.rank; const go = { t: 'attack', id: b.id, breach: true, storm: 1, resume: then ? { ...then } : { t: 'amove', x, y } }; if (k && u.order && u.order.t === 'amove') { u.order.pace = slow; u.order.then = go; } else { u.order = go; u.path = null; u.repathT = 0; } }
+  return units.filter((u) => !men.includes(u));
+}
 // Go there. Those who keep a formation march as one body at the pace of the slowest; "each at his own speed" (rush) lets everybody run to his place.
 // Without a formation they go as ever, but the soldiers at the pace of their slowest unless told to run; villagers never wait for anybody.
 // opt: { amove, add, look (the way they face at the end, in radians), wide (how broad the front is to be), kind (the formation for those who keep none) }
 export function march(g, units, x, y, opt = {}) {
   if (g.mission && g.mission.aim) units = units.filter((u) => !g.mission.aim(g, u, x, y));
   if (!units.length) return null;
-  if (opt.amove && !opt.add && !g.mission) { // sent into a walled town: not in a long file round all of it, but up to the gate or the weakest place of the wall, all together, and through it
-    const men = units.filter((u) => soldier(u) && !u.def.boat && u.def.atk > 0), b = men.length > 5 && barrier(g, men, x, y);
-    if (b) {
-      const mx = men.reduce((s, u) => s + u.x, 0) / men.length, my = men.reduce((s, u) => s + u.y, 0) / men.length, d = Math.hypot(b.x - mx, b.y - my), k = d > 14 ? (d - 9) / d : 0, slow = Math.min(...men.map((u) => g.quick(u)));
-      if (k) { const at = g.map.nearestPassable(Math.floor(mx + (b.x - mx) * k), Math.floor(my + (b.y - my) * k), 6, via(men[0])); g.cmdMove(men, at ? at[0] + 0.5 : b.x, at ? at[1] + 0.5 : b.y, true, false, false); }
-      for (const u of men) { if (u.vyuha) delete u.vyuha.rank; const go = { t: 'attack', id: b.id, breach: true, storm: 1, resume: { t: 'amove', x, y } }; if (k && u.order && u.order.t === 'amove') { u.order.pace = slow; u.order.then = go; } else { u.order = go; u.path = null; u.repathT = 0; } }
-      units = units.filter((u) => !men.includes(u)); if (!units.length) return null;
-    }
-  }
+  if (opt.amove && !opt.add) { units = storm(g, units, x, y); if (!units.length) return null; }
   const stood = units.length > 1 && units.every((u) => u.vyuha && u.vyuha.rank && !u.order) ? units[0].vyuha.rank.look * EIGHTH : null; // they stand in their ranks and look this way
   for (const u of units) if (u.vyuha) delete u.vyuha.rank;
   const { amove = false, add = false, look = null, wide = 0 } = opt, kind = kindOf(units) || (units.filter(soldier).length > 1 && opt.kind) || null, rush = units.every((u) => !soldier(u) || (u.vyuha && u.vyuha.rush));

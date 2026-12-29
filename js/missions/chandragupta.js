@@ -258,7 +258,6 @@ export const pataliputra = {
 
     // before he has come out with everything his guard does not let him be wounded: they close around him and lead him back to the gate
     const he = mine(g, 1, 'bhaddasala')[0]; if (he && !T.out && !T.won && (he.fled || he.hp < he.maxHp * 0.5)) { he.fled = false; he.hp = he.maxHp * 0.5; B = he; once('guard', 'The guard closes around General Bhaddasala. He is not beaten while his army stands before the city: take the villages first.', POST, true); }
-    if (he) he.behind = !T.out && !T.won && he.hp <= he.maxHp * 0.51;
     // ---- Bhaddasala: hunger thins his army; troops of it go for the village with fewest guards; at last he comes out with everything
     if (!T.won) {
       T.bread = Math.max(0, T.bread - EATS); const full = Math.round(T.first * (0.4 + 0.6 * Math.min(1, T.bread / 60)));

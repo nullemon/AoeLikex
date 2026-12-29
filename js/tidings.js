@@ -80,7 +80,7 @@ export class Tidings {
       const d = BUILDINGS[ev.what]; if (d.line) { if (t - this.wallT > 40) { this.wallT = t; this.say(g, 'The enemy has broken a hole in the wall', 'bad', [ev.x, ev.y], true); } return; }
       if (ev.what === 'town') { this.ownHall = { t, x: ev.x, y: ev.y, name: nameOf('town', ev.age) }; if (!g.mission) return; }
       (this.gone ||= { t, all: [] }).all.push({ name: (ev.built ? '' : 'unfinished ') + nameOf(ev.what, ev.age), x: ev.x, y: ev.y });
-    } else if (ev.type === 'death' && ev.owner === 0 && ev.what && !ev.sent) { const d = this.dead ||= { t, all: [] }; d.all.push(UNITS[ev.what].name); if (['gun', 'boat'].includes(UNITS[ev.what].cls)) d.arms = 1; d.last = t; d.at = [ev.x, ev.y]; if (UNITS[ev.what].cls !== 'villager' && !UNITS[ev.what].unarmed) this.fell.push({ t, x: ev.x, y: ev.y }); }
+    } else if (ev.type === 'death' && ev.owner === 0 && ev.what && !ev.sent && !ev.given) { const d = this.dead ||= { t, all: [] }; d.all.push(UNITS[ev.what].name); if (['gun', 'boat'].includes(UNITS[ev.what].cls)) d.arms = 1; d.last = t; d.at = [ev.x, ev.y]; if (UNITS[ev.what].cls !== 'villager' && !UNITS[ev.what].unarmed) this.fell.push({ t, x: ev.x, y: ev.y }); }
   }
   // A battle speaks for itself: what one of its messages has just told is not told again.
   told(g, name) { const w = name.split(' ').pop().toLowerCase(); return !!g.mission && this.app.ui.news.some((m) => !m.ours && Math.abs(m.t - g.time) < 5 && !/under attack/.test(m.text) && m.text.toLowerCase().includes(w)); }

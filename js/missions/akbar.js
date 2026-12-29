@@ -87,18 +87,16 @@ export const haldighati_amber = {
     }
     const f = FURY[g.difficulty] || 1, k = T.turn ? -1 : step(T);
     for (const u of riders) if (u.type !== 'elephant') { const home = k > 0 && u.y - O > ROUGH; /* below the plain they know every hole */ wear(u, like(u.type, `${g.difficulty}/${k}${home ? '/home' : ''}`, (d) => ({ atk: Math.round((home ? HOMELY : 1) * d.atk * (k < 0 ? (T.stand ? LAST[g.difficulty][0] : 0.78) : 1 + 0.1 * k * f)), armor: (d.armor || 0) + (k > 2 ? 1 : 0), speed: d.speed * (k > 2 ? 1.12 : k > 0 ? 1 : 0.9), ...(u.type === 'pratap' ? { flees: 0.3 } : {}) }))); }
-    for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: 0.02, desc: 'Rajput prince and the Padshah’s general, 25 years old. Badly wounded, he is carried home and comes back while the camp or the Royal Hall stands.' })));
+    for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: true, desc: 'Rajput prince and the Padshah’s general, 25 years old. Badly wounded, he is carried home and comes back while the camp or the Royal Hall stands.' })));
 
     // whoever is badly hurt while the charge is fresh runs for the river, as the wings did. Only drums that are believed bring him back
-    if (T.go && !T.turn && !T.won) for (const u of own) if (!u.def.hero && u.hp < u.maxHp * 0.35 && !(T.beat && T.breath < TIRED)) { u.fled = u.ran = true; u.order = null; if (!T.runs) { T.runs = 1; say(g, 'Our wounded are running for the river. The drums could call them back, but only when the charge is tired.', true); } }
-    for (const u of mine(g, 0)) if (u.ran) { if (far(u, MOLELA) > 6) go(g, [u], MOLELA); else if (T.beat && !T.turn) leave(g, u); }
 
     for (const u of mine(g, 0, 'matchlockman')) wear(u, like('matchlockman', 'volley', (d) => ({ bonus: { ...d.bonus, elephant: 2.6 } }))); // a volley turned the elephants
 
     // the rear guard: with the drums, or by itself when it is late
     const come = (n) => { T.rear = g.time; for (const u of [...ranks(g, 'mughalhorse', 0, REAR.x, REAR.y, n, 5), ...ranks(g, 'mughalbow', 0, REAR.x + 1, REAR.y - 4, 5, 5)]) tough(u, MAIL[g.difficulty]); ping(g, REAR); };
     if (T.beat && !T.rear) come(10);
-    if (!T.turn && T.go && g.time > T.go + LATE) { const been = T.rear; T.beat = T.turn = g.time; if (!been) come(10); say(g, been ? 'The charge has lost its breath at last. Nobody runs for the river any more.' : 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); } // also when the drums were beaten too early and nobody believed them
+    if (!T.turn && T.go && g.time > T.go + LATE) { const been = T.rear; T.beat = T.turn = g.time; if (!been) come(10); say(g, been ? 'The charge has lost its breath at last.' : 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); } // also when the drums were beaten too early and nobody believed them
 
     // until the drums have done their work, their wounded gather at the pass and come again
     for (const u of mine(g, 1)) {
@@ -115,7 +113,7 @@ export const haldighati_amber = {
     if (!T.rocks && own.some((u) => far(u, MOUTH) < 9)) { T.rocks = 1; say(g, 'Arrows from the rocks! The Bhils sit on both sides of the pass. Bring those men back.', true); }
 
     // the wounded Maharana gives his umbrella away and leaves; nobody can touch him any more
-    const alive = mine(g, 1).filter((u) => u.body < 4 && !u.away).length, guarded = !T.turn && riders.length > T.all * 0.12; if (P && !T.gone && guarded && P.hp < P.maxHp * 0.6) P.hp = P.maxHp * 0.6; if (J && !T.gone && J.hp < J.maxHp * 0.8) J.hp = J.maxHp * 0.8; // their men ride between
+    const alive = mine(g, 1).filter((u) => u.body < 4 && !u.away).length, guarded = !T.turn && riders.length > T.all * 0.12; if (P && !T.gone && guarded && P.fled) P.fled = false; if (J && !T.gone && J.fled) J.fled = false; // their men ride between
     const wait = T.turn && g.time < T.turn + 22 && alive > T.all * 0.3; // the rumour needs a moment
     if (!T.gone && T.go && !guarded && !wait && (!P || P.hp < P.maxHp * 0.5 || alive < T.all * 0.42 || (T.turn && !wait))) {
       T.gone = g.time;
@@ -137,7 +135,7 @@ export const haldighati_amber = {
     const T = g.task; if (key !== 'drums' || T.beat || !T.go || T.won) return;
     T.beat = g.time;
     if (T.breath < TIRED) {
-      T.turn = g.time; cheer(g, 0.3); for (const u of mine(g, 0)) if (u.ran) { u.ran = u.fled = false; u.hp = Math.max(u.hp, u.maxHp * 0.7); u.order = null; g.cmdMove([u], PLAIN.x + g.rnd() * 6 - 3, PLAIN.y - 3 - g.rnd() * 4, true); } say(g, 'Drums from the rear! “The emperor himself is coming!” It is not true, but our men turn round, and theirs look behind them.');
+      T.turn = g.time; cheer(g, 0.3); say(g, 'Drums from the rear! “The emperor himself is coming!” It is not true, but our men turn round, and theirs look behind them.');
     } else say(g, 'The drums roll, but the charge is still fresh. They laugh at the noise and ride on.', true);
   },
 
@@ -151,7 +149,7 @@ export const haldighati_amber = {
     else if (!T.turn && !T.ripe) out.push({ text: 'The strength of their charge', bar: T.breath / 100, bad: true }, T.beat ? 'The drums are used up' : T.rough ? { text: 'Back to the open plain!', bad: true } : 'Give ground, and wait with the drums');
     else out.push(T.beat ? { text: 'Break the riders of Mewar', bar: Math.min(1, left / T.all), bad: true } : 'They are tired: beat the drums!');
     if (T.gone && !T.won) out.push('Maharana Pratap is getting away. Let him go');
-    { const n = mine(g, 0).filter((u) => u.ran).length; if (n && !T.beat) out.push({ text: `${n} men have run`, bad: true }); }
+
     out.push({ text: `Keep Raja Man Singh safe${health(M)}`, bar: strength(M) }); return out;
   },
   risks: (g) => { const T = g.task; return T.won ? [] : [alive('Raja Man Singh', mine(g, 0, 'mansingh')[0]), T.go && atLeast(soldiers(g, 0).length, 9, true)]; },
@@ -621,7 +619,7 @@ export const panipat_vanguard = {
     });
 
     // ---- the centre: he leads it himself
-    if (H && T.beaten !== 2 && H.hp < H.maxHp * 0.7) { H.hp = H.maxHp * 0.7; if (!T.shield) { T.shield = 1; words('His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.'); } }
+    if (H && T.beaten !== 2 && (H.fled || H.hp < H.maxHp * 0.7)) { H.fled = false; if (!T.shield) { T.shield = 1; words('His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.'); } }
     const core = foes.filter((u) => u.core), t2 = T.beaten === 2;
     if (t2 && !T.open) { T.open = g.time; words('He comes himself, on his elephant Hawai, and strikes wherever his line is weak. The golden ring goes with him. Ride round behind his line, and bring at least 8 riders into that ring!', true, H || KING); ping(g, H || KING); }
     if (T.s === 'battle' && !T.up && g.time > T.t1 + 22) { T.up = 1; for (const u of core) if (u.type !== 'cannon') u.post = { x: u.post.x - 8 , y: u.post.y - 20 }; words('His centre stands at the edge of the ravine and cannot cross it.'); }

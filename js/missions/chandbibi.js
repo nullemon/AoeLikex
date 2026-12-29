@@ -2,7 +2,7 @@
 import { UNITS } from '../data.js';
 import plain from '../lands/ahmednagar.js';
 import river from '../lands/sonpet.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until, rise } from './kit.js';
 import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.6 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -203,7 +203,7 @@ export const sonpet = {
       for (const u of foes) if (!u.lord && !u.centre) { const near = own.filter((o) => far(o, u) < 5.5); if (near.length) hunt(g, [u]); else if (u.band && t > 28 + u.band * 17) { go(u, R || RAHIM, 5, false); if (far(u, R || RAHIM) < 7) { u.band = 0; u.centre = 1; u.post = { x: u.x, y: u.y }; T.bands++; } } } else if (own.some((o) => far(o, u) < 6)) hunt(g, [u]);
       for (const u of own) if (u.gun) { u.order = null; u.path = null; }
       if (t > DARK) { // first light
-        T.s = 'morning'; T.t2 = g.time; if (R) { R.fled = false; R.order = null; R.hp = Math.max(R.hp, R.maxHp * 0.8); foes.push(R); } for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 5), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 3), 3)) u.centre = 1;
+        T.s = 'morning'; T.t2 = g.time; if (R) { rise(R, 0.8); R.order = null; foes.push(R); } for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 5), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 3), 3)) u.centre = 1;
         cheer(g, 0.55); say(g, 'The first light. There stands Khan-i-Khanan Abdur Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
       }
     } else {

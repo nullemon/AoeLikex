@@ -66,7 +66,7 @@ export const forestkings = {
     const old = mine(g, 1).find((u) => u.lord && u.k === GREAT); if (old && !T.won) {
       const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && (foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16) || (g.time < T.drums + 60 && mine(g, 1).some((u) => u.off))); T.his = Math.max(T.his || 0, his.length);
       T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
-      old.behind = T.shield && !!T.last && old.hp <= old.maxHp * 0.51; if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
+      if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The great king is hard pressed, and the last men of the valley come down from the hills. Beat them too!', true); ping(g, from); } }
     }
     if (T.said > 1) KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums && !(T.stood ||= {})[k] && near(g, 0, q.path, 4.5).length > 5) { T.stood[k] = 1; say(g, `Nobody has seen us yet. Now into the village: right-click on the ${q.name} himself.`, false, q.at); ping(g, q.at); } });
     KINGS.forEach((q, k) => { // 0 at home, 1 fights, 2 yours, 3 has gone to the great king
@@ -75,7 +75,7 @@ export const forestkings = {
       if (T.k[k] < 2 && (lord.fled || tired)) { // he is wounded and yields
         if (k === GREAT) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The old king of the Long Valley lays his bow on the ground before the Samrat. Then he offers him water.'); return; }
         T.k[k] = 2; T.grain += tired ? BRINGS * 0.6 : BRINGS; for (const u of [lord, ...folk]) { delete u.spared; delete u.prize; u.owner = 0; g.players[1].pop -= u.def.pop; g.players[0].pop += u.def.pop; free(u); u.post = null; u.hp = Math.max(u.hp, u.maxHp * (u.lord ? 0.6 : 0.75)); }
-        for (const b of g.active) if (b.kind === 'building' && b.k === k) b.owner = 0; for (const u of soldiers(g, 0)) if (u.order && u.order.t === 'attack') u.order = null;
+        for (const b of g.active) if (b.kind === 'building' && b.k === k) b.owner = 0;
         if (k === 0) cheer(g, 0.5); else cheer(g, 0.15); say(g, tired ? `Many of his men are dead. The ${q.name} bows, but he brings only a little grain. Next time go for him, not for his men.` : `The ${q.name} bows, and ${folk.length} men come over to us. ${q.gift}`); ping(g, lord); return;
       }
       if (T.k[k] < 2 && few) { T.k[k] = 3; say(g, `Too many of his men are dead. The ${q.name} will not serve the Samrat now. He goes to the great king in the Long Valley.`, true); for (const u of [lord, ...folk]) { delete u.spared; u.fled = true; u.off = 1; } }
@@ -167,7 +167,7 @@ export const kanchi = {
     LORDS.forEach((q, k) => {
       const lord = mine(g, 1, q.type)[0], folk = foes.filter((u) => u.k === k && !u.def.hero && !u.band);
       if (T.k[k] < 2) {
-        if (lord.fled) { T.k[k] = 2; T.when[k] = g.time; for (const u of mine(g, 1)) if (u.k === k) { u.fled = true; u.order = null; } for (const u of own) if (u.order && u.order.t === 'attack') u.order = null; say(g, `King ${q.name} of ${q.of} is taken alive, and his men lay down their arms. What is to be done with him?`); ping(g, lord); return; }
+        if (lord.fled) { T.k[k] = 2; T.when[k] = g.time; for (const u of mine(g, 1)) if (u.k === k) { u.fled = true; u.order = null; } say(g, `King ${q.name} of ${q.of} is taken alive, and his men lay down their arms. What is to be done with him?`); ping(g, lord); return; }
         const met = [lord, ...folk].some((u) => near(g, 0, u, 10).length) || lord.hp < lord.maxHp, help = own.some((u) => far(u, GATE) < 9);
         if (!T.k[k] && met) { T.k[k] = 1; T.when[k] = g.time; say(g, `King ${q.name} calls his men together.`); }
         if (T.k[k] === 1 && !near(g, 0, lord, 26).length) T.k[k] = 0;
@@ -193,7 +193,7 @@ export const kanchi = {
       COAST.forEach((q, k) => {
         if (T.met[k]) return; const lord = mine(g, 1).find((u) => u.coast === k + 1 && u.def.hero), folk = foes.filter((u) => u.coast === k + 1 && u !== lord); (T.host ||= {})[k] ||= folk.length;
         if (lord && !lord.dead && folk.length > T.host[k] * 0.5 && (lord.fled || lord.hp < lord.maxHp * 0.6)) { lord.fled = false; lord.hp = lord.maxHp * 0.6; }
-        if (!lord || lord.fled) { T.met[k] = 1; for (const u of mine(g, 1)) if (u.coast === k + 1) { u.fled = true; u.order = null; u.homeward = k + 1; } for (const u of own) if (u.order && u.order.t === 'attack') u.order = null; say(g, `${q.name} is taken alive. The Samrat gives him back his horse, and he rides home.`); return; }
+        if (!lord || lord.fled) { T.met[k] = 1; for (const u of mine(g, 1)) if (u.coast === k + 1) { u.fled = true; u.order = null; u.homeward = k + 1; } say(g, `${q.name} is taken alive. The Samrat gives him back his horse, and he rides home.`); return; }
         for (const u of [lord, ...folk]) if (near(g, 0, u, 10).length) hunt(g, [u]); else if (!u.order) { if (far(u, FIELD) > 5) g.cmdMove([u], FIELD.x + (u.id % 7) - 3, FIELD.y + (u.id % 5) - 2, true); else g.cmdMove([u], CAMP.x, CAMP.y, true); }
       });
       if (T.met.every((m) => m)) { T.coast = 2; cheer(g, 0.25); }

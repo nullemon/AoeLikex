@@ -8,8 +8,8 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
 
 { // 1. Haldighati: Man Singh, led out of the fight by his guard, does not stand among the Maharana's men, and the panel says where he is
   await summon('haldighati'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'haldighati' })); run(g, 6);
-  const man = men(g, 1).find((u) => u.type === 'mansingh'), camp = { x: man.x, y: man.y }; man.hp = man.maxHp * 0.5; run(g, 3);
-  ok('Haldighati: pressed before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led Raja Man Singh away/.test(lines(g)), lines(g));
+  const man = men(g, 1).find((u) => u.type === 'mansingh'), camp = { x: man.x, y: man.y }; man.hp = 1; g.damage({ atk: 500, cls: 'inf' }, 0, men(g, 0)[0], man); run(g, 3);
+  ok('Haldighati: beaten before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led Raja Man Singh away/.test(lines(g)), lines(g));
   const mine = men(g, 0).filter((u) => !u.def.hero).slice(0, 8); for (const [k, u] of mine.entries()) { u.x = u.px = camp.x + 1 + (k % 4); u.y = u.py = camp.y + 2 + (k >> 2); u.order = null; u.path = null; }
   for (const u of men(g, 1)) if (u !== man && far(u, camp) < 14) g.kill(u);
   g.cmdAttack(mine, man); ok('Haldighati: an order to strike him while he is led away is a walk, not a fight that never ends', mine.every((u) => !u.order || u.order.t !== 'attack'));

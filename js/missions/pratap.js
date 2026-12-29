@@ -1,7 +1,7 @@
 // The campaign of Maharana Pratap of Mewar. Facts and sources: docs/campaigns.md, section 5.
 // Here: Haldighati, Gogunda, Mohi, Dewair (chapters 2, 3, 4 and 6). Chittor, Kumbhalgarh and The Last Hunt (1, 5 and 7) are in pratap_sieges.js.
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until, led, among } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until, led, rise } from './kit.js';
 import { many, far, NAMES, off, begin, know, mapped, cheer, wounded, ping, near, calm, groves, beacon, go, force, spot, FLAGS } from './pratap_land.js';
 import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
@@ -115,10 +115,10 @@ export const haldighati = {
 
     // until the last act his guard brings Raja Man Singh back when he is pressed; then it keeps the worst from him until his army is spent
     const all = T.fresh === FRESH.length, guarded = !all || foes.length > Math.max(5, T.total * 0.42);
-    if (man && !T.total && !man.fled && man.hp < man.maxHp * 0.6) { man.fled = true; man.away = true; say(g, 'His guard leads Raja Man Singh’s elephant back. He will come again, with fresh men.'); }
-    if (man && man.away) { if (T.total) { man.away = man.fled = false; man.hp = man.maxHp; } else { const at = soldiers(g, 0).some((u) => far(u, CAMP) < 11) ? REAR : CAMP; if (far(man, at) > 5) go(g, [man], at); } } // led out of the fight: not left standing among the Maharana's men, where nobody could strike him
-    if (man && T.total && !man.fled && guarded && man.hp < man.maxHp * 0.55) { man.hp = man.maxHp * 0.55; if (!T.shield) { T.shield = 1; say(g, 'His guard closes round Raja Man Singh’s elephant. Thin out his army first.'); } }
-    if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Raja Man Singh’s elephant!'); }
+    if (man && !T.total && man.fled && !man.away) { man.away = true; say(g, 'Raja Man Singh is wounded, and his guard leads his elephant back. He will come again, with fresh men.'); }
+    if (man && man.away) { if (T.total) { man.away = false; rise(man, 1); } else { const at = soldiers(g, 0).some((u) => far(u, CAMP) < 11) ? REAR : CAMP; if (far(man, at) > 5) go(g, [man], at); } } // led out of the fight: not left standing among the Maharana's men, where nobody could strike him
+    if (man && T.total && guarded && (man.fled || man.hp < man.maxHp * 0.55)) { man.fled = false; if (!T.shield) { T.shield = 1; say(g, 'Raja Man Singh is hard pressed, but his army still stands. Beat it too.'); } }
+    if (T.shield === 1 && !guarded) { T.shield = 2; if (man && man.downed === undefined) say(g, 'His guard is beaten. Now go for Raja Man Singh’s elephant!'); }
     if (all && !T.won && !had) { // the men of Mewar have not had one word: men who only stand there do not drive Man Singh off
       if (man && !man.away) { man.fled = false; man.hp = Math.max(man.hp, man.maxHp * 0.6); }
       if (g.time > T.last + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of put(g, 'mughalhorse', 1, REAR.x, REAR.y, many(g, 10 + 4 * T.extra), 5)) u.body = 4; say(g, 'The men of Mewar only wait, and Raja Man Singh calls up more riders. Give the word, and charge!', true); ping(g, REAR); }
@@ -405,7 +405,6 @@ export const dewair = {
 
   judge(g) {
     const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), A = hero(g, 'amarsingh', 'Prince Amar Singh'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time); T.now = g.time;
-    among(g, P, 'Maharana Pratap'); among(g, A, 'Prince Amar Singh');
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'The first post is asleep. Put riders beside its beacon, the alarm fire, and nobody can light it.'); }
     T.posts.forEach((p, k) => {
       if (p.taken) return;

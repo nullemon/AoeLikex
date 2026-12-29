@@ -1,4 +1,4 @@
-// node tools/tests/toldmost.mjs: "At most 60 can go at once" lay over the fight at every press of Army (docs/writing/PLAY-V94.md). Now it is said once a minute at most, and anew in a new match.
+// node tools/tests/toldmost.mjs: "At most so many can go at once" lay over the fight at every press of Army (docs/writing/PLAY-V94.md). Now it is said once a minute at most, and anew in a new match.
 globalThis.addEventListener ||= () => {}; globalThis.window ||= globalThis; globalThis.document ||= { addEventListener() {}, querySelectorAll: () => [], getElementById: () => null };
 const { Input, MOST } = await import('../../js/input.js');
 let bad = 0, now = 5000; const ok = (w, y, m = '') => { console.log((y ? 'ok   ' : 'BAD  ') + w + '  ' + m); if (!y) bad++; };

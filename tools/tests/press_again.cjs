@@ -18,10 +18,10 @@ const { chromium } = require('playwright'), path = require('path');
   const army = () => p.click('#btn-army'), n = () => get(() => chosen().length), field = async (button) => { const q = await get(() => { for (let y = 300; y < 560; y += 20) for (let x = 500; x < 900; x += 20) if (document.elementFromPoint(x, y) === app.input.canvas && !app.input.entityAt(x, y, false)) return [x, y]; }); await p.mouse.click(q[0], q[1], { button }); };
 
   // V2
-  await army(); const one = await n(); await army(); const two = await n(); ok('Army twice: sixty, and then the others', one === 60 && two === 12, `${one}, ${two}`);
-  await field('left'); await army(); const a = await n(); await field('right'); await p.waitForTimeout(100); await army(); ok('Army after an order: the nearest sixty again', a === 60 && await n() === 60, `${a}, ${await n()}`);
-  await p.click('#btn-idle'); await army(); ok('Army after somebody else was chosen: sixty', await n() === 60, await n());
-  await p.keyboard.press(','); const k2 = await n(); await p.keyboard.press('h'); await p.keyboard.press(','); ok('the same with the keys', k2 === 12 && await n() === 60, `${k2}, ${await n()}`); await shot('army');
+  await army(); const one = await n(); await army(); const two = await n(); ok('Army twice: all of them, both times', one > 70 && two === one, `${one}, ${two}`);
+  await field('left'); await army(); const a = await n(); await field('right'); await p.waitForTimeout(100); await army(); ok('Army after an order: all again', a > 70 && await n() === a, `${a}, ${await n()}`);
+  await p.click('#btn-idle'); await army(); ok('Army after somebody else was chosen: all', await n() > 70, await n());
+  await p.keyboard.press(','); const k2 = await n(); await p.keyboard.press('h'); await p.keyboard.press(','); ok('the same with the keys', k2 > 70 && await n() === k2, `${k2}, ${await n()}`); await shot('army');
 
   // V18
   await p.waitForTimeout(3200); await field('left'); const idle = () => get(() => chosen().map((u) => u.id)), ids = await get(() => NEAR9);
@@ -29,7 +29,7 @@ const { chromium } = require('playwright'), path = require('path');
   await p.waitForTimeout(3300); await p.click('#btn-idle'); const first = (await idle())[0]; await p.waitForTimeout(900); await p.click('#btn-idle'); const all = await idle(), group = first < ids[1] ? 9 : 4; ok('a second press at once: all who wait near the first one', all.length === group && all.includes(first), `${all.length} of 13`); await shot('idle');
   await field('left'); await p.waitForTimeout(3300); await p.dblclick('#btn-idle'); const d = await idle(); ok('a double click does the same', d.length === 9 || d.length === 4, d.length);
   await field('left'); await p.waitForTimeout(3300); await p.click('#btn-idle'); await field('left'); await p.click('#btn-idle'); ok('something else in between: one again', (await idle()).length === 1, (await idle()).length);
-  await get(() => { const g = app.game, t = g.ents.find((e) => e.type === 'town' && e.owner === 0); for (let k = 0; k < 70; k++) { const q = g.map.nearestPassable(Math.floor(t.x + 3 + k % 9), Math.floor(t.y + 6 + k / 9), 12); g.addUnit('villager', 0, q[0] + 0.5, q[1] + 0.5); } }); await p.waitForTimeout(3300); await p.dblclick('#btn-idle'); ok('never more than sixty', (await idle()).length <= 60 && (await idle()).length > 3, (await idle()).length);
+  await get(() => { const g = app.game, t = g.ents.find((e) => e.type === 'town' && e.owner === 0); for (let k = 0; k < 70; k++) { const q = g.map.nearestPassable(Math.floor(t.x + 3 + k % 9), Math.floor(t.y + 6 + k / 9), 12); g.addUnit('villager', 0, q[0] + 0.5, q[1] + 0.5); } }); await p.waitForTimeout(3300); await p.dblclick('#btn-idle'); ok('never more than two hundred', (await idle()).length <= 200 && (await idle()).length > 3, (await idle()).length);
 
   // V6
   await get(() => { app.game.tick = tickless; for (const e of app.game.ents) if (e.type === 'villager') e.order = null; }); await p.waitForTimeout(500); const box = await p.locator('#tasks .does button').boundingBox(), mid = [box.x + box.width / 2, box.y + box.height / 2], state = () => get(() => ({ begun: app.game.task.village.t0 !== null, label: (document.querySelector('#tasks .does button') || {}).textContent, plan: !!app.view.placing }));

@@ -21,7 +21,7 @@ for (const c of CAMPAIGNS) for (const ch of c.chapters) {
   for (const l of L) { const u = UNITS[l.type]; ok(`${ch.id}: ${l.name}`, !V || !WRONG.some((w) => w.test(u.desc + ' ' + u.brief)), u.desc); }
   ok(`${ch.id}: mortal`, mortal(g) === (!V || /brothers/.test(own))); if (!V || !L.length || !tent && kinds.hall > 7) continue;
   // the warning while hall or camp stands, and the last page when both are gone before the war for the camps has begun
-  g.events.length = 0; const u = g.byId.get(L[0].id); if (!u || u.dead) continue; kinds[tent ? 'camp' : 'hall']++; g.task['hero:' + L[0].type] = null; u.hp = u.maxHp * Math.max(0.12, (u.def.flees > 0 ? +u.def.flees : 0) + 0.05); signs(g, L[0].type, L[0].name, u);
+  g.events.length = 0; const u = g.byId.get(L[0].id); if (!u || u.dead) continue; kinds[tent ? 'camp' : 'hall']++; g.task['hero:' + L[0].type] = null; u.hp = u.maxHp * Math.max(0.12, 0.05); signs(g, L[0].type, L[0].name, u);
   const said = g.events.filter((e) => e.type === 'say').map((e) => e.text).join(' '); ok(`${ch.id}: the warning`, /badly wounded/.test(said) && !/lost/.test(said), said);
   for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && (b.type === 'town' || /^(camp|tent)/.test(b.type))) g.kill(b); g.kill(u); for (let k = 0; k < 120 && !g.over; k++) g.tick(1 / 30);
   const e = g.mission.ending(g), tip = nextTime(g); ok(`${ch.id}: lost with both`, g.over === 'defeat', g.over); ok(`${ch.id}: the last page`, /^The (Royal Hall|camp) has fallen, and .* badly wounded$/.test(e[0]) && (tent === /^The camp/.test(e[0])), e[0]); ok(`${ch.id}: next time`, /nothing is lost/.test(tip), tip);

@@ -528,3 +528,20 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
 @media (max-width: 1100px), (max-height: 620px) { #studies { grid-template-columns: minmax(0, 1fr); height: 244px; } #studies .lore { display: none; } #studies .board { grid-template-columns: repeat(5, 200px); } body.learning #hint { bottom: calc(var(--hud-h) + 250px); } }
 #version { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; font-size: 13px; opacity: 0.7; }
 @media (min-width: 901px) and (max-width: 1330px) and (min-height: 521px) { #cmds { column-gap: 3px; grid-auto-columns: minmax(59px, 67px); } #cmds:has(> :nth-child(17)) { grid-auto-columns: minmax(52px, 67px); } #cmds:has(> :nth-child(17)) .cmd > span { font-size: 11.5px; letter-spacing: -.4px; } } /* at 1280 the eighth column, with Dismiss, has room too, and with the smithy, the healers and the fort the ninth */
+
+/* The buildings of the villagers on a computer: a tray for each kind, its name on a tab at the left. */
+.sorts { grid-area: 1 / 1 / span 2 / span 2; display: grid; grid-auto-rows: 1fr; gap: 2px; width: auto; height: 148px; margin: 0; }
+#cmds .sorts button { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 5px; min-width: 0; min-height: 0; height: auto; padding: 0 1px; font-family: var(--display); font-size: 15.5px; line-height: 16px; text-align: left; }
+.sorts img { width: 26px; height: 24px; object-fit: contain; } .sorts b { font-weight: 400; overflow: hidden; white-space: nowrap; } .sorts .glows b { color: var(--amber); }
+/* The four shortcuts in the bar at the top. */
+@media (min-width: 901px) and (min-height: 521px) {
+  #panel { grid-template-columns: 330px minmax(0, 1fr) 264px; }
+  #cmds { position: relative; } #cmds::before { content: ''; position: absolute; top: 0; bottom: 0; left: -18px; width: 18px; background: var(--pil) 0 0 / 100% 100%; }
+  #top #quick { display: flex; gap: 2px; align-items: flex-start; padding: 0 10px 0 12px; background: var(--lintelp) 0 0 / auto var(--lin) repeat-x; } #top #quick::before { display: none; } #top #quick::after { top: 0; bottom: auto; right: -6px; width: calc(var(--lin) * .35); height: var(--lin); background: var(--joint) 0 0 / 100% 100%; z-index: 1; }
+  #top .quick, .march #top .quick#btn-army { position: relative; display: block; width: 46px; height: 38px; padding: 0; border: 0; border-image: none; background: var(--ring) 0 0 / 38px 38px no-repeat; box-shadow: none; }
+  #top .quick > img, .march #top .quick#btn-army > img, #top .quick#btn-box > img { position: absolute; inset: auto; left: 6px; top: 5px; width: 26px; height: 27px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; } #top .quick#btn-box > img, #top .quick#btn-home > img { object-fit: contain; border-radius: 0; }
+  #top .quick span { display: none; } #top .quick b { left: 25px; right: auto; top: 0; min-width: 21px; height: 18px; line-height: 7px; font-size: 12.5px; }
+  #top .quick:hover, #top .quick.on { filter: brightness(1.28); }
+}
+@media (min-width: 901px) and (max-width: 1240px) and (min-height: 521px) { #panel { grid-template-columns: 286px minmax(0, 1fr) 264px; } }
+@media (min-width: 1560px) and (min-height: 521px) { #top .quick, .march #top .quick#btn-army { width: 104px; } #top .quick span { display: block; left: 47px; right: auto; bottom: auto; top: 11px; font-size: 16px; line-height: 16px; } #top .quick:is(#btn-box, #btn-home) span { left: 42px; } }

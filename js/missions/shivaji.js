@@ -1,6 +1,6 @@
 // The campaign of Shivaji, the first part: The Hills, 1648 to 1660. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/.
 // Marathas and Muslims stand on both sides. Shivaji is never seen dying: if he falls he is carried off, and the battle is lost.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, among } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { force, many, far, know, mapped, wounded, ping, calm, go, spot } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, tough } from './shivaji_land.js';
 import javli from '../lands/pratapgad.js';
@@ -69,7 +69,6 @@ export const pratapgad = {
   judge(g) {
     tough(g, 1.1);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    among(g, S, 'Shivaji Maharaj');
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking. Place your bands round them, but do not let the guards see you. Then fire the gun.'); }
     if (!T.shown && !T.gun && g.time > 6) { T.shown = g.time; g.events.push({ type: 'tour', places: [0, 4, 3, 1, 2].map((k) => { const b = us.filter((u) => u.band === k); return { x: b.reduce((a, u) => a + u.x, 0) / b.length, y: b.reduce((a, u) => a + u.y, 0) / b.length }; }).filter((q) => q.x > 0) }); } // the trees hide the five bands: the view goes to each of them once
 

@@ -601,7 +601,7 @@ export class Sprites {
     if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return pic('assets/busts/' + type + '.png'); // the leaders have a portrait of their own (tools/blender/busts.py)
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
-    const S = wide ? 272 : 120, T = wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long
+    const tile = wide === 'tile', S = tile ? 180 : wide ? 272 : 120, T = tile ? 116 : wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long
     c.width = S; c.height = T;
     const ctx = c.getContext('2d'), crop = kind === 'unit' && ((!UNITS[type]?.great && SMALL[UNITS[type]?.art || type]) || CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
@@ -622,7 +622,8 @@ export class Sprites {
       let x0 = s.sw, y0 = s.sh, x1 = 0, y1 = 0;
       for (let j = 0; j < s.sh; j += 2) for (let i = 0; i < s.sw; i += 2) if (d[(j * s.sw + i) * 4 + 3] > 200) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
       w = Math.max((x1 - x0) * 1.06, (y1 - y0) * 1.18); x = (x0 + x1 - w) / 2; y = (y0 + y1) / 2 - w * 0.47;
-      if (wide) { w = (y1 - y0) * 0.98 * S / T; x = (x0 + x1 - w) / 2; y = y0 - 4; }
+      if (tile) { w = Math.max((x1 - x0) * 1.08, (y1 - y0) * 1.12 * S / T); x = (x0 + x1 - w) / 2; y = (y0 + y1) / 2 - w * T / S * 0.5; } // the whole building, roof and all, in a tile that is broader than high
+      else if (wide) { w = (y1 - y0) * 0.98 * S / T; x = (x0 + x1 - w) / 2; y = y0 - 4; }
     }
     const k = S / w, ground = this.raw['../ground/' + (kind === 'unit' ? 'drygrass' : 'grass') + '.png'];
     if (ground) ctx.drawImage(ground, 40, 40, S * 1.6, S * 1.6, 0, 0, S, S);

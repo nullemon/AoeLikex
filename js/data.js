@@ -1593,11 +1593,11 @@ export const BUILDINGS = {
   // The strongest house a player builds himself (docs/buildings/fort.md). aids: so many more arrows at most from those inside; most: so many on each side. Open matches only (js/kingdoms.js barred).
   // unseen: nobody builds it before its pictures are there (js/sprites.js).
   fort: {
-    name: 'Fort', age: 3, size: 7, room: 20, aids: 10, most: 3, hp: 6400, sturdy: { 3: 1, 4: 1.2 }, cost: { stone: 650 }, time: 200, los: 11, armor: 6, unseen: true,
+    name: 'Fort', age: 3, size: 7, dropsite: true, room: 20, aids: 10, most: 3, hp: 6400, sturdy: { 3: 1, 4: 1.2 }, cost: { stone: 650 }, time: 200, los: 11, armor: 6, unseen: true,
     pop: 20, trains: ['guardsman', 'longbowman', 'khandait', 'pattabaz', 'ownmavala', 'rajput', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati'],
     atk: 8, range: 8, cooldown: 2, volley: { 3: 5, 4: 5 },
     brief: 'Shoots five arrows at once, more with archers inside.',
-    desc: 'The strongest building. It shoots five arrows at once, and more when archers are inside. It shelters twenty people, makes room for twenty more in your kingdom, and trains its best soldiers. Stone throwers, cannon and elephants break it.',
+    desc: 'The strongest building. It shoots five arrows at once, and more when archers are inside. Villagers can bring wood, food, stone and gold here. It shelters twenty people, makes room for twenty more in your kingdom, and trains its best soldiers. Stone throwers, cannon and elephants break it.',
   },
   // It only sees. lowly: soldiers and the rival's waves turn to it last, and it does not keep a beaten kingdom alive. watch: it tells its owner when enemies come into sight (js/game.js, lookouts).
   lookout: {
@@ -1724,6 +1724,8 @@ BUILDINGS.fence_gate_y = { ...BUILDINGS.fence_gate_x, w: 1, h: 3 };
   }
   piece('ladder_burnt', 'Burnt Ladder', 1, true, 'They came out by night and burned it.');
 }
+// flees: a leader of the other side who is not struck down but leaves the field wounded. The number was the part of the health that was left then: it is taken off the whole now, so that everybody fights until the bar is empty, just as long as before.
+for (const d of Object.values(UNITS)) if (d.flees) { const low = d.flees === true ? 0.25 : d.flees; if (low > 0.03) d.hp = Math.max(60, Math.round(d.hp * (1 - low) / 5) * 5); d.flees = true; }
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
 export const takes = (def, res) => !!def.dropsite && (!def.takes || !res || def.takes === res); // may this be brought here?

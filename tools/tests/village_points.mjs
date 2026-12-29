@@ -42,7 +42,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
 { // V5: as long as he cannot be beaten Ulugh Khan stays at his tents and says so; V7: the trap is named
   const { ULUGH } = await import('../../js/missions/hammir.js'), g = await open('hinduvat'); g.mission.act(g, 'village'); run(g, 2); const T = g.task; Object.assign(T, { s: 'worn', wave: 3, t0: g.time - g.task.village.t0 }); const K = men(g, 1, 'ulughkhan')[0];
   men(g, 0).filter((u) => !u.def.hero).slice(0, 8).forEach((u, k) => { u.x = ULUGH.x + 12 + k % 3; u.y = ULUGH.y + k % 4; u.hp = u.maxHp = 1e5; }); let most = 0; run(g, 40, () => { if (T.firm) { most = Math.max(most, Math.hypot(K.x - ULUGH.x, K.y - ULUGH.y)); K.hp = Math.min(K.hp, K.maxHp * 0.61); } });
-  ok('V5 he does not ride out alone', most < 10, most.toFixed(1)); K.hp = 5; run(g, 2); ok('V5 it is said why he cannot be beaten', !!heard(/will not give way while his men stand/)); ok('V5 the goals count his men', /Beat the men at his tents \(\d+ left\)/.test(lines(g)), lines(g)); ok('V5 the small map shows the place', g.mission.rings(g).some((r) => r.name === 'Ulugh Khan'));
+  ok('V5 he does not ride out alone', most < 10, most.toFixed(1)); K.hp = 5; run(g, 2); ok('V5 it is said that his men still stand', !!heard(/his men still stand/)); ok('V5 the goals count his men', /Beat the men at his tents \(\d+ left\)/.test(lines(g)), lines(g)); ok('V5 the small map shows the place', g.mission.rings(g).some((r) => r.name === 'Ulugh Khan'));
   ok('V7 The Guests: the trap', /trap/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'hinduvat' }, task: { end: 'guest', traps: 1 } })));
 }
 { // V17

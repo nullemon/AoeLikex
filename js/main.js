@@ -42,6 +42,7 @@ import { howto } from './howto.js';
 import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
 import { FirstSteps } from './firststeps.js';
+import { giveUp, forget } from './giveup.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
@@ -165,14 +166,10 @@ const app = {
     this.input.setSelection([u]);
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
-  apart(chief) { // said once in a battle, when the army is chosen and the main character is left out
-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(this.game.mission.apart || `${who} does not go with the army, to stay out of danger. To order only ${who}, click the picture of ${who}.`, '', 9000); }
-  },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && !e.def.caravan && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && !e.def.caravan && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
-    this.apart(chief);
     // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other, or while those of the last press are still the chosen ones: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && (now - r.t < 10000 || (r.part.length && this.input.selectedEnts().every((e) => r.part.includes(e.id)) && this.input.selectedEnts().length)) ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
@@ -180,21 +177,23 @@ const app = {
     if (part.length < army.length) this.input.tellMost(part.length, army.length, ' Press Army again for the others.', 7000);
     this.input.setSelection(part);
   },
-  // Asked twice, so that a slip of the finger costs nobody his life.
+  // Asked twice, so that a slip of the finger costs nobody his life. Whoever is given up falls where he stands. For somebody with a name a page asks first, and says what may be lost with him.
   deleteSelected() {
-    const all = this.input.selectedEnts().filter((e) => e.owner === 0 && !e.def.hero && !(e.def.sacred && e.built)), key = all.map((e) => e.id).join(), now = performance.now(), n = all.length;
+    const own = this.input.selectedEnts().filter((e) => e.owner === 0 && !(e.def.sacred && e.built)), lords = own.filter((e) => e.kind === 'unit' && e.def.hero), all = own.filter((e) => !lords.includes(e)), key = all.map((e) => e.id).join(), now = performance.now(), n = all.length;
+    if (lords.length && !n) { giveUp(this, lords); return; }
     if (!n) return;
     if (!this.sure || this.sure.key !== key || now - this.sure.t > 9000) {
       this.sure = { key, t: now }; for (const e of all) if (e.kind === 'building') this.sprites.fall(e);
-      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : all.every((e) => !e.built) ? this.ui.givesBack(all) : 'Tear it down? Press again.', 'bad', 9000, null, true);
+      this.ui.toast(all[0].kind === 'unit' ? `Give up the ${n > 1 ? `lives of these ${n}` : 'life of this one'}? Press again.` : all.every((e) => !e.built) ? this.ui.givesBack(all) : 'Tear it down? Press again.', 'bad', 9000, null, true);
       return;
     }
     if (now - this.sure.t < 300) return; // a double click is one press
     this.sure = null;
     for (const e of all) {
       if (e.kind === 'building' && !e.built) { this.game.cmdGiveUp(e); continue; } // what is not built yet comes back
-      e.sent = true; this.game.kill(e);
+      if (e.kind === 'building') e.sent = true; else e.given = 1; this.game.kill(e);
     }
+    this.ui.untoast?.('Press again.');
     this.view.selected.clear();
     this.ui.dirty = true;
   },
@@ -216,7 +215,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); forget(); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -282,7 +281,7 @@ const app = {
         case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' || ev.cls === 'boat' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'carried': { // somebody with a name: badly wounded, and brought away. Many battles say so in their own words, and then it is not said twice
           if (seen) a.play('error', ev.x, ev.y); const own = ev.owner === 0, last = ev.name.split(' ').filter((w) => !/^(of|the|and|child|king)$/i.test(w)); if (!own && !seen) break;
-          setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and carried away`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
+          setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and ${ev.rides ? 'leaves the field' : 'carried away'}`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
         }
         case 'collapse':
           if (seen) { R.bits.crumble(ev); a.play(kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what ? 'clothfall' : 'collapse', ev.x, ev.y); }
@@ -307,7 +306,7 @@ const app = {
         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
         case 'idles': break; // js/tidings.js
         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
-        case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+        case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', ev.stay || 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'caravan': a.play('coins', ev.x, ev.y); break;
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot

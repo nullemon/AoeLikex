@@ -24,8 +24,9 @@ const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWor
 // Names on buttons have room for one line.
 const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Javelin Thrower': 'Javelins', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Siege Yard': 'Siege', 'Weapon Smithy': 'Smithy', 'House of Healing': 'Healing', 'Bamboo Fence': 'Fence', 'Bamboo Gate': 'Small gate', 'Malik-e-Maidan': 'Malik', Mahashilakantaka: 'Mahashila', 'Maratha Light Horse': 'Maratha', 'Afghan Rider': 'Afghan', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
-// Where the villager's menu is too wide for the bar, these stand together behind one button, the first group first.
-const FOLDS = [['guard', ['lookout', 'tower', 'fort', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great wonder of your age.']];
+// The villager's menu on a computer: the buildings lie in three trays, each with its name on a tab beside them. Only one tray is open, so that there are few pictures to look through. A fourth tab, for a mixed crowd, holds the orders of its soldiers.
+const SORTS = [['town', 'Town', 'house', 'Houses, fields, the mill, stores, the market and the house of learning.'], ['army', 'Soldiers', 'barracks', 'The houses where soldiers are trained and their weapons made.'], ['guard', 'Defence', 'tower', 'Watchtowers, towers, the fort, walls and gates.'], ['orders', 'Orders', '', 'The orders for the soldiers among those chosen.']];
+const TRAY = { barracks: 'army', range: 'army', stable: 'army', elephantpen: 'army', siegeyard: 'army', smithy: 'army', lookout: 'guard', tower: 'guard', fort: 'guard', malik: 'guard', fence: 'guard', fence_gate_x: 'guard', wall: 'guard', gate_x: 'guard' }, trayOf = (t) => TRAY[t] || 'town';
 const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
 const GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
@@ -107,6 +108,8 @@ export class UI {
       if (b) this.act(b.dataset.act, b.dataset.arg);
     });
     $('goods').addEventListener('click', (e) => { const r = e.target.closest('.res'); if (r) this.tell(r.title, null, 4000); });
+    // On a computer the four shortcuts stand in the bar at the top, out of the way of everything; on a small screen they stay below, under the thumb.
+    const wide = matchMedia('(min-width: 901px) and (min-height: 521px)'), seat = () => { if (wide.matches) $('goods').after($('quick')); else $('info').after($('quick')); }; seat(); wide.addEventListener('change', seat);
     $('btn-idle').addEventListener('click', (e) => app.nextIdle(e.shiftKey));
     // A second press soon after the first, while the same soldiers are still the chosen ones: the view goes to them. In a host too large for one choice it takes the next part instead (selectArmy).
     $('btn-army').addEventListener('click', () => { const ids = () => app.input.selectedEnts().map((e) => e.id).join(), now = performance.now(), was = ids(), again = was && now - (app.armyAt || -9e9) < 3000 && was === app.armyIds; app.selectArmy(); app.armyAt = now; app.armyIds = ids(); if (again && was === app.armyIds) app.goTo(app.input.selectedEnts()); });
@@ -147,6 +150,7 @@ export class UI {
     return short.length ? `${what} needs ${short.join(' and ')} more` : '';
   }
 
+  untoast(end) { for (const c of [...this.el.toasts.children]) if (c.textContent.endsWith(end)) c.remove(); }
   toast(text, kind = '', stay = 3200, at = null, told = false) { // told: it stands in the News already, or shall not
     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
@@ -203,39 +207,10 @@ export class UI {
     const css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/g) || [])[css.gridAutoColumns.includes('minmax') ? 1 : 0]) + gap, n = Math.floor((box.clientWidth + gap) / col);
     const used = Math.max(0, ...[...box.children].filter((q) => q !== b).map((q) => { const at = (q.offsetLeft - box.firstElementChild.offsetLeft + gap) / col; return Math.round(q.classList.contains('queue') ? at + (+(getComputedStyle(q).gridColumnEnd.match(/\d+/) || [3])[0]) : at + q.offsetWidth / col); })); if (used < n) b.style.gridArea = `2 / ${n}`;
   }
-  // The villager's menu where the bar has no room for every building: a group of them behind one button. An open group lies over its neighbours, and its way back stands where its button stood: no building ever has a second place.
-  fold(btns, [from, to], group) {
-    const arg = (h) => /data-arg="([^"]*)"/.exec(h)[1], wide = (h) => (/class="cmd[^"]* wide\b/.test(h) ? 2 : 1), sum = (list) => list.reduce((n, h) => n + wide(h), 0);
-    const M = this.menu; let build = btns.slice(from, to);
-    this.lettered = build.map(arg);
-    if (!M.shut) { // which groups are needed is settled once, when the villagers are chosen
-      const box = this.el.cmds, css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/) || [])[0]);
-      if (!box.clientWidth || !col) return;
-      const room = Math.floor((box.clientWidth + gap) / (col + gap)) * css.gridTemplateRows.split(' ').length;
-      let need = sum(btns); M.shut = [];
-      for (const [key, kinds] of FOLDS) { const inside = build.filter((h) => kinds.includes(arg(h))); if (need > room && inside.length > 1) { need -= sum(inside) - 1; M.shut.push(key); } }
-    }
-    let at = -1, open = null;
-    for (const [key, kinds, label, says] of FOLDS) {
-      if (!M.shut.includes(key)) continue;
-      const inside = build.filter((h) => kinds.includes(arg(h))), first = build.indexOf(inside[0]), it = group(key, label, says, arg(inside[inside.length > 2 ? 1 : 0]));
-      build = build.filter((h) => !inside.includes(h)); build.splice(first, 0, it);
-      if (this.open === key) { at = it; open = inside; }
-    }
-    if (open) {
-      let a = build.indexOf(at), z = a + 1, spare = -sum(open); const back = group('', 'Back', 'Close this group.');
-      while (spare < 0 && a > 0) spare += wide(build[--a]);
-      while (spare < 0 && z < build.length) spare += wide(build[z++]);
-      const after = sum(build.slice(build.indexOf(at) + 1, z)), late = []; for (let n = 0; n < after && open.length > 1;) { late.unshift(open.pop()); n += wide(late[0]); }
-      build.splice(a, z - a, ...Array(Math.max(0, spare)).fill(EMPTY), ...open, back, ...late);
-    } else this.open = null;
-    btns.splice(from, to - from, ...build);
-  }
-
   act(act, arg) {
     const app = this.app, g = app.game, inp = app.input;
     const sel = inp.selectedEnts();
-    if (act === 'group') { this.open = arg || null; this.dirty = true; app.audio.play('click'); }
+    if (act === 'sort') { this.sort = arg; this.dirty = true; app.audio.play('click'); }
     else if (act === 'build') {
       const age = g.players[0].age, miss = g.missing(0, g.costFor(0, arg)), gone = barred(g, 0, arg), from = ageOf(BUILDINGS[arg], g.mission);
       if (from > age) { this.toast(`${nameOf(arg, age)}: needs the ${AGES[from].name}`); app.audio.play('error'); return; }
@@ -267,7 +242,7 @@ export class UI {
     else if (act === 'stop') { roam(g, inp.ownUnits(), false); g.cmdStop(inp.ownUnits()); app.view.mode = null; }
     else if (act === 'lock') { if (g.cmdLock(sel.filter((e) => e.owner === 0), !!+arg)) app.audio.play(+arg ? 'gate_close' : 'click'); this.dirty = true; }
     else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
-    else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
+    else if (act === 'inside') { if (inp.view.mode === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); inp.view.mode = null; if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } } else { inp.view.amove = false; inp.view.mode = 'inside'; app.audio.play('click'); } this.dirty = true; }
     else if (act === 'out') { this.called = performance.now(); /* Demolish comes where this button was */ for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
     else if (act === 'amove') { app.view.amove = !app.view.amove; app.view.mode = null; }
@@ -486,7 +461,7 @@ export class UI {
     // ---- command buttons
     const btns = [], vals = {};
     let menu = null; this.lettered = null;
-    const who = sel.map((e) => e.id).join(); if (who !== this.openFor) { this.openFor = who; this.open = null; } const barFor = `${who} ${innerWidth} ${innerHeight}`; if (this.menu?.of !== barFor) this.menu = { of: barFor, all: new Map(), shut: null }; // all: the buildings in the order of their places, and whether each is a wide button
+    const who = sel.map((e) => e.id).join(); const other = who !== this.openFor; this.openFor = who; const barFor = `${who} ${innerWidth} ${innerHeight}`; if (this.menu?.of !== barFor) this.menu = { of: barFor, all: new Map(), shut: null }; // all: the buildings in the order of their places, and whether each is a wide button
     const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') => { if (cost && !lock) hint = this.short(cost, hint);
       btns.push(`<button class="cmd ${cls}${cost && (AGES[arg.slice(3)] || cost.food > 999) ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}"${lock ? ' aria-disabled="true"' : ''} type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
         img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${needs(lock)}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`); };
@@ -503,14 +478,22 @@ export class UI {
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
-      const shelter = () => { const on = units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b)); if (on) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. A right click on one does the same. There they get well. From a hall or tower more arrows fly.', 'plate'); return on; };
+      const shelter = () => { const on = units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b)); if (on) btn('inside', '', ico('inside'), 'Go inside', 'Press, then click on a hall, tower, fort or house. Press twice for the nearest. Inside they are safe and get well, and from a hall, tower or fort more arrows fly.', 'plate' + (v.mode === 'inside' ? ' on' : '')); return on; };
       const narrow = innerWidth < 561, M = this.menu; if (narrow && M.front !== false) { M.front = shelter() || !!M.front; if (M.front && !btns.length) btns.push(EMPTY); } // on an upright phone it is seen without a swipe, and what stands behind it stays where it is
-      if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
+      const work = units.filter((u) => u.type === 'villager'), mixed = roomy && work.length > 0 && work.length < units.length && !(g.mission && g.mission.nobuild);
+      if (mixed ? other : this.sort === 'orders') this.sort = mixed && work.length < units.length - work.length ? 'orders' : this.sort && this.sort !== 'orders' ? this.sort : 'town'; // one soldier among many villagers does not hide the buildings
+      if ((mixed || work.length === units.length) && !(g.mission && g.mission.nobuild)) { // on a phone with soldiers among them the orders of the army stand here: there both have no room beside each other
         const homeless = g.homes() && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
         const start = btns.length;
-        if (roomy) for (const t of shown(g)) { // on a computer: each its own place for ever (js/places.js)
+        if (roomy) { // on a computer: each its own place for ever (js/places.js) in the tray of its kind; what this battle never allows is left out
+          const all = shown(g).filter((t) => shut(g, t) !== 'Not in this battle'), cells = (l) => l.reduce((n, t) => n + (g.costFor(0, t).food > 999 ? 2 : 1), 0), trays = SORTS.map(([key]) => all.filter((t) => trayOf(t) === key)), there = SORTS.filter(([key], n) => (key === 'orders' ? mixed : trays[n].length)); this.lettered = all;
+          if (homeless && other) this.sort = 'town'; if (!there.some(([key]) => key === this.sort)) this.sort = there.length ? there[0][0] : 'town';
+          btns.push(`<div class="sorts row" role="group" aria-label="What to build">${there.map(([key, label, kind, says]) => `<button type="button" data-act="sort" data-arg="${key}" data-hint="${esc(says)}" aria-pressed="${key === this.sort}"${key === 'town' && homeless ? ' class="glows"' : ''}>${kind ? pic('building', kind) : ico('amove')}<b>${label}</b></button>`).join('')}</div>`);
+          if (this.sort !== 'orders') { const mine = all.filter((t) => trayOf(t) === this.sort), most = Math.max(...trays.map(cells)); for (const t of mine) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t), gone = taken(g, 0, t), why = shut(g, t), lock = gone ? `${gone.split(' ')[0]} has it` : why.replace('Needs the ', ''), glows = (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0)) || (t === 'town' && homeless);
           btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${gone ? gone + '. ' : why ? why + '. ' : ''}${d.desc}`, (why || gone ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (glows && !why ? ' glows' : ''), cost, lock);
+          }
+          for (let n = cells(mine); n < most + most % 2; n++) btns.push(EMPTY); } // the same breadth in every tray: Stop and Delete never move
         } else {
           const places = this.menu.all, order = homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU; // whatever opens later comes at the end, and nothing changes its place
           for (const t of [...places.keys(), ...order.filter((k) => !places.has(k))]) {
@@ -524,7 +507,7 @@ export class UI {
         menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves, rocks and mines.';
       }
-      if (units.some((u) => u.type !== 'villager' && !u.def.caravan)) {
+      if (units.some((u) => u.type !== 'villager' && !u.def.caravan) && (!mixed || this.sort === 'orders')) {
         btn('amove', '', ico('amove'), 'Attack', 'Attack-move: march to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
         const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
         btn('stance', firm ? 1 : 0, ico('hold'), 'Hold', firm ? 'Hold ground: they stand and strike what comes near. Press: they run after the enemy again.' : 'Hold ground: they stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
@@ -542,15 +525,13 @@ export class UI {
           for (const [k, f] of Object.entries(FORMS)) order('form', k, 'f_' + k, f.plain, `${f.name}, the ${f.plain.toLowerCase()}. ${f.hint} They keep it on the march.`, f.key, now === k);
           order('front', '', 'front', 'Front', 'Draw the front: press this, then hold the right button and draw a line where they are to stand. That is the place, the breadth and the facing: drawn from left to right they look away from you. Holding Alt while you draw does the same. Without it the right button draws the box that selects.', 'f', !!v.drawFront);
         }
-        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : (matchMedia('(pointer: coarse)').matches ? 'Soldiers: tap where to march, or an enemy to attack.' : 'Soldiers: right-click where to march, or on an enemy to attack.') + (men.length < units.length ? ' To build, choose villagers alone.' : ''));
+        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'inside' ? 'Go inside: click the hall, tower, fort or house. Press the button again for the nearest.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : (matchMedia('(pointer: coarse)').matches ? 'Soldiers: tap where to march, or an enemy to attack.' : 'Soldiers: right-click where to march, or on an enemy to attack.') + (men.length < units.length && !mixed ? ' To build, choose villagers alone.' : ''));
       }
       if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
-      if ((!narrow || !M.front) && !shelter() && roomy && units.every((u) => u.type === 'villager')) btns.push(EMPTY); // its place is kept, so that Stop and Dismiss never move
+      if ((!narrow || !M.front) && !shelter() && roomy && units.every((u) => u.type === 'villager')) btns.push(EMPTY); // its place is kept, so that Stop and Delete never move
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
-      btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
-      const homeless_ = menu && roomy && btns.slice(...menu).some((h) => /data-arg="town"/.test(h) && / glows/.test(h)); // the way to a new hall is lit, also when it lies in a group
-      if (menu && roomy) this.fold(btns, menu, (key, label, says, kind) => { btn('group', key, key ? pic('building', kind) : ico('cancel'), label, says, key ? 'more' + (key === 'royal' && homeless_ ? ' glows' : '') : 'plate'); return btns.pop(); });
-      else if (menu) this.lettered = null;
+      btn('delete', '', ico('dismiss'), 'Delete', 'Give up the chosen people: they fall where they stand and do not come back. You are asked first. (Delete)', 'plate danger');
+      if (menu && !roomy) this.lettered = null;
     } else if (mine && first.kind === 'building') {
       if (first.built && first.def.trains) {
         const can = g.trains(first), later = g.shut(first).filter((t) => soon(UNITS[t])), rank = first.def.trains;

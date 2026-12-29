@@ -21,11 +21,12 @@ export function allPage(app) {
   let data = null, leaf = 'soldiers', now = {}, realm = 'Magadha', trim = null, from = null, look = 0; const inMatch = () => !!app.game, find = (k, t) => data[k].find((x) => x.type === t);
   try { realm = localStorage.getItem('age-of-india-almanac') || realm; } catch (e) { /* storage unavailable */ }
 
-  const face = (k, x) => (k === 'studies' ? `<img src="${sign(x.type)}" alt="">` : `<img data-pic="${k === 'soldiers' ? 'unit' : 'building'}:${x.type}:0${k === 'soldiers' ? '' : ':' + Math.max(x.from, inMatch() ? app.game.players[0].age : 1)}" alt="">`);
+  const face = (k, x) => (k === 'studies' ? `<img src="${sign(x.type)}" alt="">` : `<img data-pic="${k === 'soldiers' ? 'unit' : 'building'}:${x.type}:0${k === 'soldiers' ? '' : ':' + Math.max(x.from, inMatch() ? app.game.players[0].age : 1)}:tile" alt="">`);
+  const more = () => racks.classList.toggle('more', racks.scrollHeight - racks.clientHeight - racks.scrollTop > 8); racks.addEventListener('scroll', more, { passive: true }); addEventListener('resize', more); // the row at the lower edge fades: there is more below
   function rack() { // the shelf
-    for (const b of at.querySelectorAll('[data-leaf]')) b.setAttribute('aria-pressed', b.dataset.leaf === leaf); const all = data[leaf];
+    for (const b of at.querySelectorAll('[data-leaf]')) b.setAttribute('aria-pressed', b.dataset.leaf === leaf); const all = data[leaf]; racks.dataset.shelf = leaf;
     racks.innerHTML = [1, 2, 3, 4].map((a) => { const l = all.filter((x) => x.from === a); return l.length ? `<h3><img src="${stamped(`assets/ui/t_age${a}.png`)}" alt="${AGES[a].name}"><i>${YEARS[a]}</i></h3><div class="tiles">${l.map((x) => `<button class="cmd${leaf === 'soldiers' && (UNITS[x.type].heals || !/^(inf|archer)$/.test(UNITS[x.type].cls)) ? ' high' : ''}" type="button" data-type="${x.type}" title="${esc(x.name)}">${face(leaf, x)}<span class="${!/ /.test(x.name) && x.name.length > 14 ? 'word' : x.name.length > 12 ? 'long' : ''}">${esc(x.name)}</span></button>`).join('')}</div>` : ''; }).join('') || `<p>${{ soldiers: 'Nobody is trained in this battle.', buildings: 'Nothing is built in this battle.', studies: 'Nothing is studied in this battle.' }[leaf]}</p>`;
-    app.ui.fillPics(racks); racks.scrollTop = 0; q('article').hidden = !all.length; if (all.length) tell(find(leaf, now[leaf]) || all[0]);
+    app.ui.fillPics(racks); racks.scrollTop = 0; more(); q('article').hidden = !all.length; if (all.length) tell(find(leaf, now[leaf]) || all[0]);
   }
   const line = (word, types, text) => (text ? `<div class="versus"><h4>${word}</h4><div>${types.map((t) => { const k = UNITS[t] ? 'soldiers' : 'buildings', there = find(k, t); return `<button class="chip" type="button" ${there ? `data-go="${k}:${t}"` : 'disabled'} title="${esc((UNITS[t] || BUILDINGS[t]).name)}"><img data-pic="${UNITS[t] ? 'unit' : 'building'}:${t}:${word === 'Weak against' || word === 'Strong against' ? 1 : 0}${UNITS[t] ? '' : ':1'}" alt=""></button>`; }).join('')}<p>${esc(text[0].toUpperCase() + text.slice(1))}</p></div></div>` : '');
   function tell(x, age = 0) { // the right side

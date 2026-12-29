@@ -142,7 +142,7 @@ export const gudapura = {
     if ((broken || yard.length < 6) && !T.gone && N) { T.gone = g.time; N.fled = true; say(g, 'Nagarjuna Chauhan mounts his horse. He rides out by the north gate and leaves his men behind!'); }
     if (broken && !T.fallen) { T.fallen = 1; CHIEFS.forEach((c, k) => { const G = T.g[k]; if (G.near && !G.loyal && !G.gone) G.trust = Math.min(99, G.trust + 25); }); say(g, 'The gate is down! Devabhata gathers his soldiers in front of the hall. He will not run.'); }
     if (N && N.fled) { if (far(N, AWAY) < 6) leave(g, N); else go(g, [N], AWAY); }
-    if (Dev && !T.won && (g.difficulty === 'hard' ? yard.filter((u) => u.def.cls !== 'archer').length : yard.length) > 4 && (Dev.fled || Dev.hp < Dev.maxHp * 0.5)) { Dev.fled = false; Dev.hp = Dev.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His men crowd round Devabhata. Thin them out first.'); } }
+    if (Dev && !T.won && (g.difficulty === 'hard' ? yard.filter((u) => u.def.cls !== 'archer').length : yard.length) > 4 && (Dev.fled || Dev.hp < Dev.maxHp * 0.5)) { Dev.fled = false; Dev.hp = Dev.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Devabhata is hard pressed. Beat his men too.'); } }
     if (!T.won && (!Dev || Dev.fled)) {
       T.won = g.time; for (const u of mine(g, 1)) if (u !== N) { u.fled = true; g.cmdStop([u]); }
       say(g, 'Devabhata and his men lay down their swords. Gudapura is won. Nobody harms the families in the hall.');
@@ -262,7 +262,7 @@ export const mahoba = {
         hunt(g, line(2));
       } else if (line(2).some((u) => u.lastHit > T.alha)) T.second = g.time;
     }
-    if (A && !T.a && (A.fled || A.hp < A.maxHp * 0.5) && (!T.guard || line(2).length > 9)) { A.fled = false; A.hp = A.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Alha’s men stand like a wall round his elephant. Thin them out first.'); } }
+    if (A && !T.a && (A.fled || A.hp < A.maxHp * 0.5) && (!T.guard || line(2).length > 9)) { A.fled = false; A.hp = A.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Alha is hard pressed, but his men stand like a wall. Beat them too.'); } }
     if (A && A.fled && !A.gone) { A.gone = g.time + 60; T.a = 1; say(g, 'Alha turns his elephant, slowly, and leads it off the field.'); }
     for (const u of [U, A]) if (u && u.fled) { if (far(u, town) < 4 || g.time > u.gone) leave(g, u); else go(g, [u], town); }
     if (!T.won && T.stage === 3 && T.a && T.back && T.guard && !mine(g, 1, 'udal').some((u) => !u.fled)) {
