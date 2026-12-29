@@ -140,3 +140,9 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 
 - **The owner has decided: "Raja Man Singh", everywhere, also in 1576.** Never "Kunwar" for him. (Kunwar Duda and Kunwar Bhoj stay.)
 - The nine points of the other account's report are in Version 98, except "Kunwar Man Singh".
+
+## 29 December 2026, evening: NEW AND MOST URGENT, for "City houses" and "City market"
+
+**`docs/next-work-11-laptop.md`: every symbol and every face of the panel anew, simple and in HD.** The owner asked for it himself. "City houses" draws the symbols, "City market" the faces. First the two sheets `new/hd/look_symbols.jpg` and `new/hd/look_faces.jpg`, then go on without waiting.
+
+**For the thread with the Windows program:** Version 100 is online; build and test it as Version 0.100.0 when the graphics card is free.
