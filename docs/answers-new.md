@@ -89,3 +89,10 @@ Rathamusala is splendid and stands in the game, pace 6.8 and crop as given. The 
 ## 31 December 2026: cloths and smithy pictures
 
 The eleven button pictures are taken as they are and come with Version 94: each is understood at once, even small. The cloths are right: go on with all buildings in all ages exactly like this (house, barracks and stable are the best examples). One wish only: on the Royal Hall keep the windows and lattices free, there a few cloths fewer look nobler. Please also draw them for the new buildings (Smithy, Arogya, Sarai); the fort has its own already. They come into the game with Version 95.
+
+**The code for the cloths is ready** (`js/cloths.js`, page `docs/cloths.md` on the branch `claude/vigilant-bell-0fwbxz`, soon on ours). What matters for the drawing:
+
+- The name is that of the picture in the group `buildings` of `manifest.json`, one for each age. **The Royal Hall that players see in open matches is the one with the court: `sabha`, `sabha_a2`, `sabha_a3`, `sabha_a4`**, so please draw it for these; `town...` is the older hall that stands alone in some battles and has the same need, but comes second.
+- The second and third house of an age have names of their own (`house2_a3` and so on, look into the group): each needs its own cloth, or every third house stands bare.
+- One picture for each is enough. Rain, damage, ruins and building sites are done by the game. Your names and `entries.json` are right as they are.
+- Order: first all houses, barracks, ranges, stables, elephant yards, markets and halls of the ages 2 to 4, then the rest, then age 1. Push after each age; what is complete goes online.
