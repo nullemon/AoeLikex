@@ -8,7 +8,7 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar open; Umberkhind and Raichur are locked for a newcomer, see the end of match 6 · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**; Umberkhind and Raichur are locked for a newcomer, see the end of match 6 · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
@@ -231,6 +231,40 @@ Pictures `mb_1_start` to `mb_9_enemy`.
 
 **Umberkhind and Raichur are locked.** In the list of battles they open only after the ones before them are won ("Win a battle to open the next"). While I looked for a proper way to open them I read
 lines in `docs/campaigns.md` that explain the rules of Raichur; so I am no longer a true newcomer there, and any report of mine on Raichur must be read with that in mind.
+
+## Match 7: Ahmadnagar ("The Gap in the Wall"), Sultana Chand Bibi, Medium. WON at the first try, at 54:52
+
+464 orders. Pictures `ahm_*`. The most exciting night of all matches: listening for the mines, the wall flying up, the masons building until morning.
+
+- 0:00 to 16:52 building up, begun 3:10 early with 58 soldiers and five archer towers. First mine empty at about 18:15, the second about 18:28, the third blew
+  a hole into the wall about 18:45. The storming came in waves through the gap (seen at about 20:45, 21:30, 22:25, 23:20 and 24:10). Wall closed at 25:23.
+- Camps: main about 28:45, near about 37:50, far about 39:30; second army about 46:00 and 54:52. 130 of my 183 soldiers fell, 267 of theirs.
+- **Faults:**
+  1. **One wrong right click, and the whole army is gone into the houses** (22:23, `ahm_inside.jpg`). In the full fort I wanted to pull the army back a few
+     steps and hit an archer tower: "Army" fell from 64 to 6 within about ten seconds, 57 men had gone into the tower, the hall and the houses, in the middle of the
+     storm. Nothing brings them all out together; I had to find and open every house one by one. "4 enemies are inside ... Fort lost in 29" followed at 24:26. Wanted: a tower takes
+     its five and the others stay where they are; and one button "All come out".
+  2. **After "Come out" the button "Demolish" jumps to the very same place.** Whoever presses twice, as slow hands do, presses "Demolish".
+     I did not try whether it asks again. The two should never share a place.
+  3. **"Fight behind the gap: the masons need room in it" cannot be done when the fort is full.** The wall stood at 3 of 6 from 20:22 to about 22:25,
+     because my 60 men, sent behind the gap, spilled into it (`ahm_stuck.jpg`). My own house and tower had made the place narrow. The line
+     should say how many men stand in the way ("9 men stand in the gap"), or show the place that must stay free.
+  4. **I could build houses and towers onto the listening places** in the 20 minutes before (towers and houses stand in at least three of them). It did no harm in the end,
+     but a listener sent to such a place went into the house instead of standing still. Better keep these places free.
+  5. **Placing swallows clicks, again** (fault 2 above). For a wall the first right click only "starts over" and placing goes on; my next clicks for
+     soldiers then turned into placing a house (33:58 to 35:00).
+  6. **"Idle" leads to a villager outside the walls**, and the clicks meant for the fort then land in the river (9:34 to 10:51).
+     "Another building stands there" is a clear answer, but I needed about eight tries to find free ground; showing the free places in green would help.
+  7. **A button "Temple", dark, "Not in this battle"**, stands among the buildings (`ahm_temple.jpg`). At Purandar "Palace" stood in this place. As I know the owner's
+     wish, nothing religious should be playable or offered; please check.
+  8. **Drawing:** on the third page of the story the man kneeling at the hole has legs that stand up like an arch (`ahm_page3.jpg`).
+  9. The bazaar has a fourth name here, "Stone Bazaar". The battle is called "Ahmadnagar" in the list I was given and "The Gap in the Wall" in the game.
+  10. In the bazaar's place I had set a tower in front, and every click on the bazaar's middle then took the tower: 13 clicks lost without a word.
+- **What was good:** everything between 16:52 and 25:23. "They are digging under the wall. Send men to the five places and let them listen." The red ring at the right
+  place, "4 people or more: carry the powder out", "The second one too! But the third is lit. Everybody away from the wall!", nightfall, the hole, "The Sultana is standing
+  in the gap. Those who had fled are coming back", "It is getting light. The wall is as high as a man!", and the morning (`ahm_gap.jpg`, `ahm_morning.jpg`).
+  Matchlock men in a row are a joy to use. "Nearly all soldiers are on the way to the camp. Leave some men in the village" is the hint I had missed at Khatoli.
+  The last page tells what is known and what is tradition.
 
 ## Point 5: the pages in three sizes
 
