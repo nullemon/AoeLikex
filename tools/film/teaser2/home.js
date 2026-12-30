@@ -46,6 +46,8 @@ if(V==='ages'){ // one shot of ten seconds: eight huts by the river; at 3, 5 and
   const a=s>=7.3?4:s>=5.3?3:s>=3.3?2:1;if(g.players[0].age!==a)g.players[0].age=a};
  weather=sky([[0,.25,.2,0,0,0,0,0],[10,.15,.2,0,0,0,0,0]]);
  window.CAM=path([[-1,1.72,-2.6,45.8],[0,1.7,-2.5,45.9],[10.1,.74,1.5,51.2]]);
+ if(window.VAR.split(' ')[1]==='quick'){ // the same in 7.2 seconds, an age every 1.8 (tools/film/films20)
+  const q=step,K=[[-9,-9],[0,0],[1.8,3],[3.6,5],[5.4,7],[7.6,10]];step=s=>{let i=0;while(i<K.length-2&&K[i+1][0]<=s)i++;const a=K[i],b=K[i+1];q(a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0]))};window.CAM=path([[-1,1.72,-2.6,45.8],[0,1.7,-2.5,45.9],[7.4,.78,1.4,51]])}
 }
 if(V==='life'){ // a day: market 1-, fields 5-, the beacon 12-
  stroll([[-4,58],[-3,53],[-1,48],[1,45]],8,'villager',1,.7);stroll([[8,52],[4,49],[0,47],[-4,49]],7,'villager',1,.7);stroll([[12,43],[7,43],[3,43]],5,'villager',1,.6);stroll([[1.5,54.5],[5,55],[7,51.5]],7,'villager',.8,.4);stroll([[2,51],[1.6,56]],4,'villager',.8,.5);stroll([[-3,47],[2,50],[-1,52],[-5,50]],10,'villager',.8,.4);stroll([[-5,45],[0,45.5],[0,50]],6,'villager',.9,.5);

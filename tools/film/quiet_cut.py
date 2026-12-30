@@ -24,8 +24,22 @@ def long(name, t0, t1, g, fi, fo, p=0):   # a bed that lasts longer than its tak
     x = load(f'{R}/assets/sound/{name}.mp3'); n = round((t1 - t0) * SR); o = 3 * SR; y = np.zeros((n + len(x), 2)); i = 0; w = np.sin(np.linspace(0, np.pi / 2, o))[:, None]
     while i < n: q = x.copy(); (i > 0) and q.__setitem__(slice(0, o), q[:o] * w); q[-o:] *= w[::-1]; y[i:i + len(q)] += q; i += len(q) - o
     lay(y[:n], t0, g, p, fi, fo)
+def apart():
+    """Every shot was played from its own beginning, so the same takes (village, rain, wind) lie under each of them at the same place: heard one after the other that is a loop. What was already heard in the shots
+    before is found (least squares, half a second at a time) and taken out, so that of each shot only its own events are left; village, river, wind and rain are laid once, unbroken, under the whole film (sound)."""
+    S = {n: load(f'{D}/{n}.f32', True) for n, _ in SHOTS}; h = SR // 2; w = np.hanning(2 * h)[:, None]; w0 = w.copy(); w0[:h] = 1; out = {}; names = list(S)
+    for k, n in enumerate(names):
+        x = S[n]; y = x.copy()
+        for i in range(0, len(x) - 2 * h + 1, h):
+            Q = [S[q][i:i + 2 * h].ravel() for j, q in enumerate(names) if j != k and (j < k or k < 2) and len(S[q]) >= i + 2 * h and (S[q][i:i + 2 * h] ** 2).mean() > 1e-9]
+            if not Q: continue
+            Q = np.stack(Q, 1); c = np.linalg.solve(Q.T @ Q + 1e-4 * np.trace(Q.T @ Q) / Q.shape[1] * np.eye(Q.shape[1]), Q.T @ x[i:i + 2 * h].ravel()); y[i:i + 2 * h] -= (Q @ c).reshape(-1, 2) * (w0 if i == 0 else w)
+        f = lambda q: 10 * np.log10((q ** 2).mean() + 1e-12); print(f'{n:8} whole {f(x):.0f} dB, its own events {f(y):.0f}'); out[n] = y
+    return out
 def sound():
-    for k, (n, l) in enumerate(SHOTS): lay(load(f'{D}/{n}.f32', True)[:round(l * SR)], at[n], 0, 0, X if k else 2.5, X if k < len(SHOTS) - 1 else 4)
+    S = apart(); long('village_1', 0, at['drops'] + 9, GAIN['village'], 3, 9); long('village_2', at['easing'], END, GAIN['village'], 9, 4)
+    long('rain_drops_1', at['drops'] + .5, at['street'] + 4, GAIN['rain'] - 2, 5, 9); long('rain_patter_1', at['puddle'] - 2, at['clear'] - 3, GAIN['rain'], 12, 10, -.25); long('rain_hush_1', at['street'], at['easing'] + 6, GAIN['rain'] - 1, 14, 12, .25); long('rain_drops_1', at['easing'] - 2, at['clear'] + 5, GAIN['rain'] - 3, 5, 8)
+    for k, (n, l) in enumerate(SHOTS): lay(S[n][:round(l * SR)], at[n], 0, 0, X if k else 2.5, X if k < len(SHOTS) - 1 else 4)
     one = {}
     def put(name, t, g, p=0): x = one.get(name); x = one[name] = load(f'{R}/assets/sound/{name}.mp3') if x is None else x; lay(x, t, g, p, .004, .05)
     r = np.random.default_rng(5); G = GAIN
@@ -53,7 +67,7 @@ def sound():
     for _ in range(3): g += -20 - lufs(chain(g))
     ff(*a, '-af', chain(g), '-c:a', 'pcm_s24le', D + '/sound.wav'); e = ff('-nostats', '-i', D + '/sound.wav', '-af', 'ebur128=peak=true', '-f', 'null', '-').stderr.decode().rsplit('Summary:', 1)[1]; print('gain %.1f' % g, re.sub(r'\s+', ' ', e))
 # how loud each lies beside the sound of the shots (dB on the take)
-GAIN = dict(wind=-13, river=-11, smith=-32, cart=-28, birds=-13, frog=-19, cricket=-12, thunder=-10)
+GAIN = dict(village=0, rain=-4, wind=-6, river=-3, smith=-25, cart=-19, birds=-8, frog=-12, cricket=-7, thunder=-6)
 def name():
     """The name as the opening film shows it: the carved gold letters, the line below, a soft shadow."""
     im = Image.new('RGBA', (1920, 1080)); T = Image.open(f'{R}/assets/ui/title.png').convert('RGBA'); T = T.crop(T.getbbox()); G = Image.open(f'{R}/docs/continue/pictures/gameby.png').convert('RGBA'); G = G.crop(G.getbbox())
@@ -61,17 +75,17 @@ def name():
     a = im.getchannel('A'); q = lambda r, k: np.clip(np.asarray(a.filter(ImageFilter.GaussianBlur(r)), float) / 255 * k, 0, 1); d = 1 - (1 - .72 * q(80, 2.4)) * (1 - .8 * np.roll(q(4, 1.6), (4, 2), (0, 1))); s = Image.fromarray((np.dstack([np.full_like(d, 26 / 255), np.full_like(d, 14 / 255), np.full_like(d, 6 / 255), d]) * 255).astype(np.uint8), 'RGBA'); s.alpha_composite(im); s.save(D + '/title.png')
 WARM = dict(evening=1, grass=.9, well=.9, boat=.7, drops=.25, clear=.7, name=1)      # evening light, and again when the rain is over
 def picture():
-    v, last, n = '', None, len(SHOTS)
-    for k, (s, l) in enumerate(SHOTS):
-        w = WARM.get(s, 0); g = f"colorbalance=rs={.02 * w:.3f}:bs={-.02 * w:.3f}:rm={.05 * w:.3f}:gm={.012 * w:.3f}:bm={-.045 * w:.3f}:rh={.05 * w:.3f}:gh={.015 * w:.3f}:bh={-.05 * w:.3f}," if w else ''
-        v += f"[{k}:v]trim=duration={l},setpts=PTS-STARTPTS,{g}fps=60,settb=1/60,format=yuv420p[p{k}];"
-        if k: v += f"[{last}][p{k}]xfade=transition=fade:duration={X}:offset={at[s]:.3f}[x{k}];"
-        last = f'x{k}' if k else 'p0'
-    v += f"[{last}]fade=t=in:d=1.8[b];[{n}:v]format=rgba,fade=t=in:st={END - 5.4:.2f}:d=1.4:alpha=1[w];[b][w]overlay=0:0:format=auto:shortest=1,fade=t=out:st={END - 1.2:.2f}:d=1.2,format=yuv420p[o]"
-    src = sum((['-i', f'{D}/{s}.mkv'] for s, _ in SHOTS), []) + ['-loop', 1, '-framerate', 60, '-t', END, '-i', D + '/title.png']; col = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']; mid = D + '/joined.mkv'
-    ff(*src, '-filter_complex', v, '-map', '[o]', '-t', END, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 11, *col, mid); rate = min(9000, int(86e6 * 8 / END / 1000) - 200)
-    for p in (1, 2): ff('-i', mid, *(['-i', D + '/sound.wav', '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-ar', 48000] if p == 2 else ['-an']), '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 3}k', '-g', 120, '-pix_fmt', 'yuv420p', *col, '-pass', p, '-passlogfile', D + '/pass', '-t', END, *(['-movflags', '+faststart', OUT] if p == 2 else ['-f', 'null', '-']))
-    print(OUT, os.path.getsize(OUT) / 1e6, 'MB', rate, 'kbit')
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'films20')); from join import soft, final
+    def warm(s):  # the warmer light as a table of colours: the same as the filter colorbalance, ten times quicker
+        w = WARM.get(s, 0); f = f'{D}/warm_{s}.cube'
+        if not w: return ''
+        q = np.frombuffer(ff('-f', 'lavfi', '-i', 'haldclutsrc=6', '-vf', f"format=gbrp,colorbalance=rs={.02 * w:.3f}:bs={-.02 * w:.3f}:rm={.05 * w:.3f}:gm={.012 * w:.3f}:bm={-.045 * w:.3f}:rh={.05 * w:.3f}:gh={.015 * w:.3f}:bh={-.05 * w:.3f},format=rgb24", '-frames:v', 1, '-f', 'rawvideo', '-').stdout, np.uint8).reshape(-1, 3) / 255
+        open(f, 'w').write('LUT_3D_SIZE 36\n' + '\n'.join('%.5f %.5f %.5f' % tuple(c) for c in q) + '\n'); return f'format=gbrp,lut3d={f}'
+    n = soft([(['-i', f'{D}/{s}.mkv'], 0, l, warm(s)) for s, l in SHOTS], X, D + '/plain.mkv', D + '/parts'); assert abs(n - END) < .03, (n, END)
+    mid = D + '/joined.mkv'; t0 = END - 6
+    ff('-ss', f'{t0:.4f}', '-i', D + '/plain.mkv', '-loop', 1, '-framerate', 60, '-t', 6, '-i', D + '/title.png', '-filter_complex', '[1:v]format=rgba,fade=t=in:st=.6:d=1.4:alpha=1[w];[0:v]setpts=PTS-STARTPTS[b];[b][w]overlay=0:0:format=auto:shortest=1,fade=t=out:st=4.8:d=1.2,format=yuv420p[o]', '-map', '[o]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 11, D + '/end.mkv')
+    ff('-i', D + '/plain.mkv', '-i', D + '/end.mkv', '-filter_complex', f'[0:v]trim=end={t0:.4f},fade=t=in:d=1.8,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[o]', '-map', '[o]', '-r', 60, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 11, mid)
+    final(mid, D + '/sound.wav', OUT, END, 'null', D, size=86e6)
 print('length', END, {k: round(q, 1) for k, q in at.items()})
 if __name__ == '__main__':
     name()
