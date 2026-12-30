@@ -41,7 +41,6 @@ export const bazbahadur = {
   village: { standard: { war: { tire: 1100 } }, guard: 1, most: 90, foe: 'Sultan Baz Bahadur', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
   land: hills.with({ starts: [[35, 62], [15, 88]], wells: 0, sights: [['well', 31.5, 43.5], ['well', 47.5, 24.5], ['well', 71.5, 51.5], ['well', 86.5, 15.5], ['cart', 88.5, 18.5], ['haystack', 78.5, 32.5], ['haystack', 57.5, 19.5]] }),
   story: '<b>Rani Durgavati</b> was born a Chandel princess, and now she was the Rani of Garha. Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages. Many of them were Gond villages. Baz Bahadur, the new Sultan of Malwa, thought that this would be easy. He was young, and he loved music. The Rani’s soldiers lived at home in their villages. They would come if they saw her. Ride to them, and bring them to the pass in time.',
-  apart: 'Rani Durgavati does not go with the army. A click on her picture chooses her alone: lead her to the pass too, for her men need her there.',
   hint: 'Gather, build and train soldiers first. When the army is ready, visit the villages with the Rani’s elephant to gather men. Then wait in the pass, with the Rani beside her men: without her they lose heart.',
 
   setup(g) {
@@ -269,7 +268,7 @@ const isGun = (u) => u.gun >= 0;
 export const narrai2 = {
   names: ['Garha', 'Mughals'], flags: ['gondwana', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   // The battle opens with the village behind the gorge (js/missions/village.js): a few of the tired men stand, the others are called up and trained before the council.
-  village: { at: [70, 66], keep: ['ledelephant'], res: { food: 1100, wood: 650, stone: 100, iron: 350 }, guard: 0.5, most: 85, comes: 'The council meets', near: 'The fires are lit. The officers are coming to the Rani: one minute more.', here: 'The officers sit down around the Rani.', dusk: 0.45, hard: { foes: 1.08 }, folk: [[73, 82, 4], [52, 57, 2]],
+  village: { at: [70, 66], keep: ['ledelephant'], res: { food: 1100, wood: 650, stone: 100, iron: 350 }, guard: 0.5, most: 85, comes: 'The council meets', near: 'The fires are lit. The officers are coming to the Rani: it will not be long.', here: 'The officers sit down around the Rani.', dusk: 0.45, hard: { foes: 1.08 }, folk: [[73, 82, 4], [52, 57, 2]],
     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
   night: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, 0.85 - (g.time - T.day) / 25) : 0.85; },
   storm: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, Math.min(0.6, (g.time - T.day - RIVER + 45) / 40)) : 0; },

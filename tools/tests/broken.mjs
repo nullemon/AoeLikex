@@ -1,4 +1,4 @@
-// node tools/tests/broken.mjs [part ...]: saved and opened in every moment. Parts: things air tower gate caravan site study bridge fence siege won battle rival. No browser.
+// node tools/tests/broken.mjs [part ...]: saved and opened in every moment. Parts: things air tower gate caravan site study bridge fence siege won battle rival pocket stopped corner. No browser.
 // Each part stops a small open match in the middle of something, puts it away and takes it out again (js/save.js). Then two things are looked at: is anything of the game lost or changed on the way (same), and does the opened
 // game come to the same end as the one that ran on, over a minute of play (both)?
 import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { UNITS, BUILDINGS } from '../../js/data.js'; import { freeze, thaw } from '../../js/save.js'; import { unseen, tilesOf, middle } from '../../js/bridges.js'; import { begin, running } from '../../js/vidya.js'; import { summon } from '../../js/campaigns.js'; import { lock, doorway } from '../../js/liftgate.js';
@@ -7,9 +7,9 @@ const parts = process.argv.slice(2), want = (p) => !parts.length || parts.includ
 const ok = (what, yes, more = '') => { console.log((yes ? 'ok    ' : 'FAULT ') + what + (more !== '' && !yes ? `  (${more})` : '')); if (!yes) faults++; };
 
 // ---- is it the same game? Whatever stands on the game, on a person, a building or a rival is compared, whether it is known here or not: a new thing that js/save.js forgets is found by itself.
-const LOOK = ['sx', 'sy', 'wx', 'wy', 'still', 'bend', 'slack', 'yard', 'guests', 'def', 'togo']; // of a person: where he is in the picture and how he leans among the others; found again in the next step
+const LOOK = ['sx', 'sy', 'wx', 'wy', 'still', 'bend', 'slack', 'yard', 'guests', 'def', 'togo', 'ground']; // of a person: where he is in the picture and how he leans among the others; found again in the next step
 const AGAIN = ['ents', 'byId', 'grid', 'map', 'mission', 'rnd', 'act', 'actOf', 'actLen', 'events', 'herds', 'trod', 'players', 'beset', 'warmed', 'match', 'groups', 'eye', 'task', 'damp']; // of the game: made anew, or looked at by itself below
-const CLOCKS = ['fogT', 'fogVersion', 'sweepT', 'watchT', 'tradeT', 'fishT', 'fishSaid', 'fishAgain', 'lastSaid', 'heard']; // clocks of less than a second, and what was said last
+const CLOCKS = ['fogT', 'fogVersion', 'sweepT', 'watchT', 'tradeT', 'fishT', 'fishSaid', 'fishAgain', 'lastSaid', 'heard', 'homeT']; // clocks of less than a second, and what was said last
 const MIND = ['g', 'cfg', 'walls']; // of a rival
 const same = (g, ai, h, hi) => {
   g.updateFog(); const lost = new Map(), note = (p, a, b) => { p = p.replace(/\d+/g, '#'); if (!lost.has(p)) lost.set(p, `${p}: ${String(JSON.stringify(a)).slice(0, 60)} became ${String(JSON.stringify(b)).slice(0, 60)}`); };
@@ -80,6 +80,17 @@ if (want('won')) {
 if (want('rival')) { // two computers against each other for a quarter of an hour: whatever a rival bears in mind goes with it
   const g = new Game({ seed: 5, size: 128, age: 3, place: 'ganges' }), ai = new AI(g, 1), us = new AI(g, 0); let lost = []; for (let k = 0; k < 28; k++) { run(g, 31, { update(s) { ai.update(s); us.update(s); } }); if (g.over) break; const { game: h, ai: hi } = thaw(freeze(g, ai)); lost = lost.concat(same(g, ai, h, hi)); } ok('a rival at work: nothing is lost', !lost.length, [...new Set(lost)].slice(0, 8).join(' | ')); ok('it has lived through an attack', ai.lastAttack > 0);
   const { ai: hi } = thaw(freeze(g, ai)); ok('its people at the rest house are known again', (hi.posts || new Set()) instanceof Set);
+}
+if (want('pocket')) { // running men in formation are sent into a clearing that has fewer places than they are (it threw: js/orders.js)
+  const g = open(), [x, y] = room(g, 12, 12); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (!(i % 3) || !(j % 3)) g.addBuilding('wall', 0, x + 6 + i, y + 6 + j, true); const u = men(g, 'swordsman', 0, x, y, 12); g.cmdForm(u, 'line'); g.cmdPace(u, true); let no = ''; try { g.cmdMarch(u, x + 8, y + 8); run(g, 20); } catch (e) { no = e.message; } ok('twelve men run to a clearing for four', !no && u.every((v) => !v.dead && Number.isFinite(v.x)), no);
+}
+if (want('stopped')) { // a villager and a soldier walk along where walls are marked out, and are told to stop in the middle of it: they do not stay inside the stone (villagers did: js/game.js updateUnit)
+  const g = open(), [x, y] = room(g, 14, 6), u = [...men(g, 'villager', 0, x, y + 2, 1), ...men(g, 'spearman', 0, x, y + 3, 1)]; g.cmdMove([u[0]], x + 12.5, y + 2.5); g.cmdMove([u[1]], x + 12.5, y + 3.5); run(g, 3); for (const j of [2, 3]) g.placeLine(0, [x + 2, y + j], [x + 11, y + j], []); run(g, 0.2); g.cmdStop(u); const shut = u.filter((v) => !g.map.passableAt(v.x, v.y, 0)).length; run(g, 8); ok('who stops where a wall is begun steps out of it', shut === 2 && u.every((v) => g.map.passableAt(v.x, v.y, 0)), `${shut} ${u.map((v) => v.x + ',' + v.y)}`);
+}
+if (want('corner')) { // a clearing of one tile in a wood, which only touches the open ground with its corner: nobody is pressed into it by the crowd or by his own step (a javelin thrower stood in one for the rest of a match: js/game.js separate)
+  const g = open(), [x, y] = room(g, 14, 10), hole = [x + 6, y + 4]; for (const [i, j] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, 1], [1, -1], [-1, -1]]) g.addNode('tree', hole[0] + i, hole[1] + j); const into = { push: 0, step: 0 }; const inside = (u) => Math.floor(u.x) === hole[0] && Math.floor(u.y) === hole[1];
+  const u = men(g, 'spearman', 0, x + 5, y + 5, 1)[0]; for (const way of ['push', 'step']) for (let k = 0; k < 40; k++) { u.x = u.px = hole[0] - 0.03; u.y = u.py = hole[1] + 1.03; u.order = null; u.path = null; if (way === 'step') { u.order = { t: 'move', x: hole[0] + 0.5, y: hole[1] + 0.5 }; u.path = [{ x: hole[0] + 0.5, y: hole[1] + 0.5 }]; u.pathI = 0; u.goal = { x: hole[0] + 0.5, y: hole[1] + 0.5 }; } else { u.x = hole[0] - 0.005; u.y = hole[1] + 1.005; const v = men(g, 'spearman', 1, hole[0] - 1, hole[1] + 1, 1)[0]; v.x = v.px = hole[0] - 0.09; v.y = v.py = hole[1] + 1.09; run(g, 0.3); v.dead = true; u.hp = u.maxHp; } if (way === 'step') run(g, 0.5); into[way] += inside(u); }
+  ok('nobody slips between two trees whose corners touch', !into.push && !into.step, `${into.push} pushed, ${into.step} by their own step, of 40 each`);
 }
 if (want('battle')) { // ranthambore: its wall runs over the corner of a tank, on ground that the battle has laid there
   await summon('ranthambore'); const g = new Game({ seed: 3, mission: 'ranthambore' }); run(g, 6); twin('a fort whose wall runs over water', g); const old = JSON.parse(freeze(g, null)), n = (old.dried || []).length; delete old.dried; const h = thaw(JSON.stringify(old)).game; ok('also from an older saved game', n > 0 && !same(g, null, h, null).filter((q) => q.startsWith('ground')).length, n);

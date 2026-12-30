@@ -13,7 +13,7 @@ export const ORDER = [...FIRST, ...BUILD_MENU.filter((k) => !FIRST.includes(k))]
 export const letterOf = (type) => LATER[type] || (KEYS[FIRST.indexOf(type)] ?? '');
 export const byLetter = (k) => ORDER.find((t) => letterOf(t) === k) || null;
 
-export const shown = (g) => ORDER.filter((t) => { const d = BUILDINGS[t]; return !(d.unseen || (d.wharf && !navigable(g)) || (d.openly && g.mission) || (d.own && (g.mission || (barred(g, 0, t) && !taken(g, 0, t) && !/already/.test(barred(g, 0, t)))))); });
+export const shown = (g) => ORDER.filter((t) => { const d = BUILDINGS[t]; return !(d.unseen || (d.sacred && g.mission) || (d.wharf && !navigable(g)) || (d.openly && g.mission) || (d.own && (g.mission || (barred(g, 0, t) && !taken(g, 0, t) && !/already/.test(barred(g, 0, t)))))); });
 export function shut(g, t) {
   const d = BUILDINGS[t], m = g.mission, age = g.players[0].age, a = ageOf(d, m), NOT = 'Not in this battle';
   if (m && (d.sacred || (d.studies && !m.learns) || (m.builds && t !== 'town' && !m.builds.includes(t)))) return NOT;

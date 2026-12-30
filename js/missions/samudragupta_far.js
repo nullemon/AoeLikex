@@ -28,7 +28,7 @@ const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled
 
 export const forestkings = {
   names: ['Guptas', 'Kings of the forest'], flags: ['gupta', 'forest'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, hard: { camp: { king: [] } }, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. One minute more.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { hall: 'camp', guard: 0.6, hard: { camp: { king: [] } }, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. It will not be long.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: valleys.with({ starts: [valleys.marks.Khoh, valleys.marks.Rock], sights: [['well', 90.5, 30.5], ['well', 57.5, 66.5], ['cart', 83.5, 22.5], ['haystack', 91.5, 22.5], ['haystack', 101.5, 79.5], ['banana', 33.5, 36.5], ['log1', 36.5, 10.5]] }),
   story: '<b>Samrat Samudragupta</b> ruled the great plain. But south of it the hills begin, and in every valley of the hills ruled another king. The forest kings paid nobody, and no army had ever counted them. He could have fought them one by one until the valleys were empty. But then he would have ruled over trees. He needed these men. They knew the paths to the south, and he wanted to go there. So win them. Every king stands behind his warriors, and a second path leads to every king.',
   hint: 'Gather, build and train soldiers first. Take the back path and go straight for the king. Spare his men, for they will soon be with us.',
@@ -66,7 +66,7 @@ export const forestkings = {
     const old = mine(g, 1).find((u) => u.lord && u.k === GREAT); if (old && !T.won) {
       const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && (foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16) || (g.time < T.drums + 60 && mine(g, 1).some((u) => u.off))); T.his = Math.max(T.his || 0, his.length);
       T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
-      old.behind = T.shield && !!T.last && old.hp <= old.maxHp * 0.51; if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
+      if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The great king is hard pressed, and the last men of the valley come down from the hills. Beat them too!', true); ping(g, from); } }
     }
     if (T.said > 1) KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums && !(T.stood ||= {})[k] && near(g, 0, q.path, 4.5).length > 5) { T.stood[k] = 1; say(g, `Nobody has seen us yet. Now into the village: right-click on the ${q.name} himself.`, false, q.at); ping(g, q.at); } });
     KINGS.forEach((q, k) => { // 0 at home, 1 fights, 2 yours, 3 has gone to the great king
@@ -75,7 +75,7 @@ export const forestkings = {
       if (T.k[k] < 2 && (lord.fled || tired)) { // he is wounded and yields
         if (k === GREAT) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The old king of the Long Valley lays his bow on the ground before the Samrat. Then he offers him water.'); return; }
         T.k[k] = 2; T.grain += tired ? BRINGS * 0.6 : BRINGS; for (const u of [lord, ...folk]) { delete u.spared; delete u.prize; u.owner = 0; g.players[1].pop -= u.def.pop; g.players[0].pop += u.def.pop; free(u); u.post = null; u.hp = Math.max(u.hp, u.maxHp * (u.lord ? 0.6 : 0.75)); }
-        for (const b of g.active) if (b.kind === 'building' && b.k === k) b.owner = 0; for (const u of soldiers(g, 0)) if (u.order && u.order.t === 'attack') u.order = null;
+        for (const b of g.active) if (b.kind === 'building' && b.k === k) b.owner = 0;
         if (k === 0) cheer(g, 0.5); else cheer(g, 0.15); say(g, tired ? `Many of his men are dead. The ${q.name} bows, but he brings only a little grain. Next time go for him, not for his men.` : `The ${q.name} bows, and ${folk.length} men come over to us. ${q.gift}`); ping(g, lord); return;
       }
       if (T.k[k] < 2 && few) { T.k[k] = 3; say(g, `Too many of his men are dead. The ${q.name} will not serve the Samrat now. He goes to the great king in the Long Valley.`, true); for (const u of [lord, ...folk]) { delete u.spared; u.fled = true; u.off = 1; } }
@@ -132,9 +132,9 @@ const COAST = [
 ];
 export const kanchi = {
   names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 95, comes: 'The march begins', near: 'The road to the first king is open. One minute more.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 95, comes: 'The march begins', near: 'The road to the first king is open. It will not be long.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: plain.with({ starts: [AT.Camp, AT.Kanchi], sights: [['well', 43.5, 46.5], ['well', 28.5, 12.5], ['cart', 25.5, 5.5], ['haystack', 60.5, 9.5], ['haystack', 14.5, 57.5], ['cart', 77.5, 21.5], ['banana', 69.5, 72.5]] }),
-  story: 'For months <b>Samrat Samudragupta</b> had marched along the eastern coast, and king after king had bowed. Now he stood before Kanchi, more than a thousand kilometres from home. Prince Vishnugopa held the city for his young nephew. Three kings had come to help him, and each had his camp outside the walls. Take them alive. Then decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and the road home is long.',
+  story: 'For months <b>Samrat Samudragupta</b> had marched along the eastern coast, and king after king had bowed. Now he stood before Kanchi, more than a thousand kilometres from home. Vishnugopa held the city. Three kings had come to help him, and each had his camp outside the walls. Take them alive. Then decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and the road home is long.',
   hint: 'Gather, build and train soldiers first. Take the three kings alive, one after another. The whole south is watching what you do with them.',
   storm: (g) => Math.max(0, Math.min(0.9, (g.time - RAIN[g.difficulty] + 90) / 90)),
 
@@ -167,7 +167,7 @@ export const kanchi = {
     LORDS.forEach((q, k) => {
       const lord = mine(g, 1, q.type)[0], folk = foes.filter((u) => u.k === k && !u.def.hero && !u.band);
       if (T.k[k] < 2) {
-        if (lord.fled) { T.k[k] = 2; T.when[k] = g.time; for (const u of mine(g, 1)) if (u.k === k) { u.fled = true; u.order = null; } for (const u of own) if (u.order && u.order.t === 'attack') u.order = null; say(g, `King ${q.name} of ${q.of} is taken alive, and his men lay down their arms. What is to be done with him?`); ping(g, lord); return; }
+        if (lord.fled) { T.k[k] = 2; T.when[k] = g.time; for (const u of mine(g, 1)) if (u.k === k) { u.fled = true; u.order = null; } say(g, `King ${q.name} of ${q.of} is taken alive, and his men lay down their arms. What is to be done with him?`); ping(g, lord); return; }
         const met = [lord, ...folk].some((u) => near(g, 0, u, 10).length) || lord.hp < lord.maxHp, help = own.some((u) => far(u, GATE) < 9);
         if (!T.k[k] && met) { T.k[k] = 1; T.when[k] = g.time; say(g, `King ${q.name} calls his men together.`); }
         if (T.k[k] === 1 && !near(g, 0, lord, 26).length) T.k[k] = 0;
@@ -193,7 +193,7 @@ export const kanchi = {
       COAST.forEach((q, k) => {
         if (T.met[k]) return; const lord = mine(g, 1).find((u) => u.coast === k + 1 && u.def.hero), folk = foes.filter((u) => u.coast === k + 1 && u !== lord); (T.host ||= {})[k] ||= folk.length;
         if (lord && !lord.dead && folk.length > T.host[k] * 0.5 && (lord.fled || lord.hp < lord.maxHp * 0.6)) { lord.fled = false; lord.hp = lord.maxHp * 0.6; }
-        if (!lord || lord.fled) { T.met[k] = 1; for (const u of mine(g, 1)) if (u.coast === k + 1) { u.fled = true; u.order = null; u.homeward = k + 1; } for (const u of own) if (u.order && u.order.t === 'attack') u.order = null; say(g, `${q.name} is taken alive. The Samrat gives him back his horse, and he rides home.`); return; }
+        if (!lord || lord.fled) { T.met[k] = 1; for (const u of mine(g, 1)) if (u.coast === k + 1) { u.fled = true; u.order = null; u.homeward = k + 1; } say(g, `${q.name} is taken alive. The Samrat gives him back his horse, and he rides home.`); return; }
         for (const u of [lord, ...folk]) if (near(g, 0, u, 10).length) hunt(g, [u]); else if (!u.order) { if (far(u, FIELD) > 5) g.cmdMove([u], FIELD.x + (u.id % 7) - 3, FIELD.y + (u.id % 5) - 2, true); else g.cmdMove([u], CAMP.x, CAMP.y, true); }
       });
       if (T.met.every((m) => m)) { T.coast = 2; cheer(g, 0.25); }
@@ -230,7 +230,7 @@ export const kanchi = {
 
   risks: (g) => (g.task.won ? [] : [alive('Samrat Samudragupta', mine(g, 0, 'samudragupta')[0]), until('Rains', RAIN[g.difficulty] - g.time)]),
 
-  truth: '<b>What happened about 350:</b> The poem on the pillar names twelve kings of the south. It says that Samrat Samudragupta captured them and then showed them the favour of setting them free. The kings of this battle are among them: Vishnugopa of Kanchi, Ugrasena of Palakka, Hastivarman of Vengi and Nilaraja of Avamukta. He could not have ruled lands so far away, and most historians think that the kings kept their thrones and sent him gifts. Some think that the southern kings stood together against him, and even that he turned back early and his poet covered it up. For this there is no proof. Nobody wrote down where they fought. That all of them met at Kanchi, on one day, is ours. The Pallavas ruled in Kanchi for more than five hundred years after him.',
+  truth: '<b>What happened about 350:</b> The poem on the pillar names twelve kings of the south. It says that Samrat Samudragupta captured them and then showed them the favour of setting them free. The kings of this battle are among them: Vishnugopa of Kanchi, Ugrasena of Palakka, Hastivarman of Vengi and Nilaraja of Avamukta. The Samrat could not have ruled lands so far away, and most historians think that the kings kept their thrones and sent him gifts. Some think that the southern kings stood together against him, and even that he turned back early and his poet covered it up. For this there is no proof. Nobody wrote down where they fought. That all of them met at Kanchi, on one day, is ours. The Pallavas ruled in Kanchi for more than five hundred years after him.',
   ending(g) {
     const n = g.task.k.filter((s) => s === 3).length;
     if (g.over === 'victory') return n > 2 ? ['Six kings go home', 'Samrat Samudragupta took everything and kept nothing. On the long road back people stood at the wayside and waved.'] : ['Kanchi has bowed', 'The Samrat had won. But on the road home every village shut its doors.'];

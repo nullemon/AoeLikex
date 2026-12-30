@@ -1,3 +1,14 @@
 /* ---------- Enter: the small panel (js/pause.js) */
-#menu-short, #menu-quit { max-width: 380px; } :is(#menu-short, #menu-quit) .stack { grid-template-columns: 1fr; }
-#menu-quit h2 { text-align: center; }
+#menu-short, #menu-quit, #menu-giveup { max-width: 380px; } :is(#menu-short, #menu-quit, #menu-giveup) .stack { grid-template-columns: 1fr; }
+:is(#menu-quit, #menu-giveup) h2 { text-align: center; }
+/* Accessibility (js/access.js): the page, the captions, the light at the edge */
+#menu-access { max-width: 860px; } #menu-access[hidden] { display: none; } #menu-access h2 { margin: 0 0 8px; text-align: center; }
+#menu-access .tale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; max-height: calc(100dvh / var(--ui) - 180px); overflow-y: auto; }
+#menu-access .tale button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 4px 12px; text-align: left; font-size: 16px; line-height: 19px; } #menu-access .tale small { display: block; font-size: 13.5px; line-height: 16px; opacity: 0.85; } #menu-access .tale b { flex: none; min-width: 28px; text-align: right; } #menu-access .tale [aria-checked="true"] b { color: #ffd36a; }
+#menu-access .primary { width: 100%; margin: 10px 0 0; } #menu-sound [data-door] { width: 100%; margin: 8px 0 0; }
+#captions { position: absolute; left: 50%; bottom: calc(var(--hud-h) + 14px); transform: translateX(-50%); display: flex; flex-direction: column; gap: 3px; align-items: center; pointer-events: none; width: max-content; max-width: 56vw; }
+#captions p, #held { margin: 0; padding: 3px 12px; background: rgba(12, 9, 6, 0.82); color: #fff; font-size: 18px; line-height: 23px; text-align: center; } #captions .great { color: #ffd36a; }
+#held { position: absolute; left: 50%; top: calc(var(--lin) + 12px); transform: translateX(-50%); pointer-events: none; }
+#struck { position: absolute; inset: var(--lin) 0 var(--hud-h) 0; pointer-events: none; --red: rgba(235, 60, 30, 0.85); } #struck[hidden] { display: none; }
+#struck.all { box-shadow: inset 0 0 70px 6px var(--red); } #struck.left { box-shadow: inset 80px 0 60px -50px var(--red); } #struck.right { box-shadow: inset -80px 0 60px -50px var(--red); } #struck.top { box-shadow: inset 0 80px 60px -50px var(--red); } #struck.bottom { box-shadow: inset 0 -80px 60px -50px var(--red); }
+.calm *, .calm *::before, .calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

@@ -65,7 +65,7 @@ export const reload = (p, d) => (d.projectile === 'ball' && d.cls === 'archer' &
 export const drill = (p) => (knows(p, 'muster') ? 1.15 : 1); // how fast soldiers are trained
 export const raise = (p) => (knows(p, 'geometry') ? 1.25 : 1); // how fast a building rises
 export const reap = (p) => (knows(p, 'calendar') ? 1.15 : 1); // on a field
-export const sturdy = (p, d) => ((d.line || d.door || (d.atk && !d.turns && !d.dropsite)) && knows(p, 'fort') ? 1.2 : 1); // walls, gates, towers
+export const sturdy = (p, d) => ((d.line || d.door || (d.atk && !d.turns && (!d.dropsite || d.sturdy))) && knows(p, 'fort') ? 1.2 : 1); // walls, gates, towers
 export const feeLess = (p) => (knows(p, 'measures') ? 5 : 0);
 // A wounded soldier who rests: part of his health in a second. home: he stands beside his own Royal Hall, where he got well before any study.
 export const mending = (p, home) => (home || knows(p, 'surgeons') ? 0.003 : 0) * (knows(p, 'herbs') ? 2 : 1);

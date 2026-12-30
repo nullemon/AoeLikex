@@ -1,7 +1,9 @@
 # Text for the Steam page
 
 ## Name
-Age of India *(have the name checked first)*
+Legends of India *(have the name checked first)*
+
+**Developer and publisher:** Kang Way Games
 
 ## Short description (204 letters; Steam allows about 300)
 Raise a village of mud and thatch into a realm of red sandstone, then lead war elephants, riders and cannon through 69 battles of Indian history. After each one, a narrator tells you what really happened.
@@ -10,7 +12,7 @@ Raise a village of mud and thatch into a realm of red sandstone, then lead war e
 
 **It is night on the river Jhelum, and Alexander is on the other bank. King Porus holds this side. His elephants are waiting.**
 
-Age of India is a real-time strategy game about the history of India, for one player. You begin with a few villagers and a hall of bamboo and thatch. They gather food, cut wood, and dig stone and gold. You build houses, walls and barracks, and you train an army. Then somebody comes over the hill.
+Legends of India is a real-time strategy game about the history of India, for one player. You begin with a few villagers and a hall of bamboo and thatch. They gather food, cut wood, and dig stone and gold. You build houses, walls and barracks, and you train an army. Then somebody comes over the hill.
 
 [h2]69 battles, 16 legends[/h2]
 Hold the river with King Porus. March on Kalinga with Samrat Ashoka and learn what the victory cost. Follow Maharana Pratap from Chittor to Dewair, and Chhatrapati Shivaji Maharaj through 17 battles in the hills. Every battle has a land of its own, laid out after the real place.
@@ -35,8 +37,14 @@ Rain comes over the hills, the earth turns dark, and puddles stand in the hollow
 [*]A map maker: draw your own land and play on it
 [/list]
 
+[h2]The enemy has a village too[/h2]
+His people cut wood, dig stone and gold, work the fields and put up new buildings while you play. Send a raid, or be raided. Most battles last about an hour, and you can save at any time.
+
+[h2]Accessibility[/h2]
+Captions for cries and alarms, a light on the side where you are attacked, messages read aloud, large letters and buttons, clear colours, less movement, a very slow pace, and orders while time stands still. All of it can be switched on in the options.
+
 [h2]Good to know[/h2]
-Age of India is for one player. The interface is in English. Eight more legends can be seen on the campaign map as "Coming soon".
+Legends of India is for one player. The interface is in English. Eight more legends can be seen on the campaign map as "Coming soon".
 
 ## Genres and tags
 Genre: Strategy, Simulation, Indie.
@@ -78,4 +86,4 @@ Steam shows this to the players. It must be true and complete, because you confi
 | Chat, purchases in the game, data collected | None. |
 
 ## Text for a short announcement
-> War elephants, monsoon rain, and 69 battles of Indian history. Age of India is a new real-time strategy game. Every battle has its own land, and afterwards you hear what truly happened. Put it on your wishlist if you would like to play it.
+> War elephants, monsoon rain, and 69 battles of Indian history. Legends of India is a new real-time strategy game. Every battle has its own land, and afterwards you hear what truly happened. Put it on your wishlist if you would like to play it.

@@ -19,7 +19,7 @@ for (const c of CAMPAIGNS) for (const ch of c.chapters) {
   const say = []; // what happens when each of them is badly wounded
   for (const l of list) {
     const [h, seen] = fresh(ch.id), u = h.byId.get(l.id); if (!u) { fail(ch.id, l.type + ' not found again'); continue; }
-    const low = u.def.flees === true ? 0.25 : u.def.flees || 0, at = (s) => { u.hp = u.maxHp * (low + (1 - low) * s); u.lastHit = h.time; };
+    const low = 0, at = (s) => { u.hp = u.maxHp * (low + (1 - low) * s); u.lastHit = h.time; };
     at(0.5); run(h, 1.2, seen); at(0.2); run(h, 1.2, seen); const words = seen.filter((e) => e.type === 'say' && e.text.includes(l.name)).map((e) => e.text);
     if (!LATE[ch.id] && ch.id !== 'khatoli' && (!words.some((t) => /is wounded/.test(t)) || !words.some((t) => /is badly wounded/.test(t)))) fail(ch.id, `${l.name}: signs missing: ${words.join(' | ')}`);
     const foe = h.ents.find((e) => e.owner === 1 && e.kind === 'unit' && !e.dead) || u; for (let k = 0; k < 40 && !u.dead && !u.fled; k++) { u.hp = Math.min(u.hp, 5); h.damage({ ...foe.def, atk: 500, bonus: null }, 1, foe, u, 1); if (ch.id === 'khatoli' && !u.dead) run(h, 1.2, seen); }

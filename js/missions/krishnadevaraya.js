@@ -32,7 +32,7 @@ const open = (c) => c.state === 'camp' || c.state === 'fight';
 
 export const diwani = {
   names: ['Vijayanagara', 'Lords of the Sultan'], flags: ['vijayanagara', 'bahmani'], weather: 'fair', nobuild: true, notrain: true, folk: true,
-  village: { standard: { war: { tire: 700 } }, hall: 'camp', guard: 0.65, most: 100, comes: 'The army is ready', near: 'The scouts have seen all five camps. One minute more.', here: 'The army is ready. Wait until the lords quarrel, and then go to them, one after the other.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 700 } }, hall: 'camp', guard: 0.65, most: 100, comes: 'The army is ready', near: 'The scouts have seen all five camps. It will not be long.', here: 'The army is ready. Wait until the lords quarrel, and then go to them, one after the other.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: plain.with({
     starts: [plain.marks.Home, plain.marks.Bidar], wells: 0, soil: [1.12, 0.98, 0.8],
     keep: (x, y) => Math.hypot(x + O - HOME.x, y + O - HOME.y) < 11 || CAMPS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 11) || ROADS.some((r) => Math.hypot(x + O - r.post.x, y + O - r.post.y) < 5) || Math.hypot(x + O - FOOT.x, y + O - FOOT.y) < 9,
@@ -58,7 +58,7 @@ export const diwani = {
   },
   dress(g) { // names; a lord does not die here, he goes home
     for (const u of mine(g, 1)) if (u.rider) called(u, 'Rider with a letter', 'He carries a call for help to another lord. Stop him on the road.', { speed: FAST[g.difficulty] }); else if (u.camp !== undefined) {
-      const c = CAMPS[u.camp]; if (u.lord && u.type === 'savar') called(u, c.lord, c.words, { hp: 420, atk: 15, armor: 4, flees: 0.35 });
+      const c = CAMPS[u.camp]; if (u.lord && u.type === 'savar') called(u, c.lord, c.words, { hp: 275, atk: 15, armor: 4, flees: true });
       else if (u.type === 'savar') called(u, `Horseman of ${c.of}`, `He rides for the lord of ${c.of} and for nobody else.`, { hp: 125, atk: 12 });
     }
   },
@@ -115,7 +115,7 @@ export const diwani = {
     if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. He must not be hurt badly: when he is down, take the men back at once.', S, true); }
     if (S && T.sultan === 1) {
       if (!S.order) { const foe = near(g, 0, S, 26).sort((a, b) => far(a, S) - far(b, S))[0]; if (foe && T.c[2].state === 'fight') g.cmdAttack([S], foe); else walk(g, S, CAMPS[2].at, 5); }
-      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; if (BEARS[lvl]) S.hp = Math.max(S.hp, S.maxHp * 0.45); say(g, 'The Sultan is down! Take the men back from him, a bowshot away, or he is lost!', true); ping(g, S); }
+      if (S.fled) { T.sultan = 2; T.hurt = g.time; S.fled = false; S.hp = S.maxHp * (BEARS[lvl] ? 0.45 : 0.3); S.rose = 1; say(g, 'The Sultan is down! Take the men back from him, a bowshot away, or he is lost!', true); ping(g, S); }
     }
     if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (BEARS[lvl] && g.time < T.hurt + BEARS[lvl]) S.hp = Math.max(S.hp, S.maxHp * (0.45 - 0.08 * (g.time - T.hurt) / BEARS[lvl])); if (BEARS[lvl]) for (const u of us) if (u.order && u.order.auto && u.order.id === S.id) { u.scanT = 3; u.path = null; u.order = { t: 'wait', left: 1.6 }; } /* nobody goes for him by himself */ if (g.time > T.hurt + CARE[lvl] || near(g, 0, S, 4).length < (BEARS[lvl] ? 4 : 1)) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
     if (T.sultan === 1 && !S) { T.dead = 1; return; }

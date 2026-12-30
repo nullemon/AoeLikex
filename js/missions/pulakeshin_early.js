@@ -91,7 +91,7 @@ export const uncle = {
 
     // nobody ends it with one blow at the uncle: his guard stands round him until half of the army that he had on the march is beaten
     if (T.march) T.all ||= host.length; const M = mine(g, 1, 'mangalesha')[0];
-    if (M && host.filter((u) => u !== M).length > (T.all || 0) * 0.5 && (M.fled || M.hp < M.maxHp * 0.55)) { M.fled = false; M.hp = M.maxHp * 0.55; if (!T.shield) { T.shield = 1; say(g, 'The guard closes round King Mangalesha. Thin out his army first.'); } }
+    if (M && host.filter((u) => u !== M).length > (T.all || 0) * 0.5 && (M.fled || M.hp < M.maxHp * 0.55)) { M.fled = false; M.hp = M.maxHp * 0.55; if (!T.shield) { T.shield = 1; say(g, 'King Mangalesha is hard pressed, but his army still stands. Beat it too.'); } }
     const done = (end, over) => { T.end = end; g.over = over; };
     if (!P) return done('king', 'defeat');
     if (!M || M.fled) return done('won', 'victory');

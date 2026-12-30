@@ -1,10 +1,11 @@
-// Age of India as a program of its own (Electron). It shows the same game as the browser does. The files lie beside this one in game/ and are handed to the page by a
+// Legends of India as a program of its own (Electron). It shows the same game as the browser does. The files lie beside this one in game/ and are handed to the page by a
 // protocol of our own, game://india/. There is no server and no port, and nothing goes to the internet or comes from it. How it is built: build.mjs.
 import { app, BrowserWindow, Menu, ipcMain, protocol, session } from 'electron';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Readable } from 'node:stream';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, 'game'), HOME = 'game://india/index.html';
-app.setName('Age of India'); app.setPath('userData', path.join(app.getPath('appData'), 'Age of India')); // saved games, volumes and settings lie here, away from the program: a new version finds them again
+app.setName('Legends of India'); const KEPT = path.join(app.getPath('appData'), 'Legends of India'), OLD = path.join(app.getPath('appData'), 'Age of India'); // until December 2026 the game was called Age of India: what was saved then comes along
+try { if (!fs.existsSync(KEPT) && fs.existsSync(OLD)) fs.renameSync(OLD, KEPT); } catch (e) { /* in use or not allowed: then the old folder goes on */ } app.setPath('userData', !fs.existsSync(KEPT) && fs.existsSync(OLD) ? OLD : KEPT); // saved games, volumes and settings lie here, away from the program: a new version finds them again
 const NOTE = path.join(app.getPath('userData'), 'window.json');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // sound from the first moment
@@ -47,7 +48,7 @@ const quit = () => { sure = true; remember(); keep(); app.quit(); };
 function open() {
   const was = remembered(), box = was.box && was.box.width >= 1024 && was.box.height >= 576 ? { width: was.box.width, height: was.box.height } : { width: 1280, height: 720 };
   win = new BrowserWindow({
-    ...box, minWidth: 1024, minHeight: 576, center: true, fullscreen: was.full !== false, fullscreenable: true, show: false, backgroundColor: '#000000', title: 'Age of India', icon: path.join(HERE, 'icon.png'), autoHideMenuBar: true,
+    ...box, minWidth: 1024, minHeight: 576, center: true, fullscreen: was.full !== false, fullscreenable: true, show: false, backgroundColor: '#000000', title: 'Legends of India', icon: path.join(HERE, 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(HERE, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: false, spellcheck: false, webviewTag: false },
   });
   win.once('ready-to-show', () => { win.show(); win.focus(); }); // black until the first picture is there

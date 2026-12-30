@@ -1,0 +1,8 @@
+LEGENDS OF INDIA
+A game by Kang Way Games
+
+Heights of the land and of the maps of the campaigns: made from Terrain Tiles, open data on AWS
+(https://registry.opendata.aws/terrain-tiles/), by Mapzen and its successors, which rest on SRTM and
+GMTED2010 (NASA and U.S. Geological Survey) and ETOPO1 (NOAA). Cut and simplified for this game.
+
+The program runs in Electron and Chromium. Their licences: LICENSE.electron.txt and LICENSES.chromium.html in this folder.

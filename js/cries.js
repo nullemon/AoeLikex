@@ -7,6 +7,7 @@ import { stamped } from './fresh.js';
 import { woman } from './data.js';
 import { ROOM } from './audio.js';
 import { sizeOf, unpack } from './tune.js';
+import { said } from './access.js';
 
 // cry: in battle; ask: when a group is chosen; go: when sent; gather, build: when given work.
 const TONGUES = {
@@ -53,7 +54,7 @@ const now = () => performance.now() / 1000;
 
 export class Cries {
   constructor(audio) { this.audio = audio; this.bufs = new Map(); this.files = new Map(); this.weight = 0; (audio.others ||= []).push(() => this.weight); this.begin(); }
-  begin() { this.men = new Map(); this.side = {}; this.said = new Map(); this.fresh = new Map(); this.sounding = []; this.told = -9; this.turn = 0; this.lastWord = ''; }
+  begin() { this.men = new Map(); this.full = 300; this.side = {}; this.said = new Map(); this.fresh = new Map(); this.sounding = []; this.told = -9; this.turn = 0; this.lastWord = ''; }
   // The words heard last stay unpacked, as many as there is room for; of the others only the file is kept (15 KB), from which a word is back within some thousandths of a second.
   load(name) {
     let q = this.bufs.get(name); if (q) { this.bufs.delete(name); this.bufs.set(name, q); return q; }
@@ -78,7 +79,7 @@ export class Cries {
   // in a great battle also voices from further back, two or three at a time and softer.
   blow(g, id) {
     const u = g.byId.get(id); if (!u || u.kind !== 'unit' || VILLAGE.includes(personOf(u))) return;
-    const s = this.sideOf(u), t = g.time, fresh = t - s.blow > QUIET; s.blow = t; s.fighters.set(id, t);
+    this.forget(g); const s = this.sideOf(u), t = g.time, fresh = t - s.blow > QUIET; s.blow = t; s.fighters.set(id, t);
     const near = () => g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === u.owner && e.type !== 'villager' && Math.hypot(e.x - u.x, e.y - u.y) < 7).length >= 5;
     if (fresh) { this.cry(g, u, near()); return; }
     if (t - s.cry < s.wait) return;
@@ -89,9 +90,11 @@ export class Cries {
     this.cry(g, u, false); if (many >= 8 && Math.random() < 0.55) this.further(g, u, s, many);
   }
   sideOf(u) { return this.side[u.owner] || (this.side[u.owner] = { blow: -99, cry: -99, roar: -99, wait: 0, fighters: new Map() }); }
+  // In a long match thousands fall: nothing is kept of them. Looked through only when the list has grown to twice what was left of it.
+  forget(g) { if (this.men.size < this.full) return; for (const k of this.men.keys()) if (!g.byId.has(k)) { this.men.delete(k); this.said.delete(k); } this.full = Math.max(300, this.men.size * 2); }
   further(g, u, s, many) {
     const others = [...s.fighters.keys()].map((k) => g.byId.get(k)).filter((e) => e && !e.dead && e !== u && g.time - (this.men.get(e.id) ?? -99) >= EACH).sort(() => Math.random() - 0.5).slice(0, many >= 16 ? 2 : 1);
-    others.forEach((e, k) => { this.men.set(e.id, g.time); setTimeout(() => { if (!e.dead && !g.over) this.cry(g, e, false, true); }, 260 + k * 330 + Math.random() * 240); });
+    others.forEach((e, k) => { this.men.set(e.id, g.time); setTimeout(() => { if (!e.dead && !g.over && this.side[e.owner] === s) this.cry(g, e, false, true); }, 260 + k * 330 + Math.random() * 240); });
   }
   // The player chose a group ('ask') or sent units ('go', 'work', 'fight'): the highest in rank answers for all. One man chosen alone says
   // nothing, and a king asks nobody for orders: his first man does. An order cuts short the answer to a choice.
@@ -104,7 +107,7 @@ export class Cries {
     if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
     if (what === 'work') what = !VILLAGE.includes(p) ? 'go' : u.order && u.order.t === 'build' ? 'build' : 'gather';
     const w = this.word(u, say(of[what] ? what : 'go'), this.lastWord); if (!w) return;
-    this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
+    said(w, u.type === 'villager' ? 'Villager' : u.def.name); this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
     this.voice(this.take(w, p, takesOf(p, tongue)), undefined, 0, LOUD.answer, pitchOf(u)).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
   }
   hush() { this.turn++; if (this.talk) try { this.talk.stop(); } catch (e) { /* it has ended */ } this.talk = null; }

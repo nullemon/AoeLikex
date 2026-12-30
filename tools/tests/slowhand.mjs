@@ -22,7 +22,7 @@ for (const id of ids) {
         if (V && V.t0 === null && g.time > (+process.env.READY || { easy: 500, standard: 370, hard: 1e9 }[level])) g.mission.act(g, 'village'); }
       if (began === null && (!V || V.t0 !== null)) began = g.time; if (V && V.free && !first) first = `${V.free.won ? 'won' : 'setback'} (${V.free.why || '-'}) at ${min(g.time)}`;
       if (V && V.free) while (fell.length < V.free.camps.filter((c) => c.fell).length) fell.push(min(g.time));
-      const hall = g.ents.some((e) => e.type === 'town' && e.owner === 0 && !e.dead && !e.fled && e.built); if (had && !hall) halls++; had = hall; const d = (g.task.leaders || []).filter((l) => l.down).length; if (d > down) lay += d - down; down = d; top = Math.max(top, g.ents.filter((e) => fit(e) && e.owner === 0 && e.type !== 'villager').length);
+      const hall = g.ents.some((e) => (e.type === 'town' || e.type === 'camp') && e.owner === 0 && !e.dead && !e.fled && e.built !== false); if (had && !hall) halls++; had = hall; const d = (g.task.leaders || []).filter((l) => l.down).length; if (d > down) lay += d - down; down = d; top = Math.max(top, g.ents.filter((e) => fit(e) && e.owner === 0 && e.type !== 'villager').length);
     }
     const S = V && V.free; line = `${key}| ${g.over || 'NO END'} | ${g.task.end || ''} | ${min(g.time)} | ${V ? '' : 'raid, '}began ${began === null ? '-' : min(began)} | ${first || '-'} | attacks ${S ? S.wave : 0} | camps ${S ? `${S.camps.filter((c) => c.fell).length}/${S.all}, army ${S.army}, fell at ${fell.join(' ') || '-'}` : '-'} | halls lost ${halls} | wounded ${lay} | men ${top} | dead ${g.stats[0].lost}/${g.stats[1].lost} | ${Math.round((Date.now() - T0) / 1000)} s`;
     if (process.env.TALK) console.log(log.join('\n'), JSON.stringify(g.mission.tasks(g)));

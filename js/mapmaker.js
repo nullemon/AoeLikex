@@ -63,7 +63,7 @@ export class Maker {
     const press = (name, title, run, cls = 'plain') => { const b = make('button', cls, name, { title, onclick: () => { b.blur(); run(); } }); return b; };
     this.b = { name: press('', 'Give the map another name', () => this.rename(), 'plain mapname'), undo: press('Undo', 'Take the last step back (Ctrl+Z)', () => this.back()), redo: press('Redo', 'Do it again (Ctrl+Y)', () => this.forth()), check: press('Check', 'Is it a fair place to play?', () => this.check()), keep: press('Keep', 'Keep this map in the browser (Ctrl+S)', () => this.keep()), play: press('Play', 'Play on this map against the computer', () => this.play(), 'primary'), menu: press('Menu', 'New map, files, leave (Escape)', () => this.menu()) };
     const group = (...all) => { const g = make('div', 'pair'); g.append(...all); return g; }; top.append(this.b.name, group(this.b.undo, this.b.redo), make('i'), group(this.b.check, this.b.keep), this.b.play, this.b.menu);
-    this.kits = make('nav', 'kits'); this.kits.setAttribute('aria-label', 'What to place'); this.list = make('div', 'list'); this.list.setAttribute('role', 'group');
+    this.kits = make('nav', 'kits'); this.kits.setAttribute('aria-label', 'What to place'); this.list = make('div', 'list'); this.list.setAttribute('role', 'group'); this.list.title = 'Turn the wheel here to see more';
     this.sizes = make('div', 'sizes'); const mini = this.minibox = make('div', 'mini'); this.mini = make('canvas'); this.mini.setAttribute('aria-label', 'Map overview');
     mini.append(this.mini, make('button', 'medal in', undefined, { title: 'Zoom in (+ or mouse wheel)', ariaLabel: 'Zoom in', onclick: () => this.R.zoomStep(1) }), make('button', 'medal out', undefined, { title: 'Zoom out (- or mouse wheel)', ariaLabel: 'Zoom out', onclick: () => this.R.zoomStep(-1) }));
     bar.append(this.kits, this.list, this.sizes, mini); this.line = make('p', 'toast says'); this.line.setAttribute('role', 'status');
@@ -80,6 +80,7 @@ export class Maker {
     on(window, 'pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; }); on(document.documentElement, 'pointerleave', () => { this.edge = null; });
     on(window, 'keydown', (e) => this.key(e), true); on(window, 'keyup', (e) => this.keys.delete(e.key.toLowerCase()), true); on(window, 'blur', () => { this.keys.clear(); this.edge = null; });
     on(window, 'resize', () => { this.app.fit(); this.fit(); }); on(window, 'pagehide', () => { if (this.changed && this.S) this.keep(true); });
+    on(this.list, 'scroll', () => this.edges()); on(window, 'resize', () => this.edges());
     on(this.list, 'wheel', (e) => { if (!e.deltaX) { this.list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   }
   key(e) {
@@ -93,12 +94,12 @@ export class Maker {
 
   // The renderer is lent: its small map, its weather and its animals are the builder's for as long as it is open.
   lend() {
-    if (this.lent) return; const { R, app } = this, L = app.life; this.lent = { mini: R.mini, mctx: R.mctx, weather: R.weather, folk: R.folk, tall: R.tall, lifeSky: L.weather }; R.mini = this.mini; R.mctx = this.mini.getContext('2d'); R.weather = R.folk = L.weather = null; R.tall = { begin() {}, shadows() {}, upTo() {} }; /* tall grass grows when the map is played: here it would jump with every stroke */ R.bits.clear(); app.dress(...CLOTH);
+    if (this.lent) return; const { R, app } = this, L = app.life; this.lent = { mini: R.mini, mctx: R.mctx, weather: R.weather, folk: R.folk, tall: R.tall, lifeSky: L.weather }; R.mini = this.mini; R.mctx = this.mini.getContext('2d'); R.weather = R.folk = L.weather = null; R.drawMinimap = (g, v) => { Object.getPrototypeOf(R).drawMinimap.call(R, g, v); this.flags(); }; R.tall = { begin() {}, shadows() {}, upTo() {} }; /* tall grass grows when the map is played: here it would jump with every stroke */ R.bits.clear(); app.dress(...CLOTH);
     R.drawTerrain = (ctx, map, ...rest) => { Object.getPrototypeOf(R).drawTerrain.call(R, ctx, map, ...rest); this.wash(ctx); };
     L.shadows = (ctx, game) => { this.ring(ctx); Object.getPrototypeOf(L).shadows.call(L, ctx, game); }; L.sights = (game, l, r, t, b, out) => { Object.getPrototypeOf(L).sights.call(L, game, l, r, t, b, out); this.stand(l, r, t, b, out); };
     L.village = () => { this.cut ??= L.groups.length; }; $('screen-start').hidden = true;
   }
-  giveBack() { const { R, app, lent } = this, L = app.life; if (!lent) return; const { lifeSky, ...own } = lent; Object.assign(R, own); L.weather = lifeSky; app.dress(app.cloth); delete R.drawTerrain; delete L.shadows; delete L.sights; delete L.village; this.lent = null; R.chunkMap = null; R.job = null; R.miniData = null; L.groups = []; R.bits.clear(); }
+  giveBack() { const { R, app, lent } = this, L = app.life; if (!lent) return; const { lifeSky, ...own } = lent; Object.assign(R, own); L.weather = lifeSky; app.dress(app.cloth); delete R.drawTerrain; delete R.drawMinimap; delete L.shadows; delete L.sights; delete L.village; this.lent = null; R.chunkMap = null; R.job = null; R.miniData = null; L.groups = []; R.bits.clear(); }
   leave(then) {
     cancelAnimationFrame(this.raf); this.giveBack(); for (const f of this.off) f(); this.box.remove(); open = null; this.app.fit(); this.R.resize(); if (then) then(); else { $('screen-start').hidden = false; this.app.title?.begin?.(); }
   }
@@ -147,7 +148,7 @@ export class Maker {
   }
   mend(before) {
     const S = this.S; this.edit(() => { const g = S.ground.slice(), t = S.thing.slice(); this.did = O.mend(S); const G2 = S.ground.slice(), T2 = S.thing.slice(); S.ground.set(g); S.thing.set(t); for (let k = 0; k < g.length; k++) if (g[k] !== G2[k] || t[k] !== T2[k]) this.set(k, G2[k], T2[k]); });
-    const left = O.review(S).filter((q) => q.bad), s = this.sheet(left.length ? 'Nearly fair' : 'Now it is fair', 'small'), l = make('div', 'tale'), a = make('div', 'answers'); for (const q of this.did) l.append(make('p', '', q)); for (const q of left) l.append(make('p', 'bad', q.text)); if (!this.did.length) l.append(make('p', '', 'Nothing had to be added.'));
+    const left = O.review(S).filter((q) => q.bad || q.what?.startsWith('less')), s = this.sheet(left.length ? 'Nearly fair' : 'Now it is fair', 'small'), l = make('div', 'tale'), a = make('div', 'answers'); for (const q of this.did) l.append(make('p', '', q)); for (const q of left) l.append(make('p', 'bad', q.text)); if (!this.did.length) l.append(make('p', '', 'Nothing had to be added.'));
     if (before) a.append(make('button', 'primary', 'Play', { onclick: () => { this.close(); before(); } })); a.append(make('button', before ? 'plain' : 'primary', 'Go on building', { onclick: () => this.close() })); s.append(l, a); this.shut = () => this.close();
   }
 
@@ -156,7 +157,7 @@ export class Maker {
     this.S.starts.forEach(([i, j], n) => { const f = this.cloth(n, 0); if (f) x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 88 + (i - j) * k - f.ax * 0.45, 52 + (i + j - N) * k / 2 - f.ay * 0.45, f.sw * 0.45, f.sh * 0.45); }); return c.toDataURL('image/jpeg', 0.72); }
   keep(quiet) { this.flush(); this.id ||= O.newId(); const why = O.keep(this.id, this.S, this.picture()); if (!why) this.changed = false; if (!quiet) { if (why) this.ask('Not kept', why, ['Good']); else this.word(`${this.S.name} is kept.`); this.tell(); } return !why; }
   save() { const text = JSON.stringify(O.write(this.S)), a = make('a', '', undefined, { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: this.S.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ +/g, '-').toLowerCase().slice(0, 40) + '.aoimap.json' }); if (a.download.startsWith('.')) a.download = 'my-map' + a.download; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.word('The map is saved as a file.'); }
-  async load(file) { try { if (file.size > 900000) throw new Error('The file is too large for a map.'); const s = O.read(await file.text()), had = new Set(O.ownMaps().map((m) => m.name)), own = s.name; for (let n = 2; had.has(s.name) && n < 99; n++) s.name = `${own.slice(0, 36).trim()} ${n}`; await this.begin(s); this.changed = true; this.tell(); } catch (e) { const known = /^(The |This |There )/.test(e.message) ? e.message : 'This file is not a map of Age of India.'; this.ask('This file cannot be opened', known, ['Good', () => { if (!this.S) this.show(); }]); } }
+  async load(file) { try { if (file.size > 900000) throw new Error('The file is too large for a map.'); const s = O.read(await file.text()), had = new Set(O.ownMaps().map((m) => m.name)), own = s.name; for (let n = 2; had.has(s.name) && n < 99; n++) s.name = `${own.slice(0, 36).trim()} ${n}`; await this.begin(s); this.changed = true; this.tell(); } catch (e) { const known = /^(The |This |There )/.test(e.message) ? e.message : 'This file is not a map of Legends of India.'; this.ask('This file cannot be opened', known, ['Good', () => { if (!this.S) this.show(); }]); } }
   play() {
     const go = () => { const kept = this.keep(true), { app, id } = this; if (!kept) { this.keep(); return; } this.leave(() => { $('screen-start').hidden = false; app.playOwn(id); }); }; // the panel of Single Player asks for the opponents (js/singleview.js)
     if (O.review(this.S).some((q) => q.bad)) this.check(go); else go();
@@ -222,7 +223,13 @@ export class Maker {
     for (const b of this.kits.children) b.classList.toggle('on', this.tool === 'wipe' ? b.id === 'mm-wipe' : b.dataset.kit === this.kit); for (const b of this.list.children) b.classList.toggle('on', b.dataset.tool === this.tool);
     const build = this.tool.startsWith('b:') && this.tool !== 'b:sarai', kind = kindOfTool(this.tool); this.sizes.replaceChildren(...(build ? CLOTH.slice(0, Math.max(1, this.S.starts.length)).map((c, n) => this.tile('k' + n, ['Red', 'Blue', 'Yellow', 'Green'][n], 'cmd', () => { this.side = n; for (const t in this.pics) if (t.startsWith('b:')) delete this.pics[t]; this.openKit(this.kit, true); this.paint(); }, O.sideName(n))) : BRUSH.map(([name], n) => this.tile('z' + n, name, 'cmd', () => this.take(this.tool, n), `Brush: ${name.toLowerCase()} (${n + 1})`))));
     [...this.sizes.children].forEach((b, n) => b.classList.toggle('on', n === (build ? this.side : this.brush))); this.sizes.classList.toggle('idle', !build && kind === 'one' && this.tool !== 'field');
+    this.edges();
   }
+  flags() { // the start places on the small map
+    const { R, S } = this, [kx, ky] = R.miniScale(), x = R.mctx; if (!S || this.G?.map.size !== R.N) return; x.setTransform(R.dpr, 0, 0, R.dpr, 0, 0); x.imageSmoothingQuality = 'high';
+    S.starts.forEach(([i, j], n) => { const f = this.cloth(n, 0); if (f) x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, R.mw / 2 + (i - j) * kx - f.ax * 0.45, R.mh / 2 + (i + j - R.N) * ky - f.ay * 0.45, f.sw * 0.45, f.sh * 0.45); });
+  }
+  edges() { const { list } = this; list.classList.toggle('left', list.scrollLeft > 4); list.classList.toggle('right', list.scrollLeft + list.clientWidth < list.scrollWidth - 4); } // where the row goes on it fades
   tell() { if (!this.S) return; this.b.name.textContent = this.S.name; this.b.undo.disabled = !this.past.length; this.b.redo.disabled = !this.future.length; this.b.keep.classList.toggle('due', this.changed); }
   word(text, lasting) { if (lasting) this.said = text; clearTimeout(this.hush); this.line.textContent = text; if (!lasting) this.hush = setTimeout(() => { this.line.textContent = this.said || ''; }, 3600); }
 

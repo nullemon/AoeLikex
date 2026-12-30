@@ -1,7 +1,7 @@
 // The campaign of Maharana Pratap of Mewar. Facts and sources: docs/campaigns.md, section 5.
 // Here: Haldighati, Gogunda, Mohi, Dewair (chapters 2, 3, 4 and 6). Chittor, Kumbhalgarh and The Last Hunt (1, 5 and 7) are in pratap_sieges.js.
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until, led, among } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until, led, rise } from './kit.js';
 import { many, far, NAMES, off, begin, know, mapped, cheer, wounded, ping, near, calm, groves, beacon, go, force, spot, FLAGS } from './pratap_land.js';
 import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
@@ -32,16 +32,16 @@ const FRESH = [
   { men: { mughalhorse: 5, mughalbow: 3 }, soon: 1, say: 'More riders of the rear guard are right behind them!' },
   { men: { rajput: 8, mughalhorse: 2 }, say: 'Madho Singh brings up the reserve of Amber. Rajput rides against Rajput.' },
   { men: { rajput: 5, mughalhorse: 4 }, soon: 1, say: 'A second line of the men of Amber!' },
-  { men: { rajput: 6, mughalbow: 4, matchlockman: 4 }, man: 1, say: 'Now Kunwar Man Singh himself comes forward on his elephant, with the whole centre.' },
-  { men: { mughalhorse: 6, rajput: 3 }, soon: 1, say: 'The last riders of the centre follow Kunwar Man Singh. After them there is nobody left behind the river.' },
+  { men: { rajput: 6, mughalbow: 4, matchlockman: 4 }, man: 1, say: 'Now Raja Man Singh himself comes forward on his elephant, with the whole centre.' },
+  { men: { mughalhorse: 6, rajput: 3 }, soon: 1, say: 'The last riders of the centre follow Raja Man Singh. After them there is nobody left behind the river.' },
 ], REST = 42, LATER = 130, SOON = 42; // soon: a line that follows the one before without a rest. Seconds of rest between two columns; the next comes after so many at the latest; a line that follows comes so many seconds later
 
 export const haldighati = {
   names: NAMES, flags: FLAGS, weather: 'hot', folk: true,
-  village: { camp: { king: ['mansingh'], name: 'the camp of Kunwar Man Singh' }, most: 90, heed: true, foe: 'Kunwar Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
+  village: { camp: { king: ['mansingh'], name: 'the camp of Raja Man Singh' }, most: 90, heed: true, foe: 'Raja Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
-  story: '<b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. Man Singh had more men. The Maharana had the first charge.',
-  hint: 'Gather, build and train soldiers first. Break their wings, then drive Kunwar Man Singh from the field. Keep Maharana Pratap safe.',
+  story: '<b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Raja Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. The Raja had more men. The Maharana had the first charge.',
+  hint: 'Gather, build and train soldiers first. Break their wings, then drive Raja Man Singh from the field. Keep Maharana Pratap safe.',
 
   setup(g) {
     begin(g, { bodies: BODIES.map((b) => ({ n: 0, state: 0 })), drums: 0, fresh: 0, said: 0, firm: 0, next: 0, last: 0 });
@@ -65,12 +65,12 @@ export const haldighati = {
 
   judge(g) {
     const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), J = mine(g, 0, 'jhala')[0], man = mine(g, 1, 'mansingh')[0], foes = soldiers(g, 1), had = led(g);
-    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Kunwar Man Singh’s army stands in several groups. Strike one at a time. The wounded can rest in the pass behind.'); }
+    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Raja Man Singh’s army stands in several groups. Strike one at a time. The wounded can rest in the pass behind.'); }
 
     // who has been let loose, who has broken
     T.bodies.forEach((b, k) => {
       const men = foes.filter((u) => u.body === k), def = BODIES[k];
-      if (b.state === 0 && (g.time > def.t || (k < 3 ? men.some((u) => u.lastHit || (u.order && u.order.t === 'attack')) : man && soldiers(g, 0).filter((u) => far(u, man) < 9).length > 2))) b.state = 1; // Man Singh waits until somebody really comes to him
+      if (b.state === 0 && (g.time > def.t || (k < 3 ? men.some((u) => u.lastHit || (u.order && u.order.t === 'attack')) : man && soldiers(g, 0).filter((u) => far(u, man) < 9).length > 2))) b.state = 1; // Raja Man Singh waits until somebody really comes to him
       if (b.state === 1 && !T.drums && !T.firm && k < 3 && men.length <= b.n * 0.4) {
         b.state = 2; const n = T.bodies.filter((q) => q.state === 2).length;
         say(g, `The men of Mewar have broken ${def.name}! ${men.length > 1 ? 'What is left of it runs.' : ''}`);
@@ -85,9 +85,9 @@ export const haldighati = {
     }
     const firm = foes.filter((u) => u.body === 5), awake = T.firm && (T.stirred ||= g.time > T.firm + BARHA.t || firm.some((u) => u.lastHit || (u.order && u.order.t === 'attack')) ? 1 : 0);
     if (T.firm && !T.drums && !T.beat && T.nfirm && T.stirred && firm.length <= T.nfirm * 0.25) { T.beat = g.time + REST; say(g, 'The Sayyids of Barha give way at last. Rest while you can. There is dust behind the river.'); cheer(g, 0.25); }
-    if (!T.drums && !T.beat && !T.firm && !T.all && T.bodies[3].state === 1) { // whoever goes straight at Man Singh has everybody round him
+    if (!T.drums && !T.beat && !T.firm && !T.all && T.bodies[3].state === 1) { // whoever goes straight at Raja Man Singh has everybody round him
       T.all = 1; for (const b of T.bodies) if (!b.state) b.state = 1;
-      say(g, 'The charge has struck at Kunwar Man Singh himself. Now all his groups come at once!', true);
+      say(g, 'The charge has struck at Raja Man Singh himself. Now all his groups come at once!', true);
     }
     if (!T.drums && (T.firm ? g.time > (T.beat || T.firm + 170) : g.time > 540)) { // the rear guard comes up with drums, and a rumour runs along the lines
       T.drums = g.time; T.bodies.forEach((b, k) => { if (k < 3) b.state = 1; }); for (const u of mine(g, 1)) if (u.rout) { u.rout = false; u.fled = false; u.hp = Math.max(u.hp, u.maxHp * 0.6); }
@@ -113,17 +113,17 @@ export const haldighati = {
     if (!T.won) { const keen = loose.filter((u) => T.given || u.id % 3 === 0); hunt(g, keen, shade, T.given ? 30 : 9); hunt(g, loose.filter((u) => !keen.includes(u))); guard(g, foes.filter((u) => !loose.includes(u)), 12); }
     if (T.given && P) for (const u of loose) if (u.order && u.order.t === 'attack' && u.order.id === P.id && far(u, P) > 2.5) { u.order = null; u.path = null; } // nobody looks for him now
 
-    // until the last act his guard brings Man Singh back when he is pressed; then it keeps the worst from him until his army is spent
+    // until the last act his guard brings Raja Man Singh back when he is pressed; then it keeps the worst from him until his army is spent
     const all = T.fresh === FRESH.length, guarded = !all || foes.length > Math.max(5, T.total * 0.42);
-    if (man && !T.total && !man.fled && man.hp < man.maxHp * 0.6) { man.fled = true; man.away = true; say(g, 'His guard leads Kunwar Man Singh’s elephant back. He will come again, with fresh men.'); }
-    if (man && man.away) { if (T.total) { man.away = man.fled = false; man.hp = man.maxHp; } else { const at = soldiers(g, 0).some((u) => far(u, CAMP) < 11) ? REAR : CAMP; if (far(man, at) > 5) go(g, [man], at); } } // led out of the fight: not left standing among the Maharana's men, where nobody could strike him
-    if (man && T.total && !man.fled && guarded && man.hp < man.maxHp * 0.55) { man.hp = man.maxHp * 0.55; if (!T.shield) { T.shield = 1; say(g, 'His guard closes round Kunwar Man Singh’s elephant. Thin out his army first.'); } }
-    if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Kunwar Man Singh’s elephant!'); }
+    if (man && !T.total && man.fled && !man.away) { man.away = true; say(g, 'Raja Man Singh is wounded, and his guard leads his elephant back. He will come again, with fresh men.'); }
+    if (man && man.away) { if (T.total) { man.away = false; rise(man, 1); } else { const at = soldiers(g, 0).some((u) => far(u, CAMP) < 11) ? REAR : CAMP; if (far(man, at) > 5) go(g, [man], at); } } // led out of the fight: not left standing among the Maharana's men, where nobody could strike him
+    if (man && T.total && guarded && (man.fled || man.hp < man.maxHp * 0.55)) { man.fled = false; if (!T.shield) { T.shield = 1; say(g, 'Raja Man Singh is hard pressed, but his army still stands. Beat it too.'); } }
+    if (T.shield === 1 && !guarded) { T.shield = 2; if (man && man.downed === undefined) say(g, 'His guard is beaten. Now go for Raja Man Singh’s elephant!'); }
     if (all && !T.won && !had) { // the men of Mewar have not had one word: men who only stand there do not drive Man Singh off
       if (man && !man.away) { man.fled = false; man.hp = Math.max(man.hp, man.maxHp * 0.6); }
-      if (g.time > T.last + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of put(g, 'mughalhorse', 1, REAR.x, REAR.y, many(g, 10 + 4 * T.extra), 5)) u.body = 4; say(g, 'The men of Mewar only wait, and Kunwar Man Singh calls up more riders. Give the word, and charge!', true); ping(g, REAR); }
+      if (g.time > T.last + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of put(g, 'mughalhorse', 1, REAR.x, REAR.y, many(g, 10 + 4 * T.extra), 5)) u.body = 4; say(g, 'The men of Mewar only wait, and Raja Man Singh calls up more riders. Give the word, and charge!', true); ping(g, REAR); }
     } else if (((man && man.fled && !man.away) || (all && soldiers(g, 1).length < 4)) && !T.won) {
-      T.won = g.time; say(g, 'Kunwar Man Singh turns his elephant. His army is leaving the field!');
+      T.won = g.time; say(g, 'Raja Man Singh turns his elephant. His army is leaving the field!');
       for (const u of mine(g, 1)) g.cmdMove([u], CAMP.x + g.rnd() * 5, CAMP.y + g.rnd() * 5, false);
     }
     if (T.won) for (const u of mine(g, 1)) if (!u.order || far(u, CAMP) < 6) leave(g, u);
@@ -150,8 +150,8 @@ export const haldighati = {
 
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pratap')[0], man = mine(g, 1, 'mansingh')[0], left = man && T.total ? Math.max(0, (man.hp / man.maxHp - 0.25) / 0.75) : T.won ? 0 : 1;
-    const out = [T.won ? 'Kunwar Man Singh is leaving the field' : { text: T.drums ? 'Drive Kunwar Man Singh from the field' : T.beat ? T.firm ? 'A short rest. They will come again' : 'Gather in the pass: not all of them have run' : T.firm ? 'Break the Sayyids of Barha' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 groups`, bar: T.drums ? left : undefined, bad: true }];
-    if (man && man.away && !T.won) out.push(T.drums ? 'His guard has led Kunwar Man Singh away. He will come back with the whole centre' : 'His guard has led Kunwar Man Singh away: break their front');
+    const out = [T.won ? 'Raja Man Singh is leaving the field' : { text: T.drums ? 'Drive Raja Man Singh from the field' : T.beat ? T.firm ? 'A short rest. They will come again' : 'Gather in the pass: not all of them have run' : T.firm ? 'Break the Sayyids of Barha' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 groups`, bar: T.drums ? left : undefined, bad: true }];
+    if (man && man.away && !T.won) out.push(T.drums ? 'His guard has led Raja Man Singh away. He will come back with the whole centre' : 'His guard has led Raja Man Singh away: break their front');
     if (T.next && !T.won) out.push('A short rest. They will come again');
     if (T.way && !T.won) out.push(`Or bring Maharana Pratap home through the pass${P ? `: ${Math.round(Math.max(0, far(P, HOME) - 5))} steps` : ''}`);
     out.push({ text: `Keep Maharana Pratap safe${health(P)}`, bar: P ? P.hp / P.maxHp : 0 });
@@ -159,11 +159,11 @@ export const haldighati = {
     return out;
   },
 
-  truth: '<b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Man Singh. When his rear guard came up with drums, the rumour ran that Padshah Akbar himself had arrived. Maharana Pratap was wounded, and got away. Mewar tells that a Jhala chief took the signs of the king, drew the enemy upon himself and died in his place. Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ. The victory brought little: Man Singh did not pursue, the Maharana was not caught, and the Padshah kept Man Singh away from court for a time. No writer of the time names the Maharana’s horse. That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for the Maharana. Most historians do not accept it.',
+  truth: '<b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Raja Man Singh. When his rear guard came up with drums, the rumour ran that Padshah Akbar himself had arrived. Maharana Pratap was wounded, and got away. Mewar tells that a Jhala chief took the signs of the king, drew the enemy upon himself and died in his place. Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ. The victory brought little: the Raja did not pursue, the Maharana was not caught, and the Padshah kept Raja Man Singh away from court for a time. No writer of the time names the Maharana’s horse. That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for the Maharana. Most historians do not accept it.',
   ending(g) {
     const { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
     if (g.over !== 'victory') return ['Maharana Pratap is wounded and carried away', 'His horse carried him off the yellow earth. Without him the army of Mewar went back into the hills.'];
-    return g.task.end === 'pass' ? ['Maharana Pratap lives', `Kunwar Man Singh had the field, but not the Maharana. ${lost} men of Mewar were dead. The hills hid the others.`] : ['The charge has broken them', `The Maharana’s charge broke Kunwar Man Singh’s front and drove him from his place in the line. ${lost} of the Maharana’s men and ${won} of his lay on the plain of Khamnor.`];
+    return g.task.end === 'pass' ? ['Maharana Pratap lives', `Raja Man Singh had the field, but not the Maharana. ${lost} men of Mewar were dead. The hills hid the others.`] : ['The charge has broken them', `The Maharana’s charge broke Raja Man Singh’s front and drove him from his place in the line. ${lost} of the Maharana’s men and ${won} of his lay on the plain of Khamnor.`];
   },
 };
 
@@ -195,7 +195,7 @@ const round_ = (g, us) => {
 
 export const gogunda = {
   names: NAMES, flags: FLAGS, weather: 'monsoon',
-  village: { standard: { war: { tire: 700 } }, camp: { hall: 'own', king: ['mansingh'], name: 'the hall of Gogunda, where Kunwar Man Singh sits' }, most: 80, comes: 'The first carts come', near: 'Dust far away on the roads: the first carts will soon set out.', here: 'The first carts are on their way to the town.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
+  village: { standard: { war: { tire: 400, camp: 0.16, least: 6, most: 18, more: 0.26 } }, camp: { hall: 'own', king: ['mansingh'], name: 'the hall of Gogunda, where Raja Man Singh sits' }, most: 80, comes: 'The first carts come', near: 'Dust far away on the roads: the first carts will soon set out.', here: 'The first carts are on their way to the town.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
   land: basin.with({ woods: 'hills', starts: [GLADE, [55, 55]], roads: [...basin.roads, [[56, 42], [56, 56], [68, 56]], [[42, 56], [56, 56], [56, 63], [50, 64]]], sights: [['well', 57.5, 52.5], ['cart', 52.5, 46.4], ['cart', 62.4, 53.4], ['log1', 47.5, 53.5], ['haystack', 47.4, 66.4]], keep: () => true, trees: { slope: 0.5, plain: 0.045 } }),
   story: 'The field was lost, and strangers sat in the house of Maharana Pratap at Gogunda. They had closed the streets with carts and beams, for fear that he would come by night. Let them wait. There was little grain in the town, and every sack had to come over the hills. The Maharana knew each path, and the Bhils knew each tree. Do not attack the town. Take the roads away from it, and the army will have to leave.',
   hint: 'Gather, build and train soldiers in the glade first. Take the supply carts on the three roads. Do not go near the town with a small army.',
@@ -257,8 +257,8 @@ export const gogunda = {
     if (!T.gone && round_(g, soldiers(g, 0)) && !T.round) { T.round = 1; say_('They take the hidden path round the town, out of sight of the walls.'); }
     guard(g, foes, 13);
     if (!T.close && P && near(g, 0, spot(55, 55), 18).length) { T.close = 1; say_('Too close! The town is full of soldiers and has towers. Stay among the trees.', true); }
-    const storm = T.gone ? 0 : near(g, 0, spot(55, 55), 14.5).length; T.storm = storm > 5 ? (T.storm || 0) + dt : 0; // whoever attacks the town has the whole army of Man Singh against him, not only the watch at the gates
-    if (T.storm > 5 && g.time > (T.sally || 0) && foes.length < 110) { if (!T.sally) say_('The gates open, and the whole army of Kunwar Man Singh comes out of the streets. Away from the town!', true); T.sally = g.time + 11; const n = many(g, 9); station([...put(g, 'rajput', 1, O + 55, O + 53, n, 4), ...put(g, 'mughalhorse', 1, O + 56, O + 57, n, 4), ...put(g, 'matchlockman', 1, O + 53, O + 55, Math.round(n * 0.6), 4)]); }
+    const storm = T.gone ? 0 : near(g, 0, spot(55, 55), 14.5).length; T.storm = storm > 5 ? (T.storm || 0) + dt : 0; // whoever attacks the town has the whole army of Raja Man Singh against him, not only the watch at the gates
+    if (T.storm > 5 && g.time > (T.sally || 0) && foes.length < 110) { if (!T.sally) say_('The gates open, and the whole army of Raja Man Singh comes out of the streets. Away from the town!', true); T.sally = g.time + 11; const n = many(g, 9); station([...put(g, 'rajput', 1, O + 55, O + 53, n, 4), ...put(g, 'mughalhorse', 1, O + 56, O + 57, n, 4), ...put(g, 'matchlockman', 1, O + 53, O + 55, Math.round(n * 0.6), 4)]); }
 
     if (!T.gone && T.grain <= 0) { T.gone = g.time; say_('Their store is empty. The gates open, and the army marches off along the northern road!'); for (const u of mine(g, 1)) { u.post = null; u.cart = 0; u.fled = true; } }
     if (T.gone) for (const u of mine(g, 1)) { const out = spot(...ROADS[0].row[1]); if (far(u, out) < 5) leave(g, u); else go(g, [u], out); }
@@ -278,7 +278,7 @@ export const gogunda = {
     ];
   },
 
-  truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barriers and had too little grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Maharana Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Padshah Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills. From now on he avoided big battles.',
+  truth: '<b>What happened in the summer of 1576:</b> Raja Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barriers and had too little grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Maharana Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Padshah Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills. From now on he avoided big battles.',
   ending(g) {
     if (g.over === 'victory') return ['Gogunda is free again', `They held every street and had nothing to eat. The Maharana’s men took ${g.task.taken} carts and never touched the wall.`];
     return g.task.end === 'fed' ? ['The town is fed', 'Eight carts had come through. With full stores the army could stay as long as it liked.'] : ['Maharana Pratap is wounded and carried away', 'His men carried him away through the trees. Without him, nobody held the roads.'];
@@ -370,7 +370,7 @@ export const mohi = {
   },
   risks: (g) => { const T = g.task; return [T.alarm > 0 && { text: `Alarm ${Math.round(T.alarm * 100)}%`, bad: true }, alive('Maharana Pratap', mine(g, 0, 'pratap')[0]), T.free && until('New army', T.free + LATE - g.time), atLeast(soldiers(g, 0).length, 4, true)]; },
 
-  truth: '<b>What happened at Mohi:</b> in October 1576 Padshah Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn the Padshah sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.',
+  truth: '<b>What happened at Mohi:</b> in October 1576 Padshah Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Raja Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn the Padshah sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.',
   ending(g) {
     if (g.over === 'victory') return ['Mohi is empty', 'When they heard of it, the Maharana was back in the hills. The emperor ruled only where his army stood.'];
     if (g.task.end === 'late') return ['Mohi holds out', 'Too few men were left, or it had taken too long. A new army was coming, and the Maharana went back to the hills.'];
@@ -386,7 +386,7 @@ const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 470, IDLE = 900, TROOP
 
 export const dewair = {
   names: NAMES, flags: FLAGS, weather: 'haze',
-  village: { camp: { name: 'the main camp of the posts' }, guard: 0.55, most: 85, comes: 'The time for the attack comes', near: 'The scouts are back: the first post sleeps. One minute more.', here: 'The scouts are back, and the first post is asleep. It is time.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
+  village: { camp: { name: 'the main camp of the posts' }, guard: 0.55, most: 85, comes: 'The time for the attack comes', near: 'The scouts are back: the first post sleeps. It will not be long.', here: 'The scouts are back, and the first post is asleep. It is time.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
   land: naal.with({ woods: 'hills', starts: [START, EDGE], keep: () => true, trees: { edge: 0.24, hill: 0.24, forest: 0.42 }, grow: groves(naal) }),
   story: 'For four years they had hunted Maharana Pratap. Now Padshah Akbar’s eyes were on Bengal and the Punjab, and his posts in Mewar were far from help. Bhamashah had opened his treasure, and there was an army again. At Dewair the road ran through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help. The Maharana’s son, Prince Amar Singh, rode beside him. Go quickly from one to the next. Let nobody light the fires.',
   hint: 'Gather, build and train soldiers first. Take the four posts. Send riders to each beacon first, so that nobody can light it.',
@@ -405,7 +405,6 @@ export const dewair = {
 
   judge(g) {
     const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), A = hero(g, 'amarsingh', 'Prince Amar Singh'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time); T.now = g.time;
-    among(g, P, 'Maharana Pratap'); among(g, A, 'Prince Amar Singh');
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'The first post is asleep. Put riders beside its beacon, the alarm fire, and nobody can light it.'); }
     T.posts.forEach((p, k) => {
       if (p.taken) return;

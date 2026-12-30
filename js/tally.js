@@ -29,7 +29,7 @@ export const raised = (g, b) => { const s = of(g, b.owner); if (!s) return; if (
 // Somebody or something of a side is gone. by: the side that did it, or -1 for fire, a mine or a plan of the battle.
 export function gone(g, e, by = -1) {
   const s = of(g, e.owner); if (!s) return; const f = by === e.owner ? null : of(g, by);
-  if (e.kind === 'unit') { if (e.sent) { s.sent++; return; } if (e.def.hero) return; add(s.lost, e.type); if (f) add(f.beat, e.type); return; }
+  if (e.kind === 'unit') { if (e.sent === true) { /* sent away by the player; 1: a soldier of the enemy on his march (js/missions/goon.js) */ s.sent++; return; } if (e.def.hero) return; add(s.lost, e.type); if (f) add(f.beat, e.type); return; }
   if (e.kind !== 'building' || e.sent || e.type === 'farm' || bare(e)) return;
   if (!e.built) return; // a site that was only marked out: it was never raised, so it is not lost
   add(s.gone, e.type); if (f) add(f.razed, e.type);

@@ -10,7 +10,7 @@ from lib import *
 from scipy.signal import resample_poly, butter, sosfilt, sosfiltfilt
 from fractions import Fraction
 import tier
-HERE = os.path.dirname(os.path.abspath(__file__)); NEW = HERE + '/new/'; os.makedirs(NEW, exist_ok=True); VOICE = os.path.join(HERE, '../../../assets/voice/')
+HERE = os.path.dirname(os.path.abspath(__file__)); NEW = HERE + '/new/'; os.makedirs(NEW, exist_ok=True); VOICE = os.environ.get('GAME_VOICE', os.path.join(HERE, '../../../assets/voice/'))
 USED = {}; NOW = [None]; R = [np.random.default_rng(1)]
 OK = tier.A | tier.B; OWN = {'thunder_3', 'thunder_4', 'rain_drops_1', 'rain_gust_1', 'alarm_1', 'tutari_1'}
 db = lambda g: 10 ** (g / 20); U = lambda a, b, n=None: R[0].uniform(a, b, n); lu = lambda a, b, n=None: np.exp(U(np.log(a), np.log(b), n))

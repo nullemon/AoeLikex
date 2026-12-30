@@ -1,6 +1,6 @@
 """All pictures of the Steam shop from the great pictures (keyart.py, keyview.py) and the gilded title (letters.py at twice its size).
 
-    python3 tools/shop/capsules.py <folder of head,main,vert,lib,hero .png> <folder of age,india,line .png> <out>
+    python3 tools/shop/capsules.py <folder of head,main,vert,lib,hero .png> <folder of legends,india,line .png> <out>
 """
 import sys, os
 import numpy as np
@@ -23,7 +23,7 @@ def letter(n):
 def title(w, lines=2):
     if lines == 1: im = letter('line')
     else:
-        a, b = letter('age'), letter('india'); W = max(a.width, b.width); a = a.resize((W, round(a.height * W / a.width)), Image.LANCZOS); b = b.resize((W, round(b.height * W / b.width)), Image.LANCZOS); gap = round(W * .035); im = Image.new('RGBA', (W, a.height + gap + b.height)); im.alpha_composite(a, (0, 0)); im.alpha_composite(b, (0, a.height + gap))
+        a, b = letter('legends'), letter('india'); W = max(a.width, b.width); v = round(W * .855); a = a.resize((W, round(a.height * W / a.width)), Image.LANCZOS); b = b.resize((v, round(b.height * v / b.width)), Image.LANCZOS); gap = round(W * .035); im = Image.new('RGBA', (W, a.height + gap + b.height)); im.alpha_composite(a, (0, 0)); im.alpha_composite(b, ((W - v) // 2, a.height + gap))
     return im.resize((round(w), round(im.height * w / im.width)), Image.LANCZOS)
 def lay(im, t, x, y, soft=1.):
     """The title on the picture: a tight dark edge, a shadow that falls down to the right, and dusk behind it, so that gold is read against a bright sky."""
@@ -36,8 +36,8 @@ def save(im, name, size):
 
 
 head, main, vert, lib, hero = grade(art('head')), grade(art('main')), grade(art('vert')), grade(art('lib')), grade(art('hero'))
-w, h = 920, 430; t = title(w * .42); q = save(lay(cover(head, w, h), t, w * .035, h * .045), 'header_capsule_920x430', (w, h)); save(q, 'library_header_920x430', (w, h))
-w, h = 462, 174; t = title(w * .52); k = min(1, h * .90 / t.height); t = title(w * .52 * k); p = cover(head, w, h, .5, .42); m = Image.new('L', (w, h), 0); m.paste(255, (0, 0, round(w * .50), h)); p = Image.composite(p.filter(ImageFilter.GaussianBlur(5)), p, m.filter(ImageFilter.GaussianBlur(9))); save(lay(p, t, w * .025, (h - t.height) / 2), 'small_capsule_462x174', (w, h))
+w, h = 920, 430; t = title(w * .35); q = save(lay(cover(head, w, h), t, w * .035, h * .035), 'header_capsule_920x430', (w, h)); save(q, 'library_header_920x430', (w, h))
+w, h = 462, 174; t = title(w * .475); k = min(1, h * .90 / t.height); t = title(w * .475 * k); p = cover(head, w, h, .5, .42); m = Image.new('L', (w, h), 0); m.paste(255, (0, 0, round(w * .50), h)); p = Image.composite(p.filter(ImageFilter.GaussianBlur(5)), p, m.filter(ImageFilter.GaussianBlur(9))); save(lay(p, t, w * .02, (h - t.height) / 2), 'small_capsule_462x174', (w, h))
 w, h = 1232, 706; t = title(w * .43); save(lay(cover(main, w, h), t, w * .04, h * .07), 'main_capsule_1232x706', (w, h))
 w, h = 748, 896; t = title(w * .74); save(lay(cover(vert, w, h), t, w * .13, h * .028), 'vertical_capsule_748x896', (w, h))
 w, h = 600, 900; t = title(w * .84); save(lay(cover(lib, w, h), t, w * .08, h * .035), 'library_capsule_600x900', (w, h))

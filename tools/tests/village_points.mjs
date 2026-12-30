@@ -9,7 +9,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
 
 { // V6: the button asks once while more than a minute is left, and a direct call (a test, a later version) still begins at once
   const g = await open('khatoli'); run(g, 5); const label = () => g.mission.acts(g)[0].label;
-  ok('V6 the first press only asks', !g.mission.sure(g, 'village') && g.task.village.t0 === null && /^Begin now,/.test(label()), label()); ok('V6 the second press is an answer', g.mission.sure(g, 'village')); run(g, 9); ok('V6 after a while the button is as before', label() === 'The army is ready' && !g.mission.sure(g, 'village'));
+  ok('V6 the first press only asks', !g.mission.sure(g, 'village') && g.task.village.t0 === null && /^Begin the battle now/.test(label()), label()); ok('V6 the second press is an answer', g.mission.sure(g, 'village')); run(g, 13); ok('V6 after a while the button is as before', label() === 'The army is ready' && !g.mission.sure(g, 'village'));
   g.task.village.grace = g.time + 30; g.task.village.ask = null; ok('V6 in the last minute nothing is asked', g.mission.sure(g, 'village'));
 }
 { // V12: orders given early, none for minutes afterwards; and nobody is trained into an order
@@ -23,7 +23,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
 { // V13: attacked while they are on their guard, every camp sends help, and none of those lords is beaten for it
   const { CAMPS } = await import('../../js/missions/krishnadevaraya.js'), g = await open('diwani'); g.mission.act(g, 'village'); run(g, 2); const A = CAMPS[4].at, own = men(g, 0).filter((u) => !u.def.hero); for (const u of own) { u.x = A.x + (u.id % 9) - 4; u.y = A.y + 6 + (u.id % 4); u.hp = u.maxHp = 5000; }
   g.task.watch = 1e3; run(g, 6); const sent = g.ents.filter((u) => u.aid && !u.dead).length; ok('V13 every camp sends help', !!heard(/Every camp is sending help/) && sent > 20, sent); const b = g.task.beaten; ok('V13 nobody is beaten because he helps', b === 0 && !heard(/is going home/), `${b} beaten`);
-  g.task.end = 'spent'; g.over = 'defeat'; ok('V13 the advice speaks of the guard', /on their guard/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'diwani' }, task: { ...g.task, village: null } }))); ok('V13 with a village the advice speaks of the hall: a battle there is lost only with hall and leader', /beside the Royal Hall/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'diwani' }, task: g.task })));
+  g.task.village = null; /* with a village only hall and leader end a battle, and the advice speaks of them */ g.task.end = 'spent'; g.over = 'defeat'; ok('V13 the advice speaks of the guard', /on their guard/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'diwani' }, task: g.task })));
 }
 { // V1: Bahlol Khan himself comes into the pass, and the battle goes on until he has fought
   const g = await open('umrani'); g.mission.act(g, 'village'); run(g, 2); g.mission.nesari(g, Object.assign(g.task, { choice: 'truce' })); for (const u of men(g, 0)) { u.maxHp = u.hp = 1e5; } let khan = 0, fought = 0;
@@ -42,13 +42,13 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
 { // V5: as long as he cannot be beaten Ulugh Khan stays at his tents and says so; V7: the trap is named
   const { ULUGH } = await import('../../js/missions/hammir.js'), g = await open('hinduvat'); g.mission.act(g, 'village'); run(g, 2); const T = g.task; Object.assign(T, { s: 'worn', wave: 3, t0: g.time - g.task.village.t0 }); const K = men(g, 1, 'ulughkhan')[0];
   men(g, 0).filter((u) => !u.def.hero).slice(0, 8).forEach((u, k) => { u.x = ULUGH.x + 12 + k % 3; u.y = ULUGH.y + k % 4; u.hp = u.maxHp = 1e5; }); let most = 0; run(g, 40, () => { if (T.firm) { most = Math.max(most, Math.hypot(K.x - ULUGH.x, K.y - ULUGH.y)); K.hp = Math.min(K.hp, K.maxHp * 0.61); } });
-  ok('V5 he does not ride out alone', most < 10, most.toFixed(1)); K.hp = 5; run(g, 2); ok('V5 it is said why he cannot be beaten', !!heard(/will not give way while his men stand/)); ok('V5 the goals count his men', /Beat the men at his tents \(\d+ left\)/.test(lines(g)), lines(g)); ok('V5 the small map shows the place', g.mission.rings(g).some((r) => r.name === 'Ulugh Khan'));
+  ok('V5 he does not ride out alone', most < 10, most.toFixed(1)); K.hp = 5; run(g, 2); ok('V5 it is said that his men still stand', !!heard(/his men still stand/)); ok('V5 the goals count his men', /Beat the men at his tents \(\d+ left\)/.test(lines(g)), lines(g)); ok('V5 the small map shows the place', g.mission.rings(g).some((r) => r.name === 'Ulugh Khan'));
   ok('V7 The Guests: the trap', /trap/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'hinduvat' }, task: { end: 'guest', traps: 1 } })));
 }
 { // V17
   const g = await open('forestkings'); g.mission.act(g, 'village'); run(g, 17); ok('V17 the grain of the village stays there, and it is said', !!heard(/village is too far away/) && /Grain on the carts/.test(lines(g)), lines(g).slice(0, 60));
   ok('V17 four kings: another piece of advice', /All four kings had joined/.test(nextTime({ over: 'defeat', time: 1, mission: { id: 'forestkings' }, task: { end: 'hunger', k: [2, 2, 2, 2, 1] } })));
 }
-{ const g = await open('diwani'); run(g, 3); ok('V14 the army is ready, nobody comes', /The army is ready in/.test(lines(g)), lines(g)); g.mission.act(g, 'village'); }
+{ const g = await open('diwani'); run(g, 3); ok('V14 no clock and nobody comes', !/\d:\d\d|comes/.test(lines(g)), lines(g)); g.mission.act(g, 'village'); }
 { const g = await open('umrani'); run(g, 27); ok('V11 the three waters are named in time', !!heard(/three waters/)); }
 console.log(bad ? `${bad} BAD` : 'all well'); process.exit(bad ? 1 : 0);

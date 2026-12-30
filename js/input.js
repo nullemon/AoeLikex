@@ -1,4 +1,5 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { ACCESS } from './access.js';
 import { cmdTend } from './healing.js';
 import { isMart, route } from './trade.js';
 import { touches } from './boatview.js';
@@ -8,13 +9,13 @@ import { shoalAt } from './dock.js';
 import { fishWord } from './dockview.js';
 import { enter } from './pause.js';
 import { BUILDINGS, takes, nameOf } from './data.js';
-import { FORMS, formOf, placesAt, fresh } from './orders.js';
+import { FORMS, formOf, placesAt, fresh, storm } from './orders.js';
 import { beside } from './lanes.js';
 
 const ORDER_KEYS = { r: 'roam', g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
 
 
-export const MOST = 60; // so many people can be chosen and sent at once
+export const MOST = 200; // so many people can be chosen and sent at once
 export class Input {
   constructor(app) {
     this.app = app;
@@ -161,13 +162,7 @@ export class Input {
     if (!quiet) this.tellMost(Math.max(0, room), men.length);
     return list.filter((e) => !own(e) || keep.has(e));
   }
-  // Of a troop the leader with whom the battle is lost is left out, however it was chosen (box, number, picture). Clicked alone, also with Shift, the leader is chosen.
-  troop(list) {
-    const g = this.game, own = g.mission ? list.filter((e) => e.kind === 'unit' && e.owner === 0) : [], chief = own.filter((e) => g.ruler(e)); if (!chief.length || chief.length === own.length) return list;
-    this.app.apart(chief[0]); return list.filter((e) => !chief.includes(e));
-  }
   setSelection(list, add) {
-    list = this.troop(list);
     if (list.some((e) => e.housed)) { const out = list.filter((e) => !e.housed); list = out.length || add ? out : [...new Set(list.map((e) => this.game.byId.get(e.housed)))].filter(Boolean).slice(0, 1); } // who is inside is chosen with his house: there stands the button that brings him out
     const s = this.view.selected; list = this.few(list, add);
     this.view.gather = false; this.view.mode = null; this.view.drawFront = false; this.view.placing = null; // the plan of a house belongs to those who were chosen before
@@ -263,7 +258,6 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
-      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.apart(chief); } // a box round the army leaves the main character out, as the Army button does; a box round the leader alone takes the leader
       this.setSelection(list, this.shift);
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
@@ -282,7 +276,7 @@ export class Input {
         return;
       }
       this.updateGhost(p.x, p.y);
-      if (!touch) { const on = !v.placing.ok && this.entityAt(p.x, p.y), own = on && on.owner === 0 && on.kind === 'building' && on.built && on.type !== 'farm' && !on.def.line && !on.def.door && Math.hypot(on.x - (v.placing.tx + (BUILDINGS[v.placing.type].w || BUILDINGS[v.placing.type].size) / 2), on.y - (v.placing.ty + (BUILDINGS[v.placing.type].h || BUILDINGS[v.placing.type].size) / 2)) < on.size * 0.6; /* a click right on a house of his own means that house: he has forgotten the plan in his hand */ if (own) { this.stopPlacing(); this.click(on, false, p.x, p.y); } else this.place(); }
+      if (!touch) { const on = !v.placing.ok && this.entityAt(p.x, p.y), own = on && on.owner === 0 && on.kind === 'building' && on.built && on.type !== 'farm' && !on.def.line && !on.def.door && Math.hypot(on.x - (v.placing.tx + (BUILDINGS[v.placing.type].w || BUILDINGS[v.placing.type].size) / 2), on.y - (v.placing.ty + (BUILDINGS[v.placing.type].h || BUILDINGS[v.placing.type].size) / 2)) < on.size * (v.placing.miss ? 9 : 0.6); /* at the second try beside a refused plan every click on a house of his own means the house; a click right on a house of his own means that house: he has forgotten the plan in his hand */ if (own) { this.stopPlacing(); this.click(on, false, p.x, p.y); } else { if (on && on.owner === 0 && on.kind === 'building') v.placing.miss = 1; this.place(); } }
       return;
     }
     const ent = this.entityAt(p.x, p.y, touch);
@@ -320,9 +314,18 @@ export class Input {
   command(px, py, ent, front = null) {
     const g = this.game, v = this.view, R = this.app.renderer;
     let [wx, wy] = R.pick(px, py); if (front) { wx = front.x; wy = front.y; }
-    const own = this.ownUnits(), strikes = v.amove || (ent && ent.owner > 0 && g.foe(0, ent.owner) && !ent.fled), units = strikes && own.some((u) => u.type !== 'villager' && !g.ruler(u)) ? this.troop(own) : own; // chosen with Shift beside the others, the leader still does not go into the fight with them
+    const units = this.ownUnits();
     const mark = (x, y, color) => v.markers.push({ x, y, color, t: 0 });
     fresh(units); // a new order: nobody goes back to his old place in the ranks
+    if (v.mode === 'inside') { // Go inside was pressed: this click says into which house
+      v.mode = null; this.app.ui.dirty = true; const b = ent && ent.owner === 0 && ent.kind === 'building' ? ent : null, men = units.filter((u) => g.walksIn(u, b || undefined));
+      if (!b || !g.shelters(b)) { this.app.ui.toast(b && !b.built ? 'It is not finished yet' : 'Nobody can go in there. Choose a hall, tower, fort or house of your own.'); this.app.audio.play('error'); return; }
+      const free = b.def.room - (b.guests ? b.guests.length : 0); if (free < 1) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return; }
+      const go = men.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, free); if (go.length < men.length) this.app.ui.toast(`There is room for ${free}. The others stay where they are.`, '', 5000);
+      g.cmdEnter(go, b); mark(b.x, b.y, '#7dff7d'); this.app.audio.play('order'); return;
+    }
+    const struck = v.amove || (ent && ent.owner > 0 && g.foe(0, ent.owner)); for (const u of units) if (u.firm && (u.holds || struck) && !u.machine) { delete u.firm; delete u.holds; } // Hold ends with the next order: whoever is sent, goes, and whoever is sent at an enemy strikes him
+    this.app.ui.dirty = true;
     if (v.mode && units.some((u) => u.type !== 'villager')) { // Guard or Patrol was pressed: this click says whom or where
       const men = units.filter((u) => u.type !== 'villager'), mode = v.mode, inside = g.map.inside(Math.floor(wx), Math.floor(wy));
       if (!(mode === 'patrol' && this.shift)) { v.mode = null; this.app.ui.dirty = true; }
@@ -337,6 +340,8 @@ export class Input {
     }
     if (!units.length) {
       const marts = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.sends && g.trains(b).length); if (marts.length && ent && !marts.includes(ent) && isMart(g, 0, ent)) { for (const b of marts) b.route = ent.id; mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); this.app.ui.toast(`New caravans will go to the ${ent.def.name}`); return; }
+      const shoots = ent && ent.owner > 0 && g.foe(0, ent.owner) && !ent.fled ? this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.atk && b.built) : [];
+      if (shoots.length) { const n = g.cmdAim(shoots, ent); mark(ent.x, ent.y, '#ff5a4d'); this.app.audio.play(n ? 'order' : 'error'); if (!n) this.app.ui.toast('Too far away. They shoot as soon as he comes into the ring.'); return; }
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
       const foe = ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
@@ -350,6 +355,7 @@ export class Input {
       this.app.ui.toast(blds[0].type === 'town' && blds[0].rally?.res ? 'New villagers will go to work here' : `New people from the ${blds[0].def.name} will gather here`); // on a grove, a tree, a rock or a mine they begin by themselves
       return;
     }
+    if (this.shift && !front) { if (this.queue(units, ent, wx, wy, mark)) return; } else for (const u of units) delete u.todo; // Shift: after what they are doing now
     if (!front && g.mission && !(ent && ent.owner === 0) && !this.shift && units.some((u) => u.type !== 'villager')) ent = this.prize(px, py) || ent;
     const past = !front && ent && ent.kind === 'unit' && ent.owner === 0 && ent.hp >= ent.maxHp && units.every((u) => u.type === 'villager') && units.some((u) => u.carry) && courtOf(g, ent.x, ent.y), hall = past && past.owner === 0 ? past : null; if (hall) ent = hall; // villagers with a load mean the hall, not whoever stands in its court
     const yard = hall || ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
@@ -366,10 +372,12 @@ export class Input {
     }
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
+    if (ent && ent.owner > 0 && g.foe(0, ent.owner) && ent.fled && !ent.prize && ent.def.cls !== 'gun' && ent.gun === undefined && !(ent.kind === 'building' && g.mission && ['purandar', 'kolhapur'].includes(g.mission.id)) && units.some((u) => u.type !== 'villager') && !(performance.now() < (this.spentAt || 0))) { this.spentAt = performance.now() + 4000; this.app.ui.toast(ent.kind === 'building' ? 'Nobody fights from this house. There is nothing to break here.' : `${ent.def.hero ? ent.def.name : 'He'} has given up the fight and is leaving.`, '', 4000); } // never a silent click
     if (ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled) { // trees, rocks and animals belong to nobody (-1): they are work, not enemies
-      const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
+      const left = ent.kind === 'building' && !ent.def.line && !ent.def.door ? storm(g, army, ent.x, ent.y, { t: 'attack', id: ent.id }) : army, rest = left.length < army.length ? units.filter((u) => !army.includes(u) || left.includes(u)) : units; // a house inside the walls: through the gate, all together
+      const far = v.amove ? left.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
       if (far.length > 1) { g.cmdMove(far, ent.x, ent.y, true, false, true); for (const u of far) if (u.order) u.order.then = { t: 'attack', id: ent.id }; }
-      g.cmdAttack(far.length > 1 ? units.filter((u) => !far.includes(u)) : units, ent);
+      g.cmdAttack(far.length > 1 ? rest.filter((u) => !far.includes(u)) : rest, ent);
       told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
     } else if (ent && (ent.kind === 'node' || ent.kind === 'beast')) {
       if (vills.length) g.cmdGather(vills, ent);
@@ -377,14 +385,15 @@ export class Input {
       mark(ent.x, ent.y, '#ffd35a');
     } else if (ent && ent.owner === 0 && ent.kind === 'building') {
       if (vills.length) {
-        if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills, ent);
+        const full = ent.built ? vills.filter((u) => u.carry && takes(ent.def, u.carry.res)) : []; for (const u of full) { const o = u.order, mend = ent.hp < ent.maxHp; u.order = { t: 'return', to: ent.id, then: mend ? { t: 'build', id: ent.id, then: null } : o && o.t === 'gather' ? o : (o && o.t === 'return' && o.then) || null }; u.path = null; } // to this very building, and then back to their work
+        const vills2 = vills.filter((u) => !full.includes(u));
+        if (!vills2.length) { /* all of them deliver */ } else if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills2, ent);
         else if (ent.type === 'farm') {
           const more = vills.length - g.ents.filter((e) => e.type === 'farm' && e.owner === 0 && e.built && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12 && !(g.farmBusy(e) && !vills.some((u) => u.id === e.worker))).length;
           if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each field. Build more fields for the others.', 'bad');
           g.cmdGather(vills, ent);
         }
-        else if (ent.def.dropsite) { for (const u of vills) if (u.carry && takes(ent.def, u.carry.res)) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
-        else g.cmdMove(vills, wx, wy);
+        else g.cmdMove(vills2, wx, wy);
       }
       if (army.length) g.cmdMarch(army, wx, wy);
       mark(ent.x, ent.y, '#7dff7d');
@@ -400,6 +409,20 @@ export class Input {
     }
     if (v.amove && !this.shift) { v.amove = false; this.app.ui.dirty = true; }
     this.app.audio.play('order'); this.app.cries.answer(g, units, told);
+  }
+
+  // Shift and the right button: this too, after everything they have been told already. False: they have nothing to do now, and begin at once.
+  queue(units, ent, x, y, mark) {
+    const g = this.game, late = units.filter((u) => g.busy(u)); if (!late.length) return false; const amove = !!this.view.amove;
+    const foe = ent && ent.owner > 0 && g.foe(0, ent.owner) && !ent.fled, node = ent && (ent.kind === 'node' || ent.kind === 'beast'), own = ent && ent.owner === 0 && ent.kind === 'building';
+    if (!foe && !node && !own && !g.map.inside(Math.floor(x), Math.floor(y))) return true;
+    if (!foe && !node && !own && !late.some((u) => u.todo && u.todo.length) && late.length === units.length && units.every((u) => ['move', 'amove', 'form'].includes(u.order.t))) return false; // a way in several stages, which a formation walks together (js/orders.js)
+    const vills = units.filter((u) => u.type === 'villager'), men = units.filter((u) => u.type !== 'villager'), to = (l, q) => { if (l.length) g.cmdThen(l, q); };
+    if (foe) { to(units, { id: ent.id, does: 'hit' }); mark(ent.x, ent.y, '#ff5a4d'); }
+    else if (node) { to(vills, { id: ent.id, does: 'work' }); to(men, { x, y, amove }); mark(ent.x, ent.y, '#ffd35a'); }
+    else if (own) { const work = !ent.built || ent.hp < ent.maxHp || ent.type === 'farm', inn = (l) => l.filter((u) => g.walksIn(u, ent)), room = g.shelters(ent); to(vills, work ? { id: ent.id, does: 'work' } : room ? { id: ent.id, does: 'in' } : { x, y }); to(room ? inn(men) : men, room ? { id: ent.id, does: 'in' } : { x, y, amove }); mark(ent.x, ent.y, '#7dff7d'); }
+    else { to(units, { x, y, amove }); mark(x, y, amove ? '#ff9a4d' : '#7dff7d'); }
+    this.app.audio.play('order'); return true;
   }
 
   // ---------------------------------------------------------------- building placement
@@ -488,11 +511,14 @@ export class Input {
     if (!go.length || (!b.fled && !g.shelters(b))) return false;
     if (b.fled) { this.shut(go, b); return false; } // they walk up to it
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return true; }
-    g.cmdEnter(go, b);
+    // Of soldiers only as many as find room go in, the nearest; the others stay where they are. One slip of the hand must not make a whole army vanish into the houses (Ahmadnagar).
+    const men = go.filter((u) => u.type !== 'villager').sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)), free = Math.max(0, b.def.room - (b.guests ? b.guests.length : 0) - (go.length - men.length)), out = new Set(men.slice(free));
+    if (out.size) this.app.ui.toast(`${men.length - out.size || 'None'} of them find${men.length - out.size === 1 ? 's' : ''} room inside. The others stay where they are.`, '', 5000);
+    g.cmdEnter(go.filter((u) => !out.has(u)), b);
     for (const u of rest) {
       if (u.type !== 'villager') g.cmdMove([u], b.x, b.y);
-      else if (b.hp < b.maxHp) g.cmdBuild([u], b);
-      else { u.order = { t: 'return', then: null }; u.path = null; }
+      else if (u.carry && takes(b.def, u.carry.res)) { const o = u.order; u.order = { t: 'return', to: b.id, then: b.hp < b.maxHp ? { t: 'build', id: b.id, then: null } : o && o.t === 'gather' ? o : (o && o.t === 'return' && o.then) || null }; u.path = null; }
+      else g.cmdBuild([u], b);
     }
     mark(b.x, b.y, '#7dff7d'); this.app.audio.play('order'); this.app.cries.answer(g, units, 'go');
     return true;
@@ -526,7 +552,7 @@ export class Input {
     else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
     else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
     else if (k === '.' || (e.shiftKey && e.code === 'Period')) app.nextIdle(e.shiftKey);
-    else if (k === ',') app.selectArmy();
+    else if (k === ',') document.getElementById('btn-army').click(); // like the button: a second press goes to where they are
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
     else if (k === 'r' && v.placing) this.turnPlacing();
     else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
@@ -569,7 +595,7 @@ export class Input {
     if (k.has('arrowright') || k.has('d')) gx++;
     if (k.has('arrowup') || k.has('w')) gy--;
     if (k.has('arrowdown') || k.has('s')) gy++;
-    if (this.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
+    if (this.edge && !ACCESS.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
       const [x, y] = this.edge, at = 10;
       if (x < at) gx--; else if (x >= innerWidth - at) gx++;
       if (y < at) gy--; else if (y >= innerHeight - at) gy++;

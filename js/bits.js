@@ -25,7 +25,7 @@ const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blend
 const HOW = { powder: [1.5, 1.62, 1.75], soot: [1.12, 1.2, 1.28], water: [1.05, 1.3, 1.7], stone: [0.95, 1.08, 1.3], saw: [1.12, 1.04, 0.72], ore: [0.98, 0.7, 0.52], soil: [0.74, 0.68, 0.6] }; // colours of dust
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 // Guns: how far ahead of the man and how high the muzzle is, how long after the shot the rammer is heard, how many clouds of smoke.
-const GUNS = { bachari: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, kosa: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, galbat: { far: 2.6, up: 0.75, ram: 1.6, sound: 'ramming', smoke: 7, big: true }, rivghurab: { far: 1.1, up: 0.9, ram: 1.8, sound: 'ramming', smoke: 12, big: true }, matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, owncamelgun: { far: 0.9, up: 1.05, ram: 1.5, sound: 'ramrod', smoke: 5 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
+const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 1.9, sound: 'ramming', smoke: 16, big: true }, bachari: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, kosa: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, galbat: { far: 2.6, up: 0.75, ram: 1.6, sound: 'ramming', smoke: 7, big: true }, rivghurab: { far: 1.1, up: 0.9, ram: 1.8, sound: 'ramming', smoke: 12, big: true }, matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, owncamelgun: { far: 0.9, up: 1.05, ram: 1.5, sound: 'ramrod', smoke: 5 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
@@ -409,12 +409,19 @@ export class Bits {
     for (const [p, f] of this.fly) if (p.done) { this.fly.delete(p); if (game.visibleAt(p.tx, p.ty)) this.land(game, p, f); }
   }
   at(p, f, k) {
+    if (p.roll) return [p.sx + (p.tx - p.sx) * k, p.sy + (p.ty - p.sy) * k, Math.abs(Math.sin(k * Math.PI * (3 + p.roll % 3))) * 0.55 * (1 - k * 0.7)]; // it leaps down the slope, close to the ground
     const e = f.end, ex = e ? e.x : p.tx, ey = e ? e.y : p.ty, ez = e ? e.z : f.lost ? 0.05 : 0.6;
     const [x, y, z] = f.s || [p.sx, p.sy, f.z0]; // from above an arrow flies flatter
     return [x + (ex - x) * k, y + (ey - y) * k, z * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.lob ? Math.min(4.5, p.dur * 2.6) : p.def.projectile === 'ball' ? 0.12 : f.s ? Math.min(0.6, p.dur * 0.8) : Math.min(1.5, p.dur * 1.9)) * f.bow];
   }
 
   // ---------------------------------------------------------------- drawing
+  // A stone of a heap that rolls down (Purandar): turned as it goes, its shadow under it.
+  boulder(ctx, p, f) {
+    const l = this.cells.boulder, X = (f.x - f.y) * HW, Y = (f.x + f.y) * HH; if (!l) return;
+    ctx.globalAlpha = 0.34; ctx.fillStyle = '#0c100a'; ctx.beginPath(); ctx.ellipse(X + 5 + f.z * 6, Y + 2, 11, 5, 0, 0, TWO); ctx.fill(); ctx.globalAlpha = 1;
+    this.put(ctx, this.cell('boulder', (p.roll % 3) * 8 + Math.floor(p.t * 13 + p.roll) % 8), f.x, f.y, f.z + 0.12);
+  }
   put(ctx, f, x, y, z = 0) { this.R.blit(ctx, f, (x - y) * HW, (x + y) * HH - z * UP); }
   // Stains, chips at rest and arrow shadows: on the ground, under everything.
   ground(ctx, game) {
@@ -478,6 +485,7 @@ export class Bits {
   }
   flying(ctx, game) {
     for (const [p, f] of this.fly) {
+      if (p.roll && f.x !== undefined && p.t > 0) { if (!f.dust || p.t - f.dust > 0.16) { f.dust = p.t; this.puff(f.x, f.y, 0.5, 'earth', true); } this.boulder(ctx, p, f); continue; }
       if (f.x === undefined || p.t <= 0 || !game.visibleAt(f.x, f.y)) continue;
       if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, p.def.lob ? [0.72, 0.68, 0.6] : [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
       let best = 0; for (let k = 1; k < PITCH.length; k++) if (Math.abs(PITCH[k] - f.pitch) < Math.abs(PITCH[best] - f.pitch)) best = k;

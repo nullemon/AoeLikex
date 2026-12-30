@@ -30,7 +30,7 @@ const ears = (g) => { const said = [], T = new Tidings({ ui: { news: [], keep() 
 }
 { // Haldighati
   const say = (task, ents) => nextTime({ over: 'defeat', time: 1, ents, mission: { id: 'haldighati' }, task: { end: 'fallen', ...task } }); ok('Haldighati: no button is advised that never came', !/press “/i.test(say({}, [])) && /press “/i.test(say({ offer: 1 }, [])) && /press “/i.test(say({}, [{ type: 'jhala', owner: 0 }])));
-  const g = new Game({ seed: 1, difficulty: 'standard', mission: 'haldighati' }); run(g, 2); g.mission.act(g, 'village'); run(g, 1); const { T, said } = ears(g); Object.assign(g.players[0].res, { food: 0, wood: 1200, stone: 900, iron: 100 }); g.time = 500; T.army(g); ok('Haldighati: much wood and no food is spoken of in a battle too', said.some((t) => /There is much wood in store, but little food/.test(t)), said.join());
+  const g = new Game({ seed: 1, difficulty: 'standard', mission: 'haldighati' }); run(g, 2); g.mission.act(g, 'village'); run(g, 1); const { T, said } = ears(g); Object.assign(g.players[0].res, { food: 0, wood: 1200, stone: 900, iron: 100 }); g.time = 500; T.army(g); ok('Haldighati: much wood and no food is spoken of in a battle too', said.some((t) => /much wood in store, but little food/.test(t)), said.join());
 }
 { // Hydaspes
   await summon('hydaspes'); const g = new Game({ seed: 3, difficulty: 'standard', mission: 'hydaspes' }); run(g, 2); g.mission.act(g, 'village'); run(g, 2); const N = g.map.size; ok('Hydaspes: the fords are not in the dark', g.mission.rings(g).every((r) => g.players[0].explored[Math.floor(r.y) * N + Math.floor(r.x)])); ok('Hydaspes: nothing is promised for a wound of King Alexander', !/Alexander is badly/.test(lines(g)));

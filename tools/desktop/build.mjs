@@ -1,5 +1,5 @@
-// Builds the program:   cd tools/desktop && npm ci && node build.mjs          dist/AgeOfIndia-win/AgeOfIndia.exe   (Windows, 64 bit; can be built on any computer)
-//                       node build.mjs linux                                  dist/AgeOfIndia-linux/AgeOfIndia     (the same for Linux, for tests)
+// Builds the program:   cd tools/desktop && npm ci && node build.mjs          dist/LegendsOfIndia-win/LegendsOfIndia.exe   (Windows, 64 bit; can be built on any computer)
+//                       node build.mjs linux                                  dist/LegendsOfIndia-linux/LegendsOfIndia     (the same for Linux, for tests)
 // Electron is fetched once from its makers' page, its checksum is compared with the one written here, and it is kept in dist/.cache. Nothing in dist/ belongs in the repository.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '../..'), DIST = path.join(ROOT, 'dist'), pack = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8')), V = pack.electronVersion;
@@ -7,7 +7,7 @@ const SUMS = { // from checksums.json in the package "electron" on npm; to be ch
   'win32-x64': '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3',
   'linux-x64': 'fac4e412c83c71d4fe78c098aba46486db84e76e7511bce28dfe914ee2c737a3',
 };
-const win = process.argv[2] !== 'linux', kind = win ? 'win32-x64' : 'linux-x64', OUT = path.join(DIST, win ? 'AgeOfIndia-win' : 'AgeOfIndia-linux');
+const win = process.argv[2] !== 'linux', kind = win ? 'win32-x64' : 'linux-x64', OUT = path.join(DIST, win ? 'LegendsOfIndia-win' : 'LegendsOfIndia-linux');
 
 // What the game needs. Everything else in the repository stays out: tools/, docs/, art/, alpha/, writing/, raw recordings, tests, README and HANDOFF.
 const TAKE = ['index.html', 'css', 'js', 'assets'], EXT = new Set(['.html', '.css', '.js', '.json', '.png', '.webp', '.jpg', '.mp3', '.mp4', '.woff2', '.txt']); // .webm: the films lie there twice, and the program can play .mp4
@@ -45,8 +45,8 @@ for (const n of TAKE) take(path.join(ROOT, n), path.join(app, 'game', n));
 for (const f of ['main.js', 'preload.cjs', 'icon.png']) fs.copyFileSync(path.join(HERE, f), path.join(app, f));
 const { name, productName, version, author, type, main } = pack; fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name, productName, version, author, type, main }, null, 2));
 const page = path.join(app, 'game/index.html'); fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '')); // a line for a web page only
-fs.renameSync(path.join(OUT, 'LICENSE'), path.join(OUT, 'LICENSE.electron.txt')); // LICENSES.chromium.html lies there already
-const exe = path.join(OUT, win ? 'AgeOfIndia.exe' : 'AgeOfIndia'); fs.renameSync(path.join(OUT, win ? 'electron.exe' : 'electron'), exe);
+fs.renameSync(path.join(OUT, 'LICENSE'), path.join(OUT, 'LICENSE.electron.txt')); fs.copyFileSync(path.join(ROOT, 'tools/desktop/SOURCES.txt'), path.join(OUT, 'SOURCES.txt')); /* the source of the heights asks to be named */ // LICENSES.chromium.html lies there already
+const exe = path.join(OUT, win ? 'LegendsOfIndia.exe' : 'LegendsOfIndia'); fs.renameSync(path.join(OUT, win ? 'electron.exe' : 'electron'), exe);
 
 const { flipFuses, FuseVersion, FuseV1Options: F } = await import('@electron/fuses'); // the program cannot be used as anything else than this game
 await flipFuses(exe, { version: FuseVersion.V1, [F.RunAsNode]: false, [F.EnableNodeOptionsEnvironmentVariable]: false, [F.EnableNodeCliInspectArguments]: false, [F.GrantFileProtocolExtraPrivileges]: false });
@@ -54,7 +54,7 @@ if (win) { // its own icon, name and version
   const { NtExecutable, NtExecutableResource, Resource, Data } = await import('resedit'), nt = NtExecutable.from(fs.readFileSync(exe)), res = NtExecutableResource.from(nt);
   const icon = Data.IconFile.from(fs.readFileSync(path.join(HERE, 'icon.ico'))), old = Resource.IconGroupEntry.fromEntries(res.entries)[0]; Resource.IconGroupEntry.replaceIconsForResource(res.entries, old.id, old.lang, icon.icons.map((i) => i.data));
   const v = Resource.VersionInfo.fromEntries(res.entries)[0], lang = v.getAllLanguagesForStringValues()[0], n = version.split('.').map(Number); v.setFileVersion(n[0], n[1], n[2], 0, lang.lang); v.setProductVersion(n[0], n[1], n[2], 0, lang.lang);
-  v.setStringValues(lang, { ProductName: productName, FileDescription: productName, CompanyName: author, LegalCopyright: author, InternalName: 'AgeOfIndia', OriginalFilename: 'AgeOfIndia.exe' }); v.removeStringValue(lang, 'SquirrelAwareVersion'); v.outputToResourceEntries(res.entries);
+  v.setStringValues(lang, { ProductName: productName, FileDescription: productName, CompanyName: author, LegalCopyright: author, InternalName: 'LegendsOfIndia', OriginalFilename: 'LegendsOfIndia.exe' }); v.removeStringValue(lang, 'SquirrelAwareVersion'); v.outputToResourceEntries(res.entries);
   res.outputResource(nt); fs.writeFileSync(exe, Buffer.from(nt.generate()));
 }
 console.log(`${path.relative(ROOT, exe)}, version ${version}, Electron ${V}\n  all together ${mb(weigh(OUT))}: the game ${mb(weigh(path.join(app, 'game')))}, the program around it ${mb(weigh(OUT) - weigh(app))}`);

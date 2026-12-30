@@ -14,12 +14,14 @@ Freesound, Zenodo and Hugging Face cannot be opened from the machine the game is
 
 - **CC0 seen on the recording's own page (29):** 59245, 69509, 84359, 155312, 161342, 169127, 177253, 187767, 188182, 244947, 248103, 273911, 316921, 319512, 326851, 340583, 347036, 347647, 362283, 365134, 373929, 389692, 394180, 402465, 408763, 410343, 411743, 414848, 429706.
 - **CC0 seen only on other recordings by the same person, or in what the maker says of the whole series (83):** 13837, 55873, 55874, 55885, 55889, 55891, 55892, 55904, 55906, 55907, 70883, 70884, 106130, 109359, 148972, 149092, 159663, 164482, 164485, 219627, 233106, 260121, 260123, 319231, 326782, 326795, 326800, 326838, 326841, 326848, 326850, 336587, 336589, 340579, 340928, 346694, 350417, 360702, 371881, 373261, 373270, 373286, 373288, 373648, 373651, 373653, 373654, 373915, 373916, 373919, 373930, 374039, 378292, 385947, 386100, 386222, 386224, 386226, 387225, 391841, 393004, 394178, 394185, 394754, 395264, 395417, 395617, 398080, 398734, 398746, 398778, 400702, 402464, 406271, 406272, 406273, 406274, 406275, 411844, 418337, 420321, 420322, 422963. All orchestra notes belong here: flute, oboe, horn, trombone and kettle drums are from VSCO 2 Community Edition, which its publisher Versilian Studios gives out as CC0; the violin (55873 to 55907) is by ldk1609, whose other notes are marked CC0, while a page of 2014 about an instrument built from them still names CC BY.
-- **Nothing found, neither for nor against (38):** 34708, 170015, 172624, 176227, 189540, 189551, 200339, 245674, 249158, 268958, 321143, 353799, 354104, 368805, 370864, 380488, 385913, 390124, 392030, 392236, 394071, 394877, 395222, 398091, 400407, 400409, 412748, 413544, 414064, 418155, 418156, 419928, 419931, 420105, 420482, 422743, 424136, 431603.
+- **Nothing found, neither for nor against (38), and no longer in the game:** 34708, 170015, 172624, 176227, 189540, 189551, 200339, 245674, 249158, 268958, 321143, 353799, 354104, 368805, 370864, 380488, 385913, 390124, 392030, 392236, 394071, 394877, 395222, 398091, 400407, 400409, 412748, 413544, 414064, 418155, 418156, 419928, 419931, 420105, 420482, 422743, 424136, 431603. On 29 December 2026 the 28 sounds that held them (71 files; `cock_1` and `cock_2` could stay, 69 are new) were made anew by `tools/sound/clean/more_sounds.py`: calculated, and from sounds of the game whose recordings stand in the two CC0 lists above. Which cock is which was found by comparing the waves: the cock in the old `village`, for which only 200339 was named, was `cock_3` (likeness 0.83; the other two 0.40 and 0.22, which is chance), take 1 is the one from Bali (371881), so take 2 is 429706. Copies of the game, the opening film, the trailer and the other films made before that day still hold the old sounds. The numbers stay in the list of recordings below as a record.
 - **Doubtful (12), and no longer in the game:** 82801, 165532, 177045, 386007, 400113, 400115, 400116, 400997, 401041, 401126, 401198, 428103. Something spoke against the list for each of them (another licence on the profile or on other sounds of the same person). On 28 December 2026 the 16 sounds that held them (`arrowhit`, `arrowshield`, `arrowground`, `ballearth`, `charge`, `coins`, `elephantfall`, `gate_open`, `gate_close`, `hoe`, `horsefall`, `market`, `pick`, `pickiron`, `ram`, `sheep`, 47 files) were made anew by `tools/sound/clean/clean_sounds.py`: calculated, and from sounds of the game whose recordings stand in the two CC0 lists above. Copies of the game and films made before that day still hold the old ones. The numbers stay in the list of recordings below as a record.
 
 A page is https://freesound.org/s/NUMBER/ ; the licence stands below the download button. CC0 cannot be taken back: if a page now shows something else, the entry in FSD50K (`dev_clips_info_FSD50K.json` or `eval_clips_info_FSD50K.json`) decides what held when it was copied; keep a copy of it.
 
-The opening film is mixed from the same files (`tools/blender/opening_cut.py`): if one of them is replaced, mix the film again. It uses none of the 16 sounds made anew.
+The opening film is mixed from the same files (`tools/blender/opening_cut.py`): if one of them is replaced, mix the film again. It uses none of the 16 sounds made anew on 28 December, but these of 29 December: `cock_1` (unchanged), `creak_1`, `creak_2`, `fire_1`, `rain_hush_1`, `rain_patter_1`, `river_1`, `thunder_near_1`. Until it is mixed again it holds the old ones.
+
+`tools/sound/install.py` and `tools/sound/rain.py` put the old sounds back if they are run with the folder that came with the recordings: afterwards copy the files of `tools/sound/clean/clean_sounds.py` and `more_sounds.py` over them (sounds and lines of `js/takes.js`). The calculated layers of `rain_hush` and `rain_patter` are the very same as in the version the owner chose; only the recordings under them were replaced.
 
 ## Music
 Tanpura, sarod, rabab, veena, dotara and the hand drums are calculated. Bansuri, sarangi, shehnai, nagaswaram, tutari and conch are single recorded notes of Western instruments (flute, violin, oboe, trombone, horn), bent and shaped; nagara are kettle drums, the clappers wooden hits.
@@ -54,30 +56,30 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 
 | Sound (`assets/sound`) | What it is | Takes used | Recordings |
 |---|---|---|---|
-| `sword` | two blades clash, steel rings | 1, 2, 3 | 176227, 326782, 326838, 326848, 326851, 386226 |
-| `spear` | spear point and wooden shaft strike | 1, 2, 3 | 326800, 326841, 326851, 386226, 394877, 406271, 406272, 406273 |
-| `sabre` | fast sweep, blade sings after it | 1, 2, 3 | 326795, 326838, 326850, 380488, 394877 |
-| `cut` | blade sweep, then cut into flesh (a melon was cut) | 1, 2, 3 | 172624, 346694, 380488, 395264, 411743 |
+| `sword` | two blades clash, steel rings | 1, 2, 3 | 336587, 336589, 340583, 346694, 386100, 386226, 389692, 406274, 408763 (made anew on 29 December 2026; calculated: two blades (bars of steel with their bending and twisting swings), sliding edge) |
+| `spear` | spear point and wooden shaft strike | 1, 2, 3 | 319231, 336587, 336589, 346694, 386100, 386222, 386224, 389692, 406271, 406273, 406274 (made anew on 29 December 2026; calculated: steel point, shaft, short rush of air) |
+| `sabre` | fast sweep, blade sings after it | 1, 2, 3 | 336587, 336589, 386100, 406274 (made anew on 29 December 2026; calculated: sweep through the air, singing blade) |
+| `cut` | blade sweep, then cut into flesh (a melon was cut) | 1, 2, 3 | 106130, 148972, 159663, 319231, 346694, 378292, 411743 (made anew on 29 December 2026; calculated: sweep through the air, small tears) |
 | `stab` | thrust into flesh, dull and wet | 1, 2, 3 | 148972, 159663, 346694, 411743 |
 | `shield` | heavy blow on a wooden shield with iron rim | 1, 2, 3 | 340583, 346694, 386226, 408763 |
-| `shoot` | longbow is let go | 1, 2, 3 | 394178, 394180, 394185, 394877 |
+| `shoot` | longbow is let go | 1, 2, 3 | 106130, 319231, 346694, 378292, 386222, 386224, 386226, 389692, 408763 (made anew on 29 December 2026; calculated: string, limbs of the bow, arrow that rushes off) |
 | `arrowhit` | arrow strikes a body | 1, 2, 3 | 106130, 148972, 159663, 319231, 346694, 378292, 411743 (made anew on 28 December 2026; calculated: quivering shaft) |
 | `arrowshield` | arrow sticks in wood, shaft quivers | 1, 2, 3 | 340583, 346694, 386222, 386224, 386226, 408763 (made anew on 28 December 2026; calculated: board, quivering shaft, splinters) |
 | `arrowwall` | arrow strikes stone, shaft breaks and falls | 1, 2, 3 | 319231, 389692, 406271, 406273 |
 | `arrowground` | arrow sticks in soil | 1, 2, 3 | 386226, 389692, 408763 (made anew on 28 December 2026; calculated: push into the earth, crumbs of soil, quivering shaft) |
-| `matchlock` | musket shot with black powder, open air | 1, 2, 3 | 34708, 347647, 368805 |
+| `matchlock` | musket shot with black powder, open air | 1, 2, 3 | 161342, 187767, 346694, 347647 (made anew on 29 December 2026; calculated: crack, fire and push of the powder, echo of the woods) |
 | `cannon` | large cannon, long low roll after it | 1, 2, 3 | 161342, 187767, 346694, 347647 |
-| `ballstone` | ball smashes into a stone wall, pieces fall | 1, 2, 3 | 321143, 346694, 386226, 389692, 398778 |
+| `ballstone` | ball smashes into a stone wall, pieces fall | 1, 2, 3 | 161342, 187767, 319231, 346694, 347647, 365134, 373915, 373919, 386224, 386226, 389692, 406271, 406273, 406275, 408763, 411743 (made anew on 29 December 2026; calculated: thump, stones that jump, dust, grit) |
 | `ballearth` | ball strikes earth, soil falls back | 1, 2, 3 | 346694, 365134, 373915, 373919, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: thump, spray of soil, clods that fall back) |
 | `ricochet` | ball glances off stone and whines away | 1, 2, 3 | 386100, 389692 |
 | `ramrod` | iron rod slides down the barrel and stops | 1, 2, 3 | 336587, 336589, 386100, 406274 |
-| `ramming` | charge is rammed in the cannon barrel | 1, 2, 3 | 346694, 353799, 386100, 386226 |
-| `gunfall` | gun carriage breaks: crack, wheel and barrel fall | 1, 2, 3 | 109359, 340579, 346694, 354104, 386226, 406274, 408763, 414848, 419928 |
+| `ramming` | charge is rammed in the cannon barrel | 1, 2, 3 | 336587, 336589, 340583, 346694, 365134, 386100, 386226, 406271, 406274, 408763, 411743 (made anew on 29 December 2026; calculated: tube of bronze, thump) |
+| `gunfall` | gun carriage breaks: crack, wheel and barrel fall | 1, 2, 3 | 319231, 336587, 336589, 340583, 346694, 365134, 373915, 373919, 386100, 386222, 386224, 386226, 389692, 406271, 406273, 406274, 406275, 408763, 411743 (made anew on 29 December 2026; calculated: splitting wood, thump, dust, splinters) |
 | `chop` | axe in wood | 1, 2, 3 | 346694, 386222, 386224 |
 | `pick` | pick on stone, grit falls | 1, 2, 3 | 319231, 386226, 389692, 406271, 406273 (made anew on 28 December 2026; calculated: iron of the pick, grit) |
 | `pickiron` | pick on iron ore, it rings | 1, 2, 3 | 319231, 386226, 389692, 406271, 406273 (made anew on 28 December 2026; calculated: ringing ore and iron, grit) |
 | `hoe` | hoe goes in the soil and pulls it | 1, 2, 3 | 386226, 389692, 408763 (made anew on 28 December 2026; calculated: blade, soil drawn) |
-| `hammer` | mallet on a wooden peg | 1, 2, 3 | 346694, 386226, 406275, 420105 |
+| `hammer` | mallet on a wooden peg | 1, 2, 3 | 346694, 373915, 373919, 386222, 386224, 386226, 406275, 408763 (made anew on 29 December 2026; calculated: peg and beam) |
 | `pluck` | berry is pulled off, leaves move | 1, 2, 3 | 106130, 319231, 378292 |
 | `built` | two hammer strokes, last beam falls in place, one soft kettle drum stroke | 1, 2, 3 | 346694, 373915, 373919, 386224, 386226, 406275, 408763 |
 | `tusk` | elephant drives its tusks into a body | 1, 2, 3 | 346694, 365134, 386226, 406271, 411743 |
@@ -85,29 +87,29 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | `charge` | horses at the gallop | 1, 2, 3 | 346694, 365134, 386226, 400702, 406271, 408763, 411743 (made anew on 28 December 2026; calculated: push into the earth, crumbs, bits and buckles, rush) |
 | `horsefall` | horse stumbles and falls, last snort | 1, 2, 3 | 148972, 159663, 346694, 365134, 373915, 373919, 386224, 386226, 400702, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: thump, soil, buckles, rush) |
 | `elephantfall` | elephant falls, ground shakes, low groan | 1, 2, 3 | 177253, 346694, 365134, 373915, 373919, 386224, 386226, 406271, 406275, 408763, 410343, 411743, 59245 (made anew on 28 December 2026; calculated: thump, soil, trembling ground) |
-| `collapse` | building falls, stones roll after it | 1, 2, 3 | 169127, 321143, 354104, 386226, 389692, 414848 |
-| `treefall` | tree cracks, falls through branches and hits the ground | 1, 2, 3 | 169127, 354104, 386226, 419928, 422963 |
-| `creak` | trunk creaks before it falls | 1, 2 | 13837, 354104, 390124, 402464 |
+| `collapse` | building falls, stones roll after it | 1, 2, 3 | 59245, 161342, 177253, 187767, 319231, 340583, 346694, 347647, 365134, 373915, 373919, 386222, 386224, 386226, 389692, 406271, 406273, 406275, 408763, 410343, 411743 (made anew on 29 December 2026; calculated: splitting wood, 75 rolling stones, dust, grit) |
+| `treefall` | tree cracks, falls through branches and hits the ground | 1, 2, 3 | 59245, 106130, 177253, 319231, 340583, 346694, 365134, 373915, 373919, 378292, 386222, 386224, 386226, 389692, 406271, 406273, 406275, 408763, 410343, 411743 (made anew on 29 December 2026; calculated: tearing fibres, groan of the trunk, rush of the crown, thump, splinters) |
+| `creak` | trunk creaks before it falls | 1, 2 | 319231, 346694, 386222, 386224, 389692, 406271, 406273 (made anew on 29 December 2026; calculated: wood that sticks and slips, tearing fibres, low groan) |
 | `cow` | cow calls | 1, 2, 3 | 177253 |
 | `buffalo` | water buffalo, deeper and rougher (cows, slowed) | 1, 3 | 177253, 365134, 410343, 59245 |
 | `goat` | goat bleats | 1, 2, 3 | 188182, 273911 |
 | `sheep` | sheep bleats | 1, 2, 3 | 188182, 273911 (made anew on 28 December 2026; calculated: pitch, throat and shake of the voice (WORLD vocoder)) |
-| `deer` | alarm call of the chital (calculated, with a trace of a dog bark) | 1, 2, 3 | 170015 |
+| `deer` | alarm call of the chital (calculated) | 1 | none: (made anew on 29 December 2026; calculated: a throat) |
 | `peacock` | real Indian peafowl calls | 1, 2, 3 | Pavo cristatus (call).ogg |
 | `hen` | hen clucks | 1, 2, 3 | 316921 |
-| `cock` | cock crows (take 1 from Bali) | 1, 2, 3 | 200339, 371881, 429706 |
-| `bark` | dog barks | 1, 2, 3 | 155312, 413544, 418155 |
-| `langur` | langur: hoarse bark and whoop (dog bark and a man imitating a monkey) | 2, 3 | 392030, 418156 |
+| `cock` | cock crows (take 1 from Bali; take 3 made of take 2, a larger bird) | 1, 2, 3 | 371881, 429706 (take 3 made anew on 29 December 2026 from take 2: pitch, throat and pace changed (WORLD vocoder)) |
+| `bark` | dog barks (calculated) | 1 | none: (made anew on 29 December 2026; calculated: a throat) |
+| `langur` | langur: hoarse cough and three whoops (calculated) | 1 | none: (made anew on 29 December 2026; calculated: a throat) |
 | `parakeet` | real ring-necked parakeets, recorded in London | 1, 2, 3 | 395617 |
 | `crow` | crow caws | 1, 2, 3 | 391841 |
 | `koel` | real koel, recorded in Vietnam, where it is called tu hú | 1, 2, 3 | 398080, 418337 |
-| `bulbul` | bulbul (short phrases of a European blackbird, a little higher) | 1, 2, 3 | 189540, 189551 |
+| `bulbul` | bulbul: short whistled phrases (calculated) | 1 | none: (made anew on 29 December 2026; calculated: whistles) |
 | `dove` | dove coos (wood pigeon, a little higher) | 1, 2, 3 | 319512 |
 | `egret` | egret croaks (crow and goose, slowed) | none: the sound made in code is used | 233106, 391841 |
 | `kite` | black kite: thin falling whistle with a trill (calculated) | none: the sound made in code is used | none, calculated |
 | `frog` | frog croaks | 1, 2, 3 | 149092 |
 | `horse_snort` | horse snorts | 1, 2, 3 | 400702 |
-| `horse_neigh` | horse neighs; take 3 is a soft nicker | 1, 2, 3 | 347036, 385947, 398091 |
+| `horse_neigh` | horse neighs, with the snort of a real horse at the end (calculated, with the breath of a real horse) | 1 | 400702 (made anew on 29 December 2026; calculated: a throat with two voices) |
 | `elephant_trumpet` | elephant trumpets (calculated, with cow and horn below it) | 1, 2, 3 | 350417, 365134 |
 | `elephant_rumble` | elephant rumbles deep in its throat (calculated, with a lion-like roar and a cow, both slowed) | 1, 2, 3 | 410343, 59245 |
 | `click` | small tap of stone on stone | 1, 2, 3 | 386226, 389692 |
@@ -119,19 +121,19 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | `gate_open` | the gate is drawn up on its chain | 1, 2, 3 | 340583, 346694, 365134, 373915, 373919, 386222, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: chain over a beam, jolt, archway) |
 | `gate_close` | the gate drops and strikes the ground | 1, 2, 3 | 340583, 346694, 365134, 373915, 373919, 386222, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: chain over a beam, iron bar, thump, archway) |
 | `wind` | wind over open land | 2, 3 | 393004, 420321, 420322, 69509 |
-| `river` | river close by | 1, 3 | 395417, 411844, 412748, 420482 |
-| `crickets` | crickets in the evening | 1, 2 | 164482, 164485, 248103, 268958, 395222 |
-| `rain_hush` | far, even rushing of rain, 43 s; calculated rushing over the recordings | 1 | 387225, 431603 |
-| `rain_patter` | fine drops on leaves and earth, 31 s; calculated drops over the recording | 1 | 431603 |
+| `river` | river close by | 1, 3 | none: (made anew on 29 December 2026; calculated: flow, lapping, 30000 bubbles) |
+| `crickets` | crickets in the evening | 1, 2 | none: (made anew on 29 December 2026; calculated: 19 crickets and the shimmer of a meadow) |
+| `rain_hush` | far, even rushing of rain, 43 s (calculated) | 1 | none: (made anew on 29 December 2026; calculated: rushing, drops) |
+| `rain_patter` | fine drops on leaves and earth, 31 s (calculated) | 1 | none: (made anew on 29 December 2026; calculated: drops on leaves and earth, rushing) |
 | `rain_drops` | drops from thatch and into puddles, 37 s | 1 | calculated by `tools/sound/rain.py` |
 | `rain_gust` | wind in the rain, 29 s | 1 | calculated by `tools/sound/rain.py` |
-| `fire` | fire burns and crackles | 2, 3 | 394754, 400407, 400409 |
-| `night_forest` | night in the forest: insects, frogs, an owl far off | 2, 3 | 149092, 248103, 370864, 395222, 398734, 69509 |
-| `village` | village at work, far off: mallet, axe, cock, goat, dog, a few voices | 1, 2 | 177253, 200339, 260121, 273911, 316921, 346694, 413544, 419928, 69509, 84359 |
+| `fire` | fire burns and crackles | 2, 3 | none: (made anew on 29 December 2026; calculated: flames, hissing gas, crackling) |
+| `night_forest` | night in the forest: insects, frogs, an owl far off | 2, 3 | 69509, 149092, 393004, 420321, 420322 (made anew on 29 December 2026; calculated: insects, owl) |
+| `village` | village at work, far off: mallet, axe, cock, goat, dog, a few voices | 1, 2 | 69509, 177253, 188182, 273911, 316921, 346694, 371881, 373915, 373919, 386222, 386224, 386226, 393004, 406275, 408763, 420321, 420322, 429706 (made anew on 29 December 2026; calculated: echo of the place, the game's own computed voices) |
 | `market` | market: many voices, coins, goats, hammering; no word can be made out by design | 1, 2 | 177253, 188182, 273911, 316921, 346694, 386222, 386224, 386226, 389692 (made anew on 28 December 2026; calculated: air, coins, echo of the walls) |
-| `thunder` | far, rolling thunder; the crack taken off, a calculated roll behind it | 1, 2 | 394071, 424136 |
+| `thunder` | far, rolling thunder (calculated) | 1, 2 | none: (made anew on 29 December 2026; calculated: a flash kilometres long whose every piece is heard at its own time, echo) |
 | `thunder` | far, rolling thunder | 3, 4 | calculated by `tools/sound/rain.py` |
-| `thunder_near` | nearer thunder, the crack taken off, a calculated roll behind it | 1, 2 | 414064, 394071 |
+| `thunder_near` | nearer thunder without a crack (calculated) | 1, 2 | none: (made anew on 29 December 2026; calculated: a flash kilometres long whose every piece is heard at its own time, echo) |
 
 ## The recordings
 | Number | Title | Page |
@@ -298,3 +300,7 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | 428103 | sheep bleat sound | https://freesound.org/s/428103/ |
 | 429706 | Cockcrow - Hahnenschrei - Animal - Tiere | https://freesound.org/s/429706/ |
 | 431603 | short Rain | https://freesound.org/s/431603/ |
+
+On 29 December 2026 the owner listened to the calculated animals and chose one take of each: horse 1, langur 1, dog 1, chital 2 (now take 1), bulbul 1. The other takes are no longer in the game.
+
+Since 29 December 2026 none of the 38 recordings that could not be checked is left in `assets/sound`: all 28 sounds that used them were made anew (table above, `tools/sound/clean/more_sounds.py`).

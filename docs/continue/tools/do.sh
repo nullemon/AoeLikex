@@ -1,0 +1,1 @@
+rm -f /dev/shm/pl/done; echo "$1" > /dev/shm/pl/cmd.tmp; mv /dev/shm/pl/cmd.tmp /dev/shm/pl/cmd.json; for i in $(seq 1100); do [ -f /dev/shm/pl/done ] && break; sleep 0.1; done; cat /dev/shm/pl/log 2>/dev/null | tail -3

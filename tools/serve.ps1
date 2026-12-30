@@ -1,11 +1,11 @@
-# A very small web server for playing Age of India from this folder when Python is not installed (Windows).
+# A very small web server for playing Legends of India from this folder when Python is not installed (Windows).
 param([int]$Port = 8000)
 $root = Split-Path -Parent $PSScriptRoot
 $types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.mjs'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.json'='application/json'; '.png'='image/png'; '.jpg'='image/jpeg'; '.webp'='image/webp'; '.svg'='image/svg+xml'; '.mp3'='audio/mpeg'; '.ogg'='audio/ogg'; '.wav'='audio/wav'; '.mp4'='video/mp4'; '.webm'='video/webm'; '.woff2'='font/woff2'; '.ico'='image/x-icon' }
 $l = New-Object System.Net.HttpListener
 $l.Prefixes.Add("http://localhost:$Port/")
 $l.Start()
-Write-Host "Age of India is running at http://localhost:$Port/  (close this window to stop)"
+Write-Host "Legends of India is running at http://localhost:$Port/  (close this window to stop)"
 while ($l.IsListening) {
   $c = $l.GetContext(); $q = $c.Request; $r = $c.Response
   try {

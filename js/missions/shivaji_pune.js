@@ -1,5 +1,5 @@
 // Shivaji, The Storm: the night in Pune, 5 April 1663. Facts and sources: docs/campaigns.md, section 6; the ground and the town: docs/places/pune.md.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, station, leave, alive, atLeast, until, among } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, station, leave, alive, atLeast, until } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, know, mapped, ping, calm, go } from './pratap_land.js';
 import { begin, tiles } from './shivaji_land.js';
@@ -36,7 +36,7 @@ const foesAhead = (g) => { const S = mine(g, 0, 'shivaji')[0]; return S && mine(
 export const pune = {
   doors: (g) => DOORS.map(([x, y], k) => ({ ...at(x, y), done: ((g.task.doors || [])[k] || 0) >= SEARCH })), // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], weather: 'fair',
-  village: { standard: { war: { tire: 700 } }, guard: 1, gift: 1, hard: { foes: 1, war: { rest: 420, gap: 240, men: 5, part: 0.14, more: 0.35, most: 22, camp: 0.2, least: 7, gift: 2.4 } }, most: 90, dusk: 0.3, camp: { king: [] }, comes: 'The night of the wedding', near: 'The wedding guests light their lamps. One minute more.', here: 'The wedding sets out through the town, and the Maharaj walks among the guests.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+  village: { standard: { war: { tire: 700 } }, guard: 1, gift: 1, hard: { foes: 1, war: { rest: 420, gap: 240, men: 5, part: 0.14, more: 0.35, most: 22, camp: 0.2, least: 7, gift: 2.4 } }, most: 90, dusk: 0.3, camp: { king: [] }, comes: 'The night of the wedding', near: 'The wedding guests light their lamps. It will not be long.', here: 'The wedding sets out through the town, and the Maharaj walks among the guests.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 74.5, 44.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
   story: '<b>Shivaji Maharaj</b> knew every lane of Pune. An army had once torn the town down to the ground, and he was a boy when it was built up again, and with it the red house where he lived with his mother, Rajmata Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, slept in that house, and his army was camped outside the town. Nobody could beat that army in the field. But that night there was a wedding, and the guests had leave to go through the streets with lamps and drums. Shivaji Maharaj walked among them. Two more bands had come in, some as labourers, some in the dress of the Khan’s own soldiers. They had come for the Khan, not for his household.',
   hint: 'Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.',
@@ -69,7 +69,6 @@ export const pune = {
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; mend(g);
     const watch = mine(g, 1).filter((u) => u.watch && (!u.fled || u.far)), guests = folk(g, 'wedding'), rooms = folk(g, 'house'), K = mine(g, 1, 'shaistakhan')[0];
     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
-    if (T.woke && !T.struck) among(g, S, 'Shivaji Maharaj');
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk with the wedding by themselves. Lead the two other bands to the back of the house: they wait at the ring until midnight. Keep out of the red rings: so far the watch can see.', false, us.find((u) => u.band === 3)); for (const k of [2, 3]) { const u = us.find((q) => q.band === k); if (u) ping(g, u); } }
 
     // the wedding goes to the square, and at midnight everybody goes home
@@ -124,7 +123,7 @@ export const pune = {
 
     // the people of the house: they go when they are told, and nobody may come to harm among them
     for (const u of rooms) {
-      if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > Math.max(T.woke, T.opened || 0) + (g.difficulty === 'hard' ? 9 : 24)) go(g, [u], YARD); // nobody told them anything: they run into the court, among the blades
+      if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > Math.max(T.woke, T.opened || 0) + (g.difficulty === 'hard' ? 9 : 24)) go(g, [u], YARD); // nobody told them anything: they run into the court the blades
       else still(u);
     }
     if (T.woke && !T.free && !old && rooms.length) for (const u of us) if (far(u, KITCHEN) < 7 && !foes.some((v) => far(u, v) < 2.5)) { u.scanT = 1; if (u.order && u.order.auto) { u.order = null; u.path = null; } } // nobody goes in among the sleepers of his own accord
@@ -139,7 +138,7 @@ export const pune = {
     if (K && T.khan) {
       T.full ||= us.filter((u) => far(u, BED) < 18).length >= 12; // those who come late count too
       const t = g.time - T.khan; if (t > (({ easy: 18, standard: 14 }[g.difficulty] || 7) + (T.hush ? { easy: 14, standard: 12 }[g.difficulty] || 3 : 0)) * (T.full ? 1 : 0.7) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
-      if (T.window && !K.fled && T.full && K.hp < K.maxHp * 0.4) K.fled = true; // with all three bands at the house he has had enough sooner; only two or three men can reach him at his window
+      if (T.window && T.full && !T.worn) { T.worn = 1; K.hp = Math.min(K.hp, K.maxHp * 0.7); } // with all three bands at the house he has had enough sooner; only two or three men can reach him at his window
       if (K.fled && !T.struck) { T.struck = g.time; T.loud ||= g.time; ping(g, K); say(g, 'He has jumped out of the window, and he has lost three fingers. Now home, by the road to the south-west!'); }
       if (T.window) { const p = at(61, 47); if (!K.order || K.order.t !== 'move') g.cmdMove([K], p.x, p.y, false); if (K.x > P + 58) { leave(g, K); T.gone = 1; } }
       else still(K);

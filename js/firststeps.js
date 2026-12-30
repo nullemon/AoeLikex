@@ -48,12 +48,13 @@ export class FirstSteps {
     this.light(app.paused ? '' : M.press(g));
   }
   light(which) { // the panel is written anew all the time, so the light is put on again where it is missing
+    if (which) app.ui.openTray((/"build".*data-arg="(\w+)"/.exec(which) || [])[1]); // the building asked for may be in a tray that is not open
     const b = which && document.querySelector(which); if (this.lit !== b) { this.lit?.classList.remove('glows'); this.lit = b || null; } if (b && !b.classList.contains('glows')) { b.classList.add('glows'); if (this.near !== which) { this.near = which; b.scrollIntoView({ block: 'nearest', inline: 'center' }); } } if (!which) this.near = ''; // on a phone the row of buttons may have to be moved
   }
   finish(g) {
     const page = $('screen-end'), [title, line] = g.mission.ending(g), stack = page.querySelector('.stack'); keep(KEY, g.task.end); forgetMatch(g); this.light('');
     $('end-title').textContent = title; $('end-text').textContent = line; page.dataset.kind = 'lesson'; page.dataset.end = g.task.end; page.classList.remove('lost', 'quiet'); $('end-title').classList.remove('long');
-    for (const id of ['end-why', 'btn-truth', 'end-history', 'end-tally', 'btn-next', 'btn-again', 'btn-tale']) $(id).hidden = true; page.querySelector('.leafs').hidden = true;
+    for (const id of ['end-why', 'btn-truth', 'end-history', 'end-tally', 'btn-next', 'btn-again', 'btn-stay', 'btn-tale']) $(id).hidden = true; page.querySelector('.leafs').hidden = true;
     $('first-next')?.remove(); const list = document.createElement('section'); list.id = 'first-next'; list.append(...NEXT.map((text) => Object.assign(document.createElement('p'), { textContent: text }))); $('end-paper').append(list);
     const go = (to) => () => { try { sessionStorage.setItem(GOTO, to); } catch (e) { /* storage unavailable: then the menu opens */ } this.app.leave(); };
     for (const b of stack.querySelectorAll('.onward')) b.remove(); const [a, b] = [button('Single Player', go('open'), 'primary onward'), button('Campaigns', go('legends'), 'primary onward')]; stack.prepend(a, b);

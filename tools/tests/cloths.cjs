@@ -27,7 +27,7 @@ for (const a of ['', '_a2', '_a3', '_a4']) {
   const b = await chromium.launch();
   async function page(url, group) {
     const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', (e) => ok(false, 'error', e.stack.slice(0, 300)));
-    if (group) { await p.route(/sprites\/manifest\.json/, (r) => r.fulfill({ json: { ...man, cloths: group } })); await p.route(/sprites\/cloth_/, (r) => { const f = files[/(cloth_\w+\.png)/.exec(r.request().url())[1]]; return f ? r.fulfill({ body: f, contentType: 'image/png' }) : r.fulfill({ status: 404 }); }); }
+    if (!group) await p.route(/sprites\/manifest\.json/, (r) => r.fulfill({ json: { ...man, cloths: undefined } })); /* without the layers that are in the game by now */ if (group) { await p.route(/sprites\/manifest\.json/, (r) => r.fulfill({ json: { ...man, cloths: group } })); await p.route(/sprites\/cloth_/, (r) => { const f = files[/(cloth_\w+\.png)/.exec(r.request().url())[1]]; return f ? r.fulfill({ body: f, contentType: 'image/png' }) : r.fulfill({ status: 404 }); }); }
     await p.goto(url + '/?seed=7'); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, null, { timeout: 90000 });
     await p.evaluate(() => { let g = app.game; Object.defineProperty(app, 'game', { configurable: true, get: () => g, set: (v) => { g = v; if (v) v.tick = () => {}; } }); document.getElementById('btn-start').click(); }); // time stands still from the first moment
     await p.waitForFunction(() => app.game && !app.hold, null, { timeout: 90000 });

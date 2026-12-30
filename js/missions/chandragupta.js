@@ -37,14 +37,14 @@ export const hide = (g) => { const us = soldiers(g, 0); for (const u of us) u.hi
 
 export const hotdish = {
   names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', folk: true,
-  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. One minute more.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
+  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. It will not be long.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
   land: plain.with({
     starts: [[43, 25], [41, 9]], wells: 0, soil: [1.0, 0.98, 0.86],
     grow(x, y, rnd) { if ('~=d#'.includes(plain.kind(x, y))) return plain.grow.call(this, x, y, rnd); if (wooded(x, y)) return rnd() < (ROADS.some((r) => off(x, y, r.line) < 1.5) ? 0.04 : 0.4) ? 'tree' : null; return glade(x, y) ? null : plain.grow.call(this, x, y, rnd); },
     keep: (x, y) => wooded(x, y) || glade(x, y) || Math.hypot(x - 43, y - 25) < 9,
     sights: [['well', 38, 11], ['cart', 49.5, 13.5], ['well', 73.5, 74.5], ['haystack', 69, 66], ['well', 50.5, 85], ['haystack', 44, 76.5], ['well', 95, 59], ['cart', 100.5, 55.5]],
   }),
-  story: '<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle cannot be won. Everything can still be lost.',
+  story: '<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle could not be won. Everything could still be lost.',
   hint: 'Do not fight for the city, but bring the men back to the hills by three different roads.',
 
   setup(g) {
@@ -198,7 +198,7 @@ const hutsAt = [[-5, -4], [-1, -6], [4, -5], [5, 2], [-6, 2], [1, 5]];
 
 export const pataliputra = {
   names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
-  village: { guard: 0.65, most: 110, comes: 'The march begins', near: 'The villages at the edge of the realm are waiting. One minute more.', here: 'The army is on the march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { guard: 0.65, most: 110, comes: 'The march begins', near: 'The villages at the edge of the realm are waiting. It will not be long.', here: 'The army is on the march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: edge.with({
     starts: [[56, 74], [39, 8]], wells: 0, soil: [1.02, 1.0, 0.88],
     grow(x, y, rnd) { if ('~=d#'.includes(edge.kind(x, y))) return edge.grow.call(this, x, y, rnd); const d = Math.min(...VILLAGES.map((v) => Math.hypot(x + O - v.at.x, y + O - v.at.y))); return d > 8.5 && d < 12 && off(x, y, edge.road('main')) > 3 && rnd() < 0.16 ? 'tree' : edge.grow.call(this, x, y, rnd); },
@@ -258,7 +258,6 @@ export const pataliputra = {
 
     // before he has come out with everything his guard does not let him be wounded: they close around him and lead him back to the gate
     const he = mine(g, 1, 'bhaddasala')[0]; if (he && !T.out && !T.won && (he.fled || he.hp < he.maxHp * 0.5)) { he.fled = false; he.hp = he.maxHp * 0.5; B = he; once('guard', 'The guard closes around General Bhaddasala. He is not beaten while his army stands before the city: take the villages first.', POST, true); }
-    if (he) he.behind = !T.out && !T.won && he.hp <= he.maxHp * 0.51;
     // ---- Bhaddasala: hunger thins his army; troops of it go for the village with fewest guards; at last he comes out with everything
     if (!T.won) {
       T.bread = Math.max(0, T.bread - EATS); const full = Math.round(T.first * (0.4 + 0.6 * Math.min(1, T.bread / 60)));

@@ -107,7 +107,7 @@ CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4,
   { id: 'panipat_vanguard', title: 'Panipat: The Vanguard', place: 'Haryana', year: '5 November 1556' },
   { id: 'ranthambore_akbar', title: 'Ranthambore: The Guns of Ran', place: 'Rajasthan', year: 'February to March 1569' },
   { id: 'ahmedabad_akbar', title: 'The Ride to Gujarat', place: 'Gujarat', year: '2 September 1573' },
-  { id: 'haldighati_amber', title: 'Haldighati: Kunwar Man Singh', place: 'Rajasthan', year: '18 June 1576' },
+  { id: 'haldighati_amber', title: 'Haldighati: Raja Man Singh', place: 'Rajasthan', year: '18 June 1576' },
   { id: 'gogunda_amber', title: 'Gogunda: The Hungry Winner', place: 'Rajasthan', year: 'Summer 1576' },
   { id: 'ahmednagar_murad', title: 'Ahmadnagar: Prince Murad', place: 'Maharashtra', year: 'Winter 1595–1596' },
 ] });

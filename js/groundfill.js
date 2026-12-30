@@ -45,10 +45,10 @@ export function* fill(job, S, noise) {
         // from below: the deep, the silt that clouds the water, the bed that shows through where it is shallow, and what the water mirrors
         const L = (ff > 0.3 + wob * 0.5 || run > 0.62 ? S.riverbedBed : S.sandBed)[ty + tx];
         const deep = 0.30 * dep * dep * (3 - 2 * dep), silt = 0.42 * Math.exp(-dep * 2.2), bed = 0.94 * Math.exp(-dep * (4.6 - ff * 0.6)) * (0.86 + 0.28 * L - 0.14);
-        let R_ = 14 * deep, G_ = 96 * deep, B_ = 138 * deep, al = deep;
-        R_ = R_ * (1 - silt) + 84 * silt; G_ = G_ * (1 - silt) + 176 * silt; B_ = B_ * (1 - silt) + 172 * silt; al = al * (1 - silt) + silt;
+        let R_ = 34 * deep, G_ = 146 * deep, B_ = 178 * deep, al = deep;
+        R_ = R_ * (1 - silt) + 126 * silt; G_ = G_ * (1 - silt) + 214 * silt; B_ = B_ * (1 - silt) + 204 * silt; al = al * (1 - silt) + silt;
         const w1 = 0.70 + 0.22 * Math.min(1, dep * 4); // darkest at the very edge, where the bed is only wet
-        R_ = R_ * (1 - bed) + 196 * L * w1 * bed; G_ = G_ * (1 - bed) + 188 * L * w1 * bed; B_ = B_ * (1 - bed) + 142 * L * w1 * bed; al = al * (1 - bed) + bed;
+        R_ = R_ * (1 - bed) + 220 * L * w1 * bed; G_ = G_ * (1 - bed) + 212 * L * w1 * bed; B_ = B_ * (1 - bed) + 168 * L * w1 * bed; al = al * (1 - bed) + bed;
         let sh = Math.max(0, Math.min(1, down * 1.2)) * Math.max(0, 1 - (edge - 0.5) / (0.16 + run * 0.10)) * 0.50, r0 = 26, r1 = 34, r2 = 20; // the far bank darkens the water at its foot
         if (glass) { const q = (y * pw + Math.max(0, Math.min(pw - 1, x + Math.round((fine[((sx >> 2) & 255) + ((sy * 3) & 255) * NS] - 0.5) * 7)))) * 4, m = glass[q + 3] / 255 * 0.50 * (0.65 + run * 0.6); if (m > sh) { sh = m; r0 = glass[q] * 0.42; r1 = glass[q + 1] * 0.46; r2 = glass[q + 2] * 0.42; } }
         if (sh > 0) { R_ = R_ * (1 - sh) + r0 * sh; G_ = G_ * (1 - sh) + r1 * sh; B_ = B_ * (1 - sh) + r2 * sh; al = al * (1 - sh) + sh; }
@@ -93,7 +93,7 @@ export function* fill(job, S, noise) {
       else { kind = GRASS; src = S.grass; tint = gTint; o = o2; k *= 1.06 - wood * 0.25; }
       kinds[i] = kind;
       const warm = kind === GRASS ? 1 + (dry - 0.42) * 0.55 : 1; // the green leans to straw or to deep green from place to place
-      k *= 1.13; d[n] = src[o] * k * tint[0] * warm; d[n + 1] = src[o + 1] * k * tint[1] * (1 - 0.09 * rust); d[n + 2] = src[o + 2] * k * tint[2] * (1 - 0.20 * rust); d[n + 3] = 255;
+      k *= 1.17; d[n] = src[o] * k * tint[0] * warm; d[n + 1] = src[o + 1] * k * tint[1] * (1 - 0.09 * rust); d[n + 2] = src[o + 2] * k * tint[2] * (1 - 0.20 * rust); d[n + 3] = 255;
     }
   }
   if (hill) for (let i = 0; i < hill.dim.length; i++) if (hill.dim[i] && kinds[i] !== WATER) { const k = 1 - hill.dim[i] / 60 * 0.17, n = i * 4; d[n] *= k; d[n + 1] *= k; d[n + 2] *= k * 1.03; } // the shadow of the hill on the plain

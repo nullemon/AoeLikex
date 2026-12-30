@@ -2,7 +2,7 @@
 import { UNITS } from '../data.js';
 import plain from '../lands/ahmednagar.js';
 import river from '../lands/sonpet.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until, rise } from './kit.js';
 import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.6 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -46,7 +46,7 @@ export const ahmednagar = {
     for (const [x, y] of [[88, 47], [92, 45], [96, 48], [97, 53], [97, 58], [94, 61], [89, 62]]) calm(raise(g, 'camp', 1, Math.floor(O + x), Math.floor(O + y)));
     const C = put(g, 'chandbibi', 0, PALACE.x + 3, PALACE.y + 2)[0]; C.umbrella = true;
     ranks(g, 'swordsman', 0, O + 68.6, O + 52.4, 15, 5); ranks(g, 'spearman', 0, O + 61, O + 58.4, 12, 6); ranks(g, 'archer', 0, O + 62.5, O + 51.4, 12, 6, 1.3); ranks(g, 'matchlockman', 0, O + 57, O + 56.4, 6, 3); put(g, 'villager', 0, O + 68, O + 57.6, 12, 4);
-    const five = EARS.map((_, k) => k).sort((a, b) => ((g.seed * 7919 + a * 104729) % 97) - ((g.seed * 7919 + b * 104729) % 97)); g.task.mines = EARS.map((_, k) => ({ dug: five.indexOf(k) < 2 ? 1 : 0, ear: 0, heard: 0, out: 0, done: 0 }));
+    const five = EARS.map((_, k) => k).sort((a, b) => ((g.seed * 7919 + a * 104729) % 97) - ((g.seed * 7919 + b * 104729) % 97)); g.task.mines = EARS.map((_, k) => ({ dug: five.indexOf(k) < 2 ? 1 : 0, ear: 0, heard: 0, out: 0, done: 0 })); g.task.hearing = EARS.map((e) => ({ x: e.x, y: e.y, r: 1.6 }));
     const M = put(g, 'murad', 1, MURAD.x + 2, MURAD.y)[0]; M.umbrella = true; post([M], { camp: 1 }); post(ranks(g, 'mughalhorse', 1, MURAD.x, MURAD.y - 4, many(g, 8), 4), { camp: 1 }); post(ranks(g, 'swordsman', 1, MURAD.x - 1, MURAD.y + 4, many(g, 10), 5), { camp: 1 });
     know(g, plain.open); mapped(g); for (const p of g.players) p.popCap = 160;
   },
@@ -66,7 +66,7 @@ export const ahmednagar = {
       });
       if (T.said < 2 && g.time > FUSE - 25) { T.said = 2; say(g, 'It has grown quiet below the wall. They are laying the fuse!', true); }
       if (g.time > (T.boom || FUSE)) { // the last mine, and every one that nobody found
-        T.s = 'night'; T.t1 = g.time; T.next = g.time + 12; T.cells = CELLS.map((y) => [77, y]);
+        T.s = 'night'; T.hearing = null; T.t1 = g.time; T.next = g.time + 12; T.cells = CELLS.map((y) => [77, y]);
         for (const [x, y] of T.cells) blow(g, x, y); const left = T.mines.filter((m) => m.dug && !m.done).length; if (left) { T.cells.push([77, 57], [77, 50]); for (const [x, y] of T.cells.slice(6)) blow(g, x, y); if (left > 1) { T.cells.push([76, 49], [76, 48]); for (const [x, y] of T.cells.slice(8)) blow(g, x, y); } T.cells.reverse(); }
         ping(g, GAP); say(g, 'The wall is down! A gap as wide as a street!', true); T.scared = 1;
         for (const u of own) if (u !== C && far(u, GAP) < 13) g.cmdMove([u], PALACE.x + 4 + (u.id % 3), PALACE.y - 2 + (u.id % 5), false);
@@ -83,12 +83,12 @@ export const ahmednagar = {
 
     // the masons: one piece after another, and only where nobody stands
     const at = (c) => g.byId.get(g.map.occ[g.map.idx(O + c[0], O + c[1])]), up = T.cells.filter((c) => { const b = at(c); return b && b.type === 'wall' && b.built; }), begun = T.cells.map(at).filter((b) => b && b.type === 'wall' && !b.built);
-    T.up = up.length;
+    T.up = up.length; if (begun.length > 1 || T.cells.every((c) => at(c))) T.way = 0;
     if (g.time > T.next && begun.length < 2) {
       const c = T.cells.find((q) => !at(q)); // the next hole
       if (c && (T.wave >= WAVES.length || T.cells.filter((q) => !at(q)).length > 1)) { // the last hole is closed only when the last storm has come
         const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = (foes.some((u) => far(u, p) < 7) || men.filter((u) => far(u, p) < 2.2).length > 11 ? men.concat(foes) : foes).filter((u) => far(u, p) < 1.3).length; /* when no enemy is near, the men step aside by themselves, if they are not too many */
-        if (crowd > 1) { if (g.time > (T.told || 0)) { T.told = g.time + 25; say(g, 'Make room for the masons. They need stones and clay.', true); } } else { const b = g.addBuilding('wall', 0, O + c[0], O + c[1], false); if (b) { g.stepAside([b]); T.next = g.time + PACE[g.difficulty]; begun.push(b); } }
+        T.way = crowd > 1 ? men.filter((u) => far(u, p) < 1.3).length : 0; if (crowd > 1) { if (g.time > (T.told || 0)) { T.told = g.time + 25; say(g, 'Make room for the masons. They need stones and clay.', true); } } else { const b = g.addBuilding('wall', 0, O + c[0], O + c[1], false); if (b) { g.stepAside([b]); T.next = g.time + PACE[g.difficulty]; begun.push(b); } }
       }
     }
     // In the village the villagers are at the trees and in the mine, and the wall would wait for ever: the six nearest come by themselves and go back to their work afterwards. Whoever has been sent somewhere else is left alone.
@@ -124,7 +124,7 @@ export const ahmednagar = {
       const m = T.mines.find((q) => q.heard && !q.done); out.push(`Mines emptied: ${T.found} of 2`); if (m) out.push({ text: `${NEEDS} people or more: carry the powder out`, bar: Math.min(1, m.out / EMPTY) }); else if (T.found < 2) out.push('Listen: let somebody stand still in a ring');
       out.push({ text: `They light the fuse in ${clock(Math.max(0, (T.boom || FUSE) - g.time))}`, bad: true });
     } else {
-      out.push({ text: `The wall: ${T.up || 0} of ${T.cells.length} pieces`, bar: (T.up || 0) / T.cells.length }, 'Fight behind the gap: the masons need room in it', { text: `Close it before morning: ${clock(Math.max(0, T.t1 + NIGHT - g.time))}`, bad: g.time > T.t1 + NIGHT - 60 });
+      out.push({ text: `The wall: ${T.up || 0} of ${T.cells.length} pieces`, bar: (T.up || 0) / T.cells.length }, T.way > 1 && (T.up || 0) < T.cells.length ? { text: `${T.way} of your people stand in the gap. The masons need room there`, bad: true } : 'Fight behind the gap: the masons need room in it', { text: `Close it before morning: ${clock(Math.max(0, T.t1 + NIGHT - g.time))}`, bad: g.time > T.t1 + NIGHT - 60 });
       if (T.in > 2) out.push({ text: `${T.in} enemies are inside`, bad: true }); if (T.scared || T.lone) out.push({ text: 'Bring the Sultana to the gap', bad: true });
     }
     out.push(`Keep Sultana Chand Bibi safe${health(C)}`); return out;
@@ -203,7 +203,7 @@ export const sonpet = {
       for (const u of foes) if (!u.lord && !u.centre) { const near = own.filter((o) => far(o, u) < 5.5); if (near.length) hunt(g, [u]); else if (u.band && t > 28 + u.band * 17) { go(u, R || RAHIM, 5, false); if (far(u, R || RAHIM) < 7) { u.band = 0; u.centre = 1; u.post = { x: u.x, y: u.y }; T.bands++; } } } else if (own.some((o) => far(o, u) < 6)) hunt(g, [u]);
       for (const u of own) if (u.gun) { u.order = null; u.path = null; }
       if (t > DARK) { // first light
-        T.s = 'morning'; T.t2 = g.time; if (R) { R.fled = false; R.order = null; R.hp = Math.max(R.hp, R.maxHp * 0.8); foes.push(R); } for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 5), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 3), 3)) u.centre = 1;
+        T.s = 'morning'; T.t2 = g.time; if (R) { rise(R, 0.8); R.order = null; foes.push(R); } for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 5), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 3), 3)) u.centre = 1;
         cheer(g, 0.55); say(g, 'The first light. There stands Khan-i-Khanan Abdur Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
       }
     } else {

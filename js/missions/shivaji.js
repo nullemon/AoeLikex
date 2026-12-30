@@ -1,6 +1,6 @@
 // The campaign of Shivaji, the first part: The Hills, 1648 to 1660. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/.
 // Marathas and Muslims stand on both sides. Shivaji is never seen dying: if he falls he is carried off, and the battle is lost.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, among } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { force, many, far, know, mapped, wounded, ping, calm, go, spot } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, tough } from './shivaji_land.js';
 import javli from '../lands/pratapgad.js';
@@ -46,7 +46,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
-  village: { standard: { war: { tire: 700 } }, hall: 'own', hush: true, nodes: [['iron', 13, 51, 4], ['berry', 2, 60, 8], ['berry', 20, 62, 8], ['stone', 19, 59, 4]], /* in the corners and beside the gate: they lay in the middle of the yards */ tip: 'The yards on both sides of the hall are free to build on, and so is the open ground before the gate.', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. One minute more.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+  village: { standard: { war: { tire: 700 } }, hall: 'own', hush: true, nodes: [['iron', 13, 51, 4], ['berry', 2, 60, 8], ['berry', 20, 62, 8], ['stone', 19, 59, 4]], /* in the corners and beside the gate: they lay in the middle of the yards */ tip: 'The yards on both sides of the hall are free to build on, and so is the open ground before the gate.', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. It will not be long.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: javli.with({ sights: [['well', 16.5, 59.4], ['haystack', 1.5, 51.5], ['haystack', 29.5, 53.5], ['cart', 29.4, 56.4], ['neem_1', 29.4, 55.4], ['mango_2', 1.5, 56.4], ['peepal_2', 15.5, 51.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
   story: 'Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of <b>Shivaji Maharaj</b>. The Maharaj asked for a meeting under the fort of Pratapgad. Now Afzal Khan was dead, and Shivaji Maharaj was alive. Who struck first will be argued about for centuries. Down in the valley the army of Bijapur was resting. It had heard nothing yet. The Maharaj’s men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side. They were waiting for the signal gun of the fort. Place them well, then give the sign.',
   hint: 'Gather, build and train soldiers first. Move the hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
@@ -69,7 +69,6 @@ export const pratapgad = {
   judge(g) {
     tough(g, 1.1);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    among(g, S, 'Shivaji Maharaj');
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking. Place your bands round them, but do not let the guards see you. Then fire the gun.'); }
     if (!T.shown && !T.gun && g.time > 6) { T.shown = g.time; g.events.push({ type: 'tour', places: [0, 4, 3, 1, 2].map((k) => { const b = us.filter((u) => u.band === k); return { x: b.reduce((a, u) => a + u.x, 0) / b.length, y: b.reduce((a, u) => a + u.y, 0) / b.length }; }).filter((q) => q.x > 0) }); } // the trees hide the five bands: the view goes to each of them once
 

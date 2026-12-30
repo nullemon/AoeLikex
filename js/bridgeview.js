@@ -28,10 +28,27 @@ export function rails(map, list, box) {
 const lies = (b, u) => { const a = u.dir * Math.PI / 4, l = u.def.long / 2; return [-1, -0.5, 0, 0.5, 1].some((q) => { const x = Math.floor(u.x + Math.cos(a) * l * q), y = Math.floor(u.y + Math.sin(a) * l * q); return covers(b, x, y) || covers(b, x + 1, y + 1); }); };
 export function decks(R, ctx, map, list, box, hull) {
   if (!map.deck) return; const boats = list.filter((e) => e.kind === 'unit' && e.def.boat); for (const e of boats) e.beneath = false;
+  for (const b of map.bridges) if (onScreen(b, box)) mirror(R, ctx, map, b);
   for (const b of map.bridges) if (onScreen(b, box)) {
     for (const e of boats) if (!e.beneath && lies(b, e)) { e.beneath = true; hull(e); }
     const [a, c] = footOf(b[3]); for (const [name, x, y] of pieces(b)) { const f = cut(R.sprites, name); if (f) { const [sx, sy] = at(x + a, y + c); R.blit(ctx, f, sx, sy); } else if (!(R.sprites.man.bridges || {})[name]) plain(ctx, b, x, y); }
   }
+}
+// The bridge in the water: the shade under it, its sides mirrored, foam round the piers. One picture for the whole bridge, laid together once, and only where there is water.
+const mirrors = new WeakMap();
+function mirror(R, ctx, map, b) {
+  let z = mirrors.get(b); if (!z) {
+    const all = pieces(b).map(([name, x, y]) => { const [a, c] = footOf(b[3]); return [cut(R.sprites, name + '_water'), ...at(x + a, y + c)]; }); if (all.some(([f]) => !f)) return;
+    const x0 = Math.min(...all.map(([f, x]) => x - f.ax / 2)) - 8, y0 = Math.min(...all.map(([f, , y]) => y - f.ay / 2)) - 8, w = Math.max(...all.map(([f, x]) => x + (f.sw - f.ax) / 2)) + 8 - x0, h = Math.max(...all.map(([f, , y]) => y + (f.sh - f.ay) / 2)) + 8 - y0;
+    const c = document.createElement('canvas'), m = document.createElement('canvas'); c.width = m.width = Math.ceil(w * 2); c.height = m.height = Math.ceil(h * 2); const g = c.getContext('2d'), k = m.getContext('2d');
+    for (const [f, x, y] of all) g.drawImage(f.img, Math.round((x - x0) * 2 - f.ax), Math.round((y - y0) * 2 - f.ay));
+    const wet = (i, j) => map.inside(i, j) && (map.terrain[map.idx(i, j)] === 2 || map.terrain[map.idx(i, j)] === 3); k.filter = 'blur(14px)'; k.fillStyle = '#fff'; k.beginPath(); // the bank keeps clear of it
+    const mid = middle(b), r = Math.ceil((b[4] + WIDE) / 2) + 6; for (let j = Math.floor(mid.y) - r; j < mid.y + r; j++) for (let i = Math.floor(mid.x) - r; i < mid.x + r; i++) if (wet(i, j) && wet(i - 1, j) && wet(i + 1, j) && wet(i, j - 1) && wet(i, j + 1)) { const p = [[i, j], [i + 1.04, j], [i + 1.04, j + 1.04], [i, j + 1.04]].map(([x, y]) => at(x, y)); p.forEach(([x, y], n) => k[n ? 'lineTo' : 'moveTo']((x - x0) * 2, (y - y0) * 2)); k.closePath(); }
+    k.fill(); const l = document.createElement('canvas'), q = l.getContext('2d'); l.width = c.width; l.height = c.height; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgba(26,18,8,0.8)'; q.fillRect(0, 0, l.width, l.height); q.globalCompositeOperation = 'destination-out'; q.drawImage(m, 0, 0); // on the bank only its shade, which fades towards both ends
+    const fade = q.createLinearGradient(0, 0, l.width, 0); [[0, 0], [0.04, 0], [0.2, 1], [0.8, 1], [0.96, 0], [1, 0]].forEach(([t, o]) => fade.addColorStop(t, `rgba(0,0,0,${o})`)); q.globalCompositeOperation = 'destination-in'; q.fillStyle = fade; q.fillRect(0, 0, l.width, l.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(l, 0, 0); mirrors.set(b, z = { img: c, pixel: 2, sx: 0, sy: 0, sw: c.width, sh: c.height, ax: 0, ay: 0, x: x0, y: y0 });
+  }
+  R.blit(ctx, z, z.x, z.y);
 }
 export function rail(R, ctx, { b, n }) {
   const [name, x, y] = pieces(b)[n >> 1], f = cut(R.sprites, name + '_front'), [a, c] = footOf(b[3]);

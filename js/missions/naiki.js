@@ -61,8 +61,8 @@ export const kasahrada = {
     // the lords join when they have seen the child, or late, by themselves
     LORDS.forEach((l, k) => {
       if (T.met[k]) return; const own = soldiers(g, 0).filter((u) => u.lord === k), seen = Q && own.some((u) => far(u, Q) < CIRCLE);
-      if (seen || g.time > LATE || own.some((u) => g.time - (u.lastHit || -99) < 2)) { T.met[k] = 1; say(g, seen ? l.say : `${l.name} never saw the king. The enemy is here, so he fights all the same.`, !seen); if (!seen) for (const u of own) if (!u.def.hero) u.hp = Math.round(u.hp * 0.75); return; }
-      for (const u of own) if (u.order && far(u, u.post) > 1.5 && (u.order.t !== 'move' || far(u.order, u.post) > 2)) { g.cmdMove([u], u.post.x, u.post.y, false); if (!T.wait && g.time > 6) { T.wait = 1; say(g, `${l.name} does not move until he has seen the king with his own eyes.`, true); } }
+      const sent = own.some((u) => u.order && !u.order.auto); /* the player has sent them somewhere: they obey */
+      if (seen || sent || g.time > LATE || own.some((u) => g.time - (u.lastHit || -99) < 2)) { T.met[k] = 1; say(g, seen ? l.say : sent && g.time <= LATE ? `${l.name} has not seen the king, and some of his men are out of heart. He goes all the same.` : `${l.name} never saw the king. The enemy is here, so he fights all the same.`, !seen); if (!seen) for (const u of own) if (!u.def.hero) u.hp = Math.round(u.hp * 0.75); return; }
     });
 
     // the army of Ghor on the road
@@ -93,7 +93,7 @@ export const kasahrada = {
     }
     hunt(g, foes.filter((u) => u.back && !u.order));
     if (G && !G.fled) { // he stays behind his men until he must; pressed, he goes back to them and is bound up. Once they are parched nobody has the strength to shield him any more
-      if (n > 1) hunt(g, [G]); else if (G.hp < G.maxHp * 0.6 && !G.back) { G.back = 1; say(g, 'His guard leads Sultan Muhammad of Ghor out of the fight. Beat more of his men first.', true); }
+      hunt(g, [G]);
       if (n > 1) G.back = 0; else if (G.back) { const to = far(G, SEAT) < 7 && near(g, 0, G, 6).length ? (T.shut ? at('Rear', 2, 12) : REAR) : SEAT; go(g, [G], to); if (!near(g, 0, G, 6).length) G.hp = Math.min(G.maxHp, G.hp + G.maxHp * 0.015 * dt); if (G.hp > G.maxHp * 0.9) G.back = 0; const by = near(g, 0, G, 7)[0]; if (by) for (const u of foes.filter((q) => q !== G && !q.back && far(q, G) < 14)) if (!u.order || u.order.t === 'move') g.cmdAttack([u], by); }
       else if (near(g, 0, G, 6).length) hunt(g, [G]); else if (far(G, SEAT) > 4 && !G.order) g.cmdMove([G], SEAT.x, SEAT.y, true);
     }
@@ -108,8 +108,8 @@ export const kasahrada = {
     if (T.alone > 30) return done('water', 'defeat');
     // his men shield him until all of them have come and most are beaten; then he can be wounded, and it is over when his last men are beaten too
     const shield = G && !T.down && (!last || g.time < last + 60 || foes.length > (foes.length + T.fell) * 0.4);
-    if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'His guard closes around Sultan Muhammad of Ghor. Beat more of his men first.' : 'His guard closes around Sultan Muhammad of Ghor, and his last column is still coming!', true); ping(g, G); } }
-    T.shield = shield; if (G) G.behind = shield && G.hp <= G.maxHp * 0.51;
+    if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'Sultan Muhammad of Ghor is hard pressed, but his men still stand. Beat them too.' : 'Sultan Muhammad of Ghor is hard pressed, and his last column is still coming!', true); ping(g, G); } }
+    T.shield = shield;
     if (G && G.fled && !T.down) { T.down = g.time; say(g, 'Sultan Muhammad of Ghor is wounded and cannot fight any more. Now beat his last men!'); for (const u of foes) u.back = 0; hunt(g, foes.filter((u) => u !== G)); }
     if (T.down && G) go(g, [G], T.shut ? at('Rear', 2, 12) : REAR);
     if (last && g.time > last + 60 && foes.length <= (T.down ? LEFT : 5)) return done(T.down ? 'wounded' : 'broken', 'victory');

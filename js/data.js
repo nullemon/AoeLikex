@@ -716,7 +716,7 @@ export const UNITS = {
     desc: 'Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it.',
   },
   mansingh: {
-    name: 'Kunwar Man Singh of Amber', short: 'Kunwar Man Singh', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
+    name: 'Raja Man Singh of Amber', short: 'Raja Man Singh', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'Rajput prince and general of Padshah Akbar.',
     desc: 'A Rajput prince and Padshah Akbar’s general, 25 years old. He knows how the men of Mewar fight.',
@@ -1573,7 +1573,7 @@ export const BUILDINGS = {
     desc: 'Smiths make better blades, arrows and armour for the whole army, one step in each age. It trains nobody.',
   },
   market: {
-    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true, sends: ['caravan'], // sends: only in open matches (js/trade.js)
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Market', 4: 'Royal Market' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true, sends: ['caravan'], // sends: only in open matches (js/trade.js)
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },
@@ -1593,11 +1593,11 @@ export const BUILDINGS = {
   // The strongest house a player builds himself (docs/buildings/fort.md). aids: so many more arrows at most from those inside; most: so many on each side. Open matches only (js/kingdoms.js barred).
   // unseen: nobody builds it before its pictures are there (js/sprites.js).
   fort: {
-    name: 'Fort', age: 3, size: 7, room: 20, aids: 10, most: 3, hp: 6400, sturdy: { 3: 1, 4: 1.2 }, cost: { stone: 650 }, time: 200, los: 11, armor: 6, unseen: true,
+    name: 'Fort', age: 3, size: 7, dropsite: true, room: 20, aids: 10, most: 3, hp: 6400, sturdy: { 3: 1, 4: 1.2 }, cost: { stone: 650 }, time: 200, los: 11, armor: 6, unseen: true,
     pop: 20, trains: ['guardsman', 'longbowman', 'khandait', 'pattabaz', 'ownmavala', 'rajput', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati'],
     atk: 8, range: 8, cooldown: 2, volley: { 3: 5, 4: 5 },
     brief: 'Shoots five arrows at once, more with archers inside.',
-    desc: 'The strongest building. It shoots five arrows at once, and more when archers are inside. It shelters twenty people, makes room for twenty more in your kingdom, and trains its best soldiers. Stone throwers, cannon and elephants break it.',
+    desc: 'The strongest building. It shoots five arrows at once, and more when archers are inside. Villagers can bring wood, food, stone and gold here. It shelters twenty people, makes room for twenty more in your kingdom, and trains its best soldiers. Stone throwers, cannon and elephants break it.',
   },
   // It only sees. lowly: soldiers and the rival's waves turn to it last, and it does not keep a beaten kingdom alive. watch: it tells its owner when enemies come into sight (js/game.js, lookouts).
   lookout: {
@@ -1678,7 +1678,7 @@ export const BUILDINGS = {
     desc: 'Big stones above the path. Put one man beside them and roll them down when the bend is full. Works once.',
   },
   stoneheap_rolled: {
-    name: 'Empty Log Rack', sight: 'stoneheap_rolled', size: 1, hp: 300, cost: {}, time: 10, los: 1, armor: 9, passive: true,
+    name: 'Empty Log Rack', sight: 'stoneheap_rolled', size: 1, hp: 300, cost: {}, time: 10, los: 14, /* the place still looks down on the bend: else the stones, and whom they met, would be lost in the dark the moment they roll */ armor: 9, passive: true,
     brief: 'It is empty. Its stones lie below the slope.',
     desc: 'The logs lie loose, and the stones are at the bottom of the slope.',
   },
@@ -1724,6 +1724,8 @@ BUILDINGS.fence_gate_y = { ...BUILDINGS.fence_gate_x, w: 1, h: 3 };
   }
   piece('ladder_burnt', 'Burnt Ladder', 1, true, 'They came out by night and burned it.');
 }
+// flees: a leader of the other side who is not struck down but leaves the field wounded. The number was the part of the health that was left then: it is taken off the whole now, so that everybody fights until the bar is empty, just as long as before.
+for (const d of Object.values(UNITS)) if (d.flees) { const low = d.flees === true ? 0.25 : d.flees; if (low > 0.03) d.hp = Math.max(60, Math.round(d.hp * (1 - low) / 5) * 5); d.flees = true; }
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
 export const takes = (def, res) => !!def.dropsite && (!def.takes || !res || def.takes === res); // may this be brought here?

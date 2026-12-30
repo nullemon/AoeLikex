@@ -1,5 +1,6 @@
 // Every sound of the game but the music and the voices. Two sources: recorded takes (assets/sound, further down in this file), which are what is normally heard, and a workshop that
 // works sounds out in code (what rings, what thuds, what scrapes). The workshop stands in while a recording is not there yet, and makes the few that have none (death, ballhit, egret, kite).
+import { heard } from './access.js';
 import { levels, keep, strength, partOf } from './volume.js';
 import { stamped } from './fresh.js';
 import { TAKES } from './takes.js';
@@ -332,6 +333,7 @@ export class Audio {
   hush() { this.place(Object.fromEntries(Object.keys(this.beds).map((n) => [n, 0]))); } // the match is over
 
   play(name, x, y, soft, take) { // soft: 0 to 1, for something that is far away without having a place
+    if (!(soft < 0.5)) heard(name, x, y);
     if (!this.ctx || this.muted) return;
     const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || this.gone[L.of || name] || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft, take); return; }
     if (L) this.want(name);

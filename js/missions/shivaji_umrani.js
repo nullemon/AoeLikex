@@ -70,7 +70,6 @@ export const umrani = {
     if (!P) { T.end = 'prataprao'; g.over = 'defeat'; return; }
     if (!mine(g, 0, 'anandrao').length) once('anandrao', 'Anandrao is wounded and rides away.', true); for (const u of mine(g, 0, 'anandrao')) if (u.fled) leave(g, u);
     if (g.time > 3) once('m1', 'Morning. Bahlol Khan wakes, and the Marathas stand between him and the water.'); if (g.time > 15) once('m2', 'Their horses can smell it. Hold the line.');
-    if (g.difficulty !== 'hard' && !P.back && P.hp < P.maxHp * 0.4) { P.back = 1; once('hurt', 'Prataprao Gujar is hurt. He rides back behind the water until he can fight again.', true); }
     if (P.back) { if (P.hp > P.maxHp * 0.8) { P.back = 0; P.order = null; } else { const w = [...WATER].sort((a, b) => far(b, CAMP) - far(a, CAMP))[0], q = { x: w.x + (w.x - CAMP.x) / far(w, CAMP) * (w.r + 1.6), y: w.y + (w.y - CAMP.y) / far(w, CAMP) * (w.r + 1.6) }; P.scanT = 3; if (far(P, q) > 3) go(g, [P], q); else still(P); } }
     this.turns(g, us, foes); this.thirst(g, T, dt); if (us.filter((u) => u.wet < LOW + 12).length > 4) once('own', 'Our own horses are thirsty too. Let them drink by turns!', true);
     const next = RUSH[T.n]; if (next && g.time > next[0]) {

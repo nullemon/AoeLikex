@@ -26,7 +26,7 @@ const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return
 
 export const puri = {
   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,
-  village: { before: (g) => { water(g, false); }, /* the war after the battle: the fords stay open, or an army would be shut in for ever on one side of the creek */ hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 90, comes: 'The tide begins to turn', near: 'The fishermen look at the water. One minute more.', here: 'The tide is turning.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { before: (g) => { water(g, false); }, /* the war after the battle: the fords stay open, or an army would be shut in for ever on one side of the creek */ hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 90, comes: 'The tide begins to turn', near: 'The fishermen look at the water. It will not be long.', here: 'The tide is turning.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: coast.with({ starts: [M.Camp, M.Town], sights: [['well', M.Camp[0] - 4.5, M.Camp[1] - 5.5], ['well', M.Town[0] + 1.5, M.Town[1] - 5.5], ['cart', M.Camp[0] + 6.5, M.Camp[1] - 2.5], ['haystack', M.Camp[0] + 9.5, M.Camp[1] + 9.5], ['haystack', M.NorthQuay[0] + 5.5, M.NorthQuay[1] - 6.5]] }),
   story: '<b>Pulakeshin II</b> was king of the Chalukyas. While he and his uncle fought over the throne, the lords of the coast stopped sending tribute. They were the Mauryas of the Konkan, and they carried the name of a very old and very great house. Their town was Puri, and people called it the Fortune of the western sea. It lay on a headland. Behind it was the sea, and before it was a creek that filled and emptied twice a day. The king’s ships already waited off the coast. But a ship needs a landing place, and the landing places belonged to Puri.',
   hint: 'Gather, build and train soldiers first. Cross at low water, all together. Take the western quay, and the ships will land men there. Then win the harbour and the town.',
@@ -61,7 +61,7 @@ export const puri = {
       for (const [type, n] of R.men) for (const u of station(tough(ranks(g, type, 1, at.x, at.y, many(g, n * (g.difficulty === 'hard' ? HARDER : 1)), 6), 1.2))) u.post = { x: TOWN.x + (u.id % 7) - 3, y: TOWN.y - 3 + (u.id % 3), k: 3 };
       say(g, R.say, true); ping(g, at);
     }
-    if (K && !T.lord && ((T.relief || 0) < RELIEF.length || garrison > T.town * 0.5) && (K.fled || K.hp < K.maxHp * 0.55)) { K.fled = false; K.hp = K.maxHp * 0.55; if (!T.guarded) { T.guarded = 1; say(g, 'The guard closes round the lord of Puri. Beat his men in the town first!'); } }
+    if (K && !T.lord && ((T.relief || 0) < RELIEF.length || garrison > T.town * 0.5) && (K.fled || K.hp < K.maxHp * 0.55)) { K.fled = false; K.hp = K.maxHp * 0.55; if (!T.guarded) { T.guarded = 1; say(g, 'The lord of Puri is hard pressed. Beat his men in the town too!'); } }
     if (K && K.fled && !T.lord) { T.lord = 1; if (!T.own[2]) say(g, 'The lord of Puri is wounded. His men carry him to a boat in the harbour. Take the harbour, or he is gone!'); }
     if (K && K.fled && !T.own[2]) { const h = QUAYS[2].at; if (far(K, h) > 3) { if (!K.order) g.cmdMove([K], h.x, h.y, false); } else if ((T.sail = (T.sail || 0) + dt) > SAIL) return done('sail', 'defeat'); }
     if (T.lord && T.own[2]) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The lord of Puri walks down to the shore and lays his sword on the wet sand.'); return; }
@@ -91,7 +91,7 @@ export const puri = {
     if (w.low && T.sally) T.sally = 0;
     for (const u of foes) {
       if (near(g, 0, u, u.def.hero ? 7 : 10).some(side)) { hunt(g, [u]); continue; }
-      if (T.sally && !u.def.hero && !u.post.k && u.id % 3 && over.length) { if (!u.order) { const f = over.reduce((a, b) => (far(a, u) < far(b, u) ? a : b)); g.cmdMove([u], f.x, f.y, true); } continue; }
+      if (T.sally && !u.def.hero && !u.post?.k && u.id % 3 && over.length) { if (!u.order) { const f = over.reduce((a, b) => (far(a, u) < far(b, u) ? a : b)); g.cmdMove([u], f.x, f.y, true); } continue; }
       guard(g, [u], 9);
     }
     if (town.length < 9 && !T.few && !T.lord) { T.few = 1; say(g, 'Puri has hardly anybody left. Now for their lord!'); ping(g, K); }

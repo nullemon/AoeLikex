@@ -1,4 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
+import { accessPage, struck } from './access.js'; // first: it answers for the wish for less movement
 import { hoard, SIGNS, later, owe, flow } from './fresh.js';
 import { kindOf } from './sprites.js';
 import { volumePanel } from './volume.js';
@@ -33,7 +34,6 @@ import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle, letGo, goneText, plateWord } from './chapters.js';
 import { Tidings } from './tidings.js';
-import { Leaders } from './leader.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
@@ -42,6 +42,7 @@ import { howto } from './howto.js';
 import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
 import { FirstSteps } from './firststeps.js';
+import { giveUp, forget } from './giveup.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
@@ -120,6 +121,15 @@ const app = {
     const at = $('screen-wait'); clearTimeout(this.lift); this.sprites.busy = on; if (on) this.far('The land is being laid out.');
     if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
   },
+  // The lamp stands until the frames, faces and signs of both bars are there as well: whoever pressed Skip at once saw a battle with bare boxes for a moment. Four seconds at the most.
+  settle() {
+    const urls = new Set(), frame = () => new Promise((ok) => setTimeout(ok, 60)), show = (i) => i.decode().catch(() => {});
+    for (const sheet of document.styleSheets) { let rules = []; try { rules = sheet.cssRules; } catch (e) { continue; /* a sheet from elsewhere */ }
+      for (const r of rules) if (r.selectorText && /^body/.test(r.selectorText) && r.selectorText.split(',').some((q) => { try { return document.body.matches(q); } catch (e) { return false; } })) for (const m of r.cssText.matchAll(/--[\w-]+:\s*url\("?([^")]+)"?\)/g)) urls.add(new URL(m[1], sheet.href || location.href).href); }
+    const all = Promise.all([...urls].map((u) => { const i = new Image(); i.src = u; (this.frames ||= new Map()).set(u, i); return show(i); }))
+      .then(frame).then(() => Promise.all([...document.querySelectorAll('#panel img, #top img')].filter((i) => i.getAttribute('src')).map(show))).then(frame);
+    return Promise.race([all, new Promise((ok) => setTimeout(ok, 4000))]);
+  },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(...cloths) {
     const was = PLAYERS.map((p) => p.color).join();
@@ -142,8 +152,9 @@ const app = {
   goHome(choose) {
     const g = this.game;
     const town = g.active.find((e) => e.owner === 0 && (e.type === 'town' || e.type === 'camp') && !e.dead && !e.fled) || this.middle(g) || g.ents.find((e) => e.owner === 0 && !e.dead);
+    const c = this.renderer.pick(this.renderer.vw / 2, this.renderer.vh * 0.45), here = town && Math.hypot(c[0] - town.x, c[1] - town.y) < 13; // the hall is in view already: whoever presses Home now wants the hall itself
     if (town) this.renderer.centerOn(town.x, town.y);
-    const men = choose && [...this.view.selected].some((id) => { const e = g.byId.get(id); return e && e.type === 'villager' && e.owner === 0; }), now = performance.now(), again = now - (this.homeT ?? -1e9) < 1500; if (choose) this.homeT = now; // villagers who are chosen stay chosen, to be sent to work there; a second press at once chooses the hall
+    const men = choose && !here && [...this.view.selected].some((id) => { const e = g.byId.get(id); return e && e.type === 'villager' && e.owner === 0; }), now = performance.now(), again = now - (this.homeT ?? -1e9) < 1500; if (choose) this.homeT = now; // villagers who are chosen stay chosen, to be sent to work there; a second press at once chooses the hall
     if (town && choose && (!men || again) && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
   middle(g) { // no hall any more: the house in the middle of the own village, not any house of the country far away (in Bayana the first one stands before the fort)
@@ -164,14 +175,10 @@ const app = {
     this.input.setSelection([u]);
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
-  apart(chief) { // said once in a battle, when the army is chosen and the main character is left out
-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(this.game.mission.apart || `${who} does not go with the army, to stay out of danger. To order only ${who}, click the picture of ${who}.`, '', 9000); }
-  },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && !e.def.caravan && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && !e.def.caravan && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
-    this.apart(chief);
     // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other, or while those of the last press are still the chosen ones: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && (now - r.t < 10000 || (r.part.length && this.input.selectedEnts().every((e) => r.part.includes(e.id)) && this.input.selectedEnts().length)) ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
@@ -179,21 +186,23 @@ const app = {
     if (part.length < army.length) this.input.tellMost(part.length, army.length, ' Press Army again for the others.', 7000);
     this.input.setSelection(part);
   },
-  // Asked twice, so that a slip of the finger costs nobody his life.
+  // Asked twice, so that a slip of the finger costs nobody his life. Whoever is given up falls where he stands. For somebody with a name a page asks first, and says what may be lost with him.
   deleteSelected() {
-    const all = this.input.selectedEnts().filter((e) => e.owner === 0 && !e.def.hero && !(e.def.sacred && e.built)), key = all.map((e) => e.id).join(), now = performance.now(), n = all.length;
+    const own = this.input.selectedEnts().filter((e) => e.owner === 0 && !(e.def.sacred && e.built)), lords = own.filter((e) => e.kind === 'unit' && e.def.hero), all = own.filter((e) => !lords.includes(e)), key = all.map((e) => e.id).join(), now = performance.now(), n = all.length;
+    if (lords.length && !n) { giveUp(this, lords); return; }
     if (!n) return;
-    if (!this.sure || this.sure.key !== key || now - this.sure.t > 5000) {
+    if (!this.sure || this.sure.key !== key || now - this.sure.t > 9000) {
       this.sure = { key, t: now }; for (const e of all) if (e.kind === 'building') this.sprites.fall(e);
-      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : all.every((e) => !e.built) ? this.ui.givesBack(all) : 'Tear it down? Press again.', 'bad', 5000, null, true);
+      this.ui.toast(all[0].kind === 'unit' ? `Give up the ${n > 1 ? `lives of these ${n}` : 'life of this one'}? Press again.` : all.every((e) => !e.built) ? this.ui.givesBack(all) : 'Tear it down? Press again.', 'bad', 9000, null, true);
       return;
     }
     if (now - this.sure.t < 300) return; // a double click is one press
     this.sure = null;
     for (const e of all) {
       if (e.kind === 'building' && !e.built) { this.game.cmdGiveUp(e); continue; } // what is not built yet comes back
-      e.sent = true; this.game.kill(e);
+      if (e.kind === 'building') e.sent = true; else e.given = 1; this.game.kill(e);
     }
+    this.ui.untoast?.('Press again.');
     this.view.selected.clear();
     this.ui.dirty = true;
   },
@@ -215,7 +224,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showAccess?.(false); this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); forget(); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -281,7 +290,7 @@ const app = {
         case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' || ev.cls === 'boat' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'carried': { // somebody with a name: badly wounded, and brought away. Many battles say so in their own words, and then it is not said twice
           if (seen) a.play('error', ev.x, ev.y); const own = ev.owner === 0, last = ev.name.split(' ').filter((w) => !/^(of|the|and|child|king)$/i.test(w)); if (!own && !seen) break;
-          setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and carried away`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
+          setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and ${ev.rides ? 'leaves the field' : 'carried away'}`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
         }
         case 'collapse':
           if (seen) { R.bits.crumble(ev); a.play(kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what ? 'clothfall' : 'collapse', ev.x, ev.y); }
@@ -306,7 +315,7 @@ const app = {
         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
         case 'idles': break; // js/tidings.js
         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
-        case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+        case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', ev.stay || 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'caravan': a.play('coins', ev.x, ev.y); break;
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
@@ -329,7 +338,7 @@ const app = {
             this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
             const [sx, sy] = R.project(ev.x, ev.y), sees = !ev.building && sx > 60 && sx < R.vw - 60 && sy > (R.padTop || 0) + 60 && sy < R.vh - (R.padBottom || 0) - 40, words = fresh > 1 ? `You are under attack in ${fresh} places` : this.tidings.attacked(g, ev);
             if (sees && fresh < 2) this.ui.keep(words, 'bad', this.trouble); else this.ui.toast(words, 'bad', 7000, this.trouble); // whoever looks at the fight is not told of it: it stands in the News
-            R.ping(ev.x, ev.y, '#ff5a4d');
+            R.ping(ev.x, ev.y, '#ff5a4d'); struck(ev.x, ev.y);
             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
           break;
@@ -349,7 +358,7 @@ const app = {
     const quiet = won && !!(g.mission && g.mission.quiet); $('screen-end').classList.toggle('quiet', quiet); // a victory nobody cheers: no golden word, no garlands, and the dead of both sides are counted together
     if (g.wonderWon) {
       $('end-title').textContent = won ? 'Your wonder stands' : `The wonder of ${PLAYERS[g.winner || 1].name} stands`;
-      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${many ? 'The others lay down their' : them + ' lays down its'} arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${PLAYERS[g.winner || 1].name}.`;
+      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${many ? 'The others lay down their' : them + ' lays down its'} arms.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${PLAYERS[g.winner || 1].name}.`;
     }
     if (g.rules) { $('end-text').textContent = proper($('end-text').textContent); $('end-title').textContent = proper($('end-title').textContent); }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told) told[1] = told[1].replace(/\b0 of /g, 'none of ').replace(/\b0 (?=men|riders|carts|soldiers)/g, 'no ').replace(/(^|[.!?] )n(?=o)/g, '$1N'); /* a count of nothing is said in words */ if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
@@ -363,6 +372,7 @@ const app = {
     // First one's own result: the sheet with Victory or Defeat and the numbers. What truly happened comes after it, behind its button, and says so on top.
     const page = $('screen-end'), tale = $('btn-tale'), year = g.mission && find(g.mission.id)?.chapter.year;
     const sheet = (first) => { if (this.game !== g) return; if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth', !first); };
+    $('btn-stay').hidden = !!g.mission || !won;
     tale.hidden = true; tale.textContent = 'The history';
     if (g.mission) this.story.list().then((list) => { if (this.game === g && list[g.mission.id]) { tale.hidden = false; truth.hidden = true; } });
     tale.onclick = () => { page.hidden = true; this.story.play([g.mission.id], { head: `This is what truly happened${year ? `: ${year}` : ''}` }).then(() => sheet()); };
@@ -378,9 +388,9 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game === g) this.cover(false); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
     if (!this.paused && !g.over) {
-      this.acc += dt * this.speed;
+      this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
       while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
         g.tick(STEP);
@@ -394,7 +404,7 @@ const app = {
     }
     if (!this.paused && g.over && !this.ended) { this.ended = true; this.finish(); } // outside: a button of the battle may end it between two steps
     this.input.update(dt);
-    this.ui.update(dt); this.leaders.update(g, dt); this.tidings.rest(this); this.first.watch(g);
+    this.ui.update(dt); this.tidings.rest(this); this.first.watch(g);
     this.renderer.draw(g, this.view, this.paused ? 1 : this.acc / STEP, dt);
   },
 };
@@ -412,7 +422,7 @@ app.life = app.renderer.life = new Life(app.renderer, app.audio);
 app.folk = app.renderer.folk = new Folk(app.renderer, app.life);
 app.weather = app.renderer.weather = app.life.weather = new Weather(app.renderer);
 app.ui = new UI(app); app.tidings = new Tidings(app);
-app.input = new Input(app); app.leaders = new Leaders(app);
+app.input = new Input(app);
 window.addEventListener('resize', () => { app.fit(); app.renderer.resize(); });
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));
 document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); const c = app.audio.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
@@ -505,9 +515,10 @@ const showLook = () => { $('btn-look').textContent = 'Look: ' + LOOK.name; }; sh
 $('btn-look').addEventListener('click', () => { const s = $('look'); s.selectedIndex = (s.selectedIndex + 1) % s.length; s.dispatchEvent(new Event('change')); });
 const anew = () => { const { land } = app.game.map; app.again = land.own ? { map: land.own, rules: app.game.rules } : null; app.keepZoom = app.renderer.zoomTo || app.renderer.cam.zoom; begin(); }; // the same land once more, seen from as near or as far as before
 $('btn-again').addEventListener('click', anew);
+$('btn-stay').addEventListener('click', () => { const g = app.game; if (!g || g.over !== 'victory' || g.mission) return; g.kept = true; g.over = null; app.ended = false; app.lastT = 0; app.savedAt = performance.now() - 50000; app.written = null; $('screen-end').hidden = true; app.music.want = ''; app.ui.dirty = true; app.ui.toast('The land is yours. Build for as long as you like: the menu ends the match.', 'good', 9000); }); // an open match that is won does not take the town away
 $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike
-const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
+const PACES = [[0.4, 'very slow'], [0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 try { const was = parseFloat(localStorage.getItem(PACE)); if (PACES.some((q) => q[0] === was)) app.speed = was; } catch (e) { /* storage unavailable */ } showPace(); // the speed chosen last holds for the next match too
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); try { localStorage.setItem(PACE, app.speed); } catch (e) { /* storage unavailable */ } });
 const eyes = $('btn-eyes'), showEyes = () => { eyes.firstChild.textContent = EYES.on ? 'Colours: clear' : 'Colours: normal'; };
@@ -518,7 +529,7 @@ try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
+pausePanel(app); accessPage(app, front); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');
@@ -533,7 +544,7 @@ sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(
 showSky();
 
 // the opening film; window.FILM at the top of index.html switches it on
-if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); app.credits = new Intro(app, 'assets/film/credits', 'Credits'); }
+if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); }
 
 chooser(app); endpage();
 document.querySelector('[data-play=""]').addEventListener('click', tale);

@@ -242,13 +242,13 @@ function around(g, who, x, y, R) {
 }
 // Another free place for one who cannot get through to his own: near the middle of the troop, then near him.
 function spare(g, u, b) {
-  const M = g.map, gap = gapOf(u), taken = Object.keys(b.end).filter((id) => +id !== u.id).map((id) => b.end[id]); let best = null, bd = 1e9;
+  const M = g.map, gap = gapOf(u), taken = Object.keys(b.end).filter((id) => +id !== u.id && b.end[id]).map((id) => b.end[id]); let best = null, bd = 1e9;
   for (const [k, n] of around(g, b.who, b.x, b.y, 14)) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = n + 0.5 * Math.hypot(x - u.x, y - u.y); if (d >= bd || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < gap * 0.8) || !vacant(g, u, x, y)) continue; bd = d; best = [x, y]; }
   return best;
 }
 // The same for a boat: free water for its length, as near as may be to the berth it does not get into.
 function berth(g, u, b, a, look) {
-  const M = g.map, c = Math.cos(look * EIGHTH), s = Math.sin(look * EIGHTH), all = Object.keys(b.end).map((id) => [g.byId.get(+id), b.end[id]]).filter(([v]) => v && !v.dead && v !== u).map(([v, e]) => (v.order ? { x: e[0], y: e[1] } : v)); let best = null, bd = 1e9;
+  const M = g.map, c = Math.cos(look * EIGHTH), s = Math.sin(look * EIGHTH), all = Object.keys(b.end).map((id) => [g.byId.get(+id), b.end[id]]).filter(([v, e]) => e && v && !v.dead && v !== u).map(([v, e]) => (v.order ? { x: e[0], y: e[1] } : v)); let best = null, bd = 1e9;
   for (const k of around(g, b.who, b.x, b.y, Math.ceil(b.far) + 12).keys()) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = Math.hypot(x - a.x, y - a.y) + 0.4 * Math.hypot(x - u.x, y - u.y); if (d < bd && lies(M, u.def, x, y, look) && all.every((v) => Math.abs((v.x - x) * c + (v.y - y) * s) > 6.4 || Math.abs((v.y - y) * c - (v.x - x) * s) > 2.3)) { bd = d; best = [x, y, look]; } }
   return best;
 }
@@ -400,7 +400,7 @@ function arrive(g, b, march) {
   if (b.mode === 'file') { b.mode = 'form'; b.file = null; b.ang = along(b, b.s).ang; if (b.look !== null && b.look !== undefined) return; }
   if (b.round) { const r = b.round; r.i = (r.i + 1) % r.pts.length; b.look = null; route(g, b, r.pts[r.i]); return; } // a patrol turns back
   if (b.next.length) { const leg = b.next.shift(); b.amove = leg.amove; b.look = leg.look ?? null; route(g, b, leg); return; }
-  b.done = g.time; stand(g, b, menOf(g, b));
+  b.done = g.time; stand(g, b, menOf(g, b)); if (b.amove) for (const u of menOf(g, b)) if (!u.order || u.order.t === 'form') g.goesOn(u, { look: b.look ?? undefined }); // an attack does not end in sight of the enemy's houses
   for (const u of march) { const a = aims.get(u); if (a) { a.t = 0; delete a.until; } }
 }
 // The man himself: called for everybody whose order is 'form'.
@@ -497,21 +497,22 @@ function barrier(g, men, x, y) {
   const b = g.byId.get(g.map.findPath(u.x, u.y, { x, y }, via(u), (id) => { const w = g.byId.get(id); return w ? 4 + (w.hp / 60) * (w.def.sacred || w.def.inn || w.fled ? 99 : 1) : 4; }));
   return b && b.kind === 'building' && (b.def.line || b.def.door) && g.foe(b.owner, u.owner) && !b.fled && !b.dead ? b : null;
 }
+// Sent into a walled town, or against a house in it: not in a long file round all of it, but up to the gate or the weakest place of the wall, all together, and through it. Returns those who are not told so here.
+// then: what they do once they are through (without it: fight their way to that place).
+export function storm(g, units, x, y, then = null) {
+  if (g.mission) return units; const men = units.filter((u) => soldier(u) && !u.def.boat && u.def.atk > 0), b = men.length > 5 && barrier(g, men, x, y); if (!b) return units;
+  const mx = men.reduce((s, u) => s + u.x, 0) / men.length, my = men.reduce((s, u) => s + u.y, 0) / men.length, d = Math.hypot(b.x - mx, b.y - my), k = d > 14 ? (d - 9) / d : 0, slow = Math.min(...men.map((u) => g.quick(u)));
+  if (k) { const at = g.map.nearestPassable(Math.floor(mx + (b.x - mx) * k), Math.floor(my + (b.y - my) * k), 6, via(men[0])); g.cmdMove(men, at ? at[0] + 0.5 : b.x, at ? at[1] + 0.5 : b.y, true, false, false); }
+  for (const u of men) { if (u.vyuha) delete u.vyuha.rank; const go = { t: 'attack', id: b.id, breach: true, storm: 1, resume: then ? { ...then } : { t: 'amove', x, y } }; if (k && u.order && u.order.t === 'amove') { u.order.pace = slow; u.order.then = go; } else { u.order = go; u.path = null; u.repathT = 0; } }
+  return units.filter((u) => !men.includes(u));
+}
 // Go there. Those who keep a formation march as one body at the pace of the slowest; "each at his own speed" (rush) lets everybody run to his place.
 // Without a formation they go as ever, but the soldiers at the pace of their slowest unless told to run; villagers never wait for anybody.
 // opt: { amove, add, look (the way they face at the end, in radians), wide (how broad the front is to be), kind (the formation for those who keep none) }
 export function march(g, units, x, y, opt = {}) {
   if (g.mission && g.mission.aim) units = units.filter((u) => !g.mission.aim(g, u, x, y));
   if (!units.length) return null;
-  if (opt.amove && !opt.add && !g.mission) { // sent into a walled town: not in a long file round all of it, but up to the gate or the weakest place of the wall, all together, and through it
-    const men = units.filter((u) => soldier(u) && !u.def.boat && u.def.atk > 0), b = men.length > 5 && barrier(g, men, x, y);
-    if (b) {
-      const mx = men.reduce((s, u) => s + u.x, 0) / men.length, my = men.reduce((s, u) => s + u.y, 0) / men.length, d = Math.hypot(b.x - mx, b.y - my), k = d > 14 ? (d - 9) / d : 0, slow = Math.min(...men.map((u) => g.quick(u)));
-      if (k) { const at = g.map.nearestPassable(Math.floor(mx + (b.x - mx) * k), Math.floor(my + (b.y - my) * k), 6, via(men[0])); g.cmdMove(men, at ? at[0] + 0.5 : b.x, at ? at[1] + 0.5 : b.y, true, false, false); }
-      for (const u of men) { if (u.vyuha) delete u.vyuha.rank; const go = { t: 'attack', id: b.id, breach: true, storm: 1, resume: { t: 'amove', x, y } }; if (k && u.order && u.order.t === 'amove') { u.order.pace = slow; u.order.then = go; } else { u.order = go; u.path = null; u.repathT = 0; } }
-      units = units.filter((u) => !men.includes(u)); if (!units.length) return null;
-    }
-  }
+  if (opt.amove && !opt.add) { units = storm(g, units, x, y); if (!units.length) return null; }
   const stood = units.length > 1 && units.every((u) => u.vyuha && u.vyuha.rank && !u.order) ? units[0].vyuha.rank.look * EIGHTH : null; // they stand in their ranks and look this way
   for (const u of units) if (u.vyuha) delete u.vyuha.rank;
   const { amove = false, add = false, look = null, wide = 0 } = opt, kind = kindOf(units) || (units.filter(soldier).length > 1 && opt.kind) || null, rush = units.every((u) => !soldier(u) || (u.vyuha && u.vyuha.rush));
@@ -532,7 +533,7 @@ export function march(g, units, x, y, opt = {}) {
       const cx = group.reduce((s, u) => s + u.x, 0) / group.length, cy = group.reduce((s, u) => s + u.y, 0) / group.length, ang = look !== null ? look : Math.atan2(y - cy, x - cx);
       const at = g.map.nearestPassable(Math.floor(x), Math.floor(y), 12, via(group[0])); if (!at) continue;
       const ok = g.map.passableAt(x, y, via(group[0])), places = placesAt(g, group, kind, ok ? x : at[0] + 0.5, ok ? y : at[1] + 0.5, ang, wide);
-      for (const u of group) { const p = places.get(u); g.cmdMove([u], p.x, p.y, amove, add, false); let o = u.order; while (o && o.then) o = o.then; if (o && (o.t === 'move' || o.t === 'amove')) o.look = p.look; }
+      for (const u of group) { const p = places.get(u) || { x: ok ? x : at[0] + 0.5, y: ok ? y : at[1] + 0.5 }; /* a clearing with fewer places than men: the others press up to it */ g.cmdMove([u], p.x, p.y, amove, add, false); let o = u.order; while (o && o.then) o = o.then; if (o && (o.t === 'move' || o.t === 'amove')) o.look = p.look; }
       continue;
     }
     const old = bodyOf(g, group[0]), same = old && old.ids.length === group.length && group.every((u) => bodyOf(g, u) === old);

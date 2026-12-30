@@ -61,9 +61,9 @@ const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 export const cleanName = (v) => (typeof v === 'string' ? v : '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}<>&"'`\\]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim() || 'My map';
 // Strict: whatever is not exactly as this version writes it is refused, in words a player understands. what: a text or data. Gives a Sketch.
 export function read(what) {
-  let d = what; if (typeof what === 'string') { if (what.length > 900000) no('The file is too large for a map.'); try { d = JSON.parse(what); } catch (e) { no('This file is not a map of Age of India.'); } }
-  if (!d || typeof d !== 'object' || Array.isArray(d) || d.what !== WHAT) no('This file is not a map of Age of India.');
-  if (!whole(d.v, 1, 1e6)) no('This file is not a map of Age of India.'); if (d.v > VERSION) no('This map was made with a newer version of the game.');
+  let d = what; if (typeof what === 'string') { if (what.length > 900000) no('The file is too large for a map.'); try { d = JSON.parse(what); } catch (e) { no('This file is not a map of Legends of India.'); } }
+  if (!d || typeof d !== 'object' || Array.isArray(d) || d.what !== WHAT) no('This file is not a map of Legends of India.');
+  if (!whole(d.v, 1, 1e6)) no('This file is not a map of Legends of India.'); if (d.v > VERSION) no('This map was made with a newer version of the game.');
   if (!SIZES.includes(d.size)) no('The size of this map is not one the game knows.');
   if (typeof d.country !== 'string' || !Object.hasOwn(REGIONS, d.country)) no('The country of this map is not one the game knows.');
   const s = new Sketch(d.size, d.country, cleanName(d.name)), all = [...s.tiles()], damaged = 'This map is damaged and cannot be opened.';
@@ -247,8 +247,9 @@ export function mend(s) {
   const link = () => { for (let n = 1; n < s.starts.length; n++) if (steps(s, s.starts[0])[s.starts[n][1] * N + s.starts[n][0]] > 1e8) { openWay(s, s.starts[0], s.starts[n]); const t = `A way was opened from ${sideName(0)} to ${sideName(n)}.`; if (!done.includes(t)) done.push(t); } }; link();
   const ways = s.starts.map((p) => steps(s, p)), goods = s.starts.map((p, n) => goodsNear(s, p, ways[n])), kinds = localWood(s);
   for (const [type, r] of [['berry', 7.5], ['stone', 12.5], ['iron', 13], ['tree', 12.5]]) {
-    const goal = Math.max(NEED[type][1] + (type === 'tree' ? 12 : 1), Math.min(Math.max(...goods.map((g) => g[type])), NEED[type][1] * 2.5)); let added = 0;
-    s.starts.forEach((p, n) => { let lack = goods[n][type] >= goal * 0.8 ? 0 : Math.ceil(goal - goods[n][type]); for (let t = 0; t < 60 && lack > 0; t++) { const m = heap(s, p, ways[n], type, r + (t % 6) * 0.8, Math.min(lack, type === 'tree' ? 18 : 6), t, kinds, n); lack -= m; added += m; } });
+    const goal = Math.max(NEED[type][1] + (type === 'tree' ? 12 : 1), Math.min(Math.max(...goods.map((g) => g[type])), NEED[type][1] * 2.5), Math.ceil(Math.max(...goods.map((g) => g[type])) * 0.8)); // as near to the richest as review() asks for
+    let added = 0;
+    s.starts.forEach((p, n) => { let lack = goods[n][type] >= goal * 0.8 ? 0 : Math.ceil(goal - goods[n][type]); for (let t = 0; t < (type === 'tree' ? 160 : 60) && lack > 0; t++) { const m = heap(s, p, ways[n], type, r + (t % (type === 'tree' ? 10 : 6)) * 0.8, Math.min(lack, type === 'tree' ? 18 : 6), t, kinds, n); lack -= m; added += m; } });
     if (added) done.push(`${added} ${{ berry: ['fruit bush', 'fruit bushes'], stone: ['stone rock', 'stone rocks'], iron: ['gold rock', 'gold rocks'], tree: ['tree', 'trees'] }[type][+(added > 1)]} ${added > 1 ? 'were' : 'was'} added.`);
   }
   link(); return done; // what was added must not stand in the way

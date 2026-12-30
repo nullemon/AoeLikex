@@ -1,6 +1,6 @@
 import numpy as np, subprocess, glob, os
 from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve, bilinear, lfilter
-SR=44100; G=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../assets/sound/')
+SR=44100; G=os.environ.get('GAME_SOUND',os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../assets/sound/'))
 def rd(p,sr=SR): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','1','-ar',str(sr),'-'],capture_output=True,check=True).stdout,'<f4').astype(float)
 def ear():
     f1,f2,f3,f4=(2*np.pi*f for f in (20.598997,107.65265,737.86223,12194.217))

@@ -23,7 +23,7 @@ const WORKS = [ // what the cousin holds outside the walls
 const DAY = { easy: 720, standard: 660, hard: 570 }, START = { easy: 50, standard: 42, hard: 28 };
 export const gudapura = {
   names: ['Prithviraj Chauhan', 'Nagarjuna Chauhan'], flags: ['chauhan', null], weather: 'fair', nobuild: true, notrain: true, aged: 60, // both sides are Chauhans; the flag of the house flies over its king
-  village: { standard: { war: { tire: 1100 } }, most: 85, foe: 'Nagarjuna Chauhan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 700 } }, most: 85, foe: 'Nagarjuna Chauhan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: plain.with({ // the real ground of Gurugram (tools/geo/places/gudapura.json); that this was Gudapura is likely, not certain, and the plan of the fort is ours
     woods: 'dry', starts: [slant(116, 0), [32, 32]], soil: [1.05, 0.98, 0.9],
     sights: [['well', 40.5, 62.5], ['cart', 44.5, 65.5], ['cow2', 46.1, 66.6], ['haystack', 6.5, 48.5], ['haystack', 7.6, 53.5], ['cow', 14.5, 56.5], ['cow3', 17.5, 58.5], ['well', 55.5, 12.5], ['haystack', 53.5, 10.5], ['herostone', 28.5, 53.5], ['peafan', 66.5, 60.5], ['cow', 71.5, 40.5]],
@@ -142,7 +142,7 @@ export const gudapura = {
     if ((broken || yard.length < 6) && !T.gone && N) { T.gone = g.time; N.fled = true; say(g, 'Nagarjuna Chauhan mounts his horse. He rides out by the north gate and leaves his men behind!'); }
     if (broken && !T.fallen) { T.fallen = 1; CHIEFS.forEach((c, k) => { const G = T.g[k]; if (G.near && !G.loyal && !G.gone) G.trust = Math.min(99, G.trust + 25); }); say(g, 'The gate is down! Devabhata gathers his soldiers in front of the hall. He will not run.'); }
     if (N && N.fled) { if (far(N, AWAY) < 6) leave(g, N); else go(g, [N], AWAY); }
-    if (Dev && !T.won && (g.difficulty === 'hard' ? yard.filter((u) => u.def.cls !== 'archer').length : yard.length) > 4 && (Dev.fled || Dev.hp < Dev.maxHp * 0.5)) { Dev.fled = false; Dev.hp = Dev.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His men crowd round Devabhata. Thin them out first.'); } }
+    if (Dev && !T.won && (g.difficulty === 'hard' ? yard.filter((u) => u.def.cls !== 'archer').length : yard.length) > 4 && (Dev.fled || Dev.hp < Dev.maxHp * 0.5)) { Dev.fled = false; Dev.hp = Dev.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Devabhata is hard pressed. Beat his men too.'); } }
     if (!T.won && (!Dev || Dev.fled)) {
       T.won = g.time; for (const u of mine(g, 1)) if (u !== N) { u.fled = true; g.cmdStop([u]); }
       say(g, 'Devabhata and his men lay down their swords. Gudapura is won. Nobody harms the families in the hall.');
@@ -183,13 +183,13 @@ const vspot = (k) => spot(...VILLAGES[k].at), homeward = (u) => far(u, spot(...S
 const IDLE = 720; // so many seconds may pass without one order to the army
 export const mahoba = {
   names: ['Chauhans', 'Chandelas'], flags: ['chauhan', 'chandela'], weather: 'fair', nobuild: true, notrain: true, aged: 90,
-  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. One minute more.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
+  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. It will not be long.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
   land: ground.with({
     woods: 'hills', starts: [START2, [53, 31]], soil: [1.02, 0.94, 0.84], trees: { forest: 0.8 },
     sights: VILLAGES.flatMap((v) => { const [x, y] = v.at; return [['well', Math.floor(x) + 1.5, Math.floor(y) - 1.5], ['haystack', Math.floor(x) - 5.5, Math.floor(y) + 1.5], ['cow', x + 3.2, y + 4.6], ['cow3', x - 2.8, y + 5.6]]; })
       .concat([['cart', 19.5, 30.5], ['cow2', 21.1, 31.6], ['cart', 45.5, 66.5], ['cow2', 47.1, 67.6], ['peacocks', 50, 14], ['peafan', 41, 24], ['herostone', 49.5, 23.5], ['well', 46.5, 30.5], ['buffalo', 36, 31.5], ['buffalo', 38, 35], ['buffalo', 44, 48], ['buffalo', 82, 34], ['buffalo', 84, 36]]),
   }),
-  story: 'To the south-east lay the land of the Chandela kings, rich and old. Its king was Paramardi. Prithviraj Chauhan wanted him to know his name. This was not a war to keep land. It was a raid, and a raid is won only when the men are home again. Before them lay Mahoba, between its great lakes. The singers would remember two brothers, Alha and Udal, who stood in his way. The men were tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What the army does to them on the way in, they will remember on the way back.',
+  story: 'To the south-east lay the land of the Chandela kings, rich and old. Its king was Paramardi. Prithviraj Chauhan wanted him to know his name. It began as a raid, and a raid is over only when the men are home again. Before them lay Mahoba, between its great lakes. The singers would remember two brothers, Alha and Udal, who stood in his way. The men were tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What the army does to them on the way in, they will remember on the way back.',
   hint: 'Gather, build and train soldiers first. Drink at Kirat Sagar, beat Alha and Udal of Mahoba, and bring a third of the men home. Robbed villages close the road.',
 
   setup(g) {
@@ -262,7 +262,7 @@ export const mahoba = {
         hunt(g, line(2));
       } else if (line(2).some((u) => u.lastHit > T.alha)) T.second = g.time;
     }
-    if (A && !T.a && (A.fled || A.hp < A.maxHp * 0.5) && (!T.guard || line(2).length > 9)) { A.fled = false; A.hp = A.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Alha’s men stand like a wall round his elephant. Thin them out first.'); } }
+    if (A && !T.a && (A.fled || A.hp < A.maxHp * 0.5) && (!T.guard || line(2).length > 9)) { A.fled = false; A.hp = A.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Alha is hard pressed, but his men stand like a wall. Beat them too.'); } }
     if (A && A.fled && !A.gone) { A.gone = g.time + 60; T.a = 1; say(g, 'Alha turns his elephant, slowly, and leads it off the field.'); }
     for (const u of [U, A]) if (u && u.fled) { if (far(u, town) < 4 || g.time > u.gone) leave(g, u); else go(g, [u], town); }
     if (!T.won && T.stage === 3 && T.a && T.back && T.guard && !mine(g, 1, 'udal').some((u) => !u.fled)) {
