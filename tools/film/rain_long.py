@@ -31,7 +31,7 @@ else:
 print(round(S, 2), 'seconds;', *[f'{s} from {u:.1f}' for s, u, n in parts], flush=True)
 net = ';'.join(f'[{k}:v]fps={FPS},setpts=PTS-STARTPTS,settb=1/{FPS},format=yuv420p[v{k}]' for k in range(len(parts))); last, t = 'v0', parts[0][2]
 for k in range(1, len(parts)): net += f';[{last}][v{k}]xfade=transition=fade:duration={X}:offset={t - X:.4f}[x{k}]'; last = f'x{k}'; t += parts[k][2] - X
-N = len(parts); cut = 3. if WHICH == 'long' else 0.; end = '' if WHICH == 'long' else f',fade=t=in:d=.6,fade=t=out:st={S - 1.3:.2f}:d=1.3'
+N = len(parts); cut = 3. if WHICH == 'long' else 0.; end = '' if WHICH == 'long' else f',fade=t=in:d=0.6,fade=t=out:st={S - 1.3:.2f}:d=1.3'
 net += f";[{last}]trim=start={cut}:duration={S},setpts=PTS-STARTPTS[b];[{N}:v]format=rgba,fade=t=in:st={t0:.2f}:d=1.2:alpha=1" + (f",fade=t=out:st={t1 - 1.3:.2f}:d=1.3:alpha=1" if WHICH == 'long' else '') + f"[w];[b][w]overlay=0:0:format=auto:eof_action=pass:enable='between(t,{t0:.2f},{t1:.2f})'{end},format=yuv420p[o]"
 src = [a for s, u, n in parts for a in ('-ss', f'{u:.3f}', '-t', f'{n:.3f}', '-i', f'{D}/{s}.mkv')] + ['-loop', 1, '-framerate', FPS, '-t', f'{t1 + .1:.2f}', '-i', png]; mid = f'{D}/{WHICH}_plain.mkv'
 ff(*src, '-filter_complex', net, '-map', '[o]', '-frames:v', round(S * FPS), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 10, *COL, mid)
