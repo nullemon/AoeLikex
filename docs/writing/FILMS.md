@@ -76,3 +76,5 @@ How it is made: `tools/film/films20/record4.sh` (shots, `scene.js`, `../teaser2/
 - The ground before the walls is brown and stony, less pretty than the green field.
 - The meadow of the army, of the charge and of the volley is the same meadow.
 - The horn blower stands in the night, between two shots by day.
+- The wall of the breaking shot (0:36) and the wall of the gap (0:40) are two walls: the first has open ends, the second runs on.
+- Measured: 1920x1080, 60 pictures a second, 84.7 MB, -16.0 LUFS, no peak over -1.6 dB, no standing or empty picture. Version 112 was checked in the films only, not played.
