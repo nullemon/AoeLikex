@@ -11,6 +11,7 @@ def add(kind):
     import moves_horse as mh, people as pe
     if kind in ('shivajirides', 'rustamzaman', 'fazlkhan'): mh.LEVEL[kind] = mh.LEVEL[{'shivajirides': 'rajput'}.get(kind, 'savar')]
     (kind in mh.LEVEL or pe.LIKE.get(kind) in mh.LEVEL) and kind != 'marathahorse' and mh.great(kind)      # the charge of the riders
+    if kind in ('prithviraj', 'babur', 'bangash', 'dilerkhan', 'muhammadshah') and not any(a == 'wind' for a, *_ in mh.SETS[kind]): mh.SETS[kind] = [*mh.SETS[kind], ('wind', 4, mh.SETS[kind][0][2], None)]; mh.TIMES[kind] = {**mh.TIMES[kind], 'wind': .80}      # riders with a bow do not charge: they look after their arrow
     q = {}; n = 0
     for a, c, *_ in mh.SETS.get(kind, ()): q[a] = n; n += c
     if q.get('rush', 0) - q.get('lift', 0) == 4 and (kind not in mh.LEVEL or kind in ('shivajirides', 'rustamzaman', 'fazlkhan')): mh.TWIN.setdefault(kind, {})[q['lift'] + 3] = q['rush'] + 3      # the heroes' sheets are full: the last picture before the gallop is that of the gallop
@@ -25,9 +26,11 @@ def heroic(kind):
 def model(folder, kind, d=0):
     """pixel_art.py, ready for this unit; whoever has a file of his own is made there."""
     sys.argv = ['x', folder, f'{kind}:{d}']
-    if kind in ('khandait', 'longbowman'): import soldiers
+    if kind in ('khandait', 'longbowman', 'pattabaz'): import soldiers
     elif kind in ('mavala', 'shivajirides', 'rustamzaman', 'fazlkhan'): import maratha
-    elif kind in ('sanga', 'sangascars', 'ibrahimlodi', 'hasankhan', 'ajja', 'mahmudkhalji', 'lodihorse'): import mewar
+    elif kind in ('babur', 'sanga', 'sangascars', 'ibrahimlodi', 'hasankhan', 'ajja', 'mahmudkhalji', 'lodihorse'): import mewar
+    elif kind == 'javelin': import newfolk
+    elif kind in ('axeman', 'robber'): import footheroes      # the robber: with the footheroes.py that knows robber.py
     elif heroic(kind): import heroes
     import pixel_art as pa
     if kind in BIG: pa.SIZE = BIG[kind]
@@ -46,7 +49,7 @@ def write(path, kind, new):
     m = json.load(open(path)); m['units'][kind].update(new); json.dump(m, open(path + '.new', 'w'), indent=1); os.replace(path + '.new', path)
 
 
-LISTED = ('elephant', 'warelephant', 'horseman', 'companion', 'ghuridlancer', 'savar', 'rajput', 'swordsman', 'spearman', 'archer', 'guardsman', 'cholaguard', 'phalangite', 'mavala', 'khandait', 'longbowman')      # soldiers: they keep all
+LISTED = ('elephant', 'warelephant', 'horseman', 'companion', 'ghuridlancer', 'savar', 'rajput', 'swordsman', 'spearman', 'archer', 'guardsman', 'cholaguard', 'phalangite', 'mavala', 'khandait', 'longbowman', 'axeman', 'javelin', 'robber')      # soldiers: they keep all
 SPARE = (('lift', 0, 'walk', 0), ('wind', 3, 'guard', 0), ('lift', 1, 'walk', 1), ('wind', 2, 'guard', 1), ('wind', 0, 'guard', 0))
 
 
@@ -83,6 +86,7 @@ def pack(folder, kind):
                 parts[-1].append(q); pos[q] = (x, y, len(parts) - 1); x += w + 1; row = max(row, h)
         return high + y + row, parts, pos
     give = [(first[x][0] + i, first[y][0] + j) for x, i, y, j in SPARE if x in first and x not in man['anims'] and i < first[x][1]] if kind not in LISTED else []      # a sheet may grow by one third: what a hero can do without, least needed first
+    for q in [q for q in give if any((d, q[0]) not in new for d in range(8))]: twin[q[0]] = q[1]; give.remove(q); print('without', q[0] - n0, '(not rendered)')
     while True:
         pics.clear()
         key = {}
