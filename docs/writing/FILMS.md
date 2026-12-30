@@ -25,6 +25,13 @@ Recorded from **Version 110**. 2 minutes 27 seconds. One village on the Kaveri, 
 
 How it is made: `tools/film/rain.cjs` with `tools/film/quiet_scene.js` films the shots, `tools/film/quiet_cut.py` joins them. Every shot was played from its own beginning, so the same takes of village and rain lay under each of them at the same place; heard one after the other that would be a loop. What repeats is taken out of the shots and laid once, unbroken, under the whole film.
 
+**What is weak:**
+- I measured the sound and looked at the pictures, but I cannot hear. Please listen to it once with headphones, above all at 1:32 (the strongest rain and the thunder).
+- The people of the village walk the same paths in several shots; whoever looks for it sees it.
+- Everything is one village. The land is the Kaveri country all the way through; no second landscape.
+- The town in it is a rich one of the last age, not a poor village.
+- Recorded from Version 110. What Version 111 brought (soldiers, heroes, the great siege gun) is not seen in this film.
+
 
 ## 2. Features and 3. Gameplay
 The laptop makes these two (owner, 30 December). What I had already prepared is here for it to use or to leave:

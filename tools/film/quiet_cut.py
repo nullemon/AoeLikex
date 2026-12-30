@@ -81,11 +81,9 @@ def picture():
         if not w: return ''
         q = np.frombuffer(ff('-f', 'lavfi', '-i', 'haldclutsrc=6', '-vf', f"format=gbrp,colorbalance=rs={.02 * w:.3f}:bs={-.02 * w:.3f}:rm={.05 * w:.3f}:gm={.012 * w:.3f}:bm={-.045 * w:.3f}:rh={.05 * w:.3f}:gh={.015 * w:.3f}:bh={-.05 * w:.3f},format=rgb24", '-frames:v', 1, '-f', 'rawvideo', '-').stdout, np.uint8).reshape(-1, 3) / 255
         open(f, 'w').write('LUT_3D_SIZE 36\n' + '\n'.join('%.5f %.5f %.5f' % tuple(c) for c in q) + '\n'); return f'format=gbrp,lut3d={f}'
-    n = soft([(['-i', f'{D}/{s}.mkv'], 0, l, warm(s)) for s, l in SHOTS], X, D + '/plain.mkv', D + '/parts'); assert abs(n - END) < .03, (n, END)
-    mid = D + '/joined.mkv'; t0 = END - 6
-    ff('-ss', f'{t0:.4f}', '-i', D + '/plain.mkv', '-loop', 1, '-framerate', 60, '-t', 6, '-i', D + '/title.png', '-filter_complex', '[1:v]format=rgba,fade=t=in:st=.6:d=1.4:alpha=1[w];[0:v]setpts=PTS-STARTPTS[b];[b][w]overlay=0:0:format=auto:shortest=1,fade=t=out:st=4.8:d=1.2,format=yuv420p[o]', '-map', '[o]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 11, D + '/end.mkv')
-    ff('-i', D + '/plain.mkv', '-i', D + '/end.mkv', '-filter_complex', f'[0:v]trim=end={t0:.4f},fade=t=in:d=1.8,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[o]', '-map', '[o]', '-r', 60, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 11, mid)
-    final(mid, D + '/sound.wav', OUT, END, 'null', D, size=86e6)
+    n = END if ONLY == 'last' else soft([(['-i', f'{D}/{s}.mkv'], 0, l, warm(s)) for s, l in SHOTS], X, D + '/plain.mkv', D + '/parts'); assert abs(n - END) < .03, (n, END)
+    t = END - 5.4
+    final(D + '/plain.mkv', D + '/sound.wav', OUT, END, '', D, size=86e6, more=['-loop', 1, '-framerate', 60, '-t', END, '-i', D + '/title.png'], net=f"[1:v]format=rgba,fade=t=in:st={t:.2f}:d=1.4:alpha=1[w];[0:v]fade=t=in:d=1.8[b];[b][w]overlay=0:0:format=auto:shortest=1:enable='gte(t,{t:.2f})',fade=t=out:st={END - 1.2:.2f}:d=1.2,format=yuv420p[o]")
 print('length', END, {k: round(q, 1) for k, q in at.items()})
 if __name__ == '__main__':
     name()

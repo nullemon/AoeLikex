@@ -20,7 +20,7 @@ def soft(parts, x, out, work, crf=11, ways=3):
         assert g == n, f'{f}: {g} pictures, wanted {n}'
         total += n
     l = work + '/list.txt'; open(l, 'w').write(''.join(f"file '{os.path.abspath(f)}'\n" for f, _ in names)); ff('-f', 'concat', '-safe', 0, '-i', l, '-c', 'copy', out); return total / 60
-def final(mid, wav, out, seconds, vf, work, most=9000, size=85e6, preset='medium'):
-    """the last encoding, in two passes, under the size asked for"""
-    rate = min(most, int(size * 8 / seconds / 1000) - 200); V = ['-vf', vf + ',format=yuv420p', '-r', 60, '-c:v', 'libx264', '-profile:v', 'high', '-preset', preset, '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 3}k', '-g', 120, *COL, '-passlogfile', work + '/pass', '-t', seconds]
-    ff('-i', mid, '-an', *V, '-pass', 1, '-f', 'null', '-'); ff('-i', mid, '-i', wav, '-map', '0:v', '-map', '1:a', *V, '-pass', 2, '-c:a', 'aac', '-b:a', '192k', '-ar', 48000, '-movflags', '+faststart', out); print(out, os.path.getsize(out) / 1e6, 'MB', rate, 'kbit')
+def final(mid, wav, out, seconds, vf, work, most=9000, size=85e6, preset='medium', more=(), net=None):
+    """the last encoding, in two passes, under the size asked for. more: further inputs; net: a filter net from [0:v] (and those inputs) to [o] in place of vf"""
+    rate = min(most, int(size * 8 / seconds / 1000) - 200); V = ['-r', 60, '-c:v', 'libx264', '-profile:v', 'high', '-preset', preset, '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 3}k', '-g', 120, *COL, '-passlogfile', work + '/pass', '-t', seconds]
+    net = ['-filter_complex', net or f'[0:v]{vf},format=yuv420p[o]', '-map', '[o]']; ff('-i', mid, *more, *net, '-an', *V, '-pass', 1, '-f', 'null', '-'); ff('-i', mid, *more, '-i', wav, *net, '-map', f'{1 + sum(1 for m in more if m == "-i")}:a', *V, '-pass', 2, '-c:a', 'aac', '-b:a', '192k', '-ar', 48000, '-movflags', '+faststart', out); print(out, os.path.getsize(out) / 1e6, 'MB', rate, 'kbit')
