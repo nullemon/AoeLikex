@@ -1,0 +1,22 @@
+diff --git a/js/charge.js b/js/charge.js
+index 0b4f5d0c..609dbd05 100644
+--- a/js/charge.js
++++ b/js/charge.js
+@@ -51,7 +51,7 @@ const WHEELS = { ram: 0.68, rathamusala: 0.92, mahashila: 0.79, thrower: 0.74, s
+ 
+ // Sword, spear and bow (docs/next-work-14.md): these blows happen a hundred times at once, so all of it is small.
+ //   steel: how far before the man the blade is when it lands (tiles), and how high
+-const STEEL = { swordsman: [0.56, 0.76], guardsman: [0.6, 0.72], mavala: [0.6, 0.76], khandait: [0.6, 0.76], spearman: [0.86, 0.72], cholaguard: [0.95, 0.70] };
++const STEEL = { swordsman: [0.56, 0.76], axeman: [0.70, 0.57], guardsman: [0.6, 0.72], mavala: [0.6, 0.76], khandait: [0.6, 0.76], spearman: [0.86, 0.72], cholaguard: [0.95, 0.70] };
+ const GLINT = 11; // one blow in so many catches the sun
+ const SWAY = 0.3, GIVE = 0.085, SWAYS = 60; // how long one who is struck gives way, how far (tiles), and how many at a time
+ const WORN = 48, TROD = 4; // so many places at one time where a line has stood long, and the blows it takes for the first of the grass to go
+@@ -140,7 +140,7 @@ export class Charge {
+   // A blow with sword or spear lands: now and then the sun runs along the blade; and where a line has fought for a while the ground is trodden. No dust.
+   foot(game, u) {
+     let s = this.seen.get(u); if (!s) this.seen.set(u, s = {}); if (s.done === u.blow || u.animT < LAND - 0.02 || u.animT > 0.7) return; s.done = u.blow; if (!this.near(u.x, u.y) || !this.cells || !this.cells.worn_g) return;
+-    const a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), t = STEEL[u.def.art || u.type], R = this.bits.R;
++    const a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), t = (STEEL[u.type] || STEEL[u.def.art || u.type]), R = this.bits.R;
+     if (t && !u.def.hero && Math.random() * GLINT < 1 && !(R.weather && R.weather.wet > 0.2)) this.bits.flash('glint', (u.dir % 4) * 3, 3, u.x + cx * t[0], u.y + cy * t[0], t[1], 0.14);
+     const x = u.x + cx * 0.3, y = u.y + cy * 0.3, i = Math.floor(x / 0.7), j = Math.floor(y / 0.7), key = i * 4096 + j; let q = this.trod.get(key);
+     if (q && game.time - q.at > 40 && !q.m) q.n = 0; if (!q) { if (this.trod.size > 600) this.trod.clear(); this.trod.set(key, q = { n: 0 }); } q.n++; q.at = game.time;

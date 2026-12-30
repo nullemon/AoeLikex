@@ -128,7 +128,7 @@ def dress(J, role, sp, pel, hd):
             q = joint(g, (x, y, .02)); q.rotation_euler = Vector((x * 1.6, y * 4.2 + .02 * (k - 1.5), 1)).to_track_quat('X', 'Z').to_euler(); shaft(q, 0, .60 + .035 * (k % 3))
         ribbon([on(a_, z, .014) for a_, z in ((-70, .020), (-34, .080), (6, .140), (38, .200), (66, .245), (92, .264), (122, .240))], .022, lambda x, h: C('#4a2412') if .14 < x < .86 else C('#a5693a'), sp, .004, 0, nx=7)
         def after(J, p, d, anim, i, item):      # it has flown: the hand is empty until it has taken the next one
-            if anim.startswith('attack') and p['loose'] < .5 and i in (3, 4, 5): show(J['items']['spear'], False)
+            if anim.startswith('attack') and i > 2 or anim == 'wind' and i < 3: show(J['items']['spear'], False)
         J['after'] = after
     if role == 'vaidya':
         band = mat(TEAM, .8); tube(ringpts(.082, .072, .062, .012, n=24, cx=-.004), .0135, band, hd, closed=True, seg=7)
