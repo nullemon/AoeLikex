@@ -29,7 +29,7 @@ import * as giant from './bigsiege.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
-const QUEUE_MAX = 8, FIRE = 1 / 3, MENDED = 0.5; // below this part of its strength a tower is left by its archers, above that they go up again
+const QUEUE_MAX = 20, FIRE = 1 / 3, MENDED = 0.5; // below this part of its strength a tower is left by its archers, above that they go up again
 const SOLID = new Set(['well', 'cart', 'pillar', 'pavilion_g']); // the sights of js/flora.js that stand in the way
 
 // which tree pictures a forest is made of: sal (0, 4), neem (9), ashoka (13), palmyra palm (2), mango (3). Never banyan, pipal or khejri: nobody cuts those (js/flora.js, sacred)
