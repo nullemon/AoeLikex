@@ -118,13 +118,13 @@ export class Weathering {
     return c;
   }
   // A ruin is swallowed by green before it goes. alpha: how much of the ruin itself is left to see
-  ruin(ctx, r, alpha) {
+  ruin(ctx, r, alpha, way = 0) { // way: the second pair of pictures, of a wall that runs the other way
     if (!this.on || r.t < RUIN[0]) return;
     const looks = this.sprites.looks(kindOf(r), r.age || 1), key = looks[r.look % looks.length], m = this.sheet('wilds', key);
     if (!m || !this.fits(m, this.sprites.man.falls[key], true)) return;
     let k = RUIN.length - 1; while (r.t < RUIN[k]) k--;
     const p = Math.min(1, (r.t - RUIN[k]) / RUIN_IN);
-    if (k && p < 1) { ctx.globalAlpha = alpha; this.R.blit(ctx, this.frame(m, k - 1), r.sx, r.sy); }
-    ctx.globalAlpha = alpha * soft(p); this.R.blit(ctx, this.frame(m, k), r.sx, r.sy); ctx.globalAlpha = 1;
+    if (k && p < 1) { ctx.globalAlpha = alpha; this.R.blit(ctx, this.frame(m, k - 1 + 2 * way), r.sx, r.sy); }
+    ctx.globalAlpha = alpha * soft(p); this.R.blit(ctx, this.frame(m, k + 2 * way), r.sx, r.sy); ctx.globalAlpha = 1;
   }
 }

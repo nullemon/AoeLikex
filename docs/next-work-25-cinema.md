@@ -27,3 +27,8 @@ Same house rules as for the opening films: no shaking, nothing trembles, no holy
 Push to your branch: `docs/trailers/hd/` (each film under 60 MB) and `docs/trailers/stills/`. Keep at least 20 GB free on the laptop.
 
 **The owner said yes to the cut on 30 December ("Yes, this is it"). Scenes, order and sound of `tools/film/trailer_cut.py` stay. Only sharper pictures come in; a new scene is added only after the owner has seen it.**
+
+## Film 1 and film 5: here is what was missing (30 December, 22:45 UTC)
+- **Film 1, the elephant's foot:** the scripts are now in `tools/film/openings/foot/`. In this order, inside the folder: `python3 move1.py` (the walk; writes bull.npz, flags.npz, elephant2_100.npz), `python3 water1.py` (the puddle; writes water.npz), then `film1.py pic 0-143` with `RES=1920x1080 SAMPLES=` as your laptop allows (`W=960` was the small one; `FAST`, `STEP` and `TEST` are read at the head of film1.py). `film1.py` is already the calmer version: less dust before the puddle, no trembling. `sound1.py` only made the sound; **not needed**, the trailer keeps the sound it has. Do not push the .npz files.
+- The small films to compare with, picture by picture: `docs/trailers/small/1_dusty.mp4` and `docs/trailers/small/5_calm.mp4`. Same camera, same moments: the trailer is cut to them. Of film 1 the trailer uses only 1.25 to 5.75 s (pictures 30 to 138), of film 5 only 0 to 6.25 s: **draw no more than that** (a few pictures more on each side).
+- If the walk of film 1 comes out different from the small film, say so and stop; then I send the .npz.

@@ -488,7 +488,7 @@ export class Sprites {
     const looks = this.looks(kindOf(r), r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
     if (!m || !this.sheet(m.file)) return null;
     const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[looks[r.look % looks.length]] ? 1 : 0; // the first picture shows it all but whole: it was already broken
-    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
+    const [sx, sy, sw, sh, ax, ay] = m.frames[m.times ? Math.max(0, m.times.findLastIndex((q) => q <= r.t)) /* a wall of stone: js/marks.js, wallFalls */ : Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   // The same stage by stage, for its fall (js/marks.js): how many pictures, and the first that is used; then one of them.

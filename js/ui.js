@@ -249,7 +249,7 @@ export class UI {
       this.sayStudy(arg);
     } else if (act === 'cancel') {
       const b = sel[0];
-      if (b && b.kind === 'building') g.cmdCancel(b, +arg);
+      if (b && b.kind === 'building') { const kind = b.queue[+arg]?.type; for (let n = b.queue.length - 1; kind && n >= 0; n--) if (b.queue[n].type === kind) { g.cmdCancel(b, n); break; } } // the last of that kind goes, he who is nearly ready stays
     } else if (act === 'roam') { const men = inp.ownUnits(); roam(g, men, !roams(men)); app.audio.play('order'); app.view.mode = null; }
     else if (act === 'stop') { roam(g, inp.ownUnits(), false); g.cmdStop(inp.ownUnits()); app.view.mode = null; }
     else if (act === 'lock') { if (g.cmdLock(sel.filter((e) => e.owner === 0), !!+arg)) app.audio.play(+arg ? 'gate_close' : 'click'); this.dirty = true; }
@@ -449,11 +449,12 @@ export class UI {
   // What stands in the queue of a building; a touch on it takes it back.
   queue(first, sel, btns, vals) {
     if (!first.queue.length || sel.length > 1) return;
-    btns.push('<div class="queue">' + first.queue.map((q, n) => {
-      const what = queued(q.type), name = esc(what.name), kind = q.type;
-      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100; if (n === 0) vals.qt = clock(what.time - q.t);
+    const rows = []; first.queue.forEach((q, n) => { const r = rows.find((r) => r.type === q.type); if (r) r.many++; else rows.push({ type: q.type, t: q.t, n, many: 1 }); }); // all of one kind share one picture with their number
+    btns.push('<div class="queue">' + rows.map((q) => {
+      const what = queued(q.type), name = esc(what.name), kind = q.type, n = q.n, says = `${name}, ${Math.round(what.time)} seconds each. Click to take one back.`;
+      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100; if (n === 0) vals.qt = clock(what.time - q.t); if (q.many > 1) vals['qn' + n] = String(q.many);
       const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${kept(`assets/ui/i_${IMPROVEMENTS[kind].pic || kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
-      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="${name}, ${Math.round(what.time)} seconds. Click to cancel." title="${name}, ${Math.round(what.time)} seconds. Click to cancel.">${img}<i data-v="q${n}"></i>${n === 0 ? '<b class="left" data-v="qt"></b>' : ''}</button>`;
+      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="${says}" title="${says}">${img}<i data-v="q${n}"></i>${n === 0 ? '<b class="left" data-v="qt"></b>' : ''}${q.many > 1 ? `<b class="many" data-v="qn${n}"></b>` : ''}</button>`;
     }).join('') + '</div>');
   }
   setHtml(el, html, values) {

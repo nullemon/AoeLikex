@@ -37,3 +37,11 @@ The three minutes are checked: wide, bright, no holes, no seam. Go on with them,
 4. **Frogs and cow bell:** farther away and softer by 4 dB, each call a little different; if in doubt leave the bell out.
 5. The drops in the clay pot: at most one in three with a tone; otherwise it sounds like an instrument.
 Then the picture: the ten-minute film (`docs/trailers/rain-long.mp4`, under 95 MB, else in two parts) and a short one of 75 seconds for Steam (`docs/trailers/rain.mp4`). Pictures from the newest version online. **The trailer's rough cut comes first**, then this. `tools/film/check_film.py` before every push.
+
+## rain.mp4 of 22:32 UTC checked by the main thread (30 December)
+Good: the sound's measures (no gap, no jump, -22.9 LUFS), the warm windows, the bazaar, soft changes, the boat without a flag. **Before the ten minutes are filmed (or filmed again), these four, in the film only, never in the game:**
+1. **The rain can hardly be seen.** Two to three times as many streaks, longer, and brighter where they pass a lit window or a dark tree; rings on the river and in every puddle, close together in the strong waves; drops springing up on roofs and paving. Whoever turns the sound off must still see at once that it rains.
+2. **The river shines light blue at dusk.** Darken it and take out colour (about half), with the warm light of the houses lying on it.
+3. **Nearer.** The owner today about another film: "zoomed out in random places, like you can't actually see character". The first shot (0:00 to 0:12) and the last (1:02 to 1:15) at least one and a half times nearer; begin with the bazaar or the lantern house, not with the wide river.
+4. No archer with a drawn bow on the tower at 0:25: it is a peaceful evening. Take the guards out or choose a frame without them.
+Then rain.mp4 once more, check, push; then rain-long.mp4 the same way.

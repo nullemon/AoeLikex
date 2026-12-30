@@ -11,7 +11,7 @@ import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
 import { EYES, FILL, seen } from './eyes.js';
 import { clad } from './cloths.js';
-import { Marks, LEAN } from './marks.js';
+import { Marks, LEAN, masonry } from './marks.js';
 import { Charge } from './charge.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
@@ -191,7 +191,7 @@ export class Bits {
   // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
   crumble(ev) {
     if (kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what) { this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 1.6, r: ev.size * 20, tone: 'earth', alpha: 0.7 }); return; } // a tent sinks together: cloth and dust, nothing flies
-    if (this.feats.cells && !ev.late && this.game) { this.feats.fall(this.game, ev); this.feats.jobs.push({ at: this.feats.clock + LEAN + 0.12, run: () => this.crumble({ ...ev, late: true }) }); return; } // it leans first (js/marks.js)
+    if (this.feats.cells && !ev.late && this.game) { this.feats.fall(this.game, ev); if (!masonry({ type: ev.what }, ev.age)) this.feats.jobs.push({ at: this.feats.clock + LEAN + 0.12, run: () => this.crumble({ ...ev, late: true }) }); return; } // it leans first (js/marks.js)
     const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;
     if (!ev.late) this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
     if (!this.cells) return; 

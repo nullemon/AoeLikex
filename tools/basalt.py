@@ -1,6 +1,6 @@
 """The walls of the Maratha hill forts: the stone wall of the third age in the dark grey-brown basalt of the Deccan (style 5, js/missions/shivaji_land.js, hillstone).
 
-    python3 tools/basalt.py            writes wall_a5.png, wall_a5_hurt.png and wall_a5_fall.png into assets/sprites and names them in manifest.json
+    python3 tools/basalt.py            writes wall_a5.png, wall_a5_hurt.png, wall_a5_fall.png and wall_a5_wild.png into assets/sprites and names them in manifest.json
 """
 import json, os
 from PIL import Image
@@ -15,9 +15,9 @@ def dark(r, g, b):
 
 def main():
     p = os.path.join(SPR, 'manifest.json'); text = open(p).read(); m = json.loads(text)
-    for group, tail in (('buildings', ''), ('hurts', '_hurt'), ('falls', '_fall')):
+    for group, tail in (('buildings', ''), ('hurts', '_hurt'), ('falls', '_fall'), ('wilds', '_wild')):
         im = Image.open(os.path.join(SPR, 'wall_a3%s.png' % tail)); pal = im.getpalette('RGB')      # pictures with a palette: only the palette changes
-        im.putpalette([v for i in range(0, len(pal), 3) for v in dark(*pal[i:i + 3])], 'RGB'); name = 'wall_a5%s.png' % tail
+        im.putpalette([v for i in range(0, len(pal), 3) for v in (pal[i:i + 3] if tail == '_wild' and pal[i + 1] > .97 * pal[i] and pal[i + 1] > 1.25 * pal[i + 2] else dark(*pal[i:i + 3]))], 'RGB'); name = 'wall_a5%s.png' % tail
         t = im.info.get('transparency'); im.save(os.path.join(SPR, name), optimize=True, **({} if t is None else {'transparency': t})); m[group]['wall_a5'] = {**m[group]['wall_a3'], 'file': name}
     open(p + '.t', 'w').write(json.dumps(m, indent=1, sort_keys=True) + ('\n' if text.endswith('\n') else '')); os.replace(p + '.t', p); print('done')
 

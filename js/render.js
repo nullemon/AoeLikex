@@ -26,6 +26,7 @@ import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { courtOf, depthOf, inCourt } from './court.js';
 import { wallShade, Apart } from './wallshade.js';
+import { WALLFALL, masonry } from './marks.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf, royalTent } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js'; import { TallGrass } from './tallgrass.js';
 import { wardsOf } from './orders.js';
@@ -343,7 +344,8 @@ export class Renderer {
     for (const r of game.ruins) {
       const [sx, sy] = toScreen(r.x, r.y);
       if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !(r.seen ||= game.visibleAt(r.x, r.y))) continue; // once seen it stays, until it is overgrown
-      r.sx = sx; r.sy = r.z = sy; (r.t < COLLAPSE ? list : heaps).push(r);
+      r.sx = sx; r.sy = r.z = sy; if (masonry(r) && r.t >= WALLFALL) r.z = sy - HH + 1; // a heap of stone lies before the wall it leans on, and behind whoever climbs over it
+      (r.t < COLLAPSE || masonry(r) ? list : heaps).push(r); if (masonry(r) && this.feats.spills(r)) list.push({ kind: 'ruin', heap: r, x: r.x, y: r.y, sx, sy, z: sy + HH + 0.5 });
     }
     list.sort((a, b) => a.z - b.z); raise(map, list); // js/bridgeview.js
     this.tall.begin(game, list, left, right, top, bottom, dt);
@@ -830,7 +832,7 @@ export class Renderer {
   // A wall that stops in open ground runs out in steps (+16): it has one neighbour, and before its free end is no building (at the corners neither: there the next wall
   // stands aslant), no water, no rock face (a single boulder holds nothing) and not the edge of the land.
   wallLook(game, e) {
-    const m = this.joins(game, e.tx, e.ty, e.owner); if (e.style === 7) return m + 16 * ((e.tx * 7 + e.ty * 11 + ((e.tx * e.ty) >> 2)) % 3); // the barrier of felled trees has three pictures of every piece
+    const m = this.joins(game, e.tx, e.ty, e.owner, e.style === 7 ? null : this.feats.held()); if (e.style === 7) return m + 16 * ((e.tx * 7 + e.ty * 11 + ((e.tx * e.ty) >> 2)) % 3); // the barrier of felled trees has three pictures of every piece
     if (!e.built || !(m === 1 || m === 2 || m === 4 || m === 8)) return m;
     const map = game.map, X = (m === 1) - (m === 2), Y = (m === 4) - (m === 8), at = (a, b) => [e.tx + X * a + Y * b, e.ty + Y * a + X * b]; // a: tiles ahead, b: to the side
     const built = ([i, j]) => { const o = map.inside(i, j) && map.occ[map.idx(i, j)] && game.byId.get(map.occ[map.idx(i, j)]); return o && o.kind === 'building' && !o.dead; }, rock = ([i, j]) => !map.inside(i, j) || (map.steep && map.steep[map.idx(i, j)]);
@@ -898,7 +900,7 @@ export class Renderer {
       const f = sp.rise(e, look, w.n);
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
     }
-    if (!e.def.walkable) this.feats.wall(ctx, e, pic);
+    if (!e.def.walkable) this.feats.wall(ctx, e, pic); if (e.type === 'wall') this.feats.saw(e, look, (this.harm.get(e) || {}).bad || 0);
     if ((e.type === 'tower' || e.type === 'fort') && !e.lit && !e.dry) this.men.draw(this, ctx, this.game, e, pic);
     if (e.type === 'lookout' && e.built) this.men.lookout(this, ctx, this.game, e, pic);
     if (e.hp < e.maxHp) this.mending(ctx, e, now);
@@ -946,7 +948,8 @@ export class Renderer {
     }
     if (hurt < 0.66 && !e.def.walkable) { // smoke first, then one fire after the other; each stays where it has caught and grows there
       const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.look ?? e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
-      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size: size * doused(e, k), s: e.id * 7 + k * 3, k, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
+      const age = e.style || this.sprites.ages[e.owner] || 1, bare = masonry(e, age) && age > 2, stakes = masonry(e, age) && age === 2; // bare stone smokes where it was struck, but nothing burns there; on the wall of brick only the stakes do
+      const on = (bare ? [] : stakes ? (e.look > 15 ? [] /* torn off there */ : spots.slice(1, 2)) : spots.slice(0, e.def.line ? 1 : 5)).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size: size * doused(e, k), s: e.id * 7 + k * 3, k, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
       if (!e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n: on.length }); // its ruin burns on below the same places
       if (!e.def.line && this.more.house(ctx, e, spots, on, pic, wet)) return; // js/moments.js
       if (!on.length) smoke(ctx, e.sx + spots[0][0], e.sy + spots[0][1], 0.7 * wet, t, e.id * 7, 0.65);
@@ -1004,7 +1007,8 @@ export class Renderer {
   }
 
   drawRuin(ctx, r) {
-    const old = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1; this.more.black(ctx, r, old); if (this.feats.falling(ctx, r)) return;
+    if (r.heap) { this.feats.spill(ctx, r.heap, Math.max(0, Math.min(1, 1 - (r.heap.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)))); return; }
+    const old = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1; this.more.black(ctx, r, old); if (masonry(r) ? this.feats.wallFalls(ctx, r, old) : this.feats.falling(ctx, r)) return;
     const f = this.sprites.ruin(r);
     if (!f) { // a tent or a cart leaves no walls, only a black place in the grass; a heap of sandbags leaves nothing
       if (r.type !== 'camp' && r.type !== 'wagon') return; const w = r.size * 20, a = 0.5 * Math.min(1, r.t) * Math.max(0, Math.min(1, (RUIN_GONE - r.t) / 12));
@@ -1019,17 +1023,17 @@ export class Renderer {
   // Its fires come down with it (js/marks.js): u is 0 as long as it stands and 1 when they lie on the heap, where drawEmbers goes on.
   fallFire(ctx, r, u) {
     const was = this.burning.get(r.x + ',' + r.y), t = performance.now() / 1000; if (!was || r.type === 'farm') return;
-    for (let k = 0; k < was.n && k < was.spots.length; k++) { const [a, b, size] = was.spots[k], s = r.look * 5 + k * 3, x = a + (Math.max(-r.size * 15, Math.min(r.size * 15, a)) - a) * u, y = b + (Math.sin(s * 1.3) * r.size * 7 - 3 - b) * u; smoke(ctx, r.sx + x, r.sy + y - 8, 1.1 * size, t, s, 0.85); fire(ctx, r.sx + x, r.sy + y, size + (1 - size) * u, t, s); }
+    for (let k = 0; k < was.n && k < was.spots.length; k++) { const [a, b, size] = was.spots[k], s = r.look * 5 + k * 3, x = a + (Math.max(-r.size * 15, Math.min(r.size * 15, a)) - a) * u, y = b + (Math.sin(s * 1.3) * r.size * 7 - 3 - b) * u; smoke(ctx, r.sx + x, r.sy + y - 8, 1.1 * size, t, s, 0.85); const z = /^gate_/.test(r.type) && r.age > 1 ? size * (1 - u) /* the stones put it out */ : size + (1 - size) * u; if (z > 0.08) fire(ctx, r.sx + x, r.sy + y, z, t, s); }
   }
   // The heap burns out, then only smoulders.
   drawEmbers(ctx, r) {
-    if (/^(bags|trench)/.test(r.type)) return;
+    if (/^(bags|trench)/.test(r.type) || masonry(r)) return; // brick and stone do not burn
     if (r.type === 'camp' || kindOf(r) !== r.type) { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
-    const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0); this.more.ribs(ctx, r, r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1);
+    const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), cold = r.type === 'wall' || (/^gate_/.test(r.type) && r.age > 1) /* walls, and gates of brick and stone: only the wood among it smoulders */, n = cold ? 1 : Math.max(1 + r.size, was ? was.n : 0); this.more.ribs(ctx, r, r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1);
     for (let k = 0; k < n; k++) {
-      const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      const s = r.look * 5 + k * 3, at = !cold && was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * (cold ? 0.7 : 1.6) /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
-      if (left > 0) fire(ctx, x, y, (0.35 + 0.65 * left) * (r.type === 'farm' ? 0.55 : 1), t, s);
+      if (left > 0 && !cold) fire(ctx, x, y, (0.35 + 0.65 * left) * (r.type === 'farm' ? 0.55 : 1), t, s);
     }
   }
 
