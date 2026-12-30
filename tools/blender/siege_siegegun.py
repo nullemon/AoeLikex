@@ -4,6 +4,7 @@ from siege import *
 SETS = [('idle', 1), ('walk', 8), ('attack', 8), ('wind', 8)]; TIMES = {'attack': 1.28, 'wind': 6.0}
 BZ, GOLD, OLD = hue('#b9782f'), hue('#eab550'), hue('#6d431d')
 MUZ, AXIS = 1.62, .98      # the mouth of the gun, and how high its axis lies
+FLEECE = hue('#e9dfc8')
 BACK = [0, 0, -.10, -.26, -.36, -.40, -.40, -.34, -.25, -.15, -.06, 0]      # the gun rolls back, and is pushed forward again
 
 
@@ -51,8 +52,11 @@ class Unit(Machine):
         for k, (x, y, z) in enumerate(((0, 0, .15), (.32, .02, .15), (.16, .28, .15), (.16, .11, .40))): boulder(self.heap, (x, y, z), .165, k)
         for x, y in ((-1.9, .1), (-1.62, .36)): K.W.lathe((x, y, 0), (0, 0, 1), [(0, .001, TEAK), (0, .17, TEAK), (.10, .20, OAK), (.24, .21, OAK), (.38, .19, TEAK), (.46, .17, PALE), (.46, .001, PALE)], 14); [K.S.lathe((x, y, z), (0, 0, 1), [(0, .20, IRON), (.01, .215, IRON * 1.6), (.05, .215, IRON * 1.6), (.06, .20, IRON)], 14) for z in (.06, .33)]
         K.done(); self.ball_ = boulder(self.root, (0, 0, 0), .165, 1); self.rod = joint(self.root); K = Parts(self.rod); K.W.tube([(0, 0, 0), (1.95, 0, 0)], .028, PALE, 8); K.W.lathe((0, 0, 0), (1, 0, 0), [(-.02, .001, OAK), (-.02, .10, OAK), (.14, .10, OAK), (.16, .03, OAK)], 12); K.B.tube([(.62, 0, 0), (.72, 0, 0)], .036, D['team'], 8); K.done()
+        self.mop = joint(self.root); K = Parts(self.mop); K.W.tube([(0, 0, 0), (1.95, 0, 0)], .028, PALE, 8); K.B.lathe((0, 0, 0), (1, 0, 0), [(-.03, .001, FLEECE), (-.02, .085, FLEECE), (.05, .115, FLEECE), (.16, .115, FLEECE * .9), (.26, .10, FLEECE), (.29, .03, FLEECE * .7)], 12); K.B.tube([(.62, 0, 0), (.72, 0, 0)], .036, D['team'], 8); K.done()      # the wet sponge of fleece
 
     def pose(self, anim, i, n, d):
+        self.show(self.mop, False)
+        if anim in ('attack', 'wind'): return self.moments(i + 8 * (anim == 'wind'), d)
         if anim in ('attack', 'wind'): i = ((0, 1, 2, 3, 5, 7, 8, 10) if anim == 'attack' else (0, 1, 2, 3, 4, 8, 9, 11))[i]      # eight of the twelve steps, to spare the memory
         self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); at_, wd, wk = anim == 'attack', anim == 'wind', anim == 'walk'; g = self.G; bx = BACK[i] if at_ else 0; L = self.fresh(); hide = lambda o, h: setattr(o, 'hide_render', h)
         self.car.location = (bx * g, 0, 0); self.car.rotation_euler = (0, R(-1.6 if at_ and i == 2 else 0), 0); self.gun.rotation_euler = (0, R(-4), 0)
@@ -89,4 +93,96 @@ class Unit(Machine):
         # the master gunner gives the sign
         if at_ and i in (1, 2, 3, 4): put('sg_head', -.10, 1.95, 60, cower, *ears(-.10, 1.95, 60))
         else: put('sg_head', .35, 1.72, 0, {**EASE, 'sp': 2, 'hy': 0}, V((.62, 1.56, 1.72)) if at_ and i == 0 else V((.86, 1.60, 1.36)), V((.38, 1.98, .84)))
+        L.done(); bpy.context.view_layer.update()
+
+    # ---------------------------------------------------------------- the three moments of a shot (docs/next-work-17-laptop.md, the owner: anticipation, execution, recovery, each with a key pose)
+    # attack: 0 the match comes down, everybody turns away. 1 KEY: match on the vent, all crouch, hands over their ears. 2 the shot (0.32 s, as the game counts it). 3 KEY: the gun far back, its mouth down, the crew pressed back.
+    #         4 the mouth comes up. 5 they uncurl. 6, 7 KEY: two stand up and look where the ball went.
+    # wind:   0 sponge. 1 the ball is brought. 2 into the mouth. 3, 4 ramrod. 5, 6 KEY: all push the gun home. 7 make ready: the gunner raises the match, the others step aside.
+    ROLL = [0, 0, -.24, -.60, -.72, -.70, -.68, -.68, -.68, -.68, -.68, -.68, -.68, -.44, -.16, 0]
+    PITCH = [-4, -4, 0, 3, -8.5, -5.5, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4]      # below 0: the mouth is up
+
+    def moments(self, f, d):
+        self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); g, bx, L = self.G, self.ROLL[f], self.fresh(); at_, W = f < 8, f - 8; hide = lambda o, h: setattr(o, 'hide_render', h)
+        self.car.location = (bx * g, 0, 0); self.car.rotation_euler = (0, R({2: .6, 3: 1.2, 4: -.8}.get(f, 0)), 0); self.gun.rotation_euler = (0, R(self.PITCH[f]), 0)
+        for w in self.wheels: w.rotation_euler = (0, R(bx / .34 * 57.3), 0)
+        for o in (self.fire, self.jet): self.show(o, False)      # fire, smoke and light are the game's (js/marks.js)
+        self.show(self.heap, True); self.heap.location = (.30, -1.70, 0); hide(self.ball_, True); self.show(self.rod, True); B = bx * g; mx = MUZ * g + B; back = Matrix.Rotation(R(45 * d), 4, 'Z')
+
+        def man(k, x, y, turn, pose, hands=None, item='none', pull=(0, 0, 0)):
+            """hands: 'ears', 'shade' (the right one over the eyes), or what they hold: (right, left), either may be None."""
+            q = {**WORK, **pose}
+            if isinstance(hands, str):
+                self.put(k, x, y, turn, d, 'attack', 0, q, item=item); bpy.context.view_layer.update(); H = back @ self.men[k]['head'].matrix_world; c = H @ V((.015, 0, .075)); fw, lf = [(H.to_3x3() @ V(v)).normalized() for v in ((1, 0, 0), (0, 1, 0))]
+                hands = (c - lf * .115 - fw * .01, c + lf * .115 - fw * .01) if hands == 'ears' else (c + fw * .14 - V((0, 0, .005)) - lf * .045, hips(x, y, turn)[1])
+            self.put(k, x, y, turn, d, 'attack', 0, q, *(hands or (None, None)), item=item)
+        hush = lambda s, **w: dict(sp=16 + 26 * s, head=10 + 18 * s, dz=.04 + .20 * s, gL=(.15, .10, 0), gR=(-.17 - .06 * s, -.10, 0), tL=4, vR=(.15, -1, .25), vL=(.15, 1, .25), **w)      # s: how low he crouches
+        blown = lambda s: {**hush(1), 'sp': 42 + 8 * s, 'dz': .24 + .06 * s, 'gR': (-.30, -.12, 0), 'gL': (.22, .13, 0), 'head': 34}
+        def hips(x, y, turn, both=True): q = Matrix.Rotation(R(turn), 3, 'Z'); a, b = [V((x, y, .90)) + q @ V((.05, e * .20, 0)) for e in (-1, 1)]; return (a if both else None, b)
+        tall = dict(EASE, sp=-3, head=-8, foot=1); shove = lambda s: dict(sp=40 + 4 * s, head=-26, dz=.13, gL=(.30, .09, 0) if s else (-.42, .09, 0), gR=(-.42, -.09, 0) if s else (.30, -.09, 0), vR=(-.3, -1, -.5), vL=(-.3, 1, -.5))
+        out = {2: .16, 3: .30, 4: .32, 5: .24}.get(f, 0)      # how far the blast has pressed them away
+        flat = lambda o, x, y: (setattr(o, 'location', V((x, y, .06))), setattr(o, 'rotation_euler', (0, 0, 0)))
+        flat(self.rod, .80, -3.0); vent = V((-1.02 * g + B, 0, AXIS * g + .27 * g + .04))
+
+        # ---- the gunner with the burning match
+        fx = -1.02 * g - .16
+        def gunner(x, y, turn, pose, hand, tip, left=None):
+            q = Matrix.Rotation(R(-turn), 3, 'Z'); man('sg_fire', x, y, turn, {**pose, 'ax': tuple(q @ (V(tip) - V(hand)).normalized())}, (V(hand), left), 'linstock')
+        if f == 15: gunner(fx - .34, 1.24, -72, dict(sp=-2, dz=.01, head=-4), (fx - .22, .98, 1.86), (vent.x - .06, .62, 2.6), hips(fx - .34, 1.24, -72)[1])
+        elif f == 0: gunner(fx - .32, 1.08, -70, dict(sp=12, dz=.02, head=2), (fx - .16, .60, 1.94), (vent.x, .06, 1.98))
+        elif f == 1: gunner(fx - .34, 1.06, -70, dict(sp=18, dz=.04, head=20, hy=-50), (fx - .20, .56, 1.86), vent)
+        elif f in (2, 3): s = f - 2; gunner(fx - .30 - .10 * s, 1.44 + .18 * s, -70, dict(sp=-14 - 8 * s, dz=.10 + .04 * s, head=-6, hy=40, gR=(-.34, -.10, 0), gL=(.16, .12, 0)), (fx - .30, 1.12 + .2 * s, 1.72), (fx - .10, .80 + .3 * s, 2.3), V((fx + .02 - .1 * s, 1.18 + .16 * s, 1.50)))
+        elif f in (4, 5): gunner(fx - .36, 1.62 - .06 * (f - 4), -60, dict(sp=6 - 4 * (f - 4), dz=.12 - .06 * (f - 4), head=4), (fx - .10, 1.42, 1.25), (fx - .02, 1.36, 2.2))
+        elif f in (13, 14): s = f - 13; wx = -.96 * g + B; gunner(wx - .80, 1.16, 0, shove(s), (wx - .72, 1.42, 1.06), (wx - .80, 1.50, 2.0), V((wx - .24, .98, .72)))
+        else: gunner(fx - .30, 1.50, -40, dict(EASE, sp=0), (fx - .02, 1.30, .98), (fx + .02, 1.28, 2.0))
+
+        # ---- the master gunner on the left: he gives the sign, and afterwards he looks after the ball
+        if f == 15: man('sg_head', .30, 1.80, 20, tall, (V((.44, 1.66, 1.95)), V((.32, 2.06, .84))))
+        elif f == 0: man('sg_head', .15, 1.88, 70, hush(.45), 'ears')
+        elif f == 1: man('sg_head', .10, 1.92, 95, hush(1), 'ears')
+        elif f in (2, 3, 4): man('sg_head', .10 - out * .3, 1.92 + out, 95, blown(f in (3, 4)), 'ears')
+        elif f == 5: man('sg_head', .10, 2.14, 50, hush(.35), 'ears')
+        elif f == 6: man('sg_head', .20, 2.06, 8, dict(tall, sp=2), 'shade')
+        elif f == 7: man('sg_head', .30, 2.02, 0, tall, 'shade')
+        elif f in (13, 14): s = f - 13; wx = .62 * g + B; man('sg_head', wx - .78, 1.14, 0, shove(1 - s), (V((wx - .26, .86, .76)), V((wx - .22, 1.02, .62))))
+        else: man('sg_head', .35, 1.72, 0, {**EASE, 'sp': 2, 'hy': 0}, (V((.86, 1.60, 1.36)), V((.38, 1.98, .84))))
+
+        # ---- the man with the balls
+        if f in (0, 15): man('sg_ball', .42, -2.30, -100 if f == 0 else -60, hush(.45 if f == 0 else .05), 'ears')
+        elif f == 1: man('sg_ball', .40, -2.34, -100, hush(1), 'ears')
+        elif f in (2, 3, 4): man('sg_ball', .40 - out * .4, -2.34 - out, -100, blown(f in (3, 4)), 'ears')
+        elif f == 5: man('sg_ball', .40, -2.52, -50, hush(.35), 'ears')
+        elif f == 6: man('sg_ball', .62, -2.36, -8, dict(tall, sp=2), 'shade')
+        elif f == 7: man('sg_ball', .72, -2.30, 0, tall, 'shade')
+        elif W in (0, 1, 2):
+            T = (((.62, -1.42, .74), .62, -1.86, 90, dict(sp=26, head=4)), ((mx + .02, -1.02, 1.00), mx + .02, -1.44, 90, dict(sp=2, gL=(.22, .09, 0), gR=(-.26, -.09, 0))), ((mx + .20, -.18, AXIS * g + .06), mx + .22, -.70, 90, dict(sp=16)))
+            p, x, y, turn, q = T[W]; hide(self.ball_, False); self.ball_.location = p; c = V(p); man('sg_ball', x, y, turn, q, (c + V((.16, -.05, -.05)), c + V((-.16, -.05, -.05))))
+        elif f in (13, 14): s = f - 13; wx = .62 * g + B; man('sg_ball', wx - .78, -1.14, 0, shove(s), (V((wx - .22, -1.02, .62)), V((wx - .26, -.86, .76))))
+        else: man('sg_ball', .66, -2.20, 40, dict(EASE, sp=4), hips(.66, -2.20, 40))
+
+        # ---- the rammer: sponge, then ramrod
+        def rodwork(o, s): tip = V((mx + .30 - 1.15 * s, 0, AXIS * g + .10 + .05 * (1 - s))); x = V((.985, -.17, -.02)).normalized(); self.show(o, True); o.location = tip; o.rotation_euler = x.to_track_quat('X', 'Z').to_euler(); a = tip + x * 1.45; man('sg_ram', a.x + .32, a.y - .10, 180, dict(sp=10 + 22 * s, dz=.06 + .06 * s, head=-6), (a + x * .20, a - x * .22))
+        if f == 15: man('sg_ram', 1.72, -1.84, -90, hush(.05), 'ears')
+        elif f == 0: man('sg_ram', 1.62, -1.84, -120, hush(.45), 'ears')
+        elif f == 1: man('sg_ram', 1.55, -1.88, -120, hush(1), 'ears')
+        elif f in (2, 3, 4): man('sg_ram', 1.55 - out * .2, -1.88 - out, -120, blown(f in (3, 4)), 'ears')
+        elif f == 5: man('sg_ram', 1.52, -2.12, -120, hush(.75), 'ears')
+        elif f in (6, 7): h = V((1.60, -1.62, 0)); self.show(self.mop, True); self.mop.location = h + V((0, 0, 2.02)); self.mop.rotation_euler = (0, R(90), 0); man('sg_ram', 1.58, -1.96, 95, dict(sp=8 - 4 * (f - 6), dz=.05), (h + V((0, 0, 1.10)), h + V((0, 0, .82))))
+        elif W == 0: rodwork(self.mop, 1.)
+        elif W in (3, 4): rodwork(self.rod, .30 if W == 3 else 1.)
+        elif f in (13, 14): s = f - 13; wx = -.96 * g + B; man('sg_ram', wx - .78, -1.14, 0, shove(1 - s), (V((wx - .22, -1.02, .62)), V((wx - .26, -.86, .76))))
+        else: h = V((mx + .62, -1.34, 0)); self.rod.location = h + V((0, 0, .12)); self.rod.rotation_euler = (0, R(-90), 0); man('sg_ram', mx + .58, -1.66, 100, dict(EASE, sp=4), (h + V((0, 0, 1.10)), h + V((0, 0, .82))))
+
+        # ---- the two with the levers behind: aside before the gun comes back, then they hold it and heave
+        for k, y in (('sg_l1', .74), ('sg_l2', -.74)):
+            e = 1 if y > 0 else -1; x0 = -1.66 * g + B; lie = lambda: L.bar(V((-3.05 - B, 1.02 * e, .05)) / g, V((-2.15 - B, 1.12 * e, .05)) / g, .032, .032, PALE)
+            if f == 15: man(k, -2.66, 1.34 * e, 75 * e, hush(.05), 'ears'); lie()
+            elif f == 0: man(k, -2.62, 1.46 * e, 95 * e, hush(.45), 'ears'); lie()
+            elif f == 1: man(k, -2.62, 1.54 * e, 105 * e, hush(1), 'ears'); lie()
+            elif f in (2, 3, 4): man(k, -2.62 - out * .7, (1.54 + out * .8) * e, 105 * e, blown(f in (3, 4)), 'ears'); lie()
+            elif f == 5: man(k, -2.80, 1.66 * e, 80 * e, hush(.7), 'ears'); lie()
+            elif f == 6: man(k, -2.90, 1.60 * e, 20 * e, hush(.1), hips(-2.90, 1.60 * e, 20 * e)); lie()
+            else:
+                go_ = f in (13, 14); s = (f - 13 if e > 0 else 14 - f) if go_ else .2; top = V((x0 - .22, y * g, 1.02 - .12 * s)); foot = V((x0 + .52, y * g * .92, .16)); q = shove(int(s)) if go_ else dict(sp=20, dz=.08)
+                L.bar(foot / g - V((bx, 0, 0)), (top + (top - foot) * .12) / g - V((bx, 0, 0)), .032, .032, PALE); man(k, x0 - .62 - .08 * go_, y * g, 0, q, (top + V((.02, -.05, 0)), top.lerp(foot, .22) + V((0, .05, 0))))
         L.done(); bpy.context.view_layer.update()
