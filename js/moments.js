@@ -1,6 +1,6 @@
 // Three more great moments, each with a before, an act and an after, and with its marks on the subject, in the light and on the ground: a house that burns, matchlock men who fire, boats that shoot and sink.
 // Pictures: tools/blender/moments/fire3.py, tools/blender/boatlost.py (assets/moments/embers.png, assets/sprites/<boat>_lost.png). Only for the eye: nothing here changes the game, and everything has a fixed upper number.
-import { TILE_W, TILE_H } from './data.js';
+import { TILE_W, TILE_H, UNITS } from './data.js';
 import { freshJson, freshImage, later, owe } from './fresh.js';
 import { smoke, holeFire, sheetOf } from './fx.js';
 
@@ -126,13 +126,14 @@ export class Moments {
     for (let k = 0; k < 5; k++) this.M.puff(x + rand(-0.1, 0.1), y + rand(-0.1, 0.1), { z: rand(0.1, 0.5) * size, vz: rand(1.2, 3) * size, vx: rand(-0.3, 0.3), vy: rand(-0.3, 0.3), drag: 2.6, at: this.M.clock + rand(0.04, 0.14), life: rand(0.7, 1.1), size: rand(0.35, 0.6) * size, alpha: 0.34 }); return true;
   }
   // A boat is lost (js/boatview.js, goingDown): she leans, breaks amidships, and bow and stern go down. False: no pictures of it.
-  lost(ctx, c, sx, sy) {
-    const S = this.R.sprites, name = c.type + '_lost'; if (!this.cells || !S.man.units[name]) return false; const there = S.there(name), t = c.t, lean = 0.75; if (!there && t < 0.1) return false;
+  // name: her pictures, furled: whether her sails were furled. A small boat (the Fishing Boat) does not break: she fills and tips over.
+  lost(ctx, c, sx, sy, name, furled) {
+    const S = this.R.sprites, long = UNITS[c.type].long, far = long < 4 ? 0.8 : long > 6.5 ? 2.5 : 1.7; if (!this.cells || !S.man.units[name]) return false; const there = S.there(name), t = c.t, lean = 0.75; if (!there && t < 0.1) return false;
     let q = this.sunk.get(c); if (!q) { this.sunk.set(c, (q = {})); if (t > 1) q.crack = q.end = 1; } const a = c.dir * Math.PI / 4;
-    if (t > lean && !q.crack) { q.crack = 1; this.water(c.x - Math.cos(a) * 0.4, c.y - Math.sin(a) * 0.4, 0.75); this.ring(c.x, c.y, 1.5, 0.2); }
-    if (t > SINKS - 0.5 && !q.end) { q.end = 1; for (const s of [1, -1]) this.ring(c.x + Math.cos(a) * 1.7 * s, c.y + Math.sin(a) * 1.7 * s, 1.1, s > 0 ? 0 : 0.25); }
+    if (t > lean && !q.crack) { q.crack = 1; if (long < 4) this.ring(c.x, c.y, 0.9, 0.2); else this.water(c.x - Math.cos(a) * 0.4, c.y - Math.sin(a) * 0.4, 0.75); if (long >= 4) this.ring(c.x, c.y, 1.5, 0.2); }
+    if (t > SINKS - 0.5 && !q.end) { q.end = 1; for (const s of [1, -1]) this.ring(c.x + Math.cos(a) * far * s, c.y + Math.sin(a) * far * s, long < 4 ? 0.7 : 1.1, s > 0 ? 0 : 0.25); }
     if (t >= SINKS + 0.3) return true; const pic = (n, i, m) => S.unitFrame(n, c.owner, c.dir, 'die', ((i + 0.5) / m) * 0.5, undefined, c), put = (f, k = 1) => { if (f) { ctx.globalAlpha = k; this.R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1; } };
-    if (t < lean) { const u = ease(t / lean), side = Math.cos(a) + Math.sin(a) > 0 ? 1 : -1; ctx.save(); ctx.transform(1, 0, -side * 0.10 * u, 1, side * 0.10 * u * sy, u * 3); put(c.type === 'galbat' ? S.unitFrame(c.type, c.owner, c.dir, 'idle', 0, undefined, c) : pic(c.type, 0, S.man.units[c.type].anims.die[1])); /* a galbat fights with her sail furled */ ctx.restore(); return true; }
+    if (t < lean) { const u = ease(t / lean), side = Math.cos(a) + Math.sin(a) > 0 ? 1 : -1; ctx.save(); ctx.transform(1, 0, -side * 0.10 * u, 1, side * 0.10 * u * sy, u * 3); put(furled ? S.unitFrame(c.type, c.owner, c.dir, 'idle', 0, undefined, c) : pic(c.type, 0, S.man.units[c.type].anims.die[1])); ctx.restore(); return true; }
     const n = S.man.units[name].anims.die[1], v = ((t - lean) / (SINKS - lean)) ** 0.9 * n, i = Math.min(n - 1, Math.floor(v)), g = v - i, f = pic(name, i, n); if (!f) return !!there; ctx.save(); if (i < n - 1) ctx.translate(0, g * 3);
     put(f, i === n - 1 ? Math.max(0, 1 - Math.max(0, g - 0.3) * 1.4) : 1); if (i < n - 1 && g > 0.45) { ctx.translate(0, -3); put(pic(name, i + 1, n), (g - 0.45) / 0.55); } ctx.restore(); return true;
   }
