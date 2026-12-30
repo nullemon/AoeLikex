@@ -1,3 +1,5 @@
+**STOPPED on 30 December, 21:10 UTC: the owner refused this trailer. `docs/next-work-25-cinema.md` replaces it. Do not film anything of this order.**
+
 # Order 22: the trailer, new from the ground up
 
 From the main account, 30 December, 20:00 UTC. The owner has watched the trailer: *"Honestly, the trailer is a mess. The voices are all over ... random sound stopping everywhere. We are using some of the old clips. When you break the wall the animation looks really bad. When the gunmen shoot, the entire enemy line should fall down ... that's cinematic. Maybe some loud noise like prahar or attack in Hindi. The shell sound gets cut off. It doesn't have the stuff from our intro, like the gate opening, the running, the flag, that was really good. It should make people play."* He is right in every point. **Do not mend the old cut. Make a new one.**
