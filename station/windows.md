@@ -118,3 +118,31 @@ Not looked at: the new water (no river or sea in my pictures); and as for Versio
 Built by "Teaser shots recording". 1060 MB. It calls itself 0.107.0 (set only in my copy; the branch says 0.106.0). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens, the land in view is bright; the owner's folder is unchanged.
 Pictures a second, one run each, nothing else running: new match 177; the 45-minute town in the rain 71 standing (slowest 1 % 30 ms, longest 53), 110 moving (27 ms, longest 55).
 Not looked at: known land out of sight (the lighter veil), gathering clouds, the new water; and as for Version 105.
+
+## Version 110 (8663d32f), 31 December, about 00:30
+
+Built by the laptop account from exactly this commit. 1079 MB: game 754, Electron 325. It calls itself 0.110.0 (set only in my copy; `package.json` on the branch says 0.108.0). The program is now `LegendsOfIndia.exe`, in `dist\LegendsOfIndia-win`; the old `AgeOfIndia-win` (107) still lies beside it. `build.mjs` says "version marks are old"; not looked into (`stamp.py --check` was not run by hand).
+
+**This time everything ran hidden.** In the test copy only, two lines of `main.js` were changed: the window is fully transparent and never takes the focus, and the test keys go in through the program itself. The program for the owner is not changed. So these are not quite the tests of 107: see "not tested".
+
+**The old saves come along: good.** The owner's whole real folder (saved with 107 or older) was copied to the old name of the test copy. At the first start it was moved to the new name, the old name was gone, there was no film, the menu said "Continue, Palkhed, 13:00", and the battle opened and went on. After closing and starting again it was still there (13:03). **The owner's own folder is unchanged (same checksum before and after) and has not been moved: that happens when the owner first starts 110.**
+
+| Test | Result |
+|---|---|
+| start, menu, "Version 110, 30 December" | good |
+| F11, Alt+Enter, remembered window | good |
+| Ctrl+R, Ctrl+W, F5, F12, Ctrl +, Ctrl+P, Alt+Left | good: nothing happens |
+| second copy | good: ends after 0.2 s |
+| new match | good |
+| closing in a battle (the message Windows sends for the cross and Alt+F4) | good: asks; *Back* and *Quit* do what they say |
+| *Continue* | good: same game time, same volumes |
+| killed 11 s after a save | good: the save is there and opens |
+| the 45-minute town of about Version 87 (225 buildings, 144 people, rain) | opens |
+| connection to another computer | none at one look |
+| errors | none in any run |
+
+Pictures a second, one run each, invisible window: new match 165 (slowest 1 % 15 ms, longest 29); the 45-minute town 92 standing (22 ms, longest 47), 155 moving (21 ms, longest 48). No picture over 50 ms. An invisible window may be faster than a visible one, so do not compare these with the numbers of 107.
+
+**Not tested:** Alt+Tab (away and back), the white flash at the start, real key presses on the keyboard, Ctrl+wheel and the mouse's "back" button (all tested with 107, not possible hidden); the new siege machines, fire and sinking boats inside the program; sound by ear; ten minutes of play; the icon by eye; a second screen; Steam.
+
+**Good to know:** after 110 has been started once, 107 no longer finds the saves, because they lie in the new folder. If 107 is started all the same, it makes an empty old folder; 110 does not look at that one any more. What happens when Windows does not allow the move (the code then goes on with the old folder) was not tried.
