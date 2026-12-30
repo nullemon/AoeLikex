@@ -7,7 +7,7 @@ Rain is drops here, not noise: every drop has its own strength, colour, distance
 and of strength between the ears; added up to one channel it stays whole. sky() says how hard it rains; all layers follow it, the gutter some seconds later.
 The music: a low bamboo flute and one long plucked string in Megh, the raga of the rains (S mR mRP nmP nS; it rests on Re, and Re is touched from Ma).
 """
-import json, multiprocessing as mp, subprocess, sys, time
+import json, multiprocessing as mp, os, subprocess, sys, time
 import numpy as np
 from numba import njit
 from scipy.fft import irfft, rfft
@@ -116,14 +116,14 @@ def thunder(n, plan):
     """6. Far and deep. A long flash is heard bit by bit, the near end first: several rolls, each softer in its beginning than a drum, wandering from one side to the other."""
     out = np.zeros((n, 2))
     for at, secs, way, v, *away in plan:
-        away = away[0] if away else 0.; m = int((secs + 3) * SR); t = np.arange(m) / SR; a = np.zeros(m); b = np.zeros(m); k = r.integers(3, 6); fade = r.uniform(6, 10); u = np.r_[0, np.sort(r.uniform(2.2, max(3.5, secs - fade), k - 1))]; g = r.uniform(.5, .9, k); g[0] = r.uniform(.85, 1.); g[1] = 1.
+        away = away[0] if away else 0.; m = int((secs + 3) * SR); t = np.arange(m) / SR; a = np.zeros(m); b = np.zeros(m); k = r.integers(3, 6); fade = r.uniform(6, 10); u = np.r_[0, np.sort(r.uniform(2.2, max(3.5, secs - fade), k - 1))]; g = r.uniform(.45, .8, k); g[0] = 1.; g[1] = .9
         for q, w in zip(u, g):      # each roll swells up, no crack, and overlaps the next
-            d = t - q; up, down = r.uniform(1.8, 2.6) if q == 0 else r.uniform(1.4, 2.6), r.uniform(2.6, 4.2); e = w * np.clip(d / up, 0, 1) ** 2 * (3 - 2 * np.clip(d / up, 0, 1)) * np.exp(-np.maximum(0, d - up) / down); a += e; b += e * np.exp(-np.maximum(0, d) / 2.5)
+            d = t - q; up, down = r.uniform(2.2, 2.8) if q == 0 else r.uniform(1.4, 2.6), r.uniform(2.6, 4.2); e = w * np.clip(d / up, 0, 1) ** 2 * (3 - 2 * np.clip(d / up, 0, 1)) * np.exp(-np.maximum(0, d - up) / down); a += e; b += e * np.exp(-np.maximum(0, d) / 2.5)
         end = np.clip((secs + 3 - t) / fade, 0, 1) ** 1.6; a *= end; b *= end * (1 - away)
         rough = lambda per, sd: np.exp(sd * np.interp(t, np.arange(0, secs + 4, per), r.standard_normal(len(np.arange(0, secs + 4, per)))))
         x = noise(m, .55); low = unit(shape(x, both(hi(28, 2), lo(95, 2)))); mid = unit(shape(x, both(hi(70, 1), lo(210, 2)))); top = unit(shape(noise(m, .3), both(hi(160), lo(420, 2)))); side = np.interp(t / secs, [0, 1], [-.75, .75] if way > 0 else [.75, -.75]); pan = np.stack([np.cos((side + 1) * np.pi / 4), np.sin((side + 1) * np.pi / 4)], 1) * 1.35
-        body = unit(shape(noise(m, .4), both(hi(240, 2), lo(620, 1), lo(1500, 1)))); tumble = np.interp(t, np.arange(0, secs + 4, .13), r.gamma(1.6, 1 / 1.6, len(np.arange(0, secs + 4, .13)))) ** .7      # what a small loudspeaker can still give: the tumbling above the rumble
-        y = (low * (a * rough(.6, .16))[:, None] + (.8 - .55 * away) * mid * (a * rough(.4, .18))[:, None] + (.62 - .5 * away) * body * (b * tumble)[:, None] + .45 * top * (b * rough(.3, .2))[:, None]) * pan
+        body = unit(shape(noise(m, .4), both(hi(240, 2), lo(800, 1), lo(1800, 1)))); tumble = np.interp(t, np.arange(0, secs + 4, .13), r.gamma(1.6, 1 / 1.6, len(np.arange(0, secs + 4, .13)))) ** .7      # what a small loudspeaker can still give: the tumbling above the rumble
+        y = (.36 * low * (a * rough(.6, .16))[:, None] + (.62 - .3 * away) * mid * (a * rough(.4, .18))[:, None] + (3.4 - 2.4 * away) * body * (b * tumble)[:, None] + 1.3 * top * (b * rough(.3, .2))[:, None]) * pan
         i = int(at * SR); np.add.at(out, (i + np.arange(m)) % n, y / np.abs(y).max() * v)
     return out + .30 * unit(room(out, 2.8, 700, .06)) * np.sqrt((out ** 2).mean())
 
@@ -212,20 +212,22 @@ def ten_minutes(n):
     """Three waves of rain, none like another; once, before the seventh minute, hardly more than the drops from the eaves; nine thunders, five near and four far; five phrases; and round again."""
     sky = -.14 + .24 * wander(n, 9, 50) + .70 * bump(n, 98, 34, 30, 12) + .84 * bump(n, 214, 52, 52, 30) + .62 * bump(n, 486, 13, 27, 9) - 1.6 * bump(n, 388, 30, 30, 14)
     gust = .42 * wander(n, 6, 25) + .9 * bump(n, 90, 6, 9, 2) + 1.3 * bump(n, 205, 7, 11, 3) + 1. * bump(n, 480, 4, 8, 1) - .5 * bump(n, 388, 24, 26, 14) - .1
-    return dict(sky=sky, gust=gust, thunder=[(12, 17, 1, .95), (90, 15, -1, .5, .5), (134, 18, -1, .9), (214, 19, 1, 1.), (286, 15, -1, .5, .5), (350, 17, 1, .85), (408, 16, -1, .3, .8), (476, 19, -1, 1.), (530, 15, 1, .5, .5)], frogs=[(136, 157), (366, 430), (524, 542)], bell=[], music=[(42, 0), (161, 1), (314, 2), (438, 3), (550, 4)])
-LEVEL = dict(far=-7.5, leaves=-4.5, roof=-8., eaves=-13., gutter=-15.5, thunder=-5.5, life=-22., music=-11.5)      # of each layer against the whole, dB (its own average over the ring); the music: against the rain of its own seconds
+    return dict(sky=sky, gust=gust, thunder=[(12, 17, 1, .95), (90, 15, -1, .5, .5), (134, 18, -1, .9), (214, 19, 1, 1.5), (286, 15, -1, .5, .5), (350, 17, 1, .85), (408, 16, -1, .3, .8), (476, 19, -1, 1.), (530, 15, 1, .5, .5)], frogs=[(136, 157), (366, 430), (524, 542)], bell=[], music=[(42, 0), (161, 1), (314, 2), (438, 3), (550, 4)])
+LEVEL = dict(far=-7.5, leaves=-4.5, roof=-8., eaves=-13., gutter=-15.5, thunder=-3.5, life=-22., music=-11.5)      # of each layer against the whole, dB (its own average over the ring); the music: against the rain of its own seconds
 
 def layer(q):
     global r
-    t = time.time(); r = np.random.default_rng(2312 + q[1]); x = WORK[q[0]](); x = (x if q[0] == 'music' else unit(x)).astype(np.float32); print(q[0], '%.0f s' % (time.time() - t), file=sys.stderr, flush=True); return x
+    t = time.time(); r = np.random.default_rng(2312 + q[1]); keep = os.environ.get('KEEP') and f"{os.environ['KEEP']}/{q[0]}.npy"      # KEEP=folder: layers once worked out are taken from there (delete the file of one that was changed)
+    if keep and os.path.exists(keep): return np.load(keep)
+    x = WORK[q[0]](); x = (x if q[0] == 'music' else unit(x)).astype(np.float32); keep and np.save(keep, x); print(q[0], '%.0f s' % (time.time() - t), file=sys.stderr, flush=True); return x
 def main(path, secs=600, only=None):
     n = int(secs * SR); p = ten_minutes(n); sky, gust = p['sky'], p['gust']
-    second = lambda x: [round(float(v), 3) for v in x[::SR]]; json.dump(dict(rain=second(np.clip(.52 + .40 * sky, .03, 1)), gust=second(np.clip(gust, 0, 1.5)), flash=[[q[0] - (1.4 if len(q) < 5 else 3.), round(q[3] * (1 - (q[4] if len(q) > 4 else 0)), 2)] for q in p['thunder']]), open(path + '.sky.json', 'w'))      # for the picture
+    second = lambda x: [round(float(v), 3) for v in x[::SR]]; json.dump(dict(rain=second(np.clip(.52 + .40 * sky, .03, 1)), gust=second(np.clip(gust, 0, 1.5)), flash=[[q[0] - (1.4 if len(q) < 5 else 3.), round(min(1., q[3]) * (1 - (q[4] if len(q) > 4 else 0)), 2)] for q in p['thunder']]), open(path + '.sky.json', 'w'))      # for the picture
     make = dict(far=lambda: far(n, sky), leaves=lambda: leaves(n, sky, gust), roof=lambda: roof(n, sky), eaves=lambda: eaves(n, sky), gutter=lambda: gutter(n, sky), thunder=lambda: thunder(n, p['thunder']), life=lambda: life(n, sky, gust, p['frogs'], p['bell']), music=lambda: music(n, p['music']))
     mix, wet = np.zeros((n, 2)), np.zeros((n, 2)); SEND = dict(far=0, leaves=.16, roof=.12, eaves=.13, gutter=.22, thunder=0, life=.2, music=0); stems = {}
     global WORK
     WORK = make; names = [k for k in make if not only or k in only]
-    with mp.get_context('fork').Pool(3) as pool:      # each layer has its own chances: one can be changed without moving the others
+    with mp.get_context('fork').Pool(int(os.environ.get('WAYS', 3))) as pool:      # each layer has its own chances: one can be changed without moving the others
         for name, x in zip(names, pool.map(layer, [(k, list(make).index(k)) for k in sorted(names, key=names.index)], chunksize=1)):
             if name == 'music':      # each phrase under the rain of its own seconds
                 for at, _ in p['music']: a = int((at - 8) * SR); w = np.arange(a, a + 50 * SR) % n; g = np.sqrt((mix[w[8 * SR:28 * SR]] ** 2).mean()) if len(names) > 1 else 1; x[w] *= g
