@@ -61,31 +61,3 @@ export function atGate(R, ctx, game, e, t) {
   const x = e.sx + (e.w > e.h ? -45 : 45), y = e.sy - 124; // the top of the bastion (tools/blender/basalt_gate.py: TW)
   R.blit(ctx, { ...p, sh: SHORT, ay: SHORT - 1 }, x, y); R.blit(ctx, f, x, y - (SHORT - 3) / PIXEL);
 }
-
-// Only the leader of a side has a flag over him; the others keep their light and their name. Who leads: the highest rank there is on that side now.
-// Several of the same rank all lead, but where they stand close together only the first of them (rank, strength, age) shows it.
-const RANK = { shivaji: 4, shivajirides: 4, pratap: 4, sanga: 4, sangascars: 4, hammira: 4, prithviraj: 4, samudragupta: 4, chandragupta: 4, chandraguptaking: 4, seleucus: 4, bhaddasala: 2, krishnadevaraya: 4, mahmudbahmani: 4, yusufadil: 3, rautaraya: 3, krishnadevarayafoot: 4, virabhadra: 3, ismailadil: 4, figueiredo: 2, pulakeshin: 4, naiki: 4, bajirao: 4, durgavati: 4, chandbibi: 4, porus: 4, ashoka: 4, alexander: 4, kalingaking: 4,
-  muizz: 4, harsha: 4, mangalesha: 4, nizam: 4, bazbahadur: 4, alauddin: 4, ibrahimlodi: 4, mahmudkhalji: 4, babur: 4, achyuta: 3, nagasena: 3, ganapati: 3, chhatrasal: 3, murad: 3, ulughkhan: 3, nagarjuna: 2, alha: 2, bangash: 2, birnarayan: 2, khanofkara: 2,
-  amarsingh: 2, mansingh: 2, surjanhada: 2, jaimal: 2, tanaji: 2, rustamzaman: 2, kartalabkhan: 2, virama: 2, nusratkhan: 2, humayun: 2, rahim: 2 }, CLOSE = 3, APART = 3.6; // tiles; two numbers, so that a flag does not flicker
-const led = new WeakMap(); // game -> { at, show }
-export function leads(game, e) {
-  let L = led.get(game);
-  if (!L || L.at !== game.time) {
-    const old = L ? L.show : new Set(), show = new Set(), rank = (u) => RANK[u.type] || 1, top = {}, all = game.ents.filter((u) => u.kind === 'unit' && u.def.hero && !u.dead && !u.housed);
-    for (const u of all) top[u.owner] = Math.max(top[u.owner] || 0, rank(u));
-    const kept = [];
-    for (const u of all.filter((q) => rank(q) === top[q.owner]).sort((a, b) => b.maxHp - a.maxHp || a.id - b.id))
-      if (!kept.some((q) => q.owner === u.owner && Math.hypot(q.x - u.x, q.y - u.y) < (old.has(u.id) || !L ? CLOSE : APART))) { kept.push(u); show.add(u.id); }
-    led.set(game, L = { at: game.time, show });
-  }
-  return L.show.has(e.id);
-}
-
-// Over a king, a prince or a commander, behind his back: the staff goes down behind him or his beast. Returns false when there is no picture yet.
-export function atHero(R, ctx, game, e, t, tall) {
-  const key = flagOf(game, e.owner), f = key && cloth(key, t + e.id * 0.37), p = f && pole('staff');
-  if (!p) return false;
-  const top = e.sy - tall - 24, x = e.sx - 7, long = Math.min(p.sh, Math.round((tall * 0.62 + 24) * PIXEL)); // the staff ends behind his back, not on the ground
-  R.blit(ctx, { ...p, sh: long, ay: 0 }, x, top + 12); R.blit(ctx, f, x, top);
-  return true;
-}

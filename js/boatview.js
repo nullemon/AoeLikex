@@ -1,37 +1,30 @@
-// How boats look: the wake behind them, a boat that goes down, its men in the water, and the ring round a chosen one. js/render.js asks for it; how boats behave is in js/boats.js.
+// How boats look: a boat that goes down, its men in the water, and the ring round a chosen one. js/render.js asks for it; how boats behave is in js/boats.js.
 import { UNITS } from './data.js';
 import { toScreen } from './render.js';
 import { off, swam } from './boats.js';
 import { sheetOf } from './fx.js';
 
 const SINK = 2.4, REST = 0.8, PACE = 0.75, DRIFT = 44; // seconds until a boat is under water, and until its last ripples are gone; tiles a second of a swimmer; seconds for which its planks drift
-const last = new WeakMap(); // where each boat was in the picture before, how fast it went and how much water it has left behind
+const last = new WeakMap(); // the direction each boat had in the picture before
 
-// Under everything that floats: two arms from the bow and the churned strip astern. It comes and goes with the speed.
-export function wakes(R, ctx, game, list, dt) {
-  const small = sheetOf('boatwake'), large = sheetOf('boatwake_big') || small; drops(R, ctx, game);
-  for (const e of list) {
-    if (e.kind !== 'unit' || !(e.def.boat || e.swim)) continue;
-    let q = last.get(e); if (!q) last.set(e, (q = { x: e.x, y: e.y, t: game.time, v: 0, way: 0 }));
-    const gone = game.time - q.t, went = Math.hypot(e.x - q.x, e.y - q.y);
-    if (gone > 0.08) { q.v += ((went > 2 ? 0 : went / gone) - q.v) * Math.min(1, gone * 2.2); q.way += went; q.x = e.x; q.y = e.y; q.t = game.time; }
-    const s = e.def.long > 5.2 ? large : small; if (!s || !e.def.boat || q.v < 0.25) continue;
-    const f = s.frames[e.dir * s.per + (Math.floor((q.way / 3.2) * s.per) % s.per)], p = s.pixel;
-    ctx.globalAlpha = Math.min(1, (q.v - 0.2) / 1.2); R.blit(ctx, { img: s.img, pixel: p, sx: f[0], sy: f[1], sw: f[2], sh: f[3], ax: f[4], ay: f[5] }, e.sx, e.sy); ctx.globalAlpha = 1;
-  }
-}
+// Under the boats: only the drops of oars and shots. No wake: the owner had the white arms behind the boats taken out (30 December).
+export function wakes(R, ctx, game) { drops(R, ctx, game); }
 
 // The boat itself. With men on board it shows them (the sheet <type>_laden, where there is one). Coming round to another direction it never jumps: where the pictures between the
 // eight directions exist (<type>_h, for the boats most used) the one between is shown for a moment; where not, the new picture comes up through the old one.
+// The pictures of a boat that is lost: her own, or those of the boat whose pictures she borrows (War Boat, Galbat and Ghurab of the Boat Yard); a boat whose sails were furled breaks with furled sails (<type>_lost_furled).
+const rigs = new WeakMap(), rig = (game) => rigs.get(game) || rigs.set(game, new Map()).get(game); // per match: whether each boat's sails were furled when she was last seen
+const lostKin = (U, type) => (U[type + '_lost'] ? type : (UNITS[type] || {}).art || type), lostName = (U, type, furled) => { const k = lostKin(U, type) + '_lost'; return furled && U[k + '_furled'] ? k + '_furled' : k; };
+const isFurled = (U, e) => e.anim === 'idle' || (e.anim !== 'walk' && ((e.def.art || e.type) === 'galbat' || e.animT >= (((U[e.type] || {}).times || {}).attack || 0.55))); // as her pictures show her: a galbat fights with her sail furled, the others only lie with theirs furled, also between two shots
 const TURN = 0.26, between = (a, b) => ((b - a + 8) % 8 === 1 ? a : (a - b + 8) % 8 === 1 ? b : -1);
 export function hull(R, ctx, game, e) { // rocking after a shot: js/moments.js
   const w = R.more.lean(e); if (!w) return afloat(R, ctx, game, e);
   ctx.save(); ctx.translate(e.sx + w.x, e.sy + w.y); ctx.transform(1, w.pitch, w.roll, 1, 0, 0); ctx.translate(-e.sx, -e.sy); const f = afloat(R, ctx, game, e); ctx.restore(); return f;
 }
 function afloat(R, ctx, game, e) {
-  const S = R.sprites, U = S.man.units, plain = e.anim === 'walk' || e.anim === 'idle', ready = e.hp < e.maxHp * 0.7 && U[e.type + '_lost'] && S.there(e.type + '_lost') /* have it ready */, own = U[e.type + '_laden'] || U[e.type + '_hurt'] || !e.def.art ? e.type : e.def.art, more = (k) => plain && U[own + k] && S.there(own + k) && own + k;
+  const S = R.sprites, U = S.man.units, plain = e.anim === 'walk' || e.anim === 'idle', furled = isFurled(U, e), lost = lostName(U, e.type, furled), ready = rig(game).set(e.id, furled) && e.hp < e.maxHp * 0.7 && U[lost] && S.need(lost) /* send for it now, so that it is ready */, own = U[e.type + '_laden'] || U[e.type + '_hurt'] || !e.def.art ? e.type : e.def.art, more = (k) => plain && U[own + k] && S.there(own + k) && own + k;
   const hurt = e.hp < e.maxHp / 2 && more('_hurt'), laden = !hurt && ((e.guests && e.guests.length) || (e.carry && e.carry.n >= e.def.holds / 2)) && more('_laden'), kin = own, face = hurt || laden || e.type; // under half its health: torn sail, broken boards (<type>_hurt, where there is one)
-  let q = last.get(e); if (!q) last.set(e, (q = { x: e.x, y: e.y, t: game.time, v: 0, way: 0 })); if (q.dir === undefined) q.dir = e.dir;
+  let q = last.get(e); if (!q) last.set(e, (q = {})); if (q.dir === undefined) q.dir = e.dir;
   if (q.dir !== e.dir) { q.from = q.dir; q.dir = e.dir; q.at = game.time; }
   const pic = (type, dir) => S.unitFrame(type, e.owner, dir, e.anim, e.animT, game.speedOf(e), e, game.time), since = q.from === undefined ? 9 : game.time - q.at, f = pic(face, e.dir);
   if (since >= 0 && since < TURN && plain) {
@@ -50,7 +43,9 @@ export const swimmer = (R, ctx, e, time) => man(R, ctx, e.owner, e.dir, time, e.
 // What is left of a boat: it goes down, and its crew swim to the bank.
 export function goingDown(R, ctx, game, c) {
   const [sx, sy] = toScreen(c.x, c.y), junk = sheetOf('flotsam');
-  const broken = R.more.lost(ctx, c, sx, sy), from = broken ? 2.9 : SINK - 0.6;
+  let q = last.get(c); if (!q) last.set(c, (q = {})); const S = R.sprites, U = S.man.units;
+  if (!q.name) { const was = rig(game).get(c.id), f = was === undefined ? lostKin(U, c.type) === 'galbat' : was, a = lostName(U, c.type, f), b = lostName(U, c.type, !f); q.furled = U[a] && !S.there(a) && U[b] && S.there(b) ? !f : f; q.name = lostName(U, c.type, q.furled); } // chosen once; the other one only if hers has not come yet
+  const broken = R.more.lost(ctx, c, sx, sy, q.name, q.furled), from = broken ? 2.9 : SINK - 0.6;
   if (junk && c.t > from && c.t < DRIFT) for (let n = 0, m = UNITS[c.type].long > 5 ? 3 : 2, a = (c.dir * Math.PI) / 4; n < m; n++) { const k = (c.id + n) % junk.n, q = 1 / junk.pixel, go = (n - (m - 1) / 2) * (1.1 + 0.6 * (1 - Math.exp(-c.t / 14))), ox = (Math.cos(a) - Math.sin(a)) * go * 32 + c.t * 0.35, oy = (Math.cos(a) + Math.sin(a)) * go * 16 + (n % 2 ? 5 : -2); ctx.globalAlpha = Math.min(1, (c.t - from) / 1.2, (DRIFT - c.t) / 6); ctx.drawImage(junk.img, (k % junk.cols) * junk.w, Math.floor(k / junk.cols) * junk.h, junk.w, junk.h, Math.round((sx + ox - junk.ax * q) * 2) / 2, Math.round((sy + oy - junk.ay * q + Math.sin(c.t * 1.3 + c.id + n * 2) * 1.2) * 2) / 2, junk.w * q, junk.h * q); ctx.globalAlpha = 1; } // what is left drifts for a while: planks, a mat, shields; nobody
   if (!broken && c.t < SINK + REST) { const f = R.sprites.unitFrame(c.type, c.owner, c.dir, 'die', (Math.min(c.t, SINK) / SINK) * 0.499, undefined, c); ctx.globalAlpha = c.t < SINK ? 1 : 1 - (c.t - SINK) / REST; R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1; }
   if (c.t < SINK + 1.5 && Math.random() < 0.35) { const l = UNITS[c.type].long * 0.8, r = Math.random() - 0.5, a = (c.dir * Math.PI) / 4; R.bits.puff(c.x + Math.cos(a) * l * r, c.y + Math.sin(a) * l * r, 0.6 + Math.random() * 0.4, 'water'); }

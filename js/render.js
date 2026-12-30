@@ -21,7 +21,7 @@ import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
 import { hang } from './cloths.js';
 import { Hearth } from './hearth.js';
-import { atHall, atGate, atHero, leads } from './flags.js';
+import { atHall, atGate } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { courtOf, depthOf, inCourt } from './court.js';
@@ -250,12 +250,8 @@ export class Renderer {
   // The royal umbrella over whoever carries it now (js/missions/pratap.js), swaying a little as he rides.
   umbrella(ctx, e, t) {
     const m = this.sprites.man.decor.umbrella, img = m && this.sprites.raw[m.file], y = e.sy - this.sprites.unitTop(e.type);
-    if (!img) { this.pennant(ctx, e, t); return; }
+    if (!img) return;
     this.blit(ctx, { img: this.sprites.tint(m.file, e.owner, m.pixel), pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, e.sx + (e.anim === 'walk' ? Math.round(Math.sin(t * 7 + e.id)) : 0), y + 12);
-  }
-  // A royal streamer over the heads of kings and princes, so that they are found in a crowd.
-  pennant(ctx, e, t) {
-    if (this.bits.cells) this.blit(ctx, this.bits.dyed('streamer', Math.floor(t * 9) % 8, e.owner ? (e.owner > 1 ? 'side' + e.owner : 'foe') : 'team'), e.sx, e.sy - this.sprites.unitTop(e.type) + 16);
   }
   // Torches, hearths and beacons in a dark battle: each lights a round of ground, a little unsteadily. all: [{ x, y, r }] in tiles
   lights(ctx, all, dark, t) {
@@ -441,7 +437,6 @@ export class Renderer {
         const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
         const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
-        if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
         this.bits.load(ctx, e, f); this.feats.man(ctx, e, f); this.more.man(ctx, e, f);
