@@ -14,7 +14,7 @@ def add(kind):
     if kind in ('prithviraj', 'babur', 'bangash', 'dilerkhan', 'muhammadshah') and not any(a == 'wind' for a, *_ in mh.SETS[kind]): mh.SETS[kind] = [*mh.SETS[kind], ('wind', 4, mh.SETS[kind][0][2], None)]; mh.TIMES[kind] = {**mh.TIMES[kind], 'wind': .80}      # riders with a bow do not charge: they look after their arrow
     q = {}; n = 0
     for a, c, *_ in mh.SETS.get(kind, ()): q[a] = n; n += c
-    if q.get('rush', 0) - q.get('lift', 0) == 4 and (kind not in mh.LEVEL or kind in ('shivajirides', 'rustamzaman', 'fazlkhan')): mh.TWIN.setdefault(kind, {})[q['lift'] + 3] = q['rush'] + 3      # the heroes' sheets are full: the last picture before the gallop is that of the gallop
+    if q.get('rush', 0) - q.get('lift', 0) == 4 and (kind not in mh.LEVEL or kind in ('shivajirides', 'rustamzaman', 'fazlkhan', 'alexander', 'ashoka', 'lodihorse')): mh.TWIN.setdefault(kind, {})[q['lift'] + 3] = q['rush'] + 3      # the heroes' sheets are full: the last picture before the gallop is that of the gallop
     import moves_line as ml; ml.add(kind)      # sword, spear and bow
 
 
