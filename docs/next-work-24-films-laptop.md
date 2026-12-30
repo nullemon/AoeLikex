@@ -45,3 +45,10 @@ Good: a real match, a clear story, one piece of music, no holes, people fall in 
 8. A hero with glow should be seen once, leading the horsemen at 1:24.
 9. The name at the end: 6 instead of 9 seconds.
 10. Sides are 13 dB below the middle: a little wider (6 to 9).
+
+## The gameplay film in full HD, checked (30 December, 22:05 UTC)
+Well done: 1:36, one story, no black corner, a hero leads the ride, the hall stands whole before it falls. **For the last filming, when the new wall is in the game (one go, nothing else to do before):**
+1. 0:54 to 1:17 again with the new wall, and nearer at the breach.
+2. The music falls almost to nothing at 0:11.5, 0:46.8 and 0:51.5 and comes back 15 dB louder at 0:12 and 0:48. Carry the last note over, or choose another place of the piece, so that it never sinks under -30 dB inside the film.
+3. 0:47 to 0:49: the covered wall breakers out of the peaceful town; they look like carts.
+Now go on with order 25 (full HD scenes, stills), then the features film.
