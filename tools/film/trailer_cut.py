@@ -28,14 +28,15 @@ lay(AR,0,6.0,T[7],G['arrow'],.02,.1)
 lay(MU,40.0,44.2,T[7]+1.15,-1.5,.03,.25)
 lay(IN,29.6,38.75,T[9]-.65,0.,.1,.02)
 y*=.8/max(.8,np.abs(y).max()*.75);y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.2*np.tanh((np.abs(y)-.7)/.2)),y);y.astype(np.float32).tofile(out+'.f32')
+import os;HDD=os.environ.get('HD','/dev/shm/tr/hd/');HD={ST:'2.mp4',FO:'1.mp4',AR:'4.mp4',MI:'5.mp4'};HD={f:HDD+n for f,n in HD.items() if os.path.exists(HDD+n)};print('in full HD:',sorted(HD.values()))  # the sharp pictures; the sound stays that of the small films
 fs=[f for f in dict.fromkeys(c[0] for c in CUT) if f];a=[];s='';fr=lambda v:int(round(v*F))
-for f in fs:a+=['-i',f]
+for f in fs:a+=['-i',HD.get(f,f)]
 use={f:[k for k,c in enumerate(CUT) if c[0]==f] for f in fs}
 for i,f in enumerate(fs):s+=f'[{i}:v]split={len(use[f])}'+''.join(f'[s{k}]' for k in use[f])+';'
 FIT='scale=1920:1080:flags=lanczos,setsar=1,fps=24,format=yuv420p'
 for k,(f,p,q,more) in enumerate(CUT):
     if f is None:s+=f'color=black:s=1920x1080:r=24,trim=end_frame={fr(q)},setsar=1,format=yuv420p[v{k}];';continue
-    sh=',cas=0.45' if f!=IN else ''
+    sh=',cas=0.45' if f!=IN and f not in HD else ''
     s+=f'[s{k}]trim=start_frame={fr(p)}:end_frame={fr(p)+fr(T[k+1])-fr(T[k])},setpts=PTS-STARTPTS,{FIT}{sh}'+(','+more if more else '')+f'[v{k}];'
 s+=''.join(f'[v{k}]' for k in range(len(CUT)))+f'concat=n={len(CUT)}:v=1:a=0[v]'
 subprocess.run(['ffmpeg','-v','error','-y',*a,'-f','f32le','-ar',str(SR),'-ac','2','-i',out+'.f32','-filter_complex',s,'-map','[v]','-map',f'{len(fs)}:a','-c:v','libx264','-profile:v','high','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-c:a','aac','-b:a','256k','-shortest',out],check=True)
