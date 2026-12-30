@@ -13,3 +13,13 @@ The flag that hovered over the leaders was drawn by the game (`js/flags.js`) and
 ## For the thread of the films (`claude/modest-sagan-l4ucci`)
 1. **Rain film:** the owner likes it. As soon as Version 112 is on `claude/wizardly-curie-rkbddg` (look at `<p id="version">` in `index.html`; about 19:30 UTC), film again every shot in which a boat moves (0:31, and any other): the white wake is gone there. All else stays as it is. Push it as `docs/trailers/rain.mp4`.
 2. Then the trailer, also from Version 112 or newer: boats without wake, heroes without flags.
+
+## Checked by the main account, 30 December, 21:15 UTC: the pictures are not finished
+Part F of `MOMENTS-2.md` reads as if all were done. In the sheets on `claude/vigilant-bell-0fwbxz` (d92f6c20) only `kosa` is free of its flag. **The posts are still in the pictures of `prithviraj`, `alha`** (their sheets have the three moments, but were made before the scripts were changed), **and of `kosa_lost`**, so that a sinking boat gets its flag back. These have no new sheet at all: `chariot`, `bhaddasala`, `nilaraja`, `prince`, `fisher`, `bachari`, `galbat`, `rivghurab` with all their laden, damaged and lost sheets. `mansingh`: please look at every direction.
+
+Please render and pack them, in this order (each pushed as soon as it is done):
+1. `kosa_lost`, `fisher`, `bachari`, `galbat`, `rivghurab` with every sheet of theirs;
+2. `prithviraj`, `mansingh`, `alha`, `chariot`, `prince`, `bhaddasala`, `nilaraja`.
+
+At the end one sheet `docs/moments/noflags.jpg`: every unit in five directions, taken **out of the packed PNG files**, not out of the renders; look at it and say "seen" for each. Only then write that it is finished.
+The other heroes that have no three moments yet come after that.
