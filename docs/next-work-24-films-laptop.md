@@ -56,3 +56,13 @@ Now go on with order 25 (full HD scenes, stills), then the features film.
 5. Version 114 shows soldiers in training as one picture with a number. Film the ordering (0:21) again with it.
 
 ## The new wall is online: Version 115 = 3c9b8d88. Film the last shots of the gameplay film with it, after order 26's first part and the features film; all points above in one go.
+
+## Features film, second version, checked by the main thread (31 December, 00:00 UTC): good, go on to full HD
+The owner is asleep and has left the choice to the main thread. The story, the order, the ages, the wall, the ring, the gate and the breaking boat are right. Before the full HD version, six points:
+1. **0:05 to 0:09, the map:** beside the three legends stand "Coming soon" (Samrat Skandagupta, King Yashodharman, Rani Rudrama Devi). A film must not show what cannot be played. Choose the way and the nearness so that none of these words is ever readable, or cut to three still nearer views.
+2. **0:00, the charge:** the enemy stands like a printed pattern, man beside man in rows. Loosen it: gaps, small groups, some who turn or step back, two kinds of soldiers; about half as many. And **the elephants strike with the game's own speed and numbers:** a film for the shop shows the game as it is; weak enemies are allowed.
+3. **1:05 to 1:08, the hall:** elephants stand in the fire. No animal stands in flames: they and the men draw back before it falls, two seconds earlier.
+4. **0:31, the storm:** people run, not walk (some with a basket or cloth over the head if there is one; else fewer walkers), and rain that is seen: the lightning may be stronger here than in the game by light only.
+5. **0:47, the town in the made map** jumps from the empty drawing to a grown city: let half a second of the growing be seen, or a soft change of two seconds.
+6. The boats: wait for the pictures without flags (the main thread says when; soon), film 0:56 to 1:01 last.
+**The order of work now:** film 5 and film 1 for the trailer, then the volley and the wall with the new men (recipe comes to `tools/film/men/`), then this film and the gameplay film in full HD in one go with the then newest version.
