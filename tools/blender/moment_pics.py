@@ -6,7 +6,7 @@
 """
 import os, sys, json, glob
 import numpy as np
-GREAT = ('ram', 'stonethrower', 'mahashila', 'rathamusala', 'siegegun')      # the great machines have their own renderer: python3 tools/blender/siege.py <folder> <unit>:<dir>:<numbers>
+GREAT = ('ram', 'stonethrower', 'mahashila', 'rathamusala')      # the great machines have their own renderer: python3 tools/blender/siege.py <folder> <unit>:<dir>:<numbers>
 def add(kind):
     import moves_horse as mh, people as pe
     if kind in ('shivajirides', 'rustamzaman', 'fazlkhan'): mh.LEVEL[kind] = mh.LEVEL[{'shivajirides': 'rajput'}.get(kind, 'savar')]

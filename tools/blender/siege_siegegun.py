@@ -52,46 +52,9 @@ class Unit(Machine):
         for x, y in ((-1.9, .1), (-1.62, .36)): K.W.lathe((x, y, 0), (0, 0, 1), [(0, .001, TEAK), (0, .17, TEAK), (.10, .20, OAK), (.24, .21, OAK), (.38, .19, TEAK), (.46, .17, PALE), (.46, .001, PALE)], 14); [K.S.lathe((x, y, z), (0, 0, 1), [(0, .20, IRON), (.01, .215, IRON * 1.6), (.05, .215, IRON * 1.6), (.06, .20, IRON)], 14) for z in (.06, .33)]
         K.done(); self.ball_ = boulder(self.root, (0, 0, 0), .165, 1); self.rod = joint(self.root); K = Parts(self.rod); K.W.tube([(0, 0, 0), (1.95, 0, 0)], .028, PALE, 8); K.W.lathe((0, 0, 0), (1, 0, 0), [(-.02, .001, OAK), (-.02, .10, OAK), (.14, .10, OAK), (.16, .03, OAK)], 12); K.B.tube([(.62, 0, 0), (.72, 0, 0)], .036, D['team'], 8); K.done()
 
-    def shot(self, i, d):
-        """The shot in three moments (docs/next-work-16.md, F): the sign, and everybody drops his tool and turns away; the gun leaps back on its wheels with its head thrown up; they look round, run to the levers and heave it forward again."""
-        g = self.G; bx = (0, 0, -.20, -.46, -.55, -.52, -.47, -.36)[i]; anim = 'attack'; self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); L = self.fresh(); hide = lambda o, h: setattr(o, 'hide_render', h); put = lambda k, *q, **w: self.put(k, *q[:3], d, anim, i, *q[3:], **w)
-        self.car.location = (bx * g, 0, 0); self.car.rotation_euler = (0, R((0, 0, -2.6, -1.2, .9, 0, 0, 0)[i]), 0); self.gun.rotation_euler = (0, R((-4, -4, -7.5, -6, -2.5, -4, -4, -4)[i]), 0)
-        for w in self.wheels: w.rotation_euler = (0, R(bx / .34 * 57.3), 0)
-        self.show(self.fire, i == 2); self.fire.scale = (.62, .62, .62); self.show(self.jet, i in (1, 2)); self.show(self.heap, True); self.heap.location = (.30, -1.70, 0); hide(self.ball_, True); self.show(self.rod, True)
-        def ears(x, y, turn, low): c, q = math.cos(R(turn)), math.sin(R(turn)); a, z = .20 + .10 * low, 1.05 - .20 * low; return V((x + a * c + .12 * q, y + a * q - .12 * c, z)), V((x + a * c - .12 * q, y + a * q + .12 * c, z))
-        low = (.45, 1, 1.12, 1, .55, 0, 0, 0)[i]; duck = {**WORK, 'sp': 14 + 22 * low, 'head': 14 + 10 * low, 'dz': .10 + .13 * low, 'vR': (.2, -1, .1), 'vL': (.2, 1, .1)}
-        def away(k, x, y, turn): put(k, x - .05 * (i == 3), y, turn, duck, *ears(x - .05 * (i == 3), y, turn, low))
-        gaze = lambda k, x, y, turn, side=1: put(k, x, y, turn, {**EASE, 'sp': 4, 'head': -8}, V((x + .17 * math.cos(R(turn)) + .06 * math.sin(R(turn)), y + .17 * math.sin(R(turn)) - .06 * math.cos(R(turn)), 1.24)))      # a hand over his eyes: did it hit?
-        # the gunner reaches in with the long linstock and turns his face away; after the shot he takes it back
-        fx, fy = -1.02 * g, 1.18
-        if i < 4: put('sg_fire', fx - .10, fy + .06, -90, {**WORK, 'sp': 8 + 12 * (i in (1, 2, 3)), 'head': 20, 'hy': 48, 'dz': .06 + .06 * (i in (1, 2, 3)), 'ax': (.95, 0, .02 if i < 3 else .45)}, V((fx - .02, fy - .36, 1.22 if i < 3 else 1.10)), V((fx - .24, fy - .08, 1.42)), item='linstock')
-        else: put('sg_fire', fx - .2, fy + .1, -60, {**EASE, 'sp': (14, 6, 4, 4)[i - 4], 'ax': (.25, -.1, 1)}, V((fx + .10, fy - .10, .96)), item='linstock')
-        # the rammer: his rod lies on the ground until he goes for it
-        self.rod.location = (.70, -2.05, .10); self.rod.rotation_euler = (0, 0, 0)
-        if i < 5: away('sg_ram', 1.55, -1.72, 215)
-        elif i == 5: gaze('sg_ram', 1.55, -1.72, 20)
-        else: z = (.34, .92)[i - 6]; self.rod.location = (.70 + .1 * (i - 6), -1.98, z - .02); put('sg_ram', 1.50, -1.72 + .1 * (i - 6), 270, {**WORK, 'sp': (44, 10)[i - 6], 'dz': (.24, .05)[i - 6]}, V((1.30, -2.0, z + .03)), V((1.72, -2.0, z + .03)))
-        # the man with the balls
-        if i < 5: away('sg_ball', .55, -2.05, 200)
-        elif i == 5: gaze('sg_ball', .55, -2.05, 30)
-        else: s = i - 6; hide(self.ball_, False); q = V((.62, -1.44, (.44, .72)[s])); self.ball_.location = q; put('sg_ball', .62, -1.86, 90, {**WORK, 'sp': (46, 28)[s], 'dz': (.24, .14)[s]}, q + V((.16, -.05, -.05)), q + V((-.16, -.05, -.05)))
-        # two men with levers at the hind wheels
-        for k, y in (('sg_l1', .74), ('sg_l2', -.74)):
-            e = 1 if y > 0 else -1; x0 = -1.66 * g + bx * g
-            if i < 5: put_ = away(k, -2.62, 1.42 * e, 180 - 40 * e); L.bar(V((-2.9, .95 * e, .05)) / g - V((bx, 0, 0)), V((-2.0, 1.05 * e, .05)) / g - V((bx, 0, 0)), .032, .032, PALE)
-            else: s = (.0, .6, 1.)[i - 5]; top = V((x0 - .22, y * g, 1.06 - .16 * s)); foot = V((x0 + .52, y * g * .92, .16)); L.bar(foot / g - V((bx, 0, 0)), (top + (top - foot) * .12) / g - V((bx, 0, 0)), .032, .032, PALE); put(k, x0 - .62 + .06 * s, y * g, 0, {**WORK, 'sp': 16 + 22 * s, 'dz': .07 + .09 * s, 'head': -12}, top + V((.02, -.05, 0)), top.lerp(foot, .22) + V((0, .05, 0)))
-        # the master gunner: the sign with his arm, then he too turns away; he is the first to look after the shot
-        if i == 0: put('sg_head', .10, 1.85, -20, {**EASE, 'sp': -4, 'hy': 10}, V((.30, 1.62, 1.78)), V((.20, 2.14, .86)))
-        elif i < 4: away('sg_head', -.10, 1.95, 130)
-        elif i < 6: gaze('sg_head', .20, 1.85, 0)
-        else: put('sg_head', .35, 1.72, 0, {**EASE, 'sp': 2, 'hy': 0}, V((.86, 1.60, 1.36)), V((.38, 1.98, .84)))
-        L.done(); bpy.context.view_layer.update()
-
     def pose(self, anim, i, n, d):
-        if anim == 'attack': return self.shot(i, d)
-        roll = (-.20, -.07)[i] if anim == 'wind' and i < 2 else 0      # the last bit of the way forward
-        if anim == 'wind': i = (0, 1, 2, 3, 4, 8, 9, 11)[i]      # eight of the twelve steps, to spare the memory
-        self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); at_, wd, wk = anim == 'attack', anim == 'wind', anim == 'walk'; g = self.G; bx = roll; L = self.fresh(); hide = lambda o, h: setattr(o, 'hide_render', h)
+        if anim in ('attack', 'wind'): i = ((0, 1, 2, 3, 5, 7, 8, 10) if anim == 'attack' else (0, 1, 2, 3, 4, 8, 9, 11))[i]      # eight of the twelve steps, to spare the memory
+        self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); at_, wd, wk = anim == 'attack', anim == 'wind', anim == 'walk'; g = self.G; bx = BACK[i] if at_ else 0; L = self.fresh(); hide = lambda o, h: setattr(o, 'hide_render', h)
         self.car.location = (bx * g, 0, 0); self.car.rotation_euler = (0, R(-1.6 if at_ and i == 2 else 0), 0); self.gun.rotation_euler = (0, R(-4), 0)
         for w in self.wheels: w.rotation_euler = (0, R(180 * i / 8 if wk else bx / .34 * 57.3), 0)
         self.show(self.fire, at_ and i in (2, 3)); self.fire.scale = (1,) * 3 if i == 2 else (.72, .8, .8); self.show(self.jet, at_ and i in (1, 2))
