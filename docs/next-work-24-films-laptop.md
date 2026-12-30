@@ -30,3 +30,18 @@ One piece of music from beginning to end, cuts on the beat, no holes: exactly ri
 
 ## Order of work
 (1) gameplay film to a rough cut, `docs/trailers/gameplay-rough.mp4` (960x540), stop for the owner's word. (2) features film: shots 2, 3, 5, 6, 9 new, rough cut `docs/trailers/features-rough.mp4`, stop. (3) walls and boats last, when they are online. Before each push: four pictures a second, whole film, and write for each of the 14 points "gone" or "still there".
+
+## The gameplay film's rough cut, checked (30 December, 20:50 UTC)
+Point 3 above was my mistake: the wagons are covered wall breakers pushed by men, not caravans. Still, keep them out of the pictures of the burning town; they are easily taken for carts.
+
+Good: a real match, a clear story, one piece of music, no holes, people fall in the defence (0:58 to 1:13), the new age (0:23) is the finest moment. **To better:**
+1. **0:04 to 0:30: a third of the picture is black** (land not yet explored), in the corner where the hand works. Build on the other side of the hall, or send a scout round first.
+2. **Too slow until 0:57.** Morning 14 s → 8 s (villagers to wood, house placed, house stands: three cuts). Barracks 9 s → 5 s: nothing happens for six seconds. Elephant 7 s → 4 s, near when it steps out. The enemy comes at 0:40 at the latest. Whole film 1:35 to 1:45.
+3. **0:00 to 0:04:** the first picture is a heap. Begin a second earlier, when the riders come at full gallop and strike.
+4. **1:14 to 1:47: 34 seconds from one far view.** Three views: the guns near as they fire; the wall as it falls (new version, last); the breach near, where men fight. 20 seconds together.
+5. **1:48:** the hall is already half taken apart and white when the shot begins. Begin with it whole; the first hit, fire, fall. 10 seconds.
+6. The hint line at the bottom ("Soldiers: right-click ...") and the messages at the left are off in the film; the name under the pointer too. The panel stays: this is the game as one plays it.
+7. The jump from the second age (0:31) to the last (0:40) and back to the third (0:47) confuses: put the shots into the order of the ages.
+8. A hero with glow should be seen once, leading the horsemen at 1:24.
+9. The name at the end: 6 instead of 9 seconds.
+10. Sides are 13 dB below the middle: a little wider (6 to 9).
