@@ -119,7 +119,9 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 
 ## F. No flag posts (order 21)
 
-The owner: "heroes doesnt need flag, scrap that! for all", "Also get rid of unnecessary FLAG posts on boats, and characters." Flag, pole and the flag's shadow are taken out of the Blender scripts and the pictures are made anew; count, order and size of the pictures stay, and so do the colours of the old sheets.
+**State, 30 December, 21:05 UTC: not finished.** Scripts: done. New sheets in the game's folder: `kosa`, `bachari`, `bachari_laden`, `bachari_hurt`. Every other sheet named below still shows its flag; they are being rendered in the order of the list at the end of `docs/next-work-21.md`.
+
+The owner: "heroes doesnt need flag, scrap that! for all", "Also get rid of unnecessary FLAG posts on boats, and characters." Flag, pole and the flag's shadow are taken out of the Blender scripts, and the pictures are being made anew; count, order and size of the pictures stay, and so do the colours of the old sheets.
 
 - Boats: `fisher`, `bachari`, `kosa`, `galbat`, `rivghurab` with their laden, damaged and lost sheets. The crew's turbans and clothes show whose boat it is; on `rivghurab` they show too little, so its awning, red before, now has the colour of the side.
 - Chariot and leaders: `chariot`, `mansingh`, `alha`, `prithviraj`, `bhaddasala`, and `nilaraja` and `prince`, whose cars carried the same post. Narrow cloths on lances and royal umbrellas stay.
