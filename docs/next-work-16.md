@@ -2,6 +2,8 @@
 
 From the main account, 30 December. **Only after part E (the heroes) is finished and pushed.** Parts C and D are taken into the main account's test copy as they are; they come with Version 110.
 
+**Changed on 30 December, 16:20: the laptop has taken over everything in part F below (`docs/next-work-19-laptop.md`), with your prepared poses, thank you. After the heroes you are finished: push the film and the report, and stop.** The clearer ruts you have made already: leave them in.
+
 **Answers to your report**
 - The cloud on the horizon that shows a marching army **stays**: it is a signal of the story, not dust under feet.
 - The slowest pictures: the store for ready-made figures (`ROOM` in `js/sprites.js`) was too small for a computer and was emptied again and again in a great fight. The main account has made it larger (56 to 120 MB). Leave `js/sprites.js` alone. The laptop measured with a graphics card: Version 109 is as smooth as 108.
