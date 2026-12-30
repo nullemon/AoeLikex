@@ -31,7 +31,7 @@ from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD, P, NW, ND,
 GEAR = pe.GEAR; COTTON, NIGHT, PEACOCK, TIGER = '#f1ead8', '#27345c', '#1c5f68', '#5b3a78'
 GEAR['longbowman'] = dict(skin='#8a5230', torso='tunic', coat=edged(COTTON, (.010, '#3a5a8c')), skirt=COTTON, sleeve=edged(COTTON, (.010, '#3a5a8c')), dhoti=COTTON, nopleat=True, hem=.275, beard='full', tache='droop', hat='pagri', plain=True, cloth='#f4efe2', trim=TEAM,
                           shins='boot', boot=('#efe9da', '#b9a988', COTTON), shawl=True, quiver=True, baldric=True)
-GEAR['pattabaz'] = dict(skin='#94582f', torso='tunic', coat=edged(TEAM, (.012, GLD)), skirt=edged(TEAM, (.012, GLD)), sleeve=TEAM, dhoti=edged('#f3ead2', (.014, MAD)), nopleat=True, hem=.175, beard=None, tache='up', hat='pagri', cloth='#e88a1c', trim=GLD, shins=None, barefoot=False, torque=True)
+GEAR['pattabaz'] = dict(skin='#94582f', torso='tunic', coat=edged(NIGHT, (.012, GLD)), skirt=edged(NIGHT, (.012, GLD)), sleeve=NIGHT, dhoti=edged('#f3ead2', (.014, MAD)), nopleat=True, hem=.175, beard=None, tache='up', hat='pagri', cloth='#e88a1c', trim=GLD, shins=None, barefoot=False, torque=True)
 GEAR['khandait'] = dict(skin='#a86538', torso='quilt', coat=(PEACOCK, '#e0a02c', CRM), edge=GLD, sleeve=PEACOCK, long=PEACOCK, dhoti=PEACOCK, nopleat=True, hem=.268, beard='full', tache='up', hat='pagri', cloth='#f0b429', trim='#a3201f', shins='boot', boot=('#7a2a18', GLD, '#f6ead0'), baldric=True)
 
 
@@ -294,6 +294,17 @@ def dress(J, role, sp, pel, hd):
 
 
 _dress = gu.dress; gu.dress = dress
+
+
+# The pattabaz is modelled in night blue; in the finished picture the fourteen blues of his cloth become fourteen steps of the owner's colour. His approved sheet was made in this way, so new pictures of him match it point for point.
+PATA_CLOTH = {'#050b20': '#2b072b', '#0e1c4f': '#6a126a', '#121827': '#340834', '#141c38': '#4b0c4b', '#1e2541': '#570e57', '#212a4c': '#661166', '#242f57': '#751375', '#273c83': '#b01db0', '#2f3859': '#781478', '#333e66': '#891789', '#3a4671': '#981998', '#414f7e': '#aa1caa', '#4a5a8e': '#bf20bf', '#586ba2': '#da25da'}
+if WHO_ == 'pattabaz':
+    _sprite = X.sprite; _rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    def in_colour(rgb, s, shadow, pal):
+        im = np.array(_sprite(rgb, s, shadow, np.unique(np.concatenate([pal, np.float32([_rgb(h) for h in PATA_CLOTH])]), axis=0))); was = im.copy()
+        for a, b in PATA_CLOTH.items(): im[(was[..., :3] == _rgb(a)).all(-1) & (was[..., 3] == 255), :3] = _rgb(b)
+        return Image.fromarray(im)
+    X.sprite = in_colour
 
 
 def check():

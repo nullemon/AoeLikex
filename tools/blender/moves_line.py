@@ -166,6 +166,27 @@ def out_of(f, rest, last=(6, 7)):
 def own_arms(kind):
     import soldiers as so
     if kind == 'khandait': return sw_cut, out_of(more(so.kh_stab, 1.4, 1.15), sw_wind), sw_wind, 4, .6
+    if kind == 'pattabaz':      # two blades on his fists and no shield: before the blow he coils up, after it his arms swing out wide, he turns once through and comes to rest behind crossed steel
+        D = so.D; arms = dict(vR=(-1, -.5, .1), vL=(-1, .5, .1))
+        wheel = keyed((0, D(sy=-46, hy=34, sp=4, x=-.05, dz=.10, oR=(-.16, -.48, 1.10), vR=(-.6, .2, -1), oL=(.30, -.02, .92), vL=(0, 1, -.6), gL=(.18, .085, .02), fL=-8)),
+                      (1, D(sy=-66, hy=50, sp=-8, head=4, x=-.10, dz=.13, oR=(-.36, -.38, 1.30), vR=(-.3, .3, -1), oL=(.24, -.14, .86), vL=(.2, 1, -.6), gL=(.24, .085, .07), fL=-20)),
+                      (2, D(sy=-18, hy=10, sp=10, x=.05, dz=.09, oR=(.18, -.58, 1.12), vR=(-.6, .2, -1), oL=(.14, .20, .82), vL=(-.3, 1, -.4), gL=(.34, .085, .01), fL=-4, fR=20)),
+                      (3, D(sy=32, hy=-20, sp=22, head=-8, x=.15, dz=.15, oR=(.53, -.12, .98), vR=(-.6, -1, -.4), oL=(-.14, .48, .98), vL=(.3, .4, -1), gL=(.37, .085, 0), fR=34)),
+                      (4, D(sy=62, hy=-42, sp=26, head=-10, x=.18, dz=.18, oR=(.36, .32, .84), vR=(.2, -1, -.3), oL=(-.38, .30, 1.14), vL=(.4, .3, -1), gL=(.38, .085, 0), fR=42)),
+                      (5, D(sy=60, hy=-42, sp=24, head=-8, x=.175, dz=.175, oR=(.30, .36, .80), vR=(.2, -1, -.3), oL=(-.38, .32, 1.10), vL=(.4, .3, -1), gL=(.38, .085, 0), fR=40)),
+                      (6, D(sy=20, hy=-10, sp=20, head=0, x=.11, dz=.15, oR=(.26, .08, .78), vR=(-.6, -1, -.2), oL=(.12, .50, 1.06), vL=(-.4, -.1, -1), gL=(.34, .085, 0), fR=26)),
+                      (7, D(**arms, sy=-6, hy=6, sp=18, head=4, x=.07, dz=.14, oR=(.30, -.10, .86), oL=(.34, .22, .96), gL=(.31, .085, 0), fR=16)))
+        cross = keyed((0, D(sy=-8, hy=6, sp=0, x=-.05, dz=.07, oR=(.04, -.38, 1.26), vR=(-.6, -.6, -.6), oL=(.08, .36, 1.26), vL=(-.6, .6, -.6), gL=(.17, .085, .02), fL=-8)),
+                      (1, D(sy=0, hy=0, sp=-17, head=8, x=-.105, dz=.07, oR=(-.14, -.32, 1.48), vR=(.2, -1, -.2), oL=(-.12, .32, 1.50), vL=(.2, 1, -.2), gL=(.24, .085, .08), fL=-22)),
+                      (2, D(sy=6, hy=-4, sp=8, x=.05, dz=.09, oR=(.30, -.28, 1.36), vR=(-.4, -1, -.2), oL=(.28, .28, 1.38), vL=(-.4, 1, -.2), gL=(.36, .085, .01), fR=20)),
+                      (3, D(sy=10, hy=-6, sp=30, head=-14, x=.18, dz=.17, oR=(.48, .02, .94), vR=(-.5, -1, .1), oL=(.48, -.02, .99), vL=(-.5, 1, .1), gL=(.39, .085, 0), fR=38)),
+                      (4, D(sy=10, hy=-6, sp=42, head=-16, x=.20, dz=.22, oR=(.28, .32, .66), vR=(-.4, -1, .3), oL=(.30, -.30, .69), vL=(-.4, 1, .3), gL=(.39, .085, 0), fR=44)),
+                      (5, D(sy=8, hy=-4, sp=40, head=-12, x=.195, dz=.215, oR=(.22, .34, .66), vR=(-.4, -1, .3), oL=(.24, -.32, .69), vL=(-.4, 1, .3), gL=(.39, .085, 0), fR=42)),
+                      (6, D(**arms, sy=0, hy=0, sp=26, head=-2, x=.12, dz=.17, oR=(.32, .02, .78), oL=(.34, .04, .86), gL=(.35, .085, 0), fR=26)),
+                      (7, D(**arms, sy=-6, hy=6, sp=18, head=4, x=.07, dz=.14, oR=(.30, -.10, .86), oL=(.34, .22, .96), gL=(.31, .085, 0), fR=16)))
+        w = keyed((0, D(**arms, sy=-8, hy=8, sp=18, head=5, x=.055, dz=.15, oR=(.31, -.06, .90), oL=(.34, .12, .98), gL=(.28, .085, 0), fR=12)), (1, D(**arms, sy=-9, hy=9, sp=19, head=5, x=.05, dz=.155, oR=(.31, -.05, .90), oL=(.34, .11, .98), gL=(.26, .085, 0), fR=12)),
+                  (2, D(**arms, sy=-11, hy=10, sp=13, x=.02, dz=.10, oR=(.28, -.22, .87), oL=(.335, .16, .99), gL=(.20, .085, .018), fL=-6)), (3, D(sp=9, dz=.07)))
+        return wheel, cross, w, 4, .6
     if kind == 'longbowman':      # he looks after his arrow, the bow still on the ground, before he takes the next from his shoulder
         L, LO = so.L, so.LO; look = dict(LO, sp=-4, sy=-46, hy=68, head=-16, gL=(.35, .045, .012), fL=-16)
         w = keyed((0, L(**look, x=-.01, dz=.12, oR=(-.26, -.30, .74), vR=(-1, -.8, .0))), (1, L(**look, x=-.008, dz=.115, oR=(-.24, -.30, .73), vR=(-1, -.8, .0))), (2, L(**LO, sp=3, sy=-32, hy=48, dz=.10, gL=(.33, .045, .010), oR=(-.10, -.20, 1.14), vR=(.3, -1, .5))),
@@ -181,11 +202,73 @@ def own_arms(kind):
         return shot(so.lb_shot(.16, .19)), shot(so.lb_shot(.24, .23)), w, 6, 1.0
 
 
-OWN = ('mavala', 'khandait', 'longbowman')      # not the pattabaz: his sheet was coloured by hand after it was rendered, new pictures of him would have another shirt
+# ------------------------------------------------------------------ robber (docs/next-work-16.md, F): no soldier. He swings the club with his whole weight, is carried on by it, and ducks behind his little shield
+rb_rest = dict(SHIELD_UP, sp=22, head=2, sy=-14, hy=14, x=.03, gL=(.24, .078, 0), fL=0, fR=14, tR=42)
+rb_smash = keyed((0, SW(sy=-46, hy=36, sp=2, x=-.05, dz=.06, oR=(-.13, -.25, 1.12), ax=(-.45, -.15, .88), gL=(.18, .078, .02), fL=-8, oL=(.28, .02, .86))),
+                 (1, SW(sy=-62, hy=50, sp=-18, head=10, x=-.11, dz=.06, oR=(-.14, -.15, 1.30), vR=(-.4, -1, .4), ax=(-.95, .05, .25), gL=(.22, .078, .075), fL=-22, oL=(.34, .02, 1.00), sf=(1, .2, .3))),
+                 (2, SW(sy=-12, hy=8, sp=10, x=.06, dz=.08, oR=(.18, -.16, 1.24), ax=(.25, -.15, .95), gL=(.36, .078, .01), fL=-6, fR=22, oL=(.16, .18, .88), sf=(1, .8, 0))),
+                 (3, SW(sy=30, hy=-18, sp=34, head=-16, x=.19, dz=.16, oR=(.42, -.05, .84), ax=(.97, .10, -.16), gL=(.39, .078, 0), fR=38, oL=(-.04, .30, .92), sf=(.2, 1, .2))),
+                 (4, SW(sy=50, hy=-32, sp=46, head=-10, x=.21, dz=.21, oR=(.34, .12, .44), ax=(.62, .45, -.64), gL=(.39, .078, 0), fR=44, oL=(-.12, .34, .96), sf=(.1, 1, .3))),
+                 (5, SW(sy=44, hy=-26, sp=42, head=-6, x=.25, dz=.19, oR=(.30, .12, .46), ax=(.50, .50, -.70), gL=(.39, .078, 0), gR=(.20, -.10, .06), fR=-4, tR=22, fL=10, oL=(-.10, .35, 1.00), sf=(.1, 1, .3))),
+                 (6, SW(sy=8, hy=0, sp=30, head=2, x=.21, dz=.18, oR=(.24, -.18, .56), ax=(.88, -.25, -.40), gL=(.36, .078, 0), gR=(.30, -.11, 0), fR=0, tR=24, fL=14, tL=14, oL=(.14, .22, .94), sf=(.8, .8, .1))),
+                 (7, SW(**{**rb_rest, 'x': .09}, dz=.18, oR=(.10, -.30, .58), ax=(.80, -.52, -.30), gR=(.06, -.10, .035))))
+rb_swipe = keyed((0, SW(sy=-44, hy=36, sp=12, x=-.05, dz=.11, oR=(-.10, -.36, .82), vR=(-.8, -1, -.3), ax=(.10, -.98, .15), fL=-6)),
+                 (1, SW(sy=-66, hy=54, sp=8, x=-.10, dz=.13, oR=(-.22, -.34, .88), vR=(-.8, -1, -.2), ax=(-.65, -.74, .16), gL=(.22, .078, .055), fL=-16, oL=(.31, .0, .92))),
+                 (2, SW(sy=-20, hy=14, sp=18, x=.06, dz=.14, oR=(.20, -.38, .78), vR=(-.4, -1, -.1), ax=(.62, -.78, .05), gL=(.37, .078, .01), fL=-6, fR=22, oL=(.18, .14, .88), sf=(1, .7, 0))),
+                 (3, SW(sy=28, hy=-18, sp=28, head=-10, x=.17, dz=.18, oR=(.44, -.06, .72), vR=(-.2, -1, 0), ax=(.98, .15, -.06), gL=(.39, .078, 0), fR=36, oL=(.0, .28, .90), sf=(.3, 1, .1))),
+                 (4, SW(sy=60, hy=-40, sp=32, head=-10, x=.19, dz=.19, oR=(.30, .22, .74), vR=(-.1, -1, .1), ax=(.20, .97, -.10), gL=(.39, .078, 0), fR=42, oL=(-.10, .30, .92), sf=(.1, 1, .2))),
+                 (5, SW(sy=64, hy=-42, sp=30, head=-8, x=.18, dz=.18, oR=(.22, .26, .78), vR=(-.1, -1, .2), ax=(-.35, .93, .10), gL=(.39, .078, 0), fR=40, oL=(-.10, .30, .94), sf=(.1, 1, .2))),
+                 (6, SW(sy=24, hy=-10, sp=26, head=0, x=.11, dz=.18, oR=(.24, -.08, .64), ax=(.80, .52, -.30), gL=(.35, .078, 0), fR=26, oL=(.17, .10, .94), sf=(1, .5, .15))),
+                 (7, SW(**{**rb_rest, 'x': .06, 'gL': (.31, .078, 0)}, dz=.18, oR=(.08, -.31, .58), ax=(.74, -.62, -.26))))
+rb_wind = keyed((0, SW(**rb_rest, dz=.20, oR=(.06, -.32, .58), ax=(.70, -.66, -.26))), (1, SW(**{**rb_rest, 'sp': 25, 'sy': -18, 'hy': 20}, dz=.215, oR=(.04, -.32, .58), ax=(.68, -.70, -.18))),
+                (2, SW(sp=16, sy=-18, hy=12, head=0, x=.02, dz=.13, oR=(.0, -.30, .74), ax=(.62, -.40, .52), oL=(.27, -.03, .91), sf=(1, .2, .15), gL=(.21, .078, .018), fL=-6, fR=10)), (3, SW(sp=11, sy=-21, hy=17, x=.01, dz=.08, oR=(-.03, -.28, .85), ax=(.52, -.02, .80), oL=(.27, -.02, .85))))
+
+
+def axe_man():
+    """The man with an axe: to fell a tree he keeps his old stroke (moves_villager.py); an enemy gets this one, straight down from over his head, and then the axe has to be pulled up again."""
+    from moves_villager import W
+    f = keyed((0, W(sp=0, py=-18, sy=-24, hy=32, x=-.05, dz=.05, oR=(.02, -.24, 1.00), ax=(-.25, -.35, .90), sl=.13, ed=(.8, 0, .4))),
+              (1, W(sp=-16, py=-26, sy=-18, hy=36, head=8, x=-.105, dz=.06, oR=(-.04, -.12, 1.27), vR=(-.1, -1, .2), vL=(.3, 1, 0), ax=(-.94, -.06, .20), sl=.05, gL=(.23, .085, .075), fL=-20, ed=(.2, 0, 1))),
+              (2, W(sp=8, py=0, sy=-6, hy=8, x=.05, dz=.08, oR=(.20, -.10, 1.24), vR=(-.1, -1, 0), vL=(.3, 1, -.3), ax=(.15, -.18, .96), sl=.03, gL=(.35, .085, .01), fL=-6, fR=22, ed=(.95, .1, -.1))),
+              (3, W(sp=34, py=14, sy=10, hy=-18, head=-14, x=.16, dz=.16, oR=(.42, -.03, .80), ax=(.98, .06, -.10), gL=(.38, .085, 0), fR=36, ed=(.08, .1, -1))),
+              (4, W(sp=44, py=18, sy=14, hy=-24, head=-16, x=.18, dz=.21, oR=(.36, .0, .50), ax=(.82, .12, -.56), gL=(.38, .085, 0), fR=42, ed=(-.5, .1, -.85))),
+              (5, W(sp=43, py=18, sy=14, hy=-24, head=-12, x=.175, dz=.205, oR=(.35, .0, .51), ax=(.84, .12, -.52), gL=(.38, .085, 0), fR=40, ed=(-.5, .1, -.85))),
+              (6, W(sp=24, py=4, sy=0, hy=0, x=.09, dz=.17, oR=(.25, -.09, .60), ax=(.93, .10, -.12), sl=.04, gL=(.35, .085, 0), fR=26, ed=(.05, .3, -.9))),
+              (7, W(sp=19, py=-4, sy=-8, hy=10, head=4, x=.06, dz=.16, oR=(.20, -.14, .60), ax=(.88, -.02, .32), sl=.06, gL=(.31, .085, 0), fR=16, ed=(.3, .3, -.8))))
+    G = lambda **k: W(**{**dict(sp=10, py=-8, sy=-14, hy=20, x=.0, dz=.075, oR=(.15, -.18, .80), ax=(.42, -.16, .90), sl=.13, ed=(.9, .1, -.3)), **k})
+    guard = keyed((0, G()), (1, G(dz=.088, sp=12, oR=(.15, -.18, .785))), (2, G(dz=.095, sp=13, sy=-17, hy=24, x=.012, oR=(.16, -.18, .78), ax=(.48, -.18, .87))), (3, G(dz=.084, sp=11, sy=-12, hy=16)))
+    wind = keyed((0, W(sp=20, py=-6, sy=-10, hy=14, head=4, x=.05, dz=.165, oR=(.19, -.15, .59), ax=(.86, -.05, .36), sl=.07, gL=(.28, .085, 0), fR=14, ed=(.3, .3, -.8))), (1, W(sp=21, py=-6, sy=-12, hy=16, head=5, x=.045, dz=.17, oR=(.18, -.155, .60), ax=(.84, -.08, .42), sl=.08, gL=(.26, .085, 0), fR=14, ed=(.4, .3, -.7))),
+                 (2, W(sp=15, py=-8, sy=-13, hy=18, x=.02, dz=.12, oR=(.165, -.17, .70), ax=(.66, -.13, .70), sl=.11, gL=(.21, .085, .018), fL=-6, ed=(.7, .2, -.5))), (3, G(dz=.08, sp=11)))
+    return f, guard, wind
+
+
+def javelin_man():
+    """He leans back until the forward foot leaves the ground, throws himself after his javelin, stands on one leg, looks after it, and only then takes the next one from his back."""
+    from newfolk import J_
+    look = dict(head=-16, vR=(-.8, -1, -.3))
+    def throw(up):
+        a = lambda k: (.95, .08, k + up)
+        return keyed((0, J_(sy=-48, hy=42, sp=-3, x=-.06, dz=.10, oR=(-.26, -.27, 1.08), ax=a(.26), gL=(.18, .080, .03), fL=-10)),
+                     (1, J_(sy=-66, hy=58, sp=-22, head=2, x=-.12, dz=.09, oR=(-.38, -.24, 1.10), ax=a(.42), gL=(.28, .080, .10), fL=-20, oL=(.42, .04, 1.12))),
+                     (2, J_(sy=-14, hy=10, sp=6, x=.06, dz=.10, oR=(-.02, -.22, 1.35), vR=(-.1, -1, .2), ax=a(.22), gL=(.40, .080, 0), fL=-6, fR=30, oL=(.22, .18, .92), sf=(.9, .8, 0))),
+                     (3, J_(sy=36, hy=-24, sp=26, x=.18, dz=.15, head=-12, oR=(.42, -.08, 1.16), vR=(-.2, -1, .2), gL=(.40, .080, 0), fR=44, oL=(.0, .30, .82), sf=(.4, 1, 0))),
+                     (4, J_(sy=56, hy=-38, sp=42, x=.21, dz=.18, head=-20, oR=(.36, .16, .62), vR=(-.2, -1, .3), gL=(.40, .080, 0), gR=(-.12, -.085, .10), fR=56, oL=(-.12, .34, .86), sf=(.2, 1, .1))),
+                     (5, J_(sy=50, hy=-36, sp=35, x=.20, dz=.14, head=-24, oR=(.30, .14, .66), vR=(-.3, -1, .2), gL=(.40, .080, 0), gR=(-.10, -.085, .13), fR=60, oL=(-.12, .35, .94), sf=(.2, 1, .2))),
+                     (6, J_(**look, sy=20, hy=-10, sp=18, x=.15, dz=.11, oR=(.22, -.16, .74), gL=(.38, .080, 0), gR=(-.10, -.085, .04), fR=26, oL=(.10, .28, .96), sf=(.7, .9, .1))),
+                     (7, J_(**look, sy=-2, hy=6, sp=9, x=.09, dz=.08, oR=(.11, -.26, .76), gL=(.32, .080, 0), fR=14, oL=(.22, .16, .98), sf=(.9, .6, .06))))
+    w = keyed((0, J_(**look, sy=-8, hy=12, sp=5, x=.06, dz=.06, oR=(.06, -.28, .74), gL=(.27, .080, 0), oL=(.26, .10, .99))), (1, J_(**look, sy=-10, hy=14, sp=4, x=.05, dz=.055, oR=(.04, -.285, .74), gL=(.25, .080, 0), oL=(.27, .09, .98))),
+              (2, J_(sy=8, hy=-4, sp=10, x=.04, dz=.07, oR=(-.02, -.10, 1.30), vR=(.4, -1, .3), gL=(.23, .080, .0), oL=(.22, .15, .88), sf=(.8, .8, 0))), (3, J_(sy=-18, hy=16, sp=3, x=.02, dz=.065, oR=(-.04, -.24, 1.27), vR=(-.1, -1, .1), ax=(.55, .10, .80), gL=(.20, .080, .018), fL=-6)), (4, J_(sy=-32, hy=28)))
+    return throw(0), throw(.22), w, 5, .75
+
+
+OWN = ('mavala', 'khandait', 'longbowman', 'pattabaz', 'javelin')
 
 
 def add(kind):
     """Puts the new movements in, if the unit has some."""
     if kind == 'mavala': MOVES[kind] = MOVES['swordsman']
-    elif kind in OWN: MOVES[kind] = own_arms(kind); pe.TIMES[kind].update(attack=.85, attack2=.85) if kind == 'longbowman' else None      # his arrow leaves with the picture in which the string is let go
+    elif kind == 'robber': MOVES[kind] = rb_smash, rb_swipe, rb_wind, 4, .7
+    elif kind == 'axeman':
+        f, g, w = axe_man(); pe.SETS[kind] = [*pe.SETS[kind], ('fight', 8, 'axe', f), ('wind', 4, 'axe', w), ('guard', 4, 'axe', g)]; pe.TIMES[kind] = {**pe.TIMES[kind], 'attack': .8, 'fight': .8, 'wind': .6}      # (attack: when `wind` begins; work has its own time in js/sprites.js)
+    elif kind in OWN: MOVES[kind] = javelin_man() if kind == 'javelin' else own_arms(kind); pe.TIMES[kind].update(attack=.85, attack2=.85) if kind in ('longbowman', 'javelin') else None      # his arrow or javelin leaves with the picture in which the string is let go
     if kind in MOVES: great(kind)
