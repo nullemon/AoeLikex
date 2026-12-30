@@ -1,4 +1,4 @@
-// The great moments of an army: the war elephant and the charge of the horse (docs/next-work-13.md). Each has a wind-up, a blow and a coming to rest, and leaves its mark on the men, in the light and on the ground.
+// The great moments of an army: the war elephant, the charge of the horse and the great machines (docs/next-work-13.md). Each has a wind-up, a blow and a coming to rest, and leaves its mark on the men, in the light and on the ground.
 // Only looks live here: nothing in this file changes the game, its saves, a way, a speed or the luck of a fight, and nothing draws from the game's own random numbers.
 //   stir()    chooses the picture: `lift` and `rush` for the last steps before the enemy, and the first blow out of them. Called by unitFrame() in js/sprites.js. The rest after the blow (`wind`) js/sprites.js shows by itself.
 //   Charge    prints, pressed grass and dust, and the push on men close by; made by js/bits.js, whose update() and ground() it goes with.
@@ -43,26 +43,32 @@ function rider(u, m, name, start, f, s) {
   if (name !== 'wind') s.up = 0; return f;
 }
 
+// The great machines: how far a wheel stands from the middle, in tiles. Their ruts, the dent of their stones and what their blows do to the ground are made here.
+const WHEELS = { ram: 0.68, rathamusala: 0.92, mahashila: 0.79, thrower: 0.74, stonethrower: 0.74, siegegun: 0.58 };
+
 // ---------------------------------------------------------------- what it leaves
 export class Charge {
   constructor(bits) {
-    this.bits = bits; this.marks = []; this.pushes = []; this.clouds = []; this.seen = new WeakMap(); this.cells = null; this.shadeOf = new Map();
+    this.bits = bits; this.marks = []; this.pushes = []; this.falls = []; this.clouds = []; this.seen = new WeakMap(); this.cells = null; this.shadeOf = new Map();
     owe(Promise.all([later(4, (more) => freshJson(BASE + 'charge.json', more)), later(4, (more) => freshImage(BASE + 'charge.png', more))]).then(([c, i]) => { this.img = i; this.cells = c; }).catch(() => {})); // the game plays on without them
     const { update, ground, clear, track, cell } = bits;
     bits.cell = (name, n) => { const c = this.cells && this.cells[name]; if (!c) return cell.call(bits, name, n); const [sx, sy, sw, sh, ax, ay] = c[n]; return { img: this.img, sx, sy, sw, sh, ax, ay, pixel: 2 }; };
-    bits.clear = () => { clear.call(bits); this.marks = []; this.pushes = []; this.clouds = []; this.seen = new WeakMap(); };
+    bits.clear = () => { clear.call(bits); this.marks = []; this.pushes = []; this.falls = []; this.clouds = []; this.seen = new WeakMap(); };
     bits.update = (game, list, alpha, dt, view) => { // the clouds go with the flashes of bits.js, but have a number of their own, so that none takes the place of a spark
       if (this.clouds.length) bits.flashes = bits.flashes.concat(this.clouds); update.call(bits, game, list, alpha, dt, view); if (this.clouds.length) { this.clouds = bits.flashes.filter((f) => f.cloud); bits.flashes = bits.flashes.filter((f) => !f.cloud); }
       if (bits.cells) this.update(game, list, dt); };
     bits.ground = (ctx, game) => { this.draw(ctx, game); ground.call(bits, ctx, game); };
+    const { land } = bits; bits.land = (g, p, f) => { // a stone that comes down in a field: its own dent instead of the crack of a ball, and nobody trembles
+      const s = bits.shakes.length, t = bits.tracks.length; land.call(bits, g, p, f); if (!p.def.lob || p.roll || (f.b && !f.b.dead)) return; bits.shakes.length = Math.min(s, bits.shakes.length); if (this.cells && this.cells.crater_g) { bits.tracks.length = Math.min(t, bits.tracks.length); this.falls.push([p.tx, p.ty, f.a]); } };
     bits.track = (name, ...a) => { if ((name !== 'pad' && name !== 'hoof') || !this.cells) track.call(bits, name, ...a); }; // the prints of elephants and horses are made here
   }
   update(game, list, dt) {
-    if (this.game !== game) { this.game = game; this.marks = []; this.pushes = []; this.clouds = []; this.seen = new WeakMap(); }
-    for (const e of list) if (e.kind === 'unit' && !e.dead && !e.swim) { if (e.def.cls === 'elephant') this.elephant(game, e); else if (e.def.cls === 'cav') this.horse(game, e); }
+    if (this.game !== game) { this.game = game; this.marks = []; this.pushes = []; this.falls = []; this.clouds = []; this.seen = new WeakMap(); }
+    for (const e of list) if (e.kind === 'unit' && !e.dead && !e.swim) { if (e.def.cls === 'elephant') this.elephant(game, e); else if (e.def.cls === 'cav') this.horse(game, e); else if (this.wide(e)) this.machine(game, e); }
     let n = 0, small = 0, over = this.marks.length - MOST; for (const o of this.marks) if (o.small) small++; small -= HOOVES;
     for (let k = 0; k < this.marks.length; k++) { const o = this.marks[k]; o.t += dt; if ((over-- > 0 || (o.small && small-- > 0)) && o.t < STAY - SOON) o.t = STAY - SOON, o.fast = true; if (o.t < STAY) this.marks[n++] = o; } // too many: the oldest go, but not from one moment to the next
     this.marks.length = n;
+    if (this.falls.length) { for (const f of this.falls.splice(0)) this.impact(...f); } // here, because the stones come down while bits.js goes through its clouds
     const slow = Math.exp(-1.9 * dt); for (const f of this.clouds) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vx *= slow; f.vy *= slow; } // the clouds roll on and come to rest
     for (const c of this.bits.chips) if (c.brief && c.rest) { c.brief = false; c.rest = Math.max(c.rest, 1.2); } // a clod lies there for a good second, then it is one with the torn ground
     if (this.pushes.length) this.shove(list, dt);
@@ -86,9 +92,37 @@ export class Charge {
     if (torn && this.bits.chips.length < ROOM) this.hurl(g === T_DIRT, 3, x, y, a + Math.PI, 1.7, 0.8);
   }
   // Earth is flung up: n great pieces, sods with their grass or bare lumps, and small crumbs with them.
-  hurl(bare, n, x, y, a, speed, wide) {
-    if (this.cells && this.cells.sod0) for (let k = 0; k < n; k++) this.bits.chip((bare || Math.random() < 0.45 ? 'lump' : 'sod') + Math.floor(Math.random() * 4), x + rand(-0.12, 0.12), y + rand(-0.12, 0.12), 0.06, a + rand(-wide, wide), rand(0.35, 1.1) * speed, rand(1.5, 3.1), { spin: rand(-15, 15), brief: true });
+  hurl(bare, n, x, y, a, speed, wide, high = 1) {
+    if (this.cells && this.cells.sod0) for (let k = 0; k < n; k++) this.bits.chip((bare || Math.random() < 0.45 ? 'lump' : 'sod') + Math.floor(Math.random() * 4), x + rand(-0.12, 0.12), y + rand(-0.12, 0.12), 0.06, a + rand(-wide, wide), rand(0.35, 1.1) * speed, rand(1.5, 3.1) * high, { spin: rand(-15, 15), brief: true });
     this.bits.spray(bare ? ['clod', 'pebble', 'clod'] : ['clod', 'turf', 'clod'], Math.ceil(n / 2), x, y, 0.08, a, speed, wide);
+  }
+  wide(u) { return this.cells && this.cells.rut_g ? WHEELS[u.type] : 0; }
+  // A great machine: two ruts as it rolls. The beam and the clubs strike: earth is thrown up under the wheels and before them, men close by give way.
+  machine(game, u) {
+    let s = this.seen.get(u); if (!s) this.seen.set(u, s = { x: u.x, y: u.y, d: 0.5, done: u.blow });
+    const go = Math.hypot(u.x - s.x, u.y - s.y), a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), w = WHEELS[u.type]; s.x = u.x; s.y = u.y;
+    if (u.anim === 'walk' && go < 1) {
+      s.d += go; if (s.d < 0.8 || !this.near(u.x, u.y)) return; s.d = 0;
+      for (const e of [1, -1]) { const x = u.x - cx * 0.9 - cy * w * e, y = u.y - cy * 0.9 + cx * w * e; if (!this.trodden(x, y) && this.mark('rut', x, y, u.dir % 4)) this.marks[this.marks.length - 1].small = true; }
+      return;
+    }
+    if (u.anim !== 'attack' || u.def.projectile || s.done === u.blow || u.animT < LAND || u.animT > 0.8) return; s.done = u.blow;
+    const mow = u.type === 'rathamusala', x = u.x + cx * (mow ? 2 : 0.6), y = u.y + cy * (mow ? 2 : 0.6), g = this.ground(game, x, y); if (g < 0 || !this.near(x, y)) return;
+    if (g >= T_WATER) { this.splash(x, y, a, 6); return; }
+    if (mow) { this.pushes.push({ x, y, t: 0, by: u.id, owner: u.owner, k: 0.9 }); if (!this.trodden(x, y)) this.mark('tear', x, y, u.dir % 4); if (this.bits.R.tall && this.bits.R.tall.flatten) this.bits.R.tall.flatten(x, y, 0.9, game.time); this.hurl(g === T_DIRT, 12, x, y, a, 1.7, 1.5, 1.7); const sky = this.bits.R.weather, dry = sky ? Math.max(0, 1 - (sky.wet || 0) * 1.6) : 1; if (dry > 0.1) this.billow(x, y, 4, 0.4, (g === T_DIRT ? 0.75 : 0.5) * dry); }
+    else for (const e of [1, -1]) this.hurl(g === T_DIRT, 4, u.x - cx * 1.15 - cy * w * e, u.y - cy * 1.15 + cx * w * e, a + Math.PI, 1.2, 0.7); // the wheels bite as the beam strikes
+  }
+  // A great stone comes down in the open: a dent, the earth thrown out all round, dust that the sun lights, men who sway away from it.
+  impact(x, y, a) {
+    const g = this.ground(this.game, x, y); if (g < 0) return; this.pushes.push({ x, y, t: 0, by: -1, owner: -1, k: 1.1 });
+    if (g >= T_WATER) { for (let k = 0; k < 6; k++) this.splash(x, y, k / 6 * TWO, 2); return; }
+    const bare = g === T_DIRT, again = this.marks.find((m) => m.stone && Math.abs(m.x - x) < 0.45 && Math.abs(m.y - y) < 0.45); if (again) again.t = Math.min(again.t, 1); else if (this.mark('crater', x, y, Math.floor(Math.random() * 3))) this.marks[this.marks.length - 1].stone = true;
+    if (this.bits.R.tall && this.bits.R.tall.flatten) this.bits.R.tall.flatten(x, y, 1.2, this.game.time);
+    const sky = this.bits.R.weather, dry = sky ? Math.max(0, 1 - (sky.wet || 0) * 1.6) : 1; if (dry > 0.1) {
+      this.billow(x, y, 7, 0.3, (bare ? 0.95 : 0.8) * dry);
+      for (let k = 0; k < 4; k++) this.bits.puff(x + rand(-0.12, 0.12), y + rand(-0.12, 0.12), (bare ? 0.9 : 0.75) * dry, null, k > 1, { vx: Math.cos(a) * 0.5 + rand(-0.3, 0.3), vy: Math.sin(a) * 0.5 + rand(-0.3, 0.3), vz: 0.5 + k * 0.32, z: 0.1, life: rand(1.1, 1.9) }); // it stands up like a tree for a moment
+    }
+    this.hurl(bare, 12, x, y, a, 1.9, 1.0, 1.55); this.hurl(bare, 9, x, y, a + Math.PI, 1.1, 1.7, 1.2);
   }
   splash(x, y, a, n) { for (let k = 0; k < n; k++) { const w = a + rand(-1.3, 1.3), v = rand(0.5, 1.3); this.bits.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.9, 'water', k % 2 === 0, { vx: Math.cos(w) * v, vy: Math.sin(w) * v, vz: rand(0.2, 0.7) }); } }
   // The horse bursts in: a: which way it came. Earth flies on past the man it strikes, the ground is torn where it threw its weight, men close by give way.

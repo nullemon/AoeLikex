@@ -6,6 +6,7 @@
 """
 import os, sys, json, glob
 import numpy as np
+GREAT = ('ram', 'stonethrower', 'mahashila', 'rathamusala')      # the great machines have their own renderer: python3 tools/blender/siege.py <folder> <unit>:<dir>:<numbers>
 def add(kind):
     import moves_horse as mh; kind in mh.LEVEL and mh.great(kind)      # the charge of the riders
 
@@ -20,7 +21,9 @@ def write(path, kind, new):
 
 def pack(folder, kind):
     from PIL import Image
-    sys.argv = ['x', folder, kind]; import pixel_art as pa; add(kind)
+    sys.argv = ['x', folder, kind]
+    if kind in GREAT: sys.argv = ['siege.py', folder, kind + ':0']; import siege
+    import pixel_art as pa; add(kind)
     man = json.load(open(os.path.join(pa.SPR, 'manifest.json')))['units'][kind]; names = man.get('files') or [man['file']]; old = [Image.open(os.path.join(pa.SPR, n)).convert('RGBA') for n in names]
     was = sum(i.width * i.height for i in old); n0 = len(man['frames']) // 8; fr = pa.frames_of(kind); first, at = dict(man['anims']), n0      # what is in the game keeps its place; what is new comes behind it
     for a, c, *_ in pa.SETS[kind]:
@@ -29,17 +32,22 @@ def pack(folder, kind):
     slot = lambda n: first[fr[n][0]][0] + fr[n][1]      # number among the unit's movements -> place in the sheet
     px = np.concatenate([np.array(i).reshape(-1, 4) for i in old]); px = px[px[:, 3] == 255][:, :3]; px = np.unique(px, axis=0).astype(np.float32); pal = px[~((np.minimum(px[:, 0], px[:, 2]) > 2.5 * px[:, 1]) & (abs(px[:, 0] - px[:, 2]) < 30))]
     lie = lambda n: fr[n][0] == 'rot' or fr[n][0] == 'die' and fr[n][1] > 3; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); twin = {slot(a): slot(b) for a, b in pa.TWIN.get(kind, {}).items()}; pics, new = {}, {}
+    from PIL import ImageFilter
+    grow = lambda m, r: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(5))) / 255.
+    def cut(v, d):      # as siege_cut.py: the shadow of a raised arm stays near the machine and near the shadow it has at rest
+        x, y, w, h, a, b, *p = man['frames'][d * n0]; m = Image.new('L', (round(pa.SW * pa.SIZE), round(pa.SH * pa.SIZE))); m.paste(old[p[0] if p else 0].crop((x, y, x + w, y + h)).getchannel('A').point(lambda q: 255 * (q > 0)), (ax - a, ay - b))
+        rest = np.array(m.resize((v.shape[1], v.shape[0]), 0)) > 0; v = v.copy(); v[..., 4] *= np.clip(np.maximum(grow(rest, 8), grow(v[..., 3] > .5, 10)) * 1.4 - .2, 0, 1); return v
     for d in range(8):
         z = np.load(os.path.join(folder, f'{kind}_{d}.npz'))
         for k in z.files:
-            v = z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
+            v = cut(z[k], d) if kind in GREAT else z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY and kind not in GREAT), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', d, k, b)
     key = {}
     for d in range(8):
         same = {}
         for f in range(at):
             old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None; q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
-            if twin.get(f, f) != f and (d, twin[f]) in new: q = key[d, f] = (d, twin[f])
+            if twin.get(f, f) != f and ((d, twin[f]) in new or f >= n0): q = key[d, f] = key.get((d, twin[f]), (d, twin[f]))
             if q in pics: continue
             if q in new: pics[q] = new[q]
             else: assert f < n0, ('not rendered', d, f); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)

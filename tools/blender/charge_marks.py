@@ -94,16 +94,16 @@ def crater(grass):
         if grass: G.press(0, 0, .42, .92, 520, .16, wide=.3)
     return f
 def rut(grass):
-    """Two grooves of the wheels of a great machine, a tile of them, for each of the four ways; the earth has welled up beside them."""
+    """The groove of one wheel of a great machine, a tile of it, for each of the four ways: pressed, not cut. It is deeper here and shallower there, the earth lies open only in places and has crumbled in from the sides."""
     def f(G):
-        a = G.v * math.pi / 4; c, s = math.cos(a), math.sin(a); u = G.X * c + G.Y * s; v = -G.X * s + G.Y * c; far = step(-np.abs(u) + .04 * G.w, -.52, -.40)
-        for y in (.53, -.53):
-            d = np.abs(v - y - .012 * np.sin(u * 9 + y * 7)); G.Z += far * (-.050 * step(-d, -.075, -.035) + .026 * np.exp(-((d - .10) / .030) ** 2) * (.7 + .4 * G.w)); G.E = np.maximum(G.E, far * step(-d + .02 * G.w, -.12, -.07) * (1. if grass else .8)); G.D = np.maximum(G.D, far * step(-d, -.07, -.03) * .8)
-        for y in (.53, -.53): G.throw(-y * s, y * c, .06, .40, 14, .012, a, .15); G.throw(-y * s, y * c, .06, .40, 14, .012, a + math.pi, .15)
+        a = G.v * math.pi / 4; c, s = math.cos(a), math.sin(a); u = G.X * c + G.Y * s; v = -G.X * s + G.Y * c; far = step(-np.abs(u) + .30 * (G.w - .5), -.66, -.30); q = v - .022 * np.sin(u * 5 + 1.3) - .014 * np.sin(u * 13); d = np.abs(q)
+        here = far * np.clip(.55 + .45 * np.sin(u * 7.3 + .8) * np.sin(u * 3.1 + 2.2) + .5 * (G.w - .5), .12, 1.); G.Z += here * -.050 * step(-d + .03 * G.w, -.075, -.015) + far * .026 * np.exp(-((d - .098) / .030) ** 2) * (.2 + 1.3 * G.w)
+        G.E = np.maximum(G.E, np.minimum(1, here * step(-d + .075 * (G.w - .35), -.095, -.030) * (1.15 if grass else .75))); G.D = np.maximum(G.D, np.minimum(1, here * step(-d + .03 * G.w, -.060, -.015) * (1.25 if grass else .8)))
+        for w in (a, a + math.pi): G.throw(0, 0, .05, .50, 26, .013, w, .24)
+        if grass: G.press(0, 0, .05, .50, 60, .08, way=a, wide=.4)
     return f
 
-
-MARKS = {'crater_g': (crater(True), 1.02, 3), 'crater_d': (crater(False), 1.02, 3), 'rut_g': (rut(True), .84, 4), 'rut_d': (rut(False), .84, 4), 'hoof_g': (hoof(True), .36, 4), 'hoof_d': (hoof(False), .36, 4), 'tear_g': (tear(True), .76, 4), 'tear_d': (tear(False), .76, 4), 'pad_g': (pad(True), .44, 4), 'pad_d': (pad(False), .40, 4), 'blow_g': (blow(True), .98, 4), 'blow_d': (blow(False), .94, 4)}
+MARKS = {'crater_g': (crater(True), 1.02, 3), 'crater_d': (crater(False), 1.02, 3), 'rut_g': (rut(True), .62, 4), 'rut_d': (rut(False), .62, 4), 'hoof_g': (hoof(True), .36, 4), 'hoof_d': (hoof(False), .36, 4), 'tear_g': (tear(True), .76, 4), 'tear_d': (tear(False), .76, 4), 'pad_g': (pad(True), .44, 4), 'pad_d': (pad(False), .40, 4), 'blow_g': (blow(True), .98, 4), 'blow_d': (blow(False), .94, 4)}
 
 
 def billow():

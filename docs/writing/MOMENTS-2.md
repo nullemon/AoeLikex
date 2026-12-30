@@ -53,3 +53,28 @@ The runs differ by up to a third from each other, so these numbers show no clear
 **Not tested:** a phone or a computer with a graphics card; a whole match by hand; the charge in the running game in directions other than to the right (of the new pictures I looked at three directions of the horseman and two of the companion, Ghurid lancer and Rajput).
 
 **Weak:** heroes and named riders (Alexander, Prithviraj and others) and horse archers leave the marks but have no new pictures. A rider who must turn round a comrade in his last steps shows it: the lance comes up and down again. With very many horses only part of them throw up earth, because the number of flying bits is limited to 200 for the whole game.
+
+## C. The great machines (`thrower` with the pictures of `stonethrower`, `mahashila`, `ram`, `rathamusala`)
+Film: `docs/moments/machine.mp4` (today, new, new slowly: the two throwers, the wall breaker, the club chariot).
+
+**The three moments.** *Before:* the throwing arm bends back as it is let go, the frame dips towards the men; the beam of the wall breaker is drawn all the way back; the clubs turn back a little. *Throw or blow:* the arm whips over after the stone has left; the beam runs further out than before; the frame pitches forward on its axles while the wheels stay where they are. *After:* arm, beam and clubs swing out and come to rest, the frame rocks twice, the crew shade their eyes, point after the stone and raise their arms before they go back to the winches (first picture of `wind`). The wall breaker and the club chariot had nothing after the blow; they have a `wind` of 4 pictures now (0.9 s and 0.75 s).
+
+**The three places.** *Ground:* where a stone comes down in the open there is a dent with thrown-out earth, the grass is flat round it, sods and lumps fly up; a stone on the same spot again makes the same dent fresh. Two broken ruts behind every great machine, the siege gun too, no dust. The clubs tear the ground, the wall breaker's wheels bite as it strikes. *Men:* those close to the stone or the clubs sway away; nobody trembles, the old shaking of the ground at such a stone is off. *Light:* the dust of the impact stands in the sun for about two seconds; none in the wet. In water: spray, no dent.
+
+A stone that meets a building is as before: that is the main account's.
+
+**Files.** Changed: `js/charge.js` (`machine`, `impact`, `wide`; it wraps `bits.land`, whose own code is untouched), one line in `js/bits.js` `tread` (no second rut under the new one), `tools/blender/moment_pics.py`, `charge_marks.py` (ruts made again: pressed and broken, not cut), the four sheets, `manifest.json`, `charge.png`, `charge.json`. New in this branch: `tools/blender/siege*.py` (the models of these machines, taken from `claude/laptop-reports`; changed: `siege.py`, `siege_ram.py`, `siege_rathamusala.py`, `siege_mahashila.py`, `siege_stonethrower.py`), `tools/blender/moments/machine.js`.
+
+**Numbers.**
+| | before | after |
+|---|---|---|
+| 200 in one fight with machines: ms per picture, middle / 95 of 100, two runs each, in turns | 35.1 / 50.9, 34.8 / 50.5 | 34.5 / 50.8, 36.8 / 58.2 |
+| sheets | | `ram` x1.15, `rathamusala` x1.16 (one file more), `mahashila` x0.84 (one file fewer: `mahashila_4.png` is gone), `stonethrower` x0.91; no side over 4052 |
+| old pictures that were made again | | the blow or throw of all four, and the first picture of `wind` of the two throwers; all others are as they were |
+| `balance.mjs standard ordinary`, seeds 1 and 2 | | the same |
+
+One of the two runs after is slower in its slowest pictures (58 against 51), the other is not. The marks share the number of parts A and B: 260 at a time, for a moment up to 299 while the oldest fade. `bigsiege.mjs`, `greatsheets.cjs`, `saves.mjs`, `tallgrass.mjs`: all well.
+
+**Not tested:** a phone or a computer with a graphics card; a whole siege by hand; a stone that falls into water; the machines in the running game in directions other than to the right (of the new pictures I looked at one to three directions of each).
+
+**Weak:** the ruts are faint on dry grass. The dent lies partly under the men who stand on it. The siege gun leaves ruts but has no new pictures. The wall breaker's earth flies up mostly behind its own wheels and is easily missed.

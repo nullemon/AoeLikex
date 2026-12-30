@@ -364,7 +364,7 @@ export class Bits {
     const map = game.map, a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), spot = (back, side) => [u.x - cx * back - cy * side, u.y - cy * back + cx * side], on = (x, y) => (map.inside(Math.floor(x), Math.floor(y)) ? map.floor(map.idx(Math.floor(x), Math.floor(y))) : -1);
     if (s.w >= print) {
       s.w = 0; const [x, y] = spot(wheels ? 0.35 : 0.1, big ? (s.left = -(s.left || 1)) * 0.15 : 0);
-      if (on(x, y) === T_DIRT) this.track(big ? 'pad' : wheels ? 'rut' : horse ? 'hoof' : 'foot', x, y, u.dir, wheels ? 16 : 12);
+      if (on(x, y) === T_DIRT && !this.great.wide(u)) this.track(big ? 'pad' : wheels ? 'rut' : horse ? 'hoof' : 'foot', x, y, u.dir, wheels ? 16 : 12);
     }
     if (s.d < step) return;
     s.d = 0;
