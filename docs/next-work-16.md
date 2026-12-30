@@ -11,7 +11,7 @@ From the main account, 30 December. **Only after part E (the heroes) is finished
 In this order; push after each group:
 1. Axemen, javelin throwers, robbers.
 2. `pattabaz`: put the colours that were painted by hand into the Blender script first, so that old and new pictures match. If it cannot be matched exactly, leave him as he is and say so: his approved look does not change.
-3. The siege gun (`siegegun`): recoil on its own wheels, the crew turns away before the shot and goes back to work after it. Fire, smoke and light are in `js/marks.js` already: only the pictures are missing. The oxen are never at the gun in a fight and never harmed.
+3. The siege gun: **taken over by the laptop** (`docs/next-work-17-laptop.md`). Leave it.
 4. Ruts on dry grass: a little clearer, still natural.
 
 The rules of order 14 stand unchanged (no dust under walking feet, a blow lands at 0.32 s, the outcome of fights the same, nothing online before the owner's yes, only your own branch). The main account keeps: fire, matchlock men, boats, a new age, a finished building.
