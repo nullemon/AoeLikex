@@ -4,7 +4,8 @@
     python3 tools/film/rain_long.py <folder with the shots> <sound.wav> short OUT.mp4 [megabytes=88]     75 seconds
 
 The loop: a shot begins every 75 seconds and lasts 78, so three seconds of each lie under the next, and the last goes over into the first in the same way. The file begins just after such a dissolve, and its last picture is the one before its first;
-the sound is turned by the same 1.5 seconds. The short one takes the thunder at 1:50 and the phrase of the plucked string after it; its shots are taken where it rained as hard as it is heard to rain."""
+the sound is turned by the same 1.5 seconds. The short one takes the first minute with its thunder and the flute, then the thunder at 3:34; a third is laid between them. Its shots are taken where it rained as hard as it is heard to rain.
+Lightning: laid over the finished shots, two soft flickers and an afterglow, never more than three in a second; the thunder follows it."""
 import json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -19,21 +20,25 @@ def name(width, y, by):
 def sound():
     x = np.frombuffer(ff('-i', WAV, '-f', 'f32le', '-', stdout=subprocess.PIPE).stdout, '<f4').reshape(-1, 2); k = lambda t: int(t * SR)
     if WHICH == 'long': return np.roll(x, -k(1.5), axis=0)
-    a, b, c, e, o = 107.4, 145., 152.5, 189.9, 2.; w = np.linspace(0, np.pi / 2, k(o))[:, None]; p, q = x[k(a):k(b + o)].copy(), x[k(c):k(e)].copy(); p[-len(w):] *= np.cos(w); q[:len(w)] *= np.sin(w); y = np.zeros((len(p) + len(q) - len(w), 2), 'f4'); y[:len(p)] += p; y[len(p) - len(w):] += q      # only rain at the join
+    a, b, c, e, o = 9., 69., 209., 224., 2.; w = np.linspace(0, np.pi / 2, k(o))[:, None]; p, q = x[k(a):k(b + o)].copy(), x[k(c):k(e)].copy(); p[-len(w):] *= np.cos(w); q[:len(w)] *= np.sin(w); y = np.zeros((len(p) + len(q) - len(w), 2), 'f4'); y[:len(p)] += p; y[len(p) - len(w):] += q      # only rain at the join
+    T = np.frombuffer(ff('-ss', 475, '-t', 25, '-i', WAV + '.thunder.wav', '-f', 'f32le', '-', stdout=subprocess.PIPE).stdout, '<f4').reshape(-1, 2); y[k(30):k(30) + len(T)] += T; l = 10 ** (-9 / 20); h = 10 ** (-4.5 / 20); y = np.where(np.abs(y) > l, np.sign(y) * (l + (h - l) * np.tanh((np.abs(y) - l) / (h - l))), y).astype('f4')
     n = k(.25); y[:n] *= np.linspace(0, 1, n)[:, None]; n = k(3.2); y[-n:] *= np.cos(np.linspace(0, np.pi / 2, n))[:, None]; return y
 y = sound(); S = len(y) / SR; y.astype('<f4').tofile(f'{D}/{WHICH}.f32')
 if WHICH == 'long': parts, X, png, t0, t1 = [(s, 0., 78.) for s in LONG] + [('dusk', 0., 3.)], 3., name(330, 930, False), .7, 5.
 else:
-    X = 1.5; n = (S + 5 * X) / 6; rain = np.array(TAB['rain']); heard = lambda t: rain[int(107.4 + t if t < 39 else 113.5 + t)]; parts = []; start = 0.
+    X = 1.5; n = (S + 5 * X) / 6; rain = np.array(TAB['rain']); heard = lambda t: rain[int(9 + t if t < 60 else 149 + t)]; parts = []; start = 0.
     for s in ['river', 'spring', 'door', 'porch', 'pen', 'late']:
-        base = 75 * LONG.index(s) - 1.5; ok = [u for u in np.arange(0, 78 - n, .5) if not any(base + u - 2.5 < f[0] < base + u + n for f in TAB['flash'])]; u = 107.4 - base if s == 'river' else min(ok, key=lambda u: sum(abs(rain[int(base + u + j) % 600] - heard(min(start + j, S - 1))) for j in range(int(n)))); parts.append((s, float(u), n)); start += n - X
+        base = 75 * LONG.index(s) - 1.5; u = min(np.arange(0, 78 - n, .5), key=lambda u: sum(abs(rain[int(base + u + j) % 600] - heard(min(start + j, S - 1))) for j in range(int(n)))); parts.append((s, float(u), n)); start += n - X
     png, t0, t1 = name(760, 420, True), S - 6., S
 print(round(S, 2), 'seconds;', *[f'{s} from {u:.1f}' for s, u, n in parts], flush=True)
 net = ';'.join(f'[{k}:v]fps={FPS},setpts=PTS-STARTPTS,settb=1/{FPS},format=yuv420p[v{k}]' for k in range(len(parts))); last, t = 'v0', parts[0][2]
 for k in range(1, len(parts)): net += f';[{last}][v{k}]xfade=transition=fade:duration={X}:offset={t - X:.4f}[x{k}]'; last = f'x{k}'; t += parts[k][2] - X
-N = len(parts); cut = 3. if WHICH == 'long' else 0.; end = '' if WHICH == 'long' else f',fade=t=in:d=0.6,fade=t=out:st={S - 1.3:.2f}:d=1.3'
-net += f";[{last}]trim=start={cut}:duration={S},setpts=PTS-STARTPTS[b];[{N}:v]format=rgba,fade=t=in:st={t0:.2f}:d=1.2:alpha=1" + (f",fade=t=out:st={t1 - 1.3:.2f}:d=1.3:alpha=1" if WHICH == 'long' else '') + f"[w];[b][w]overlay=0:0:format=auto:eof_action=pass:enable='between(t,{t0:.2f},{t1:.2f})'{end},format=yuv420p[o]"
+N = len(parts); FL = [((t - 1.5) % 600, v) for t, v in TAB['flash']] if WHICH == 'long' else [(1.6, .9), (29.6, .9), (63.6, 1.)]
+pulse = lambda a, up, down: f'(gte(t,{a:.3f})*min(1,(t-{a:.3f})/{up})*exp(-max(0,t-{a + up:.3f})/{down}))'; F = '+'.join(f'{v:.2f}*between(t,{a:.2f},{a + 4:.2f})*(.55*{pulse(a, .06, .10)}+{pulse(a + .42, .08, .22)}+.35*{pulse(a + 1.0, .25, .6)})' for a, v in FL); G = .75
+cut = 3. if WHICH == 'long' else 0.; end = '' if WHICH == 'long' else f',fade=t=in:d=0.6,fade=t=out:st={S - 1.3:.2f}:d=1.3'
+net += f";[{last}]trim=start={cut}:duration={S},setpts=PTS-STARTPTS,eq=eval=frame:gamma='1+{G}*({F})':gamma_b='1+.22*({F})':gamma_r='1-.08*({F})':contrast='1+.10*({F})'[b];[{N}:v]format=rgba,fade=t=in:st={t0:.2f}:d=1.2:alpha=1" + (f",fade=t=out:st={t1 - 1.3:.2f}:d=1.3:alpha=1" if WHICH == 'long' else '') + f"[w];[b][w]overlay=0:0:format=auto:eof_action=pass:enable='between(t,{t0:.2f},{t1:.2f})'{end},format=yuv420p[o]"
 src = [a for s, u, n in parts for a in ('-ss', f'{u:.3f}', '-t', f'{n:.3f}', '-i', f'{D}/{s}.mkv')] + ['-loop', 1, '-framerate', FPS, '-t', f'{t1 + .1:.2f}', '-i', png]; mid = f'{D}/{WHICH}_plain.mkv'
 ff(*src, '-filter_complex', net, '-map', '[o]', '-frames:v', round(S * FPS), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 10, *COL, mid)
-rate = min(9000, int(MB * 8000 / S) - 200); V = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow' if WHICH == 'long' else 'medium', '-tune', 'film', '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 4}k', '-g', 8 * FPS if WHICH == 'long' else 60, *COL, '-passlogfile', f'{D}/pass_{WHICH}']
+rate = min(9000, int(MB * 8000 / S) - 200); V = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow' if WHICH == 'long' else 'medium', '-tune', 'film', '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 4}k', '-g', 10 * FPS if WHICH == 'long' else 8 * FPS, '-x264-params', 'ipratio=1.05:pbratio=1.05:open-gop=1:rc-lookahead=60',      # a key picture sharper than its neighbours is a pulse that one sees
+      *COL, '-passlogfile', f'{D}/pass_{WHICH}']
 ff('-i', mid, '-an', *V, '-pass', 1, '-f', 'null', '-'); ff('-i', mid, '-f', 'f32le', '-ar', SR, '-ac', 2, '-i', f'{D}/{WHICH}.f32', '-map', '0:v', '-map', '1:a', *V, '-pass', 2, '-c:a', 'aac', '-b:a', '192k', '-map_metadata', -1, '-movflags', '+faststart', OUT); print(OUT, '%.1f MB' % (os.path.getsize(OUT) / 1e6), rate, 'kbit')
