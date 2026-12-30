@@ -2,6 +2,7 @@
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { kindOf } from './sprites.js';
 import { hoop, splash } from './boatview.js'; import { Moments } from './moments.js';
+import { Town } from './town.js';
 import { blast, struck, muzzle } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
@@ -27,11 +28,11 @@ const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blend
 const HOW = { powder: [1.5, 1.62, 1.75], soot: [1.12, 1.2, 1.28], water: [1.05, 1.3, 1.7], stone: [0.95, 1.08, 1.3], saw: [1.12, 1.04, 0.72], ore: [0.98, 0.7, 0.52], soil: [0.74, 0.68, 0.6] }; // colours of dust
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 // Guns: how far ahead of the man and how high the muzzle is, how long after the shot the rammer is heard, how many clouds of smoke.
-const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 1.9, sound: 'ramming', smoke: 16, big: true }, bachari: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, kosa: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, galbat: { far: 2.6, up: 0.75, ram: 1.6, sound: 'ramming', smoke: 7, big: true }, rivghurab: { far: 1.1, up: 0.9, ram: 1.8, sound: 'ramming', smoke: 12, big: true }, matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, owncamelgun: { far: 0.9, up: 1.05, ram: 1.5, sound: 'ramrod', smoke: 5 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
+const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 3.4, sound: 'ramming', smoke: 16, big: true }, bachari: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, kosa: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, galbat: { far: 2.6, up: 0.75, ram: 1.6, sound: 'ramming', smoke: 7, big: true }, rivghurab: { far: 1.1, up: 0.9, ram: 1.8, sound: 'ramming', smoke: 12, big: true }, matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, owncamelgun: { far: 0.9, up: 1.05, ram: 1.5, sound: 'ramrod', smoke: 5 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
-  constructor(renderer, sprites) { this.feats = renderer.feats = new Marks(renderer); this.feats.guns = GUNS; this.more = renderer.more = new Moments(renderer, this.feats);
+  constructor(renderer, sprites) { this.feats = renderer.feats = new Marks(renderer); this.feats.guns = GUNS; this.more = renderer.more = new Moments(renderer, this.feats); this.town = renderer.town = new Town(renderer, this.feats);
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
     this.clear(); this.great = new Charge(this); // the marks of the great moments: elephants, horses, machines

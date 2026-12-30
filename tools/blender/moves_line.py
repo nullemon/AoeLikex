@@ -270,5 +270,5 @@ def add(kind):
     elif kind == 'robber': MOVES[kind] = rb_smash, rb_swipe, rb_wind, 4, .7
     elif kind == 'axeman':
         f, g, w = axe_man(); pe.SETS[kind] = [*pe.SETS[kind], ('fight', 8, 'axe', f), ('wind', 4, 'axe', w), ('guard', 4, 'axe', g)]; pe.TIMES[kind] = {**pe.TIMES[kind], 'attack': .8, 'fight': .8, 'wind': .6}      # (attack: when `wind` begins; work has its own time in js/sprites.js)
-    elif kind in OWN: MOVES[kind] = javelin_man() if kind == 'javelin' else own_arms(kind); pe.TIMES[kind].update(attack=.85, attack2=.85) if kind == 'longbowman' else None      # his arrow leaves with the picture in which the string is let go
+    elif kind in OWN: MOVES[kind] = javelin_man() if kind == 'javelin' else own_arms(kind); pe.TIMES[kind].update(attack=.85, attack2=.85) if kind in ('longbowman', 'javelin') else None      # his arrow or javelin leaves with the picture in which the string is let go
     if kind in MOVES: great(kind)

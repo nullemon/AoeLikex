@@ -1,6 +1,6 @@
 // Three more great moments, each with a before, an act and an after, and with its marks on the subject, in the light and on the ground: a house that burns, matchlock men who fire, boats that shoot and sink.
 // Pictures: tools/blender/moments/fire3.py, tools/blender/boatlost.py (assets/moments/embers.png, assets/sprites/<boat>_lost.png). Only for the eye: nothing here changes the game, and everything has a fixed upper number.
-import { TILE_W, TILE_H } from './data.js';
+import { TILE_W, TILE_H, UNITS } from './data.js';
 import { freshJson, freshImage, later, owe } from './fresh.js';
 import { smoke, holeFire, sheetOf } from './fx.js';
 
@@ -8,7 +8,7 @@ const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, BASE = 'assets/moments/', TWO
 const MAX = { walls: 4, fires: 8, near: 5, lit: 6, pools: 3, sparks: 40, flashes: 14, singes: 24, water: 14, glints: 6 }, NEAR = 2.3; // NEAR: how far from a burning house its light still falls on people, tiles
 const rand = (a, b) => a + Math.random() * (b - a), ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), part = (n) => n - Math.floor(n);
 const FORT = /^(wall|gate|tower|fort|bags|trench)/, MEN = new Set(['inf', 'archer', 'villager']); // whom the light of a fire is shown on: people on foot
-const LOCK = { far: 0.21, up: 0.62 }, SHOT = 0.305, SWAY = 1.7, SINKS = 3.7; // where the match of a matchlock is; when its picture shows the flame; seconds of one rocking of a boat, and until a broken boat is under water
+const LOCK = { far: 0.21, up: 0.62 }, SHOT = 0.305, SWAY = 1.7, SINKS = 3.7, BACK = [0, 0, -.24, -.60, -.72, -.70, -.68, -.68, -.68, -.68, -.68, -.68, -.68, -.44, -.16, 0].map((v) => -v * 1.22); // where the match of a matchlock is; when its picture shows the flame; seconds of one rocking of a boat, and until a broken boat is under water
 
 export class Moments {
   constructor(R, marks) {
@@ -100,6 +100,14 @@ export class Moments {
     const near = this.nearby.get(e); if (near) this.M.lit(ctx, e, f, 0, [near], near.steady);
   }
 
+  // The great siege gun stands thrown back in its own pictures while it is loaded (BACK: how far, in tiles; tools/blender/siege_siegegun.py, ROLL). Is it ordered away then, it does not leap to where its wheels stand
+  // in the pictures of rest: it rolls there from where it stood. Only the picture. q: its gait (js/render.js). True while it rolls.
+  rollHome(e, q, now) {
+    const t = e.animT, b = e.anim !== 'attack' ? 0 : BACK[t < 1.28 ? Math.floor(t / 1.28 * 8) : t < 7.28 ? 8 + Math.floor((t - 1.28) / 6 * 8) : 15], was = q.back || 0;
+    if (was - b > 0.45) { const h = q.face * Math.PI / 4; q.roll = { x: -Math.cos(h) * (was - b), y: -Math.sin(h) * (was - b), long: was - b, at: now, T: 0.35 + 1.5 * (was - b) }; } if (b) q.face = e.dir; q.back = b;
+    const r = q.roll; if (!r) return false; const u = (now - r.at) / r.T; if (u < 0 || u >= 1) { q.roll = null; return false; } const k = 1 - ease(u); r.d = r.long * (1 - k); e.sx += (r.x - r.y) * k * HW; e.sy += (r.x + r.y) * k * HH; return true;
+  }
+
   // ---------------------------------------------------------------- boats
   // A boat fires (a: which way), or is hit (small): it rocks, gently, and comes to rest.
   rock(u, a, k = 1) { const q = this.swing.get(u), now = this.M.clock; if (q && now - q.at < 0.5 && q.k >= k) return; this.swing.set(u, { at: now, a, k }); if (k >= 1 && this.cells) for (const [far, size, late] of [[u.def.arc === 4 ? u.def.beam * 0.6 : u.def.long * 0.5, 0.8, 0], [0, 1.4, 0.35]]) this.ring(u.x + Math.cos(a) * far, u.y + Math.sin(a) * far, size, late); }
@@ -118,13 +126,14 @@ export class Moments {
     for (let k = 0; k < 5; k++) this.M.puff(x + rand(-0.1, 0.1), y + rand(-0.1, 0.1), { z: rand(0.1, 0.5) * size, vz: rand(1.2, 3) * size, vx: rand(-0.3, 0.3), vy: rand(-0.3, 0.3), drag: 2.6, at: this.M.clock + rand(0.04, 0.14), life: rand(0.7, 1.1), size: rand(0.35, 0.6) * size, alpha: 0.34 }); return true;
   }
   // A boat is lost (js/boatview.js, goingDown): she leans, breaks amidships, and bow and stern go down. False: no pictures of it.
-  lost(ctx, c, sx, sy) {
-    const S = this.R.sprites, name = c.type + '_lost'; if (!this.cells || !S.man.units[name]) return false; const there = S.there(name), t = c.t, lean = 0.75; if (!there && t < 0.1) return false;
+  // name: her pictures, furled: whether her sails were furled. A small boat (the Fishing Boat) does not break: she fills and tips over.
+  lost(ctx, c, sx, sy, name, furled) {
+    const S = this.R.sprites, long = UNITS[c.type].long, far = long < 4 ? 0.8 : long > 6.5 ? 2.5 : 1.7; if (!this.cells || !S.man.units[name]) return false; const there = S.there(name), t = c.t, lean = 0.75; if (!there && t < 0.1) return false;
     let q = this.sunk.get(c); if (!q) { this.sunk.set(c, (q = {})); if (t > 1) q.crack = q.end = 1; } const a = c.dir * Math.PI / 4;
-    if (t > lean && !q.crack) { q.crack = 1; this.water(c.x - Math.cos(a) * 0.4, c.y - Math.sin(a) * 0.4, 0.75); this.ring(c.x, c.y, 1.5, 0.2); }
-    if (t > SINKS - 0.5 && !q.end) { q.end = 1; for (const s of [1, -1]) this.ring(c.x + Math.cos(a) * 1.7 * s, c.y + Math.sin(a) * 1.7 * s, 1.1, s > 0 ? 0 : 0.25); }
+    if (t > lean && !q.crack) { q.crack = 1; if (long < 4) this.ring(c.x, c.y, 0.9, 0.2); else this.water(c.x - Math.cos(a) * 0.4, c.y - Math.sin(a) * 0.4, 0.75); if (long >= 4) this.ring(c.x, c.y, 1.5, 0.2); }
+    if (t > SINKS - 0.5 && !q.end) { q.end = 1; for (const s of [1, -1]) this.ring(c.x + Math.cos(a) * far * s, c.y + Math.sin(a) * far * s, long < 4 ? 0.7 : 1.1, s > 0 ? 0 : 0.25); }
     if (t >= SINKS + 0.3) return true; const pic = (n, i, m) => S.unitFrame(n, c.owner, c.dir, 'die', ((i + 0.5) / m) * 0.5, undefined, c), put = (f, k = 1) => { if (f) { ctx.globalAlpha = k; this.R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1; } };
-    if (t < lean) { const u = ease(t / lean), side = Math.cos(a) + Math.sin(a) > 0 ? 1 : -1; ctx.save(); ctx.transform(1, 0, -side * 0.10 * u, 1, side * 0.10 * u * sy, u * 3); put(c.type === 'galbat' ? S.unitFrame(c.type, c.owner, c.dir, 'idle', 0, undefined, c) : pic(c.type, 0, S.man.units[c.type].anims.die[1])); /* a galbat fights with her sail furled */ ctx.restore(); return true; }
+    if (t < lean) { const u = ease(t / lean), side = Math.cos(a) + Math.sin(a) > 0 ? 1 : -1; ctx.save(); ctx.transform(1, 0, -side * 0.10 * u, 1, side * 0.10 * u * sy, u * 3); put(furled ? S.unitFrame(c.type, c.owner, c.dir, 'idle', 0, undefined, c) : pic(c.type, 0, S.man.units[c.type].anims.die[1])); ctx.restore(); return true; }
     const n = S.man.units[name].anims.die[1], v = ((t - lean) / (SINKS - lean)) ** 0.9 * n, i = Math.min(n - 1, Math.floor(v)), g = v - i, f = pic(name, i, n); if (!f) return !!there; ctx.save(); if (i < n - 1) ctx.translate(0, g * 3);
     put(f, i === n - 1 ? Math.max(0, 1 - Math.max(0, g - 0.3) * 1.4) : 1); if (i < n - 1 && g > 0.45) { ctx.translate(0, -3); put(pic(name, i + 1, n), (g - 0.45) / 0.55); } ctx.restore(); return true;
   }

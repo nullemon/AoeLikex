@@ -72,9 +72,7 @@ Steam shows this to the players. It must be true and complete, because you confi
 
 **Pre-generated: yes. Made while the game runs: no.**
 
-> This game was made by one person with the help of generative AI tools. AI wrote much of the program code and of the scripts from which the pictures are modelled and rendered in Blender. The music and many of the sounds are made by program code that was written with AI. The narrator and the battle cries are computer voices. The texts were drafted with AI and checked against historical sources. Nothing is generated while you play.
-
-*(Please check the words "by one person", and change them if they are not right.)*
+> This game was made by Kang Way Games, a small independent studio, with the help of generative AI tools. AI wrote much of the program code and of the scripts from which the pictures are modelled and rendered in Blender. The music and many of the sounds are made by program code that was written with AI. The narrator and the battle cries are computer voices. The texts were drafted with AI and checked against historical sources. Nothing is generated while you play.
 
 ## Content questions: how to answer
 | Question | Answer |

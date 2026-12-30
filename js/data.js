@@ -197,7 +197,7 @@ export const UNITS = {
     brief: 'Breaks walls from afar. Helpless at close range.',
     desc: 'Breaks walls and groups of soldiers from far away. Oxen pull it. Helpless when the enemy is close.',
   },
-  // ---- found only in battles of the campaign. art: whose pictures to use; hero: carries a pennant, one of a kind
+  // ---- found only in battles of the campaign. art: whose pictures to use; hero: glows, one of a kind
   phalangite: {
     name: 'Pikeman of the Phalanx', hp: 75, atk: 6, armor: 1, range: 1.2, cooldown: 1.7, speed: 1.9, los: 5, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 2.2, chariot: 2.2, elephant: 1.9 },
