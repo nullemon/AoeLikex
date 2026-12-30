@@ -30,7 +30,7 @@ K = .575      # the hull beside the sailing one: a tile of land is longer than a
 
 class Beached(B.Chola):
     def __init__(s, par, mast=True):
-        s.root = par; s.hullj = joint(par); s.loose = []; s.crews = []; s.lee, s.run = 1, 0.; s.fit(flag=False)
+        s.root = par; s.hullj = joint(par); s.loose = []; s.crews = []; s.lee, s.run = 1, 0.; s.fit()
         if mast: s.sail(s.mastj, .95, 4.7, 1.25, .3, 0, True, 3)
 
 

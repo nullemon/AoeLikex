@@ -20,8 +20,8 @@ import bmesh
 HEEL_ = (4, 9, 13, 15, 17, 19, 21, 22); FOLD = (0, 0, 5, 13, 22, 31, 38, 42); DOWN = (0, .05, .14, .28, .46, .66, .86, 1.08); FALL = (0, 2, 8, 20, 38, 58, 72, 80)
 
 
-def broken(base, crack, deep, furled=False, head=.70):
-    """crack: where she breaks, along the hull; deep: how far she goes down; head: the foot of the mast that carries the long pennant."""
+def broken(base, crack, deep, furled=False):
+    """crack: where she breaks, along the hull; deep: how far she goes down."""
     class Lost(base):
         def build(s): s.gone_ = []; super().build()
         def tidy(s):
@@ -49,8 +49,7 @@ def broken(base, crack, deep, furled=False, head=.70):
                 T = Hi @ o.matrix_world; v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); t = np.array(T); x = (v.reshape(-1, 3) @ t[:3, :3].T + t[:3, 3])[:, 0]
                 m = o.get('mast')
                 if m is None and getattr(s, 'mastj', None) in up(o): o.hide_render = True; s.gone_.append(o); continue      # the ropes part as soon as the mast goes
-                if m is None and hasattr(s, 'top') and v.size and (v.reshape(-1, 3) @ t[:3, :3].T + t[:3, 3])[:, 2].min() > 5: m = head      # the pennant at the masthead goes with it
-                if m is not None and i > 5 and (hasattr(s, 'top') or base is bo.Chola): o.hide_render = True; s.gone_.append(o); continue      # the great sails are under water by now
+                if m is not None and i > 5 and (getattr(s, 'TALL', False) or base is bo.Chola): o.hide_render = True; s.gone_.append(o); continue      # the great sails are under water by now
                 if m is not None:      # mast, yard and sail fall to the lee side round the foot of the mast
                     q = 1 if m > crack else -1; foot = Vector((m, 0, .25)); F = Matrix.Translation(foot) @ Matrix.Rotation(R(-lee * FALL[i]), 4, 'X') @ Matrix.Rotation(R(FALL[i] * .16), 4, 'Y') @ Matrix.Translation(-foot); parts = [(q, F, None)]
                 elif x.min() > crack - .02: parts = [(1, None, None)]
@@ -89,7 +88,7 @@ class Filled(fi.Fisher):
         K.rows([[Vector((u * s.L / 2, t * max(0, s.beam(u) - .05), .19 + .008 * math.sin(u * 23 + t * 5))) for u in F] for t in np.linspace(-1, 1, 7)], [[C('#4f7680') * (1.25 if (i * 3 + j * 5) % 7 == 0 else 1 - .1 * (i % 2)) for i in range(23)] for j in range(7)], closed=False); had = set(bpy.data.objects); K.make(CLOTH, s.hullj); s.water = [o for o in bpy.data.objects if o not in had]
     def pose(s, anim, i, n, d):
         s.tidy(); bpy.context.scene.cycles.samples = 8; w = Matrix.Rotation(R(45 * d), 3, 'Z') @ Vector((.80, .60, 0)); lee = 1 if w.y >= 0 else -1
-        s.rock(d, 0, 0, 0, s.LOW[i], s.BOW[i], -lee * s.TIP[i]); s.flag(i / 6, w)
+        s.rock(d, 0, 0, 0, s.LOW[i], s.BOW[i], -lee * s.TIP[i])
         for o in s.bowl.children: o.hide_render = True
         for o in s.water: o.hide_render = i > 1      # it has run out
         W_ = s.root.matrix_world @ Matrix(); inv = s.hullj.matrix_world.inverted()
@@ -119,11 +118,11 @@ class Rings(Boat):
 
 
 bo.BOATS.update(rings=Rings); px.SETS['rings'] = [('attack', 16, '', None)]; FRAME.update(rings=(460, 260, 230, 130))
-MADE = dict(bachari=(.10, 1.15), kosa=(.10, 1.15), galbat=(-.42, 2.0), ghurab=(-.60, 3.1), rivghurab=(-.60, 3.1), cholaship=(-.55, 2.3), englishship=(-1.0, 4.1, .1), dutchship=(-1.0, 4.1, .1)); SAILS = ('galbat', 'ghurab', 'rivghurab', 'cholaship', 'englishship', 'dutchship')
+MADE = dict(bachari=(.10, 1.15), kosa=(.10, 1.15), galbat=(-.42, 2.0), ghurab=(-.60, 3.1), rivghurab=(-.60, 3.1), cholaship=(-.55, 2.3), englishship=(-1.0, 4.1), dutchship=(-1.0, 4.1)); SAILS = ('galbat', 'ghurab', 'rivghurab', 'cholaship', 'englishship', 'dutchship')
 MORE = dict(galbat=(180, 90, 20, 10), ghurab=(260, 170, 20, 10), rivghurab=(260, 170, 20, 10), cholaship=(40, 90, 20, 10), englishship=(-80, 120, -40, -50), dutchship=(-80, 120, -40, -50))      # room in the picture for the falling masts
-for k_, (at_, dp_, *hd_) in MADE.items():
+for k_, (at_, dp_) in MADE.items():
     for f_ in (False, True)[:1 + (k_ in SAILS)]:
-        q_ = k_ + '_lost' + '_furled' * f_; bo.BOATS[q_] = broken(bo.BOATS[k_], at_, dp_, f_, *hd_); px.SETS[q_] = [('die', 6, '', None)]; FRAME[q_] = tuple(a + b for a, b in zip(FRAME[k_], MORE.get(k_, (40, 30, 20, 10))))
+        q_ = k_ + '_lost' + '_furled' * f_; bo.BOATS[q_] = broken(bo.BOATS[k_], at_, dp_, f_); px.SETS[q_] = [('die', 6, '', None)]; FRAME[q_] = tuple(a + b for a, b in zip(FRAME[k_], MORE.get(k_, (40, 30, 20, 10))))
 bo.BOATS['fisher_lost'] = Filled; px.SETS['fisher_lost'] = [('die', 6, '', None)]; FRAME['fisher_lost'] = fi.FRAMES['fisher_hurt']
 if __name__ == '__main__':
     kind = JOB_[1] if JOB_[0] in ('sheet', 'fx', 'join') else JOB_[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = bo.BOATS[kind]; px.SIZE = .75 if '_lost' in kind else 1.; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])

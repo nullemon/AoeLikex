@@ -395,13 +395,11 @@ def pose(M, anim, i, n, d):
 
 
 def extra(M, b, anim, i, n, d, F, h):
-    """The king's parasol or banner, set behind the saddle: sways with the horse, topples in the fall."""
+    """The king's parasol, set behind the saddle: sways with the horse, topples in the fall."""
     j, up, down, tilt = M.extra; t = i / n; m = b.tr.matrix_world @ Matrix.Translation(up) @ Matrix.Rotation(R(-h['pitch'] * .55), 4, 'Y')
     if anim == 'die':
         v = (0, .04, .12, .34, .66, .92, 1)[i]; m = b.tr.matrix_world @ Matrix.Translation(up); a, e = m.translation.copy(), F @ down
         m = Matrix.Translation(a.lerp(e, v)) @ (F.to_3x3() @ Matrix.Rotation(R(tilt[2] * v), 3, 'Z') @ Matrix.Rotation(R(tilt[0] * v), 3, 'X') @ Matrix.Rotation(R(tilt[1] * v + (0, 5, 14, 10, 4, 0, 0)[i]), 3, 'Y')).to_4x4(); m.translation.z = max(e.z, a.z * (1 - v ** 3))
     j.matrix_world = m
     for o in j.children_recursive: o.hide_render = False
-    if M.who == 'prithviraj':
-        t = IDLE_PLAY[i] / 6 if anim == 'idle' else t if anim == 'walk' else GUARD_PLAY[i] / 3 if anim == 'guard' else i / 9; M.lines.append(M.pennant(t, 1 if anim != 'die' else 1 - .9 * v, j, 1.35, 1.6, .55 if anim != 'die' else .55 * (1 - v)))
     bpy.context.view_layer.update()

@@ -3,6 +3,8 @@
     python3 tools/blender/moment_pics.py list <unit>                       which numbers the movements have
     python3 tools/blender/moment_pics.py <folder> <unit>:<dir> <numbers>   render some of them in one direction (0-7)
     python3 tools/blender/moment_pics.py <folder> pack <unit>              puts every rendered picture into the sheet; movements that are new are added at the end
+    python3 tools/blender/moment_pics.py whole <unit>                      the numbers to render when something on him was changed for good and no old picture may stay
+    WHOLE=1 python3 tools/blender/moment_pics.py <folder> pack <unit>      ... and the packing of them, in the colours of the old sheet; it stops if an old picture would be left
 """
 import os, sys, json, glob
 import numpy as np
@@ -41,7 +43,7 @@ def model(folder, kind, d=0):
 BIG = dict(alexander=.78, ashoka=.78, naiki=.82, prithviraj=.78)      # their sheets were not made smaller with the others
 
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = sys.argv[1:]; W, H = 2048, 4096
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = sys.argv[1:]; W, H = 2048, 4096; WHOLE = bool(os.environ.get('WHOLE'))
 
 
 def write(path, kind, new):
@@ -51,6 +53,16 @@ def write(path, kind, new):
 
 LISTED = ('elephant', 'warelephant', 'horseman', 'companion', 'ghuridlancer', 'savar', 'rajput', 'swordsman', 'spearman', 'archer', 'guardsman', 'cholaguard', 'phalangite', 'mavala', 'khandait', 'longbowman', 'pattabaz', 'axeman', 'javelin', 'robber')      # soldiers: they keep all
 SPARE = (('lift', 0, 'walk', 0), ('wind', 3, 'guard', 0), ('lift', 1, 'walk', 1), ('wind', 2, 'guard', 1), ('wind', 0, 'guard', 0))
+
+
+def whole(kind):
+    """One number for every picture that is seen in more than one place."""
+    pa = model('/tmp', kind); add(kind); man = json.load(open(os.path.join(pa.SPR, 'manifest.json')))['units'][kind]; fr = pa.frames_of(kind); n0 = len(man['frames']) // 8; twin = pa.TWIN.get(kind, {}); seen, out = {}, []
+    for n in sorted(range(len(fr)), key=lambda n: n in twin):
+        old = tuple(tuple(man['frames'][d * n0 + man['anims'][fr[n][0]][0] + fr[n][1]]) for d in range(8))
+        if n in twin or old in seen: continue
+        seen[old] = n; out.append(n)
+    return out
 
 
 def pack(folder, kind):
@@ -93,9 +105,12 @@ def pack(folder, kind):
         for d in range(8):
             same = {}
             for f in range(at):
-                old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None; q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
+                old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None
+                if WHOLE and not f: same.update({tuple(man['frames'][d * n0 + g]): (d, g) for g in reversed(range(n0)) if (d, g) in new})
+                q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
                 if twin.get(f, f) != f and ((d, twin[f]) in new or f >= n0): q = key[d, f] = key.get((d, twin[f]), (d, twin[f]))
                 if q in pics: continue
+                assert q in new or not WHOLE, ('an old picture would stay', q, d, f)
                 if q in new: pics[q] = new[q]
                 else: assert f < n0, ('not rendered', d, f); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
         size, parts, pos = min((shelves(k) for k in (1, 2, 4, 8)), key=lambda s: s[0])
@@ -105,11 +120,12 @@ def pack(folder, kind):
     for p, qs in enumerate(parts):
         im = Image.new('RGBA', (W, max(pos[q][1] + pics[q][0].height for q in qs))); [im.paste(pics[q][0], pos[q][:2]) for q in qs]; files.append(kind + (f'_{p + 1}' if p else '') + '.png'); pa.save_png(im, os.path.join(pa.SPR, files[-1])); area += im.width * im.height; print(files[-1], im.size)
     cells = [[*pos[key[d, f]][:2], *pics[key[d, f]][0].size, *pics[key[d, f]][1:], pos[key[d, f]][2]] for d in range(8) for f in range(at)]
-    write(os.path.join(pa.SPR, 'manifest.json'), kind, dict(file=files[0], files=files, frames=cells, anims=first, times=pa.TIMES[kind])); print(kind, 'points before and after', was, area, 'x%.2f' % (area / was))
+    write(os.path.join(pa.SPR, 'manifest.json'), kind, dict({'top': max(pics[key[d, first['idle'][0]]][2] for d in range(8)) / pa.DENS + 4} if WHOLE else {}, file=files[0], files=files, frames=cells, anims=first, times=pa.TIMES[kind])); print(kind, 'points before and after', was, area, 'x%.2f' % (area / was))
 
 
 if __name__ == '__main__':
-    if A[0] == 'list':
+    if A[0] == 'whole': print(','.join(map(str, whole(A[1]))))
+    elif A[0] == 'list':
         pa = model('/tmp', A[1]); add(A[1]); n = 0
         for a, c, *_ in pa.SETS[A[1]]: print(a, n, c, [i for i in range(n, n + c) if i not in pa.TWIN.get(A[1], {})]); n += c
     elif A[1] == 'pack': pack(A[0], A[2])
