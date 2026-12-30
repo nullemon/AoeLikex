@@ -283,7 +283,7 @@ export class Renderer {
     if (this.lent) { const q = this.lent; this.ctx = q.ctx; this.canvas = q.canvas; this.vw = q.vw; this.vh = q.vh; this.cam.zoom = q.z; this.sheet = q.sheet; this.rig = this.lent = null; } // an error in the middle of the last frame: never go on drawing on the sheet instead of the screen
     let ctx = this.ctx; const dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
-    this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
+    this.town.begin(game); this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
     this.glideZoom(dt); this.travel(dt); this.sprites.spent = 0;
     this.clampCam();
     let z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
@@ -351,10 +351,10 @@ export class Renderer {
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
     for (const r of heaps) this.drawRuin(ctx, r);
-    this.bits.update(game, list, alpha, dt, view); this.feats.update(game, list, alpha); this.more.update(game, list);
-    wallShade(ctx, list, (e) => this.wallLook(game, e), (e) => e.style || this.sprites.ages[e.owner] || 1);
+    this.bits.update(game, list, alpha, dt, view); this.feats.update(game, list, alpha); this.more.update(game, list); this.town.update();
+    wallShade(ctx, list, (e) => this.wallLook(game, e), (e) => e.style || this.town.old(e) || this.sprites.ages[e.owner] || 1);
     this.apart.ground(this, ctx, list);
-    this.bits.ground(ctx, game); this.feats.ground(ctx, game); this.more.ground(ctx, game);
+    this.town.ground(ctx, game, list); this.bits.ground(ctx, game); this.feats.ground(ctx, game); this.more.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my); this.tall.shadows(ctx);
     if (this.life) this.life.shadows(ctx, game);
     const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list); const box = [left, right, top, bottom]; decks(this, ctx, map, list, box, (e) => this.bits.load(ctx, e, hull(this, ctx, game, e)));
@@ -434,17 +434,18 @@ export class Renderer {
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
         const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
+        const eyes = this.town.looks(e); if (eyes) { e.sx += eyes.sx; e.sy += eyes.sy; } // he stops and looks: js/town.js
         const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
-        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
+        const f = q.f = (eyes && eyes.on && this.sprites.unitFrame(faceOf(e), e.owner, eyes.dir, eyes.steps ? 'walk' : 'idle', eyes.steps ? eyes.d : game.time - eyes.from, 1, e, game.time)) || this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
-        this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
+        this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.town.old(e.yard) || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
         this.bits.load(ctx, e, f); this.feats.man(ctx, e, f); this.more.man(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);
         if (e.blaze) this.ablaze(ctx, e); // a machine of wood that has been set on fire
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.blaze) this.ablaze(ctx, e);  }
       else if (e.kind === 'mast') atHall(this, ctx, game, e.e, game.time + (weather ? weather.flap : 0));
-      else if (e.kind === 'strip') this.drawStrip(ctx, e);
+      else if (e.kind === 'strip') { const old = this.town.old(e.e), now = this.sprites.ages[e.e.owner]; if (old) this.sprites.ages[e.e.owner] = old; this.drawStrip(ctx, e); if (old) this.sprites.ages[e.e.owner] = now; }
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else if (e.kind === 'beast') { const f = this.life && this.life.picture(e, alpha); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
       else if (e.def.wet) continue; // a shoal lies under everything that floats: js/dockview.js
@@ -588,7 +589,7 @@ export class Renderer {
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
       const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
     }
-    engines(this, game, list, out, CATCH); this.feats.sights(game, out); this.more.sights(game, out);
+    engines(this, game, list, out, CATCH); this.feats.sights(game, out); this.more.sights(game, out); this.town.sights(game, out);
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     if (this.folk) this.folk.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
@@ -855,12 +856,13 @@ export class Renderer {
     this.burn(ctx, e); if (e.locked && e.owner === 0) this.lifts.sign(ctx, e, f.ay / f.pixel);
   }
 
-  drawBuilding(ctx, e, view) {
+  drawBuilding(ctx, e, view) { if (this.town.unveil(ctx, e, view) || (this.town.waves.length && this.town.turn(ctx, e, view))) return; this.house(ctx, e, view); this.town.runs(ctx, e); } // a scaffold that comes down, a new age that comes over it: js/town.js
+  house(ctx, e, view) {
     const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.wallLook(this.game, e)) : e.def.turns ? (e.look = e.dir ?? 1) : e.look ?? e.id;
     if (e.def.door && e.built) return; // in strips
     const now = performance.now() / 1000; let w = this.sites.get(e);
     if (!e.built) {
-      if (e.type === 'farm' && this.using.field(ctx, e, true)) return; // a field that is being laid out: bare earth, never beams and bricks
+      this.town.building(e); if (e.type === 'farm' && this.using.field(ctx, e, true)) return; // a field that is being laid out: bare earth, never beams and bricks
       const n = sp.riseStage(e, look);
       if (n >= 0) { // the next stage comes up out of a puff of dust
         if (!w) this.sites.set(e, (w = { n, was: n, t: 0 }));
@@ -883,7 +885,7 @@ export class Renderer {
       return;
     }
     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
-    if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
+    if (w && !w.done) { w.done = now; if (!(w.n >= 0 && this.town.finished(e, () => sp.rise(e, look, w.n)))) this.puff(e); else if (this.town.unveil(ctx, e, view)) return; } // the scaffolding comes down: js/town.js
     const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
     if (e.type !== 'farm') { if (pic.img) this.weathering.draw(ctx, e, look, pic); if (this.weather) this.weather.soak(ctx, pic, e.sx, e.sy); hang(this, ctx, e, look, pic); if (this.weather) this.weather.shed(ctx, e, pic); this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
@@ -892,7 +894,7 @@ export class Renderer {
     if (e.type === 'farm') { this.scorch(ctx, e); return; }
     const f = this.changing(e, now) && sp.building(kindOf(e), e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
     if (f) { const old = (was.was && sp.hurt(e, look, was.was)) || f; ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, old, e.sx, e.sy); hang(this, ctx, e, look, old, { bad: was.was }); ctx.globalAlpha = 1; }
-    if (w && w.n >= 0 && now - w.done < 0.45) {
+    if (w && w.n >= 0 && !this.town.busy(e) && now - w.done < 0.45) {
       const f = sp.rise(e, look, w.n);
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
     }

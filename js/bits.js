@@ -2,6 +2,7 @@
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { kindOf } from './sprites.js';
 import { hoop, splash } from './boatview.js'; import { Moments } from './moments.js';
+import { Town } from './town.js';
 import { blast, struck, muzzle } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
@@ -31,7 +32,7 @@ const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 3.4, sound: 'ramming', smok
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
-  constructor(renderer, sprites) { this.feats = renderer.feats = new Marks(renderer); this.feats.guns = GUNS; this.more = renderer.more = new Moments(renderer, this.feats);
+  constructor(renderer, sprites) { this.feats = renderer.feats = new Marks(renderer); this.feats.guns = GUNS; this.more = renderer.more = new Moments(renderer, this.feats); this.town = renderer.town = new Town(renderer, this.feats);
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
     this.clear(); this.great = new Charge(this); // the marks of the great moments: elephants, horses, machines

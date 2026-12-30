@@ -324,7 +324,7 @@ const app = {
         case 'age': {
           const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
           this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the ${AGES[ev.age].name}.`, ev.owner === 0 || !g.foe(0, ev.owner) ? '' : 'bad', 7000);
-          if (ev.owner === 0) { this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
+          if (ev.owner === 0) { this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); if (!R.town.cells) for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
           break;
         }
         case 'learned': if (ev.owner === 0) { const m = IMPROVEMENTS[ev.what] || STUDIES[ev.what]; this.ui.toast(`${m.name}: ${m.does.toLowerCase()} from now on.`, '', 6000); a.play('trained'); } break;
