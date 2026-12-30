@@ -29,3 +29,27 @@ Measured with `tools/tests/crowdfight.cjs` in Chromium without a graphics card, 
 **Weak:** `naiki` has the marks but not the new pictures: she is a hero, and they wait for the owner's yes. An elephant that is already beside its enemy strikes without the raised trunk. With 200 in a fight the oldest marks go before their minute is over. In a close line of men the sway is hard to see.
 
 **For whoever puts it online:** `tools/stamp.py` was not run, because it writes `index.html`.
+
+## B. The horse charge (`horseman`, `companion`, `ghuridlancer`, `savar`, `rajput`)
+Film: `docs/moments/horse.mp4` (today, new, new slowly, through a river today and new).
+
+**The three moments.** *Before:* on the last five and a half tiles, after a run of at least a tile and a half, the horse gathers for half a stride while the lance comes down (`lift`, 4 pictures). *Charge:* flat out, neck and lance level, sabre raised where he has one (`rush`, 8). *After:* after the blow of the charge, and only that one, the horse throws up its head and the rider lifts his arm (`wind`, 4). Later blows of the same fight look as before.
+
+**The three places.** *Men:* those close by sway back, three quarters as far as from an elephant. *Ground:* hoof prints on every walk; in the charge a torn track, tall grass laid down, lumps of earth and sods with their grass thrown up behind and, at the clash, forward. All of it stays up to a minute. *Water:* in the shallows no prints, but spray behind each horse and a larger one at the clash. *Light:* nothing of its own; there is no dust, by the owner's word.
+
+**Files.** Changed: `js/charge.js` (`rider`, `horse`, `hurl`, `splash`, `burst`), `js/bits.js` (`charge` only), `tools/blender/moves_horse.py`, `moment_pics.py` (sheets with extra ways of falling), `charge_marks.py` (clods), the five sheets, `manifest.json`, `charge.png`, `charge.json`. New: `savar_3.png`, `tools/blender/moments/horse.js`. `charge.png` also holds craters and wheel ruts for part C, not used yet.
+
+**Numbers.**
+| | before | after |
+|---|---|---|
+| 200 in one fight, mostly riders: ms per picture, middle / 95 of 100, two runs each, in turns | 40 / 57, 44 / 57 | 54 / 67, 41 / 58 |
+| the same, measured before the clods were enlarged | 50 / 63, 50 / 65 | 45 / 61, 49 / 65 |
+| sheets | | `horseman` x1.22, `companion` x1.26, `ghuridlancer` x1.24, `savar` x1.15, `rajput` x1.17, no side over 4083 |
+| pictures that were there before and are changed | | 0 |
+| `balance.mjs standard ordinary`, seeds 1 and 2 | | the same |
+
+The runs differ by up to a third from each other, so these numbers show no clear change either way. At most 260 marks at one time, 110 of them hoof prints. `tallgrass.mjs`, `saves.mjs`, `greatsheets.cjs`: all well.
+
+**Not tested:** a phone or a computer with a graphics card; a whole match by hand; the charge in the running game in directions other than to the right (of the new pictures I looked at three directions of the horseman and two of the companion, Ghurid lancer and Rajput).
+
+**Weak:** heroes and named riders (Alexander, Prithviraj and others) and horse archers leave the marks but have no new pictures. A rider who must turn round a comrade in his last steps shows it: the lance comes up and down again. With very many horses only part of them throw up earth, because the number of flying bits is limited to 200 for the whole game.

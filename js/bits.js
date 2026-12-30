@@ -169,10 +169,7 @@ export class Bits {
     const u = this.game && this.game.byId.get(ev.from), s = u && this.seen.get(u);
     if (!s || !(s.run > 2.2) || u.def.cls !== 'cav') return;
     s.run = 0;
-    const x = u.x + Math.cos(a) * 0.1, y = u.y + Math.sin(a) * 0.1;
-    this.puff(x, y, 0.85, null, true); this.puff(x + rand(-0.3, 0.3), y + rand(-0.3, 0.3), 0.8);
-    this.spray(['clod', 'turf', 'turf', 'pebble'], 7, x, y, 0.08, a, 1.6, 0.7);
-    this.hear('charge', x, y);
+    this.great.burst(u, a); this.hear('charge', u.x, u.y);
   }
   // The foot of an elephant comes down: a ring of dust, small stones that jump, a dent, and everybody close by feels it.
   stamp(x, y) {

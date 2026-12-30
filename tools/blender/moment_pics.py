@@ -22,23 +22,27 @@ def pack(folder, kind):
     from PIL import Image
     sys.argv = ['x', folder, kind]; import pixel_art as pa; add(kind)
     man = json.load(open(os.path.join(pa.SPR, 'manifest.json')))['units'][kind]; names = man.get('files') or [man['file']]; old = [Image.open(os.path.join(pa.SPR, n)).convert('RGBA') for n in names]
-    was = sum(i.width * i.height for i in old); n0 = len(man['frames']) // 8; fr = pa.frames_of(kind); first, at = {}, 0
-    for a, c, *_ in pa.SETS[kind]: first[a] = [at, c]; at += c
-    for a, (s, c) in man['anims'].items(): assert first.get(a) == [s, c], (a, first.get(a), s, c)      # what is in the game keeps its place
+    was = sum(i.width * i.height for i in old); n0 = len(man['frames']) // 8; fr = pa.frames_of(kind); first, at = dict(man['anims']), n0      # what is in the game keeps its place; what is new comes behind it
+    for a, c, *_ in pa.SETS[kind]:
+        if a not in first: first[a] = [at, c]; at += c
+        assert first[a][1] == c, (a, first[a], c)
+    slot = lambda n: first[fr[n][0]][0] + fr[n][1]      # number among the unit's movements -> place in the sheet
     px = np.concatenate([np.array(i).reshape(-1, 4) for i in old]); px = px[px[:, 3] == 255][:, :3]; px = np.unique(px, axis=0).astype(np.float32); pal = px[~((np.minimum(px[:, 0], px[:, 2]) > 2.5 * px[:, 1]) & (abs(px[:, 0] - px[:, 2]) < 30))]
-    lie = lambda n: fr[n][0] == 'rot' or fr[n][0] == 'die' and fr[n][1] > 3; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); twin = pa.TWIN.get(kind, {}); pics, new = {}, {}
+    lie = lambda n: fr[n][0] == 'rot' or fr[n][0] == 'die' and fr[n][1] > 3; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); twin = {slot(a): slot(b) for a, b in pa.TWIN.get(kind, {}).items()}; pics, new = {}, {}
     for d in range(8):
         z = np.load(os.path.join(folder, f'{kind}_{d}.npz'))
         for k in z.files:
-            v = z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, int(k)] = (im.crop(b), ax - b[0], ay - b[1])
+            v = z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', d, k, b)
     key = {}
     for d in range(8):
-        for f in range(len(fr)):
-            q = (d, twin.get(f, f)); key[d, f] = q
+        same = {}
+        for f in range(at):
+            old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None; q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
+            if twin.get(f, f) != f and (d, twin[f]) in new: q = key[d, f] = (d, twin[f])
             if q in pics: continue
             if q in new: pics[q] = new[q]
-            else: assert f < n0, ('not rendered', d, fr[f]); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
+            else: assert f < n0, ('not rendered', d, f); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
     def shelves(together):      # so many directions at a time, highest first
         parts, x, y, row, pos, high = [[]], 0, 0, 0, {}, 0
         for d in range(0, 8, together):
@@ -52,7 +56,7 @@ def pack(folder, kind):
     files, area = [], 0
     for p, qs in enumerate(parts):
         im = Image.new('RGBA', (W, max(pos[q][1] + pics[q][0].height for q in qs))); [im.paste(pics[q][0], pos[q][:2]) for q in qs]; files.append(kind + (f'_{p + 1}' if p else '') + '.png'); pa.save_png(im, os.path.join(pa.SPR, files[-1])); area += im.width * im.height; print(files[-1], im.size)
-    cells = [[*pos[key[d, f]][:2], *pics[key[d, f]][0].size, *pics[key[d, f]][1:], pos[key[d, f]][2]] for d in range(8) for f in range(len(fr))]
+    cells = [[*pos[key[d, f]][:2], *pics[key[d, f]][0].size, *pics[key[d, f]][1:], pos[key[d, f]][2]] for d in range(8) for f in range(at)]
     write(os.path.join(pa.SPR, 'manifest.json'), kind, dict(file=files[0], files=files, frames=cells, anims=first, times=pa.TIMES[kind])); print(kind, 'points before and after', was, area, 'x%.2f' % (area / was))
 
 

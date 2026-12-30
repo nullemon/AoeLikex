@@ -87,7 +87,23 @@ def tear(grass):
     return f
 
 
-MARKS = {'hoof_g': (hoof(True), .36, 4), 'hoof_d': (hoof(False), .36, 4), 'tear_g': (tear(True), .76, 4), 'tear_d': (tear(False), .76, 4), 'pad_g': (pad(True), .44, 4), 'pad_d': (pad(False), .40, 4), 'blow_g': (blow(True), .98, 4), 'blow_d': (blow(False), .94, 4)}
+def crater(grass):
+    """Where a great stone comes down in a field: a deep dent with a high uneven rim, earth thrown out all round, farther ahead than behind."""
+    def f(G):
+        k = int(G.g.integers(99)); G.dent(0, 0, .34, .52, .30, k, torn=1.); G.throw(0, 0, .30, .95, 120, .024); G.throw(0, 0, .26, .52, 60, .034); A = np.arctan2(G.Y, G.X); D = np.hypot(G.X, G.Y); ray = np.clip(np.sin(A * 7 + k) * .5 + np.sin(A * 11 + 2 * k) * .5, 0, 1); G.E = np.maximum(G.E, step(-D - .22 * (1 - ray) + .06 * G.w, -.80, -.42) * .9); G.Z += .030 * ray * np.exp(-((D - .55) / .16) ** 2)
+        if grass: G.press(0, 0, .42, .92, 520, .16, wide=.3)
+    return f
+def rut(grass):
+    """Two grooves of the wheels of a great machine, a tile of them, for each of the four ways; the earth has welled up beside them."""
+    def f(G):
+        a = G.v * math.pi / 4; c, s = math.cos(a), math.sin(a); u = G.X * c + G.Y * s; v = -G.X * s + G.Y * c; far = step(-np.abs(u) + .04 * G.w, -.52, -.40)
+        for y in (.53, -.53):
+            d = np.abs(v - y - .012 * np.sin(u * 9 + y * 7)); G.Z += far * (-.050 * step(-d, -.075, -.035) + .026 * np.exp(-((d - .10) / .030) ** 2) * (.7 + .4 * G.w)); G.E = np.maximum(G.E, far * step(-d + .02 * G.w, -.12, -.07) * (1. if grass else .8)); G.D = np.maximum(G.D, far * step(-d, -.07, -.03) * .8)
+        for y in (.53, -.53): G.throw(-y * s, y * c, .06, .40, 14, .012, a, .15); G.throw(-y * s, y * c, .06, .40, 14, .012, a + math.pi, .15)
+    return f
+
+
+MARKS = {'crater_g': (crater(True), 1.02, 3), 'crater_d': (crater(False), 1.02, 3), 'rut_g': (rut(True), .84, 4), 'rut_d': (rut(False), .84, 4), 'hoof_g': (hoof(True), .36, 4), 'hoof_d': (hoof(False), .36, 4), 'tear_g': (tear(True), .76, 4), 'tear_d': (tear(False), .76, 4), 'pad_g': (pad(True), .44, 4), 'pad_d': (pad(False), .40, 4), 'blow_g': (blow(True), .98, 4), 'blow_d': (blow(False), .94, 4)}
 
 
 def billow():
@@ -101,8 +117,26 @@ def billow():
     bits.scene = sc2; bits.batch('billow', [('billow', lambda p, v=v, i=i: one(p, v, i)) for v in range(3) for i in range(8)], 196, 190, 8, shadow=False, ay=128, samples=20, plain='soft'); bits.scene = old
 
 
+def clods():
+    """Lumps of earth, and sods with their grass still on them, which a hoof or a great stone flings up: four of each, turning over in eight steps."""
+    import bits
+    def one(p, sod, v, i):
+        g = np.random.default_rng(50 * v + 7 * sod); r = (.052, .066, .044, .058)[v]; j = joint(p); j.rotation_euler = (math.radians(45 * i), math.radians(20 * v), math.radians(35 * v + 12 * i)); tones = ('#80694b', '#957d5a', '#64523c')
+        ball(r, mat(tones[v % 3], 1, noise=.3, scale=16), j, (0, 0, 0), (1.35, .80, .62), rot=(10, 0, 30), seg=5)
+        for k in range(6): a = 6.28 * k / 6 + v; ball(r * g.uniform(.30, .55), mat(tones[(k + v) % 3], 1, noise=.3, scale=18), j, (math.cos(a) * r * .8, math.sin(a) * r * .62, g.uniform(-.4, .3) * r), (1.4, .8, .7), rot=(g.uniform(0, 90), g.uniform(0, 90), g.uniform(0, 90)), seg=4)
+        if sod:
+            V, F, C = [], [], []
+            for k in range(26):
+                a, q = g.uniform(0, 6.28), r * g.uniform(0, 1.0); x, y = q * 1.1 * math.cos(a), q * .85 * math.sin(a); w = a + g.normal(0, .7); L = g.uniform(.045, .095); t = .007; b = len(V); col = np.array(lin(('#5f8a2c', '#86a63c', '#a9b552')[k % 3])[:3]); c, s_ = math.cos(w), math.sin(w)
+                for u, h, e in ((0, 0, 1.), (.5, .75, 1.), (1, 1., .1)): V += [(x + c * L * .7 * u * u - s_ * t * e, y + s_ * L * .7 * u * u + c * t * e, r * .45 + L * h), (x + c * L * .7 * u * u + s_ * t * e, y + s_ * L * .7 * u * u - c * t * e, r * .45 + L * h)]; C += [tuple(col * (.6 + .6 * u))] * 2
+                F += [(b + 2 * m, b + 2 * m + 1, b + 2 * m + 3, b + 2 * m + 2) for m in range(2)]
+            mesh(V, F, mat('#ffffff', 1, vcol=True), j, cols=C, smooth=False)
+    bits.batch('clods', [(('sod' if sod else 'lump') + str(v), lambda p, sod=sod, v=v, i=i: one(p, sod, v, i)) for sod in (0, 1) for v in range(4) for i in range(8)], 44, 44, 8, shadow=False, samples=24, ink=.12)
+
+
 def pack():
     import glob; ims = []
+    if os.path.exists(b := os.path.join(OUT, 'clods.batch.png')): im = Image.open(b).convert('RGBA'); ims += [(n, k, im.crop((x, y, x + w, y + h)), ax, ay) for k, (n, x, y, w, h, ax, ay) in enumerate(json.load(open(b[:-3] + 'json')))]
     for n, (_, _, c) in MARKS.items():
         for v in range(c): im = Image.open(os.path.join(OUT, f'{n}_{v}.png')); ax, ay = json.load(open(os.path.join(OUT, f'{n}_{v}.json'))); b = im.getchannel('A').getbbox(); ims.append((n, v, im.crop(b), ax - b[0], ay - b[1]))
     if os.path.exists(b := os.path.join(OUT, 'billow.batch.png')):
@@ -121,6 +155,7 @@ def pack():
 if __name__ == '__main__':
     if WHAT == 'pack': pack()
     elif WHAT == 'billow': billow()
+    elif WHAT == 'clods': clods()
     else:
         f, half, c = MARKS[WHAT]
         for v in range(c): im, ax, ay = picture(f, half, 17 * v + sum(map(ord, WHAT)), v); im.save(os.path.join(OUT, f'{WHAT}_{v}.png')); json.dump([ax, ay], open(os.path.join(OUT, f'{WHAT}_{v}.json'), 'w'))

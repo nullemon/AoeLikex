@@ -1,4 +1,4 @@
-// The great moments of an army: the charge of the war elephant (docs/next-work-13.md). Each has a wind-up, a blow and a coming to rest, and leaves its mark on the men, in the light and on the ground.
+// The great moments of an army: the war elephant and the charge of the horse (docs/next-work-13.md). Each has a wind-up, a blow and a coming to rest, and leaves its mark on the men, in the light and on the ground.
 // Only looks live here: nothing in this file changes the game, its saves, a way, a speed or the luck of a fight, and nothing draws from the game's own random numbers.
 //   stir()    chooses the picture: `lift` and `rush` for the last steps before the enemy, and the first blow out of them. Called by unitFrame() in js/sprites.js. The rest after the blow (`wind`) js/sprites.js shows by itself.
 //   Charge    prints, pressed grass and dust, and the push on men close by; made by js/bits.js, whose update() and ground() it goes with.
@@ -8,7 +8,9 @@ import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, later, owe } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a);
-const NEAR = 2.9; // tiles before the enemy at which an elephant raises its head
+const NEAR = 2.9, SPUR = 5.6, RUN = 1.5; // tiles before the enemy at which an elephant raises its head, and at which horses gather; so far they must have run before
+const ROOM = 120; // js/bits.js lets 200 bits fly at one time: running horses leave the rest of it to the blows
+const HOOVES = 110; // of the marks below, at most so many are common hoof prints
 const LAND = 0.32; // a blow lands so long after it has begun (rule of the game)
 const MOST = 260, STAY = 60, PALE = 18, SOON = 1.5; // marks on the ground at one time; how long one stays, over how long it goes, and how fast the oldest go when there are too many
 const CLOUDS = 28; // of the great dust at one time
@@ -19,6 +21,7 @@ const moods = new WeakMap(); // unit -> { near: so close that it charges, up: 0 
 // m: the unit's sheet. name, start, f: the picture that would be shown. Returns the one to show, counted from `start` too.
 export function stir(u, m, name, start, f) {
   if (!m.anims.rush) return f; const s = moods.get(u); if (!s) return f;
+  if (m.anims.lift[1] === 4) return rider(u, m, name, start, f, s);
   if (name === 'walk') { // the head goes up, or down again, at the first or the fifth step only, by way of one picture between: so nothing jumps
     const half = f % 4 === 0;
     if (s.near && s.up === 0 && half) { s.up = 1; s.at = f; } else if (!s.near && s.up === 2 && half) { s.up = 3; s.at = f; }
@@ -27,6 +30,17 @@ export function stir(u, m, name, start, f) {
   }
   if (name.startsWith('attack')) { if (s.up) { s.up = 0; s.out = u.blow; } return s.out === u.blow ? Math.max(f, name === 'attack2' ? 2 : 1) : f; } // straight into the blow, or from the raised trunk into the rearing: no quiet picture between
   s.up = 0; return f;
+}
+
+// The horse: at the beginning of a stride it gathers, for half a stride, while the lance comes down; then flat out. After the blow of the charge, and only after that one, it tosses its head and the rider lifts his arm.
+function rider(u, m, name, start, f, s) {
+  if (name === 'walk') {
+    if (s.near && !s.up && f === 0) s.up = 1; else if (s.up === 1 && f > 3) s.up = 2; else if (!s.near && s.up === 2 && f === 0) s.up = 0;
+    return s.up === 2 ? m.anims.rush[0] - start + f : s.up ? m.anims.lift[0] - start + f : f;
+  }
+  if (name.startsWith('attack')) { if (s.up) { s.up = 0; s.out = u.blow; } return s.out === u.blow && f === 0 ? 1 : f; }
+  if (name === 'wind' && s.out !== u.blow) { const [g, n] = m.anims.guard; return g - start + Math.floor((u.animT + u.id * 1.7) / 1.3 * n) % n; }
+  if (name !== 'wind') s.up = 0; return f;
 }
 
 // ---------------------------------------------------------------- what it leaves
@@ -41,21 +55,47 @@ export class Charge {
       if (this.clouds.length) bits.flashes = bits.flashes.concat(this.clouds); update.call(bits, game, list, alpha, dt, view); if (this.clouds.length) { this.clouds = bits.flashes.filter((f) => f.cloud); bits.flashes = bits.flashes.filter((f) => !f.cloud); }
       if (bits.cells) this.update(game, list, dt); };
     bits.ground = (ctx, game) => { this.draw(ctx, game); ground.call(bits, ctx, game); };
-    bits.track = (name, ...a) => { if (name !== 'pad' || !this.cells) track.call(bits, name, ...a); }; // the elephant's prints are made here
+    bits.track = (name, ...a) => { if ((name !== 'pad' && name !== 'hoof') || !this.cells) track.call(bits, name, ...a); }; // the prints of elephants and horses are made here
   }
   update(game, list, dt) {
     if (this.game !== game) { this.game = game; this.marks = []; this.pushes = []; this.clouds = []; this.seen = new WeakMap(); }
-    for (const e of list) if (e.kind === 'unit' && !e.dead && e.def.cls === 'elephant' && !e.swim) this.elephant(game, e);
-    const over = this.marks.length - MOST; let n = 0;
-    for (let k = 0; k < this.marks.length; k++) { const o = this.marks[k]; o.t += dt; if (k < over && o.t < STAY - SOON) o.t = STAY - SOON, o.fast = true; if (o.t < STAY) this.marks[n++] = o; } // too many: the oldest go, but not from one moment to the next
+    for (const e of list) if (e.kind === 'unit' && !e.dead && !e.swim) { if (e.def.cls === 'elephant') this.elephant(game, e); else if (e.def.cls === 'cav') this.horse(game, e); }
+    let n = 0, small = 0, over = this.marks.length - MOST; for (const o of this.marks) if (o.small) small++; small -= HOOVES;
+    for (let k = 0; k < this.marks.length; k++) { const o = this.marks[k]; o.t += dt; if ((over-- > 0 || (o.small && small-- > 0)) && o.t < STAY - SOON) o.t = STAY - SOON, o.fast = true; if (o.t < STAY) this.marks[n++] = o; } // too many: the oldest go, but not from one moment to the next
     this.marks.length = n;
     const slow = Math.exp(-1.9 * dt); for (const f of this.clouds) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vx *= slow; f.vy *= slow; } // the clouds roll on and come to rest
+    for (const c of this.bits.chips) if (c.brief && c.rest) { c.brief = false; c.rest = Math.max(c.rest, 1.2); } // a clod lies there for a good second, then it is one with the torn ground
     if (this.pushes.length) this.shove(list, dt);
   }
   ground(game, x, y) { const m = game.map, i = Math.floor(x), j = Math.floor(y); return m.inside(i, j) ? m.floor(m.idx(i, j)) : -1; }
   mark(name, x, y, n, size = 1) {
     const g = this.ground(this.game, x, y); if (g < 0 || g >= T_WATER || !this.cells) return false; const c = this.cells[name + (g === T_DIRT ? '_d' : '_g')]; if (!c) return false;
     if (this.marks.length < MOST * 1.15) this.marks.push({ c: c[n % c.length], x, y, t: 0, size }); return true;
+  }
+  // A horse: common prints as it goes; in the charge a torn track, earth and turf thrown up behind it, water in the shallows. No dust: the owner does not want it under the feet of what walks.
+  horse(game, u) {
+    let s = this.seen.get(u); if (!s) this.seen.set(u, s = { x: u.x, y: u.y, d: 0, run: 0, k: u.id });
+    const go = Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y; let q = moods.get(u); if (!q) moods.set(u, q = { near: false, up: 0 });
+    if (u.anim !== 'walk' || go > 1) { q.near = false; if (u.anim === 'idle') s.run = 0; return; }
+    s.run += go; const o = u.order, t = o && o.t === 'attack' ? game.byId.get(o.id) : null; q.near = !!t && !t.dead && !u.def.projectile && s.run > RUN && game.dist(u, t) - (u.def.range || 0) < SPUR && game.visibleAt(t.x, t.y);
+    s.d += go; const hot = q.near && s.run > RUN + 0.8; if (s.d < (hot ? 0.55 : 1.05) || !this.near(u.x, u.y)) return; s.d = rand(-0.18, 0.12); s.k++;
+    const a = u.dir * Math.PI / 4, side = hot ? rand(-0.17, 0.17) : 0, x = u.x - Math.cos(a) * 0.12 - Math.sin(a) * side, y = u.y - Math.sin(a) * 0.12 + Math.cos(a) * side, g = this.ground(game, x, y);
+    if (g >= T_WATER) { if (hot) this.splash(x, y, a, 4); return; }
+    if (!hot) { if (!this.trodden(x, y) && this.mark('hoof', x, y, u.dir % 4)) this.marks[this.marks.length - 1].small = true; return; }
+    const torn = s.k % 3 === 0 || Math.random() < 0.18; if (!this.trodden(x, y)) { if (this.mark(torn ? 'tear' : 'hoof', x, y, u.dir % 4) && !torn) this.marks[this.marks.length - 1].small = true; } if (this.bits.R.tall && this.bits.R.tall.flatten) this.bits.R.tall.flatten(x, y, 0.5, game.time);
+    if (torn && this.bits.chips.length < ROOM) this.hurl(g === T_DIRT, 3, x, y, a + Math.PI, 1.7, 0.8);
+  }
+  // Earth is flung up: n great pieces, sods with their grass or bare lumps, and small crumbs with them.
+  hurl(bare, n, x, y, a, speed, wide) {
+    if (this.cells && this.cells.sod0) for (let k = 0; k < n; k++) this.bits.chip((bare || Math.random() < 0.45 ? 'lump' : 'sod') + Math.floor(Math.random() * 4), x + rand(-0.12, 0.12), y + rand(-0.12, 0.12), 0.06, a + rand(-wide, wide), rand(0.35, 1.1) * speed, rand(1.5, 3.1), { spin: rand(-15, 15), brief: true });
+    this.bits.spray(bare ? ['clod', 'pebble', 'clod'] : ['clod', 'turf', 'clod'], Math.ceil(n / 2), x, y, 0.08, a, speed, wide);
+  }
+  splash(x, y, a, n) { for (let k = 0; k < n; k++) { const w = a + rand(-1.3, 1.3), v = rand(0.5, 1.3); this.bits.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.9, 'water', k % 2 === 0, { vx: Math.cos(w) * v, vy: Math.sin(w) * v, vz: rand(0.2, 0.7) }); } }
+  // The horse bursts in: a: which way it came. Earth flies on past the man it strikes, the ground is torn where it threw its weight, men close by give way.
+  burst(u, a) {
+    const b = this.bits, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * 0.25, y = u.y + cy * 0.25, g = this.ground(this.game, x, y); this.pushes.push({ x, y, t: 0, by: u.id, owner: u.owner, k: 0.75 });
+    if (g >= T_WATER) { this.splash(x, y, a, 8); return; }
+    if (!this.trodden(x, y)) this.mark('tear', x, y, u.dir % 4); this.hurl(g === T_DIRT, 8, x, y, a, 1.8, 1.5);
   }
   // The four feet of the walk, the raised head, and the moment its blow lands.
   elephant(game, u) {
@@ -98,7 +138,7 @@ export class Charge {
       if (e.kind !== 'unit' || e.dead || e.def.boat || !['inf', 'archer', 'villager', 'cav'].includes(e.def.cls)) continue; let ux = 0, uy = 0;
       for (const p of this.pushes) {
         const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy); if (d > FAR || d < 0.01) continue; const u = p.t / PUSH, w = u < 0.22 ? Math.sin(u / 0.22 * Math.PI / 2) : (1 + Math.cos((u - 0.22) / 0.78 * Math.PI)) / 2;
-        const k = w * (1 - d / FAR) * 0.34 * (e.owner === p.owner ? 0.4 : 1) * (e.def.cls === 'cav' ? 0.5 : 1); ux += dx / d * k; uy += dy / d * k;
+        if (e.id === p.by) continue; const k = w * (p.k || 1) * (1 - d / FAR) * 0.34 * (e.owner === p.owner ? 0.4 : 1) * (e.def.cls === 'cav' ? 0.5 : 1); ux += dx / d * k; uy += dy / d * k;
       }
       const l = Math.hypot(ux, uy); if (l < 0.002) continue; const k = Math.min(1, 0.3 / l); e.sx += (ux - uy) * HW * k; e.sy += (ux + uy) * HH * k;
     }

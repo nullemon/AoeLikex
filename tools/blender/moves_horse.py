@@ -283,8 +283,51 @@ def ride(who, t):
     key = 'oL' if r['rein'] == 2 else 'oR'; o = r[key]; r[key] = (o[0] + .012 * c(.6), o[1], o[2] + .016 * c(.40)); a = r['ax']; r['ax'] = (a[0] + .07 * c(.5), a[1], a[2]); return r
 
 
+# --- the charge (js/charge.js calls these): `lift`, half a stride in which the horse gathers and the lance comes down; `rush`, the gallop flat out behind the lowered point; `wind`, after the blow: it steps short and tosses its head, the rider lifts his arm.
+GREAT = (('lift', 4), ('rush', 8), ('wind', 4))
+def great(kind):
+    """Adds the three to a unit's movements, behind all the others: only for those whose pictures are made (moment_pics.py)."""
+    if not any(a == 'rush' for a, *_ in SETS[kind]): SETS[kind] = [*SETS[kind], *((a, c, SETS[kind][0][2], None) for a, c in GREAT)]; TIMES[kind] = {**TIMES[kind], 'wind': .62}
+
+
+LEVEL = {'horseman': dict(oR=(-.02, -.265, .75), ax=(1, .02, .03), sy=-26, hy=24), 'companion': dict(oR=(-.08, -.225, .80), ax=(1, .13, .02), sy=-30, hy=26), 'ghuridlancer': dict(oR=(.00, -.205, .82), ax=(1, .09, .0), sy=-20, hy=16),
+         'savar': dict(oR=(-.04, -.265, .78), ax=(1, .03, .02), sy=-24, hy=20), 'rajput': dict(oR=(.13, -.30, 1.16), ax=(.62, -.16, .74), vR=(-.2, -1, .1), sy=-14, hy=12)}      # how the weapon is held in the rush: lances level, the sword high
+def between(a, b, w):
+    """The pose a, w of the way to b; what is on or off is taken from the nearer one."""
+    m = lambda p, q: p + (q - p) * w; return {k: (b if w > .5 else a).get(k, v) if k in ('draw', 'ikR', 'ikL', 'armR', 'armL', 'loose', 'rein', 'blade', 'spread') or v is None else tuple(map(m, v, b.get(k, v))) if isinstance(v, tuple) else m(v, b.get(k, v)) for k, v in a.items()}
+def rushing(who, t, w=1.):
+    """Rider and horse at full stretch; w: how far they have got there from the common gallop."""
+    a, b = gallop(t, 0), gallop(t, -13, 1.12); b.update(head=b['head'] + 13, ears=(58, 58), tail=b['tail'] + 14); h = between(a, b, w); rest = ride(who, t); c = lambda a: math.cos(2 * math.pi * (t - a))
+    g = UNIT[who][1](**{**dict(sp=30 + 5 * c(.96), head=-14 - 3 * c(.96), sz=.070 + .028 * c(.40), sx=.065 + .018 * c(.55)), **LEVEL[who]}); g['pull'] = (.035 * c(.55), 0, -.012 * c(.55)); o = g['oR']; g['oR'] = (o[0] + .010 * c(.6), o[1], o[2] + .012 * c(.40)); ax = g['ax']; g['ax'] = (ax[0], ax[1], ax[2] + .03 * c(.5))
+    if g['rein'] == 1: g['oL'] = two(.30, **{k: v for k, v in g.items() if k in ('oR', 'ax')})['oL']
+    if w >= 1: return h, g
+    r = between(rest, g, w)
+    if r['rein'] == 1: r['oL'] = two(.30, **{k: v for k, v in r.items() if k in ('oR', 'ax')})['oL']
+    if 'blade' in g: r['blade'] = 0
+    return h, r
+
+
+def gathered(who, i):
+    """Half a stride: the horse comes back on its haunches, neck arched, chin in; the rider sits down and brings the point from the sky to the enemy."""
+    w = (.22, .48, .74, .92)[i]; h, r = rushing(who, i / 8, w); k = (.7, 1.25, 1.15, .55)[i]; h.update(neck=h['neck'] + 17 * k, head=h['head'] - 24 * k, pitch=h['pitch'] - 4.5 * k, z=h['z'] - .015 * k, ears=(40, 40)); r['sp'] -= 9 * k; r['sz'] -= .03 * k; return h, r
+
+
+def spent(who, i):
+    """After the charge: short steps, the head thrown up and shaken; the arm goes up with the weapon and comes down into the guard."""
+    g = UNIT[who][1]; h = (HG(x=.02, z=-.040, pitch=-5, neck=20, head=8, side=8, tail=30, swish=14, ears=(50, 50), FL=(.12, .16, 26), FR=(.02, 0, 0), RL=(.14, 0, 0), RR=(.0, .05, 24)), HG(x=.01, z=-.034, pitch=-7, neck=27, head=20, side=-14, roll=1.5, tail=36, swish=-20, ears=(64, 64), FL=(.08, .03, 6), FR=(.06, .20, 30), RL=(.12, 0, 0)),
+                          HG(z=-.026, pitch=-1, neck=6, head=-24, side=13, tail=26, swish=18, ears=(24, 24), FL=(.08, 0, 0), FR=(.0, .05, 12)), HG(z=-.016, neck=11, head=-10, side=-5, tail=18, swish=-8, ears=(12, 30)))[i]
+    if who == 'rajput': up_ = dict(oR=(.10, -.32, 1.36), ax=(.12, -.16, 1), vR=(-.1, -1, .2))
+    else: up_ = dict(oR=(.08, -.30, 1.22), ax=(.20, -.14, 1), vR=(-.2, -1, 0), armL=1, rein=0, oL=(.27, .07, .74), vL=(-.4, .8, -.8))      # one hand is enough for that: the other takes the reins
+    top = g(**{**up_, 'sp': -6, 'sy': -16, 'hy': 14, 'head': 8, 'sz': .05}); q = (.55, 1, .85, .30)[i]; r = between(g(), top, q)
+    if q > .5: r['oL'], r['vL'] = top['oL'], top['vL']
+    elif r['rein'] == 1: r['oL'] = two(.30, **{k: v for k, v in r.items() if k in ('oR', 'ax')})['oL']
+    if 'blade' in r: r['blade'] = 0
+    return h, r
+
+
 def moment(who, anim, i, n):
     """(horse, rider) of one frame."""
+    if anim in ('lift', 'rush', 'wind'): return gathered(who, i) if anim == 'lift' else rushing(who, i / 8) if anim == 'rush' else spent(who, i)
     rest, g, one, other, _, hit = UNIT[who]
     if anim == 'idle': return waits(rest)[IDLE_PLAY[i]]
     if anim == 'walk': return gallop(i / n, 5 if who == 'alexander' else -4 if who == 'ghuridlancer' else 0), ride(who, i / n)
@@ -314,7 +357,7 @@ def pose(M, anim, i, n, d):
         keys = [(k, q or fallen()) for k, q in DOWN]; h = keys[i][1]; g = UNIT[who][0]
         r = {0: g(sp=-14, head=18, sr=-8, sy=-14, sx=-.02), 1: g(sp=14, head=-8, sr=6, sx=.03, sz=.02), 2: g(sp=40, head=6, sr=10, sx=.10, sz=.06, rein=1)}.get(i)
     b.root.matrix_basis = F @ Matrix.Scale(b.scale, 4); b.show(-1); b.pose(**planted(h)); bpy.context.view_layer.update(); low = b.low()
-    if anim != 'walk' or low < 0 or i / n < .74 or i / n > .99: b.root.location.z -= low; bpy.context.view_layer.update()      # only in the gallop, and only once a stride, is it off the ground
+    if anim not in ('walk', 'rush') or low < 0 or i / n < .74 or i / n > .99: b.root.location.z -= low; bpy.context.view_layer.update()      # only in the gallop, and only once a stride, is it off the ground
     if r:
         k = -h['pitch'] * (.8 if anim != 'die' else .5); hip = Vector((0, 0, .605 * SCALE)); m = b.tr.matrix_world.copy(); m.translation.z += 0
         S = m @ Matrix.Translation(Vector(seat) + Vector((r['sx'], 0, r['sz'])) + hip) @ Matrix.Rotation(R(k), 4, 'Y') @ Matrix.Rotation(R(-h['roll'] * .6), 4, 'X') @ Matrix.Translation(-hip)
