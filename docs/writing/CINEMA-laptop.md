@@ -31,6 +31,11 @@ No fire on stone. No holy signs, no oxen. The camera does not shake.
 
 ## Part A: four films in full HD (`docs/trailers/hd/`)
 
-- **Films 2 (stone elephant) and 4 (arrow)** are being drawn. **Film 5 (riders out of the mist)** follows. They come with their own push.
-- **Film 1 (the elephant's foot) is missing.** I looked through the file lists of all 17 branches and on the laptop: neither the script nor the film `1_dusty` is there. If the main thread still has the script, please put it on the branch; then I draw it too.
-- **Film 5:** the calm film `5_calm.mp4` is on no branch either. I draw it with the calm script from the branch, but cannot compare it picture by picture with the small one.
+All are 1920x1080, 24 pictures a second, with the camera, light and seed of the small films and their untouched sound. Every picture is compared with the same picture of the small film (1.000 would be the same picture; grain and fineness take a little away).
+
+| Film | File | Pictures | Size | Likeness, least / middle | State |
+|---|---|---|---|---|---|
+| 2, the stone elephant | `2_stone_elephant.mp4` | 168 | 44 MB | 0.995 / 0.998 | done; no picture fits a neighbour better |
+| 4, the arrow | | | | | being drawn |
+| 5, riders out of the mist | | | | | being drawn; the small calm film is on the branch now, so it will be compared too |
+| 1, the elephant's foot | | | | | script and small film found; follows after film 5, only the part the trailer uses |
