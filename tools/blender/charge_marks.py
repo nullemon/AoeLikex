@@ -103,7 +103,18 @@ def rut(grass):
         if grass: G.press(0, 0, .05, .50, 60, .08, way=a, wide=.4)
     return f
 
-MARKS = {'crater_g': (crater(True), 1.02, 3), 'crater_d': (crater(False), 1.02, 3), 'rut_g': (rut(True), .62, 4), 'rut_d': (rut(False), .62, 4), 'hoof_g': (hoof(True), .36, 4), 'hoof_d': (hoof(False), .36, 4), 'tear_g': (tear(True), .76, 4), 'tear_d': (tear(False), .76, 4), 'pad_g': (pad(True), .44, 4), 'pad_d': (pad(False), .40, 4), 'blow_g': (blow(True), .98, 4), 'blow_d': (blow(False), .94, 4)}
+
+def worn(grass):
+    """Where a line of men has fought for a while: the prints of bare feet and soles one over the other, pushed off and slipped, the grass trodden down among them."""
+    def f(G):
+        g = G.g; G.E = np.maximum(G.E, step(-np.hypot(G.X * 1.0, G.Y * 1.15) - .16 * (1 - G.w), -.46, -.10) * (.62 if grass else .5))
+        for q in range(13):
+            a, r = g.uniform(0, 6.28), .40 * g.random() ** .6; G.dent(r * math.cos(a), r * math.sin(a), g.uniform(.034, .046), .34, .26, q, long=g.uniform(2.0, 3.0), way=g.uniform(0, 6.28), torn=.9)
+        G.throw(0, 0, .05, .46, 26, .010)
+        if grass: G.press(0, 0, .16, .50, 300, .11, wide=1.4)
+    return f
+
+MARKS = {'worn_g': (worn(True), .60, 4), 'worn_d': (worn(False), .60, 4), 'crater_g': (crater(True), 1.02, 3), 'crater_d': (crater(False), 1.02, 3), 'rut_g': (rut(True), .62, 4), 'rut_d': (rut(False), .62, 4), 'hoof_g': (hoof(True), .36, 4), 'hoof_d': (hoof(False), .36, 4), 'tear_g': (tear(True), .76, 4), 'tear_d': (tear(False), .76, 4), 'pad_g': (pad(True), .44, 4), 'pad_d': (pad(False), .40, 4), 'blow_g': (blow(True), .98, 4), 'blow_d': (blow(False), .94, 4)}
 
 
 def billow():
@@ -134,9 +145,19 @@ def clods():
     bits.batch('clods', [(('sod' if sod else 'lump') + str(v), lambda p, sod=sod, v=v, i=i: one(p, sod, v, i)) for sod in (0, 1) for v in range(4) for i in range(8)], 44, 44, 8, shadow=False, samples=24, ink=.12)
 
 
+def glint():
+    """The sun runs along a blade for the blink of an eye: a thin bright line, thicker in the middle, no star. For each of the four ways a blade can point, three steps from the hand to the point."""
+    import bits
+    def one(p, v, i):
+        m = mat('#fff3d2', .8); b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Emission Color'].default_value = (*lin('#fff3d2'), 1); b.inputs['Emission Strength'].default_value = 1; b.inputs['Base Color'].default_value = (0, 0, 0, 1)
+        w = Vector((math.cos(R(45 * v)), -math.sin(R(45 * v)), 0)); at_, L, r = ((-.10, .07, .010), (.0, .12, .0165), (.10, .06, .011))[i]; rod(w * (at_ - L), w * at_, .001, m, p, r2=r, seg=6); rod(w * at_, w * (at_ + L), r, m, p, r2=.001, seg=6)
+    bits.batch('glint', [('glint', lambda p, v=v, i=i: one(p, v, i)) for v in range(4) for i in range(3)], 60, 60, 6, shadow=False, samples=8, cut=.28, plain=True)
+
+
 def pack():
     import glob; ims = []
     if os.path.exists(b := os.path.join(OUT, 'clods.batch.png')): im = Image.open(b).convert('RGBA'); ims += [(n, k, im.crop((x, y, x + w, y + h)), ax, ay) for k, (n, x, y, w, h, ax, ay) in enumerate(json.load(open(b[:-3] + 'json')))]
+    if os.path.exists(b := os.path.join(OUT, 'glint.batch.png')): im = Image.open(b).convert('RGBA'); ims += [(n, k, im.crop((x, y, x + w, y + h)), ax, ay) for k, (n, x, y, w, h, ax, ay) in enumerate(json.load(open(b[:-3] + 'json')))]
     for n, (_, _, c) in MARKS.items():
         for v in range(c): im = Image.open(os.path.join(OUT, f'{n}_{v}.png')); ax, ay = json.load(open(os.path.join(OUT, f'{n}_{v}.json'))); b = im.getchannel('A').getbbox(); ims.append((n, v, im.crop(b), ax - b[0], ay - b[1]))
     if os.path.exists(b := os.path.join(OUT, 'billow.batch.png')):
@@ -156,6 +177,7 @@ if __name__ == '__main__':
     if WHAT == 'pack': pack()
     elif WHAT == 'billow': billow()
     elif WHAT == 'clods': clods()
+    elif WHAT == 'glint': glint()
     else:
         f, half, c = MARKS[WHAT]
         for v in range(c): im, ax, ay = picture(f, half, 17 * v + sum(map(ord, WHAT)), v); im.save(os.path.join(OUT, f'{WHAT}_{v}.png')); json.dump([ax, ay], open(os.path.join(OUT, f'{WHAT}_{v}.json'), 'w'))

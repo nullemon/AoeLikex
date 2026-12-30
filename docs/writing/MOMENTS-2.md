@@ -78,3 +78,26 @@ One of the two runs after is slower in its slowest pictures (58 against 51), the
 **Not tested:** a phone or a computer with a graphics card; a whole siege by hand; a stone that falls into water; the machines in the running game in directions other than to the right (of the new pictures I looked at one to three directions of each).
 
 **Weak:** the ruts are faint on dry grass. The dent lies partly under the men who stand on it. The siege gun leaves ruts but has no new pictures. The wall breaker's earth flies up mostly behind its own wheels and is easily missed.
+
+# Part 14 (`docs/next-work-14.md`)
+
+## D. Sword, spear and bow (`swordsman`, `spearman`, `archer`; also `guardsman`, `cholaguard`, `phalangite`, `mavala`, `khandait`, `longbowman`)
+**The three moments.** *Before:* the weight sinks onto the back foot, the sword goes far back over the shoulder, the spear is pulled in, the bow bends with the elbow high. *Blow:* the whole body steps into it, the back leg straight; the arrow leaves and the string hand springs open. *After* (new row `wind`): the weapon swings out low, he catches himself behind his shield and comes back to his guard; the archer lowers the bow and looks after his arrow. The blow still lands 0.32 s after it begins. Only the 16 pictures of the two blows in each direction are changed and `wind` is added; standing, walking, guard, falling are the same to the pixel.
+
+**The three places.** *Men:* he who is struck by hand or arrow gives way by 0.085 tile for 0.3 s and shows his `hurt` pictures if he is not busy; only the picture moves, on foot only, at most 60 at a time; no animal. *Light:* one blow in eleven (sword, one-handed spear) has a glint of 0.14 s on the blade, none on wet ground. *Ground:* after four blows in the same place (0.7 tile) the grass there is trodden, and goes deeper while they fight on; at most 48 places. No dust, no new blood. Arrows stay in the ground as before.
+
+**Files.** New: `tools/blender/moves_line.py`, `tools/blender/moments/foot.js`. Changed: `js/charge.js`, `tools/blender/charge_marks.py`, `moment_pics.py`, `assets/sprites/charge.png` and `.json` (old marks the same), the nine sheets and their entries in `manifest.json`, `tools/tests/crowdfight.cjs` (new kind `foot`). Film: `docs/moments/foot.mp4`.
+
+**Numbers.**
+| | before | after |
+|---|---|---|
+| 200 on foot in one fight, six runs each in turns, ms per picture: middle | 30.2–34.5 (32) | 28.9–42.9 (33) |
+| the same: 95 of 100 | 43.7–54.3 (45) | 40.8–62.6 (48) |
+| sheets | | ×1.05 (`guardsman`, `khandait`) to ×1.19 (`archer`) |
+| `balance.mjs standard ordinary`, seeds 1 and 2 | | the same to the last figure |
+
+The new marks and movements themselves take about 0.4 ms per picture. The slowest pictures of our own code were longer in nearly every run (95 of 100: about 25 before, 30 ms after); why was not found. `saves`, `tallgrass`, `bigsiege`, `holes_saved`, `greatsheets`: all well.
+
+**Not tested:** a real phone or a computer with a graphics card; a match played by hand; all eight directions in the running game (the film shows two, the pictures of `swordsman` and `spearman` were looked at in five).
+
+**Weak:** `pattabaz` is unchanged: his shirt was coloured by hand after rendering, and the new pictures would not have matched. Javelin throwers, axemen, robbers and heroes on foot are unchanged. The trodden ground and the giving way are small and hard to see at ordinary size. The glint has one place per man, so with the second kind of blow it can lie beside the blade. In a dense line the men still cover one another.

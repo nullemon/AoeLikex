@@ -291,6 +291,7 @@ def great(kind):
 
 
 LEVEL = {'horseman': dict(oR=(-.02, -.265, .75), ax=(1, .02, .03), sy=-26, hy=24), 'companion': dict(oR=(-.08, -.225, .80), ax=(1, .13, .02), sy=-30, hy=26), 'ghuridlancer': dict(oR=(.00, -.205, .82), ax=(1, .09, .0), sy=-20, hy=16),
+         'alexander': dict(oR=(-.06, -.235, .84), ax=(1, .10, .02), sy=-28, hy=24), 'ashoka': dict(oR=(-.03, -.255, .86), ax=(1, .06, .02), sy=-24, hy=20),
          'savar': dict(oR=(-.04, -.265, .78), ax=(1, .03, .02), sy=-24, hy=20), 'rajput': dict(oR=(.13, -.30, 1.16), ax=(.62, -.16, .74), vR=(-.2, -1, .1), sy=-14, hy=12)}      # how the weapon is held in the rush: lances level, the sword high
 def between(a, b, w):
     """The pose a, w of the way to b; what is on or off is taken from the nearer one."""
@@ -298,7 +299,7 @@ def between(a, b, w):
 def rushing(who, t, w=1.):
     """Rider and horse at full stretch; w: how far they have got there from the common gallop."""
     a, b = gallop(t, 0), gallop(t, -13, 1.12); b.update(head=b['head'] + 13, ears=(58, 58), tail=b['tail'] + 14); h = between(a, b, w); rest = ride(who, t); c = lambda a: math.cos(2 * math.pi * (t - a))
-    g = UNIT[who][1](**{**dict(sp=30 + 5 * c(.96), head=-14 - 3 * c(.96), sz=.070 + .028 * c(.40), sx=.065 + .018 * c(.55)), **LEVEL[who]}); g['pull'] = (.035 * c(.55), 0, -.012 * c(.55)); o = g['oR']; g['oR'] = (o[0] + .010 * c(.6), o[1], o[2] + .012 * c(.40)); ax = g['ax']; g['ax'] = (ax[0], ax[1], ax[2] + .03 * c(.5))
+    g = UNIT[who][1](**{**dict(sp=30 + 5 * c(.96), head=-14 - 3 * c(.96), sz=.070 + .028 * c(.40), sx=.065 + .018 * c(.55)), **(LEVEL.get(who) or LEVEL[LIKE.get(who, who)])}); g['pull'] = (.035 * c(.55), 0, -.012 * c(.55)); o = g['oR']; g['oR'] = (o[0] + .010 * c(.6), o[1], o[2] + .012 * c(.40)); ax = g['ax']; g['ax'] = (ax[0], ax[1], ax[2] + .03 * c(.5))
     if g['rein'] == 1: g['oL'] = two(.30, **{k: v for k, v in g.items() if k in ('oR', 'ax')})['oL']
     if w >= 1: return h, g
     r = between(rest, g, w)
@@ -316,7 +317,7 @@ def spent(who, i):
     """After the charge: short steps, the head thrown up and shaken; the arm goes up with the weapon and comes down into the guard."""
     g = UNIT[who][1]; h = (HG(x=.02, z=-.040, pitch=-5, neck=20, head=8, side=8, tail=30, swish=14, ears=(50, 50), FL=(.12, .16, 26), FR=(.02, 0, 0), RL=(.14, 0, 0), RR=(.0, .05, 24)), HG(x=.01, z=-.034, pitch=-7, neck=27, head=20, side=-14, roll=1.5, tail=36, swish=-20, ears=(64, 64), FL=(.08, .03, 6), FR=(.06, .20, 30), RL=(.12, 0, 0)),
                           HG(z=-.026, pitch=-1, neck=6, head=-24, side=13, tail=26, swish=18, ears=(24, 24), FL=(.08, 0, 0), FR=(.0, .05, 12)), HG(z=-.016, neck=11, head=-10, side=-5, tail=18, swish=-8, ears=(12, 30)))[i]
-    if who == 'rajput': up_ = dict(oR=(.10, -.32, 1.36), ax=(.12, -.16, 1), vR=(-.1, -1, .2))
+    if LIKE.get(who, who) in ('rajput', 'shivajirides'): up_ = dict(oR=(.10, -.32, 1.36), ax=(.12, -.16, 1), vR=(-.1, -1, .2))
     else: up_ = dict(oR=(.08, -.30, 1.22), ax=(.20, -.14, 1), vR=(-.2, -1, 0), armL=1, rein=0, oL=(.27, .07, .74), vL=(-.4, .8, -.8))      # one hand is enough for that: the other takes the reins
     top = g(**{**up_, 'sp': -6, 'sy': -16, 'hy': 14, 'head': 8, 'sz': .05}); q = (.55, 1, .85, .30)[i]; r = between(g(), top, q)
     if q > .5: r['oL'], r['vL'] = top['oL'], top['vL']
