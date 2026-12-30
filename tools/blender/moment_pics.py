@@ -11,6 +11,9 @@ def add(kind):
     import moves_horse as mh, people as pe
     if kind in ('shivajirides', 'rustamzaman', 'fazlkhan'): mh.LEVEL[kind] = mh.LEVEL[{'shivajirides': 'rajput'}.get(kind, 'savar')]
     (kind in mh.LEVEL or pe.LIKE.get(kind) in mh.LEVEL) and kind != 'marathahorse' and mh.great(kind)      # the charge of the riders
+    q = {}; n = 0
+    for a, c, *_ in mh.SETS.get(kind, ()): q[a] = n; n += c
+    if q.get('rush', 0) - q.get('lift', 0) == 4 and (kind not in mh.LEVEL or kind in ('shivajirides', 'rustamzaman', 'fazlkhan')): mh.TWIN.setdefault(kind, {})[q['lift'] + 3] = q['rush'] + 3      # the heroes' sheets are full: the last picture before the gallop is that of the gallop
     import moves_line as ml; ml.add(kind)      # sword, spear and bow
 
 
@@ -26,7 +29,13 @@ def model(folder, kind, d=0):
     elif kind in ('mavala', 'shivajirides', 'rustamzaman', 'fazlkhan'): import maratha
     elif kind in ('sanga', 'sangascars', 'ibrahimlodi', 'hasankhan', 'ajja', 'mahmudkhalji', 'lodihorse'): import mewar
     elif heroic(kind): import heroes
-    import pixel_art as pa; return pa
+    import pixel_art as pa
+    if kind in BIG: pa.SIZE = BIG[kind]
+    if 'heroes' in sys.modules and kind in heroes.PLUM: pa.unpink = heroes.keep_plum(pa.unpink)
+    return pa
+
+
+BIG = dict(alexander=.78, ashoka=.78, naiki=.82, prithviraj=.78)      # their sheets were not made smaller with the others
 
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = sys.argv[1:]; W, H = 2048, 4096
@@ -35,6 +44,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A =
 def write(path, kind, new):
     """Into the list of all pictures, everything else staying where it stands."""
     m = json.load(open(path)); m['units'][kind].update(new); json.dump(m, open(path + '.new', 'w'), indent=1); os.replace(path + '.new', path)
+
+
+LISTED = ('elephant', 'warelephant', 'horseman', 'companion', 'ghuridlancer', 'savar', 'rajput', 'swordsman', 'spearman', 'archer', 'guardsman', 'cholaguard', 'phalangite', 'mavala', 'khandait', 'longbowman')      # soldiers: they keep all
+SPARE = (('lift', 0, 'walk', 0), ('wind', 3, 'guard', 0), ('lift', 1, 'walk', 1), ('wind', 2, 'guard', 1), ('wind', 0, 'guard', 0))
 
 
 def pack(folder, kind):
@@ -60,15 +73,6 @@ def pack(folder, kind):
         for k in z.files:
             v = cut(z[k], d) if kind in GREAT else z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY and kind not in GREAT), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', d, k, b)
-    key = {}
-    for d in range(8):
-        same = {}
-        for f in range(at):
-            old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None; q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
-            if twin.get(f, f) != f and ((d, twin[f]) in new or f >= n0): q = key[d, f] = key.get((d, twin[f]), (d, twin[f]))
-            if q in pics: continue
-            if q in new: pics[q] = new[q]
-            else: assert f < n0, ('not rendered', d, f); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
     def shelves(together):      # so many directions at a time, highest first
         parts, x, y, row, pos, high = [[]], 0, 0, 0, {}, 0
         for d in range(0, 8, together):
@@ -78,7 +82,21 @@ def pack(folder, kind):
                 if y + h > H: parts.append([]); high += y; x = y = row = 0
                 parts[-1].append(q); pos[q] = (x, y, len(parts) - 1); x += w + 1; row = max(row, h)
         return high + y + row, parts, pos
-    _, parts, pos = min((shelves(k) for k in (1, 2, 4, 8)), key=lambda s: s[0])
+    give = [(first[x][0] + i, first[y][0] + j) for x, i, y, j in SPARE if x in first and x not in man['anims'] and i < first[x][1]] if kind not in LISTED else []      # a sheet may grow by one third: what a hero can do without, least needed first
+    while True:
+        pics.clear()
+        key = {}
+        for d in range(8):
+            same = {}
+            for f in range(at):
+                old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None; q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
+                if twin.get(f, f) != f and ((d, twin[f]) in new or f >= n0): q = key[d, f] = key.get((d, twin[f]), (d, twin[f]))
+                if q in pics: continue
+                if q in new: pics[q] = new[q]
+                else: assert f < n0, ('not rendered', d, f); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
+        size, parts, pos = min((shelves(k) for k in (1, 2, 4, 8)), key=lambda s: s[0])
+        if W * size <= was * 4 / 3 or not give: break
+        f, g = give.pop(0); twin[f] = g; print('without', f - n0)
     files, area = [], 0
     for p, qs in enumerate(parts):
         im = Image.new('RGBA', (W, max(pos[q][1] + pics[q][0].height for q in qs))); [im.paste(pics[q][0], pos[q][:2]) for q in qs]; files.append(kind + (f'_{p + 1}' if p else '') + '.png'); pa.save_png(im, os.path.join(pa.SPR, files[-1])); area += im.width * im.height; print(files[-1], im.size)
