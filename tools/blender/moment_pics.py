@@ -6,7 +6,7 @@
 """
 import os, sys, json, glob
 import numpy as np
-GREAT = ('ram', 'stonethrower', 'mahashila', 'rathamusala')      # the great machines have their own renderer: python3 tools/blender/siege.py <folder> <unit>:<dir>:<numbers>
+GREAT = ('ram', 'stonethrower', 'mahashila', 'rathamusala', 'siegegun')      # the great machines have their own renderer: python3 tools/blender/siege.py <folder> <unit>:<dir>:<numbers>
 def add(kind):
     import moves_horse as mh, people as pe
     if kind in ('shivajirides', 'rustamzaman', 'fazlkhan'): mh.LEVEL[kind] = mh.LEVEL[{'shivajirides': 'rajput'}.get(kind, 'savar')]
@@ -49,7 +49,7 @@ def write(path, kind, new):
     m = json.load(open(path)); m['units'][kind].update(new); json.dump(m, open(path + '.new', 'w'), indent=1); os.replace(path + '.new', path)
 
 
-LISTED = ('elephant', 'warelephant', 'horseman', 'companion', 'ghuridlancer', 'savar', 'rajput', 'swordsman', 'spearman', 'archer', 'guardsman', 'cholaguard', 'phalangite', 'mavala', 'khandait', 'longbowman', 'axeman', 'javelin', 'robber')      # soldiers: they keep all
+LISTED = ('elephant', 'warelephant', 'horseman', 'companion', 'ghuridlancer', 'savar', 'rajput', 'swordsman', 'spearman', 'archer', 'guardsman', 'cholaguard', 'phalangite', 'mavala', 'khandait', 'longbowman', 'pattabaz', 'axeman', 'javelin', 'robber')      # soldiers: they keep all
 SPARE = (('lift', 0, 'walk', 0), ('wind', 3, 'guard', 0), ('lift', 1, 'walk', 1), ('wind', 2, 'guard', 1), ('wind', 0, 'guard', 0))
 
 

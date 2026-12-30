@@ -94,11 +94,11 @@ def crater(grass):
         if grass: G.press(0, 0, .42, .92, 520, .16, wide=.3)
     return f
 def rut(grass):
-    """The groove of one wheel of a great machine, a tile of it, for each of the four ways: pressed, not cut. It is deeper here and shallower there, the earth lies open only in places and has crumbled in from the sides."""
+    """The groove of one wheel of a great machine, a tile of it (on grass the earth shows a little more, or it is lost between dry blades), for each of the four ways: pressed, not cut. It is deeper here and shallower there, the earth lies open only in places and has crumbled in from the sides."""
     def f(G):
         a = G.v * math.pi / 4; c, s = math.cos(a), math.sin(a); u = G.X * c + G.Y * s; v = -G.X * s + G.Y * c; far = step(-np.abs(u) + .30 * (G.w - .5), -.66, -.30); q = v - .022 * np.sin(u * 5 + 1.3) - .014 * np.sin(u * 13); d = np.abs(q)
-        here = far * np.clip(.55 + .45 * np.sin(u * 7.3 + .8) * np.sin(u * 3.1 + 2.2) + .5 * (G.w - .5), .12, 1.); G.Z += here * -.050 * step(-d + .03 * G.w, -.075, -.015) + far * .026 * np.exp(-((d - .098) / .030) ** 2) * (.2 + 1.3 * G.w)
-        G.E = np.maximum(G.E, np.minimum(1, here * step(-d + .075 * (G.w - .35), -.095, -.030) * (1.15 if grass else .75))); G.D = np.maximum(G.D, np.minimum(1, here * step(-d + .03 * G.w, -.060, -.015) * (1.25 if grass else .8)))
+        here = far * np.clip(.55 + .45 * np.sin(u * 7.3 + .8) * np.sin(u * 3.1 + 2.2) + .5 * (G.w - .5), .48 if grass else .12, 1.); G.Z += here * (-.062 if grass else -.050) * step(-d + .03 * G.w, -.075, -.015) + far * .026 * np.exp(-((d - .098) / .030) ** 2) * (.2 + 1.3 * G.w)
+        G.E = np.maximum(G.E, np.minimum(1, here * step(-d + .075 * (G.w - .35), -.105 if grass else -.095, -.030) * (1.5 if grass else .75))); G.D = np.maximum(G.D, np.minimum(1, here * step(-d + .03 * G.w, -.088 if grass else -.060, -.015) * (1.9 if grass else .8)))
         for w in (a, a + math.pi): G.throw(0, 0, .05, .50, 26, .013, w, .24)
         if grass: G.press(0, 0, .05, .50, 60, .08, way=a, wide=.4)
     return f
