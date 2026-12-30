@@ -43,3 +43,5 @@ For every film of the game (trailer, features, gameplay, rain, teasers). The own
 6. Write in the report what is still weak, honestly.
 
 Boats without white wake, heroes without flags: film from **Version 112 or newer**.
+
+**Before every push: `python3 tools/film/check_film.py film.mp4 <folder>`**, look at all its sheets, and put its numbers and the twelve answers into the report (owner, 30 December: *"always check for errors!"*).

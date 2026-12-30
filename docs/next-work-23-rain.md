@@ -28,3 +28,12 @@ From the main account, 30 December, 20:15 UTC. The owner: *"It's not ASMR. It sh
 3. And **the short one for Steam**, 60 to 90 seconds, out of the same material: `docs/trailers/rain.mp4`.
 
 You cannot hear. So measure honestly, look at the picture of the spectrum beside every version, and write what you are unsure of.
+
+## Decided on 30 December, 20:25 UTC (the owner left it to the main account)
+The three minutes are checked: wide, bright, no holes, no seam. Go on with them, **ten minutes, a perfect loop**, with these changes:
+1. **More music, still quiet:** a phrase about every two minutes, five in all, each different (flute; plucked string alone; flute answered by the string; one long low tone with the tanpura; at the end the first again, shorter). 11 to 12 dB under the rain, always at least 45 seconds of only rain between.
+2. **Thunder begins softly:** at 1:39 it rises by 13 dB within one second. Each thunder rises over 2 to 4 seconds, rolls, and dies over 6 to 10. Four to six in ten minutes, one of them much farther away.
+3. **Three waves of rain** in the ten minutes, each different in length and strength; between them once almost only drops from the eaves.
+4. **Frogs and cow bell:** farther away and softer by 4 dB, each call a little different; if in doubt leave the bell out.
+5. The drops in the clay pot: at most one in three with a tone; otherwise it sounds like an instrument.
+Then the picture: the ten-minute film (`docs/trailers/rain-long.mp4`, under 95 MB, else in two parts) and a short one of 75 seconds for Steam (`docs/trailers/rain.mp4`). Pictures from the newest version online. **The trailer's rough cut comes first**, then this. `tools/film/check_film.py` before every push.
