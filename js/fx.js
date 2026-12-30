@@ -32,7 +32,7 @@ export function fire(ctx, x, y, size, t, seed) {
     g.addColorStop(0, 'rgba(255,150,50,0.55)'); g.addColorStop(0.5, 'rgba(255,100,20,0.18)'); g.addColorStop(1, 'rgba(255,80,0,0)');
     h.fillStyle = g; h.fillRect(0, 0, 64, 64);
   }
-  const small = size < 0.75, r = (small ? 26 : 46) * (0.94 + 0.06 * Math.sin(t * 11 + seed) + 0.04 * Math.sin(t * 23 + seed * 3)), was = ctx.globalCompositeOperation;
+  const small = size < 0.75, r = (small ? 26 : 46) * (0.97 + 0.03 * Math.sin(t * 1.4 + seed)) /* it breathes, it does not flicker */, was = ctx.globalCompositeOperation;
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6;
   ctx.drawImage(halo, x - r, y - r * 0.75 - 6, r * 2, r * 1.5);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = was;

@@ -37,7 +37,7 @@ const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body,
 export const ROT_BONES = ROT[3], BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
 
 // Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
-const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 56e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
+const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 120e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
 
 // Blood in the pictures of the fallen is made less: the pool shrinks from its edge, darkens and soon dries into the ground.
 const bloody = (v) => { const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255; return v >>> 24 > 200 && r > 39 && g < 23 && b < 19 && r > 3.5 * Math.max(g, b); };

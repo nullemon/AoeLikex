@@ -170,14 +170,14 @@ export class Marks {
     ctx.globalAlpha = 1;
   }
   // The light of a shot on what stands near: its own picture once more in the light, brightest on the side of the fire. f: the picture just drawn at (sx, sy); id: whose it is
-  lit(ctx, e, f, wide = 0) {
+  lit(ctx, e, f, wide = 0, lights = this.lights, force) { // lights, force: one light of js/moments.js, and how strong it is just now
     if (!f || !f.img || !f.pixel) return; const { x, y, sx, sy } = e;
-    for (const l of this.lights) {
-      if (!l.on || !l.on.has(e)) continue; const reach = 3.1 * l.size + wide, d = Math.max(0, Math.hypot(x - l.x, y - l.y) - wide); if (d > reach) continue; const k = this.power(l) * (wide ? 1 : (1 - d / reach) ** 1.3); if (k < DIM) continue;
-      const p = f.pixel, r = this.round.width * l.size * (wide ? 1.05 : 1.5), lx = ((l.x - l.y) * HW - sx) * p + f.ax, ly = ((l.x + l.y) * HH - l.z * UP - sy) * p + f.ay, R = r * p / 2, x0 = Math.max(0, Math.floor(lx - R)), y0 = Math.max(0, Math.floor(ly - R)), x1 = Math.min(f.sw, Math.ceil(lx + R)), y1 = Math.min(f.sh, Math.ceil(ly + R)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2 || w > 400 || h > 400) continue;
-      const S = w <= 140 && h <= 140 ? 140 : w <= 240 && h <= 240 ? 240 : 400, L = this.lamp(S); // no larger than needed: the browser copies it whole each time
-      const c = L, q = this.round.width / (2 * R); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(this.round, (x0 - lx + R) * q, (y0 - ly + R) * q, w * q, h * q, 0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.drawImage(f.img, f.sx + x0, f.sy + y0, w, h, 0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(f.img, f.sx + x0, f.sy + y0, w, h, 0, 0, w, h);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, k * (wide ? 0.62 : 1.05)); this.R.blit(ctx, { img: L.canvas, pixel: p, sx: 0, sy: 0, sw: w, sh: h, ax: f.ax - x0, ay: f.ay - y0 }, sx, sy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    for (const l of lights) {
+      if (!l.on || !l.on.has(e)) continue; const reach = 3.1 * l.size + wide, d = Math.max(0, Math.hypot(x - l.x, y - l.y) - wide); if (d > reach) continue; const k = (force ?? this.power(l)) * (wide ? 1 : (1 - d / reach) ** 1.3); if (k < DIM) continue;
+      const p = f.pixel, r = this.round.width * l.size * (wide ? 1.05 : 1.5), lx = ((l.x - l.y) * HW - sx) * p + f.ax, ly = ((l.x + l.y) * HH - l.z * UP - sy) * p + f.ay, R = r * p / 2, H = this.R.k / p <= 0.75 ? 0.5 : 1 /* seen small: made at half the size, a quarter of the work */, x0 = Math.max(0, Math.floor((lx - R) / 2) * 2), y0 = Math.max(0, Math.floor((ly - R) / 2) * 2), x1 = Math.min(f.sw, Math.ceil(lx + R)), y1 = Math.min(f.sh, Math.ceil(ly + R)), w = (x1 - x0) & ~1, h = (y1 - y0) & ~1, W = w * H, V = h * H; if (w < 2 || h < 2 || w > 400 || h > 400) continue;
+      const S = W <= 70 && V <= 70 ? 70 : W <= 140 && V <= 140 ? 140 : W <= 240 && V <= 240 ? 240 : 400, L = this.lamp(S); // no larger than needed: the browser copies it whole each time
+      const c = L, q = this.round.width / (2 * R); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, V); c.drawImage(this.round, (x0 - lx + R) * q, (y0 - ly + R) * q, w * q, h * q, 0, 0, W, V); c.globalCompositeOperation = 'multiply'; c.drawImage(f.img, f.sx + x0, f.sy + y0, w, h, 0, 0, W, V); c.globalCompositeOperation = 'destination-in'; c.drawImage(f.img, f.sx + x0, f.sy + y0, w, h, 0, 0, W, V);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, k * (wide ? 0.62 : 1.05)); this.R.blit(ctx, { img: L.canvas, pixel: p * H, sx: 0, sy: 0, sw: W, sh: V, ax: (f.ax - x0) * H, ay: (f.ay - y0) * H }, sx, sy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
   }
   man(ctx, e, f) { if (this.lights.length) this.lit(ctx, e, f); }
