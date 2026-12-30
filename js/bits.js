@@ -2,7 +2,7 @@
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { kindOf } from './sprites.js';
 import { hoop, splash } from './boatview.js';
-import { blast, struck } from './fortworks.js';
+import { blast, struck, muzzle } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped, later, owe } from './fresh.js';
@@ -10,6 +10,7 @@ import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
 import { EYES, FILL, seen } from './eyes.js';
 import { clad } from './cloths.js';
+import { Marks, LEAN } from './marks.js';
 import { Charge } from './charge.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
@@ -30,7 +31,7 @@ const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 1.9, sound: 'ramming', smok
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
-  constructor(renderer, sprites) {
+  constructor(renderer, sprites) { this.feats = renderer.feats = new Marks(renderer); this.feats.guns = GUNS;
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
     this.clear(); this.great = new Charge(this); // the marks of the great moments: elephants, horses, machines
@@ -189,9 +190,10 @@ export class Bits {
   // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
   crumble(ev) {
     if (kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what) { this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 1.6, r: ev.size * 20, tone: 'earth', alpha: 0.7 }); return; } // a tent sinks together: cloth and dust, nothing flies
+    if (this.feats.cells && !ev.late && this.game) { this.feats.fall(this.game, ev); this.feats.jobs.push({ at: this.feats.clock + LEAN + 0.12, run: () => this.crumble({ ...ev, late: true }) }); return; } // it leans first (js/marks.js)
     const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;
-    this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
-    if (!this.cells) return;
+    if (!ev.late) this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
+    if (!this.cells) return; 
     for (let k = 0; k < 6 + ev.size * 6; k++) { // from all sides of it, the higher ones later
       const a = rand(0, TWO), q = half * rand(0.5, 1.1);
       this.chip(k % 3 ? pickOne(what) : solid ? 'brick' : 'wood', ev.x + Math.cos(a) * q, ev.y + Math.sin(a) * q, rand(0.3, 1.1 + ev.size * 0.35), a, rand(0.3, 1.5), rand(0, 2.2));
@@ -248,15 +250,16 @@ export class Bits {
   track(name, x, y, d, life = 13) { if (this.tracks.length >= MAX.tracks) this.tracks.shift(); this.tracks.push({ name, x, y, d, t: 0, life }); }
   stick(o) { if (this.stuck.length >= MAX.stuck) this.stuck.shift(); this.stuck.push({ t: 0, life: rand(6, 9), ...o }); }
   // Powder smoke rolls from the muzzle, lies there and thins out; flame lights the ground before a cannon and the shot shakes it.
-  fired(p, u, g) {
-    if (u.def.turns) { blast(this, u); this.soon.push({ t: g.ram, u, sound: g.sound }); return; } // the great gun
+  fired(game, p, u, g) {
+    if (u.def.turns) { if (this.feats.cells) { const [x, y, z] = muzzle(u); this.feats.shot(game, u, x, y, z, (u.dir ?? 1) * Math.PI / 4, 1.7); } blast(this, u, !!this.feats.cells); this.soon.push({ t: g.ram, u, sound: g.sound }); return; } // the great gun
     const a = u.def.arc === 4 ? Math.atan2(p.ty - u.y, p.tx - u.x) : u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
-    for (let k = 0; k < g.smoke; k++) {
+    const great = g.big && this.feats.cells; if (great) this.feats.shot(game, u, x, y, g.up, a, u.type === 'cannon' ? 0.85 : 1);
+    if (!great) for (let k = 0; k < g.smoke; k++) {
       const v = rand(0.3, 1) * (g.big ? 2.6 : 1.5), s = rand(-0.45, 0.45) * (g.big ? 1.3 : 0.8);
       this.puff(x + cx * rand(0, 0.25), y + cy * rand(0, 0.25), g.big ? 0.92 : 0.85, k % 3 ? 'powder' : 'soot', g.big || k === 0, { z: g.up - 0.12, vz: rand(0.05, 0.22), vx: cx * v - cy * s, vy: cy * v + cx * s, life: rand(1.3, g.big ? 2.8 : 2.0) });
     }
     this.puff(u.x - cx * 0.1, u.y - cy * 0.1, 0.7, 'powder', false, { z: g.up + 0.1, vz: 0.35 }); // from the pan
-    if (g.big) { this.puff(x + cx * 0.4, y + cy * 0.4, 0.8, null, true); this.shakes.push({ x: u.x, y: u.y, t: 0, life: 0.24 }); }
+    if (g.big) { if (!great) this.puff(x + cx * 0.4, y + cy * 0.4, 0.8, null, true); this.shakes.push({ x: u.x, y: u.y, t: 0, life: 0.24 }); }
     this.soon.push({ t: g.ram, u, sound: g.sound });
   }
   // A ball strikes. A musket ball chips and whines, a cannon ball breaks masonry or ploughs up the field.
@@ -265,7 +268,8 @@ export class Bits {
     const big = !!p.def.splash, a = f.a, map = game.map, S = big ? 3 : 1;
     if (f.b && !f.b.dead) {
       const what = this.stuff(f.b), e = f.end, hard = HARD.has(what[0]); this.spray(what, big ? 18 : 3, e.x, e.y, e.z, a + Math.PI, big ? 1.9 : 0.9, 1.2);
-      for (let k = 0; k < S; k++) this.puff(e.x - Math.cos(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), e.y - Math.sin(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), big ? 0.9 : 0.6, hard ? 'stone' : 'saw', big, { z: Math.max(0, e.z - 0.2) });
+      const great = (big || p.def.boat) && this.feats.cells; if (great) this.feats.hit(game, f.b, e, a, p.def.lob);
+      else for (let k = 0; k < S; k++) this.puff(e.x - Math.cos(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), e.y - Math.sin(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), big ? 0.9 : 0.6, hard ? 'stone' : 'saw', big, { z: Math.max(0, e.z - 0.2) });
       if (hard) this.spark(e.x, e.y, e.z);
       if (big && this.shakes.length < MAX.shakes) this.shakes.push({ x: e.x, y: e.y, t: 0, life: 0.22 });
       this.hear(big ? 'ballstone' : hard ? 'ricochet' : 'arrowwall', e.x, e.y); return;
@@ -381,8 +385,8 @@ export class Bits {
         const src = game.byId.get(p.srcId), t = game.byId.get(p.id);
         f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : src && src.def.cls === 'elephant' ? 2.1 : 0.95, a: 0, bow: rand(0.9, 1.15) };
         if (src && src.kind === 'building') f.s = this.R.men.start(game, src, p); // the archer's bow, or a window of the hall
-        if (t && t.kind === 'building') { f.b = t; f.end = this.spot(t, p.sx, p.sy, false); }
-        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = def.lob ? 3 : g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
+        if (t && t.kind === 'building') { f.b = t; f.end = ((def.splash || def.boat) && (def.projectile === 'ball' || def.lob) && this.feats.aim(t, p.sx, p.sy)) || this.spot(t, p.sx, p.sy, false); }
+        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = def.lob ? 3 : g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(game, p, src, g); }
         this.fly.set(p, f);
       }
       if (f.t && f.t.dead) f.lost = true;

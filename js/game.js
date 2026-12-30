@@ -842,7 +842,7 @@ export class Game {
     for (const c of this.corpses) c.t += dt;
     while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
     for (const r of this.ruins) { if (Math.floor(r.t) !== Math.floor(r.t + dt) && r.type !== 'farm') room.outOf(this, r); r.t += dt; }
-    if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
+    while (this.ruins.length && (this.ruins[0].t > 170 || this.ruins.length > 60)) this.ruins.shift();
     const out = (e) => e.dead || e.housed === true; let sweep = this.active.some(out); // housed: he has gone in
     if (!sweep && (this.sweepT = (this.sweepT || 0) - dt) <= 0) { this.sweepT = 0.3; sweep = this.ents.some(out); } // trees and rocks, thousands of them, are looked through three times a second, or as soon as one is felled (kill)
     if (sweep) this.ents = this.ents.filter((e) => { const off = out(e); if (off) this.byId.delete(e.id); return !off; });

@@ -4,13 +4,16 @@
 
 > Read CONTINUE-HERE.md on branch claude/wizardly-curie-rkbddg and go on exactly where it stopped.
 
-**For the assistant:** this page is the newest state. Read it whole, then the "owner's rules" in `HANDOFF.md`, then `tools/BUILDERS.md`. `docs/continue/` holds the unfinished work and the small programs used for testing and publishing. Last written: 29 December 2026.
+**For the assistant:** this page is the newest state. Read it whole, then the "owner's rules" in `HANDOFF.md`, then `tools/BUILDERS.md`. `docs/continue/` holds the unfinished work and the small programs used for testing and publishing. Last written: 30 December 2026.
 
 ## 1. Where things stand
 - The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Colours B (light turquoise water, fresher grass; `js/ground.js`, `js/groundfill.js`, `assets/ground/water.png`): chosen by the owner on 29 December, locked.
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
-- **Online: Version 108** (commit cb8d213f; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
+- **Online: Version 109** (commit 44b63ea2; later commits only add papers). New: great moments leave a mark on men, light and ground (`js/marks.js`: cannons, holes in walls, falling buildings; `js/charge.js`: war elephant, horse charge). The owner said yes on 30 December.
+- **Great moments, still to come:** stone throwers and wall breakers (second account, part C of `docs/next-work-13.md`); group 3: fire, matchlock men, boats (main account); group 4: sword, spear, bow, a hero's own blow, a new age, a finished building; heroes on horse or elephant (Rani Naiki Devi too) have the marks but not the new movements. Each group: film to the owner first, online only after the owner's yes.
+- **Owner's rule, 30 December:** no dust or smoke under the feet of soldiers or animals that walk.
+- Version 108: Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
   1. The Royal Hall, towers and forts reach everybody as far from their *walls* as they shoot (`wallward` in `js/game.js`). Before, six archers burnt down a hall unanswered.
   2. **No countdown** at the start of a battle or before the enemy's attacks. The button "The army is ready" stays; scouts say when he is near (`js/missions/village.js`, `goon.js`).
