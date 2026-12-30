@@ -45,6 +45,11 @@ if(V==='ages'){ // one shot of ten seconds: eight huts by the river; at 3, 5 and
    const r=d(e)/26*.85;let a=1;for(const k of [2,3,4])if(s>=AT[k]+r)a=k;if(e.style!==a){e.style=a;if(!window.HIDE.has(e)&&!line(e))R.puff&&R.puff(e)}}
   const a=s>=7.3?4:s>=5.3?3:s>=3.3?2:1;if(g.players[0].age!==a)g.players[0].age=a};
  weather=sky([[0,.25,.2,0,0,0,0,0],[10,.15,.2,0,0,0,0,0]]);
+ if(window.VAR.split(' ')[1]==='new22'){ // the trailer of order 22: ten seconds, shown in five; four ages, and each by the game's own new age (Version 113, js/town.js): it runs outwards from the hall. A building that comes later stands from the age in which it was built
+  for(const e of all){e.style=0;delete e.style}for(const u of walkers)u.speedK=.6;const T=[0,0,1.85,4.85,6.85],rise=new Map();for(const e of all){const p=plan.get(e),r=d(e)/26;rise.set(e,p<0?-1:p<2.9?T[2]+1.5+r*1.5:p<4.9?T[3]+.9+r*1.3+(e.id%3)*.15:T[4]+1+r*1.5)}
+  step=s=>{for(const e of all){const p=rise.get(e);if(p>=0&&!e.built){if(s>=p){if(window.HIDE.delete(e)){g.ents.push(e);g.active.push(e)}e.progress=Math.min(1,(s-p)/(line(e)?.6:1));e.hp=e.maxHp*Math.max(.05,e.progress);if(e.progress>=1){e.built=true;e.hp=e.maxHp}}else e.progress=0}}
+   const a=s>=T[4]?4:s>=T[3]?3:s>=T[2]?2:1;if(g.players[0].age!==a)g.players[0].age=a};
+  window.CAM=path([[-1,2.3,-3.2,45.6],[0,2.25,-3.1,45.7],[1.4,2.12,-2.9,45.9],[9.2,.98,.9,50.4],[11,.95,1,50.6]])}
  window.CAM=path([[-1,1.72,-2.6,45.8],[0,1.7,-2.5,45.9],[10.1,.74,1.5,51.2]]);
  if(window.VAR.split(' ')[1]==='quick'){ // the same quicker, an age every 1.8 seconds or as the third word says (tools/film/films20)
   const q=step,D=+window.VAR.split(' ')[2]||1.8,K=[[-9,-9],[0,0],[D,3],[2*D,5],[3*D,7],[3*D+2.2,10]];step=s=>{let i=0;while(i<K.length-2&&K[i+1][0]<=s)i++;const a=K[i],b=K[i+1];q(a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0]))};window.CAM=path([[-1,1.72,-2.6,45.8],[0,1.7,-2.5,45.9],[7.4,.78,1.4,51]]);
@@ -60,6 +65,9 @@ if(V==='life'){ // a day: market 1-, fields 5-, the beacon 12-
  weather=sky([[0,.15,.2,0,0,0,0,0],[99,.15,.2,0,0,0,0,0]]);window.CHECK=window.PLACES;
  step=s=>{once('fire',s,13,()=>{B.lit=true})};
 }
+if(V==='rains22'){ // the great rain breaks over the fields: lightning, everybody runs home
+ const F=[];for(const [x,y] of [[21,53],[25,53],[29,53],[21,57],[25,57],[29,57]]){const f=put('farm',x,y);if(f){f.built=true;F.push(f)}}const run=[];for(let k=0;k<22;k++){const u=man(20+(k%8)*1.6,52.5+(k*.37%1)*7,'villager');if(u){u.speedK=2.1;run.push(u)}}
+ weather=sky([[0,1,1,.9,.8,1,.5,.9],[99,1,1,1,.9,1,.7,1]]);W.sky.glow=()=>window.now>=.12&&window.now<2.1?[g.time-(window.now-.12),1]:null;wild=false;L.air&&(L.air.length=0);step=s=>{for(const f of F)f.amount=f.def.food*.76;once('run',s,0,()=>run.forEach((u,k)=>g.cmdMove([u],O+9+(k%3),O+50+(k%6)*1.4,false)))}}
 if(V==='far'){weather=sky([[0,.3,.25,0,0,0,0,0],[99,.3,.25,0,0,0,0,0]])}
 if(['host','battle','night','form','siege'].includes(V)){ // ---- the war. Nobody here is a named man, nothing is drawn by oxen, and no animal of the land is on the field
  wild=false;for(const e of town())if(e.type==='house'&&e.ty>O+63&&e.tx<O+22){const keep=e.tx-O===11||e.tx-O===13;if(!keep){e.dead=true;g.ents.splice(g.ents.indexOf(e),1);g.active.splice(g.active.indexOf(e),1);for(let k=0;k<Z*Z;k++)if(M.occ[k]===e.id)M.occ[k]=0}}
@@ -101,13 +109,13 @@ if(['host','battle','night','form','siege'].includes(V)){ // ---- the war. Nobod
     const a=w([-3,61.5]),b=w([2,61.5]),c=w([5,58.5]);G.se.forEach((u,k)=>g.cmdAttack([u],[a,a,b,c][k%4]));G.sm.forEach((u,k)=>g.cmdAttack([u],[a,b,b,c][k%4]));g.cmdAttack(G.sb,b)});
    for(const e of town()){const x=e.tx-O,y=e.ty-O,D=Math.hypot(x-1,y-60);if(e.def.line&&D<4.5&&!/gate/.test(e.type))e.hp=e.maxHp*.42;else if(/gate/.test(e.type)&&D<5)e.hp=e.maxHp*(.62);else if(e.type==='house'&&(x===1&&y===59||x===-6&&y>55))e.hp=e.maxHp*.3;else if(e.owner===0)e.hp=e.maxHp}
    for(const u of all)if(!u.dead)u.hp=Math.max(u.hp,u.maxHp*.5)}}
- if(V==='night'){window.LIT=1;const lamps=houseLamps();const torch=[];
+ if(V==='night'){if(window.VAR.split(' ')[1]==='guns'){for(const k of ['foot','sword','horseL','horseR'])G[k].forEach(u=>{u.y-=2.2;u.hold=u.firm=1});for(const k of ['f1','f2','fl','fr','fb'])G[k].forEach(u=>{u.y+=2});block('gun','cannon',0,-9,69.2,9,1,2.2);G.gun.forEach(u=>{u.firm=1;u.maxHp=u.hp=9000})}window.LIT=1;const lamps=houseLamps();const torch=[];
   weather=sky([[0,1,.8,.85,.8,1,.4,.8],[99,1,.8,.85,.8,1,.4,.8]]);
   W.sky.glow=()=>{for(const [a,f] of [[2.0,.85],[7.2,.9]])if(window.now>=a&&window.now<a+3)return[g.time-(window.now-a),f];return null};
   for(const k of ['foot','sword','bow','f1','f2','fb'])(G[k]||[]).forEach((u,n)=>{if(n%7===3)torch.push(u)});
   step=s=>{window.dark=.84;window.LAMPS=[...lamps,...torch.filter(u=>!u.dead).map(u=>({x:u.x,y:u.y,r:2.3})),...town().filter(e=>e.hp<e.maxHp*.6).map(e=>({x:e.x,y:e.y,r:4.5}))];
-   once('go',s,-9,()=>{fresh(all,.95);for(const k of ['foot','sword','horseL','horseR'])on(G[k],0,3);for(const k of ['f1','f2','fl','fr'])on(G[k],0,-3)});
-   once('ele',s,1,()=>{on(G.fe,0,-9);on(G.ele,0,6)});
+   once('go',s,-9,()=>{fresh(all,.95);if(!G.gun)for(const k of ['foot','sword','horseL','horseR'])on(G[k],0,3);for(const k of ['f1','f2','fl','fr'])on(G[k],0,G.gun?-1.5:-3)});
+   if(G.gun)once('guns',s,1.9,()=>{const T=alive(G.f1).concat(alive(G.f2));G.gun.forEach((u,k)=>{u.cool=0;g.cmdAttack([u],T.slice().sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y-5)-Math.hypot(b.x-u.x,b.y-u.y-5))[0])})});once('ele',s,1,()=>{on(G.fe,0,-9);on(G.ele,0,6)});
    for(const e of town())if(e.type==='house'&&e.tx-O===11&&e.ty-O>62)e.hp=e.maxHp*.35}}
 }
 if(app.folk&&L.ready){try{app.folk.begin(g)}catch(e){}for(const e of town())e.fled=false}
