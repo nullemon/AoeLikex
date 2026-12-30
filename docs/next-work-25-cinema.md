@@ -25,3 +25,5 @@ The scripts are where these films were made (`tools/jobs/queue/OPENINGS.md` name
 Same house rules as for the opening films: no shaking, nothing trembles, no holy signs, no oxen near war, faces not close and not photo-like.
 
 Push to your branch: `docs/trailers/hd/` (each film under 60 MB) and `docs/trailers/stills/`. Keep at least 20 GB free on the laptop.
+
+**The owner said yes to the cut on 30 December ("Yes, this is it"). Scenes, order and sound of `tools/film/trailer_cut.py` stay. Only sharper pictures come in; a new scene is added only after the owner has seen it.**
