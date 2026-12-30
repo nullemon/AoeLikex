@@ -119,11 +119,12 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 
 ## F. No flag posts (order 21)
 
-**State, 30 December, 23:26 UTC: not finished.** Scripts: done. New sheets in the game's folder: `kosa`, `bachari`, `bachari_laden`, `bachari_hurt`, `kosa_lost`, `fisher`, `fisher_laden`, `fisher_hurt`, `fisher_lost`, `bachari_lost`, `galbat`, `galbat_h`, `galbat_hurt`, `galbat_lost`. Every other sheet named below still shows its flag; they are being rendered in the order of the list at the end of `docs/next-work-21.md`.
+**State, 30 December, 23:29 UTC: not finished.** Scripts: done. New sheets in the game's folder: `kosa`, `bachari`, `bachari_laden`, `bachari_hurt`, `kosa_lost`, `fisher`, `fisher_laden`, `fisher_hurt`, `fisher_lost`, `bachari_lost`, `galbat`, `galbat_h`, `galbat_hurt`, `galbat_lost`, `galbat_lost_furled`. Every other sheet named below still shows its flag; they are being rendered in the order of the list at the end of `docs/next-work-21.md`.
 
 The owner: "heroes doesnt need flag, scrap that! for all", "Also get rid of unnecessary FLAG posts on boats, and characters." Flag, pole and the flag's shadow are taken out of the Blender scripts, and the pictures are being made anew; count, order and size of the pictures stay, and so do the colours of the old sheets.
 
 - Boats: `fisher`, `bachari`, `kosa`, `galbat`, `rivghurab` with their laden, damaged and lost sheets. The crew's turbans and clothes show whose boat it is; on `rivghurab` they show too little, so its awning, red before, now has the colour of the side.
+- In the firing pictures of `kosa`, `bachari` and `galbat` the matchlock man now moves as the game's matchlock men do since Version 111; the boats had been drawn before that. The water that hides sunken parts (`boats.py`) is wider: a sail that sank past its edge had shown again.
 - Chariot and leaders: `chariot`, `mansingh`, `alha`, `prithviraj`, `bhaddasala`, and `nilaraja` and `prince`, whose cars carried the same post. Narrow cloths on lances and royal umbrellas stay.
 - `ghurab`, `cholaship`, `englishship` and `dutchship` are not units of the game. Their scripts have no flags any more; their lost sheets in `docs/handover/boats` still show them.
 - To pack: boats with `KEEP=1 COARSE=2` (colours of the sheet in the game); the others with `WHOLE=1 python3 tools/blender/moment_pics.py <folder> pack <unit>`, which stops if an old picture would be left. `moment_pics.py whole <unit>` names the pictures to render.
