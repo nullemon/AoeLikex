@@ -39,12 +39,15 @@ const bareOf = ({ def, sx, sy, z, wx, wy, still, bend, slack, yard, ground, gues
 // What is in the air: arrows, stones and cannon balls. Whose shot it is stands there by name, not with all its figures.
 const shotOf = ({ def, done, ...p }) => { const name = (all) => Object.keys(all).find((k) => all[k] === def), u = name(UNITS), b = !u && name(BUILDINGS); return u || b || def === BOW ? { ...p, of: u ? ['unit', u] : b ? ['building', b] : ['bow'] } : null; };
 const shotAgain = ({ of: [kind, type], ...p }) => ({ ...p, def: kind === 'bow' ? BOW : DEFS[kind][type] });
+// The holes that shot has torn in walls and gates (js/marks.js): only for the eye. [whose, { place: how large }, in this order, at what strength]. An older game has none.
+const scarsOf = (game) => { const out = []; for (const [id, r] of game.scars || []) { const b = game.byId.get(id); if (b && !b.dead && r.order.length) out.push([id, r.at, r.order, r.low, r.n]); } return out.length ? out : undefined; };
+const scarsAgain = (list, game) => { const all = new Map(); if (Array.isArray(list)) for (const q of list) { if (!Array.isArray(q)) continue; const [id, at, order, low, n] = q, b = game.byId.get(id); if (b && b.kind === 'building' && at && typeof at === 'object' && Array.isArray(order) && order.length && order.every((k) => at[k] === 0 || at[k] === 1)) all.set(id, { at, order, low: low > 0 ? low : b.hp, n: n > 0 ? n : order.length }); } return all; };
 export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead && !wild(e)).map((e) => textOf(e, bareOf)).join(','); // guests: those inside a hall or tower, but for those who are on the list themselves (js/game.js, stays)
   const [before, after] = JSON.stringify({
     v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, heard: game.heard && Object.fromEntries(Object.entries(game.heard).filter(([, t]) => game.time - t < 40)), vyuhas: game.vyuhas,
     time: game.time, checkT: game.checkT, homeT: game.homeT, damp: game.damp, cleared: game.cleared, dried: game.map.dried, gone: goneOf(game), yards: game.yards, nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, shots: game.projectiles.map(shotOf).filter(Boolean), grass: game.trod.save(game.time),
-    rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, kept: game.kept || undefined, lastFell: game.lastFell, burnt: game.burnt, starts: game.again ? game.map.starts : undefined, own: game.map.land.own, bridges: game.map.bridges.length && !game.map.land.own ? game.map.bridges : undefined, // bridges: those of an open match (js/bridges.js); Single Player; own: a map of the player's own (js/ownmap.js)
+    rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, kept: game.kept || undefined, lastFell: game.lastFell, burnt: game.burnt, scars: scarsOf(game), starts: game.again ? game.map.starts : undefined, own: game.map.land.own, bridges: game.map.bridges.length && !game.map.land.own ? game.map.bridges : undefined, // bridges: those of an open match (js/bridges.js); Single Player; own: a map of the player's own (js/ownmap.js)
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, digits).split(`"${ENTS}"`);
   const text = before + '[' + ents + ']' + after; last = { text, head: headOf(JSON.parse(before + '[]' + after)) }; return text;
@@ -78,6 +81,7 @@ export function thaw(text) {
   game.tally = s.tally || tally(game); // an older saved game: counted from here on
   if (!game.mission) for (const p of game.players) game.recomputePopCap(p.id); // houses of an older save may have had less room
   game.updateFog();
+  if (s.scars) game.scars = scarsAgain(s.scars, game);
   let ai = null;
   if (s.ai) { ai = rivalsOf(game); ai.restore(s.ai); }
   return { game, ai, cloth: s.cloth || [0, 1] };

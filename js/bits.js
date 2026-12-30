@@ -2,7 +2,7 @@
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { kindOf } from './sprites.js';
 import { hoop, splash } from './boatview.js';
-import { blast, struck } from './fortworks.js';
+import { blast, struck, muzzle } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped, later, owe } from './fresh.js';
@@ -10,6 +10,8 @@ import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
 import { EYES, FILL, seen } from './eyes.js';
 import { clad } from './cloths.js';
+import { Marks, LEAN } from './marks.js';
+import { Charge } from './charge.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -29,10 +31,10 @@ const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 1.9, sound: 'ramming', smok
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
-  constructor(renderer, sprites) {
+  constructor(renderer, sprites) { this.feats = renderer.feats = new Marks(renderer); this.feats.guns = GUNS;
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
-    this.clear();
+    this.clear(); this.great = new Charge(this); // the marks of the great moments: elephants, horses, machines
     owe(Promise.all([[freshJson, BASE + 'bits.json'], [freshJson, 'assets/ui/field.json'], [freshImage, BASE + 'bits.png'], [freshImage, 'assets/ui/field.png']].map(([get, url]) => later(4, (more) => get(url, more))))
       .then(([cells, field, img, marks]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ }));
   }
@@ -168,10 +170,7 @@ export class Bits {
     const u = this.game && this.game.byId.get(ev.from), s = u && this.seen.get(u);
     if (!s || !(s.run > 2.2) || u.def.cls !== 'cav') return;
     s.run = 0;
-    const x = u.x + Math.cos(a) * 0.1, y = u.y + Math.sin(a) * 0.1;
-    this.puff(x, y, 0.85, null, true); this.puff(x + rand(-0.3, 0.3), y + rand(-0.3, 0.3), 0.8);
-    this.spray(['clod', 'turf', 'turf', 'pebble'], 7, x, y, 0.08, a, 1.6, 0.7);
-    this.hear('charge', x, y);
+    this.great.burst(u, a); this.hear('charge', u.x, u.y);
   }
   // The foot of an elephant comes down: a ring of dust, small stones that jump, a dent, and everybody close by feels it.
   stamp(x, y) {
@@ -179,7 +178,6 @@ export class Bits {
     this.flash('stamp', 0, 7, x, y, 0, 0.62, { alpha: 0.9, low: true });
     for (let k = 0; k < 7; k++) { const a = k * 0.9 + rand(-0.3, 0.3), r = rand(0.25, 0.75); this.chip(k % 3 ? 'pebble' : 'clod', x + Math.cos(a) * r, y + Math.sin(a) * r, 0.02, a, rand(0.1, 0.4), rand(0.9, 1.7)); }
     this.track('crack', x, y, Math.floor(rand(0, 2)), 9);
-    if (this.shakes.length < MAX.shakes) this.shakes.push({ x, y, t: 0, life: 0.26 });
   }
   // A tree (or something as long) comes down from (x, y) towards a: it falls and lies there. No dust (the owner's wish); a few leaves come to the ground beside it.
   crash(x, y, a, len = 1.5) {
@@ -192,9 +190,10 @@ export class Bits {
   // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
   crumble(ev) {
     if (kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what) { this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 1.6, r: ev.size * 20, tone: 'earth', alpha: 0.7 }); return; } // a tent sinks together: cloth and dust, nothing flies
+    if (this.feats.cells && !ev.late && this.game) { this.feats.fall(this.game, ev); this.feats.jobs.push({ at: this.feats.clock + LEAN + 0.12, run: () => this.crumble({ ...ev, late: true }) }); return; } // it leans first (js/marks.js)
     const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;
-    this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
-    if (!this.cells) return;
+    if (!ev.late) this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
+    if (!this.cells) return; 
     for (let k = 0; k < 6 + ev.size * 6; k++) { // from all sides of it, the higher ones later
       const a = rand(0, TWO), q = half * rand(0.5, 1.1);
       this.chip(k % 3 ? pickOne(what) : solid ? 'brick' : 'wood', ev.x + Math.cos(a) * q, ev.y + Math.sin(a) * q, rand(0.3, 1.1 + ev.size * 0.35), a, rand(0.3, 1.5), rand(0, 2.2));
@@ -251,15 +250,16 @@ export class Bits {
   track(name, x, y, d, life = 13) { if (this.tracks.length >= MAX.tracks) this.tracks.shift(); this.tracks.push({ name, x, y, d, t: 0, life }); }
   stick(o) { if (this.stuck.length >= MAX.stuck) this.stuck.shift(); this.stuck.push({ t: 0, life: rand(6, 9), ...o }); }
   // Powder smoke rolls from the muzzle, lies there and thins out; flame lights the ground before a cannon and the shot shakes it.
-  fired(p, u, g) {
-    if (u.def.turns) { blast(this, u); this.soon.push({ t: g.ram, u, sound: g.sound }); return; } // the great gun
+  fired(game, p, u, g) {
+    if (u.def.turns) { if (this.feats.cells) { const [x, y, z] = muzzle(u); this.feats.shot(game, u, x, y, z, (u.dir ?? 1) * Math.PI / 4, 1.7); } blast(this, u, !!this.feats.cells); this.soon.push({ t: g.ram, u, sound: g.sound }); return; } // the great gun
     const a = u.def.arc === 4 ? Math.atan2(p.ty - u.y, p.tx - u.x) : u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
-    for (let k = 0; k < g.smoke; k++) {
+    const great = g.big && this.feats.cells; if (great) this.feats.shot(game, u, x, y, g.up, a, u.type === 'cannon' ? 0.85 : 1);
+    if (!great) for (let k = 0; k < g.smoke; k++) {
       const v = rand(0.3, 1) * (g.big ? 2.6 : 1.5), s = rand(-0.45, 0.45) * (g.big ? 1.3 : 0.8);
       this.puff(x + cx * rand(0, 0.25), y + cy * rand(0, 0.25), g.big ? 0.92 : 0.85, k % 3 ? 'powder' : 'soot', g.big || k === 0, { z: g.up - 0.12, vz: rand(0.05, 0.22), vx: cx * v - cy * s, vy: cy * v + cx * s, life: rand(1.3, g.big ? 2.8 : 2.0) });
     }
     this.puff(u.x - cx * 0.1, u.y - cy * 0.1, 0.7, 'powder', false, { z: g.up + 0.1, vz: 0.35 }); // from the pan
-    if (g.big) { this.puff(x + cx * 0.4, y + cy * 0.4, 0.8, null, true); this.shakes.push({ x: u.x, y: u.y, t: 0, life: 0.24 }); }
+    if (g.big) { if (!great) this.puff(x + cx * 0.4, y + cy * 0.4, 0.8, null, true); this.shakes.push({ x: u.x, y: u.y, t: 0, life: 0.24 }); }
     this.soon.push({ t: g.ram, u, sound: g.sound });
   }
   // A ball strikes. A musket ball chips and whines, a cannon ball breaks masonry or ploughs up the field.
@@ -268,7 +268,8 @@ export class Bits {
     const big = !!p.def.splash, a = f.a, map = game.map, S = big ? 3 : 1;
     if (f.b && !f.b.dead) {
       const what = this.stuff(f.b), e = f.end, hard = HARD.has(what[0]); this.spray(what, big ? 18 : 3, e.x, e.y, e.z, a + Math.PI, big ? 1.9 : 0.9, 1.2);
-      for (let k = 0; k < S; k++) this.puff(e.x - Math.cos(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), e.y - Math.sin(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), big ? 0.9 : 0.6, hard ? 'stone' : 'saw', big, { z: Math.max(0, e.z - 0.2) });
+      const great = (big || p.def.boat) && this.feats.cells; if (great) this.feats.hit(game, f.b, e, a, p.def.lob);
+      else for (let k = 0; k < S; k++) this.puff(e.x - Math.cos(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), e.y - Math.sin(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), big ? 0.9 : 0.6, hard ? 'stone' : 'saw', big, { z: Math.max(0, e.z - 0.2) });
       if (hard) this.spark(e.x, e.y, e.z);
       if (big && this.shakes.length < MAX.shakes) this.shakes.push({ x: e.x, y: e.y, t: 0, life: 0.22 });
       this.hear(big ? 'ballstone' : hard ? 'ricochet' : 'arrowwall', e.x, e.y); return;
@@ -357,7 +358,7 @@ export class Bits {
     if (u.anim === 'build' && u.id % 2) { this.spray(['straw'], 1, x, y, 0.6, a + Math.PI, 0.4); return; } // he ties bamboo: no hammer
     this.stroke(u.anim === 'reap' ? 'forage' : u.anim, x, y, a + Math.PI, u.order && game.byId.get(u.order.id));
   }
-  // Feet, hooves and wheels: dust that trails behind them, thick on bare earth and thin on grass, prints where the ground is bare.
+  // Feet, hooves and wheels: splashes in shallow water, prints where the ground is bare.
   tread(game, u, s) {
     const go = Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y;
     if (go > 1 || u.def.boat) return; if (u.swim) { if (Math.random() < go * 1.2) this.puff(u.x, u.y, 0.4, 'water'); return; }
@@ -373,18 +374,7 @@ export class Bits {
     s.d = 0;
     const [x, y] = spot(big ? 0.2 : wheels ? rand(0.15, 0.6) : horse ? rand(0.15, 0.4) : 0.12, rand(-0.14, 0.14)), ground = on(x, y), bare = ground === T_DIRT;
     if (ground < 0) return;
-    const sky = this.R.weather, dry = sky ? Math.max(0, 1 - (sky.wet || 0) * 1.6) : 1; // soaked earth raises no dust: it goes as the ground grows wet and comes back as it dries
-    if (!big && !wheels && !horse) { // men on foot: a wisp round the ankles, and only where the earth is bare
-      if (ground >= T_WATER) this.puff(x, y, 0.4, 'water'); else if (bare) this.puff(x, y, 0.42 * dry, null, false, { vx: cx * 0.25, vy: cy * 0.25 });
-      return;
-    }
-    if (ground >= T_WATER) { this.puff(x, y, 0.8, 'water'); if (Math.random() < 0.5) this.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.6, 'water'); return; }
-    const pull = u.def.speed * 0.3, more = { vx: cx * pull, vy: cy * pull }, run = Math.min(1, 0.5 + s.run * 0.25); // it thickens as they gather speed
-    s.k = (s.k || 0) + 1;
-    if (bare) {
-      this.puff(x, y, 0.95 * run * dry, null, s.k % 2 === 0 || big, more);
-      this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), 0.85 * run * dry, null, false, more);
-    } else if (s.k % 2 || !horse) this.puff(x, y, (big ? 0.75 : 0.6) * run * dry, null, false, more);
+    if (ground >= T_WATER) { const foot = !big && !wheels && !horse; this.puff(x, y, foot ? 0.4 : 0.8, 'water'); if (!foot && Math.random() < 0.5) this.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.6, 'water'); return; } // splashes. No dust under walking feet, hooves or wheels (the owner's wish, 30 December)
     if (horse && s.run > 1.5 && Math.random() < 0.35) this.spray([bare ? 'clod' : 'turf'], 1, x, y, 0.05, a + Math.PI, 1.1, 0.5); // a divot
   }
 
@@ -395,8 +385,8 @@ export class Bits {
         const src = game.byId.get(p.srcId), t = game.byId.get(p.id);
         f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : src && src.def.cls === 'elephant' ? 2.1 : 0.95, a: 0, bow: rand(0.9, 1.15) };
         if (src && src.kind === 'building') f.s = this.R.men.start(game, src, p); // the archer's bow, or a window of the hall
-        if (t && t.kind === 'building') { f.b = t; f.end = this.spot(t, p.sx, p.sy, false); }
-        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = def.lob ? 3 : g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
+        if (t && t.kind === 'building') { f.b = t; f.end = ((def.splash || def.boat) && (def.projectile === 'ball' || def.lob) && this.feats.aim(t, p.sx, p.sy)) || this.spot(t, p.sx, p.sy, false); }
+        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = def.lob ? 3 : g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(game, p, src, g); }
         this.fly.set(p, f);
       }
       if (f.t && f.t.dead) f.lost = true;

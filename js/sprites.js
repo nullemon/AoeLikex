@@ -1,4 +1,5 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
+import { stir } from './charge.js';
 import { standins } from './standins.js';
 import { bigsiege } from './bigsiege.js';
 import './boats.js'; // first: so that the boats are among the units when paces and portraits are handed on to those who borrow a picture
@@ -60,7 +61,7 @@ function clot(from, to, w, h, stage) {
   }
 }
 
-export const COLLAPSE = 1.15, RUIN_FADE = 42, RUIN_GONE = 50; // seconds: the fall, then how long the ruin lies there
+export const COLLAPSE = 1.25, RUIN_FADE = 150, RUIN_GONE = 170; // seconds: the fall, then how long the ruin lies there
 
 function hexRgb(h) {
   const n = parseInt(h.slice(1), 16);
@@ -411,6 +412,7 @@ export class Sprites {
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
+    if (u) f = stir(u, m, name, start, f); // the last steps of a charge: js/charge.js
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot', anim === 'die' && m.anims.rot ? (name === 'rot' ? f : 0) : -1);
       return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
@@ -489,6 +491,12 @@ export class Sprites {
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
+  // The same stage by stage, for its fall (js/marks.js): how many pictures, and the first that is used; then one of them.
+  stagesOf(r) {
+    const looks = this.looks(kindOf(r), r.age || 1), key = looks[r.look % looks.length], m = (this.man.falls || {})[key]; if (!m || !this.sheet(m.file)) return null;
+    return { m, n: m.frames.length, from: m.frames.length === 6 && (this.man.hurts || {})[key] ? 1 : 0 };
+  }
+  fallAt(r, i) { const s = this.stagesOf(r); return s && this.site(s.m, r.owner, i); }
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
   // Null while the picture is loading or when there is none: then the whole building is shown.
   hurt(e, variant, bad, open = false) {

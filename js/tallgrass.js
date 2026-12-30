@@ -140,6 +140,7 @@ export class Trodden {
   }
 }
 
+const LAID = 40, RISEN = 85, LAYS = 24; // seconds that grass laid flat by a blow (js/charge.js) stays down, after which it stands again, and so many such places at one time
 const REACH = 0.62; // tiles round the feet within which grass is pushed aside, before the body's own width
 const snap = (R, v, o) => (R.onGrid ? R.onGrid(v, o) : (Math.round(v * R.k + o) - o) / R.k); // on the screen's own grid, the renderer's way
 // The drawing. begin() once a picture, then shadows() under everything that stands, and upTo(z) between the people, from the back to the front.
@@ -150,8 +151,14 @@ export class TallGrass {
     owe(later(1, (more) => freshJson(BASE + 'grassland.json', more)).then((m) => Promise.all(KINDS.map((k, n) => (m.kinds[k] ? later(4, (more) => freshImage(BASE + m.kinds[k].file, more)).then((i) => { this.img[n] = i; }) : null))).then(() => { this.vars = KINDS.map((k) => (m.kinds[k] ? m.kinds[k].variants : 1)); this.box = KINDS.map((k) => Int16Array.from((m.kinds[k] && m.kinds[k].cells) || [])); this.man = m; })).catch(() => {})); // without its pictures there is simply no tall grass
   }
   get ready() { return !!this.man; }
+  // A great blow lays the grass flat for so far round it; it rises again slowly, clump by clump. Unlike the lanes that feet have trodden (game.trod) this is not kept in saved games: the drawing alone knows it.
+  flatten(x, y, r, now) { const L = this.laid ||= [], o = L.find((q) => Math.abs(q.x - x) < 0.4 && Math.abs(q.y - y) < 0.4); if (o) { o.at = now; return; } if (L.length >= LAYS) L.shift(); L.push({ x, y, r, at: now }); }
+  down(x, y, now, c) {
+    let v = 0; for (const o of this.laid) { const dx = x - o.x, dy = y - o.y, d = Math.sqrt(dx * dx + dy * dy), t = now - o.at; if (d >= o.r || t < 0) continue; const k = Math.min(1, (1 - d / o.r) * 2.2) * 1.5 * Math.min(1, (RISEN - t) / (RISEN - LAID)); if (k > v) { v = k; this.lay[c] = Math.abs(dx - dy) >= Math.abs(dx + dy) ? (dx > dy ? 0 : 1) : dx + dy < 0 ? 2 : 3; } }
+    return v;
+  }
   fit(game) {
-    const map = game.map; if (this.map === map) return; this.map = map; const G = this.G = tallGrass(map), n = G.n;
+    const map = game.map; if (this.map === map) return; this.map = map; this.laid = []; const G = this.G = tallGrass(map), n = G.n;
     this.bend = new Float32Array(n); this.speed = new Float32Array(n); this.push = new Float32Array(n); this.live = new Int32Array(n); this.lives = 0; this.on = new Uint8Array(n); this.hid = new Uint8Array(n); this.key = -1;
     this.state = new Uint8Array(n); this.pic = new Uint8Array(n); this.last = new Uint8Array(n).fill(1); this.lay = new Uint8Array(n); this.from = this.to = 0; this.veil = new Float32Array(n); this.over = new Uint8Array(n); this.tick = 0; this.plumes = new Uint8Array(map.size * map.size); for (let c = 0; c < n; c++) if (G.kind[c] === KANS) this.plumes[Math.floor(G.y[c]) * map.size + Math.floor(G.x[c])] = 1; // veil: how far a clump of plumes is thinned because somebody stands behind it. last: how the player last saw each clump
   }
@@ -223,7 +230,7 @@ export class TallGrass {
   }
   begin(game, list, left, right, top, bottom, dt) {
     this.shown = false; if (!this.man) return; this.fit(game); const G = this.G; if (!G.n) return;
-    this.cover(game); this.shown = true; this.game = game; const m = this.man, p = m.pixel, k = this.R.k;
+    this.cover(game); this.shown = true; this.game = game; if (this.laid && this.laid.length) this.laid = this.laid.filter((o) => game.time >= o.at && game.time - o.at < RISEN); const m = this.man, p = m.pixel, k = this.R.k;
     this.left = left - m.reach[2] / p; this.right = right + m.reach[0] / p; let a = 0, b = G.n; const lo = top - m.reach[3] / p, hi = bottom + m.reach[1] / p;
     while (a < b) { const c = (a + b) >> 1; if (G.sy[c] < lo) a = c + 1; else b = c; } this.from = this.next = this.fore = a; b = G.n;
     while (a < b) { const c = (a + b) >> 1; if (G.sy[c] <= hi) a = c + 1; else b = c; } this.to = a;
@@ -254,8 +261,8 @@ export class TallGrass {
       if (this.hid[c] || G.own[c] > most || G.sx[c] < this.left || G.sx[c] > this.right || !game.exploredAt(G.x[c], G.y[c])) { this.state[c] = 0; continue; } // nothing where the land is still black
       let s = this.last[c]; const thinned = this.over[c] === this.tick ? 1 : 0; if (this.veil[c] !== thinned) { this.veil[c] += (thinned - this.veil[c]) * ease; if (Math.abs(this.veil[c] - thinned) < 0.02) this.veil[c] = thinned; }
       if (game.visibleAt(G.x[c], G.y[c])) { // out of sight nothing is given away: there the grass stays as it was last seen
-        const v = any ? trod.level(G.x[c], G.y[c], now) + (G.own[c] - 0.5) * 0.3 : 0; s = v >= DOWN ? 3 : v >= HALF ? 2 : 1; if (s === 3 && v < 2.2 && (G.pick[c] * 53) % 1 < 0.14) s = 2; // in a trampled belt one clump in seven is only bent: stalks still stand in it
-        this.last[c] = s; if (s > 1) this.lay[c] = trod.wayAt(G.x[c], G.y[c]);
+        let v = any ? trod.level(G.x[c], G.y[c], now) + (G.own[c] - 0.5) * 0.3 : 0; const old = v; if (this.laid && this.laid.length) { const w = this.down(G.x[c], G.y[c], now, c); if (w > 0) v = Math.max(v, w + (G.own[c] - 0.5) * 0.3); } s = v >= DOWN ? 3 : v >= HALF ? 2 : 1; if (s === 3 && v < 2.2 && (G.pick[c] * 53) % 1 < 0.14) s = 2; // in a trampled belt one clump in seven is only bent: stalks still stand in it
+        this.last[c] = s; if (s > 1 && v === old) this.lay[c] = trod.wayAt(G.x[c], G.y[c]);
       }
       this.state[c] = s; const way = this.lay[c];
       if (s === 3) this.pic[c] = sway + 2 * part + m.half + way;

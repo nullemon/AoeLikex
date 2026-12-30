@@ -68,10 +68,10 @@ function drift(R, game, out) {
   }
 }
 // The shot: a flash, a cloud as large as the bastion that drifts and thins for three or four seconds, dust driven from its foot, and the view trembles.
-export function blast(bits, b) {
+export function blast(bits, b, lit) { // lit: its fire and its smoke come from js/marks.js
   const a = (b.dir ?? GUN.lies) * TURN, cx = Math.cos(a), cy = Math.sin(a), [x, y, z] = muzzle(b);
-  flares.push({ x: x + cx * 0.3, y: y + cy * 0.3, z, at: clock }); if (flares.length > 4) flares.shift();
-  for (let k = 0; k < 40; k++) { // driven out at first, then it hangs and thins; what leaves the mouth last stays nearest to it
+  if (!lit) flares.push({ x: x + cx * 0.3, y: y + cy * 0.3, z, at: clock }); if (flares.length > 4) flares.shift();
+  if (!lit) for (let k = 0; k < 40; k++) { // driven out at first, then it hangs and thins; what leaves the mouth last stays nearest to it
     const v = rand(0.05, 1) * 5.6, s = rand(-1, 1) * (0.4 + v * 0.26), h = rand(-0.5, 1.2);
     billow(x + cx * 0.35, y + cy * 0.35, { z: z + h * 0.3, vz: h * 1.5, vx: cx * v - cy * s, vy: cy * v + cx * s, life: rand(2.4, 4.3), size: rand(1.05, 2), tone: k % 4 ? 'white' : 'grey' });
   }
