@@ -4,7 +4,7 @@ import { toScreen } from './render.js';
 import { off, swam } from './boats.js';
 import { sheetOf } from './fx.js';
 
-const SINK = 2.4, REST = 0.8, PACE = 0.75, DRIFT = 32; // seconds until a boat is under water, and until its last ripples are gone; tiles a second of a swimmer; seconds for which its planks drift
+const SINK = 2.4, REST = 0.8, PACE = 0.75, DRIFT = 44; // seconds until a boat is under water, and until its last ripples are gone; tiles a second of a swimmer; seconds for which its planks drift
 const last = new WeakMap(); // where each boat was in the picture before, how fast it went and how much water it has left behind
 
 // Under everything that floats: two arms from the bow and the churned strip astern. It comes and goes with the speed.
@@ -24,8 +24,12 @@ export function wakes(R, ctx, game, list, dt) {
 // The boat itself. With men on board it shows them (the sheet <type>_laden, where there is one). Coming round to another direction it never jumps: where the pictures between the
 // eight directions exist (<type>_h, for the boats most used) the one between is shown for a moment; where not, the new picture comes up through the old one.
 const TURN = 0.26, between = (a, b) => ((b - a + 8) % 8 === 1 ? a : (a - b + 8) % 8 === 1 ? b : -1);
-export function hull(R, ctx, game, e) {
-  const S = R.sprites, U = S.man.units, plain = e.anim === 'walk' || e.anim === 'idle', own = U[e.type + '_laden'] || U[e.type + '_hurt'] || !e.def.art ? e.type : e.def.art, more = (k) => plain && U[own + k] && S.there(own + k) && own + k;
+export function hull(R, ctx, game, e) { // rocking after a shot: js/moments.js
+  const w = R.more.lean(e); if (!w) return afloat(R, ctx, game, e);
+  ctx.save(); ctx.translate(e.sx + w.x, e.sy + w.y); ctx.transform(1, w.pitch, w.roll, 1, 0, 0); ctx.translate(-e.sx, -e.sy); const f = afloat(R, ctx, game, e); ctx.restore(); return f;
+}
+function afloat(R, ctx, game, e) {
+  const S = R.sprites, U = S.man.units, plain = e.anim === 'walk' || e.anim === 'idle', ready = e.hp < e.maxHp * 0.7 && U[e.type + '_lost'] && S.there(e.type + '_lost') /* have it ready */, own = U[e.type + '_laden'] || U[e.type + '_hurt'] || !e.def.art ? e.type : e.def.art, more = (k) => plain && U[own + k] && S.there(own + k) && own + k;
   const hurt = e.hp < e.maxHp / 2 && more('_hurt'), laden = !hurt && ((e.guests && e.guests.length) || (e.carry && e.carry.n >= e.def.holds / 2)) && more('_laden'), kin = own, face = hurt || laden || e.type; // under half its health: torn sail, broken boards (<type>_hurt, where there is one)
   let q = last.get(e); if (!q) last.set(e, (q = { x: e.x, y: e.y, t: game.time, v: 0, way: 0 })); if (q.dir === undefined) q.dir = e.dir;
   if (q.dir !== e.dir) { q.from = q.dir; q.dir = e.dir; q.at = game.time; }
@@ -46,8 +50,9 @@ export const swimmer = (R, ctx, e, time) => man(R, ctx, e.owner, e.dir, time, e.
 // What is left of a boat: it goes down, and its crew swim to the bank.
 export function goingDown(R, ctx, game, c) {
   const [sx, sy] = toScreen(c.x, c.y), junk = sheetOf('flotsam');
-  if (junk && c.t > SINK - 0.6 && c.t < DRIFT) { const k = c.id % junk.n, q = 1 / junk.pixel; ctx.globalAlpha = Math.min(1, (c.t - SINK + 0.6) / 1.2, (DRIFT - c.t) / 6); ctx.drawImage(junk.img, (k % junk.cols) * junk.w, Math.floor(k / junk.cols) * junk.h, junk.w, junk.h, Math.round(sx - junk.ax * q), Math.round(sy - junk.ay * q + Math.sin(c.t * 1.3 + c.id) * 1.2), junk.w * q, junk.h * q); ctx.globalAlpha = 1; } // what is left drifts for a while: planks, a mat, shields; nobody
-  if (c.t < SINK + REST) { const f = R.sprites.unitFrame(c.type, c.owner, c.dir, 'die', (Math.min(c.t, SINK) / SINK) * 0.499, undefined, c); ctx.globalAlpha = c.t < SINK ? 1 : 1 - (c.t - SINK) / REST; R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1; }
+  const broken = R.more.lost(ctx, c, sx, sy), from = broken ? 2.9 : SINK - 0.6;
+  if (junk && c.t > from && c.t < DRIFT) for (let n = 0, m = UNITS[c.type].long > 5 ? 3 : 2, a = (c.dir * Math.PI) / 4; n < m; n++) { const k = (c.id + n) % junk.n, q = 1 / junk.pixel, go = (n - (m - 1) / 2) * (1.1 + 0.6 * (1 - Math.exp(-c.t / 14))), ox = (Math.cos(a) - Math.sin(a)) * go * 32 + c.t * 0.35, oy = (Math.cos(a) + Math.sin(a)) * go * 16 + (n % 2 ? 5 : -2); ctx.globalAlpha = Math.min(1, (c.t - from) / 1.2, (DRIFT - c.t) / 6); ctx.drawImage(junk.img, (k % junk.cols) * junk.w, Math.floor(k / junk.cols) * junk.h, junk.w, junk.h, Math.round((sx + ox - junk.ax * q) * 2) / 2, Math.round((sy + oy - junk.ay * q + Math.sin(c.t * 1.3 + c.id + n * 2) * 1.2) * 2) / 2, junk.w * q, junk.h * q); ctx.globalAlpha = 1; } // what is left drifts for a while: planks, a mat, shields; nobody
+  if (!broken && c.t < SINK + REST) { const f = R.sprites.unitFrame(c.type, c.owner, c.dir, 'die', (Math.min(c.t, SINK) / SINK) * 0.499, undefined, c); ctx.globalAlpha = c.t < SINK ? 1 : 1 - (c.t - SINK) / REST; R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1; }
   if (c.t < SINK + 1.5 && Math.random() < 0.35) { const l = UNITS[c.type].long * 0.8, r = Math.random() - 0.5, a = (c.dir * Math.PI) / 4; R.bits.puff(c.x + Math.cos(a) * l * r, c.y + Math.sin(a) * l * r, 0.6 + Math.random() * 0.4, 'water'); }
   for (let k = 0; c.swim && k < c.swim.length; k++) { const p = swam(c, k, c.t); if (!p || !game.visibleAt(p.x, p.y)) continue; const [x, y] = toScreen(p.x, p.y); man(R, ctx, c.owner, p.dir, c.t, k, x, y, p.left); }
 }

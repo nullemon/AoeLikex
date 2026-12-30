@@ -355,10 +355,10 @@ export class Renderer {
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
     for (const r of heaps) this.drawRuin(ctx, r);
-    this.bits.update(game, list, alpha, dt, view); this.feats.update(game, list, alpha);
+    this.bits.update(game, list, alpha, dt, view); this.feats.update(game, list, alpha); this.more.update(game, list);
     wallShade(ctx, list, (e) => this.wallLook(game, e), (e) => e.style || this.sprites.ages[e.owner] || 1);
     this.apart.ground(this, ctx, list);
-    this.bits.ground(ctx, game); this.feats.ground(ctx, game);
+    this.bits.ground(ctx, game); this.feats.ground(ctx, game); this.more.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my); this.tall.shadows(ctx);
     if (this.life) this.life.shadows(ctx, game);
     const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list); const box = [left, right, top, bottom]; decks(this, ctx, map, list, box, (e) => this.bits.load(ctx, e, hull(this, ctx, game, e)));
@@ -443,7 +443,7 @@ export class Renderer {
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
-        this.bits.load(ctx, e, f); this.feats.man(ctx, e, f);
+        this.bits.load(ctx, e, f); this.feats.man(ctx, e, f); this.more.man(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);
         if (e.blaze) this.ablaze(ctx, e); // a machine of wood that has been set on fire
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.blaze) this.ablaze(ctx, e);  }
@@ -592,7 +592,7 @@ export class Renderer {
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
       const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
     }
-    engines(this, game, list, out, CATCH); this.feats.sights(game, out);
+    engines(this, game, list, out, CATCH); this.feats.sights(game, out); this.more.sights(game, out);
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     if (this.folk) this.folk.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
@@ -904,7 +904,7 @@ export class Renderer {
     if ((e.type === 'tower' || e.type === 'fort') && !e.lit && !e.dry) this.men.draw(this, ctx, this.game, e, pic);
     if (e.type === 'lookout' && e.built) this.men.lookout(this, ctx, this.game, e, pic);
     if (e.hp < e.maxHp) this.mending(ctx, e, now);
-    this.burn(ctx, e);
+    this.burn(ctx, e, pic);
   }
   // The picture of a building that has lost much of its health, or null: under two thirds battered, under one third broken.
   suffered(e, look, open) {
@@ -940,7 +940,7 @@ export class Renderer {
     }
     return ahead;
   }
-  burn(ctx, e) {
+  burn(ctx, e, pic) {
     const hurt = e.hp / e.maxHp;
     if (e.type === 'farm') { // low flames in the crop
       if (hurt < 0.5) for (let k = 0, t = performance.now() / 1000; k < (hurt < 0.33 ? 4 : 2); k++) { const s = e.id * 5 + k * 3, x = e.sx + Math.sin(s * 2.4) * 44, y = e.sy + Math.sin(s * 1.3) * 18; smoke(ctx, x, y - 4, 0.7, t, s, 0.6); fire(ctx, x, y, 0.55, t, s); }
@@ -948,8 +948,9 @@ export class Renderer {
     }
     if (hurt < 0.66 && !e.def.walkable) { // smoke first, then one fire after the other; each stays where it has caught and grows there
       const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.look ?? e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
-      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size: size * doused(e, k), s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
+      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size: size * doused(e, k), s: e.id * 7 + k * 3, k, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
       if (!e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n: on.length }); // its ruin burns on below the same places
+      if (!e.def.line && this.more.house(ctx, e, spots, on, pic, wet)) return; // js/moments.js
       if (!on.length) smoke(ctx, e.sx + spots[0][0], e.sy + spots[0][1], 0.7 * wet, t, e.id * 7, 0.65);
       for (const f of on.sort((a, b) => a.y - b.y)) { const g = Math.min(1, f.grow); smoke(ctx, f.x, f.y - 12 - 10 * g, (0.75 + 0.55 * g) * f.size * wet, t, f.s, 0.7 + 0.3 * g); holeFire(ctx, f.x, f.y, f.size, g, t, f.s); }
     }
@@ -1005,7 +1006,7 @@ export class Renderer {
   }
 
   drawRuin(ctx, r) {
-    if (this.feats.falling(ctx, r)) return;
+    const old = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1; this.more.black(ctx, r, old); if (this.feats.falling(ctx, r)) return;
     const f = this.sprites.ruin(r);
     if (!f) { // a tent or a cart leaves no walls, only a black place in the grass; a heap of sandbags leaves nothing
       if (r.type !== 'camp' && r.type !== 'wagon') return; const w = r.size * 20, a = 0.5 * Math.min(1, r.t) * Math.max(0, Math.min(1, (RUIN_GONE - r.t) / 12));
@@ -1026,7 +1027,7 @@ export class Renderer {
   drawEmbers(ctx, r) {
     if (/^(bags|trench)/.test(r.type)) return;
     if (r.type === 'camp' || kindOf(r) !== r.type) { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
-    const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
+    const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0); this.more.ribs(ctx, r, r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1);
     for (let k = 0; k < n; k++) {
       const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
