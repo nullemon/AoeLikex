@@ -53,3 +53,51 @@ The runs differ by up to a third from each other, so these numbers show no clear
 **Not tested:** a phone or a computer with a graphics card; a whole match by hand; the charge in the running game in directions other than to the right (of the new pictures I looked at three directions of the horseman and two of the companion, Ghurid lancer and Rajput).
 
 **Weak:** heroes and named riders (Alexander, Prithviraj and others) and horse archers leave the marks but have no new pictures. A rider who must turn round a comrade in his last steps shows it: the lance comes up and down again. With very many horses only part of them throw up earth, because the number of flying bits is limited to 200 for the whole game.
+
+## C. The great machines (`thrower` with the pictures of `stonethrower`, `mahashila`, `ram`, `rathamusala`)
+Film: `docs/moments/machine.mp4` (today, new, new slowly: the two throwers, the wall breaker, the club chariot).
+
+**The three moments.** *Before:* the throwing arm bends back as it is let go, the frame dips towards the men; the beam of the wall breaker is drawn all the way back; the clubs turn back a little. *Throw or blow:* the arm whips over after the stone has left; the beam runs further out than before; the frame pitches forward on its axles while the wheels stay where they are. *After:* arm, beam and clubs swing out and come to rest, the frame rocks twice, the crew shade their eyes, point after the stone and raise their arms before they go back to the winches (first picture of `wind`). The wall breaker and the club chariot had nothing after the blow; they have a `wind` of 4 pictures now (0.9 s and 0.75 s).
+
+**The three places.** *Ground:* where a stone comes down in the open there is a dent with thrown-out earth, the grass is flat round it, sods and lumps fly up; a stone on the same spot again makes the same dent fresh. Two broken ruts behind every great machine, the siege gun too, no dust. The clubs tear the ground, the wall breaker's wheels bite as it strikes. *Men:* those close to the stone or the clubs sway away; nobody trembles, the old shaking of the ground at such a stone is off. *Light:* the dust of the impact stands in the sun for about two seconds; none in the wet. In water: spray, no dent.
+
+A stone that meets a building is as before: that is the main account's.
+
+**Files.** Changed: `js/charge.js` (`machine`, `impact`, `wide`; it wraps `bits.land`, whose own code is untouched), one line in `js/bits.js` `tread` (no second rut under the new one), `tools/blender/moment_pics.py`, `charge_marks.py` (ruts made again: pressed and broken, not cut), the four sheets, `manifest.json`, `charge.png`, `charge.json`. New in this branch: `tools/blender/siege*.py` (the models of these machines, taken from `claude/laptop-reports`; changed: `siege.py`, `siege_ram.py`, `siege_rathamusala.py`, `siege_mahashila.py`, `siege_stonethrower.py`), `tools/blender/moments/machine.js`.
+
+**Numbers.**
+| | before | after |
+|---|---|---|
+| 200 in one fight with machines: ms per picture, middle / 95 of 100, two runs each, in turns | 35.1 / 50.9, 34.8 / 50.5 | 34.5 / 50.8, 36.8 / 58.2 |
+| sheets | | `ram` x1.15, `rathamusala` x1.16 (one file more), `mahashila` x0.84 (one file fewer: `mahashila_4.png` is gone), `stonethrower` x0.91; no side over 4052 |
+| old pictures that were made again | | the blow or throw of all four, and the first picture of `wind` of the two throwers; all others are as they were |
+| `balance.mjs standard ordinary`, seeds 1 and 2 | | the same |
+
+One of the two runs after is slower in its slowest pictures (58 against 51), the other is not. The marks share the number of parts A and B: 260 at a time, for a moment up to 299 while the oldest fade. `bigsiege.mjs`, `greatsheets.cjs`, `saves.mjs`, `tallgrass.mjs`: all well.
+
+**Not tested:** a phone or a computer with a graphics card; a whole siege by hand; a stone that falls into water; the machines in the running game in directions other than to the right (of the new pictures I looked at one to three directions of each).
+
+**Weak:** the ruts are faint on dry grass. The dent lies partly under the men who stand on it. The siege gun leaves ruts but has no new pictures. The wall breaker's earth flies up mostly behind its own wheels and is easily missed.
+
+# Part 14 (`docs/next-work-14.md`)
+
+## D. Sword, spear and bow (`swordsman`, `spearman`, `archer`; also `guardsman`, `cholaguard`, `phalangite`, `mavala`, `khandait`, `longbowman`)
+**The three moments.** *Before:* the weight sinks onto the back foot, the sword goes far back over the shoulder, the spear is pulled in, the bow bends with the elbow high. *Blow:* the whole body steps into it, the back leg straight; the arrow leaves and the string hand springs open. *After* (new row `wind`): the weapon swings out low, he catches himself behind his shield and comes back to his guard; the archer lowers the bow and looks after his arrow. The blow still lands 0.32 s after it begins. Only the 16 pictures of the two blows in each direction are changed and `wind` is added; standing, walking, guard, falling are the same to the pixel.
+
+**The three places.** *Men:* he who is struck by hand or arrow gives way by 0.085 tile for 0.3 s and shows his `hurt` pictures if he is not busy; only the picture moves, on foot only, at most 60 at a time; no animal. *Light:* one blow in eleven (sword, one-handed spear) has a glint of 0.14 s on the blade, none on wet ground. *Ground:* after four blows in the same place (0.7 tile) the grass there is trodden, and goes deeper while they fight on; at most 48 places. No dust, no new blood. Arrows stay in the ground as before.
+
+**Files.** New: `tools/blender/moves_line.py`, `tools/blender/moments/foot.js`. Changed: `js/charge.js`, `tools/blender/charge_marks.py`, `moment_pics.py`, `assets/sprites/charge.png` and `.json` (old marks the same), the nine sheets and their entries in `manifest.json`, `tools/tests/crowdfight.cjs` (new kind `foot`). Film: `docs/moments/foot.mp4`.
+
+**Numbers.**
+| | before | after |
+|---|---|---|
+| 200 on foot in one fight, six runs each in turns, ms per picture: middle | 30.2–34.5 (32) | 28.9–42.9 (33) |
+| the same: 95 of 100 | 43.7–54.3 (45) | 40.8–62.6 (48) |
+| sheets | | ×1.05 (`guardsman`, `khandait`) to ×1.19 (`archer`) |
+| `balance.mjs standard ordinary`, seeds 1 and 2 | | the same to the last figure |
+
+The new marks and movements themselves take about 0.4 ms per picture. The slowest pictures of our own code were longer in nearly every run (95 of 100: about 25 before, 30 ms after); why was not found. `saves`, `tallgrass`, `bigsiege`, `holes_saved`, `greatsheets`: all well.
+
+**Not tested:** a real phone or a computer with a graphics card; a match played by hand; all eight directions in the running game (the film shows two, the pictures of `swordsman` and `spearman` were looked at in five).
+
+**Weak:** `pattabaz` is unchanged: his shirt was coloured by hand after rendering, and the new pictures would not have matched. Javelin throwers, axemen, robbers and heroes on foot are unchanged. The trodden ground and the giving way are small and hard to see at ordinary size. The glint has one place per man, so with the second kind of blow it can lie beside the blade. In a dense line the men still cover one another.

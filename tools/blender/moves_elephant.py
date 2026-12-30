@@ -22,8 +22,8 @@ SCORE = {
         guard=[0, 1, 2, 1], attack2=['g0', 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 'g0', 'g0'], hurt=[0, 0, 1], die=list(range(8)), rot=list(range(5))),
 }
 # the three moments of a blow: `rush`, the walk of the last steps with head, trunk and ears raised (`lift`: half way there, at the first and the fifth step), and `wind`, the shaking and coming to rest after it. js/charge.js calls them.
-SCORE['elephant'].update(lift=[0, 1], rush=list(range(8)), wind=[0, 1, 2, 3, 4, 4]); SCORE['warelephant'].update(lift=[0, 1], rush=list(range(8)), wind=[0, 1, 3]); BLOW['elephant'] = .80; BLOW['warelephant'] = .42
-SCORE['naiki'] = {k: v for k, v in SCORE['warelephant'].items() if k not in ('die', 'rot', 'lift', 'rush', 'wind')}      # she is led away, never struck down
+SCORE['elephant'].update(lift=[0, 1], rush=list(range(8)), wind=[0, 1, 2, 3, 4, 4]); SCORE['warelephant'].update(lift=[0, 1], rush=list(range(8)), wind=[0, 1, 3]); BLOW['elephant'] = .80; BLOW['warelephant'] = BLOW['naiki'] = .42
+SCORE['naiki'] = {k: v for k, v in SCORE['warelephant'].items() if k not in ('die', 'rot')}      # she is led away, never struck down
 PICTURES = {}
 for _k, _s in SCORE.items():
     SETS[_k] = [(a, len(q), '', None) for a, q in _s.items()]; TIMES[_k] = {**{a: v for a, v in BLOW.items() if a in _s}, **({'wind': BLOW[_k]} if 'wind' in _s else {})}; seen, _p, _f = {}, [], 0; TWIN[_k] = {}

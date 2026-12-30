@@ -6,8 +6,27 @@
 """
 import os, sys, json, glob
 import numpy as np
+GREAT = ('ram', 'stonethrower', 'mahashila', 'rathamusala')      # the great machines have their own renderer: python3 tools/blender/siege.py <folder> <unit>:<dir>:<numbers>
 def add(kind):
-    import moves_horse as mh; kind in mh.LEVEL and mh.great(kind)      # the charge of the riders
+    import moves_horse as mh, people as pe
+    if kind in ('shivajirides', 'rustamzaman', 'fazlkhan'): mh.LEVEL[kind] = mh.LEVEL[{'shivajirides': 'rajput'}.get(kind, 'savar')]
+    (kind in mh.LEVEL or pe.LIKE.get(kind) in mh.LEVEL) and kind != 'marathahorse' and mh.great(kind)      # the charge of the riders
+    import moves_line as ml; ml.add(kind)      # sword, spear and bow
+
+
+def heroic(kind):
+    """Is he one of heroes.py? His size is given there."""
+    import re; return bool(re.search(rf"('{kind}': |\b{kind}=)\.[789]", open(os.path.join(HERE, 'heroes.py')).read()))
+
+
+def model(folder, kind, d=0):
+    """pixel_art.py, ready for this unit; whoever has a file of his own is made there."""
+    sys.argv = ['x', folder, f'{kind}:{d}']
+    if kind in ('khandait', 'longbowman'): import soldiers
+    elif kind in ('mavala', 'shivajirides', 'rustamzaman', 'fazlkhan'): import maratha
+    elif kind in ('sanga', 'sangascars', 'ibrahimlodi', 'hasankhan', 'ajja', 'mahmudkhalji', 'lodihorse'): import mewar
+    elif heroic(kind): import heroes
+    import pixel_art as pa; return pa
 
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = sys.argv[1:]; W, H = 2048, 4096
@@ -20,7 +39,9 @@ def write(path, kind, new):
 
 def pack(folder, kind):
     from PIL import Image
-    sys.argv = ['x', folder, kind]; import pixel_art as pa; add(kind)
+    sys.argv = ['x', folder, kind]
+    if kind in GREAT: sys.argv = ['siege.py', folder, kind + ':0']; import siege
+    pa = sys.modules['pixel_art'] if kind in GREAT else model(folder, kind); add(kind)
     man = json.load(open(os.path.join(pa.SPR, 'manifest.json')))['units'][kind]; names = man.get('files') or [man['file']]; old = [Image.open(os.path.join(pa.SPR, n)).convert('RGBA') for n in names]
     was = sum(i.width * i.height for i in old); n0 = len(man['frames']) // 8; fr = pa.frames_of(kind); first, at = dict(man['anims']), n0      # what is in the game keeps its place; what is new comes behind it
     for a, c, *_ in pa.SETS[kind]:
@@ -29,17 +50,22 @@ def pack(folder, kind):
     slot = lambda n: first[fr[n][0]][0] + fr[n][1]      # number among the unit's movements -> place in the sheet
     px = np.concatenate([np.array(i).reshape(-1, 4) for i in old]); px = px[px[:, 3] == 255][:, :3]; px = np.unique(px, axis=0).astype(np.float32); pal = px[~((np.minimum(px[:, 0], px[:, 2]) > 2.5 * px[:, 1]) & (abs(px[:, 0] - px[:, 2]) < 30))]
     lie = lambda n: fr[n][0] == 'rot' or fr[n][0] == 'die' and fr[n][1] > 3; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); twin = {slot(a): slot(b) for a, b in pa.TWIN.get(kind, {}).items()}; pics, new = {}, {}
+    from PIL import ImageFilter
+    grow = lambda m, r: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(5))) / 255.
+    def cut(v, d):      # as siege_cut.py: the shadow of a raised arm stays near the machine and near the shadow it has at rest
+        x, y, w, h, a, b, *p = man['frames'][d * n0]; m = Image.new('L', (round(pa.SW * pa.SIZE), round(pa.SH * pa.SIZE))); m.paste(old[p[0] if p else 0].crop((x, y, x + w, y + h)).getchannel('A').point(lambda q: 255 * (q > 0)), (ax - a, ay - b))
+        rest = np.array(m.resize((v.shape[1], v.shape[0]), 0)) > 0; v = v.copy(); v[..., 4] *= np.clip(np.maximum(grow(rest, 8), grow(v[..., 3] > .5, 10)) * 1.4 - .2, 0, 1); return v
     for d in range(8):
         z = np.load(os.path.join(folder, f'{kind}_{d}.npz'))
         for k in z.files:
-            v = z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
+            v = cut(z[k], d) if kind in GREAT else z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY and kind not in GREAT), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', d, k, b)
     key = {}
     for d in range(8):
         same = {}
         for f in range(at):
             old_ = tuple(man['frames'][d * n0 + f]) if f < n0 else None; q = same.setdefault(old_, (d, f)) if old_ and (d, f) not in new else (d, f); key[d, f] = q      # one picture, though it is shown at several places
-            if twin.get(f, f) != f and (d, twin[f]) in new: q = key[d, f] = (d, twin[f])
+            if twin.get(f, f) != f and ((d, twin[f]) in new or f >= n0): q = key[d, f] = key.get((d, twin[f]), (d, twin[f]))
             if q in pics: continue
             if q in new: pics[q] = new[q]
             else: assert f < n0, ('not rendered', d, f); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
@@ -62,8 +88,8 @@ def pack(folder, kind):
 
 if __name__ == '__main__':
     if A[0] == 'list':
-        sys.argv = ['x', '/tmp', A[1]]; import pixel_art as pa; add(A[1]); n = 0
+        pa = model('/tmp', A[1]); add(A[1]); n = 0
         for a, c, *_ in pa.SETS[A[1]]: print(a, n, c, [i for i in range(n, n + c) if i not in pa.TWIN.get(A[1], {})]); n += c
     elif A[1] == 'pack': pack(A[0], A[2])
     else:
-        os.environ['FR'] = A[2]; sys.argv = ['x', A[0], A[1]]; os.makedirs(A[0], exist_ok=True); import pixel_art as pa; k, d = A[1].split(':'); add(k); pa.render_dir(k, int(d)); os.path.exists(pa.TMP) and os.remove(pa.TMP); print('done', A[1])
+        os.environ['FR'] = A[2]; os.makedirs(A[0], exist_ok=True); k, d = A[1].split(':'); pa = model(A[0], k, d); add(k); pa.render_dir(k, int(d)); os.path.exists(pa.TMP) and os.remove(pa.TMP); print('done', A[1])

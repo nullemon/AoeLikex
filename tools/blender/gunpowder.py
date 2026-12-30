@@ -60,7 +60,7 @@ def matchlock(par, live=True):
     box(.050, .012, .020, (.050, -.024, .026), brass, g); tube([(-.02, 0, -.018), (.00, 0, -.045), (.03, 0, -.040), (.04, 0, -.014)], .0045, brass, g, seg=5)      # pan and trigger
     if live:
         rod((.12, 0, -.016), (MUZZLE - .03, 0, -.006), .0050, mat('#c99a52', .7), g, seg=6).name = 'stowed'
-        s = joint(g, (-.030, -.022, .018)); s.name = 'serpent'; tube([(0, 0, 0), (-.018, 0, .030), (-.010, 0, .058), (.016, 0, .070)], .0060, iron, s, seg=6); rod((.010, 0, .069), (.036, 0, .074), .0075, mat('#d9c9a0', .9), s, seg=6); ball(.0135, glow('#ff6a1a', 2.6), s, (.042, 0, .075), seg=8)
+        s = joint(g, (-.030, -.022, .018)); s.name = 'serpent'; tube([(0, 0, 0), (-.018, 0, .030), (-.010, 0, .058), (.016, 0, .070)], .0060, iron, s, seg=6); rod((.010, 0, .069), (.036, 0, .074), .0075, mat('#d9c9a0', .9), s, seg=6); ember = ball(.0135, glow('#ff6a1a', 2.6), s, (.042, 0, .075), seg=8); ember.name = 'ember'
         tube([(.006, -.022, .080), (-.06, -.030, .030), (-.10, -.030, -.03), (-.05, -.026, -.085), (.02, -.022, -.075), (.05, -.020, -.030)], .0065, mat('#d9c9a0', .9), g, seg=6)      # the rest of the cord
     return g
 
@@ -132,6 +132,7 @@ def shoulder_arms(J, p, d, anim, i, item):
     for o in I['gun'].children_recursive:
         if o.name.startswith('stowed'): o.hide_render = p['rod'] >= 0
         if o.name.startswith('serpent'): o.rotation_euler = (0, R(46 * p['lk']), 0)
+        if o.name.startswith('ember'): o.scale = (p.get('em', 1),) * 3      # it glows brighter while he blows on it and aims
     if p['ron'] > .5:
         t = at(FORK, 0, -.022); b = Vector(p['rb']); f = Vector((b.x - t.x, b.y - t.y, 0)); f = f.normalized() if f.length > 1e-4 else Vector((1, 0, 0)); h = min(t.z, REST - .002); foot = t + f * math.sqrt(REST ** 2 - h * h) - Vector((0, 0, t.z)); aim_at(I['rest'], foot, t - foot, (0, 1, 0) if abs(x.y) < .7 else (1, 0, 0)); I['rest'].matrix_basis = I['rest'].matrix_basis @ Matrix.Rotation(R(90) if abs(x.y) < .7 else 0, 4, 'X')
     else: aim_at(I['rest'], p['rb'], p['rd'], (1, 0, 0))

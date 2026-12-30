@@ -22,34 +22,37 @@ def played(anims, **times):
 
 # ------------------------------------------------------------------ the matchlock man
 _M = dict(foot=1, armR=0, armL=0, gL=(.17, .06, 0), gR=(-.15, -.09, 0), tL=8, tR=58, py=-24, dz=.045, sp=7, sy=-24, hy=44, head=2, hr=6, vR=(-.6, -1, -.5), vL=(.1, .6, -1),
-          gp=(.175, -.105, .825), gd=(1, .035, .0), gu=(0, 0, 1), gr=(1, -.01, 0, -.02), gl=(1, .33, 0, -.035), rl=0, ron=1, rb=(1.0, 0, 0), rd=(0, 0, 1), rod=-1, horn=0, hd=(.5, .1, -.8), lk=.15, fl=0, blade=0)
+          gp=(.175, -.105, .825), gd=(1, .035, .0), gu=(0, 0, 1), gr=(1, -.01, 0, -.02), gl=(1, .33, 0, -.035), rl=0, ron=1, rb=(1.0, 0, 0), rd=(0, 0, 1), rod=-1, horn=0, hd=(.5, .1, -.8), lk=.15, em=1, fl=0, blade=0)
 def M(**k): return P(**{**_M, **k})
 def UP(**k):      # the gun stands upright before him, butt on the ground, the rest leans in the crook of his left arm
     return M(**{**dict(gL=(.08, .10, 0), gR=(-.06, -.09, 0), tL=20, tR=24, py=-6, dz=.012, sp=6, sy=-6, hy=4, head=16, hr=0, gp=(.285, .035, .302), gd=(.03, -.02, 1), gu=(1, 0, 0), gr=(0, 0, 0, 0), gl=(1, .42, .02, 0), armR=1, oR=(.20, -.16, .80), ron=0, rb=(.20, .23, 0), rd=(-.10, .06, 1), vL=(-.3, 1, -.6), vR=(-.3, -1, -.5), lk=0), **k})
 
 
 m_guard = [M(), M(sp=9, dz=.056, hy=48, x=.010, gp=(.185, -.105, .818)), M(sp=6, dz=.050, hy=34, x=.004, head=-3, gp=(.180, -.105, .822), gd=(1, .05, .008))]
-m_shot = [M(sp=9, sy=-28, hy=54, head=8, hr=10, dz=.05, lk=.35),                                              # cheek to the stock
-          M(sp=10, sy=-29, hy=56, head=10, hr=12, dz=.052, lk=.75, gp=(.180, -.105, .828)),
-          M(sp=10, sy=-29, hy=56, head=10, hr=12, dz=.052, lk=1, fl=2, gp=(.180, -.105, .828)),                # the match dips, the pan flares
-          M(sp=1, sy=-34, hy=56, head=4, hr=8, x=-.03, dz=.045, lk=1, fl=1, gp=(.125, -.110, .845), gd=(1, .03, .075), fL=-6),
-          M(sp=-7, sy=-38, hy=52, head=-6, hr=0, x=-.05, dz=.040, lk=.6, gp=(.095, -.115, .870), gd=(1, .02, .17), fL=-10),
-          M(sp=3, sy=-14, hy=22, head=4, hr=0, dz=.02, py=-14, gL=(.12, .08, 0), gR=(-.10, -.09, 0), tR=40, gp=(.22, -.06, .62), gd=(.42, .04, .90), gu=(-.9, 0, .42), gl=(1, .28, 0, -.02), ron=0, rb=(.30, .22, 0), rd=(-.02, .02, 1), lk=0),      # up and off the rest
-          UP(oR=(.10, -.20, .60), sr=6, hy=-20),                                                                # butt down, the right hand goes for the flask
+# before: he leans into the stock, knee bent, and the match glows; the act: pan, shot, and the kick that throws his shoulder back; after: he looks over the barrel at what he has done, takes the gun to his hip, and loads
+m_shot = [M(sp=11, sy=-30, hy=56, head=10, hr=12, dz=.062, x=.012, lk=.35, em=1.5),                          # cheek to the stock, his weight on the left foot
+          M(sp=14, sy=-31, hy=58, head=13, hr=14, dz=.074, x=.022, lk=.72, em=2.1, gp=(.186, -.105, .824)),   # the match glows and goes down
+          M(sp=14, sy=-31, hy=58, head=13, hr=14, dz=.074, x=.022, lk=1, em=1.6, fl=2, gp=(.186, -.105, .824)),   # it dips, the pan flares
+          M(sp=0, sy=-37, hy=57, head=4, hr=9, x=-.035, dz=.048, lk=1, fl=1, gp=(.120, -.112, .848), gd=(1, .03, .085), fL=-7),
+          M(sp=-13, sy=-45, hy=54, head=-10, hr=-2, x=-.072, dz=.036, lk=.6, gp=(.070, -.122, .892), gd=(1, .01, .255), fL=-14, tR=62),      # the kick
+          M(sp=-3, sy=-36, hy=44, head=-6, hr=-4, x=-.030, dz=.046, lk=.35, gp=(.125, -.120, .815), gd=(1, .03, .10), fL=-5),      # he comes forward again and looks over the barrel
+          M(sp=4, sy=-22, hy=38, head=-2, hr=0, dz=.040, py=-18, tR=52, gp=(.150, -.150, .640), gd=(1, .16, .30), gr=(1, -.01, 0, -.02), gl=(1, .30, 0, -.035), ron=0, rb=(.50, .24, 0), rd=(-.06, -.04, 1), lk=.1),      # the gun down at his hip
+          M(sp=3, sy=-14, hy=22, head=4, hr=0, dz=.02, py=-14, gL=(.12, .08, 0), gR=(-.10, -.09, 0), tR=40, gp=(.22, -.06, .62), gd=(.42, .04, .90), gu=(-.9, 0, .42), gl=(1, .28, 0, -.02), ron=0, rb=(.30, .22, 0), rd=(-.02, .02, 1), lk=0),      # upright
+          UP(oR=(.10, -.20, .60), sr=7, sp=9, head=20, hy=-24),                                                 # butt down, the right hand goes for the flask
           UP(horn=1, oR=(.275, -.055, 1.235), hd=(.35, .25, -.90), vR=(-.2, -1, -.1), head=4, sp=2),            # powder down the barrel
-          UP(horn=1, oR=(.255, -.090, 1.215), hd=(.75, .30, -.35), vR=(-.2, -1, -.1), head=8, sp=4),
-          UP(rod=.36, vR=(-.2, -1, .0), head=-4, sp=0),                                                         # the rod: up, and down on the ball
-          UP(rod=.06, vR=(-.3, -1, -.1), head=10, sp=9, dz=.03),
+          UP(horn=1, oR=(.255, -.090, 1.215), hd=(.75, .30, -.35), vR=(-.2, -1, -.1), head=10, sp=5),
+          UP(rod=.40, vR=(-.2, -1, .0), head=-7, sp=-3, sy=-12, dz=.004),                                       # the rod: up, and down on the ball
+          UP(rod=.04, vR=(-.3, -1, -.1), head=14, sp=15, sy=0, dz=.045),
           M(sp=8, sy=-12, hy=16, head=22, hr=0, py=-14, dz=.03, gL=(.12, .08, 0), gR=(-.12, -.09, 0), tR=40, gp=(.20, -.10, .70), gd=(1, .30, .22), gr=(0, 0, 0, 0), armR=1, oR=(.24, -.13, .80), horn=1, hd=(.45, .35, -.80), gl=(1, .22, 0, -.035), ron=0, rb=(.52, .22, 0), rd=(-.05, -.05, 1), lk=0, vR=(-.3, -1, -.2)),      # priming the pan
           M(sp=6, sy=-20, hy=32, head=4, gp=(.17, -.105, .82), gd=(1, .05, .06), lk=0)]                          # laid in the fork again
-SHOOT = [0, 1, 2, 3, 4, 4, 5, 6, 6, 7, 8, 7, 8, 7, 6, 9, 10, 9, 10, 9, 10, 10, 9, 5, 11, 11, 11, 11, 12, 12, ('guard', 0), ('guard', 1)]
+SHOOT = [0, 1, 2, 3, 4, 5, 5, 6, 6, 7, 8, 9, 10, 9, 10, 8, 11, 12, 11, 12, 11, 12, 12, 11, 7, 13, 13, 13, 13, 14, ('guard', 0), ('guard', 1)]      # 0.1 s each; the shot is the fourth
 _K = dict(gL=(.24, .08, 0), gR=(-.27, -.10, 0), tL=4, tR=20, fR=62, py=-10, dz=.265, sp=12, sy=-34, hy=46, head=4, hr=10, gp=(.185, -.105, .600), rb=(1.25, .55, 0), gl=(1, .30, 0, -.035))
-m_kneel = [M(sp=14, sy=-24, dz=.13, gL=(.22, .07, 0), gR=(-.20, -.095, 0), tR=36, fR=30, gp=(.18, -.105, .73), rb=(1.25, .4, 0), lk=.3),      # down on the right knee; the rest is slanted
-           M(**{**_K, 'lk': .7}), M(**{**_K, 'lk': 1, 'fl': 2, 'head': 8, 'hr': 13}),
+m_kneel = [M(sp=14, sy=-24, dz=.13, gL=(.22, .07, 0), gR=(-.20, -.095, 0), tR=36, fR=30, gp=(.18, -.105, .73), rb=(1.25, .4, 0), lk=.3, em=1.5),      # down on the right knee; the rest is slanted
+           M(**{**_K, 'lk': .7, 'em': 2.1}), M(**{**_K, 'lk': 1, 'em': 1.6, 'fl': 2, 'head': 8, 'hr': 13}),
            M(**{**_K, 'lk': 1, 'fl': 1, 'sp': 5, 'sy': -40, 'x': -.03, 'gp': (.130, -.11, .618), 'gd': (1, .03, .08)}),
-           M(**{**_K, 'lk': .6, 'sp': -3, 'sy': -43, 'hy': 44, 'head': -6, 'hr': 0, 'x': -.045, 'gp': (.105, -.115, .640), 'gd': (1, .02, .17)}),
+           M(**{**_K, 'lk': .6, 'sp': -8, 'sy': -47, 'hy': 46, 'head': -9, 'hr': -2, 'x': -.060, 'gp': (.085, -.120, .655), 'gd': (1, .02, .24)}),
            M(sp=12, sy=-16, dz=.13, gL=(.20, .08, 0), gR=(-.18, -.095, 0), tR=34, fR=30, hy=24, gp=(.21, -.07, .55), gd=(.55, .03, .82), gu=(-.8, 0, .5), gl=(1, .28, 0, -.02), ron=0, rb=(.40, .24, 0), rd=(-.04, .02, 1), lk=0)]
-KNEEL = [0, 1, 2, 3, 4, 4, 4, 5] + [('attack', k) for k in SHOOT[8:-2]] + [('guard', 0), ('guard', 1)]
+KNEEL = [0, 1, 2, 3, 4, 4, 5, 5] + [('attack', k) for k in [8, *SHOOT[9:-2]]] + [('guard', 0), ('guard', 1)]
 _I = {**STAND, 'armR': 0, 'ron': 0, 'gp': (.115, -.265, .302), 'gd': (.05, .05, 1), 'gu': (1, 0, 0), 'gr': (1, .40, .0, .0), 'gl': (0, 0, 0, 0), 'rb': (.165, .245, 0), 'rd': (-.03, -.03, 1), 'rl': .60, 'vR': (-.6, -1, -.4), 'vL': (-.6, 1, -.4), 'lk': 0, 'hr': 2, 'head': 0, 'tL': 22, 'tR': 10, 'fL': 0}
 def I(**k): return M(**{**_I, **k})
 m_idle = [I(), I(sp=0, dz=-.006, hy=26), I(sp=1, dz=-.004, hy=38, y=-.010, sr=2), I(sp=14, sy=-16, hy=-22, head=24, y=-.030, dz=.004)]      # the last: he bends and blows on his match
