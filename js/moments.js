@@ -8,7 +8,7 @@ const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, BASE = 'assets/moments/', TWO
 const MAX = { walls: 4, fires: 8, near: 5, lit: 6, pools: 3, sparks: 40, flashes: 14, singes: 24, water: 14, glints: 6 }, NEAR = 2.3; // NEAR: how far from a burning house its light still falls on people, tiles
 const rand = (a, b) => a + Math.random() * (b - a), ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), part = (n) => n - Math.floor(n);
 const FORT = /^(wall|gate|tower|fort|bags|trench)/, MEN = new Set(['inf', 'archer', 'villager']); // whom the light of a fire is shown on: people on foot
-const LOCK = { far: 0.21, up: 0.62 }, SHOT = 0.305, SWAY = 1.7, SINKS = 3.7; // where the match of a matchlock is; when its picture shows the flame; seconds of one rocking of a boat, and until a broken boat is under water
+const LOCK = { far: 0.21, up: 0.62 }, SHOT = 0.305, SWAY = 1.7, SINKS = 3.7, BACK = [0, 0, -.24, -.60, -.72, -.70, -.68, -.68, -.68, -.68, -.68, -.68, -.68, -.44, -.16, 0].map((v) => -v * 1.22); // where the match of a matchlock is; when its picture shows the flame; seconds of one rocking of a boat, and until a broken boat is under water
 
 export class Moments {
   constructor(R, marks) {
@@ -98,6 +98,14 @@ export class Moments {
     if (this.matchlock(e) && e.anim === 'attack' && e.animT < SHOT) { const a = e.dir * Math.PI / 4, k = 0.35 + 0.65 * ease(e.animT / 0.22), x = e.sx + (Math.cos(a) - Math.sin(a)) * LOCK.far * HW, y = e.sy + (Math.cos(a) + Math.sin(a)) * LOCK.far * HH - LOCK.up * UP, r = 9; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k * 0.75; ctx.drawImage(this.M.round, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     for (let n = this.flashes.length - 1; n >= 0; n--) { const l = this.flashes[n]; if (!l.on.has(e)) continue; const k = this.bright(l); if (k > 0.12 && this.lits < MAX.lit) { this.lits++; this.M.lit(ctx, e, f, 0, [l], k * 1.25); } break; } // one light on each man, and in a great volley only on some
     const near = this.nearby.get(e); if (near) this.M.lit(ctx, e, f, 0, [near], near.steady);
+  }
+
+  // The great siege gun stands thrown back in its own pictures while it is loaded (BACK: how far, in tiles; tools/blender/siege_siegegun.py, ROLL). Is it ordered away then, it does not leap to where its wheels stand
+  // in the pictures of rest: it rolls there from where it stood. Only the picture. q: its gait (js/render.js). True while it rolls.
+  rollHome(e, q, now) {
+    const t = e.animT, b = e.anim !== 'attack' ? 0 : BACK[t < 1.28 ? Math.floor(t / 1.28 * 8) : t < 7.28 ? 8 + Math.floor((t - 1.28) / 6 * 8) : 15], was = q.back || 0;
+    if (was - b > 0.45) { const h = q.face * Math.PI / 4; q.roll = { x: -Math.cos(h) * (was - b), y: -Math.sin(h) * (was - b), long: was - b, at: now, T: 0.35 + 1.5 * (was - b) }; } if (b) q.face = e.dir; q.back = b;
+    const r = q.roll; if (!r) return false; const u = (now - r.at) / r.T; if (u < 0 || u >= 1) { q.roll = null; return false; } const k = 1 - ease(u); r.d = r.long * (1 - k); e.sx += (r.x - r.y) * k * HW; e.sy += (r.x + r.y) * k * HH; return true;
   }
 
   // ---------------------------------------------------------------- boats

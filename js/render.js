@@ -438,8 +438,9 @@ export class Renderer {
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
         const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
+        const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
-        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rests ? 'idle' : e.anim, rests ? game.time - q.moved : walks ? q.d : e.animT, walks ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
+        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
