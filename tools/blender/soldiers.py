@@ -296,6 +296,17 @@ def dress(J, role, sp, pel, hd):
 _dress = gu.dress; gu.dress = dress
 
 
+# The pattabaz is modelled in night blue; in the finished picture the fourteen blues of his cloth become fourteen steps of the owner's colour. His approved sheet was made in this way, so new pictures of him match it point for point.
+PATA_CLOTH = {'#050b20': '#2b072b', '#0e1c4f': '#6a126a', '#121827': '#340834', '#141c38': '#4b0c4b', '#1e2541': '#570e57', '#212a4c': '#661166', '#242f57': '#751375', '#273c83': '#b01db0', '#2f3859': '#781478', '#333e66': '#891789', '#3a4671': '#981998', '#414f7e': '#aa1caa', '#4a5a8e': '#bf20bf', '#586ba2': '#da25da'}
+if WHO_ == 'pattabaz':
+    _sprite = X.sprite; _rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    def in_colour(rgb, s, shadow, pal):
+        im = np.array(_sprite(rgb, s, shadow, np.unique(np.concatenate([pal, np.float32([_rgb(h) for h in PATA_CLOTH])]), axis=0))); was = im.copy()
+        for a, b in PATA_CLOTH.items(): im[(was[..., :3] == _rgb(a)).all(-1) & (was[..., 3] == 255), :3] = _rgb(b)
+        return Image.fromarray(im)
+    X.sprite = in_colour
+
+
 def check():
     """Every pose once, without a picture."""
     X.scene(X.SW, X.SH, X.SAX, X.SAY); J = pe.soldier(WHO_); fr = pe.frames_of(WHO_)
