@@ -36,6 +36,6 @@ All are 1920x1080, 24 pictures a second, with the camera, light and seed of the 
 | Film | File | Pictures | Size | Likeness, least / middle | State |
 |---|---|---|---|---|---|
 | 2, the stone elephant | `2_stone_elephant.mp4` | 168 | 44 MB | 0.995 / 0.998 | done; no picture fits a neighbour better |
-| 4, the arrow | | | | | being drawn |
+| 4, the arrow | `4_arrow.mp4` | 144 (the last 20 black, as in the small film) | 32 MB | 0.993 / 1.000 | done; no picture fits a neighbour better |
 | 5, riders out of the mist | | | | | being drawn; the small calm film is on the branch now, so it will be compared too |
 | 1, the elephant's foot | | | | | script and small film found; follows after film 5, only the part the trailer uses |
