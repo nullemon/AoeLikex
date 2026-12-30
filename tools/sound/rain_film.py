@@ -1,16 +1,16 @@
 """The sound of the rain film (order 23): somebody sits dry under the eaves while the rain falls all round. Calculated from nothing, no recordings, stereo, 48 kHz.
 
-    python3 tools/sound/rain_film.py OUT.wav [seconds=180] [layer,layer...]      needs numpy, scipy, numba, ffmpeg. A layer alone: far leaves roof eaves gutter thunder life music
+    python3 tools/sound/rain_film.py OUT.wav [seconds=600] [layer,layer...]      needs numpy, scipy, numba, ffmpeg. A layer alone: far leaves roof eaves gutter thunder life music
 
 Everything lies on a ring: what sounds past the end goes on at the beginning, so the end joins the start by itself.
 Rain is drops here, not noise: every drop has its own strength, colour, distance and place. A place is a small difference of time (up to 0.6 ms), of brightness
 and of strength between the ears; added up to one channel it stays whole. sky() says how hard it rains; all layers follow it, the gutter some seconds later.
 The music: a low bamboo flute and one long plucked string in Megh, the raga of the rains (S mR mRP nmP nS; it rests on Re, and Re is touched from Ma).
 """
-import multiprocessing as mp, subprocess, sys, time
+import json, multiprocessing as mp, subprocess, sys, time
 import numpy as np
 from numba import njit
-from scipy.fft import irfft, rfft, next_fast_len
+from scipy.fft import irfft, rfft
 
 SR = 48000
 r = np.random.default_rng(2312)
@@ -88,12 +88,12 @@ def eaves(n, sky, only=None):
     for az, gap, f0, q0, v, clay in spots:
         t = r.uniform(0, gap)
         while t < T - .02:
-            i = int(t * SR); here = db(3 * sky[i]); g = v * r.lognormal(0, .30); a = az + r.normal(0, .05); f = f0 * np.exp(r.normal(0, .17)); w = int(r.uniform(.007, .019) * SR); one = lambda f, q, a_, nd, nl, na, at=0, g=g, side=a, d=20000.: fall(out, np.array([i + at]), np.array([side]), np.array([g]), np.array([f]), np.array([q]), np.array([a_]), np.array([nd]), np.array([nl]), np.array([na]), np.array([d]), int(r.integers(1 << 30)))
+            i = int(t * SR); here = db(3 * sky[i]); g = v * min(1.6, r.lognormal(0, .30)); a = az + r.normal(0, .05); f = f0 * np.exp(r.normal(0, .27)); sings = r.random() < .3; w = int(r.uniform(.007, .019) * SR); one = lambda f, q, a_, nd, nl, na, at=0, g=g, side=a, d=20000.: fall(out, np.array([i + at]), np.array([side]), np.array([g]), np.array([f]), np.array([q]), np.array([a_]), np.array([nd]), np.array([nl]), np.array([na]), np.array([d]), int(r.integers(1 << 30)))
             one([f * 2.2], [.002], [.12], .0011, 9000., .62)      # the touch
-            blip(out, i + w, a, g * .85, f, q0 * r.uniform(.75, 1.3), r.uniform(.06, .20))
+            blip(out, i + w, a, g * (.85 if sings else .55), f, q0 * r.uniform(.75, 1.3) * (1 if sings else .22), r.uniform(.06, .20)); one([f * 1.3], [.004], [.05], .0045, LU(1800, 4200, 1)[0], 0. if sings else .5, w)      # one drop in three sings, the others only splash
             if r.random() < .45: blip(out, i + w + int(r.uniform(.02, .06) * SR), a + r.normal(0, .08), g * r.uniform(.15, .4), f * r.uniform(1.4, 2.4), q0 * .6, .12)      # a second small bubble
             for _ in range(r.integers(1, 5)): one([LU(2200, 5200, 1)[0]], [.0016], [.18], .0007, 14000., .45, w + int(r.uniform(.025, .14) * SR), g * r.uniform(.08, .28), a + r.normal(0, .25))      # what springs up falls back
-            if clay: one([192. if f0 > 500 else 158., 415. if f0 > 500 else 338.], [.050, .024], [.34, .16], .002, 900., .1, w, d=1800.)      # the pot answers
+            if clay and sings: one([192. if f0 > 500 else 158., 415. if f0 > 500 else 338.], [.050, .024], [.34, .16], .002, 900., .1, w, d=1800.)      # the pot answers
             t += gap * r.gamma(7, 1 / 7) / here
     return out
 
@@ -115,13 +115,14 @@ def stream(out, at, az, v, f, q, c):
 def thunder(n, plan):
     """6. Far and deep. A long flash is heard bit by bit, the near end first: several rolls, each softer in its beginning than a drum, wandering from one side to the other."""
     out = np.zeros((n, 2))
-    for at, secs, way, v in plan:
-        m = int((secs + 3) * SR); t = np.arange(m) / SR; a = np.zeros(m); b = np.zeros(m); k = r.integers(3, 6); u = np.sort(r.uniform(.03, .72, k)); u[0] = .03; u[1:] += np.arange(1, k) * .02; g = r.uniform(.45, 1, k) * np.exp(-u * 1.1); g[r.integers(0, 2)] = 1.
-        for q, w in zip(u, g):
-            d = t - q * secs; up, down = r.uniform(.5, 1.1) + (.5 if q == u[0] else 0), r.uniform(1.6, 3.4); e = w * np.where(d < 0, 0, np.sin(np.clip(d / up, 0, 1) * np.pi / 2) ** 2 * np.exp(-np.maximum(0, d - up) / down)); a += e; b += e * np.exp(-np.maximum(0, d) / 1.0)
+    for at, secs, way, v, *away in plan:
+        away = away[0] if away else 0.; m = int((secs + 3) * SR); t = np.arange(m) / SR; a = np.zeros(m); b = np.zeros(m); k = r.integers(3, 6); fade = r.uniform(6, 10); u = np.r_[0, np.sort(r.uniform(2.5, max(3.5, secs - fade), k - 1))]; g = r.uniform(.5, 1, k); g[0] = r.uniform(.6, .8); g[1] = 1.
+        for q, w in zip(u, g):      # each roll comes up in two to four seconds and overlaps the next
+            d = t - q; up, down = r.uniform(3, 4), r.uniform(2.8, 4.4); e = w * np.clip(d / up, 0, 1) ** 2 * (3 - 2 * np.clip(d / up, 0, 1)) * np.exp(-np.maximum(0, d - up) / down); a += e; b += e * np.exp(-np.maximum(0, d) / 2.5)
+        end = np.clip((secs + 3 - t) / fade, 0, 1) ** 1.6; a *= end; b *= end * (1 - away)
         rough = lambda per, sd: np.exp(sd * np.interp(t, np.arange(0, secs + 4, per), r.standard_normal(len(np.arange(0, secs + 4, per)))))
         x = noise(m, .55); low = unit(shape(x, both(hi(28, 2), lo(95, 2)))); mid = unit(shape(x, both(hi(70, 1), lo(210, 2)))); top = unit(shape(noise(m, .3), both(hi(160), lo(420, 2)))); side = np.interp(t / secs, [0, 1], [-.75, .75] if way > 0 else [.75, -.75]); pan = np.stack([np.cos((side + 1) * np.pi / 4), np.sin((side + 1) * np.pi / 4)], 1) * 1.35
-        y = (low * (a * rough(.31, .35))[:, None] + .8 * mid * (a * rough(.17, .4))[:, None] + .30 * top * (b * rough(.11, .45))[:, None]) * pan * (np.clip((secs + 3 - t) / 3, 0, 1) ** 1.5 * np.clip(t / .5, 0, 1))[:, None]
+        y = (low * (a * rough(.6, .16))[:, None] + (.8 - .55 * away) * mid * (a * rough(.4, .18))[:, None] + .30 * top * (b * rough(.3, .2))[:, None]) * pan
         i = int(at * SR); np.add.at(out, (i + np.arange(m)) % n, y / np.abs(y).max() * v)
     return out + .30 * unit(room(out, 2.6, 300, .06)) * np.sqrt((out ** 2).mean())
 
@@ -133,8 +134,8 @@ def life(n, sky, gust, frogs, bell, fire=1.):
     for a, b in frogs:
         t = a; k = 0
         while t < b:
-            side, f = ((-1.1, 610), (1.0, 780), (.55, 540))[k % 2 if r.random() < .8 else 2]; f *= r.uniform(.98, 1.02); vol = r.uniform(.6, 1) * np.sin(np.pi * (t - a) / (b - a)) ** .5
-            for j in range(r.integers(2, 5)): croak(t + j * r.uniform(.42, .5), side, f, r.integers(7, 11), r.uniform(34, 40), vol)
+            side, f = ((-1.1, 610), (1.0, 780), (.55, 540), (-.7, 690))[k % 2 if r.random() < .7 else r.integers(2, 4)]; f *= r.uniform(.93, 1.07); side += r.normal(0, .08); vol = r.uniform(.6, 1) * np.sin(np.pi * (t - a) / (b - a)) ** .5
+            for j in range(r.integers(2, 5)): croak(t + j * r.uniform(.40, .58), side, f * r.uniform(.975, 1.025), r.integers(5, 12), r.uniform(29, 43), vol * r.uniform(.7, 1))
             t += r.uniform(2.4, 6.5); k += 1
     if frogs:      # crickets: only when the rain lets them through
         for f, side, g in ((4150, -1.3, .5), (4480, .9, .7), (3900, 1.4, .4), (4300, -.5, .3)):
@@ -142,7 +143,7 @@ def life(n, sky, gust, frogs, bell, fire=1.):
     for t0 in bell:      # a cow turns her head
         for j, dt in enumerate(np.cumsum(r.uniform(.28, .9, 5))):
             m = int(1.1 * SR); t = np.arange(m) / SR; put(out, sum(g * np.sin(2 * np.pi * 710 * q * t) * np.exp(-t / d) for q, g, d in ((1, 1, .22), (1.52, .6, .16), (2.33, .35, .09), (3.6, .15, .05))) * np.clip(t / .002, 0, 1) * r.uniform(.25, .6), t0 + dt, 1.2)
-    out *= 2.6; out = shape(.35 * out + unit(room(out, 1.6, 1900, .03)) * np.sqrt((out ** 2).mean()) * .9, lo(3200)) if frogs or len(bell) else out
+    out *= 2.6 * db(-4); out = shape(.22 * out + unit(room(out, 1.9, 1600, .04)) * np.sqrt((out ** 2).mean()) * .97, lo(2400)) if frogs or len(bell) else out
     at = times(2.6 * fire * db(6 * wander(n, 2, 9)), n); m = len(at); fall(dry, at, r.normal(.62, .10, m), r.lognormal(-.6, .75, m).clip(0, 1.5) * .24, cols(LU(700, 2600, m)), cols(U(.0008, .003, m)), cols(U(.2, .8, m)), LU(.0003, .003, m), LU(3000, 14000, m), U(1, 2.4, m), np.full(m, 15000.), 5)      # wood
     g = np.clip(gust - .5, 0, None); at = times(900 * g, n); m = len(at)      # dry palm leaves rub: thousands of short scratches
     if m: fall(dry, at, U(-.2, 1.5, m), .16 * g[at] * r.lognormal(0, .5, m), cols(np.full(m, 900.)), cols(np.full(m, .001)), cols(np.zeros(m)), U(.002, .009, m), LU(1500, 5200, m), U(.8, 1.8, m), np.full(m, 9000.), 6)
@@ -180,36 +181,58 @@ PHRASES = [      # at 50 beats a minute
     [("n.", 1), ("S", 1.5), ("R", 4, 'an'), ("_", .6), ("m", .8), ("R", 1, 'm~'), ("P", 2.6, 'R~'), ("m", .8), ("R", 3, 'm~'), ("S", 3.2, 'R~')],
     [("R", 1), ("m", 1), ("P", 3), ("n", 1.2, 'P~'), ("m", .8), ("P", 3), ("_", .5), ("m", 1), ("R", 3, 'm~'), ("n.", 1), ("S", 3.5)],
     [("S'", 3), ("n", 1), ("P", 2.4, 'n~'), ("m", 1), ("R", 3.2, 'm~'), ("_", .5), ("n.", 1), ("P.", 2, 'n.~'), ("n.", 1), ("S", 3.5)]]
+PLUCK = [(0, 'S', 1.), (2.6, 'm', .55), (3.9, 'R', .8), (7.6, 'm', .5), (8.8, 'P', .75), (12.2, 'n', .5), (13.4, 'P', .6), (14.6, 'm', .5), (15.8, 'R', .75), (19.6, 'S', .9)]      # the string alone
+ASK = [("R", 1), ("m", 1), ("P", 3), ("m", .8), ("R", 2.6, 'm~')]; REPLY = [(9.6, 'P', .7), (10.8, 'm', .55), (12.0, 'R', .8), (15.0, 'n.', .55), (16.2, 'S', .95)]      # the flute asks, the string answers
+SHORT = [("n.", 1), ("S", 1.5), ("R", 3.4, 'an'), ("m", .8), ("R", 1.6, 'm~'), ("S", 3.0, 'R~')]
 def music(n, plan):
-    out = np.zeros((n, 2)); wet = np.zeros((n, 2))
+    """plan: (second, which). Each phrase comes out equally loud (its own average is 1); main() lays it under the rain of its own minute."""
+    whole = np.zeros((n, 2))
     for at, k in plan:
-        x = flute(PHRASES[k]); L = len(x) / SR; put(out, x * .5, at, .12); put(wet, x * .5, at, -.2); d = tanpura(L + 5) * .040; i = int((at - 4) * SR); np.add.at(out, (i + np.arange(len(d))) % n, d)
-        for t, q, v in ((-2.6, SA, .55), (4.4, SA * 1.5, .36), (9.2, SA * 9 / 8 * 1, .40), (13.6, SA * 4 / 3, .30), (L - 3.6, SA, .55), (L - .4, SA * 2, .30)): y = string(q) * v; put(out, y * .6, at + t, -.45); put(wet, y * .6, at + t, .3)
-    return .75 * out + .75 * unit(room(wet, 3.2, 2400, .035)) * np.sqrt((wet ** 2).mean())
+        N = int(48 * SR); out = np.zeros((N, 2)); wet = np.zeros((N, 2)); o = 6.; L = 22.
+        def blow(x, side=.12): put(out, x * .5, o, side); put(wet, x * .5, o, -.2)
+        def pluck(t, q, v): y = string(hz(q) / 2, 9., 1.) * v; put(out, y * .6, o + t, -.45); put(wet, y * .6, o + t, .3)
+        if k in (0, 4):
+            x = flute(PHRASES[0] if k == 0 else SHORT); L = len(x) / SR; blow(x)
+            for t, q, v in ((-2.6, 'S', .55), (4.4, 'P', .36), (9.2, 'R', .40), (13.6, 'm', .30), (L - .6, 'S', .55)):
+                if k == 0 or t < 5 or t > L - 2: pluck(t, q, v)
+        elif k == 1:
+            for t, q, v in PLUCK: pluck(t * 1.05, q, v)
+        elif k == 2:
+            x = flute(ASK); blow(x); [pluck(t + .6, q, v) for t, q, v in REPLY]; L = 18.
+        elif k == 3:      # one long low tone
+            x = flute([("S.", 7.), ("_", .7), ("S.", 6.)]); t = np.arange(len(x)) / SR; x *= .55 + .45 * np.sin(2 * np.pi * np.clip(t / t[-1], 0, 1) * 1. - np.pi / 2) ** 2; L = len(x) / SR; blow(x, 0.)
+        d = tanpura(L + 5) * (.040, .030, .036, .10, .036)[k]; i = int((o - 4) * SR); out[i:i + len(d)] += d[:N - i]; y = .75 * out + .75 * unit(room(wet, 3.2, 2400, .035)) * np.sqrt((wet ** 2).mean()); y[-SR:] *= np.linspace(1, 0, SR)[:, None]
+        a, b = int(o * SR), int((o + L) * SR); y /= np.sqrt((y[a:b] ** 2).mean()); np.add.at(whole, (int((at - o) * SR) + np.arange(N)) % n, y); print('phrase %d: %.0f s from %.0f' % (k, L, at), file=sys.stderr)
+    return whole
 
 
 # ------------------------------------------------------------------ together
-def three_minutes(n):
-    """Under the eaves; far thunder; one phrase; a heavy wave; thunder from the other side; then it thins and the frogs answer; and round again."""
-    T = n / SR; sky = -.12 + .30 * wander(n, 9, 45) + .95 * bump(n, 82, 24, 34, 9) - .55 * bump(n, 143, 26, 26, 8); gust = 1.0 * wander(n, 6, 25) * .45 + 1.3 * bump(n, 72, 6, 9, 2) + .8 * bump(n, 12, 5, 7) - .1
-    return dict(sky=sky, gust=gust, thunder=[(12.5, 13, 1, .9), (99, 14, -1, 1.)], frogs=[(121, 168)], bell=[152.], music=[(33., 0)])
-LEVEL = dict(far=-7.5, leaves=-4.5, roof=-8., eaves=-13., gutter=-15.5, thunder=-13., life=-22., music=-25.)      # of each layer against the whole, dB (its own average over the ring)
+def ten_minutes(n):
+    """Three waves of rain, none like another; once, before the seventh minute, hardly more than the drops from the eaves; five thunders, one of them very far; five phrases; and round again."""
+    sky = -.14 + .24 * wander(n, 9, 50) + .70 * bump(n, 98, 34, 30, 12) + .84 * bump(n, 214, 52, 52, 30) + .62 * bump(n, 486, 13, 27, 9) - 1.6 * bump(n, 388, 30, 30, 14)
+    gust = .42 * wander(n, 6, 25) + .9 * bump(n, 90, 6, 9, 2) + 1.3 * bump(n, 205, 7, 11, 3) + 1. * bump(n, 480, 4, 8, 1) - .5 * bump(n, 388, 24, 26, 14) - .1
+    return dict(sky=sky, gust=gust, thunder=[(13, 17, 1, .85), (110, 19, -1, .95), (232, 21, 1, 1.), (388, 18, -1, .15, .9), (498, 18, 1, .8)], frogs=[(136, 157), (366, 430), (524, 542)], bell=[], music=[(42, 0), (161, 1), (314, 2), (438, 3), (550, 4)])
+LEVEL = dict(far=-7.5, leaves=-4.5, roof=-8., eaves=-13., gutter=-15.5, thunder=-13., life=-22., music=-11.5)      # of each layer against the whole, dB (its own average over the ring); the music: against the rain of its own seconds
 
 def layer(q):
     global r
-    t = time.time(); r = np.random.default_rng(2312 + q[1]); x = unit(WORK[q[0]]()).astype(np.float32); print(q[0], '%.0f s' % (time.time() - t), file=sys.stderr, flush=True); return x
-def main(path, secs=180, only=None):
-    n = next_fast_len(int(secs * SR)) if secs != 180 else 180 * SR; p = three_minutes(n); sky, gust = p['sky'], p['gust']
+    t = time.time(); r = np.random.default_rng(2312 + q[1]); x = WORK[q[0]](); x = (x if q[0] == 'music' else unit(x)).astype(np.float32); print(q[0], '%.0f s' % (time.time() - t), file=sys.stderr, flush=True); return x
+def main(path, secs=600, only=None):
+    n = int(secs * SR); p = ten_minutes(n); sky, gust = p['sky'], p['gust']
+    second = lambda x: [round(float(v), 3) for v in x[::SR]]; json.dump(dict(rain=second(np.clip(.52 + .40 * sky, .03, 1)), gust=second(np.clip(gust, 0, 1.5)), flash=[[q[0] - 1.6, round(.55 * q[3] * (1 - (q[4] if len(q) > 4 else 0)), 2)] for q in p['thunder']]), open(path + '.sky.json', 'w'))      # for the picture
     make = dict(far=lambda: far(n, sky), leaves=lambda: leaves(n, sky, gust), roof=lambda: roof(n, sky), eaves=lambda: eaves(n, sky), gutter=lambda: gutter(n, sky), thunder=lambda: thunder(n, p['thunder']), life=lambda: life(n, sky, gust, p['frogs'], p['bell']), music=lambda: music(n, p['music']))
     mix, wet = np.zeros((n, 2)), np.zeros((n, 2)); SEND = dict(far=0, leaves=.16, roof=.12, eaves=.13, gutter=.22, thunder=0, life=.2, music=0); stems = {}
     global WORK
     WORK = make; names = [k for k in make if not only or k in only]
-    with mp.get_context('fork').Pool(4) as pool:      # each layer has its own chances: one can be changed without moving the others
-        for name, x in zip(names, pool.map(layer, [(k, list(make).index(k)) for k in sorted(names, key=names.index)], chunksize=1)): x = x * db(LEVEL[name]); stems[name] = x; mix += x; wet += x * SEND[name]
+    with mp.get_context('fork').Pool(3) as pool:      # each layer has its own chances: one can be changed without moving the others
+        for name, x in zip(names, pool.map(layer, [(k, list(make).index(k)) for k in sorted(names, key=names.index)], chunksize=1)):
+            if name == 'music':      # each phrase under the rain of its own seconds
+                for at, _ in p['music']: a = int((at - 8) * SR); w = np.arange(a, a + 50 * SR) % n; g = np.sqrt((mix[w[8 * SR:28 * SR]] ** 2).mean()) if len(names) > 1 else 1; x[w] *= g
+            x = x * np.float32(db(LEVEL[name])); stems[name] = x; mix += x; wet += x * SEND[name]
     mix += room(wet) if wet.any() else 0; mix = shape(mix, both(hi(24, 2), lambda f: (1 + (f / 5500) ** 2) ** -.3)); m = mix.mean(1, keepdims=True); mix = m + .70 * (mix - m); g = loud(mix); mix *= db(-23 - g); top = db(-4.5); a = np.abs(mix); k = db(-9); mix = np.where(a > k, np.sign(mix) * (k + (top - k) * np.tanh((a - k) / (top - k))), mix)      # only the loudest drops are rounded
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s24le', path], input=mix.astype('<f4').tobytes(), check=True); return mix, stems
 def loud(x):
     e = subprocess.run(['ffmpeg', '-nostats', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=x.astype('<f4').tobytes(), capture_output=True).stderr.decode(); return float(e.rsplit('I:', 1)[1].split('LUFS')[0])
 
 if __name__ == '__main__':
-    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 180, sys.argv[3].split(',') if len(sys.argv) > 3 else None)
+    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 600, sys.argv[3].split(',') if len(sys.argv) > 3 else None)
