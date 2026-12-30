@@ -169,7 +169,7 @@ class Boat:
     def __init__(s, kind):
         core.INK = .62; s.kind = kind; s.root = joint(); s.hullj = joint(s.root); s.loose = []; s.t = 0; s.build()
         m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
-        h = mesh([(-9, -9, -.004), (9, -9, -.004), (9, 9, -.004), (-9, 9, -.004)], [(0, 1, 2, 3)], m); h.visible_shadow = h.visible_diffuse = False; h['earth'] = 1
+        h = mesh([(-40, -40, -.004), (40, -40, -.004), (40, 40, -.004), (-40, 40, -.004)], [(0, 1, 2, 3)], m); h.visible_shadow = h.visible_diffuse = False; h['earth'] = 1
     def tidy(s): [bpy.data.objects.remove(o) for o in s.loose]; s.loose = []; [c.clear() for c in s.crews]
     def rock(s, d, t, roll=1.2, pitch=.6, z=0., tip=0., heel=0.):
         s.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); s.hullj.matrix_basis = Matrix.Translation((0, 0, z + .012 * math.sin(PI2 * t + 1))) @ Matrix.Rotation(R(roll * math.sin(PI2 * t) + heel), 4, 'X') @ Matrix.Rotation(R(pitch * math.sin(PI2 * t + 1.7) + tip), 4, 'Y'); bpy.context.view_layer.update(); return s.hullj.matrix_world
