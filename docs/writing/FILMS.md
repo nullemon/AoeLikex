@@ -2,37 +2,38 @@
 
 All four are filmed from the game itself, picture by picture, with the game's own clock: nothing shakes and no picture is missing. 1920x1080, 60 pictures a second, H.264, AAC 48 kHz. They stand in `docs/trailers/`. Nothing of this is on the Steam page or anywhere else: that waits for the owner's yes.
 
-## 1. Rain (`docs/trailers/rain.mp4`)
+## 1. Rain (order 23): `docs/trailers/rain-long.mp4` and `docs/trailers/rain.mp4`
 
-Recorded from **Version 110**; the two shots in which a boat moves (0:31 and the buffalo by the river) again from **Version 112**, without white water behind the boat. 2 minutes 27 seconds. One village on the Kaveri, one evening: dry, then rain, then dry again. Only the game's own sounds; no music, no voice, no word until the name in the last four seconds.
+New from nothing, after the owner refused the first one ("It's not ASMR"). Recorded from **Version 113**. 1920x1080, 30 pictures a second. The sound: `docs/trailers/rain-sound.md`.
+
+**rain-long.mp4**: ten minutes, a loop. Eight shots of 75 seconds in which the camera stands still, joined over three seconds; the last goes over into the first in the same way. The name stands small below for the first five seconds, then no word. The rain that is seen is the rain that is heard: `rain_film.py` writes down how hard it rains in each second, and `quiet_scene.js` follows it; far lightning comes ten seconds before each strong roll of thunder.
 
 | from | shot | what is heard |
 |---|---|---|
-| 0:00 | the village in the evening light | wind in the leaves, koel, dove |
-| 0:12 | wind goes through the tall grass, a cart on the road | wind, a creaking wheel |
-| 0:21 | the well; a woman draws water | the windlass, water poured, the smith far off |
-| 0:31 | a boat on the river | water along the bank |
-| 0:42 | the first drops | single drops, one far thunder |
-| 0:52 | a puddle grows, with rings | drops, the first frogs |
-| 1:02 | the street; lanterns are lit | rain on roofs, thunder far away |
-| 1:13 | buffaloes and ducks by the water | rain, frogs, river |
-| 1:22 | wet roofs | rain on roofs |
-| 1:32 | the rain at its strongest, one far lightning | rain, the deep thunder |
-| 1:43 | under the shelter | rain, frogs |
-| 1:53 | the rain grows thin | drops, frogs, crickets |
-| 2:02 | everything shines and dries | koel, bulbul, dove |
-| 2:15 | the village by the river; the name | birds, water |
+| 0:00 | the town at dusk, the lanterns are lit | the drops from the eaves, thunder, the flute |
+| 1:13 | the river, a boat drifts down with the stream | the first wave of rain, thunder at 1:50, frogs |
+| 2:28 | the well and the great house by the water | the plucked string alone, the second wave grows |
+| 3:43 | the houses between the palms | the heaviest rain, the longest thunder |
+| 4:58 | the bazaar with its lamps, puddles before the doors | flute and string; the rain grows less |
+| 6:13 | a fire below the eaves, the goats | almost only drops, frogs; very far thunder |
+| 7:28 | the elephant stable | the long low tone, the third wave, thunder |
+| 8:43 | the last house by the river, the night grows lighter | the first phrase again, shorter |
 
-How it is made: `tools/film/rain.cjs` with `tools/film/quiet_scene.js` films the shots, `tools/film/quiet_cut.py` joins them. Every shot was played from its own beginning, so the same takes of village and rain lay under each of them at the same place; heard one after the other that would be a loop. What repeats is taken out of the shots and laid once, unbroken, under the whole film.
+**rain.mp4**: 75 seconds for the shop page, six of these places, one thunder and the phrase of the plucked string; the name at the end. It takes the place of the refused film.
 
-**What is weak:**
-- I measured the sound and looked at the pictures, but I cannot hear. Please listen to it once with headphones, above all at 1:32 (the strongest rain and the thunder).
-- The people of the village walk the same paths in several shots; whoever looks for it sees it.
-- Everything is one village. The land is the Kaveri country all the way through; no second landscape.
-- The town in it is a rich one of the last age, not a poor village.
-- The fishing boat still carries its small flag: in Version 112 the boats have it yet. When boats without flags are in the game, these two shots can be filmed again in a few minutes.
-- The other shots are from Version 110. What Version 111 brought (soldiers, heroes, the great siege gun) is not seen in this film.
+How it is made: `tools/sound/rain_film.py`, then `tools/film/rain.cjs` with `quiet_scene.js` (`SKY=` the file the sound wrote), then `tools/film/rain_long.py`.
 
+**Checked with `tools/film/check_film.py`, every sheet looked at**
+
+| | rain.mp4 |
+|---|---|
+| length, size | 75.0 s, 86 MB |
+| nearly silent / jumps over 14 dB / stands still / black | nowhere / none / nowhere / nowhere |
+| sides, loudness, peak | -5 dB, -22.9 LUFS, -3.6 dBFS |
+
+The twelve questions: 1 nobody is hit. 2 no battle. 3 no flag on the boat (it was taken out of the boat's pictures for the film; the game's own boat still has it until its new sheet is ready), no ring, pointer or panel, no birds in front; the houses have theirs. 4 no flames on stone. 5 no battle. 6 some carriers walk in pairs, nobody walks on the spot or through a wall. 7 nothing is cut off; in the short film the string rings out into the end. 8 one piece, single phrases on purpose. 9 name right, no god, no harm to an animal. 10 Version 113. 11 the weakest: the well by the river, where the boat lies still; it is in for its light and its water. 12 the lamps and the river read well when small; it is a film to rest by, not one that asks to play.
+
+**What is weak:** it is one town all the way through; the river is a strong blue even at dusk, as the game paints it; people go on working in the rain.
 
 ## 2. Features and 3. Gameplay
 The laptop makes these two (owner, 30 December). What I had already prepared is here for it to use or to leave:
