@@ -1,0 +1,215 @@
+"""The sound of the rain film (order 23): somebody sits dry under the eaves while the rain falls all round. Calculated from nothing, no recordings, stereo, 48 kHz.
+
+    python3 tools/sound/rain_film.py OUT.wav [seconds=180] [layer,layer...]      needs numpy, scipy, numba, ffmpeg. A layer alone: far leaves roof eaves gutter thunder life music
+
+Everything lies on a ring: what sounds past the end goes on at the beginning, so the end joins the start by itself.
+Rain is drops here, not noise: every drop has its own strength, colour, distance and place. A place is a small difference of time (up to 0.6 ms), of brightness
+and of strength between the ears; added up to one channel it stays whole. sky() says how hard it rains; all layers follow it, the gutter some seconds later.
+The music: a low bamboo flute and one long plucked string in Megh, the raga of the rains (S mR mRP nmP nS; it rests on Re, and Re is touched from Ma).
+"""
+import multiprocessing as mp, subprocess, sys, time
+import numpy as np
+from numba import njit
+from scipy.fft import irfft, rfft, next_fast_len
+
+SR = 48000
+r = np.random.default_rng(2312)
+db = lambda x: 10 ** (x / 20)
+
+
+# ------------------------------------------------------------------ tools on the ring
+def shape(x, gain):      # gain(f): any curve, worked out on the ring
+    return irfft(rfft(x, axis=0, workers=2) * (lambda g: g[:, None] if x.ndim > 1 else g)(gain(np.fft.rfftfreq(len(x), 1 / SR))), len(x), axis=0, workers=2)
+def lo(fc, k=1): return lambda f: 1 / np.sqrt(1 + (f / fc) ** (2 * k))
+def hi(fc, k=1): return lambda f: 1 / np.sqrt(1 + (fc / np.maximum(f, 1e-3)) ** (2 * k))
+def both(*g): return lambda f: np.prod([q(f) for q in g], axis=0)
+def unit(x): return x / np.sqrt((x ** 2).mean() + 1e-20)
+def noise(n, same):      # two ears hearing partly the same: same 0 = all round, 1 = one point
+    a, b = r.standard_normal((2, n)); c = np.sqrt((1 + same) / 2); s = np.sqrt((1 - same) / 2); return np.stack([c * a + s * b, c * a - s * b], 1)
+def wander(n, lo_s, hi_s, sd=1.):
+    """A value that comes and goes in waves of lo_s to hi_s seconds, never the same twice; itself a ring."""
+    T = n / SR; k = np.arange(max(1, int(T / hi_s)), int(T / lo_s) + 2); t = np.arange(0, n, 480) / n; y = (np.cos(2 * np.pi * np.outer(t, k) + r.uniform(0, 6.283, len(k))) * r.rayleigh(1, len(k))).sum(1)
+    y = (y - y.mean()) / y.std() * sd; return np.interp(np.arange(n), np.arange(0, n + 480, 480)[:len(y) + 1], np.r_[y, y[0]])
+def bump(n, at, up, down, flat=0.):      # rises in up seconds, stays, sinks in down seconds, round the ring
+    T = n / SR; t = (np.arange(n) / SR - at + T / 2) % T - T / 2; s = lambda u: np.clip(u, 0, 1) ** 2 * (3 - 2 * np.clip(u, 0, 1)); return s((t + up) / up) * (1 - s((t - flat) / down))
+def room(x, secs=.75, dark=2600, first=.011):
+    """The one soft room of all layers: a porch, a yard, trees."""
+    m = int(secs * 1.6 * SR); t = np.arange(m) / SR; ir = noise(m, .1) * np.exp(-6.9 * t / secs)[:, None]; ir[:int(first * SR)] = 0; h = np.zeros((len(x), 2)); h[:m] = ir; g = lo(dark, 1)
+    H = rfft(shape(h, both(g, hi(140))), axis=0, workers=2); y = irfft(rfft(x, axis=0, workers=2) * H, len(x), axis=0, workers=2); return y / np.sqrt((ir ** 2).sum(0).mean())
+
+
+@njit(cache=True, fastmath=True)
+def fall(out, at, az, vol, f, q, a, nd, nl, na, far, seed):
+    """Lays down drops. For each: damped tones f with q seconds to fade and strength a, and a tick of noise (nd seconds, brightness nl, strength na); far: how dull it is, in Hz."""
+    np.random.seed(seed); N = len(out)
+    for i in range(len(at)):
+        s = np.sin(az[i]); late = int(abs(s) * .0006 * SR); near = 1 if s > 0 else 0; m = int(min(.25, 6 * max(nd[i], q[i].max())) * SR); k1 = 1 - np.exp(-6.283 * nl[i] / SR); k2 = 1 - np.exp(-6.283 * min(far[i], 21000.) / SR)
+        k3 = 1 - np.exp(-6.283 * (15000 * (1 - abs(s)) ** 1.5 + 2200) / SR); g = vol[i]; g2 = g * (1 - .42 * abs(s)); n1 = 0.; y = 0.; z = 0.; ph = np.random.uniform(0, 6.283)
+        for j in range(m):
+            t = j / SR; n1 += k1 * (np.random.normal() - n1); x = na[i] * n1 * np.exp(-t / nd[i]) * min(1., j / 6.)
+            for h in range(f.shape[1]):
+                if a[i, h] > 0: x += a[i, h] * np.sin(6.283185 * f[i, h] * t + ph * h) * np.exp(-t / q[i, h]) * min(1., t / .0006)
+            y += k2 * (x - y); z += k3 * (y - z); p = at[i] + j; out[p % N, near] += g * y; out[(p + late) % N, 1 - near] += g2 * z
+
+
+def times(rate, n):      # so many a second, as chance will have it; rate may change with time
+    if np.isscalar(rate): return np.sort(r.integers(0, n, r.poisson(rate * n / SR)))
+    c = np.cumsum(rate[::480]) * .01; return np.sort((np.interp(r.uniform(0, c[-1], r.poisson(c[-1])), c, np.arange(len(c))) * 480).astype(np.int64) % n)
+def U(a, b, n): return r.uniform(a, b, n)
+def LU(a, b, n): return np.exp(r.uniform(np.log(a), np.log(b), n))
+def cols(*v): return np.stack(v, 1)
+
+
+# ------------------------------------------------------------------ the layers
+def far(n, sky):
+    """1. The wide hush. It loses its brightness slowly and steadily, as far rain does; a heavy minute is also a brighter one."""
+    x = noise(n, .28); a = shape(x, lambda f: hi(170, 1)(f) * (1 + (f / 520) ** 2) ** -.42 * lo(9000, 1)(f)); b = shape(noise(n, .1), lambda f: hi(1800, 1)(f) * (1 + (f / 2500) ** 2) ** -.35 * lo(13000, 1)(f))
+    return unit(a) * db(7.5 * sky + 1.1 * wander(n, 5, 14))[:, None] + .16 * unit(b) * db(10 * sky + 1.2 * wander(n, 4, 11))[:, None]
+
+def leaves(n, sky, gust):
+    """2. Rain on leaves. Three distances. A leaf gives a short dull tap and lets the drop burst: a tick of air, no clear note (that would be glass)."""
+    out = np.zeros((n, 2)); wide = db(8 * sky + 3 * gust)
+    for rate, v, dull, spread, mean in ((1500, .20, 5200, .5, 0), (420, .42, 10500, .7, 0), (60, 1., 19000, .75, 0)):      # the wood, the bushes, the big leaves beside the porch
+        at = times(rate * wide, n); m = len(at); size = r.lognormal(0, spread, m); f1 = LU(380, 1500, m) / size ** .2; f2 = LU(1600, 4200, m)
+        fall(out, at, U(-1.5, 1.5, m), v * np.minimum(size, 4.5) * .5, cols(f1, f2), cols(U(.0018, .0055, m), U(.0006, .0016, m)), cols(U(.15, .7, m), U(.0, .32, m)), U(.0004, .0019, m) * size ** .3, LU(1900, 9000, m), U(1.1, 2.6, m), dull * U(.6, 1.2, m), 1)
+    return out
+
+def roof(n, sky):
+    """3. Clay tiles overhead: each has a dull tone of its own, and below them the warm air of the porch hums along."""
+    out = np.zeros((n, 2)); at = times(520 * db(9 * sky), n); m = len(at); tile = r.integers(0, 900, m); tf = np.exp(r.normal(np.log(430), .42, 900)); tf = np.where((tf < 190) | (tf > 1300), 430 * r.uniform(.6, 1.9, 900), tf); ta = U(-1.35, 1.35, 900); size = r.lognormal(0, .55, m)
+    fall(out, at, ta[tile], .5 * np.minimum(size, 4), cols(tf[tile] * U(.86, 1.16, m), tf[tile] * U(2., 2.8, m)), cols(U(.0032, .0075, m), U(.002, .005, m)), cols(U(.4, 1, m), U(.1, .35, m)), U(.0006, .002, m), LU(1500, 5000, m), U(.5, 1.3, m), U(2200, 4600, m), 2)
+    y = unit(out); return shape(y + .36 * unit(shape(room(y, .32, 1500, .003), lambda f: 1 + 1.5 * np.exp(-((f - 210) / 90) ** 2))) , both(lo(3600, 1), hi(110)))
+
+def eaves(n, sky, only=None):
+    """4. The drops from the eaves, near enough to touch. The tone of a drop in water is the bubble it leaves: it rings after a short wait and climbs a little as it dies."""
+    out = np.zeros((n, 2)); T = n / SR
+    #        side  mean gap  note    ring   level clay
+    spots = ((-.95, 2.3, 620, .034, 1.00, 1), (.80, 2.9, 940, .026, .80, 0), (.42, 4.6, 1500, .017, .55, 0), (-.35, 6.3, 430, .040, .62, 1), (1.25, 5.4, 1180, .022, .60, 0))
+    for az, gap, f0, q0, v, clay in spots:
+        t = r.uniform(0, gap)
+        while t < T - .02:
+            i = int(t * SR); here = db(3 * sky[i]); g = v * r.lognormal(0, .30); a = az + r.normal(0, .05); f = f0 * np.exp(r.normal(0, .17)); w = int(r.uniform(.007, .019) * SR); one = lambda f, q, a_, nd, nl, na, at=0, g=g, side=a, d=20000.: fall(out, np.array([i + at]), np.array([side]), np.array([g]), np.array([f]), np.array([q]), np.array([a_]), np.array([nd]), np.array([nl]), np.array([na]), np.array([d]), int(r.integers(1 << 30)))
+            one([f * 2.2], [.002], [.12], .0011, 9000., .62)      # the touch
+            blip(out, i + w, a, g * .85, f, q0 * r.uniform(.75, 1.3), r.uniform(.06, .20))
+            if r.random() < .45: blip(out, i + w + int(r.uniform(.02, .06) * SR), a + r.normal(0, .08), g * r.uniform(.15, .4), f * r.uniform(1.4, 2.4), q0 * .6, .12)      # a second small bubble
+            for _ in range(r.integers(1, 5)): one([LU(2200, 5200, 1)[0]], [.0016], [.18], .0007, 14000., .45, w + int(r.uniform(.025, .14) * SR), g * r.uniform(.08, .28), a + r.normal(0, .25))      # what springs up falls back
+            if clay: one([192. if f0 > 500 else 158., 415. if f0 > 500 else 338.], [.050, .024], [.34, .16], .002, 900., .1, w, d=1800.)      # the pot answers
+            t += gap * r.gamma(7, 1 / 7) / here
+    return out
+
+@njit(cache=True)
+def blip(out, at, az, vol, f, q, climb):
+    N = len(out); s = np.sin(az); near = 1 if s > 0 else 0; late = int(abs(s) * .0006 * SR); ph = 0.; z = 0.; k = 1 - np.exp(-6.283 * (15000 * (1 - abs(s)) ** 1.5 + 2200) / SR)
+    for j in range(int(q * 8 * SR)):
+        t = j / SR; ph += 6.283185 * f * (1 + climb * (1 - np.exp(-t / (q * 1.5)))) / SR; x = vol * (np.sin(ph) + .10 * np.sin(2 * ph)) * np.exp(-t / q) * (1 - np.exp(-t / .0011)); z += k * (x - z); p = at + j; out[p % N, near] += x; out[(p + late) % N, 1 - near] += z * (1 - .42 * abs(s))
+
+def gutter(n, sky):
+    """5. Running water: hundreds of small bubbles a second from one side. It swells some seconds after the rain did."""
+    k = int(9 * SR); c = np.cumsum(np.r_[sky[-k:], sky]); late = (c[k:] - c[:-k]) / k; late = np.roll(late, int(3 * SR)); out = np.zeros((n, 2)); at = times(330 * db(9 * late) * db(1.6 * wander(n, .8, 5)), n); m = len(at); f = LU(420, 3000, m) * db(1.2 * late[at]); v = r.lognormal(0, .6, m) * (f / 900) ** -.55
+    stream(out, at, -1.05 + r.normal(0, .16, m), np.minimum(v, 5) * .3 * db(3 * late[at]), f, .7 * (f / 1000) ** -.9 * .011 * U(.7, 1.5, m), U(.05, .35, m)); h = shape(noise(n, .6), lambda f: hi(700)(f) * lo(4200, 1)(f)) * [1.25, .6]
+    return shape(unit(out) + .16 * unit(h) * db(9 * late)[:, None], both(lo(7500), hi(220)))
+@njit(cache=True)
+def stream(out, at, az, v, f, q, c):
+    for i in range(len(at)): blip(out, at[i], az[i], v[i], f[i], q[i], c[i])
+
+def thunder(n, plan):
+    """6. Far and deep. A long flash is heard bit by bit, the near end first: several rolls, each softer in its beginning than a drum, wandering from one side to the other."""
+    out = np.zeros((n, 2))
+    for at, secs, way, v in plan:
+        m = int((secs + 3) * SR); t = np.arange(m) / SR; a = np.zeros(m); b = np.zeros(m); k = r.integers(3, 6); u = np.sort(r.uniform(.03, .72, k)); u[0] = .03; u[1:] += np.arange(1, k) * .02; g = r.uniform(.45, 1, k) * np.exp(-u * 1.1); g[r.integers(0, 2)] = 1.
+        for q, w in zip(u, g):
+            d = t - q * secs; up, down = r.uniform(.5, 1.1) + (.5 if q == u[0] else 0), r.uniform(1.6, 3.4); e = w * np.where(d < 0, 0, np.sin(np.clip(d / up, 0, 1) * np.pi / 2) ** 2 * np.exp(-np.maximum(0, d - up) / down)); a += e; b += e * np.exp(-np.maximum(0, d) / 1.0)
+        rough = lambda per, sd: np.exp(sd * np.interp(t, np.arange(0, secs + 4, per), r.standard_normal(len(np.arange(0, secs + 4, per)))))
+        x = noise(m, .55); low = unit(shape(x, both(hi(28, 2), lo(95, 2)))); mid = unit(shape(x, both(hi(70, 1), lo(210, 2)))); top = unit(shape(noise(m, .3), both(hi(160), lo(420, 2)))); side = np.interp(t / secs, [0, 1], [-.75, .75] if way > 0 else [.75, -.75]); pan = np.stack([np.cos((side + 1) * np.pi / 4), np.sin((side + 1) * np.pi / 4)], 1) * 1.35
+        y = (low * (a * rough(.31, .35))[:, None] + .8 * mid * (a * rough(.17, .4))[:, None] + .30 * top * (b * rough(.11, .45))[:, None]) * pan * (np.clip((secs + 3 - t) / 3, 0, 1) ** 1.5 * np.clip(t / .5, 0, 1))[:, None]
+        i = int(at * SR); np.add.at(out, (i + np.arange(m)) % n, y / np.abs(y).max() * v)
+    return out + .30 * unit(room(out, 2.6, 300, .06)) * np.sqrt((out ** 2).mean())
+
+def life(n, sky, gust, frogs, bell, fire=1.):
+    """7. Life, sparingly: frogs that answer each other when it thins, crickets behind them, one cow bell far off, a hearth, a gust in the palms."""
+    out = np.zeros((n, 2)); dry = np.zeros((n, 2)); T = n / SR
+    def croak(at, side, f, pulses, rate, v):
+        m = int((pulses / rate + .05) * SR); t = np.arange(m) / SR; ph = (t * rate) % 1; e = np.exp(-ph * 5.5) * np.clip(ph / .06, 0, 1) * (t < pulses / rate) * np.interp(t * rate / pulses, [0, .35, .8, 1], [.35, 1, 1, .5]); w = f * (1 + .05 * np.sin(np.pi * t / t[-1])); p = 2 * np.pi * np.cumsum(w) / SR; x = e * (np.sin(p) + .45 * np.sin(2.02 * p + 1) + .12 * np.sin(3.1 * p)) * v; put(out, x, at, side)
+    for a, b in frogs:
+        t = a; k = 0
+        while t < b:
+            side, f = ((-1.1, 610), (1.0, 780), (.55, 540))[k % 2 if r.random() < .8 else 2]; f *= r.uniform(.98, 1.02); vol = r.uniform(.6, 1) * np.sin(np.pi * (t - a) / (b - a)) ** .5
+            for j in range(r.integers(2, 5)): croak(t + j * r.uniform(.42, .5), side, f, r.integers(7, 11), r.uniform(34, 40), vol)
+            t += r.uniform(2.4, 6.5); k += 1
+    if frogs:      # crickets: only when the rain lets them through
+        for f, side, g in ((4150, -1.3, .5), (4480, .9, .7), (3900, 1.4, .4), (4300, -.5, .3)):
+            t = np.arange(n) / SR; chirp = 1 / r.uniform(.55, .8); e = ((t * chirp + r.uniform(0, 1)) % 1 < .32) * (.5 - .5 * np.cos(2 * np.pi * 27 * t)); put(dry, .035 * g * e * np.sin(2 * np.pi * f * t) * sum(bump(n, (a + b) / 2, (b - a) / 2, (b - a) / 2) for a, b in frogs), 0, side)
+    for t0 in bell:      # a cow turns her head
+        for j, dt in enumerate(np.cumsum(r.uniform(.28, .9, 5))):
+            m = int(1.1 * SR); t = np.arange(m) / SR; put(out, sum(g * np.sin(2 * np.pi * 710 * q * t) * np.exp(-t / d) for q, g, d in ((1, 1, .22), (1.52, .6, .16), (2.33, .35, .09), (3.6, .15, .05))) * np.clip(t / .002, 0, 1) * r.uniform(.25, .6), t0 + dt, 1.2)
+    out *= 2.6; out = shape(.35 * out + unit(room(out, 1.6, 1900, .03)) * np.sqrt((out ** 2).mean()) * .9, lo(3200)) if frogs or len(bell) else out
+    at = times(2.6 * fire * db(6 * wander(n, 2, 9)), n); m = len(at); fall(dry, at, r.normal(.62, .10, m), r.lognormal(-.6, .75, m).clip(0, 1.5) * .24, cols(LU(700, 2600, m)), cols(U(.0008, .003, m)), cols(U(.2, .8, m)), LU(.0003, .003, m), LU(3000, 14000, m), U(1, 2.4, m), np.full(m, 15000.), 5)      # wood
+    g = np.clip(gust - .5, 0, None); at = times(900 * g, n); m = len(at)      # dry palm leaves rub: thousands of short scratches
+    if m: fall(dry, at, U(-.2, 1.5, m), .16 * g[at] * r.lognormal(0, .5, m), cols(np.full(m, 900.)), cols(np.full(m, .001)), cols(np.zeros(m)), U(.002, .009, m), LU(1500, 5200, m), U(.8, 1.8, m), np.full(m, 9000.), 6)
+    return out + dry + .10 * unit(shape(noise(n, .2), both(hi(160), lo(600)))) * (np.clip(gust, 0, None) ** 1.3)[:, None]
+def put(out, x, at, side):
+    s = np.sin(side); late = int(abs(s) * .0006 * SR); i = int(at * SR); n = len(out); near = 1 if s > 0 else 0; ix = (i + np.arange(len(x))) % n; np.add.at(out[:, near], ix, x); np.add.at(out[:, 1 - near], (ix + late) % n, np.convolve(x, [.5, .3, .2], 'same') * (1 - .45 * abs(s)))
+
+# ------------------------------------------------------------------ 8. the music
+SA = 146.83 * 1.5 / 1.5; N_ = {'S': 1, 'R': 9 / 8, 'm': 4 / 3, 'P': 3 / 2, 'n': 9 / 5}
+def hz(q): return SA * 2 * N_[q.strip('.\'')] * 2. ** (q.count("'") - q.count('.'))      # . the octave below, ' above
+def flute(notes, beat=1.2):
+    """Low bansuri. notes: (note, beats, how it comes: 'm~' slides from there, 'an' swings slowly towards Ma as Re does in Megh). One breath, no joints."""
+    n = int((sum(b for _, b, *_ in notes) * beat + .5) * SR); lf, a = np.zeros(n), np.zeros(n); i = 0; last = None
+    for q, b, *o in notes:
+        m = int(b * beat * SR); t = np.arange(m) / SR; L = m / SR; o = o[0] if o else ''
+        if q == '_': lf[i:i + m] = np.log2(last); last = None; i += m; continue
+        g = np.full(m, np.log2(hz(q))); frm = np.log2(hz(o[:-1])) if o.endswith('~') else np.log2(last) if last else g[0] - .05; slow = .30 if o.endswith('~') else .11
+        g += (frm - g[0]) / (1 + np.exp((t - slow * 1.3) / (slow * .30)))
+        if o == 'an': g += (np.log2(hz('m')) - np.log2(hz('R'))) * .40 * (.5 - .5 * np.cos(2 * np.pi * .95 * t)) * np.clip((t - .3) / .5, 0, 1) * np.clip((L - t) / .7, 0, 1)
+        g += .0042 * np.sin(2 * np.pi * 4.6 * t) * np.clip((t - .7) / .9, 0, 1) * np.clip((L - t) / .5, 0, 1)
+        lf[i:i + m] = g; a[i:i + m] = (np.clip(t / .16, 0, 1) if last is None else 1 - .16 * np.exp(-t / .06)) * (.74 + .26 * np.sin(np.pi * np.clip(t / L, 0, 1))); last = hz(q); i += m
+        if i < n and notes[-1][0] == q and (q, b) == notes[-1][:2]: lf[i:] = g[-1]
+    k = int(.030 * SR); w = np.hanning(k) / np.hanning(k).sum(); lf = np.convolve(np.pad(lf, k, 'edge'), w, 'same')[k:-k]; k = int(.12 * SR); w = np.hanning(k) / np.hanning(k).sum(); a = np.convolve(np.pad(a, k), w, 'same')[k:-k]
+    drift = np.interp(np.arange(n), np.arange(0, n + 4800, 4800), r.standard_normal(len(np.arange(0, n + 4800, 4800)))); f = 2 ** (lf + .0012 * drift); a = a * (1 + .05 * drift); ph = 2 * np.pi * np.cumsum(f) / SR; x = sum(g * a ** (1 + .5 * k) * np.sin(k * ph + .6 * k) for k, g in enumerate((1, .30, .16, .05, .022, .010), 1))
+    air = unit(shape(r.standard_normal(n), lambda q: np.exp(-(np.log2(np.maximum(q, 1) / 1500) / 1.2) ** 2))); return x + .045 * air * a ** .7 * (1 + .6 * np.sin(ph))
+def string(f, secs=9., soft=1.):
+    """One long tone of a gut string on a gourd."""
+    t = np.arange(int(secs * SR)) / SR; x = sum(np.sin(np.pi * k * .21) / k ** (1.5 + .3 * soft) * np.sin(2 * np.pi * k * f * (1 + .00004 * k * k) * t * 1 + k) * np.exp(-t * (.42 + .16 * k + .02 * k * k)) for k in range(1, 15)); return x * (1 - np.exp(-t / .004)) * np.clip((secs - t) / 1.5, 0, 1)
+def tanpura(secs):      # P. S S S, the string touching its bridge: the high partials bloom after the stroke
+    out = np.zeros((int((secs + 8) * SR), 2)); T = 0; k = 0
+    while T < secs:
+        f = (SA * .75, SA, SA * 1.0018, SA / 2)[k % 4]; t = np.arange(int(7 * SR)) / SR; x = sum(np.sin(2 * np.pi * h * f * t + h * h) * np.exp(-t * (.45 + .03 * h)) * (h ** -.75) * (1 - np.exp(-t / (.02 + .028 * h))) for h in range(1, 20)); i = int(T * SR); m = min(len(x), len(out) - i); p = (-.25, .2, -.1, .1)[k % 4]; out[i:i + m] += x[:m, None] * [.7 - p, .7 + p] * r.uniform(.8, 1); T += 1.25 + r.normal(0, .02) + (k % 4 == 3) * .3; k += 1
+    t = np.arange(len(out)) / SR; return out * (np.clip(t / 5, 0, 1) * np.clip((secs + 8 - t) / 8, 0, 1))[:, None]
+PHRASES = [      # at 50 beats a minute
+    [("n.", 1), ("S", 1.5), ("R", 4, 'an'), ("_", .6), ("m", .8), ("R", 1, 'm~'), ("P", 2.6, 'R~'), ("m", .8), ("R", 3, 'm~'), ("S", 3.2, 'R~')],
+    [("R", 1), ("m", 1), ("P", 3), ("n", 1.2, 'P~'), ("m", .8), ("P", 3), ("_", .5), ("m", 1), ("R", 3, 'm~'), ("n.", 1), ("S", 3.5)],
+    [("S'", 3), ("n", 1), ("P", 2.4, 'n~'), ("m", 1), ("R", 3.2, 'm~'), ("_", .5), ("n.", 1), ("P.", 2, 'n.~'), ("n.", 1), ("S", 3.5)]]
+def music(n, plan):
+    out = np.zeros((n, 2)); wet = np.zeros((n, 2))
+    for at, k in plan:
+        x = flute(PHRASES[k]); L = len(x) / SR; put(out, x * .5, at, .12); put(wet, x * .5, at, -.2); d = tanpura(L + 5) * .040; i = int((at - 4) * SR); np.add.at(out, (i + np.arange(len(d))) % n, d)
+        for t, q, v in ((-2.6, SA, .55), (4.4, SA * 1.5, .36), (9.2, SA * 9 / 8 * 1, .40), (13.6, SA * 4 / 3, .30), (L - 3.6, SA, .55), (L - .4, SA * 2, .30)): y = string(q) * v; put(out, y * .6, at + t, -.45); put(wet, y * .6, at + t, .3)
+    return .75 * out + .75 * unit(room(wet, 3.2, 2400, .035)) * np.sqrt((wet ** 2).mean())
+
+
+# ------------------------------------------------------------------ together
+def three_minutes(n):
+    """Under the eaves; far thunder; one phrase; a heavy wave; thunder from the other side; then it thins and the frogs answer; and round again."""
+    T = n / SR; sky = -.12 + .30 * wander(n, 9, 45) + .95 * bump(n, 82, 24, 34, 9) - .55 * bump(n, 143, 26, 26, 8); gust = 1.0 * wander(n, 6, 25) * .45 + 1.3 * bump(n, 72, 6, 9, 2) + .8 * bump(n, 12, 5, 7) - .1
+    return dict(sky=sky, gust=gust, thunder=[(12.5, 13, 1, .9), (99, 14, -1, 1.)], frogs=[(121, 168)], bell=[152.], music=[(33., 0)])
+LEVEL = dict(far=-7.5, leaves=-4.5, roof=-8., eaves=-13., gutter=-15.5, thunder=-13., life=-22., music=-25.)      # of each layer against the whole, dB (its own average over the ring)
+
+def layer(q):
+    global r
+    t = time.time(); r = np.random.default_rng(2312 + q[1]); x = unit(WORK[q[0]]()).astype(np.float32); print(q[0], '%.0f s' % (time.time() - t), file=sys.stderr, flush=True); return x
+def main(path, secs=180, only=None):
+    n = next_fast_len(int(secs * SR)) if secs != 180 else 180 * SR; p = three_minutes(n); sky, gust = p['sky'], p['gust']
+    make = dict(far=lambda: far(n, sky), leaves=lambda: leaves(n, sky, gust), roof=lambda: roof(n, sky), eaves=lambda: eaves(n, sky), gutter=lambda: gutter(n, sky), thunder=lambda: thunder(n, p['thunder']), life=lambda: life(n, sky, gust, p['frogs'], p['bell']), music=lambda: music(n, p['music']))
+    mix, wet = np.zeros((n, 2)), np.zeros((n, 2)); SEND = dict(far=0, leaves=.16, roof=.12, eaves=.13, gutter=.22, thunder=0, life=.2, music=0); stems = {}
+    global WORK
+    WORK = make; names = [k for k in make if not only or k in only]
+    with mp.get_context('fork').Pool(4) as pool:      # each layer has its own chances: one can be changed without moving the others
+        for name, x in zip(names, pool.map(layer, [(k, list(make).index(k)) for k in sorted(names, key=names.index)], chunksize=1)): x = x * db(LEVEL[name]); stems[name] = x; mix += x; wet += x * SEND[name]
+    mix += room(wet) if wet.any() else 0; mix = shape(mix, both(hi(24, 2), lambda f: (1 + (f / 5500) ** 2) ** -.3)); m = mix.mean(1, keepdims=True); mix = m + .70 * (mix - m); g = loud(mix); mix *= db(-23 - g); top = db(-4.5); a = np.abs(mix); k = db(-9); mix = np.where(a > k, np.sign(mix) * (k + (top - k) * np.tanh((a - k) / (top - k))), mix)      # only the loudest drops are rounded
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s24le', path], input=mix.astype('<f4').tobytes(), check=True); return mix, stems
+def loud(x):
+    e = subprocess.run(['ffmpeg', '-nostats', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=x.astype('<f4').tobytes(), capture_output=True).stderr.decode(); return float(e.rsplit('I:', 1)[1].split('LUFS')[0])
+
+if __name__ == '__main__':
+    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 180, sys.argv[3].split(',') if len(sys.argv) > 3 else None)
