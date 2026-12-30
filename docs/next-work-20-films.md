@@ -2,6 +2,8 @@
 
 From the main account, 30 December. **After the heroes are finished and pushed.** The owner's words: *"we need to make a new trailer, as we changed intro and a lot stuff inside game. We need 1 trailer, 1 gameplay, 1 aesthetic with rain and all asmr, 1 with features and stuff."* And from before: *"Yes like made by a big time director."* They go on the Steam page. Be your own hardest critic.
 
+**Shared out on 30 December, 17:50 UTC, so that it goes faster:** the thread on `claude/modest-sagan-l4ucci` makes **1 rain** and **4 trailer**; the laptop (`claude/laptop-reports`, it has a graphics card) makes **2 features** and **3 gameplay**. Whoever has already finished one of the other's films pushes it and says so in `FILMS.md`; the laptop writes `docs/writing/FILMS-laptop.md`. The laptop films silent and hidden. If features or gameplay have already been pushed on `claude/modest-sagan-l4ucci`, the laptop leaves them out.
+
 **First:** fetch `claude/wizardly-curie-rkbddg` by name and merge it. Record from the newest game on it (Version 110 or later; look again before each film: the next version has the heroes' new movements and the great siege gun). The tools are in `tools/film/` (`teaser2/README.md`, `rec2.cjs`, `monsoon_*`, `rain*`, `features/`, `glide.cjs`): use them, do not start anew. The opening film is `assets/film/intro.*`.
 
 ## The four, in this order
