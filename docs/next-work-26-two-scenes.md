@@ -28,3 +28,10 @@ The idea, the light and the camera of your six stills are right: keep them. **Bu
 - Look at **every** picture of the result at full size: hands through guns, cloth through legs, feet that slide, stones that vanish, a face that repeats. Mend, then push to `docs/trailers/hd/volley.mp4` and `docs/trailers/hd/wall.mp4` (no sound), with the full-size pictures 1, middle and last.
 - As always: no blood, nobody seen dying, no fire on stone, no holy signs, no oxen.
 - **Order of work:** first films 2, 4 and 5 that are being drawn; then film 1 (its scripts are now in `tools/film/openings/foot/`, see the end of order 25); then these two; the features film after that. Quality before speed. The gameplay film's last filming comes when the main thread says that the new wall is in the game.
+
+## The owner again, 23:10 UTC: the figures themselves must be new
+"Our character models in the trailer looks really dull … They have to look awesome. Just like in Age of Empires trailer … even that really old trailer looks really good. Just see the detail and attention."
+
+He is right. **So do not mend the old procedural men any further. New way:** a true human base with a free licence (CC0: MakeHuman/MPFB2 with its skins, eyes and rigs, or Blender Studio's Human Base Meshes; check the licence at the source and write it down), and on it our own: Indian faces of nobody in particular, skin with pores and subsurface, real strands for beard and brows, wound turbans, coats by real cloth simulation, leather, metal, wear, dust.
+- A helper of the main thread is building the first one now (a gunman, with scripts and a recipe). **Until its recipe is on this branch (`tools/film/men/`), finish films 2, 4, 5 and 1, then the features film.** If the card is idle before that, begin the same way with one **spearman/shield man** (quilted coat, mail, helmet or turban), one still from the chest up and one whole.
+- The walls, the light, the elephant and the camera of your two scenes stay as they are, with the corrections above.
