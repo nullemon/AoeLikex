@@ -10,8 +10,10 @@
 - The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Colours B (light turquoise water, fresher grass; `js/ground.js`, `js/groundfill.js`, `assets/ground/water.png`): chosen by the owner on 29 December, locked.
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
-- **Online: Version 109** (commit 44b63ea2; later commits only add papers). New: great moments leave a mark on men, light and ground (`js/marks.js`: cannons, holes in walls, falling buildings; `js/charge.js`: war elephant, horse charge). The owner said yes on 30 December.
-- **Great moments, still to come:** stone throwers and wall breakers (second account, part C of `docs/next-work-13.md`); group 3: fire, matchlock men, boats (main account); group 4: sword, spear, bow, a hero's own blow, a new age, a finished building; heroes on horse or elephant (Rani Naiki Devi too) have the marks but not the new movements. Each group: film to the owner first, online only after the owner's yes.
+- **Online: Version 110** (commit 8663d32f; later commits only add papers). Great moments leave a mark on men, light and ground: `js/marks.js` (cannons, holes in walls, falling buildings), `js/charge.js` (elephant, horses, siege machines, sword, spear, bow), `js/moments.js` (fire, matchlock men, boats). The owner on 30 December: "all u think sure do whats best and dont mess game up".
+- **Ready, for the next version:** the great siege gun (`claude/laptop-reports`, `docs/handover/greatgun/`, report `docs/writing/GREATGUN.md`).
+- **In work:** the heroes (second account, `docs/next-work-14.md` part E; film to the owner before they go online), axemen, javelin throwers, robbers, pattabaz: a second laptop thread (`docs/next-work-19-laptop.md`); the first laptop thread: Windows program, more boats that break (`docs/next-work-18-laptop.md`). **Still open for the main account:** a new age, a finished building.
+- **Colours of the soldiers stay as they are:** the owner compared three swordsmen on 30 December and chose today's (number 1). Locked; do not render them brighter.
 - **Owner's rule, 30 December:** no dust or smoke under the feet of soldiers or animals that walk.
 - Version 108: Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
