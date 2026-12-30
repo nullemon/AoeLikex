@@ -1,0 +1,65 @@
+"""New pictures for a unit whose sheet is already in the game: only what is new or changed is rendered, in the palette of the sheet, and put beside the old ones.
+
+    python3 tools/blender/moment_pics.py list <unit>                       which numbers the movements have
+    python3 tools/blender/moment_pics.py <folder> <unit>:<dir> <numbers>   render some of them in one direction (0-7)
+    python3 tools/blender/moment_pics.py <folder> pack <unit>              puts every rendered picture into the sheet; movements that are new are added at the end
+"""
+import os, sys, json, glob
+import numpy as np
+def add(kind):
+    import moves_horse as mh; kind in mh.LEVEL and mh.great(kind)      # the charge of the riders
+
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = sys.argv[1:]; W, H = 2048, 4096
+
+
+def write(path, kind, new):
+    """Into the list of all pictures, everything else staying where it stands."""
+    m = json.load(open(path)); m['units'][kind].update(new); json.dump(m, open(path + '.new', 'w'), indent=1); os.replace(path + '.new', path)
+
+
+def pack(folder, kind):
+    from PIL import Image
+    sys.argv = ['x', folder, kind]; import pixel_art as pa; add(kind)
+    man = json.load(open(os.path.join(pa.SPR, 'manifest.json')))['units'][kind]; names = man.get('files') or [man['file']]; old = [Image.open(os.path.join(pa.SPR, n)).convert('RGBA') for n in names]
+    was = sum(i.width * i.height for i in old); n0 = len(man['frames']) // 8; fr = pa.frames_of(kind); first, at = {}, 0
+    for a, c, *_ in pa.SETS[kind]: first[a] = [at, c]; at += c
+    for a, (s, c) in man['anims'].items(): assert first.get(a) == [s, c], (a, first.get(a), s, c)      # what is in the game keeps its place
+    px = np.concatenate([np.array(i).reshape(-1, 4) for i in old]); px = px[px[:, 3] == 255][:, :3]; px = np.unique(px, axis=0).astype(np.float32); pal = px[~((np.minimum(px[:, 0], px[:, 2]) > 2.5 * px[:, 1]) & (abs(px[:, 0] - px[:, 2]) < 30))]
+    lie = lambda n: fr[n][0] == 'rot' or fr[n][0] == 'die' and fr[n][1] > 3; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); twin = pa.TWIN.get(kind, {}); pics, new = {}, {}
+    for d in range(8):
+        z = np.load(os.path.join(folder, f'{kind}_{d}.npz'))
+        for k in z.files:
+            v = z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, int(k)] = (im.crop(b), ax - b[0], ay - b[1])
+            if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', d, k, b)
+    key = {}
+    for d in range(8):
+        for f in range(len(fr)):
+            q = (d, twin.get(f, f)); key[d, f] = q
+            if q in pics: continue
+            if q in new: pics[q] = new[q]
+            else: assert f < n0, ('not rendered', d, fr[f]); x, y, w, h, a, b, *p = man['frames'][d * n0 + f]; pics[q] = (old[p[0] if p else 0].crop((x, y, x + w, y + h)), a, b)
+    def shelves(together):      # so many directions at a time, highest first
+        parts, x, y, row, pos, high = [[]], 0, 0, 0, {}, 0
+        for d in range(0, 8, together):
+            for q in sorted((q for q in pics if d <= q[0] < d + together), key=lambda q: -pics[q][0].height):
+                w, h = pics[q][0].size
+                if x + w > W: x, y, row = 0, y + row + 1, 0
+                if y + h > H: parts.append([]); high += y; x = y = row = 0
+                parts[-1].append(q); pos[q] = (x, y, len(parts) - 1); x += w + 1; row = max(row, h)
+        return high + y + row, parts, pos
+    _, parts, pos = min((shelves(k) for k in (1, 2, 4, 8)), key=lambda s: s[0])
+    files, area = [], 0
+    for p, qs in enumerate(parts):
+        im = Image.new('RGBA', (W, max(pos[q][1] + pics[q][0].height for q in qs))); [im.paste(pics[q][0], pos[q][:2]) for q in qs]; files.append(kind + (f'_{p + 1}' if p else '') + '.png'); pa.save_png(im, os.path.join(pa.SPR, files[-1])); area += im.width * im.height; print(files[-1], im.size)
+    cells = [[*pos[key[d, f]][:2], *pics[key[d, f]][0].size, *pics[key[d, f]][1:], pos[key[d, f]][2]] for d in range(8) for f in range(len(fr))]
+    write(os.path.join(pa.SPR, 'manifest.json'), kind, dict(file=files[0], files=files, frames=cells, anims=first, times=pa.TIMES[kind])); print(kind, 'points before and after', was, area, 'x%.2f' % (area / was))
+
+
+if __name__ == '__main__':
+    if A[0] == 'list':
+        sys.argv = ['x', '/tmp', A[1]]; import pixel_art as pa; add(A[1]); n = 0
+        for a, c, *_ in pa.SETS[A[1]]: print(a, n, c, [i for i in range(n, n + c) if i not in pa.TWIN.get(A[1], {})]); n += c
+    elif A[1] == 'pack': pack(A[0], A[2])
+    else:
+        os.environ['FR'] = A[2]; sys.argv = ['x', A[0], A[1]]; os.makedirs(A[0], exist_ok=True); import pixel_art as pa; k, d = A[1].split(':'); add(k); pa.render_dir(k, int(d)); os.path.exists(pa.TMP) and os.remove(pa.TMP); print('done', A[1])

@@ -10,6 +10,7 @@ import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
 import { EYES, FILL, seen } from './eyes.js';
 import { clad } from './cloths.js';
+import { Charge } from './charge.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -32,7 +33,7 @@ export class Bits {
   constructor(renderer, sprites) {
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
-    this.clear();
+    this.clear(); this.great = new Charge(this); // the marks of the great moments: elephants, horses, machines
     owe(Promise.all([[freshJson, BASE + 'bits.json'], [freshJson, 'assets/ui/field.json'], [freshImage, BASE + 'bits.png'], [freshImage, 'assets/ui/field.png']].map(([get, url]) => later(4, (more) => get(url, more))))
       .then(([cells, field, img, marks]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ }));
   }
@@ -179,7 +180,6 @@ export class Bits {
     this.flash('stamp', 0, 7, x, y, 0, 0.62, { alpha: 0.9, low: true });
     for (let k = 0; k < 7; k++) { const a = k * 0.9 + rand(-0.3, 0.3), r = rand(0.25, 0.75); this.chip(k % 3 ? 'pebble' : 'clod', x + Math.cos(a) * r, y + Math.sin(a) * r, 0.02, a, rand(0.1, 0.4), rand(0.9, 1.7)); }
     this.track('crack', x, y, Math.floor(rand(0, 2)), 9);
-    if (this.shakes.length < MAX.shakes) this.shakes.push({ x, y, t: 0, life: 0.26 });
   }
   // A tree (or something as long) comes down from (x, y) towards a: it falls and lies there. No dust (the owner's wish); a few leaves come to the ground beside it.
   crash(x, y, a, len = 1.5) {
@@ -357,7 +357,7 @@ export class Bits {
     if (u.anim === 'build' && u.id % 2) { this.spray(['straw'], 1, x, y, 0.6, a + Math.PI, 0.4); return; } // he ties bamboo: no hammer
     this.stroke(u.anim === 'reap' ? 'forage' : u.anim, x, y, a + Math.PI, u.order && game.byId.get(u.order.id));
   }
-  // Feet, hooves and wheels: dust that trails behind them, thick on bare earth and thin on grass, prints where the ground is bare.
+  // Feet, hooves and wheels: splashes in shallow water, prints where the ground is bare.
   tread(game, u, s) {
     const go = Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y;
     if (go > 1 || u.def.boat) return; if (u.swim) { if (Math.random() < go * 1.2) this.puff(u.x, u.y, 0.4, 'water'); return; }
@@ -373,18 +373,7 @@ export class Bits {
     s.d = 0;
     const [x, y] = spot(big ? 0.2 : wheels ? rand(0.15, 0.6) : horse ? rand(0.15, 0.4) : 0.12, rand(-0.14, 0.14)), ground = on(x, y), bare = ground === T_DIRT;
     if (ground < 0) return;
-    const sky = this.R.weather, dry = sky ? Math.max(0, 1 - (sky.wet || 0) * 1.6) : 1; // soaked earth raises no dust: it goes as the ground grows wet and comes back as it dries
-    if (!big && !wheels && !horse) { // men on foot: a wisp round the ankles, and only where the earth is bare
-      if (ground >= T_WATER) this.puff(x, y, 0.4, 'water'); else if (bare) this.puff(x, y, 0.42 * dry, null, false, { vx: cx * 0.25, vy: cy * 0.25 });
-      return;
-    }
-    if (ground >= T_WATER) { this.puff(x, y, 0.8, 'water'); if (Math.random() < 0.5) this.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.6, 'water'); return; }
-    const pull = u.def.speed * 0.3, more = { vx: cx * pull, vy: cy * pull }, run = Math.min(1, 0.5 + s.run * 0.25); // it thickens as they gather speed
-    s.k = (s.k || 0) + 1;
-    if (bare) {
-      this.puff(x, y, 0.95 * run * dry, null, s.k % 2 === 0 || big, more);
-      this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), 0.85 * run * dry, null, false, more);
-    } else if (s.k % 2 || !horse) this.puff(x, y, (big ? 0.75 : 0.6) * run * dry, null, false, more);
+    if (ground >= T_WATER) { const foot = !big && !wheels && !horse; this.puff(x, y, foot ? 0.4 : 0.8, 'water'); if (!foot && Math.random() < 0.5) this.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.6, 'water'); return; } // splashes. No dust under walking feet, hooves or wheels (the owner's wish, 30 December)
     if (horse && s.run > 1.5 && Math.random() < 0.35) this.spray([bare ? 'clod' : 'turf'], 1, x, y, 0.05, a + Math.PI, 1.1, 0.5); // a divot
   }
 

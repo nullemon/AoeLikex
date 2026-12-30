@@ -1,4 +1,5 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
+import { stir } from './charge.js';
 import { standins } from './standins.js';
 import { bigsiege } from './bigsiege.js';
 import './boats.js'; // first: so that the boats are among the units when paces and portraits are handed on to those who borrow a picture
@@ -411,6 +412,7 @@ export class Sprites {
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
+    if (u) f = stir(u, m, name, start, f); // the last steps of a charge: js/charge.js
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot', anim === 'die' && m.anims.rot ? (name === 'rot' ? f : 0) : -1);
       return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
