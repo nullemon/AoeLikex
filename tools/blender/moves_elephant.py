@@ -21,10 +21,12 @@ SCORE = {
         idle=[0, 1, 2, 3, 2, 1], walk=list(range(8)), attack=['g0', 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 'g0', 'g0'],
         guard=[0, 1, 2, 1], attack2=['g0', 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 'g0', 'g0'], hurt=[0, 0, 1], die=list(range(8)), rot=list(range(5))),
 }
-SCORE['naiki'] = {k: v for k, v in SCORE['warelephant'].items() if k not in ('die', 'rot')}      # she is led away, never struck down
+# the three moments of a blow: `rush`, the walk of the last steps with head, trunk and ears raised (`lift`: half way there, at the first and the fifth step), and `wind`, the shaking and coming to rest after it. js/charge.js calls them.
+SCORE['elephant'].update(lift=[0, 1], rush=list(range(8)), wind=[0, 1, 2, 3, 4, 4]); SCORE['warelephant'].update(lift=[0, 1], rush=list(range(8)), wind=[0, 1, 3]); BLOW['elephant'] = .80; BLOW['warelephant'] = .42
+SCORE['naiki'] = {k: v for k, v in SCORE['warelephant'].items() if k not in ('die', 'rot', 'lift', 'rush', 'wind')}      # she is led away, never struck down
 PICTURES = {}
 for _k, _s in SCORE.items():
-    SETS[_k] = [(a, len(q), '', None) for a, q in _s.items()]; TIMES[_k] = dict(BLOW); seen, _p, _f = {}, [], 0; TWIN[_k] = {}
+    SETS[_k] = [(a, len(q), '', None) for a, q in _s.items()]; TIMES[_k] = {**{a: v for a, v in BLOW.items() if a in _s}, **({'wind': BLOW[_k]} if 'wind' in _s else {})}; seen, _p, _f = {}, [], 0; TWIN[_k] = {}
     _g = sum(len(q) for a, q in list(_s.items())[:list(_s).index('guard')])
     for a, q in _s.items():
         for c in q:
@@ -67,7 +69,7 @@ def gore(k):
             body(x=-.12, pitch=-3, crouch=.03, feet=feet(FR=(-.02, -.02, .06, 14)), up=('FR',), neck=2, head=0, turn_=-6, ear=44, swing=-8, tail=20, nose=mixed(CURL, TUCK, .6)),
             body(x=-.20, pitch=1, crouch=.06, feet=feet(FR=(.10, -.02, .13, 22)), up=('FR',), neck=-15, head=-14, turn_=-9, ear=50, swing=-10, tail=30, nose=TUCK),
             body(x=.04, pitch=4, crouch=.05, feet=feet(FR=(.34, -.02, .05, -6)), up=('FR',), neck=-18, head=-10, turn_=-4, ear=20, swing=0, tail=36, nose=TUCK),
-            body(x=.30, pitch=5, crouch=.06, feet=feet(FR=(.40, -.02, 0, 0), RL=(-.06, .02, 0, 18), RR=(.08, -.02, 0, 10)), neck=-10, head=4, turn_=2, ear=0, tail=30, swing=6, nose=mixed(TUCK, (30, 10, 10, 10, 10, 10), .3)),
+            body(x=.36, pitch=10, crouch=.13, feet=feet(FR=(.42, -.02, 0, 0), RL=(-.06, .02, 0, 22), RR=(.08, -.02, 0, 14)), neck=-24, head=2, turn_=2, ear=-6, tail=44, swing=6, nose=TUCK),      # the lowest point: all the weight lies on the forelegs
             body(x=.27, pitch=0, crouch=.02, feet=feet(FR=(.40, -.02, 0, 0), RL=(-.06, .02, 0, 14)), neck=10, head=24, turn_=12, ear=30, tail=12, swing=22, nose=(46, 30, 24, 10, -6, -16)),
             body(x=.08, pitch=1, crouch=.03, feet=feet(FR=(.16, -.02, .07, 12)), up=('FR',), neck=4, head=9, turn_=2, ear=36, tail=8, swing=6, nose=mixed((46, 30, 24, 10, -6, -16), CURL, .6))][k]
 
@@ -79,7 +81,7 @@ def stamp(k):
             body(x=-.12, pitch=3, crouch=.10, feet=feet(), neck=-6, head=6, turn_=4, ear=30, tail=16, swing=-6, nose=mixed(CURL, TRUMPET, .35)),
             body(x=-.20, pitch=-17, crouch=.06, feet=feet(**F(.10, .42, 40)), up=W, neck=12, head=16, turn_=6, ear=46, tail=34, nose=TRUMPET),
             body(x=-.04, pitch=-8, crouch=.05, feet=feet(**F(.18, .22, 6)), up=W, neck=2, head=4, turn_=0, ear=30, tail=30, swing=-10, nose=(48, 30, 20, 14, 0, -10)),
-            body(x=.12, pitch=6, crouch=.08, feet=feet(**F(.20, 0, 0)), neck=-14, head=-14, turn_=-6, ear=-4, tail=10, swing=-34, nose=(10, -4, 2, 14, 24, 24)),
+            body(x=.15, pitch=11, crouch=.125, feet=feet(**F(.20, 0, 0)), neck=-19, head=-8, turn_=-6, ear=-8, tail=6, swing=-34, nose=(16, 2, 8, 22, 30, 28)),
             body(x=.12, pitch=3, crouch=.05, feet=feet(**F(.20, 0, 0)), neck=-6, head=-4, turn_=15, ear=24, tail=18, swing=62, nose=(18, 6, 8, 10, 8, 4)),
             body(x=.02, pitch=1, crouch=.03, feet=feet(FL=(.18, .02, 0, 0), FR=(.05, -.02, .08, 14)), up=('FR',), neck=0, head=2, turn_=2, ear=34, tail=12, swing=14, nose=mixed((18, 6, 8, 10, 8, 4), CURL, .7))][k]
 
@@ -92,6 +94,22 @@ def brace(k, second):
     q = (0, .6, 1, .2, 0, 0, 0)[k]; s = (0, -10, -20, -46, 20, 52, 10)[k]
     return body(x=-.04 - .04 * q, y=-.03 + .06 * q, roll=1.5 * q - 1.5 * (1 - q), pitch=-2.5 * q + (2 if k == 3 else 0), crouch=.02 + (.03 if k == 3 else 0), feet=feet(FR=(-.06 + .10 * q, -.02, .20 * q if k < 3 else 0, 40 * q if k < 3 else 0)), up=('FR',) if k in (1, 2) else (), neck=4 + 4 * q, head=4 + 8 * q, turn_=s * .25, ear=(0, 40, 48, 8, 26, 40, 34)[k], tail=(0, 10, 20, 30, 12, 6, 10)[k],
                 swing=s, nose=(None, mixed(CURL, TRUMPET, .4), mixed(CURL, TRUMPET, .85), (22, 10, 10, 14, 14, 8), (14, 4, 6, 12, 18, 20), (10, 4, 8, 16, 24, 26), mixed((10, 4, 8, 16, 24, 26), CURL, .7))[k])
+
+
+def rush(k):
+    """The last steps before the enemy: the legs walk on as ever, head and trunk go up, the ears stand out like sails, the tail is stiff."""
+    p = elephant.walk(k / 8); b = math.sin(4 * math.pi * (k / 8 - .1)); p.update(neck=13 + 2 * b, head=17 - 3 * b, turn_=p['turn_'] * .5, ear=47 + 5 * b, swing=.35 * p['swing'], tail=36 + 4 * b, nose=tuple(a + 4 * math.sin(4 * math.pi * k / 8 - q * .6) for q, a in enumerate(TRUMPET))); return p
+
+
+def lift(k):
+    """Half way from the walk to the rush, at its first and its fifth step."""
+    a, b = elephant.walk(k / 2), rush(4 * k); return {**a, **{q: mix(a[q], b[q], .5) for q in ('neck', 'head', 'turn_', 'ear', 'swing', 'tail', 'nose')}}
+
+
+def shake(k):
+    """After the blow it shakes its head from side to side, the ears clap, the trunk swings after them; then the ears fall and it stands."""
+    s = (-1, 1, -.62, .25, 0)[k]; q = (0, .25, .5, .8, 1)[k]
+    return body(x=.03 * (1 - q), y=.030 * -s, roll=2.4 * -s, pitch=1.5 * (1 - q), crouch=.03 - .02 * q, feet=feet(), neck=mix(-7, -2, q), head=mix(-6, 0, q), turn_=24 * s, ear=(50, 16, 44, 8, 2)[k], swing=(18, -52, 46, -20, 6)[k], tail=(26, 10, 22, 8, 4)[k], nose=mixed((4, 2, 8, 14, 22, 26), REST_NOSE, q))
 
 
 def hurt(k):
@@ -134,6 +152,8 @@ def spearman(anim, k, tilt):
     if anim == 'walk': b = math.sin(4 * math.pi * k / 8); s = math.sin(2 * math.pi * (k / 8 - .12)); return P(aR=(26, 24, -20), eR=66, ax=(.14 + .04 * b, -.10, 1), aL=(34, 10, -30), eL=48, sp=5 + 3 * b, sr=-3.5 * s, sy=5 * s, hy=-5 * s, **WIDE)
     if anim == 'guard': return up(**(up() and ({}, half, {**jab, 'sp': 16 - tilt})[k]))
     if anim == 'hurt': return up(sp=(-16, -6)[k], sr=(8, 3)[k], sy=(-30, -24)[k], head=(-14, -6)[k], oR=(-.02, -.30, .98), ax=(.70, -.30, .30), aL=(70, 50, -10), eL=30)
+    if anim in ('rush', 'lift'): return up(sp=8 + 2 * math.sin(math.pi * k) - tilt, **{**dict(oR=(-.04, -.28, .98), ax=(.84, -.22, .12)), 'sy': -30, 'hy': 24}) if anim == 'rush' else spearman('walk', 4 * k, tilt)
+    if anim == 'wind': q = (0, .15, .35, .75, 1)[k]; return up(sp=mix(12, 1, q) - tilt, sr=(5, -5, 3, 0, 0)[k], sy=mix(-10, 4, q), hy=mix(6, -8, q), oR=mixed((.12, -.32, .92), (.16, -.30, .84), q), ax=mixed((.76, -.40, -.30), (.14, -.10, 1), q), aL=(48, 12, -26), eL=36)
     if anim == 'attack': return up(**[{}, {**back, 'sy': -34}, back, back, {**half, 'sp': 16 - tilt}, jab, half][k])
     return up(**[{}, back, dict(oR=(.06, -.28, .84), ax=(.70, -.25, .50), sp=8 - tilt, aL=(66, 6, -10), eL=20), dict(oR=(-.10, -.28, .98), ax=(.84, -.24, -.10), sp=2 - tilt, sy=-34, hy=26, aL=(60, 8, -14), eL=26), {**half, 'sp': 20 - tilt, 'head': -8}, {**jab, 'ax': (.46, -.74, -.50), 'sy': 10, 'hy': -34}, half][k])
 
@@ -145,6 +165,9 @@ def driver(anim, k, tilt):
     if anim == 'walk': b = math.sin(4 * math.pi * k / 8); s = math.sin(2 * math.pi * (k / 8 - .12)); return base(sp=9 + 3 * b, sr=-3 * s, oR=(.28, -.17, .75 + .012 * b))
     if anim == 'guard': return base(**(dict(oR=(.22, -.22, .90), ax=(.60, 0, .80)), dict(oR=(.28, -.20, .84), ax=(.75, 0, .60)), dict(oR=(.33, -.16, .78), ax=(.90, .05, .30)))[k], sr=(2, 0, -2)[k])
     if anim == 'hurt': return base(sp=(-16, -4)[k], sr=(6, 2)[k], head=(-12, 0)[k], oR=(.14, -.32, .92), ax=(.3, -.3, .9), aL=(70, 6, -10), eL=12)
+    if anim == 'rush': b = math.sin(4 * math.pi * k / 8); return base(sp=-2 + 2 * b - tilt, oR=(.10, -.22, 1.10), ax=(.45, -.05, .9), aL=(52, 8, -14), eL=14)      # leans back, goad high
+    if anim == 'lift': return base(sp=5 - tilt, oR=(.20, -.20, .94), ax=(.70, 0, .70))
+    if anim == 'wind': q = (0, .2, .45, .8, 1)[k]; return base(sp=mix(20, -3, q) - tilt, sr=(4, -4, 3, 0, 0)[k], head=mix(-8, 4, q), oR=mixed((.34, -.16, .80), (.14, -.24, .92), q), ax=mixed((.95, 0, .10), (.45, -.1, .9), q), aL=(mix(60, 40, q), 8, -14), eL=mix(8, 26, q))      # thrown forward, he sits up again
     if anim == 'attack': return base(**[{}, dict(oR=(.05, -.24, 1.12), ax=(-.10, -.10, 1), sp=2 - tilt), dict(oR=(0, -.24, 1.16), ax=(-.30, -.10, .9), sp=0 - tilt), dict(oR=(.20, -.22, 1.10), ax=(.70, 0, .70), sp=8 - tilt), dict(oR=(.36, -.18, .96), ax=(1, 0, .05), sp=20 - tilt), dict(oR=(.34, -.18, .92), ax=(1, 0, .15), sp=10 - tilt), dict(oR=(.26, -.21, .90), ax=(.70, 0, .65), sp=9 - tilt)][k])
     return base(**[{}, dict(sp=12 - tilt), dict(sp=12 - tilt, aL=(66, 6, -10), eL=6, oR=(.30, -.10, .90), ax=(.60, .1, .8)), dict(sp=2 - tilt, oR=(.24, -.20, .96), ax=(.4, 0, .9)), dict(sp=17 - tilt, head=-6, oR=(.34, -.16, .80), ax=(.95, 0, .10)), dict(sp=10 - tilt, oR=(.32, -.28, .86), ax=(.8, -.5, .2)), dict(oR=(.25, -.21, .88), ax=(.65, 0, .72))][k])
 
@@ -160,8 +183,10 @@ def bow(q): return P(**{**_B, **q, **FEET})
 
 def archer(anim, k, first, tilt, up=0):
     """first: whether this man shoots in the first kind of attack or in the second; between his shots he picks his next mark. Returns pose and turn on his feet."""
-    if anim in ('idle', 'walk'):
-        s = -1 + 2 * k / (5 if anim == 'idle' else 7); w = anim == 'walk'; b = math.sin(4 * math.pi * k / 8) if w else 0; r = math.sin(2 * math.pi * (k / 8 - .12)) if w else s
+    if anim == 'lift': anim, k = 'walk', 4 * k
+    if anim == 'wind': return dict(bend((.05, .15, 0, .1, 0)[k]), sr=(5, -5, 3, 0, 0)[k]), (0 if first else 22) + (0, 3, 2, 1, 0)[k]
+    if anim in ('idle', 'walk', 'rush'):
+        s = -1 + 2 * k / (5 if anim == 'idle' else 7); w = anim != 'idle'; b = math.sin(4 * math.pi * k / 8) if w else 0; r = math.sin(2 * math.pi * (k / 8 - .12)) if w else s
         return P(armL=1, oL=(.18, .215, .60 + .01 * b), vL=(-.7, .5, -.6), aR=(18, 16, -14), eR=34, ax=(.16, .05, 1), sp=3 + 2.5 * b, sr=-3 * r, hy=(0 if w else (26, 18, 4, -12, -24, -26)[k] * (1 if first else -1)), sy=(0 if w else 6 * s), **FEET), 0
     turn = 0 if first else 22
     if anim == 'hurt': return bow(dict(NOCKED, sp=(-14, -3)[k], sr=(9, 4)[k], head=(-12, 0)[k])), turn
@@ -196,7 +221,7 @@ def pose(M, f_anim, i, n, d):
     M.lines = []; F = Matrix.Rotation(R(-45 * d), 4, 'Z'); rot = k if anim == 'rot' else -1; dead = anim in ('die', 'rot'); step_ = 7 if anim == 'rot' else k; tilt = 0
     if kind == 'elephant':
         b = M.beasts[0][0]; tower = who in ('warelephant', 'naiki'); b.root.matrix_basis = F @ Matrix.Scale(b.scale, 4)
-        p = fall(step_) if dead else idle(k) if anim == 'idle' else elephant.walk(k / 8) if anim == 'walk' else guard(k) if anim == 'guard' else hurt(k) if anim == 'hurt' else brace(k, anim == 'attack2') if tower else gore(k) if anim == 'attack' else stamp(k)
+        p = fall(step_) if dead else idle(k) if anim == 'idle' else elephant.walk(k / 8) if anim == 'walk' else guard(k) if anim == 'guard' else hurt(k) if anim == 'hurt' else rush(k) if anim == 'rush' else lift(k) if anim == 'lift' else shake(k) if anim == 'wind' else brace(k, anim == 'attack2') if tower else gore(k) if anim == 'attack' else stamp(k)
         b.show(rot); tilt = p.get('pitch', 0) * .8
         for _ in range(9):      # the trunk curls out of the way of the ground
             b.pose(**p); bpy.context.view_layer.update()
