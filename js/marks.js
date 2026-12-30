@@ -11,6 +11,9 @@ const TONES = { white: null, gran: [0.86, 0.79, 0.68], brick: [0.80, 0.62, 0.50]
 const rand = (a, b) => a + Math.random() * (b - a), ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 export const LEAN = 0.5, CRASH = 0.72; // seconds: a house leans before it gives way; then it comes down
 const FALLEN = LEAN + CRASH, FLAME = 0.295;
+// A wall of brick or stone falls in its own way (tools/blender/wallfall.py): blow, bulge, then course by course. MASONRY: is ruin or building r such a wall, of age a; WALLFALL: how long it takes; TORN: when its neighbours show their broken ends.
+export const WALLFALL = 1.8; const TORN = 0.70, STONES = { 2: 'brick', 3: 'gran', 4: 'red', 5: 'dark' };
+export const masonry = (r, a = r.age) => r.type === 'wall' && !!STONES[a];
 // Where the holes were cut (holes.py), in tiles from the middle: along the wall, and how high. L: the face on the left of the picture (towards +y), R: the one on the right (+x).
 const PLACES = { 1: [0.62, 0.80], 2: [0.44, 0.52], 3: [0.62, 0.80], 4: [0.62, 0.74], 5: [0.62, 0.80] }, GATES = { 1: 0.55, 2: 0.62, 3: 0.86, 4: 0.78, 5: 0.74 };
 const ROCK = { 1: 'cane', 2: 'brick', 3: 'gran', 4: 'red', 5: 'dark' };
@@ -31,7 +34,7 @@ export class Marks {
     this.whole({ img: this.img, sx: 0, sy: 0, sw: 1, sh: 1, ax: 0, ay: 0 }, { sw: 1, sh: 1, ax: 0, ay: 0 });
   }
   lamp(S) { let L = this.lamps[S]; if (!L) { L = this.lamps[S] = document.createElement('canvas').getContext('2d'); L.canvas.width = L.canvas.height = S; L.clearRect(0, 0, 1, 1); } return L; }
-  clear() { this.smoke = []; this.rocks = []; this.prints = []; this.lights = []; this.seeps = []; this.jobs = []; this.holes = new WeakMap(); this.vents = new WeakMap(); this.lit0 = new WeakMap(); this.next = new WeakMap(); this.clock = 0; this.n = 0; }
+  clear() { this.smoke = []; this.rocks = []; this.prints = []; this.lights = []; this.seeps = []; this.jobs = []; this.holes = new WeakMap(); this.vents = new WeakMap(); this.lit0 = new WeakMap(); this.next = new WeakMap(); this.clock = 0; this.n = 0; this.ways = new WeakMap(); this.was = new WeakMap(); this.shown = new WeakMap(); this.last = new Map(); this.holds = new Map(); this.fell = []; }
 
   // ---------------------------------------------------------------- pictures
   cell(name, n) { const c = this.cells[name] && this.cells[name][n]; return c && { img: this.img, sx: c[0], sy: c[1], sw: c[2], sh: c[3], ax: c[4], ay: c[5], pixel: 2 }; }
@@ -49,7 +52,7 @@ export class Marks {
   }
 
   // ---------------------------------------------------------------- what starts
-  puff(x, y, o) { if (this.smoke.length < MAX.smoke) this.smoke.push({ x, y, z: 0, vx: 0, vy: 0, vz: 0, drag: 3, at: this.clock, life: 2, size: 1, alpha: 0.9, tone: 'white', k: this.n++ % 6, ...o }); }
+  puff(x, y, o) { if (this.smoke.length < MAX.smoke + (o.wall ? 50 : 0) /* the smoke of the guns must not swallow the dust of the wall they bring down */) this.smoke.push({ x, y, z: 0, vx: 0, vy: 0, vz: 0, drag: 3, at: this.clock, life: 2, size: 1, alpha: 0.9, tone: 'white', k: this.n++ % 6, ...o }); }
   light(x, y, z, k, size, more) { if (this.lights.length >= MAX.lights) this.lights.shift(); this.lights.push({ x, y, z, k, size, at: this.clock, hold: 0.05, fade: 0.075, pool: this.lights.filter((l) => l.pool).length < MAX.pools, ...more }); }
   // Marks on the ground: one at the same place is renewed, not laid double.
   print(kind, x, y, d, life, more) {
@@ -107,7 +110,7 @@ export class Marks {
   }
   // A building gives way (event `collapse`, js/bits.js, crumble): first it leans and dust runs out of it, then it comes down.
   fall(game, ev, tone) {
-    if (!this.cells) return false; const h = ev.size * 0.45, kind = ROCK[Math.min(5, Math.max(1, ev.age || 1))], fort = /^(wall|gate|tower|fort|town)/.test(ev.what), wood = !fort && kind === 'cane', dust = kind === 'cane' ? 'earth' : kind === 'red' || kind === 'brick' ? kind : 'gran';
+    if (!this.cells) return false; if (masonry({ type: ev.what }, ev.age) && ev.built !== false) return this.wallDust(game, ev); const h = ev.size * 0.45, kind = ROCK[Math.min(5, Math.max(1, ev.age || 1))], fort = /^(wall|gate|tower|fort|town)/.test(ev.what), wood = !fort && kind === 'cane', dust = kind === 'cane' ? 'earth' : kind === 'red' || kind === 'brick' ? kind : 'gran';
     for (let k = 0; k < 6 + ev.size * 4; k++) { const s = rand(-1, 1) * h, onX = Math.random() < 0.5; this.puff(ev.x + (onX ? h : s), ev.y + (onX ? s : h), { z: rand(0.5, 0.7 + ev.size * 0.35), vz: -0.7, vx: onX ? 0.3 : 0, vy: onX ? 0 : 0.3, at: this.clock + rand(0, 0.3), life: rand(0.7, 1.2), size: rand(0.35, 0.6), alpha: 0.75, tone: dust }); } // it trickles from the joints
     this.jobs.push({ at: this.clock + LEAN + 0.14, run: () => {
       const n = 8 + ev.size * 6, m = Math.min(44, 14 + ev.size * 9);
@@ -117,6 +120,66 @@ export class Marks {
       if (this.R.burning.has(ev.x + ',' + ev.y)) this.light(ev.x, ev.y, 0.5, 0.5, 0.8 + ev.size * 0.2, { hold: 0.1, fade: 0.22 }); // its fire flares up under the beams
     } });
     return true;
+  }
+
+  // ---------------------------------------------------------------- a wall of brick or stone comes down
+  // Which way a fallen wall ran, 0 along x, 1 along y: from the walls, gates and fallen walls beside it. Asked once, while they still stand.
+  wayOf(r) {
+    let w = this.ways.get(r); if (w !== undefined) return w; const R = this.R, g = R.game, i = Math.floor(r.x), j = Math.floor(r.y), at = (a, b) => g.wallAt(i + a, j + b, r.owner) || g.ruins.some((q) => q !== r && /^(wall|gate)/.test(q.type) && Math.abs(q.x - i - a - 0.5) < (q.w || 1) / 2 && Math.abs(q.y - j - b - 0.5) < (q.h || 1) / 2);
+    w = !at(-1, 0) && !at(1, 0) && (at(0, -1) || at(0, 1)) ? 1 : 0; this.ways.set(r, w); return w;
+  }
+  // What the one who looks saw last of a wall that is hurt (js/render.js, house), so that its fall begins with that.
+  saw(e, look, bad) { if (e.hp >= e.maxHp && !this.last.size) return; const q = this.last.get(e.id); if (q) { q.look = look; q.bad = bad; } else { if (this.last.size > 400) this.last.clear(); this.last.set(e.id, { look, bad }); } }
+  // Its neighbours stand whole until it has gone from between them. Null or a set of tiles, for js/render.js, joins.
+  held() { if (!this.holds.size) return null; for (const [k, t] of this.holds) if (t < this.clock || t > this.clock + 2) this.holds.delete(k); return this.holds; }
+  wallDust(game, ev) {
+    const kind = STONES[ev.age], q = { type: 'wall', x: ev.x, y: ev.y, owner: ev.owner }, way = this.wayOf(q), at = (u, v) => (way ? [ev.x + v, ev.y + u] : [ev.x + u, ev.y + v]), go = (u, v) => (way ? { vx: v, vy: u } : { vx: u, vy: v }), N = game.map.size;
+    this.holds.set(Math.floor(ev.y) * N + Math.floor(ev.x), this.clock + TORN); this.fell.push({ x: ev.x, y: ev.y, way, id: ev.id, at: this.clock }); if (this.fell.length > 12) this.fell.shift();
+    const dust = (u, v, o, a = 0, b = 0) => this.puff(...at(u, v), { tone: kind, wall: 1, ...go(a, b), ...o }), stone = (u, v, z, a, b, up) => { const w = go(a, b); this.rock(kind, ...at(u, v), z, Math.atan2(w.vy, w.vx), Math.hypot(w.vx, w.vy), up); };
+    for (const p of this.smoke) if (Math.abs(p.x - ev.x) < 1 && Math.abs(p.y - ev.y) < 1 && !p.wall) { p.alpha *= 0.3; p.size *= 0.7; } // the dust of the ball itself must not hide how the face cracks
+    // the blow: stones jump out of the face, dust bursts from every joint
+    for (let k = 0; k < 9; k++) stone(rand(-0.4, 0.4), 0.48, rand(0.5, 1.3), rand(-0.9, 0.9), rand(0.5, 2.4), rand(0.2, 2.2));
+    for (let k = 0; k < 9; k++) dust(rand(-0.45, 0.45), 0.46, { z: rand(0.35, 1.25), vz: rand(-0.4, 0.4), at: this.clock + rand(0.16, 0.4), life: rand(0.4, 0.7), size: rand(0.16, 0.34), alpha: rand(0.4, 0.7), front: 18 }, rand(-0.4, 0.4), rand(0.6, 2.2));
+    for (let k = 0; k < 6; k++) dust(rand(-0.45, 0.45), rand(-0.3, 0.3), { z: 1.35, vz: rand(0, 0.5), at: this.clock + rand(0.02, 0.25), life: rand(0.6, 1), size: rand(0.3, 0.55), alpha: 0.6, front: 18 });
+    for (let k = 0; k < 6; k++) dust(rand(-0.48, 0.48), 0.5, { z: rand(0.6, 1.2), vz: -0.9, at: this.clock + rand(0.2, 0.5), life: rand(0.5, 0.9), size: rand(0.25, 0.45), alpha: 0.6, front: 18 }, 0, 0.25); // it trickles where the face bulges
+    // the mass strikes the ground: the dust is pressed out low to both sides, rolls on, and thins
+    for (let k = 0; k < 44; k++) { // widest along the wall, for there it is held on one side; what is far out is small and thin
+      const s = k % 5 < 3 ? 1 : -1, w = rand(-1, 1), v = rand(0.3, 1) * (1 - 0.45 * w * w); dust(w * 0.5, s * rand(0.35, 0.6), { z: rand(0.02, 0.14), vz: rand(0, 0.22), drag: rand(1.1, 1.9), at: this.clock + rand(0.58, 1.3), life: rand(1.6, 3), size: rand(0.7, 1.55), alpha: rand(0.36, 0.7), tone: k % 5 ? kind : 'gran', front: s > 0 ? 16 : 0 }, w * 3.6, s * v * 3.2);
+    }
+    for (let k = 0; k < 8; k++) dust(rand(-0.5, 0.5), rand(-0.3, 0.3), { z: rand(0.4, 0.9), vz: rand(0.2, 1.1), at: this.clock + rand(0.55, 0.95), life: rand(0.9, 1.6), size: rand(0.7, 1.2), alpha: rand(0.25, 0.45), front: 14 }, rand(-0.4, 0.4), rand(-0.3, 0.6)); // and some goes up where it stood
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) dust(s * 0.55, rand(-0.3, 0.45), { z: rand(0.3, 1.2), vz: -0.3, at: this.clock + TORN - 0.08 + rand(0, 0.1), life: rand(0.6, 1), size: rand(0.5, 0.8), alpha: 0.75, front: 18 }, 0, 0.2); // over the ends that tear
+    this.jobs.push({ at: this.clock + 0.78, run: () => {
+      for (let k = 0; k < 12; k++) { const s = k % 4 ? 1 : -1; stone(rand(-0.6, 0.6), s * rand(0.5, 0.8), rand(0.15, 0.5), rand(-1, 1), s * rand(0.6, 2.6), rand(0.4, 1.8)); }
+      for (const [u, v] of [[-0.3, 1.0], [0.45, 0.85], [0, -0.95]]) this.print('grit_' + kind, ...at(u, v), u > 0 ? 1 : 0, 170);
+    } });
+    return true;
+  }
+  // The outline of what was seen last, as a way to clip by: where the wall was broken off already, or ran out in steps, nothing stands up again. f: that picture
+  edgeOf(f) {
+    const w = Math.ceil(f.sw / f.pixel), c = (this.probe2 ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true })), h = f.sh; c.canvas.width = w; c.canvas.height = h; c.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, w, h);
+    const d = c.getImageData(0, 0, w, h).data, p = new Path2D(), x0 = -f.ax / f.pixel, low = -14, tops = []; for (let i = 0; i < w; i++) { let j = 0; while (j < h && d[(j * w + i) * 4 + 3] < 200) j++; tops.push(j < h ? Math.min(low, (j - f.ay) / f.pixel) : low); }
+    p.moveTo(-400, 300); p.lineTo(-400, low); for (let i = 0; i < w; i++) { const y = Math.min(tops[Math.max(0, i - 1)], tops[i], tops[Math.min(w - 1, i + 1)]) - 1; p.lineTo(x0 + i, y); p.lineTo(x0 + i + 1, y); } p.lineTo(400, low); p.lineTo(400, 300); p.closePath(); return p;
+  }
+  // Fallen wall r, r.t seconds after it was lost, and later as the heap it leaves. left: how much of it is still to be seen. False: its pictures are not there yet
+  wallFalls(ctx, r, left) {
+    const R = this.R, S = R.sprites, s = S.stagesOf(r), times = s && s.m.times; if (!this.cells) return false;
+    const stands = () => { if (r.t >= WALLFALL) return; const g = this.shown.get(r) || S.building('wall', r.owner, this.wayOf(r) ? 12 : 3, r.age); if (g && g.img) R.blit(ctx, g, r.sx, r.sy); }; // its pictures are still on their way (struck down at one blow): until then it stands
+    if (!times) { if (!s) stands(); return !s; }
+    const n = times.length, way = this.wayOf(r) * n, T = Math.max(0, r.t + (this.part || 0)), pic = (i) => { const g = S.fallAt(r, way + i); if (g) this.shown.set(r, g); return g || this.shown.get(r); }; // in a great battle a picture may come a moment later (js/sprites.js, tintFrame): then the last one is shown once more, never nothing
+    if (T >= WALLFALL) { const g = pic(n - 1); if (!g) return false; ctx.globalAlpha = left; R.blit(ctx, g, r.sx, r.sy); ctx.globalAlpha = 1; R.weathering.ruin(ctx, r, left, way ? 1 : 0); this.was.delete(r); return true; }
+    let q = this.was.get(r); if (!q) { const k = this.fell.find((f) => Math.abs(f.x - r.x) + Math.abs(f.y - r.y) < 0.1), l = (k && this.last.get(k.id)) || null, e = { type: 'wall', owner: r.owner, style: r.age, def: BUILDINGS.wall }, f = l && ((l.bad && S.hurt(e, l.look, l.bad)) || S.building('wall', r.owner, l.look, r.age)); this.was.set(r, q = { f, bad: l && l.bad === 2, edge: f && f.img && (l.bad || l.look > 15) ? this.edgeOf(f) : null }); if (k) this.last.delete(k.id); }
+    const V = q.bad ? T + 0.42 * (1 - T / WALLFALL) : T; let i = 0; while (i < n - 1 && times[i + 1] <= V) i++; const g = pic(i); if (!g) { stands(); return true; } // broken already, it has no crest left to shake: it gives way at once
+    if (q.edge && T < 1) { ctx.save(); ctx.translate(r.sx, r.sy - Math.max(0, T - 0.6) * 160); ctx.clip(q.edge); ctx.translate(0, Math.max(0, T - 0.6) * 160); }
+    const x = q.edge && T < 1 ? 0 : r.sx, y = q.edge && T < 1 ? 0 : r.sy; R.blit(ctx, g, x, y); if (q.edge && T < 1) ctx.restore();
+    const fade = q.bad ? 0.22 : 0.12; if (q.f && T < fade) { ctx.globalAlpha = 1 - T / fade; R.blit(ctx, q.f, r.sx, r.sy); ctx.globalAlpha = 1; }
+    return true;
+  }
+  // The stones that rolled before the foot of the next piece of wall lie in front of it, though it stands nearer. Is there such a piece?
+  spills(r) { return !!this.cells && r.t > TORN && !!this.R.game.wallAt(Math.floor(r.x) + (this.wayOf(r) ? 0 : 1), Math.floor(r.y) + (this.wayOf(r) ? 1 : 0), r.owner); }
+  spill(ctx, r, left) {
+    const g = this.shown.get(r), d = this.wayOf(r) ? -1 : 1; if (!g) return; ctx.save(); ctx.beginPath(); // the ground before its face
+    ctx.moveTo(r.sx - d * 3, r.sy + 4); ctx.lineTo(r.sx + d * 70, r.sy + 40); ctx.lineTo(r.sx + d * 70, r.sy + 110); ctx.lineTo(r.sx - d * 60, r.sy + 110); ctx.lineTo(r.sx - d * 60, r.sy + 34); ctx.closePath(); ctx.clip();
+    ctx.globalAlpha = left; this.R.blit(ctx, g, r.sx, r.sy); ctx.restore();
   }
 
   // ---------------------------------------------------------------- one frame
