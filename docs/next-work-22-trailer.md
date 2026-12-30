@@ -75,3 +75,15 @@ The three ink pictures go into the features film.
 - **The wall** (cracks, bulge, fall, dust, a heap of bricks, no flames on stone) is being made new in the game by the main account and comes with one of the next versions. Film 0:47, 0:52 and 0:55 last, after that.
 - Order of work: (1) a rough cut of stills and opening clips **with the whole score and the voices**: push it as `docs/trailers/trailer-rough.mp4` (small, 960x540) and stop for the owner's word; (2) then film; (3) then the finished film as `docs/trailers/trailer.mp4`.
 - Before each push, look at the film four pictures a second from beginning to end, and go through the list of 19 faults above: write for each "gone" or "still there".
+
+## The rough cut, checked (30 December, 20:35 UTC)
+Good: gate, city, riders in the rain, conch, flag, ride, elephant in one line; ride and elephant go over into the game; one score, no hole, no sound cut off. The length and the order stay. **When the owner has said yes to it, film with these corrections:**
+1. **0:30 to 0:34.5 is too wide and stands too long.** Three pictures instead of one: both armies wide (1.5 s); near on the commander, a hero with his glow, at the front of his men, as he raises his weapon: "Prahaar!" (1.5 s); near along the row of our men and beasts as all answer: "Hamla!" (1.5 s).
+2. **0:34.5 to 0:37.5:** the camera beside the first riders, a horse at least 1/5 of the height; then up.
+3. **0:41.5 to 0:47:** nearer by half; between the volleys the second rank steps forward. The full second with nobody standing stays.
+4. The words "Lead the charge" stand on horses and cannot be read: put them on the free land, a little larger. "69 battles, 16 legends" likewise.
+5. **0:47.5 to 0:59.5:** gun, wall, gap, riders, elephant are one place: the same wall, the same light, evening rain from the gap on. No flames on stone. Wait for the new wall.
+6. **0:59.5 to 1:04:** each of the six pictures needs one thing that moves strongly. Boats: one breaks. Heroes: none with a cloth on the lance in front. Camels: at least eight, near, they fire.
+7. Village (0:06): by the new age of Version 113, it runs outwards from the hall.
+8. The name at the end 1 second shorter.
+Boats without flags come with one of the next versions; film those shots last.
