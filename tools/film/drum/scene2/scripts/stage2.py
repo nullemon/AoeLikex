@@ -7,11 +7,18 @@ import kit, blow, common, skin, hair, fabric, gun, world, men, cloth, mh
 who=(sys.argv[1:] or ['gunner'])[0]; C=men.MEN[who]; t0=time.time(); bpy.ops.wm.open_mainfile(filepath=common.TMP+who+'_1.blend',use_scripts=False)
 sc=bpy.context.scene; I=json.loads(sc['info']); B=json.loads(sc['bones']); L=I['L']; G=I['G']; M=np.array(I['head']); zw=I['zw']; H=M[:3,:3]
 at=lambda p: M[:3,:3]@np.asarray(p,float)+M[:3,3]
+TM=os.environ.get('T'); SM=None
+if TM: import anim; SM=anim.state(who,float(TM)); C={**C,'shape':{**C['shape'],'targets':{**C['shape']['targets'],**SM['shape']}}}      # one moment of the film
 # the face may have been changed since the cloth was simulated: put the new shape through the same pose
 v0=mh.shape(**C['shape']); bo=bpy.data.objects['body']; bo.hide_viewport=False; cloth.put(bo,v0[:13380]); bo.data.attributes['rest'].data.foreach_set('vector',v0[:13380].astype('f').ravel())
 for m in list(bo.modifiers):
     if m.type!='ARMATURE': bo.modifiers.remove(m)
-bpy.data.objects['rig'].hide_viewport=False; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); ev=bo.evaluated_get(dg).to_mesh(); a_=np.zeros(13380*3); ev.vertices.foreach_get('co',a_); cloth.put(bpy.data.objects['fin_body'],a_.reshape(-1,3)); bpy.data.objects['fin_body'].data.attributes['rest'].data.foreach_set('vector',v0[:13380].astype('f').ravel()); import body as body_; L={k:(x.tolist() if hasattr(x,'tolist') else float(x)) for k,x in body_.landmarks(v0).items()}
+rg=bpy.data.objects['rig']; rg.hide_viewport=False; bpy.context.view_layer.update()
+if SM:
+    import pose as ps_; q_=[(p.name,p.rotation_quaternion.copy(),p.location.copy()) for p in rg.pose.bones]; rg.animation_data_clear(); [(setattr(rg.pose.bones[n_],'rotation_quaternion',r_),setattr(rg.pose.bones[n_],'location',l_)) for n_,r_,l_ in q_]; PP=ps_.Poser(rg)
+    for b_,k_ in (('neck01',.25),('neck02',.25),('head',.5)): PP.axis(b_,(0,0,1),SM['turn']*k_); PP.axis(b_,(1,0,0),SM['nod']*k_); PP.axis(b_,(0,1,0),SM['tilt']*k_)
+    ps_.up(); hd_=rg.pose.bones['head']; M=np.array(hd_.matrix@hd_.bone.matrix_local.inverted()); H=M[:3,:3]
+bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); ev=bo.evaluated_get(dg).to_mesh(); a_=np.zeros(13380*3); ev.vertices.foreach_get('co',a_); cloth.put(bpy.data.objects['fin_body'],a_.reshape(-1,3)); bpy.data.objects['fin_body'].data.attributes['rest'].data.foreach_set('vector',v0[:13380].astype('f').ravel()); import body as body_; L={k:(x.tolist() if hasattr(x,'tolist') else float(x)) for k,x in body_.landmarks(v0).items()}
 ob={k:bpy.data.objects['fin_'+k] for k in ('body','coat','skirt','trousers')}
 for o in ob.values(): o.hide_render=False
 def mat(o,m): o.data.materials.clear(); o.data.materials.append(m)
@@ -24,6 +31,8 @@ tgt=np.array([G['x'],-60,G['z']-C.get('gaze',9.)])   # a little lower than the t
 BL=C.get('stance')=='blow'; ST=C.get('stance')=='stand'
 if ST: tgt=np.array(G['gaze'])
 if BL: mid_=(at(L['leye'])+at(L['reye']))/2; tgt=mid_+(np.array(G['ember'])+[0,0,.006]-mid_)*40      # both eyes look past the glow, else he squints
+if SM:
+    mid_=(at(L['leye'])+at(L['reye']))/2; g_=SM['gaze']; far=mid_+np.array(SM['look'])*(40 if BL else 1); a_=tgt-mid_ if BL else np.array(SM['horse'])-mid_; b_=far-mid_; ra,rb=np.linalg.norm(a_),np.linalg.norm(b_); d_=a_/ra*(1-g_)+b_/rb*g_; tgt=mid_+d_/np.linalg.norm(d_)*(ra**(1-g_)*rb**g_)
 for k in 'lr': c=at(L[k+'eye']); skin.make_eye('eye_'+k,c,L[k+'eyeR'],tgt-c,em)
 hair.face_hair(D,L,M,C['hair']); print('hair',round(time.time()-t0),flush=True)
 # hide the body under the clothes
@@ -34,6 +43,7 @@ def hidden(p):
     if abs(p[0])>.25: return a<-.035
     return .13<p[2]<nz-.055
 kill=[f for f in bm.faces if all(hidden(np.array(v[la])) for v in f.verts)]; bmesh.ops.delete(bm,geom=kill,context='FACES'); bm.to_mesh(b.data); bm.free(); subs(b,2)
+if BL or ST: import hands; hands.detail(b,B,1. if BL else .5)
 # ---- cloth pictures on the coat
 coat=ob['coat']; R=attr(coat,'rest'); S=attr(coat,'s',1); me=coat.data; n=len(me.loops); li=np.zeros(n,int); me.loops.foreach_get('vertex_index',li); uv=np.zeros((n,2)); J=lambda k: cloth.J(v0,k)
 th=np.arctan2(R[:,0],-(R[:,1]+.02))*.155; U=np.c_[th,R[:,2]]; per=np.full(len(R),2*math.pi*.155)
@@ -79,10 +89,10 @@ nk=[i for i in ed if S[i]<0 and R[i,2]>nz-.06]; k=loop_order(coat,set(nk)); Q=P[
 # the crossing front: from the neck in a curve to his right armpit, then ties
 def front(x,z): return np.array([x,-.40,z])
 from mathutils.bvhtree import BVHTree
-bv=OC.b; pts=[]; ctl=gun.spline([(.052,nz-.028),(.040,nz-.075),(.005,nz-.135),(-.055,nz-.185),(-.120,nz-.215),(-.158,nz-.235)],150)
-for x,z in ctl: h=bv.ray_cast(Vector((x,-.6,z)),Vector((0,1,0)))[0]; pts.append(np.array(h) if h is not None else np.array([x,-.05,z]))
-Q,N=on(pts); fabric.ribbon('front',Q,N,.017,.0012,trim,off=.0012); BT=np.cross(N,np.gradient(Q,axis=0)); BT/=np.linalg.norm(BT,axis=1)[:,None]
-for e in (-.0105,.0105): fabric.stitches('fs%g'%e,Q+BT*e,N,thread,off=.0008)
+bv=OC.b; pts=[]; ctl=gun.spline([(.052,nz-.028),(.040,nz-.075),(.005,nz-.135),(-.055,nz-.185),(-.120,nz-.215),(-.158,nz-.235),(-.172,nz-.243)],150)
+for x,z in ctl: z+=(z-zw)*C.get('coat',{}).get('bag',.18); h=bv.ray_cast(Vector((x,-.6,z)),Vector((0,1,0)))[0]; pts.append(np.array(h) if h is not None else np.array([x,-.05,z]))
+Q,N=on(pts); FR=None if ST else fabric.ribbon('front',Q,N,.017,.0012,trim,off=.0012); BT=np.cross(N,np.gradient(Q,axis=0)); BT/=np.linalg.norm(BT,axis=1)[:,None]
+for e in (() if ST else (-.0105,.0105)): fabric.stitches('fs%g'%e,Q+BT*e,N,thread,off=.0008)
 # shoulder and sleeve seams (a fold with stitches beside it)
 for s in 'lr':
     a,e,h=J(s+'-shoulder'),J(s+'-elbow'),J(s+'-hand'); u=(e-a)/np.linalg.norm(e-a); u2=np.cross(u,[0,1,0]); u3=np.cross(u,u2); c=a+u*.036; pa=[]
@@ -171,7 +181,7 @@ elif BL:
     blow.place_gun(E)      # the match is not in the lock now: he holds it
     for o in list(E.children):
         if o.name.startswith(('match','ember')): bpy.data.objects.remove(o)
-    blow.match(G)
+    blow.match(G,B,D[0],D[3])
 else: E.location=(G['x'],G['yb'],G['z']); ly=G['yb']-.86; gun.rest(G['x'],ly,G['z'])
 print('built',round(time.time()-t0),flush=True)
 for o in list(sc.objects):
@@ -179,4 +189,4 @@ for o in list(sc.objects):
 e=(at(L['leye'])+at(L['reye']))/2; sc['eye']=e.tolist(); sc['G']=json.dumps(G)
 man=bpy.data.collections.new('man'); sc.collection.children.link(man); bpy.context.view_layer.update()
 for o in list(sc.collection.objects): man.objects.link(o); sc.collection.objects.unlink(o)
-bpy.ops.wm.save_as_mainfile(filepath=common.TMP+who+'.blend',compress=True); print('saved',round(time.time()-t0))
+bpy.ops.wm.save_as_mainfile(filepath=os.environ.get('OUTB') or common.TMP+who+'.blend',compress=not SM); print('saved',round(time.time()-t0))

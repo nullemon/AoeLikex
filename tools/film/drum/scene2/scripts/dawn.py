@@ -5,17 +5,20 @@ import bpy, json, math, time, numpy as np
 from mathutils import Vector
 import common, world
 t0=time.time(); view,w,spp,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; env=lambda k,d: float(os.environ.get(k,d))
-bpy.ops.wm.open_mainfile(filepath=common.TMP+'blower.blend',use_scripts=False); sc=bpy.context.scene; e=np.array(sc['eye']); G=json.loads(sc['G']); em=np.array(G['ember'])
+bpy.ops.wm.open_mainfile(filepath=os.environ.get('INB') or common.TMP+'blower.blend',use_scripts=False); sc=bpy.context.scene; e=np.array(sc['eye']); G=json.loads(sc['G']); em=np.array(G['ember'])
 def sky(N,d,sun,cfg):
     """before sunrise: pale at the edge of the land, a breath of rose where the sun will come, slate blue above"""
     s=N.add('ShaderNodeSeparateXYZ',{0:d}).outputs; el=N.math('MAXIMUM',s[2],0); dt=N.math('MAXIMUM',N.add('ShaderNodeVectorMath',{0:d,1:tuple(sun)},operation='DOT_PRODUCT').outputs[1],0)
     c=N.mix(N.rng(el,.0,.50,0,1,True),(.30,.335,.385),(.085,.125,.205)); near=N.math('MULTIPLY',N.math('POWER',dt,5),N.rng(el,.0,.30,1,0,True)); return N.mix(1,c,N.mix(1,(.20,.125,.085),near,'MULTIPLY'),'ADD')
 world.sky_nodes=sky
+V=dict(nose=dict(d=(-.16,-.62,-.05),at=(.0,-.06,-.075),lens=100,f=8,asp=16/9),face=dict(d=(-.52,-1.50,-.05),at=(.110,-.05,-.075),lens=60,f=2.8,asp=16/9),half=dict(d=(-1.05,-2.55,-.10),at=(.10,-.05,-.36),lens=52,f=4,asp=16/9),eyes=dict(d=(-.30,-.90,-.02),at=(.0,-.05,-.045),lens=88,f=5.6,asp=16/9),palm=dict(d=(.75,-.55,-.10),at=(-.03,-.17,-.24),lens=80,f=8,asp=16/9),feet=dict(d=(-1.2,-1.9,-1.05),at=(.05,-.05,-1.47),lens=60,f=8,asp=16/9),fan=dict(d=(-1.05,-.62,.12),at=(0,0,.05),lens=85,f=8,asp=16/9),hand=dict(d=(-.42,-.85,-.02),at=(-.02,-.10,-.20),lens=70,f=6,asp=16/9))[view]
+TM=os.environ.get('T'); SM=None
+if TM:      # one moment of the film: the camera hangs on a fixed point and creeps nearer
+    import anim; SM=anim.state('blower',float(TM)); e=np.array(G['eye']); os.environ['GLOW']=str(env('GLOW',.36)*SM['glow']); os.environ['EMBER']=str(env('EMBER',.05)*(.45+.55*SM['glow'])); V['d']=tuple(np.array(V['d'])*(1-.05*SM['push']))
+a,b=e+np.array(V['d']),e+np.array(V['at']); common.camera(tuple(a),tuple(b),V['lens'],fstop=V['f'],focus=tuple(e+[-.01,-.035,-.01]) if view!='feet' else tuple(b))
 for m in bpy.data.materials:      # the lamp of the glow must not bleach the glowing end itself
     if m.name.startswith('ember'):
         p=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value=(0,0,0,1); p.inputs['Specular IOR Level'].default_value=0; [setattr(x.inputs[1],'default_value',env('EMBER',.16)) for x in m.node_tree.nodes if x.type=='MATH' and x.operation=='MULTIPLY' and not x.inputs[1].is_linked and abs(x.inputs[1].default_value-.075)<1e-4]
-V=dict(face=dict(d=(-.52,-1.50,-.05),at=(.110,-.05,-.075),lens=60,f=2.8,asp=16/9),half=dict(d=(-1.05,-2.55,-.10),at=(.10,-.05,-.36),lens=52,f=4,asp=16/9),eyes=dict(d=(-.30,-.90,-.02),at=(.0,-.05,-.045),lens=88,f=5.6,asp=16/9),feet=dict(d=(-1.2,-1.9,-1.05),at=(.05,-.05,-1.47),lens=60,f=8,asp=16/9),fan=dict(d=(-1.05,-.62,.12),at=(0,0,.05),lens=85,f=8,asp=16/9),hand=dict(d=(-.42,-.85,-.02),at=(-.02,-.10,-.14),lens=85,f=6,asp=16/9))[view]
-a,b=e+np.array(V['d']),e+np.array(V['at']); common.camera(tuple(a),tuple(b),V['lens'],fstop=V['f'],focus=tuple(e+[-.01,-.035,-.01]) if view!='feet' else tuple(b))
 sd=Vector((-.45,.86,.10)).normalized(); LC=dict(sky=env('SKY',.62),dist=env('DIST',13),tufts=60); LC['from']=float(np.linalg.norm(a-e))+.45; mats=[m for m in bpy.data.materials if m.name!='ember']; world.veil(mats,sd,LC); world.world(sd,LC); world.ground(sd,LC); world.trees(sd,LC)
 d=np.array(V['d']); d[2]=0; d/=np.linalg.norm(d); s=np.array([-d[1],d[0],0]); at=tuple(e+[0,0,-.12])
 common.light('AREA',env('RIM',62),(.62,.76,1),tuple(e+[-1.35,1.75,.75]),at,1.1)            # the pale east behind his left shoulder

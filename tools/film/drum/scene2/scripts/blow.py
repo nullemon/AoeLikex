@@ -36,12 +36,34 @@ def take(arm,L,C={}):
 def em_(m,k=float(os.environ.get('EMBER',.075))):
     """the glow orange, not white"""
     n=m.node_tree; p=next(x for x in n.nodes if x.type=='BSDF_PRINCIPLED'); s=p.inputs['Emission Strength']; q=n.nodes.new('ShaderNodeMath'); q.operation='MULTIPLY'; n.links.new(s.links[0].from_socket,q.inputs[0]); q.inputs[1].default_value=k; n.links.new(q.outputs[0],s); return m
-def match(G):
-    """the cord: from the glow through his fingers, under his hand and down in a long loose bow"""
+def match(G,B,P,T):
+    """the cord: from the glow between finger and thumb through the hollow of his fist, out below the little finger, then it hangs.  B: bones, P,T: his posed skin"""
     import gun
-    e,p,ax=np.array(G['ember']),np.array(G['pinch']),np.array(G['axis']); kn=np.array(G['knuckle']); q=p-ax*.018
-    path=[e-ax*.004,p,q,kn+[-.022,-.030,-.030],kn+[-.030,-.034,-.090],kn+[-.022,-.030,-.170],kn+[.004,-.022,-.250],kn+[.034,-.012,-.300],kn+[.060,-.004,-.262]]
-    gun.rope('match',gun.spline(path,150),.0033,gun.cord()); a=np.linspace(0,1,14); r=np.interp(a,[0,.12,.5,.85,1],[.0010,.0030,.0040,.0038,.0033]); gun.tube('ember',(e+ax*.014)[None]-ax[None]*(a[:,None]*.022),r,em_(gun.ember()),18)
+    from mathutils.bvhtree import BVHTree
+    tr=BVHTree.FromPolygons(np.asarray(P).tolist(),np.asarray(T).tolist()); h=lambda k: np.array(B[k+'.R'][0]); t=lambda k: np.array(B[k+'.R'][1]); R=.0033
+    def out(p):      # distance to the skin, below 0 inside
+        q,n,_,d=tr.find_nearest(Vector(p)); return d if (Vector(p)-q).dot(n)>=0 else -d
+    def free(p,r,g=9):      # the roomiest place near p
+        a=np.linspace(-r,r,g); C=np.stack(np.meshgrid(a,a,a),-1).reshape(-1,3); C=C[np.linalg.norm(C,axis=1)<=r]; return p+max(C,key=lambda c: min(out(p+c),.007)-.12*np.linalg.norm(c))
+    e,p,ax=np.array(G['ember']),np.array(G['pinch']),np.array(G['axis']); w=h('wrist'); hol=[]
+    for f in (3,4,5): palm=h(f'finger{f}-1')*.55+w*.45; hol.append(free((palm+(h(f'finger{f}-2')+h(f'finger{f}-3')+t(f'finger{f}-3'))/3)/2,.016))
+    # the way from room to room and out on the palm's side: the shortest one that keeps off the skin
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
+    st=.0025; nn=np.cross(h('finger5-1')-w,h('finger2-1')-w); nn/=np.linalg.norm(nn); nn*=np.sign(nn@((h('finger3-3')+h('finger4-3'))/2-(h('finger3-1')+h('finger4-1'))/2)); end=hol[2]+nn*.012+[.004,0,-.060]; pts=[p,*hol,end]; lo=np.min(pts,0)-.028; hi=np.max(pts,0)+.028; n=np.ceil((hi-lo)/st).astype(int); X_=np.stack(np.meshgrid(*[lo[k]+st*np.arange(n[k]) for k in range(3)],indexing='ij'),-1); D_=np.array([out(x) for x in X_.reshape(-1,3)]).reshape(n); I_=np.arange(D_.size).reshape(n); r_,c_,v_=[],[],[]
+    pen=1+40*np.clip((R+.0022-D_)/.002,0,1)+4000*(D_<R*.75)
+    for o_ in [(a,b,c) for a in (-1,0,1) for b in (-1,0,1) for c in (-1,0,1) if (a,b,c)>(0,0,0)]:
+        A=tuple(slice(max(0,-q),n[k]-max(0,q)) for k,q in enumerate(o_)); Bq=tuple(slice(max(0,q),n[k]+min(0,q)) for k,q in enumerate(o_)); r_.append(I_[A].ravel()); c_.append(I_[Bq].ravel()); v_.append((np.linalg.norm(o_)*st*(pen[A]+pen[Bq])/2).ravel())
+    W_=coo_matrix((np.concatenate(v_),(np.concatenate(r_),np.concatenate(c_))),shape=(D_.size,)*2).tocsr(); cell=lambda q: int(I_[tuple(np.clip(np.round((q-lo)/st).astype(int),0,n-1))]); way=[]
+    for a_,b_ in zip(pts[:-1],pts[1:]):
+        _,pr=dijkstra(W_,directed=False,indices=cell(a_),return_predecessors=True); k=cell(b_); q=[k]
+        while k!=cell(a_): k=pr[k]; q.append(k)
+        way+=q[::-1][1:]
+    way=np.vstack([p[None],X_.reshape(-1,3)[way]]); ker=np.ones(5)/5
+    for _ in range(9):
+        for k in range(3): way[2:-2,k]=np.convolve(way[:,k],ker,'valid')
+    q=way[-1]; path=[e-ax*.004,*way[::3]]+[q+[x,y,z] for x,y,z in ((.002,0,-.03),(.004,-.001,-.09),(.002,0,-.17),(.006,.001,-.24),(.020,.002,-.28),(.032,.002,-.255))]
+    c=gun.spline(path,260); dep=np.array([out(x) for x in c]); L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; print('cuts at mm along the cord',[(int(1000*L_[k]),round(1000*dep[k],1)) for k in range(len(c)) if dep[k]<-.001],'pinch at',int(1000*np.linalg.norm(p-e))); print('rope inside the skin: %d of %d points, deepest %.1f mm'%((dep<-.001).sum(),len(c),-1000*min(0,dep.min())),'hollow room mm',[round(1000*out(x),1) for x in hol])
+    gun.rope('match',c,R,gun.cord()); a=np.linspace(0,1,14); r=np.interp(a,[0,.12,.5,.85,1],[.0012,.0028,.0035,.0035,.0032]); gun.tube('ember',(e+ax*.014)[None]-ax[None]*(a[:,None]*.022),r,em_(gun.ember()),18)
 def place_gun(E):
     a,b=Vector(GUN['foot']),Vector(GUN['top']); E.rotation_mode='QUATERNION'; q=Vector((0,-1,0)).rotation_difference(b-a); E.rotation_quaternion=Quaternion((b-a).normalized(),math.radians(float(os.environ.get('GUNTURN',180))))@q; E.location=a
 if __name__=='__main__':

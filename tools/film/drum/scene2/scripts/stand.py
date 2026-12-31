@@ -3,7 +3,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, math, numpy as np
 from mathutils import Vector, Quaternion, Matrix
 import pose, horse
-HORSE=dict(at=(-.475,.060,1.765),yaw=9.)      # where the poll is; yaw: nose turned towards him (degrees)
+HORSE=dict(at=(-.630,-.120,1.740),yaw=9.)      # where the poll is; yaw: nose turned towards him (degrees)
 def world(p): q=np.asarray(p,float); a=math.radians(HORSE['yaw']); R=np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]); return q@R.T+np.array(HORSE['at'])
 def take(arm,L,C={}):
     P=pose.Poser(arm); X,Y,Z=(1,0,0),(0,1,0),(0,0,1); c={**dict(nod=2,turn=14,tilt=-4,lean=1.5,twist=-7),**C}

@@ -79,7 +79,8 @@ def cord(name='cord',col=(.42,.31,.18)):
     N=NT(bpy.data.materials.new(name)); uv=N.add('ShaderNodeUVMap').outputs[0]; f=N.add('ShaderNodeTexWave',{'Vector':uv,'Scale':330,'Distortion':2,'Detail':2},bands_direction='DIAGONAL').outputs[1]; n=N.noise(N.add('ShaderNodeTexCoord').outputs[3],80,5)
     c=N.mix(N.rng(n,.35,.65),tuple(x*.55 for x in col),col); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.9,'Normal':N.bump(f,.0006,.8),'Sheen Weight':.3})); return N.m
 def ember():
-    N=NT(bpy.data.materials.new('ember')); n=N.noise(N.add('ShaderNodeTexCoord').outputs[3],700,4,.7); c=N.ramp(n,[(.35,(.02,.015,.012)),(.47,(.9,.09,.01)),(.62,(1,.45,.08))]); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.12,.10,.09),'Roughness':.95,'Emission Color':c,'Emission Strength':N.rng(n,.38,.6,0,22)})); return N.m
+    """a glowing cord end: the whole of it glows, ash lies on it in thin flakes, the rim is darker"""
+    N=NT(bpy.data.materials.new('ember')); P=N.add('ShaderNodeTexCoord').outputs[3]; n=N.noise(P,420,5,.62); a=N.noise(P,1500,3,.6); f=N.add('ShaderNodeLayerWeight',{'Blend':.5}).outputs[1]; c=N.ramp(n,[(.30,(.55,.035,.004)),(.50,(1,.17,.02)),(.70,(1,.48,.11))]); e=N.math('MULTIPLY',N.rng(n,.30,.68,3.5,17),N.rng(f,.25,.95,1,.22)); e=N.math('MULTIPLY',e,N.rng(a,.52,.70,1,.45)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.12,.10,.09),'Roughness':.95,'Emission Color':c,'Emission Strength':e,'Normal':N.bump(N.math('ADD',n,a),.0006,.8)})); return N.m
 def bevel(o,w,seg=2):
     m=o.modifiers.new('b','BEVEL'); m.width=w; m.segments=seg; m.limit_method='ANGLE'; m.angle_limit=math.radians(35); m.harden_normals=False; return o
 def box(name,c,size,mat,b=.001,rot=None):

@@ -40,11 +40,15 @@ def head(P):
     es,ef=s-E['s'],f-E['f']; es2=es*.92+ef*.38; ef2=-es*.38+ef*.92; u=np.clip(es2/.0168,-1.2,1.2); up=.0082*np.sqrt(np.clip(1-u*u,0,1))*(1-.10*u); lo=-.0062*np.sqrt(np.clip(1-u*u,0,1)); slit=np.maximum(np.maximum(ef2-up,lo-ef2),(np.abs(es2)-.0160)*1.0)
     win=np.clip(1-np.abs(es2)/.024,0,1)**.6*side; d=d+.0021*win*np.exp(-((ef2-up-.0062)/.0016)**2)+.0011*win*np.exp(-((ef2-up-.0108)/.0016)**2)+.0010*win*np.exp(-((ef2-lo+.0062)/.0016)**2)
     d=np.where(y>E['y']-.018,smax(d,-np.maximum(slit,(E['r']-.004)-ball),.0022),d); d=np.maximum(d,-(ball-(E['r']-.0002))) 
-    # nose: a wide wing with a comma-shaped opening
-    d=smin(d,ell(P,(.358,.012,.0265),(.026,.0205,.0125)),.012); a=path(P,[(.350,.021,.0370),(.364,.016,.0370),(.373,.005,.0345),(.368,-.004,.0325)],[.0045,.0070,.0066,.0030]); d=smin(d,a-.0045,.010); d=smax(d,-path(P,[(.351,.0225,.0480),(.364,.017,.0490),(.3735,.005,.0455),(.367,-.004,.0425)],[.0030,.0070,.0066,.0020]),.0040); d=smax(d,-cap(P,(.367,.011,.044),(.330,.010,.018),.0066,.004),.004)
-    # lips and chin
-    d=smin(d,ell(P,(.386,-.012,.010),(.020,.018,.020)),.012); d=smin(d,ell(P,(.374,-.036,.006),(.020,.0115,.0175)),.007); d=smin(d,ell(P,(.352,-.046,.004),(.015,.010,.013)),.007)
-    m=np.interp(s,[.318,.34,.37,.40,.415],[-.0190,-.0225,-.0262,-.0270,-.0265]); ms=np.maximum(np.abs(f-m)-.0007,.318-s); d=smax(d,-np.maximum(ms,-(d+.0065)),.0024)
+    # nose: the wings stand out to the front and side; a comma-shaped opening that is seen from in front: wide above and outside, running in and down
+    d=smin(d,ell(P,(.352,.014,.0270),(.027,.0215,.0135)),.012); ring=[(.343,.0270,.0350),(.356,.0265,.0375),(.370,.0180,.0355),(.381,.0065,.0290),(.383,-.0010,.0225)]
+    d=smin(d,path(P,ring,[.0060,.0098,.0100,.0082,.0040]),.0075)                      # the rim
+    out=lambda q,o: [(a+.25*o,b+.72*o,c+.62*o) for a,b,c in q]; hole=out(ring,.0085); d=smax(d,-path(P,hole,[.0012,.0066,.0074,.0050,.0014]),.0030); d=smax(d,-path(P,ring[1:4],[.0052,.0060,.0036]),.0030); d=smax(d,-cap(P,(.364,.018,.034),(.325,.006,.018),.0062,.004),.004)
+    d=d+.0016*np.exp(-(y/.0045)**2)*np.interp(s,[.34,.365,.395,.41],[0,1,1,0])*(f>-.02)                       # the shallow groove between the nostrils
+    # lips and chin: the upper lip hangs a little over the lower, the chin is a round knob
+    d=smin(d,ell(P,(.389,-.010,.012),(.021,.018,.021)),.011); d=smin(d,ell(P,(.377,-.0385,.006),(.021,.0120,.0190)),.0055); d=smin(d,ell(P,(.352,-.050,.004),(.016,.011,.014)),.006)
+    m=np.interp(s,[.318,.34,.37,.40,.415],[-.0190,-.0225,-.0262,-.0270,-.0265]); ms=np.maximum(np.abs(f-m)-.0014,.318-s); d=smax(d,-np.maximum(ms,-(d+.0105)),.0032)
+    d=d+side*0+.0007*np.clip(1-np.abs(s-.392)/.02,0,1)*np.sin(y*900)*(f<.0)                       # fine creases of the lip
     # veins under the thin skin
     d=d-side*(line2(s,f,[(.150,-.030,.0022,.2),(.178,-.028,.0024,1),(.205,-.022,.0024,1),(.24,-.016,.0022,.9),(.285,.000,.0020,.5),(.31,.010,.0018,0)],.0017)+line2(s,f,[(.240,-.016,.0020,.9),(.27,-.024,.0019,.8),(.305,-.021,.0018,.2)],.0014)+line2(s,f,[(.150,.004,.0020,.2),(.185,.016,.0020,.9),(.225,.022,.0018,.2)],.0013))
     return d
@@ -79,6 +83,6 @@ if __name__=='__main__':
     t0=time.time(); common.reset(); m=common.plain('clay',(.42,.27,.19),.55); o=mesh(float(os.environ.get('H',.0030))); o.data.materials.append(m); print('skin',len(o.data.vertices),round(time.time()-t0)); common.testlight()
     for s in (1,-1):
         ear(s,m); c,r=eyeat(s); bpy.ops.mesh.primitive_uv_sphere_add(radius=r*.985,location=tuple(c),segments=64,ring_count=32); q=bpy.context.object; q.data.shade_smooth(); q.data.materials.append(common.plain('e',(.01,.006,.004),.08))
-    V=dict(side=((-2.1,-.15,-.10),(0,-.12,-.22),52,(700,620)),three=((-1.15,-1.65,.0),(0,-.10,-.20),58,(700,620)),eye=((-.62,-.62,.02),tuple(hp(.13,.02,-.05)),85,(560,620)),nose=((-.62,-.95,-.30),tuple(hp(.35,0,-.02)),80,(560,620))); n=[]
+    V=dict(side=((-2.1,-.15,-.10),(0,-.12,-.22),52,(700,620)),three=((-1.15,-1.65,.0),(0,-.10,-.20),58,(700,620)),eye=((-.62,-.62,.02),tuple(hp(.13,.02,-.05)),85,(560,620)),nose=((-.62,-.95,-.30),tuple(hp(.35,0,-.02)),80,(560,620)),front=((.45,-1.95,-.35),tuple(hp(.33,0,0)),110,(560,620)),low=((.30,-1.7,-.55),tuple(hp(.36,0,0)),130,(560,620))); n=[]
     for k in (sys.argv[1:] or V): l,a,ln,r=V[k]; common.shot('h_'+k+'.png',l,a,ln,r,spp=12); n.append('h_'+k+'.png')
     common.sheet(n,'horse.png'); print('done',round(time.time()-t0))
