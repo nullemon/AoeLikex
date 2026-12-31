@@ -13,9 +13,13 @@ HILLS=((1900,60,5),(2600,120,8),(3100,210,11))
 FORT=(-62.,-800.,-14.)
 sm=lambda a,b,x: (lambda q:q*q*(3-2*q))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
 def wave(x,y,s,k): return (np.sin(x/s*2.1+k)*np.cos(y/s*1.7+2*k)+.6*np.sin(x/s*4.3+y/s*3.1+3*k)+.4*np.cos(y/s*6.7-x/s*5.3+k))/2.
+_H=[]
+def hill():
+    if not _H: import fort; _H.append(fort.Fort(FORT,200.,1.15,FOOT))
+    return _H[0]
 def land(x,y):
     """height: the rise he stands on, its crest a few steps before him, the plain below, the hill of the fort"""
-    x,y=np.asarray(x,float),np.asarray(y,float); f=-y; crest=.32*sm(.8,3.4,f)+.09*wave(x,y,5,1)*sm(.6,3,f); z=crest+(FOOT-crest)*sm(3.4,21,f+.06*np.abs(x)-.8*np.sin(x*.23+.6)); z=z+.35*wave(x,y,60,2)*sm(25,60,f); u,v=(x-FORT[0]),(y-FORT[1]); q=np.hypot(u/1.12,v/.95)/175.; return z+(sm(1.35,.52,q)**1.15*(39+4*wave(u,v,48,3)))+8*sm(700,1600,f)*(1+wave(x,y,300,4))+4.2*np.exp(-((f-505)/30)**2)*sm(250,170,np.abs(x+45))*(1+.25*wave(x,y,90,1))      # a low swell far off: there the other army stands
+    x,y=np.asarray(x,float),np.asarray(y,float); f=-y; crest=.32*sm(.8,3.4,f)+.09*wave(x,y,5,1)*sm(.6,3,f); z=crest+(FOOT-crest)*sm(3.4,21,f+.06*np.abs(x)-.8*np.sin(x*.23+.6)); z=z+.35*wave(x,y,60,2)*sm(25,60,f); return z+hill().land(x,y)+8*sm(700,1600,f)*(1+wave(x,y,300,4))+4.2*np.exp(-((f-430)/26)**2)*sm(250,170,np.abs(x+45))*(1+.25*wave(x,y,90,1))      # a low swell far off: there the other army stands
 def ridge(d,h,s,x): return h*(.42+.5*wave(x,0*x,620,s)*.9+.10*wave(x,0*x,120,s))
 def sun(t):
     """it comes up behind the hills: its upper edge breaks them at 10.6 s, at the end of the scene half of it stands above"""
@@ -74,19 +78,19 @@ def host(air,t):
         for x,y in field.crowd(r,x0,x1,a,b,(.95,1.35) if a<120 else (1.15,1.7),1.45 if a<120 else 1.9):
             if free(x,-y,hole): q=int(r.integers(0,12)); H.put('foot%d'%q,0,x,-y,float(land(x,-y))-.02,r.normal(0,7)+(r.uniform(-60,60) if r.random()<.05 else 0),r.uniform(.95,1.05),(.012*math.sin(t*1.3+x*1.7),.010*math.sin(t*1.1+y*2.3))); n+=1
     # the other army before its fort, faces towards us
-    for x0,x1,a,b in ((-206,-160,496,506),(-150,-92,490,502),(-84,-36,488,500),(-28,28,490,501),(38,84,494,505),(94,128,499,507),(-180,-110,508,514),(-70,70,507,513)):
+    for x0,x1,a,b in ((-206,-160,421,431),(-150,-92,415,427),(-84,-36,413,425),(-28,28,415,426),(38,84,419,430),(94,128,424,432),(-180,-110,433,439),(-70,70,432,438)):
         for x,y in field.crowd(r,x0,x1,a,b,(1.1,1.7),2.4): H.put('foot%d'%r.integers(0,12),0,x,-y,float(land(x,-y)),180+r.normal(0,10),r.uniform(1.7,1.85)); n+=1
-    for i,(x,y) in enumerate(((-155,-492),(-88,-487),(-32,-485),(33,-488),(89,-494),(-118,-486))): H.put('bull%d'%(i%2),int(k)+37*(i%2),x,y,float(land(x,y)),180+(-1)**i*48,1.75)
+    for i,(x,y) in enumerate(((-155,-417),(-88,-412),(-32,-410),(33,-413),(89,-419),(-118,-411))): H.put('bull%d'%(i%2),int(k)+37*(i%2),x,y,float(land(x,y)),180+(-1)**i*48,1.75)
     print('figures',n,'shapes',len(H.have))
 def draw(t,w,spp,out,seed,strands=1.):
     common.reset(); R,e=rider(t); a,b,ln=camera(t); air=field.Air(sun(t),foot=FOOT,mist=float(os.environ.get('MIST',.0068)),high=3.2,far=1100,start=5.); air.t=t; air.veil(list(bpy.data.materials)); air.world(); ground(air)
-    field.fort(air,FORT,200.,1.15); 
+    hill().build(air,t)
     if not os.environ.get('NOHOST'): host(air,t)
     r=np.random.default_rng(9); T=[(x,y,float(land(x,y)),s) for x,y,s in ((-39,-58,1.5),(-52,-92,1.7),(66,-96,1.6),(78,-72,1.4),(-88,-128,1.9),(98,-150,1.8),(34,-205,1.8),(-104,-190,1.7),(-20,-262,1.9),(120,-240,2.),(-150,-250,2.),(70,-300,2.),(-70,-330,2.),(160,-330,2.1),(-180,-380,2.2),(-230,-470,2.4),(190,-450,2.3),(110,-540,2.4),(-170,-620,2.4),(60,-640,2.5),(250,-640,2.6))]; field.trees(air,T)
     def tufts(n,far,ln,sd,rad):
         g=r.random((int(n*strands),2)); f=.5+far*g[:,0]**.85; x=.4+(g[:,1]-.5)*2*(1.5+f*.95); keep=np.sin(x*1.9+f*.7)+np.sin(x*.8-f*1.6)+r.normal(0,.9,len(x))>-.9; P=np.c_[x,-f,0*x][keep]; P[:,2]=land(P[:,0],P[:,1])-.01; field.grass(air,P,ln,sd,t,((.10,.105,.035),(.30,.25,.10)),1.,rad)
     tufts(170000,9.5,.12,4,.0012); tufts(26000,16,.27,5,.0011)
-    field.wisps(air,[(-2,-46,FOOT+.1,120,6,.30),(20,-86,FOOT+.1,190,8,.38),(-30,-140,FOOT,300,11,.50),(10,-210,FOOT,420,15,.60),(-20,-330,FOOT-.5,620,13,.50),(-60,-565,FOOT-.5,1100,30,1.)],t)
+    field.wisps(air,[(-2,-46,FOOT+.1,120,6,.30),(20,-86,FOOT+.1,190,8,.38),(-30,-140,FOOT,300,11,.50),(10,-210,FOOT,420,15,.60),(-20,-330,FOOT-.5,620,13,.50),(-60,-478,FOOT-.5,1000,26,1.)],t)
     common.light('SUN',2.2+3.2*ease((t-10.4)/2.6),(1,.60,.30),tuple(LAMP*50),(0,0,0),math.radians(1.2)); L=common.light('AREA',26,(.62,.74,1),(1.5,3.2,3.6),(0,0,1.5),2.4); L.visible_glossy=False
     q=np.array([e[0],.02,1.62]); f_=(1-ease((t-10.6)/2.2)); foc=q*f_+np.array([0,-26,-5.])*(1-f_); 
     field.finish(a,b,ln,5.6,foc if f_>.02 else np.array([0,-26,-5.]),w,spp,out,seed,float(os.environ.get('EXPO',0.)),clamp=12.)
