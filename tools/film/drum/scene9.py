@@ -33,7 +33,7 @@ def theirs(name,b,tc,drop,out,**k):
 _L={}
 def men_():
     if _L: return _L
-    fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); look1=lambda t: pt(1.05,.0,1.58)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
+    fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); foe=lambda t: np.array([*_L['E1'].walk.path(t),1.56-.8*_L['E1'].walk.cr(t)])*(t>36.2)+pt(.5,.05,1.5)*(t<=36.2) if 'E1' in _L else pt(.95,.0,1.45); look1=lambda t: foe(t)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
     away=lambda a,b,d,q=9.: (lambda t: pt(a,b,1.55)*(1-ease((t-d-.12)/.40))+pt(q+6,b,1.4)*ease((t-d-.12)/.40))
     grim=lambda t: dict(frown=1.0,slit=.30,down=.4,teeth=.5*ease((t-36.7)/.25)*(1-ease((t-38.35)/.4)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.25,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
     L=_L; L['rider9']=ours('rider9',0.,TC,1.55,ram=True,give=38.40,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.35,-.44,.02,1.34),(38.8,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.35,-.30,.42,1),(38.8,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
@@ -62,7 +62,7 @@ def clay_film(out,first=848,last=971,step=5):
         return O
     for x,y in ((-1,-1),(1,1)): pass
     clay.film(poses,[i/24 for i in range(first,last+1,step)],camera,out,(480,270),5,things); [print(n,'hands miss mm',np.round(np.max(s.miss,0)*1000,1)) for n,s in L.items()]
-BEAR=(147.,12.5); SUN=np.array([math.cos(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[1]))]); CFG=dict(sky=.55,dist=62,warm=(1.35,.78,.40),cool=(.36,.43,.55),**{'from':7.5}); EXPO=-.18; FSTOP=3.2
+BEAR=(139.,17.); SUN=np.array([math.cos(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[1]))]); CFG=dict(sky=.55,dist=62,warm=(1.35,.78,.40),cool=(.36,.43,.55),**{'from':7.5}); EXPO=-.18; FSTOP=3.2
 WALL=5.3      # how far behind the shields the near face of the wall stands
 def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
 def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3+1)
@@ -121,7 +121,7 @@ def build(strands=1.):
     cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.evening(BEAR,34.,1.,5.,fill=.80); M=wallmat(); ruin.wall(M,-8.6,30.,8.6,gap,st)
     # behind the gap the dust hangs in the sun: from there the light comes towards us
     back=-U*(WALL+7.); a=common.light('AREA',900,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
-    b_=common.light('AREA',62,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
+    b_=common.light('AREA',95,(1,.76,.52),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
     bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); r=np.random.default_rng(1); x=np.linspace(-1,1,280); x=np.sign(x)*np.abs(x)**1.5*62; X_,Y_=np.meshgrid(x,x); G=np.c_[X_.ravel(),Y_.ravel(),np.zeros(X_.size)]; G[:,2]=relief(G[:,:2]); n=280; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
     R=[]; W=lambda a,b: U*a+V*b
     for i in range(120):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
@@ -158,7 +158,7 @@ def build(strands=1.):
     return up
 def second(n,a,b,lag,dye,s):
     """the same man once more, 'lag' seconds later, farther back and to the side; dye: another coat"""
-    import actor, shoot; c=bpy.data.collections.new('far%d'%len(COL)); bpy.context.scene.collection.children.link(c); COL.append(c); A=actor.Actor(n,far=2,col=c); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+    import actor, shoot; c=bpy.data.collections.new('far%d'%len(COL)); bpy.context.scene.collection.children.link(c); COL.append(c); A=actor.Actor(n,s.mimic,(lambda t: s.look(t)+A.shift),far=1 if len(COL) in (1,4,6) else 2,col=c); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
     if dye:
         for o,_ in A.cl:
             for m in (o.data.materials if o else []):

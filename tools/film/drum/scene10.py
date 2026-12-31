@@ -41,7 +41,7 @@ def motion(t):
 def face(t): b=lambda c: math.exp(-((t-c)/.045)**2); return dict(blink=.92*max(b(42.36),b(43.62)),slit=.22*ease((t-42.5)/.3),press=.35*float(np.interp(t,[41.3,41.7,42.1],[.2,1,0])),frown=.4*float(np.interp(t,[41.3,41.7,42.2],[.3,1,0])))
 def camera(t):
     """one calm move: from his hands and face back and up until the whole flag stands in the sky"""
-    q=.95*ease((t-41.15)/2.05)+.05*(t-41)/3; a=np.array([-1.25,-3.05,1.10])*(1-q)+np.array([-1.35,-7.7,2.45])*q; b=np.array([.10,0,1.38])*(1-q)+np.array([.62,0,1.83])*q; return a,b,36.
+    q=.95*ease((t-41.15)/2.05)+.05*(t-41)/3; a=np.array([-1.25,-3.05,1.10])*(1-q)+np.array([-1.35,-7.7,2.45])*q; b=np.array([.10,0,1.38])*(1-q)+np.array([.62,0,1.92])*q; return a,b,36.
 def clay_film(out):
     import clay; common.reset(); r=rig(); m=common.plain('pole',(.25,.13,.06)); bpy.ops.mesh.primitive_cylinder_add(radius=.0135,depth=1,vertices=16); o=bpy.context.object; o.data.materials.append(m); miss=[]
     def f(t): P=motion(t); miss.append(P.miss); return P.G,P.t
@@ -61,7 +61,7 @@ EXPO=-.12; FSTOP=4.
 def focus(t): r=rig(); q=ease((t-41.15)/2.4); return np.array([-.18,.0,1.62])*(1-q)+np.array([.0,-.03,1.9])*q
 def build(strands=1.):
     import ruin, shoot, actor, flag, day
-    st=ruin.stone('sandstone',SUN,{**CFG,'dist':160}); shoot.evening(BEAR,33.,1.05,11.,fill=.85); b_=common.light('AREA',330,(1,.82,.62),(-3.4,-6.2,2.2),(0,0,1.5),3.); b_.visible_camera=b_.visible_glossy=False
+    st=ruin.stone('sandstone',SUN,{**CFG,'dist':160}); shoot.evening(BEAR,33.,1.05,11.,fill=.85); b_=common.light('AREA',420,(1,.76,.52),(-3.4,-6.2,2.2),(0,0,1.5),3.); b_.visible_camera=b_.visible_glossy=False
     # the top of the broken wall: he stands on two big blocks, the pole goes into the cleft between them; to the right the wall climbs in torn steps, behind it runs on into the haze
     H=ruin.Heap(); r=np.random.default_rng(12); add=lambda c,s,cuts,seed,tz=0,tilt=(0,0),rough=1.25: H.add(*(lambda X,F:(X@np.array(__import__('mathutils').Euler((tilt[0],tilt[1],tz)).to_matrix()).T+np.array(c),F))(*ruin.block(s,seed,rough,cuts,26,.008,.11)),None,r.random(),seed)
     add((-.62,.30,-.255),(1.22,1.25,.5),0,1); add((.68,.32,-.27),(1.22,1.22,.5),0,2,.03); add((-.66,-.86,-.36),(1.15,.95,.55),1,3,.05); add((.60,-.92,-.42),(1.1,.95,.6),1,4,-.08); add((-1.95,.1,-.52),(1.25,1.5,.6),1,5,.04); add((-2.1,-1.0,-.80),(1.2,1.,.6),2,6,.2,(.05,.1))

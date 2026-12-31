@@ -125,7 +125,7 @@ def ridges(z,sun,cfg,seed=5):
     for k,(d,h,c,st) in enumerate(((330,20,(.075,.085,.032),1.),(560,46,(.080,.080,.040),1.6),(950,95,(.075,.075,.050),2.4),(1600,190,(.07,.07,.06),4.),(2600,330,(.07,.07,.07),6.))):
         n=420; x=np.linspace(-1.5,1.5,n)*d; f=np.zeros(n); 
         for j in range(1,9): f+=np.abs(np.sin(x/d*2.1*1.75**j*.55+r.uniform(0,6.28)))*(-1)**j*.62**j+np.sin(x/d*1.7*1.8**j*.5+r.uniform(0,6.28))*.55**j
-        f=(f-f.min())/np.ptp(f); top=z+h*(.18+.82*f)*(.75+.25*np.sin(x/d*1.3+k)); rows=[]
+        f=(f-f.min())/np.ptp(f); f=np.clip(f+np.convolve(r.normal(0,.10,n+6),np.ones(7)/7,'valid')+r.normal(0,.008,n),0,1.1); top=z+h*(.18+.82*f)*(.75+.25*np.sin(x/d*1.3+k)); rows=[]
         for q in np.linspace(0,1,14): zz=z-2+(top-z+2)*q**.85+h*.07*np.sin(x/d*31+q*9+k)*np.sin(q*np.pi); rows.append(np.c_[x+h*.10*np.sin(x/d*17+q*5),d+h*1.6*q+0*x,zz])
         V=np.concatenate(rows); F=[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(13) for j in range(n-1)]; me=bpy.data.meshes.new('ridge'); me.from_pydata(V.tolist(),[],F); me.shade_smooth(); N=NT(bpy.data.materials.new('ridge')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.045/st,7,.7); b=N.noise(P,.22/st,5,.7); col=N.mix(N.rng(a,.40,.60),c,tuple(v*.38 for v in (c[0],c[1]*1.15,c[2]))); N.out(world.haze(N,N.add('ShaderNodeBsdfDiffuse',{'Color':N.mix(N.rng(b,.45,.65,0,.7),col,(.030,.042,.016)),'Normal':N.bump(a,6*st,1.)}),sun,cfg,cfg['dist'])); me.materials.append(N.m); common.link(bpy.data.objects.new('ridge',me))
 def rubble(places,mat,name='rubble',seed=9,n=14):
