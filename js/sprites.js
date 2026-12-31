@@ -304,7 +304,7 @@ export class Sprites {
     if (!from) return null;
     if (this.frugal && this.spent > 3) return null; // enough new pictures were made for this frame (milliseconds): the caller shows the last one once more (js/render.js, the figures), so that a charge of a hundred men does not hold the game up
     const began = performance.now();
-    const pad = owner === null ? 0 : 1, w = sw + 2 * pad, h = sh + 2 * pad, coat = file === 'spearman.png'; // room for the dark edge
+    const pad = owner === null ? 0 : 1, w = sw + 2 * pad, h = sh + 2 * pad, coat = file.startsWith('spearman'); // room for the dark edge
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
     from.s.lay(to, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(owner, coat), dye);
