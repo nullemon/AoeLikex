@@ -34,7 +34,7 @@ def men_():
     if _L: return _L
     fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); look1=lambda t: pt(1.05,.0,1.58)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
     away=lambda a,b,d,q=9.: (lambda t: pt(a,b,1.55)*(1-ease((t-d-.12)/.40))+pt(q+6,b,1.4)*ease((t-d-.12)/.40))
-    grim=lambda t: dict(frown=1.0,slit=.30,down=.4,teeth=.5*ease((t-36.7)/.25)*(1-ease((t-37.9)/.4)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=.8,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
+    grim=lambda t: dict(frown=1.0,slit=.30,down=.4,teeth=.5*ease((t-36.7)/.25)*(1-ease((t-37.9)/.4)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.25,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
     L=_L; L['rider9']=ours('rider9',0.,TC,1.55,ram=True,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.0,-.44,.02,1.34),(38.6,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.0,-.30,.42,1),(38.6,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
     L['A1']=ours('A1',-1.22,37.75,.05,a=-1.35,give=38.42,look=lambda t: pt(2.2,-.6,1.5),face_=grim,shift=.45,stance=[(34,0),(37.5,.05),(37.8,.30),(38.3,.30),(38.8,.1),(42,.15)],lean=[(34,11),(37.7,8),(38.0,9),(38.4,8),(38.9,4),(42,2)])
     L['A2']=ours('A2',1.27,37.25,.55,ram=True,give=38.34,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
@@ -93,7 +93,7 @@ class Grit:
     """earth and old dust that the blow throws off the shields: small grains that fly and fall"""
     def __init__(s,hits,sun,cfg):
         from skin import NT; import world; r=np.random.default_rng(6); s.p=[];s.v=[];s.t=[];s.s=[]
-        for t0,p,n in hits: k=n; d=r.normal(0,1,(k,3)); d-=np.outer(d@np.r_[U,0],np.r_[U,0])*.75; d/=np.linalg.norm(d,axis=1)[:,None]; s.p.append(p+d*r.uniform(.02,.26,(k,1))); s.v.append(d*r.uniform(.4,3.6,(k,1))**1.+[0,0,.9]); s.t.append(np.full(k,t0)+r.uniform(0,.03,k)); s.s.append(r.lognormal(math.log(.0028),.55,k))
+        for t0,p,n in hits: k=n; d=r.normal(0,1,(k,3)); d-=np.outer(d@np.r_[U,0],np.r_[U,0])*.75; d/=np.linalg.norm(d,axis=1)[:,None]; s.p.append(p+d*r.uniform(.14,.30,(k,1))); s.v.append(d*r.uniform(.4,3.6,(k,1))+[0,0,1.1]); s.t.append(np.full(k,t0)+r.uniform(0,.03,k)); s.s.append(np.minimum(.0036,r.lognormal(math.log(.0013),.55,k)))
         s.p,s.v=np.vstack(s.p),np.vstack(s.v); s.t,s.s=np.concatenate(s.t),np.concatenate(s.s); s.o4=np.array([[1,0,-.7],[-1,0,-.7],[0,1,.7],[0,-1,.7]]); n=len(s.p); F=(np.arange(n)[:,None,None]*4+np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])).reshape(-1,3); me=bpy.data.meshes.new('grit'); me.from_pydata(np.zeros((n*4,3)).tolist(),[],F.tolist()); N=NT(bpy.data.materials.new('grit')); N.out(N.add('ShaderNodeMixShader',{0:.35,1:N.add('ShaderNodeBsdfDiffuse',{0:(.55,.36,.19)}),2:N.add('ShaderNodeBsdfTranslucent',{0:(.75,.50,.27)})})); me.materials.append(N.m); s.ob=common.link(bpy.data.objects.new('grit',me)); s.vel=me.attributes.new('velocity','FLOAT_VECTOR','POINT')
     def at(s,t): x=np.maximum(t-s.t,0); k=np.clip(.010/s.s,2,9); e=(1-np.exp(-k*x))/k; q=s.p+s.v*e[:,None]; q[:,2]-=np.where(x<.4,4.9*x*x*.8,.63+3.0*(x-.4)); return q,(t>s.t)&(q[:,2]>.01)
     def put(s,t,blur): q,on=s.at(t); q2,_=s.at(t+1/96); q1,_=s.at(t-1/96); z=np.where(on,s.s,0.)[:,None,None]; s.ob.data.vertices.foreach_set('co',(q[:,None]+z*s.o4).astype('f').ravel()); s.vel.data.foreach_set('vector',(np.repeat((q2-q1)*2,4,0)*(1 if blur else 0)).astype('f').ravel()); s.ob.data.update()
@@ -138,8 +138,10 @@ def build(strands=1.):
     # the depth of the picture: the same far men once more, elsewhere (copies, no memory)
     for k,(da,db) in ((0,(-6.,2.4)),(1,(-5.,-2.6)),(3,(-7.,1.2)),(4,(-4.5,3.0)),(5,(-6.5,-1.5)),(1,(-10.,3.)),(3,(-12.,-1.)),(0,(-9.,-1.2)),(6,(2.2,1.9)),(7,(1.2,3.6)),(8,(2.6,2.8)),(6,(.8,5.4)),(7,(3.6,1.4)),(8,(4.2,5.0)),(6,(4.8,3.6)),(1,(4.2,4.4)),(3,(4.6,3.2)),(0,(3.2,6.4))):
         if k<len(COL): o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(*(U*da+V*db),0)
+    for k,x,y in ((3,-1.55,2.15),(1,-.95,3.15),(5,-2.05,3.05),(0,-.25,3.95),(4,-1.65,4.05),(2,-2.7,4.0)):      # those who are just coming through the gap when the shields meet
+        n_,a_,b_,lag_,_d=BEHIND[k]; s_=L[n_]; pa=s_.walk.path; q=pa(37.1-lag_)+U*(a_-(pa(39.6)@U))+V*(b_-(pa(39.6)@V)); o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(x-q[0],y-q[1],0)
     hit=lambda n,t0: L[n].shield_at(t0)[:3,3]+L[n].shield_at(t0)[:3,2]*.09
-    gr=Grit([(TC,hit('rider9',TC),1500),(37.25,hit('A2',37.25),900),(37.45,hit('A3',37.45),600)],SUN,cfg); ups.append(gr.put)
+    gr=Grit([(TC,hit('rider9',TC),5200),(37.25,hit('A2',37.25),2600),(37.45,hit('A3',37.45),1500)],SUN,cfg); ups.append(gr.put)
     def up(t,blur): [u(t,blur) for u in ups]
     return up
 def second(n,a,b,lag,dye,s):

@@ -28,3 +28,13 @@ Quick looks without cloth: `python scene9.py clay out.jpg [first last step]`, `p
 - `ruin.py`: stones, wall with gap, fallen blocks, earth. `people.py`: who wears what.
 - `green.py`: grass (tall in patches, trodden where the men go), bushes, neem, babul and palms: a few plants, thousands of copies without memory. If `ground.py` of scene 11 is to be used everywhere, `plants()` in scene9.py and `thicket()` in scene10.py are the two places.
 - Ours: red, ochre, white. The others: blue and grey. Ours go to the right.
+
+## Look (after the lead's review)
+Sky, low sun and grade are those of scenes 4 and 5 (`shoot.evening` uses `sky_like` and `thin_clouds` of tools/blender/opening_film.py); haze only far away. scene10.py also needs the men A1, A2, A3 of scene 9 (host and climbers): `python scene9.py cast A1 A2 A3` first.
+
+## Measured on four processor cores, no card
+- Clothes: rider9, E1, A1, E5 about 5 1/2 min each; A2, A3, E2, E3, E4 about 3 min each; rider10 about 4 min; flag 2 min. Together about 45 min.
+- Scene 9: 1 min to build once, then 70 s a picture at 960 wide with 12 samples; 451 s at 1920 with 32 samples. Memory up to about 12 GB.
+- Scene 10: 23 s to build, 35 s a picture at 960 with 12 samples; 349 s at 1920 with 48 samples.
+- The time on the graphics card is not measured.
+- Do not stop and continue `scene9.py cast` from another shell: the loop goes on to the next man.

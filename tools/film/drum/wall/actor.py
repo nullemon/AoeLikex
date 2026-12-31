@@ -4,11 +4,22 @@ from mathutils import Matrix, Vector, Quaternion
 import common, move, mh, cloth
 FACE={'blink':('eye-left-closure','eye-right-closure'),'slit':('eye-left-slit','eye-right-slit'),'wide':('eye-left-opened-up','eye-right-opened-up'),'frown':('eyebrows-left-down','eyebrows-right-down'),'worry':('eyebrows-left-inner-up','eyebrows-right-inner-up'),'raise':('eyebrows-left-up','eyebrows-right-up'),'open':('mouth-open',),'press':('mouth-compression',),'teeth':('mouth-retraction',),'down':('mouth-depression',)}
 _Z={}
+def opened(name):
+    """the movement of his clothes stays on the disk; only the picture that is wanted is read"""
+    import os; f=common.TMP+f'act_{name}.npz'; d=common.TMP+f'act_{name}_open'; os.makedirs(d,exist_ok=True); m=os.path.getmtime(f); z={}
+    with np.load(f) as q:
+        for k in q.files:
+            if k[0]=='c' and k[1:].isdigit():
+                p=os.path.join(d,k+'.npy')
+                if not os.path.exists(p) or os.path.getmtime(p)<m: np.save(p,q[k])
+                z[k]=np.load(p,mmap_mode='r')
+            else: z[k]=q[k]
+    return z
 class Actor:
     def __init__(s,name,face=None,look=None,col=None,far=0):
         """far: 0 near, 1 a few metres behind, 2 in the haze: fewer hairs and threads, coarser turban. face(t) -> {blink: 0..1, ...}; look(t) -> the place his eyes go to"""
         s.name=name; s.face=face or (lambda t:{}); s.look=look; z=_Z.get(name)
-        if z is None: q_=np.load(common.TMP+f'act_{name}.npz'); z=_Z[name]={k:q_[k] for k in q_.files}
+        if z is None: z=_Z[name]=opened(name)
         s.z=z; s.t0=float(z['t0']); s.n=len(s.z['org'])
         with bpy.data.libraries.load(common.TMP+f'act_{name}.blend') as (a,b): was=list(a.objects); b.objects=list(was); b.scenes=a.scenes[:1]
         ls=b.scenes[0]; s.L=json.loads(ls['L']); bpy.data.scenes.remove(ls); s.o={}; s.col=col or bpy.context.scene.collection; NM=[str(x) for x in s.z['names']]; s.rig=move.Rig(s.z['v']); s.head=[]; s.foot=[]; s.eyes={}
@@ -28,7 +39,7 @@ class Actor:
         import bmesh
         for o,j in s.cl:
             if o.name.split('.')[0]=='fin_trousers':
-                n=len(o.data.vertices); r_=np.zeros(n*3,'f'); o.data.attributes['rest'].data.foreach_get('vector',r_); up=r_.reshape(-1,3)[:,2]>.66; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(up[x.index] for x in f.verts)],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+                n=len(o.data.vertices); r_=np.zeros(n*3,'f'); o.data.attributes['rest'].data.foreach_get('vector',r_); up=r_.reshape(-1,3)[:,2]>(.66 if s.name!='E1' else 1.2); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(up[x.index] for x in f.verts)],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
         s.Mh=s.z['Mh']; s.Mi=np.linalg.inv(s.Mh); v=s.z['v']; s.eye={k:np.array(s.L[k+'eye']) for k in 'lr'}; s.V0=v[:13380].copy(); s.shift=np.zeros(3)
         for im in list(bpy.data.images):      # the same skin picture once, not once a man
             r_=bpy.data.images.get(im.name.rsplit('.',1)[0]) if im.name.rsplit('.',1)[-1].isdigit() else None
@@ -37,14 +48,14 @@ class Actor:
         """the skin anew from the plain body (scene 2 bakes it to half a million points, which cannot move): only what coat and shoes leave free"""
         import body, bmesh; v=s.rig.v; o,_=body.make(v,s.body.data.materials[0],'skin_'+s.name); old=s.body; o['part']='body'; J=lambda k: cloth.J(v,k); nz=J('neck')[2]; an=J('l-ankle')[1]; wx=abs(J('l-hand')[0]); wr={q:(J(f'{q}-hand'),J(f'{q}-elbow')) for q in 'lr'}; V=v[:13380]; ax=np.abs(V[:,0]); z=V[:,2]
         h,e=wr['l']; u=(h-e)/np.linalg.norm(h-e); al=(np.c_[ax,V[:,1:]]-h)@u; gone=(ax>.25)&(al<-.035)|(ax<=.25)&(z>.13)&(z<nz-.045)|(ax>.082)&(ax<wx-.06)&(z>.5)&(z<nz+.05)|(z<.10)&(V[:,1]<an-.075)|(z<.030)
-        bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); li=bm.verts.layers.int.new('was'); [bv.__setitem__(li,k) for k,bv in enumerate(bm.verts)]; bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(gone[x.index] for x in f.verts)],context='FACES'); s.keep=np.array([bv[li] for bv in bm.verts]); bm.to_mesh(o.data); bm.free(); m=o.modifiers.new('s','SUBSURF'); m.render_levels=(3 if s.name.startswith('rider') else 2,1,0)[far]; m.levels=min(1,m.render_levels)
+        bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); li=bm.verts.layers.int.new('was'); [bv.__setitem__(li,k) for k,bv in enumerate(bm.verts)]; bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(gone[x.index] for x in f.verts)],context='FACES'); s.keep=np.array([bv[li] for bv in bm.verts]); bm.to_mesh(o.data); bm.free(); m=o.modifiers.new('s','SUBSURF'); m.render_levels=(2,1,0)[far] if s.name!='rider10' else 3; m.levels=min(1,m.render_levels)
         for c in list(o.users_collection): c.objects.unlink(o)
         s.col.objects.link(o); s.body=o; me=old.data; bpy.data.objects.remove(old); bpy.data.meshes.remove(me)
     def lighter(s,O,far):
         drop=set()
         for o,m in O:
             k=m.split('.')[0]
-            if k.startswith(('down','stub','sweat','drop','cs_','ss_','hs','fs','baldric_','belt_')) or far>1 and k.startswith(('lash','nape','Sphere','buckle','tongue')): drop.add(m); s.head=[h for h in s.head if h[0]!=o]; bpy.data.objects.remove(o); continue
+            if k.startswith(('down','stub','sweat','drop','cs_','ss_','hs','fs','baldric_','belt_')) or far>1 and k.startswith(('lash','nape','Sphere','buckle','tongue','sash0','sash1','pouch','flap','stud','knot','tail')): drop.add(m); s.head=[h for h in s.head if h[0]!=o]; bpy.data.objects.remove(o); continue
             if o.type=='MESH' and k.startswith('wind') or k=='crown': s.coarse(o,2 if far==1 else 5,2 if far==1 else 4)
             for q in o.modifiers:
                 if q.type=='SUBSURF': q.render_levels=q.levels=1 if (k=='fin_body' and far==1) else 0

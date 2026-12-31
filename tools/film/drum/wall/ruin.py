@@ -91,7 +91,7 @@ def courses(u0,u1,z1,gap,seed=3,deep=1.1,z0=0.,first=0):
             u+=l
         z+=h
     return O
-def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=12):
+def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=9):
     """M: 4x4 of the wall: x along it, -y its near face, z up"""
     r=np.random.default_rng(seed+100); H=Heap()
     for i,(u,z,l,h) in enumerate(courses(u0,u1,z1,gap,seed,deep)):
