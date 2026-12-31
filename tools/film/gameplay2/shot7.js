@@ -33,13 +33,13 @@ module.exports = { battle: 'narrai2', seconds: 4.5, before: 2, lay: async (K) =>
   ride('birnarayan', 0, [[X, 2.2], [0.8, 2.2], [1.3, 1.9], [3.9, -0.7]], [[-9, 4], [3.3, 3.2], [3.6, 2.4]], { end: 'attack', look: 6 });
   ride('rajput', 2, [[X, 1.1], [16, 1.1]], 4); ride('rajput', 2.3, [[X, 3.7], [2, 3.7], [3, 4.7], [16, 4.7]], 4); ride('horseman', 4.2, [[X, 2.5], [16, 2.5]], 4); ride('rajput', 5, [[X, 4.9], [16, 4.9]], 4); ride('horseman', 6.2, [[X, 1.3], [16, 1.3]], 4); ride('horseman', 7, [[X, 3.7], [16, 3.7]], 4);
   // 2. the watch of the great tent runs out before its door and strikes back
-  [[4.9, -1.3, 2.9], [5.5, -0.5, 3], [5.9, -1.9, 2.8]].forEach(([l, w, v], k) => go(['guardsman', 'spearman', 'guardsman'][k], 1, [[l + 3.2, w - 3.2], [l, w]], v, { from: 1.1 + k * 0.15, end: 'attack', look: k === 1 ? 3 : 2 }));
+  [[4.9, -1.3, 2.9], [5.6, -1.1, 3], [5.9, -1.9, 2.8]].forEach(([l, w, v], k) => go(['guardsman', 'spearman', 'guardsman'][k], 1, [[l + 3.2, w - 3.2], [l, w]], v, { from: 1.1 + k * 0.15, end: 'attack', look: k === 1 ? 3 : 2 }));
   // 3. guards run to the rack of arms from the right, and out of the dark against the riders
-  [[7.7, 1.9], [8.4, 2.9], [7.3, 3.9]].forEach(([l, w], k) => go(k === 1 ? 'spearman' : 'guardsman', 1, [[l + 5.5 + k, w], [l, w]], 3, { from: 1.2 + k * 0.2, end: 'attack', look: 3 }));
+  [[7.7, 2.9], [8.5, 3.7], [7.3, 4.5]].forEach(([l, w], k) => go(k === 1 ? 'spearman' : 'guardsman', 1, [[l + 5.5 + k, w], [l, w]], 3, { from: 1.2 + k * 0.2, end: 'attack', look: 3 }));
   [[8.9, -2.6], [9.7, -2]].forEach(([l, w], k) => go(['swordsman', 'spearman'][k], 1, [[l - 3 - k, w + 3 + k], [l, w]], 3, { from: 1.5 + k * 0.25, end: 'guard', look: 3 }));
   // 4. the quiet at the beginning: a sentry goes his round before the fire, another sits up late beside it. Then he turns and runs, too late; two men leap out of the tent that comes down
-  const sentry = go('spearman', 1, [[2.1, 1.9], [0.2, 1.9], [0.5, 1.9], [9, 1.9]], [[-9, 0.8], [0.75, 3]], { from: -1.6 }); go('archer', 1, [[0.4, 0.2], [9, 0.2]], 3.1, { from: 0.95, look: 3 });
-  [[1.5, -1.9], [1.9, -2.2]].forEach(([l, w], k) => go(['archer', 'swordsman'][k], 1, [[l, w], [l + 1.3, w + 1.3], [l + 9, w + 1.3]], 3.1, { from: 1.5 + k * 0.3 }));
+  const sentry = go('spearman', 1, [[2.1, 1.9], [0.2, 1.9], [0.5, 1.9], [9, 1.9]], [[-9, 0.8], [0.75, 3]], { from: -1.6 }); go('archer', 1, [[0.4, 0.2], [1.3, 1.1], [9, 1.1]], 3.1, { from: 0.95, look: 3 });
+  [[1.5, -1.9], [1.9, -2.2]].forEach(([l, w], k) => go(['archer', 'swordsman'][k], 1, [[l, w], [l + 2.1, w + 2.1], [l + 5, w + 2.1], [l + 9, w + 3.1]], 3.1, { from: 1.5 + k * 0.3 }));
   K.face(7); K.trample(troop, [sentry], { reach: 0.9, side: 0.9, far: 0.8 });
   // 5. the pack oxen of the camp stand at their line; when the riders come they shy and pull at the ropes
   [[-7, -1.2, 1], [-5.9, -1, 1], [-4.9, -2.7, 3]].forEach(([l, w, dir], k) => { const u = g.addUnit('packload', 1, ...K.P(l, w)), [x, y] = K.P(l, w); u.stay = null; u.way = { L: [0, 1], from: 99, before: 'idle' }; S.add(u); K.each((s) => { const a = Math.max(0, Math.min(1, (s - 0.4 - k * 0.15) / 0.4)) , q = 0.2 * a * Math.sin(s * (4.2 + k * 0.7) + k * 2), d = dir * Math.PI / 4; u.x = x + Math.cos(d) * q; u.y = y + Math.sin(d) * q; u.dir = dir; u.way.before = a > 0.1 ? 'walk' : 'idle'; }); });
