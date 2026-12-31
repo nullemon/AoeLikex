@@ -16,6 +16,12 @@ def flies(p,u,far=1.7,T=.95,up=.10):
     """an arrow, u seconds after it left the bow at p (x, z, direction)"""
     q=u/T
     if 0<q<1: x,z,a=p; v=math.tan(a)*far+up; prop('arrow',x+far*q,z+v*q-(v+.30)*q*q,.020,.17,tilt=-math.atan2(v-2*(v+.30)*q,far))
+HERE=.40      # seconds after the cut E: here he has reached the cloth
+def comes(t,K):
+    """the great elephant. As real players do it: first held close to the lamp, a huge, soft, faint shadow; brought to the cloth he is small, dark and sharp; then back to the lamp, and he swallows the light"""
+    a=t-CUT['E']; p=ease((a+.10)/(HERE+.10)); q=ease((a-HERE)/(1.-HERE)); y=.74-.68*p+.64*q; sx=-.62-.48*q; X=.12*ease(a/.4)
+    xe=X+(sx-X)*(1-y/.95) if q<=0 else -.62*(1-.06/.95)+.12*.06/.95+(-.20+.62*(1-.06/.95)-.12*.06/.95)*q
+    goes('elephant_red',xe,K,y,ph=.3,size=1.10,res=554,stick=0,veil=.02+.98*ease((a+.10)/(HERE+.02)))
 def picture(k,w,spp,path):
     t=k/FPS; bpy.ops.wm.read_factory_settings(use_empty=True); import stage as S; S._mats.clear(); sc=setup(w,spp,k); rip=max(0.,(t-CUT['RIP'])/.75); sw=t*1.3; stage(sw,cloth=rip<=0); G=.17
     wob=lambda a,f,p=0.: a*math.sin(2*math.pi*f*t+p); K=G+.004      # K: where soles stand
@@ -47,17 +53,18 @@ def picture(k,w,spp,path):
         camera((-.02+.06*u,-2.36-.06*u,.70),(-.02+.06*u,0,.715),41)
     elif t<CUT['E']:       # the name
         a=t-CUT['D']; z=kf(a,[(0,2.75),(.42,1.60),(.55,1.635),(.70,1.60)]); fl(.05*math.sin(a),.95,.95,kf(a,[(0,42),(.42,46),(.62,90),(1.2,62),(2.4,66)]),t); prop('name',0,z,.02,2.14,tilt=.010*math.sin(a*5)*math.exp(-a*1.2),hang=True)
+        if k>=322: comes(t,K)
         camera((0,-2.72+.12*a,.98),(0,0,1.04),40)
     else:                  # he comes
         a=t-CUT['E']; z=1.60+2.2*ease((a-.05)/.5)
         if z<3.4: prop('name',0,z,.02,2.14,hang=True)
-        q=kf(a,[(-.25,0.),(1.0,1.)]); y=.08+.62*q; xe=-.98+.78*q; goes('elephant_red',xe,K,y,ph=.3,size=1.10,res=554,stick=0); lamp(.12,.95,.95-.52*q,kf(t,[(CUT['E'],60),(CUT['E']+.45,62),(CUT['RIP'],17),(CUT['RIP']+.12,30),(CUT['END'],30)])*flick(t),r=.007); shake=.012*max(0,a-.35)*(a<1.25)
+        q=ease((a-HERE)/(1.-HERE)); comes(t,K); lamp(.12*ease(a/.4),.95,.95-.52*q,kf(t,[(CUT['E'],63),(CUT['E']+.45,62),(CUT['RIP'],17),(CUT['RIP']+.12,30),(CUT['END'],30)])*flick(t),r=.028-.021*ease((a-HERE)/.4)); shake=.012*max(0,a-.35)*(a<1.25)
         if rip>0:
             torn(0.,min(1,rip),sw); sc.render.film_transparent=True
             for o in bpy.data.objects:
                 if o.type=='MESH' and o.name.split('.')[0] not in ('half','border','Cube'): o.visible_camera=False
             l=bpy.data.lights.new('day','AREA'); l.energy=6*ease((t-CUT['RIP'])*FPS/19); l.size=1.2; l.color=(1,.72,.42); o=link(bpy.data.objects.new('day',l)); o.location=(0,.8,.9); o.rotation_euler=(-math.pi/2,0,0); o.visible_camera=False      # the daylight swells with the hole (full at picture 373): no flash at the first tear
-        camera((shake*math.sin(t*71),-2.43+1.55*ease((t-CUT['RIP']-.10)/1.0),.98+shake*math.sin(t*57)-.06*ease(rip)),(0,.3,1.02-.10*ease(rip)),40)
+        camera((shake*math.sin(t*71),-2.43+1.55*ease((t-CUT['RIP']-.10)/1.0),.98+shake*math.sin(t*57)-.06*ease(rip)),(0,.3,1.047-.027*ease(a/.6)-.10*ease(rip)),40)
     if t<CUT['RIP']: pass
     sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',k,round(time.time()-T,1),flush=True)
 def card(name,k,w,spp,path):

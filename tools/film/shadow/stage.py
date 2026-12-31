@@ -38,8 +38,8 @@ def leather(name):
     """what is not leather lets all light through; the leather lets its dye through"""
     if name in _mats: return _mats[name]
     im=bpy.data.images.load(next(p for p in (os.path.join(FIG,name+e) for e in ('.webp','.png')) if os.path.exists(p)),check_existing=True); _mats[name]=(_let(name,im),im.size[0],im.size[1]); return _mats[name]
-def _let(name,im):
-    N=NT(name); i=N.n('ShaderNodeTexImage'); i.image=im; i.extension='CLIP'; i.interpolation='Cubic'; mx=N.n('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=0; N.t.links.new(i.outputs[1],mx.inputs[0]); mx.inputs[6].default_value=(1,1,1,1); N.t.links.new(i.outputs[0],mx.inputs[7]); tr=N.n('ShaderNodeBsdfTransparent',Color=mx.outputs[2]); N.t.links.new(tr.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0]); return N.m
+def _let(name,im,veil=1.):
+    N=NT(name); i=N.n('ShaderNodeTexImage'); i.image=im; i.extension='CLIP'; i.interpolation='Cubic'; mx=N.n('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=0; al=N.n('ShaderNodeMath',_0=i.outputs[1],_1=veil); al.operation='MULTIPLY'; N.t.links.new(al.outputs[0],mx.inputs[0]); mx.inputs[6].default_value=(1,1,1,1); N.t.links.new(i.outputs[0],mx.inputs[7]); tr=N.n('ShaderNodeBsdfTransparent',Color=mx.outputs[2]); N.t.links.new(tr.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0]); return N.m
 M=.262            # metres on the cloth for one unit of the game's world
 def piece(img,x0,y0,x1,y1,o,k,par,dy=0.):
     """one cut of leather; o: the picture point that becomes its turning point; k: metres per picture point"""
@@ -101,10 +101,10 @@ def compose(name,move,phase,shoot=None,res=430):
         if q=='r_handn':      # the fist closes round the spear
             x,z=P[q][:2]; e=np.array([x*res-lo[0],-z*res-lo[1]])+np.array([0,.02*res]); r_=.050*res; g.ellipse([e[0]-r_*1.05,e[1]-r_*.85,e[0]+r_*1.05,e[1]+r_*.85],fill=(244,186,92,255),outline=(16,11,9,255),width=max(2,round(res*.012))); [g.line([e[0]-r_*.15,e[1]+r_*y_,e[0]+r_*.85,e[1]+r_*y_],fill=(16,11,9,255),width=max(1,round(res*.007))) for y_ in(-.35,0,.35)]
     return C,lo/res,res,P
-def figure(name,x,z,y=.03,move='walk',phase=0.,size=1.,flip=False,shoot=None,res=430,stick=.10,lean=0.):
-    """a jointed puppet; x,z: the ground under its middle. A thin stick leads it from below, seen as a soft shadow (stick: how far behind)"""
+def figure(name,x,z,y=.03,move='walk',phase=0.,size=1.,flip=False,shoot=None,res=430,stick=.10,lean=0.,veil=1.):
+    """a jointed puppet; x,z: the ground under its middle. A thin stick leads it from below, seen as a soft shadow (stick: how far behind). veil: 0..1, how much of the light it takes"""
     if LAMP: z=LAMP[2]+(z-LAMP[2])*(1-y/LAMP[1])/(1-.012/LAMP[1])      # further from the cloth a shadow falls lower: hung a little higher, all soles stand on the same line
-    C,lo,res,P=compose(name,move,phase,shoot,res); _n[0]+=1; key='fig%d'%_n[0]; f=os.path.join(TMPD,key+'.png'); C.save(f,compress_level=1); im=bpy.data.images.load(f); im.pack(); os.remove(f); _mats[key]=(_let(key,im),C.width,C.height); k=M*size/res
+    C,lo,res,P=compose(name,move,phase,shoot,res); _n[0]+=1; key='fig%d'%_n[0]; f=os.path.join(TMPD,key+'.png'); C.save(f,compress_level=1); im=bpy.data.images.load(f); im.pack(); os.remove(f); _mats[key]=(_let(key,im,veil),C.width,C.height); k=M*size/res
     e=link(bpy.data.objects.new('e',None)); e.location=(x,y,z); e.scale.x=-1 if flip else 1; e.rotation_euler=(0,lean,0); piece(key,0,0,C.width,C.height,(-lo[0]*res,-lo[1]*res),k,e)
     if stick:
         b=P.get('trunk') or P['torso']; m=bpy.data.materials.get('stick') or bpy.data.materials.new('stick'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); s=t.nodes.new('ShaderNodeBsdfTransparent'); s.inputs[0].default_value=(.10,.06,.04,1); t.links.new(s.outputs[0],t.nodes.new('ShaderNodeOutputMaterial').inputs[0])
