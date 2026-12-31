@@ -1,3 +1,7 @@
+**scene 11 ready for the card, without houses**
+
+    python scene11.py 1020 1211 1920 128 <new folder>      in tools/film/drum; HERO_TMP with host.npz and rider11.blend; SCENE2 if scene2/scripts is not in the checkout
+
 # fort.py: the great fort grown out of its hill
     import fort
     F=fort.Fort((x,y,z),yaw,scale,ground)      place, turn and size as in field.fort; ground = height of the plain there
