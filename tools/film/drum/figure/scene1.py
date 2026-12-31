@@ -65,12 +65,16 @@ def draw(t,w,spp,out,seed,strands=1.,sh=.5):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=.085,location=tuple(a+np.array([-.42,.05,.34]))); o=bpy.context.object; m=bpy.data.materials.new('glint'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); e=n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(1,.72,.42,1); e.inputs[1].default_value=30*qf; n.links.new(e.outputs[0],n.nodes.new('ShaderNodeOutputMaterial').inputs[0]); o.data.materials.append(m); o.visible_camera=o.visible_diffuse=o.visible_shadow=o.visible_transmission=False
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3-.62*(1-ease((t-3.3)/1.7)); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); common.render(); return I
 tip=swing.tip
+def glow(m,c,e,R):
+    """a light out of focus: bright in the middle, melting into the night at its edge"""
+    T=m.node_tree; n=T.nodes; n.clear(); q=n.new('ShaderNodeTexCoord'); l=n.new('ShaderNodeVectorMath'); l.operation='LENGTH'; k=n.new('ShaderNodeMapRange'); k.interpolation_type='SMOOTHSTEP'; k.inputs[1].default_value=R*.42; k.inputs[2].default_value=R; k.inputs[3].default_value=1; k.inputs[4].default_value=0
+    em=n.new('ShaderNodeEmission'); em.inputs[0].default_value=(*c,1); em.inputs[1].default_value=e; tr=n.new('ShaderNodeBsdfTransparent'); mx=n.new('ShaderNodeMixShader'); o=n.new('ShaderNodeOutputMaterial'); L=T.links; L.new(q.outputs['Object'],l.inputs[0]); L.new(l.outputs['Value'],k.inputs[0]); L.new(k.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],o.inputs[0])
 def torches(t):
     """the waiting army's torches, out of focus: soft round lights of very different size and height, no row"""
     r=np.random.default_rng(41); 
     for i in range(34):
         y=r.uniform(16,60); x=(((i*.618034)%1)*2-1)*y*.80+r.normal(0,.6); R=y*(.0028+.0125*r.random()**2.2); z=1.25+y*(-.012+.075*r.random()**1.8); k=1+.16*math.sin(t*(6+5*r.random())+i*2.1)+.07*math.sin(t*17+i); e=(1.1+2.4*r.random())*k
-        bpy.ops.mesh.primitive_circle_add(vertices=40,radius=R,fill_type='NGON',location=(x,y,z),rotation=(math.pi/2,0,0)); o=bpy.context.object; m=bpy.data.materials.new('torch'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Emission Color'].default_value=(1,.30+.10*r.random(),.055,1); b.inputs['Emission Strength'].default_value=e; o.data.materials.append(m); o.visible_diffuse=o.visible_glossy=o.visible_shadow=False
+        bpy.ops.mesh.primitive_circle_add(vertices=40,radius=R,fill_type='NGON',location=(x,y,z),rotation=(math.pi/2,0,0)); o=bpy.context.object; m=bpy.data.materials.new('torch'); m.use_nodes=True; glow(m,(1,.21+.09*r.random(),.030),e*.62,R); o.data.materials.append(m); o.visible_diffuse=o.visible_glossy=o.visible_shadow=False
 if __name__=='__main__':
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(os.environ.get('BLUR',18)); str_=float(os.environ.get('STRANDS',1))
     for i in range(a,b+1,st):
