@@ -29,11 +29,11 @@ await part('ponda', async () => {
   const g2 = await battle('ponda'), H = men(g2, 0, 'shivajiraja')[0]; move(H, P.SITES[0].foot.x + 9, P.SITES[0].foot.y); const h = { x: H.x, y: H.y }; let most = 0; run(g2, 130, () => { most = Math.max(most, far(H, h)); });
   ok('Ponda: Chhatrapati Shivaji Maharaj does not run to the wall by himself', most < 6.5, `at most ${most.toFixed(1)} steps from his place`); ok('Ponda: no clock below nothing', !/-\d/.test(lines(g2)));
 });
-await part('leader', async () => { // the rule for all leaders (js/missions/kit.js, hero): warned at 60 of 100 with the place, steps back without an order, obeys an order to attack
+await part('leader', async () => { // the rule for all leaders (js/missions/kit.js, hero): warned at 60 of 100 with the place; without an order he fights where he stands and does not walk away by himself (since Version 100: the player commands, leaders fight to the end); obeys an order to attack
   const g = await battle('kalinga'), H = men(g, 0, 'ashoka')[0], at = { ...g.map.starts[0] }; for (const u of men(g, 0)) if (u !== H && u.type !== 'villager') g.kill(u); at.y -= 11; move(H, at.x, at.y); run(g, 2);
   const F = [0, 1, 2].map((k) => { const u = g.addUnit('spearman', 1, at.x + 1.5, at.y - 1 + k); u.hp = u.maxHp = 4000; return u; }); let word = null; H.hp = H.maxHp * 0.58; g.cmdAttack(F, H);
   for (let i = 0; i < 120; i++) { g.tick(1 / 20); for (const e of g.events) if (e.type === 'say' && /Samrat Ashoka is wounded/.test(e.text)) word = word || e; g.events.length = 0; }
-  ok('leader: the first warning comes at 60 of 100 and leads there', !!word && word.x !== undefined, word && word.text); ok('leader: without an order he steps back', far(H, at) > 4, far(H, at).toFixed(1) + ' steps'); ok('leader: and not without end', far(H, at) < 16);
+  ok('leader: the first warning comes at 60 of 100 and leads there', !!word && word.x !== undefined, word && word.text); ok('leader: without an order he does not walk away', far(H, at) < 4, far(H, at).toFixed(1) + ' steps'); ok('leader: he strikes back', F.some((u) => u.hp < u.maxHp));
   move(H, at.x, at.y); H.ground = null; H.hp = H.maxHp * 0.5; F.forEach((u, k) => move(u, at.x + 1.5, at.y - 1 + k)); g.cmdAttack([H], F[1]); run(g, 3); ok('leader: ordered to attack, he attacks', H.order && H.order.id === F[1].id && far(H, F[1]) < 2.5);
 });
 await part('kalinga', async () => {
