@@ -2,11 +2,13 @@
 // It gives orders that every player could give, and it knows no more than its own men see. Nobody of it becomes stronger by this, and no more men come:
 //   together(): the first of an army wait for the slow ones on the road, above all for the cannon;       hopeless(): an army that is clearly too weak goes home;
 //   answer(): somebody rides or runs against archers who shoot and whom nobody troubles;                 cover(): those beside a cannon strike whoever comes at it;
+//   yielding(): an archer who is run at takes a few steps back between two shots (Medium and Hard), a few times, and then stands;
 //   wary(): one, two or three men alone do not run at a tower or a hall that shoots.
 import { climb } from './highground.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (all) => ({ x: all.reduce((n, u) => n + u.x, 0) / all.length, y: all.reduce((n, u) => n + u.y, 0) / all.length });
 const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, standard: 2, hard: 3 }; // so many together dare to go near a tower; seconds an army waits for its slow ones on one march; so many it sends against archers at a time
+const YIELDS = { standard: 1, hard: 2 }, CALM = 20; // so often one archer steps back in a fight; it begins anew when nobody has pressed him for so many seconds
 const strikes = (u) => !u.def.projectile && u.def.cls !== 'elephant' && u.def.cls !== 'gun';
 const free = (u) => !u.order || u.order.t === 'amove' || u.order.t === 'wait' || u.order.auto;
 const seen = (ai, u, r) => { const g = ai.g, out = []; g.forUnitsNear(u.x, u.y, r, (v) => { if (g.foe(v.owner, ai.owner) && !v.dead && !v.fled && !v.housed && far(u, v) <= r) out.push(v); }); return out; };
@@ -38,6 +40,17 @@ function cover(ai, men) {
   for (const c of men) if (c.def.cls === 'gun') { const foe = seen(ai, c, 6).filter((v) => !v.def.projectile && v.def.cls !== 'villager').sort((a, b) => far(a, c) - far(b, c))[0]; if (!foe) continue;
     const by = men.filter((u) => u.def.cls !== 'gun' && far(u, c) < 11 && free(u)).sort((a, b) => far(a, foe) - far(b, foe)).slice(0, 3); if (by.length) ai.g.cmdAttack(by, foe); }
 }
+function yielding(ai, men) {
+  const g = ai.g, most = YIELDS[g.difficulty]; if (!most) return;
+  for (const u of men) {
+    if (u.def.cls !== 'archer' || !u.def.projectile || u.def.near || u.swing || u.give || u.def.speed <= 0 || !u.order || u.order.t !== 'attack' || !(u.cooldown > 0.7)) continue; // only while he draws the next arrow: no shot is lost by it
+    const foe = seen(ai, u, 3).filter((v) => strikes(v) && v.def.cls !== 'villager' && v.def.speed < u.def.speed * 1.3).sort((a, b) => far(a, u) - far(b, u))[0]; if (!foe) continue; // from riders nobody gets away on foot
+    if (u.gave && g.time - u.gave.t > CALM) u.gave = null; if (u.gave && u.gave.n >= most) { u.gave.t = g.time; continue; } // enough: now he stands
+    const away = Math.atan2(u.y - foe.y, u.x - foe.x);
+    for (const k of [0, 0.6, -0.6, 1.1, -1.1]) { const x = u.x + Math.cos(away + k) * 2.4, y = u.y + Math.sin(away + k) * 2.4; if (!g.map.passableAt(x, y) || !g.map.lineClear(u.x, u.y, x, y) || seen(ai, { x, y }, 1.6).length) continue;
+      g.pathTo(u, { x, y }); if (u.path) { u.give = { x, y, till: g.time + 1.6 }; u.gave = { n: (u.gave ? u.gave.n : 0) + 1, t: g.time }; } break; }
+  }
+}
 function wary(ai, men, wave, towers, home) {
   const g = ai.g; if (!towers.length) return; const c = wave.length >= FEW ? mid(wave) : null;
   for (const u of men) {
@@ -48,5 +61,5 @@ function wary(ai, men, wave, towers, home) {
 // army: all its soldiers; wave: those who are on the march or in the enemy's town; goal: the enemy's hall; home: where its own men stand.
 export function wits(ai, army, wave, goal, home) {
   if (ai.g.mission) return; const towers = shooting(ai).filter((b) => army.some((u) => under(b, u, 8)));
-  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); climb(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
+  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); yielding(ai, army); climb(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
 }

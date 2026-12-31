@@ -1125,6 +1125,7 @@ export class Game {
     const d = this.dist(u, t); let far = range(this.players[u.owner], u.def);
     if (!u.def.projectile && t.kind === 'unit' && d < 2.4 && d > far) { if (!o.across && u.short && u.path && u.pathI >= u.path.length && this.treesOnly(u, t)) o.across = t.id; if (o.across === t.id) far = 2.4; } // he stands in a thicket that no way leads into: he is struck across the trees, for else nobody could ever reach him
     const duel = t.kind === 'unit' && u.def.cls !== 'villager' && !u.firm && !u.machine && !o.breach, stands = !u.path && (u.anim === 'attack' || u.anim === 'guard');
+    if (u.give) { if (u.give.till > this.time && u.path) { this.setAnim(u, 'walk'); if (!this.follow(u, dt)) return; } u.give = null; u.path = null; } // a few steps back between two shots (js/wits.js), and then he shoots again
     if (u.def.near && (u.back || d < this.shortest(u)) && this.tooClose(u, o, t, d, dt)) return;
     const press = t.kind === 'building' && !t.def.line && !t.def.door && !u.def.projectile && !u.machine && !u.firm && !o.breach; // round a house or a tent everybody stands on ground of his own, up to three rows deep, and strikes from there: nobody on top of another
     if (press && (o.spot || (d <= far + 0.05 && o.at !== t.id)) && !room.atWork(this, u, o, t, dt, 3, far + 0.9)) return;
