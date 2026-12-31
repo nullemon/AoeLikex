@@ -88,7 +88,14 @@ def main(h):
         for (s_,f_,r_) in ((.050,.004,.0185),(.235,-.010,.0150)): h=ray(hp(s_,f_,sg*.25),-X*sg); disk(h[0],h[1],r_)
         h=ray(hp(.324,-.0215,sg*.25),-X*sg); p=h[0]+h[1]*.010; a_=np.linspace(0,2*np.pi,72); e1=U; e2=F; rg=p+(np.cos(a_)[:,None]*e1+np.sin(a_)[:,None]*e2)*.026; gun.tube('bitring',rg,.0036,gun.iron('bit',.25,(.34,.33,.32)),14)
         # rein: hangs from the ring in a loose bow and goes back over the neck
-        b0=p-F*.024; z_=np.array([b0,b0+[sg*.012,.10,-.11],b0+[sg*.050,.28,-.16],b0+[sg*.095,.47,-.07]]+([b0+[sg*.070,.68,.10]] if sg<0 else [])); c_=gun.spline(z_,90); nn_=np.cross(np.gradient(c_,axis=0),[0,0,1.]); nn_=np.tile([sg*1.,0,0],(90,1)); fabric.ribbon('rein',c_,nn_,.017,.0032,le,off=0,nu=9)
+        b0=p-F*.024; z_=np.array([b0,b0+[sg*.012,.10,-.11],b0+[sg*.050,.28,-.16],b0+[sg*.095,.47,-.07]]+([b0+[sg*.070,.68,.10]] if sg<0 else [b0+[sg*.092,.68,-.075],b0+[sg*.090,.90,-.070]])); c_=gun.spline(z_,150); on=False; out_=[]
+        for q_ in c_:       # where it meets the neck it lies on it, up to the mane
+            h_=ray(q_+np.array([sg*.5,0,0]),np.array([-sg*1.,0,0]))
+            if h_ and q_[1]>b0[1]+.12 and sg*q_[0]<sg*h_[0][0]+.0065: q_=np.array([h_[0][0]+sg*.0065,q_[1],q_[2]]); on=True
+            elif on and not h_: break
+            out_.append(q_)
+        c_=np.array(out_)
+        for _ in range(6): c_[2:-2]=(c_[:-4]+c_[1:-3]+c_[2:-2]+c_[3:-1]+c_[4:])/5; nn_=np.cross(np.gradient(c_,axis=0),[0,0,1.]); nn_=np.tile([sg*1.,0,0],(len(c_),1)); fabric.ribbon('rein',c_,nn_,.017,.0032,le,off=0,nu=9)
     h=ray(hp(.052,.25,0),-F); disk(h[0],h[1],.021); poll=[ray(hp(-.020,.0,0)+np.cross(X,U)*0+(F*math.cos(a_)+X*math.sin(a_))*.4,-(F*math.cos(a_)+X*math.sin(a_))) for a_ in np.linspace(-1.35,1.35,70)]; strap('headstall',[x for x in poll if x],.022)
     print('bridle',round(time.time()-t0),flush=True)
     c=bpy.data.collections.new('horse'); sc=bpy.context.scene; sc.collection.children.link(c)

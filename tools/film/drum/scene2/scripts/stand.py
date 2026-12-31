@@ -3,6 +3,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, math, numpy as np
 from mathutils import Vector, Quaternion, Matrix
 import pose, horse
+HAND=dict(s=.135,f=-.088,y=.062,su=.19,sf=.27,c={2:-7.6,3:-1.6,4:-.4,5:-8.4},th=-20.)      # where the palm lies on the cheek and how the cheek slopes there
 HORSE=dict(at=(-.630,-.120,1.740),yaw=9.)      # where the poll is; yaw: nose turned towards him (degrees)
 def world(p): q=np.asarray(p,float); a=math.radians(HORSE['yaw']); R=np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]); return q@R.T+np.array(HORSE['at'])
 def take(arm,L,C={}):
@@ -10,8 +11,9 @@ def take(arm,L,C={}):
     for b,k in (('spine05',.1),('spine04',.2),('spine03',.25),('spine02',.25),('spine01',.2)): P.axis(b,X,c['lean']*k); P.axis(b,Z,c['twist']*k)
     for b,k in (('neck01',.25),('neck02',.25),('head',.5)): P.axis(b,X,c['nod']*k); P.axis(b,Z,c['turn']*k); P.axis(b,Y,c['tilt']*k)
     # right hand: flat on the horse's cheek, fingers up and forward along the bone
-    tp=Vector(world(horse.hp(.135,-.088,.0500+.008))); n=(Vector(world((-1,0,0)))-Vector(world((0,0,0)))).normalized(); s=Vector(world(horse.U))-Vector(world((0,0,0))); d=(Vector((0,-.45,.80))+s*.15); d=(d-n*d.dot(n)).normalized()
-    for f,a in ((2,(3,3,1)),(3,(2,3,1)),(4,(3,4,2)),(5,(5,6,3))): P.curl('R',f,a,{2:-2,3:0,4:1,5:3}[f])
+    tp=Vector(world(horse.hp(HAND['s'],HAND['f'],HAND['y']))); nl=-horse.X-HAND['su']*horse.U+HAND['sf']*horse.F; n=(Vector(world(nl))-Vector(world((0,0,0)))).normalized(); s=Vector(world(horse.U))-Vector(world((0,0,0))); d=(Vector((0,-.45,.80))+s*.15); d=(d-n*d.dot(n)).normalized()
+    for f,a in ((2,(3,3,1)),(3,(2,3,1)),(4,(3,4,2)),(5,(5,6,3))): P.curl('R',f,(a[0]+HAND['c'].get(f,0),a[1],a[2]),{2:-2,3:0,4:1,5:3}[f])
+    if HAND['th']: P.curl('R',1,(HAND['th'],0,0),0)
     w=tp-d*.09
     for i in range(6): e=P.limb('upperarm01.R','lowerarm01.R','wrist.R',w,(-.75,.30,.55)); P.hand('R',d,n); g=(P.head('finger3-1.R')+P.head('finger4-1.R'))/2*.8+P.head('wrist.R')*.2+n*.016; w+=tp-g
     # left arm hangs, a little bent, thumb in the sash

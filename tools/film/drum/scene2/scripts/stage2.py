@@ -84,8 +84,18 @@ def loop_order(o,sel):
 ed=cloth.boundary(coat); VN=cloth.normals(coat)
 for s in 'lr':
     k=loop_order(coat,{i for i in ed if S[i]>.8 and (R[i,0]>0)==(s=='l')}); Q=P[k]; N=VN[k]; ax=(np.array(B['lowerarm01.'+s.upper()][0])-np.array(B['wrist.'+s.upper()][0])); ax/=np.linalg.norm(ax); 
+    if ST:      # a calm edge at the wrist as well, the cloth flat and short under the band
+        from scipy.spatial import cKDTree as KD_; Q=Q.copy(); N=N.copy()
+        for _ in range(5):
+            for Z_ in (Q,N): Z_[:]=(np.roll(Z_,2,0)+np.roll(Z_,1,0)+Z_+np.roll(Z_,-1,0)+np.roll(Z_,-2,0))/5
+        N-=(N@ax)[:,None]*ax; N/=np.linalg.norm(N,axis=1)[:,None]; P_=co(coat).copy(); dd_,ii_=KD_(Q).query(P_); w_=dd_<.024; hh_=((P_-Q[ii_])*N[ii_]).sum(1); u_=w_&(hh_>-.0006); P_[u_]-=N[ii_[u_]]*(hh_[u_]+.0006)[:,None]; aa_=(P_-Q[ii_])@ax; u_=w_&(aa_<.003); P_[u_]+=ax*(.003-aa_[u_])[:,None]; cloth.put(coat,P_)
     Q2=fabric.ribbon('cuff_'+s,Q+ax*.009,N,.019,.0010,trim,off=.0022,closed=True); fabric.stitches('cs_'+s,np.vstack([Q,Q[:1]])+ax*.021,np.vstack([N,N[:1]]),thread,off=.0022)
-nk=[i for i in ed if S[i]<0 and R[i,2]>nz-.06]; k=loop_order(coat,set(nk)); Q=P[k]; N=VN[k]; dn=np.array(B['spine01'][0])-np.array(B['neck01'][1]); dn/=np.linalg.norm(dn); fabric.ribbon('collar',Q+dn*.006,N,.016,.0016,trim,off=.0036 if ST else .0016,closed=True,puff=.0012)
+nk=[i for i in ed if S[i]<0 and R[i,2]>nz-.06]; k=loop_order(coat,set(nk)); Q=P[k]; N=VN[k]; dn=np.array(B['spine01'][0])-np.array(B['neck01'][1]); dn/=np.linalg.norm(dn); 
+if ST:      # the edge of the neck lies calm: no crumples in the band
+    for _ in range(6):
+        for Z_ in (Q,N): Z_[:]=(np.roll(Z_,2,0)+np.roll(Z_,1,0)+Z_+np.roll(Z_,-1,0)+np.roll(Z_,-2,0))/5
+    N/=np.linalg.norm(N,axis=1)[:,None]; P_=co(coat).copy(); from scipy.spatial import cKDTree as KD_; dd_,ii_=KD_(Q).query(P_); hh_=((P_-Q[ii_])*N[ii_]).sum(1); w_=(dd_<.024)&(hh_>-.0008); P_[w_]-=N[ii_[w_]]*(hh_[w_]+.0008)[:,None]; cloth.put(coat,P_)      # under the band the cloth lies flat
+fabric.ribbon('collar',Q+dn*.006,N,.016,.0016,trim,off=.0032 if ST else .0016,closed=True,puff=.0012)
 # the crossing front: from the neck in a curve to his right armpit, then ties
 def front(x,z): return np.array([x,-.40,z])
 from mathutils.bvhtree import BVHTree
