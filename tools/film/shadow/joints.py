@@ -10,14 +10,15 @@ K={'elephant':(2,60,3000,840,30,dict(ha=([(395,1470),(388,1300),(470,1130),(600,
 J=json.load(open(O+'/joints.json')) if os.path.exists(O+'/joints.json') else {}
 for name in sys.argv[2:]:
     k,off,H,ppu,_,P=K[name.split('_')[0]]; im=np.array(Image.open(f'{O}/{name}.png').convert('RGBA')).astype('f4'); h,w=im.shape[:2]; t=lambda q:(q[0]*k,q[1]*k+off); rest=np.ones((h,w),bool); J[name]=dict(ppu=ppu,size=[w,h],legs={}); solid=nd.binary_fill_holes(im[...,3]>90); yy,xx=np.mgrid[:h,:w]; lw=max(3,int(4*k**.7))
+    def whole(m): l,n=nd.label(m,np.ones((3,3))); z=np.bincount(l.ravel()); z[0]=0; return z[l]>.02*z.max()      # no loose scraps
     def ink(a,m):      # a black line along every edge of the piece
         e=m&~nd.binary_erosion(m,iterations=lw); f=nd.gaussian_filter(e.astype(float),.9)[...,None]; a[...,:3]=a[...,:3]*(1-f)+np.array([16,11,9])*f; a[...,3]=np.where(e,255,a[...,3]); a[...,3]*=nd.gaussian_filter(m.astype(float),.7); return a
     for leg,(poly,piv,r) in P.items():
         q=Image.new('L',(w,h)); ImageDraw.Draw(q).polygon([t(p) for p in poly],fill=1); m=(np.array(q)>0)&rest&solid; rest&=~(np.array(q)>0); px,py=t(piv); r*=k; hide=np.median(im[m&(im[...,3]>200)&(im[...,:3].sum(-1)>150)][:,:3],0); top=np.hypot(xx-px,yy-py)<r
-        ys,xs=np.where(m); y0=ys.min(); near=ys<y0+(ys.max()-y0)*.16; a0,a1=xs[near].min(),xs[near].max(); Q=Image.new('L',(w,h)); cy=y0+(ys.max()-y0)*.10; ImageDraw.Draw(Q).polygon([(a0+lw,cy),(px-r*.96,py),(px+r*.96,py),(a1-lw,cy)],fill=1); join=(top|(np.array(Q)>0))&~m; b=im.copy(); b[join]=(*hide,255); mm=m|join; mm=nd.binary_opening(mm,iterations=2); rr=int(13*k); D=nd.distance_transform_edt(mm); rnd=nd.distance_transform_edt(D<rr)<rr+.5; mm&=rnd|(yy>y0+(ys.max()-y0)*.24); b[~mm,3]=0; b=ink(b,mm)
+        ys,xs=np.where(m); y0=ys.min(); near=ys<y0+(ys.max()-y0)*.16; a0,a1=xs[near].min(),xs[near].max(); Q=Image.new('L',(w,h)); cy=y0+(ys.max()-y0)*.10; ImageDraw.Draw(Q).polygon([(a0+lw,cy),(px-r*.96,py),(px+r*.96,py),(a1-lw,cy)],fill=1); join=(top|(np.array(Q)>0))&~m; b=im.copy(); b[join]=(*hide,255); mm=m|join; mm=nd.binary_opening(mm,iterations=2); rr=int(13*k); D=nd.distance_transform_edt(mm); rnd=nd.distance_transform_edt(D<rr)<rr+.5; mm&=rnd|(yy>y0+(ys.max()-y0)*.24); mm=whole(mm); b[~mm,3]=0; b=ink(b,mm)
         for a in np.arange(10)*np.pi/5: b[np.hypot(xx-px-r*.62*np.cos(a),yy-py-r*.62*np.sin(a))<3.2*k**.6,3]=0
         ys,xs=np.where(mm); x0,x1,y0,y1=xs.min()-3,xs.max()+4,ys.min()-3,min(h,ys.max()+4); Image.fromarray(b[y0:y1,x0:x1].clip(0,255).astype('u1'),'RGBA').save(f'{O}/{name}_{leg}.png'); J[name]['legs'][leg]=dict(piv=[px,py],box=[int(x0),int(y0),int(x1),int(y1)])
-    m=nd.binary_opening(solid&rest,iterations=2)|(solid&rest&(yy<min(t(p)[1] for P_ in P.values() for p in P_[0])-20)); b=im.copy(); b[~m,3]=0; cut=m&nd.binary_dilation(~rest,iterations=lw); b[cut]=(16,11,9,255)
+    m=nd.binary_opening(solid&rest,iterations=2)|(solid&rest&(yy<min(t(p)[1] for P_ in P.values() for p in P_[0])-20)); m=whole(m); b=im.copy(); b[~m,3]=0; cut=m&nd.binary_dilation(~rest,iterations=lw); b[cut]=(16,11,9,255)
     for leg,(poly,piv,r) in P.items(): px,py=t(piv); d=np.hypot(xx-px,yy-py); q=m&(d<8*k**.6); b[q]=(16,11,9,255); b[m&(d<3.4*k**.6),3]=0
     Image.fromarray(b.clip(0,255).astype('u1'),'RGBA').save(f'{O}/{name}_body.png'); print(name,list(P))
 json.dump(J,open(O+'/joints.json','w'))

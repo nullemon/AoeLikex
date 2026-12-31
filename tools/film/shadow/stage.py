@@ -37,7 +37,7 @@ _mats={}
 def leather(name):
     """what is not leather lets all light through; the leather lets its dye through"""
     if name in _mats: return _mats[name]
-    im=bpy.data.images.load(os.path.join(FIG,name+'.png'),check_existing=True); N=NT(name); i=N.n('ShaderNodeTexImage'); i.image=im; i.extension='CLIP'; i.interpolation='Cubic'; mx=N.n('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=0; N.t.links.new(i.outputs[1],mx.inputs[0]); mx.inputs[6].default_value=(1,1,1,1); N.t.links.new(i.outputs[0],mx.inputs[7]); tr=N.n('ShaderNodeBsdfTransparent',Color=mx.outputs[2]); N.t.links.new(tr.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0]); _mats[name]=(N.m,im.size[0],im.size[1]); return _mats[name]
+    im=bpy.data.images.load(next(p for p in (os.path.join(FIG,name+e) for e in ('.webp','.png')) if os.path.exists(p)),check_existing=True); N=NT(name); i=N.n('ShaderNodeTexImage'); i.image=im; i.extension='CLIP'; i.interpolation='Cubic'; mx=N.n('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=0; N.t.links.new(i.outputs[1],mx.inputs[0]); mx.inputs[6].default_value=(1,1,1,1); N.t.links.new(i.outputs[0],mx.inputs[7]); tr=N.n('ShaderNodeBsdfTransparent',Color=mx.outputs[2]); N.t.links.new(tr.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0]); _mats[name]=(N.m,im.size[0],im.size[1]); return _mats[name]
 M=.262            # metres on the cloth for one unit of the game's world
 J=json.load(open(os.path.join(FIG,'joints.json')))
 def piece(img,x0,y0,x1,y1,o,k,par,dy=0.):

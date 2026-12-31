@@ -40,19 +40,19 @@ def fort():
     x=1150; wall(x-250,x+250,330,10); c.poly([(x-275,330),(x-275,282),(x+275,282),(x+275,330)],RED,5); c.row((x-262,306),(x+262,306),26,7); merlons(x-275,x+275,282,11)
     arch=lambda w,h:[(x-w,base)]+[(x-w*math.cos(t)**.8,base-h*.60-h*.4*math.sin(t)) for t in np.linspace(0,math.pi/2,14)]+[(x+w*math.cos(t)**.8,base-h*.60-h*.4*math.sin(t)) for t in np.linspace(0,math.pi/2,14)[::-1]]+[(x+w,base)]
     c.poly(arch(190,640),RED,7); [c.dot(x+s_*168,base-60-i*44,6) for s_ in (-1,1) for i in range(8)]; c.poly(arch(145,560),BRN,7); [c.dot(x+i*36,base-40-j*46,7,OCH,3) for i in range(-3,4) for j in range(10) if j*46<380-abs(i)*24]; c.d.line(c.p([(x,base),(x,base-555)]),fill=INK,width=12); c.flower(x-205,430,38); c.flower(x+205,430,38); c.flower(x,440,58,12); [c.poly([(x+d-34,640),(x+d-34,560),(x+d,510),(x+d+34,560),(x+d+34,640)],OCH,5) for d in (-215,215)]; c.save('fort')
-def name():
+def name(lines=(('LEGENDS',780,415,26),('OF INDIA',620,820,30)),file='name',bar=628):
     """the hanging panel: black and red leather; light comes through the letters alone"""
     W,H=2300,1130; c=Cut(W,H); c.poly([(20,20),(W-20,20),(W-20,H-20),(20,H-20)],INK,0); c.poly([(52,52),(W-52,52),(W-52,H-52),(52,H-52)],(150,26,18,255),6); c.poly([(118,118),(W-118,118),(W-118,H-118),(118,H-118)],(22,14,11,255),6)
     n=23; [ (c.flower(85+(W-170)*i/n,85,24),c.flower(85+(W-170)*i/n,H-85,24)) for i in range(n+1)]; [(c.flower(85,85+(H-170)*i/11,24),c.flower(W-85,85+(H-170)*i/11,24)) for i in range(1,11)]
     m=Image.new('L',c.i.size,0); d=ImageDraw.Draw(m)
-    for t,px,y,tr in (('LEGENDS',780,415,26),('OF INDIA',620,820,30)):
+    for t,px,y,tr in lines:
         f=font(px); w=sum(f.getlength(q)+tr for q in t)-tr
         if w>3850: f=font(int(px*3850/w)); w=sum(f.getlength(q)+tr for q in t)-tr
         X=W-w/2
         for q in t: d.text((X,y*2),q,font=f,fill=255,anchor='lm'); X+=f.getlength(q)+tr
     c.i.putalpha(Image.fromarray((np.array(c.i)[...,3]*(1-np.array(m)/255.)).astype('u1'))); d2=c
     big=np.array(m.filter(ImageFilter.MaxFilter(9)))>0; a=np.array(c.i); edge=big&(np.array(m)<128); a[edge]=(232,150,48,255); c.i=Image.fromarray(a); c.d=ImageDraw.Draw(c.i)
-    [c.row((W/2-(-1)**i*160,628),(W/2-(-1)**i*820,628),26,5) for i in range(2)]; c.flower(W/2,628,50,12); c.flower(W/2-105,628,28); c.flower(W/2+105,628,28); c.save('name')
+    [c.row((W/2-(-1)**i*160,bar),(W/2-(-1)**i*820,bar),26,5) for i in range(2)]; c.flower(W/2,bar,50,12); c.flower(W/2-105,bar,28); c.flower(W/2+105,bar,28); c.save(file)
 tree('tree1',1); tree('tree2',4); fort(); name()
 def ground():
     c=Cut(4200,190); c.poly([(0,14),(4200,14),(4200,190),(0,190)],BRN,6); c.poly([(0,60),(4200,60),(4200,190),(0,190)],(150,26,18,255),5)
@@ -60,3 +60,10 @@ def ground():
     for i in range(130): x=rng.uniform(0,4200); [leaf(c,x,18,-math.pi/2+(j-1)*.45,34,5,DG) for j in range(0)]
     c.save('ground')
 ground()
+def arrow(): c=Cut(330,40); c.poly([(20,17),(290,17),(290,23),(20,23)],BRN,3); c.poly([(286,8),(326,20),(286,32)],INK,0); c.poly([(6,6),(60,8),(72,20),(60,32),(6,34),(18,20)],RED,3); c.save('arrow')
+def moon():
+    c=Cut(700,700); c.dot(350,350,335,OCH,8); c.dot(350,350,268,(248,206,120,255),6); [c.dot(350+300*math.cos(a),350+300*math.sin(a),9) for a in np.arange(36)*math.pi/18]; [leaf(c,350+90*math.cos(a),350+90*math.sin(a),a,160,34,OCH) for a in np.arange(12)*math.pi/6]; c.dot(350,350,74,RED,6); c.flower(350,350,58,12); c.save('moon')
+def bird(): c=Cut(300,190); c.poly([(10,96),(90,84),(150,70),(118,14),(196,66),(240,60),(292,74),(246,92),(200,116),(130,122),(88,112),(20,124)],DG,4); c.poly([(150,72),(96,22),(82,2),(140,26),(192,68)],RED,4); c.dot(252,72,4); c.row((104,98),(214,92),14,3); c.save('bird')
+arrow(); moon(); bird()
+def card(file,a,b): name(((a,470,395,24),(b,700,810,26)),file,600)
+for q in sys.argv[2:]: f,a,b=q.split('|'); card(f,a,b)      # python props.py <folder> 'card1|BUILD|YOUR KINGDOM'
