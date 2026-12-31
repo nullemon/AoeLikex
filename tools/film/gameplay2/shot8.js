@@ -1,6 +1,6 @@
 // 8. The great one: Raichur at sunset. The gun fires; the wall bulges, cracks, falls; through the gap Emperor Krishnadevaraya, elephants, riders and foot; at the end the hall falls. Three nears: the gun, the wall, the gap.
 module.exports = { battle: 'raichur', seconds: 7.5, before: 1.6, lay: async (K) => {
-  const { g } = K; K.empty(); K.age(4); K.need = /_a4/; K.C = [197.2, 216.2]; K.face(6); K.war(); K.gone((e) => (e.kind === 'node' && Math.abs(e.x - 201) < 26 && e.y > 216 && e.y < 246) || (e.kind === 'building' && e.owner === 0)); // the fort's lower wall runs along y = 215; ours come from below
+  const { g } = K; K.empty(); K.age(4); K.need = /_a4/; K.C = [197.2, 216.2]; K.face(6); K.war(); K.gone((e) => (e.kind === 'node' && Math.abs(e.x - 201) < 26 && e.y > 216 && e.y < 246) || (e.kind === 'building' && e.owner === 0)); K.wild(-34, 34, -34, 34, 0.55); // the fort's lower wall runs along y = 215; ours come from below
   const at = (x, y) => g.ents.find((e) => e.kind === 'building' && !e.dead && e.tx === x && e.ty === y), W = [195, 196, 197, 198].map((x) => at(x, 215)), hall = g.ents.find((e) => e.kind === 'building' && e.type === 'town' && e.owner === 1 && Math.abs(e.y - 210) < 5); K.gone((e) => e === at(194, 213) || e === at(195, 210)); K.R.drawEmbers = () => {}; // brick and stone do not burn
   for (let k = 0, put = []; k < 400 && put.length < 26; k++) { const x = 178 + K.rnd() * 13, y = 199 + K.rnd() * 19; if (K.free(x, y) && !put.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.7)) { K.node(k % 7 ? 'tree' : 'stone', Math.floor(x), Math.floor(y)); put.push([x, y]); } } // a grove beside the fort
   const G = [-5, -1.6, 1.8].map((w) => K.man('siegegun', 0, -7.4, w)); K.hold(G);
@@ -10,7 +10,7 @@ module.exports = { battle: 'raichur', seconds: 7.5, before: 1.6, lay: async (K) 
   const all = [hero, ...E, ...ride, ...foot, ...more, ...crew]; K.tough(all, 8); K.hold([...foot, ...more, ...crew, ...ride]);
   for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !W.includes(b)) b.maxHp = b.hp = 1e6;
   K.when(-1.2, () => K.go([hero, ...E], -0.6, 0)); K.each((s) => { if (s < 1.05) for (const b of W) if (b && !b.dead) b.hp = b.maxHp; });
-  G.forEach((u, k) => K.when([0.62, 0.7, 0.86][k], () => { u.cooldown = 0; if (W[k]) g.cmdAttack([u], W[k]); }));
+  G.forEach((u, k) => K.when([0.62, 0.7, 0.86][k], () => { u.cooldown = 0; if (W[k]) g.cmdAttack([u], W[k]); })); G.forEach((u, k) => K.when([0.74, 0.82, 0.98][k], () => K.gunsmoke(u, 1.5, 44)));
   [1.32, 1.4, 1.46, 1.56].forEach((t, k) => K.when(t, () => { if (W[k] && !W[k].dead) g.kill(W[k], 0); }));
   K.when(1.6, () => { G.forEach((u) => { u.order = null; u.cooldown = 99; }); });
   K.when(1.6, () => { const go = (U, w, wide, x0, y0, x1, y1) => U.forEach((u) => { if (!u || u.dead) return; u.firm = 0; const [x, y] = K.T(1.2, w + (K.rnd() - 0.5) * wide); g.cmdMove([u], x, y, false); u.then = [x0 + K.rnd() * (x1 - x0), y0 + K.rnd() * (y1 - y0)]; }); go([hero], -0.2, 0, 196, 209, 196.4, 209.4); go(E.slice(0, 2), -1.2, 0.3, 194.8, 207.5, 196, 210.5); go(E.slice(2), -0.2, 0.3, 196.4, 211, 197.4, 213); K.when(2.1, () => go(ride, -0.6, 2.2, 194.4, 203.4, 197.4, 211)); K.when(2.7, () => { go(foot, -0.2, 2.8, 194.4, 205, 197.6, 213.6); go(more, -0.6, 2.4, 194.4, 206, 197, 213.6); }); });
