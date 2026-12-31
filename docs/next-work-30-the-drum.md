@@ -4,6 +4,17 @@
 
 So: **no picture from the opening film, the old trailer or any other film. No spoken or shouted word.** Making it needs no further yes. Putting it on Steam does.
 
+## The owner's additions (31 December, second message). They count before everything below
+1. **The original Age of Empires trailer** (https://www.youtube.com/watch?v=QGAh6IwahqE, "Age of Empires II: HD Edition Trailer") is to be watched with sound, what makes it epic written down, and The Drum improved with that. Copy nothing. **State: not watched.** YouTube asks the cloud thread to sign in. The owner sends a recording. Until then nobody writes down guesses about it.
+2. No "Prahaar", no shouts, no voices. One piece of music from start to end, never cut off.
+3. **Scene 8 is the elephant that breaks through the wall. The owner likes it: do not change its idea.** The stone elephant that comes out of the carving is ugly to the owner and stays out.
+4. The people look as good as `docs/trailers/stills/new-man.jpg` or better.
+5. **What the owner sees, in this order:** the music; then finished pictures of the drummer, the gunman and the young rider; then the first 10 seconds, finished. **No rough cuts of still pictures.** Grey test films are for the two threads only; nobody sends them to the owner.
+6. Honest times; the best scenes first.
+
+**Who does what:** the laptop: Windows 119, scene 8, then the gunman (mend shoes, elbow, trousers, tucked end) and the young rider with the horse. The cloud thread: sound, the figure of the drummer and the drums (scripts in `tools/film/drum/`), checking and cutting. All real pictures are drawn on the laptop.
+**Order of drawing:** 8, then 1 and 2 (together the first 10 seconds), then 6a and 6b, 5, 4, 3, 9, 10, 11, 7. This replaces the order further down.
+
 ## The idea in one sentence
 **One man strikes a great war drum, and everything that happens, happens on its beat.** The drum is in the picture first; its strokes are the music. Every scene is caused by the one before. One place, one army, one morning: dark, dawn, full sun.
 
