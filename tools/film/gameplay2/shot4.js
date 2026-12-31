@@ -18,7 +18,7 @@ module.exports = { battle: 'haldighati', seconds: 4, before: 1.3, lay: async (K)
   // a little life far off: deer that run from the riders, white egrets that rise from the ford
   K.quiet = false; const herd = (l, w, kinds, roam) => K.L.group(...K.P(l, w), kinds, roam); herd(0.2, -7.0, ['buck', 'doe', 'doe', 'doe', 'doe'], 2); herd(2.6, -2.2, ['egret', 'egret', 'egret', 'egret'], 1); herd(-3.4, 3.6, ['egret', 'egret', 'egret'], 1);
   { const B_ = K.R.bits, puff = B_.puff.bind(B_); let n = 0; B_.puff = (x, y, a, how, big, more) => { if (how !== 'water') return puff(x, y, a, how, big, more); if (n++ % 2) return; return puff(x, y, a * 0.6, how, false, more); }; } // small, light splashes
-  K.camera([[-0.4, 1.9, -2.2, -1.2], [1.5, 2.1, -0.6, 0.8], [4.4, 2.5, 0.6, 3.4]]);
+  K.camera([[-0.4, 2.4, -2.6, -0.6], [1.5, 2.62, -0.7, 1.3], [4.4, 3, 0.5, 3.0]]);
   K.light = { tone: ['#fff3dc', 0.5], sun: [0.05, -0.2, 1, '#ffe7b0', 0.28], edge: 0.2 };
   return K.count();
 } };
