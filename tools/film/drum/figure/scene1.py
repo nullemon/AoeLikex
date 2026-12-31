@@ -5,7 +5,8 @@ Everything is built anew for each picture, so any picture can be drawn alone. Th
 import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[_h,os.path.join(_h,'..','..','men','scripts')]
 import bpy, math, time, numpy as np
 from mathutils import Vector
-import common, men, d_pose, drummer
+import copy, common, men, d_pose, drummer, grip, swing, day
+d_pose.take=grip.take      # the solved fist, and his real stroke (swing.py)
 from d_pose import HIT,UP,WAIT
 E0=np.array([0.,-.10,1.60])          # about where his eyes are; lamp and camera hang on this fixed point
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(min(1,max(0,x)))
@@ -23,27 +24,17 @@ KR=[(-.6,low,''),(.7,R['wait'],'s'),(1.05,R['wait'],'s'),(1.72,half,'s'),(2.0,R[
 KL=[(-.6,L['wait'],''),(6,between(L['wait'],L['hit'],.25),'s')]
 kf=lambda t,k: (lambda i: k[i][1]+(k[i+1][1]-k[i][1])*ease((t-k[i][0])/(k[i+1][0]-k[i][0])))(max(0,min(len(k)-2,sum(t>=q[0] for q in k)-1)))
 _E=os.path.join(_h,'elbow_r.npz')
-def stance(t):
-    """the elbow of the right arm is led by elbow.py between 2.55 and 4.6 s, or it would flip over"""
-    c=stance0(t)
-    for f in (_E,_E.replace('_r.npz','_r1.npz')):      # the second stroke, the first stroke (elbow1.py)
-        if not os.path.exists(f): continue
-        z=np.load(f); T,p=z['t'],z['p']
-        if T[0]<=t<=T[-1]: c['R']={**c['R'],'elbow':Vector([float(np.interp(t,T,p[:,k])) for k in range(3)])}
-    return c
-def stance0(t):
-    br=.55*math.sin(2*math.pi*(t+.4)/3.4)
-    return dict(R=track(t,KR),L=track(t,KL),lean=kf(t,[(-1,8),(1.05,7),(1.75,3),(2.02,10),(2.7,7.5),(3.62,-1),(4.02,8),(4.8,5),(6,4)])+br,nod=kf(t,[(-1,15),(2.0,14),(2.3,17),(3.62,10),(4.02,12),(4.75,-4),(6,-5)])-br*.6,look=kf(t,[(-1,-5),(3,-6),(4.8,-8.5),(6,-8.5)]))
+stance=swing.stance
 def ring(t,t0,a): d=t-t0; return a*math.exp(-6.5*d)*math.cos(2*math.pi*7.3*d) if d>=0 else 0.
 def dust(t,t0,c,n,seed):
     d=t-t0
     if d<=0 or d>3: return
-    r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,n); q=np.abs(r.normal(0,.45,n))**.8*.33; z=r.exponential(.30,n)*.42*(1.1-.5*q/.33); up=1-np.exp(-11*d*r.uniform(.7,1.3,n)); P=np.c_[np.cos(a)*q*(1-np.exp(-7*d)),np.sin(a)*q*(1-np.exp(-7*d)),z*up-.055*d*d*r.uniform(.5,1.6,n)]; P[:,0]+=.05*d*d+.012*np.sin(d*3+a*3)*d; P[:,1]+=.012*np.cos(d*2.6+a*5)*d; k=(P[:,2]>.0)&(r.random(n)>(d-1.2)/1.8); P=P[k]+np.array(c); s=(r.lognormal(math.log(.00042),.45,n))[k]
+    r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,n); q=np.abs(r.normal(0,.45,n))**.8*.33; z=r.exponential(.30,n)*.42*(1.1-.5*q/.33); up=1-np.exp(-11*d*r.uniform(.7,1.3,n)); k7=.30+.70*(1-np.exp(-7*d*r.uniform(.5,1.6,n))); P=np.c_[np.cos(a)*q*k7+r.normal(0,.012,n),np.sin(a)*q*k7+r.normal(0,.012,n),z*up-.055*d*d*r.uniform(.5,1.6,n)]; P[:,0]+=.05*d*d+.012*np.sin(d*3+a*3)*d; P[:,1]+=.012*np.cos(d*2.6+a*5)*d; k=(P[:,2]>.0)&(r.random(n)>(d-1.2)/1.8); P=P[k]+np.array(c); s=(r.lognormal(math.log(.00042),.45,n))[k]
     o=np.array([[1,0,-.7],[-1,0,-.7],[0,1,.7],[0,-1,.7]]); V=(P[:,None]+s[:,None,None]*o[None]).reshape(-1,3); F=(np.arange(len(P))[:,None,None]*4+np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])[None]).reshape(-1,3); me=bpy.data.meshes.new('dust'); me.from_pydata(V.tolist(),[],F.tolist()); me.materials.append(common.plain('dust',(.75,.62,.45),1)); common.link(bpy.data.objects.new('dust',me)).visible_shadow=False
 def camera(t):
     q=ease((t-2.15)/1.75); s=.035*(t/5)      # one move: it creeps, then rises to his face
-    a=E0+np.array([-1.22,-1.02,-.44])*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array([-.30,-.44,-.60])*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.16*math.sin(math.pi*q)
-    f=np.array(d_pose.skinpt('R',.05,.06)+Vector((0,.10,.03)))*(1-q)+(E0+np.array([0,.02,0]))*q; return a,b,50+18*q,f,2.2+2.0*q
+    a=E0+np.array([-1.26,-1.10,-.40])*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array([-.22,-.42,-.50])*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.16*math.sin(math.pi*q)
+    f=np.array(d_pose.skinpt('R',.05,.06)+Vector((0,.10,.03)))*(1-q)+(E0+np.array([0,.02,0]))*q; return a,b,42+26*q,f,2.2+2.0*q
 def camblur(o,t,sh):
     """the camera's own movement during the open shutter (sh: part of a picture), without steps"""
     sc=bpy.context.scene; sc.frame_set(1); q0=None
@@ -58,9 +49,9 @@ def camblur(o,t,sh):
     sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=1.; sc.render.motion_blur_position='CENTER'; sc.frame_set(1)
 def cammove(t): a,b=camera(t-.25/24),camera(t+.25/24); return float(np.linalg.norm(np.array(a[0])-b[0])+np.linalg.norm(np.array(a[1])-b[1]))*1000      # mm in half a picture
 def draw(t,w,spp,out,seed,strands=1.,sh=.5):
-    common.reset(); C={**men.MEN['drummer'],'hair':{**men.MEN['drummer']['hair'],'lash':.000012},'waist':os.path.join(common.TMP,'waist1.npz')}; g=ease((t-4.12)/.42); far=camera(6)[0]+np.array([0,0,-.20]); down=np.array(d_pose.skinpt('R'))+np.array([0,.02,0])
+    common.reset(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['hair']['lash']=.000012; C['waist']=os.path.join(common.TMP,'waist1.npz'); g=ease((t-4.12)/.42); far=camera(6)[0]+np.array([0,0,-.20]); down=np.array(d_pose.skinpt('R'))+np.array([0,.02,0])
     # his eyes: on the skin of the drum, then up and past the camera
-    I=drummer.build(C,stance(t),gaze=down*.45*(1-g)+far*(.55+.45*g),strands=strands,hit=dict(R=ring(t,2.,.011)+ring(t,4.,.012),L=(ring(t,2.02,.0012)+ring(t,4.02,.0013))))
+    I=drummer.build(C,stance(t),gaze=down*.45*(1-g)+far*(.55+.45*g),strands=strands,hit=dict(R=max(swing.press(t),ring(t,2.,.011)+ring(t,4.,.012)) if swing.press(t)>0 else ring(t,2.,.011)+ring(t,4.,.012),L=(ring(t,2.02,.0012)+ring(t,4.02,.0013))))
     fl=sum(math.sin(t*k+p)*a for k,p,a in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2))); jolt=sum(math.exp(-4*(t-h))*math.sin(26*(t-h)) for h in (2.,4.) if t>=h); drummer.FL=(.10*fl+.30*jolt,.07*fl-.12*jolt); os.environ['LAMP']=str(105*(1+.045*fl-.12*jolt)); drummer.light(E0,E0+[-.86,-.10,-.60])
     for h,n,s in ((2.,3200,1),(4.,3200,2)): dust(t,h,d_pose.skinpt('R',.05,.06),n,s)
     for o in bpy.context.scene.objects:      # no big white cards mirrored in his eyes
@@ -72,17 +63,17 @@ def draw(t,w,spp,out,seed,strands=1.,sh=.5):
     if qf>0:      # the glint of the lamp in his eyes: seen by mirrors only
         bpy.ops.mesh.primitive_uv_sphere_add(radius=.085,location=tuple(a+np.array([-.42,.05,.34]))); o=bpy.context.object; m=bpy.data.materials.new('glint'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); e=n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(1,.72,.42,1); e.inputs[1].default_value=30*qf; n.links.new(e.outputs[0],n.nodes.new('ShaderNodeOutputMaterial').inputs[0]); o.data.materials.append(m); o.visible_camera=o.visible_diffuse=o.visible_shadow=o.visible_transmission=False
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3-.95*(1-ease((t-2.15)/1.75)); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return I
-def tip(t): return np.array(track(t,KR)['tip'])
+tip=swing.tip
 if __name__=='__main__':
-    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(os.environ.get('BLUR',5)); str_=float(os.environ.get('STRANDS',1))
+    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(os.environ.get('BLUR',18)); str_=float(os.environ.get('STRANDS',1))
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=np.linalg.norm(tip(t+.25/24)-tip(t-.25/24))/(.5/24); n=blur if v>1.1 and blur>1 else 1      # where the stick is fast, several moments become one picture: real blur
+        v=np.linalg.norm(tip(t+.25/24)-tip(t-.25/24))/(.5/24); n=int(min(blur,max(5,math.ceil(v*.5/24/.013)))) if v>1.1 and blur>1 else 1      # where the stick is fast, several moments become one picture: real blur
         if n==1: draw(t,w,spp,o+'.part.png',i+500,str_); os.replace(o+'.part.png',o)
         else:
             from PIL import Image
             S=0
-            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*.5/24,w,max(8,spp*2//n),p,i*10+k,str_,.5/n); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
+            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*.5/24,w,max(12,spp*2//n),p,i*10+k,str_,.5/n); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
             Image.fromarray((np.clip(S,0,1)**(1/2.2)*255+.5).astype('u1')).save(o)
         print('PICTURE',i,'speed',round(v,1),'camera mm',round(cammove(t),1),'moments',n,'seconds',round(time.time()-t0),flush=True)

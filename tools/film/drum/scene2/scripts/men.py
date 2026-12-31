@@ -54,3 +54,6 @@ MEN['rider']=like('gunner',iris=(.021,.0085,.0038),shape=dict(age=.02,muscle=.40
   hair=dict(grey=0,beard=dict(n=1500,chin=.0075,side=.0050,cheekline=-.010,curl=.45),moustache=dict(n=620,len=.0085,up=.05,twist=.05),brows=dict(n=950)),turban=dict(seed=4,thick=.85,n=12,fan=False),turban_col=(.52,.235,.030),
   coat_col=(.72,.69,.62),pattern=('dots',dict(col=(.50,.34,.13),period=.030,r=.0030)),trim_col=(.30,.045,.028),sash_col=(.30,.040,.028),skin=dict(tone=(.62,.48,.355),dark=.25,oil=.5,lines=.05,dust=.35),
   stance='stand',coat=dict(crumple=1.05),trousers=dict(crumple=.45,long=.18),frames=(20,58))
+# the far line of scene 6b: blue and grey, no gun (scene6b.bare takes it away)
+MEN['far1']=like('scarred',stance='slack',pose=dict(open=1.,turn=16),coat_col=(.060,.085,.150),turban_col=(.36,.37,.38),trouser_col=(.20,.20,.20),sash_col=(.16,.16,.17),pattern=('plain',{}))
+MEN['far2']=like('youth',stance='slack',pose=dict(open=1.6,turn=-22),coat_col=(.17,.19,.21),turban_col=(.055,.075,.14),trouser_col=(.16,.17,.19),sash_col=(.05,.065,.12),pattern=('plain',{}))

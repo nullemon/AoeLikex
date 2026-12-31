@@ -23,7 +23,7 @@ def build(C,pose_,gaze=(-.55,-3.,1.50),strands=1.,hit=None):
     pel=B['spine05']; zw=float(pel[2])+.03; X=D[0]; sec=X[(np.abs(X[:,2]-zw)<.02)&(np.abs(X[:,0])<.24)]; cx=sec[:,:2].mean(0); zs=X[(np.abs(X[:,0])<.25)&(X[:,2]>zw-.3)&(X[:,2]<zw+.2)]
     n=720; h=cloth.ring(cloth.hull(sec[:,:2]),n)
     if C.get('waist'):      # in a film the cloth keeps the place it has in the first picture
-        f=C['waist']; z=np.load(f) if os.path.exists(f) else dict(h=h,zw=zw); np.savez(f,h=h,zw=zw) if not os.path.exists(f) else None; h,zw=z['h'],float(z['zw'])
+        f=C['waist']; z=np.load(f) if os.path.exists(f) else dict(h=h,zw=zw); np.savez(f,h=h,zw=zw) if not os.path.exists(f) else None; sw=pose_.get('sway',(0,0,0)); h,zw=z['h']+np.array(sw[:2]),float(z['zw'])+sw[2]      # and goes with the hips
     c=h.mean(0); d=(h-c); d/=np.linalg.norm(d,axis=1)[:,None]; rng=np.random.default_rng(4); N1,N2,N3=(fabric.Noise1(rng,k) for k in (9,14,6)); ph=np.linspace(0,2*np.pi,n,endpoint=False); wh=fabric.cotton('dhoti',(.47,.41,.31),dust=.75,crease=.8); S=[]
     for t in np.linspace(0,1,90):      # pleats that start under the sash, wander, join and open
         a=np.interp(t,[0,.10,.3,1],[0,.006,.017,.034]); w1=ph*26+3.2*N1(ph)+1.0*np.sin(t*3+ph*2); w2=ph*47+4*N2(ph)+t*2.2; r=.010+.085*t**.75+a*(1-np.abs(np.sin(w1*.5))**.6)*(.75+.5*N3(ph))+a*.35*np.sin(w2)+.004*np.sin(t*17+5*N1(ph))*min(1,t*4)

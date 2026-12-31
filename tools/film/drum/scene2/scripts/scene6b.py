@@ -8,9 +8,9 @@ from mathutils import Vector, Matrix
 import common, world
 import scene6a as A
 from scene6a import env, ease, STEP, COL, SUN
-os.environ.setdefault('FADE','1.75'); os.environ.setdefault('SMOKE','36'); N2=11; ORDER=[4,1,6,2,8,3,5,0,9,7,10]; FIRE=[0]+[26.5+.050*ORDER.index(i)+.011*((i*5)%3) for i in range(N2)]
+os.environ.setdefault('FADE','1.9'); os.environ.setdefault('SMOKE','60'); N2=11; ORDER=[4,1,6,2,8,3,5,0,9,7,10]; FIRE=[0]+[26.5+.050*ORDER.index(i)+.011*((i*5)%3) for i in range(N2)]
 FAR=[((.060,.085,.150),(.36,.37,.38)),((.17,.19,.21),(.055,.075,.14)),((.09,.12,.18),(.30,.30,.29)),((.25,.26,.27),(.08,.10,.17)),((.045,.06,.10),(.42,.41,.38))]
-SWAP=26.92      # behind the thickest smoke
+SWAP=27.42      # behind the thickest smoke
 def bare(c):
     """the same man without gun, stand, horn and match: for the line far off"""
     q=bpy.data.collections.new(c.name+'_bare'); drop=('barrel','stock','butt','plate','serpent','jaw','match','ember','pan','lid','trigger','sight','notch','bead','band','rest','fork','rod','ram','gun','Sphere','coil','ring','pole','tine','spike','shoeing')
@@ -38,15 +38,15 @@ def draw(t,w,spp,out):
         X=inst(c,Matrix.Translation((STEP*(i-.5)+dx,.05+yj+.030*rec,br*.6))@Matrix.Rotation(rz+.004*math.sin(t*1.2+i),4,'Z')@Matrix.Rotation(math.radians(-1.9*rec+1.6*low),4,'X')@Matrix.Diagonal((1,1,sz,1)),i+3); at=lambda q: (X@np.r_[q,1.])[:3]; mz=at([G['x'],G['yb']-1.73,G['z']]); pn=at([G['x']-.026,G['yb']-.46,G['z']+.012]); muz.append((mz,FIRE[i])); pans.append((pn,FIRE[i])); d=t-FIRE[i]; f=-X[:3,1]; f/=np.linalg.norm(f)
         if 0<=d<.085: A.flame(pn,[-.35,0,.95],.10*(1.2-d*8),.020,9*(1-d*7),i*31+int(t*24),'pan%d'%i)
         if .035<=d<.110: A.flame(mz,f,.62*(1.25-(d-.035)*8),.062,13*(1-(d-.035)*9),i*17+int(t*24),'muzzle%d'%i)
-    B=[bare(m[0]) for m in M]; iron=common.plain('iron_far',(.12,.12,.13),.45,1); wood=common.plain('wood_far',(.10,.055,.030)); hide=common.plain('hide_far',(.035,.028,.026),.45); sp=spear((wood,iron)); sh=shield(hide); rng=np.random.default_rng(17)
+    B=[bare(A.load(k)[0]) for k in ('far1','far2')]; iron=common.plain('iron_far',(.12,.12,.13),.45,1); wood=common.plain('wood_far',(.10,.055,.030)); hide=common.plain('hide_far',(.035,.028,.026),.45); sp=spear((wood,iron)); sh=shield(hide); rng=np.random.default_rng(17)
     def thing(me,X): o=common.link(bpy.data.objects.new(me.name,me)); o.matrix_world=X
     for j in range(int(env('MANY',105))):
-        x=rng.uniform(-10,36); y=-17.5-rng.uniform(0,1)**1.3*21-.10*x+1.5*math.sin(x*.4); k=int(rng.integers(0,len(B))); yaw=rng.uniform(0,6.283); s=rng.uniform(.95,1.05); side=rng.random(); a2=rng.uniform(0,6.283); q1,q2,q3=rng.uniform(-1,1,3); ph=rng.uniform(0,6.28)
+        x=rng.uniform(-10,36); y=-17.5-rng.uniform(0,1)**1.3*21-.10*x+1.5*math.sin(x*.4); k=int(rng.integers(0,len(B))); yaw=rng.uniform(-1.1,1.1)+(math.pi if rng.random()<.35 else 0); s=rng.uniform(.95,1.05); side=rng.random(); a2=rng.uniform(0,6.283); q1,q2,q3=rng.uniform(-1,1,3); ph=rng.uniform(0,6.28)
         if t<SWAP:      # shadows that come on
             run=2.6*(t-SWAP); up=.05*abs(math.sin(t*9+ph)); X=Matrix.Translation((x,y+run,up))@Matrix.Rotation(math.pi+.15*q1,4,'Z')@Matrix.Rotation(math.radians(5+3*q2),4,'X'); inst(B[k],X@Matrix.Diagonal((1,1,s,1)),j,FAR); thing(sp,Matrix.Translation((x+.35,y+run+.4,.55+up))@Matrix.Rotation(math.radians(-38+6*q3),4,'X'))
         else:      # they lie: on the back, on the front, on the side, each his own way
-            roll=math.radians(-90 if side<.42 else 90 if side<.80 else 90); lay=Matrix.Rotation(yaw,4,'Z')@Matrix.Rotation(roll,4,'X')@Matrix.Rotation(math.radians(rng.uniform(-28,28) if side<.8 else rng.choice([-80,80])),4,'Z')
-            inst(B[k],Matrix.Translation((x,y,.10 if side<.8 else .16))@lay@Matrix.Translation((0,0,-.85))@Matrix.Diagonal((1,1,s,1)),j,FAR)
+            roll=math.radians(-90 if side<.42 else 90 if side<.80 else 90); lay=Matrix.Rotation(yaw,4,'Z')@Matrix.Rotation(roll,4,'X')@Matrix.Rotation(math.radians(rng.uniform(-9,9)),4,'Z')
+            inst(B[k],Matrix.Translation((x,y,.10))@lay@Matrix.Translation((0,0,-.85))@Matrix.Diagonal((1,1,s,1)),j,FAR)
             thing(sp,Matrix.Translation((x+q1,y+q2,.03))@Matrix.Rotation(a2,4,'Z')@Matrix.Rotation(math.radians(89.3),4,'X'))
             if j%3==0: thing(sh,Matrix.Translation((x+1.1*q2,y+.9*q3,.03))@Matrix.Rotation(.10*q1,4,'X')@Matrix.Rotation(a2,4,'Z'))
     loc,at,lens=camera(t); g=ease((t-27.3)/1.0); fo=np.array([3.0,-1.7,1.5])*(1-g)+np.array([9.,-20,.3])*g; common.camera(tuple(loc),tuple(at),lens,fstop=env('F',4.),focus=tuple(fo)); LC=dict(haze=(.86,.50,.24),top=(.30,.33,.42),sky=env('SKY',.66),dist=env('DIST',75),tufts=46); LC['from']=3.2
