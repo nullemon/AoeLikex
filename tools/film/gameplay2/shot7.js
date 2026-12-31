@@ -17,7 +17,7 @@ module.exports = { battle: 'narrai2', seconds: 4.5, before: 2, lay: async (K) =>
   // ---- the camp
   const tent = (cloth, l, w) => { const b = K.house('house', l, w, { owner: 1, r: 1 }); if (b) b.pitched = cloth; return b; };
   const lord = tent('tentlord_white', 4.6, -3.4), falls = tent('tentsmall_white', 1.2, -1.2); tent('tentsmall2_white', -3.2, -1.6); tent('tentsmall_white', 8.6, -2.4); tent('tentsmall2_white', 7.6, 7.2); tent('tentmess_white', 2.2, 8.4); tent('tentsmall_white', 12, -6);
-  const lamps = [], fire = (l, w, r) => { const [x, y] = K.P(l, w); lamps.push({ x, y, r }); }; for (const [n, l, w, r] of [['cookplace_white', -1.2, -0.3, 4.6], ['campfire', 5.4, 0.2, 5], ['cookplace_white', 5.2, 8.6, 4.8]]) { K.decor(n, l, w); fire(l, w, r); }
+  const lamps = [], fire = (l, w, r) => { const [x, y] = K.P(l, w); lamps.push({ x, y, r }); }; for (const [n, l, w, r] of [['cookplace_white', -1.2, -0.3, 4.6], ['campfire', 5.4, -0.5, 5], ['cookplace_white', 5.2, 8.6, 4.8]]) { K.decor(n, l, w); fire(l, w, r); }
   for (const [n, l, w] of [['armsrack_white', 10.4, 0], ['campspears', 12.8, -1.4], ['horseline_white', -6.8, -1.6], ['campbales', 6.4, -4.4], ['pots', 0.2, 8.6], ['woodpile', -5.2, 6]]) K.decor(n, l, w);
   // ---- ways. A way: [[l, w], ...] in tiles of the picture; v: tiles a second, or [[second, v], ...]; from: second at which he sets out; end: what he does when he is there
   const S = new Set(), up = g.updateUnit.bind(g), sep = g.separate.bind(g);
@@ -30,9 +30,9 @@ module.exports = { battle: 'narrai2', seconds: 4.5, before: 2, lay: async (K) =>
   const man = (t, own) => { const u = g.addUnit(t, own, ...K.P(0, 3)); u.stay = null; return u; }, go = (t, own, way, v, o) => lay(man(t, own), way, v, o);
   // 1. the troop: seven riders, the commander ahead; at the falling tent it parts: he and three men up to the great tent, three down to the lower fire
   const x0 = -13.4, v = 3.7, lane = 3, troop = []; const ride = (t, back, off, turn, rise, far) => { const a = turn - Math.abs(off) * 0.3; troop.push(go(t, 0, [[x0 - back, lane + off], [a, lane + off], [a + 0.5, lane + off + rise * 0.2], [a + 0.5 + far, lane + off + rise * (0.2 + far)], [a + 20, lane + off + rise * (0.2 + far)]], v)); };
-  ride('birnarayan', 0, 0, 2.6, -1, 0.5); ride('rajput', 1.9, -1.4, 2.2, -1, 1.3); ride('rajput', 2.2, 1.5, 1.4, 1, 0.5); ride('horseman', 4.1, 0.2, 2.4, -1, 1.5); ride('rajput', 4.6, 2.4, 0.4, 1, 0.1); ride('horseman', 5.8, -1.1, 2, -1, 1.2); ride('horseman', 6.6, 1.4, 1, 1, 0.7);
+  ride('birnarayan', 0, 0, 2.6, -1, 0.5); ride('rajput', 1.9, -1.4, 2.2, -1, 0.3); ride('rajput', 2.2, 1.5, 1.4, 1, 0.5); ride('horseman', 4.1, 0.2, 2.4, -1, 0.8); ride('rajput', 4.6, 2.4, 0.4, 1, 0.1); ride('horseman', 5.8, -1.1, 2, -1, 0.4); ride('horseman', 6.6, 1.4, 1, 1, 0.7);
   // 2. guards run from the tents to their arms, and stand against them there
-  const arms = [[8, 2.4], [8.7, 3.1], [7.7, 3.6], [9.3, 4.2], [8.5, 4.9]]; const armed = arms.map(([l, w], k) => { const d = 4.6 + k * 0.8; return go(k % 2 ? 'spearman' : 'guardsman', 1, k < 3 ? [[l - d * 0.5, w - d * 0.5 - 1.4], [l - 0.9, w - 0.9], [l, w]] : [[l - 1, w + d], [l - 0.2, w + 1], [l, w]], 2.3, { from: -0.1 + k * 0.16, end: 'guard', look: 3 }); });
+  const arms = [[8, 2.4], [8.7, 3.1], [7.7, 3.6], [9.3, 4.2], [8.5, 4.9]]; const armed = arms.map(([l, w], k) => { const d = 4.6 + k * 0.8; return go(k % 2 ? 'spearman' : 'guardsman', 1, k < 3 ? [[l - d * 0.5 + (k % 2) * 1.1, w - d * 0.5 - 1.4], [l - 0.9, w - 0.9], [l, w]] : [[l - 1, w + d], [l - 0.2, w + 1], [l, w]], 2.3, { from: -0.1 + k * 0.16, end: 'guard', look: 3 }); });
   // the watch of the great tent steps before its door; two men leap out of the tent that comes down
   [[4.7, -1.5], [5.7, -1.9], [6.6, -1.4]].forEach(([l, w], k) => go(['guardsman', 'spearman', 'guardsman'][k], 1, [[l + 1.8, w - 1.8 - k * 0.2], [l, w]], 2.2, { from: 1 + k * 0.25, end: 'guard', look: 3 }));
   [[1.5, -1.9], [1.9, -2.2]].forEach(([l, w], k) => go(['archer', 'swordsman'][k], 1, [[l, w], [l + 1.4, w + 1.4], [l + 9, w + 1.4]], 2.4, { from: 0.7 + k * 0.45 }));
@@ -41,9 +41,9 @@ module.exports = { battle: 'narrai2', seconds: 4.5, before: 2, lay: async (K) =>
   // 4. two sentries in the lane: one is thrown aside, the other gets away
   const sentry = go('spearman', 1, [[-3.4, 2.6], [-1.6, 2.6]], 1.1, { from: -3, look: 3, end: 'guard' }); go('spearman', 1, [[-2.2, 4.6], [-2.2, 14]], 2.3, { from: -0.5 }); K.face(7); K.trample(troop, [sentry, ...armed], { reach: 0.9, side: 0.8, far: 0.9 });
   // 5. far off, beyond the water: three more riders along the bank
-  [0, 2.2, 4.1].forEach((b, k) => go(k ? 'horseman' : 'rajput', 0, [[-10.6 - b, -7.7 + k * 0.2], [3, -10 + k * 0.2], [16, -12.4 + k * 0.2]], 2.9));
+  [0, 2.2, 4.1].forEach((b, k) => go(k ? 'horseman' : 'rajput', 0, [[-10.6 - b, -8.3 + k * 0.15], [3, -10.8 + k * 0.15], [16, -13.2 + k * 0.15]], 2.9));
   // 6. the pack oxen of the camp stand at their line; when the riders come they shy and pull at the ropes
-  [[-7.7, -1.5, 1], [-6.5, -1.1, 1], [-5.6, -2.3, 3]].forEach(([l, w, dir], k) => { const u = g.addUnit('packload', 1, ...K.P(l, w)), [x, y] = K.P(l, w); u.stay = null; u.way = { L: [0, 1], from: 99, before: 'idle' }; S.add(u); K.each((s) => { const a = Math.max(0, Math.min(1, (s + 0.9 - k * 0.2) / 0.4)) * (s > 3.4 ? 0.6 : 1), q = 0.2 * a * Math.sin(s * (4.2 + k * 0.7) + k * 2), d = dir * Math.PI / 4; u.x = x + Math.cos(d) * q; u.y = y + Math.sin(d) * q; u.dir = dir; u.way.before = a > 0.1 ? 'walk' : 'idle'; }); });
+  [[-7.8, -0.8, 1], [-6.6, -0.6, 1], [-5.6, -2.3, 3]].forEach(([l, w, dir], k) => { const u = g.addUnit('packload', 1, ...K.P(l, w)), [x, y] = K.P(l, w); u.stay = null; u.way = { L: [0, 1], from: 99, before: 'idle' }; S.add(u); K.each((s) => { const a = Math.max(0, Math.min(1, (s + 0.9 - k * 0.2) / 0.4)) * (s > 3.4 ? 0.6 : 1), q = 0.2 * a * Math.sin(s * (4.2 + k * 0.7) + k * 2), d = dir * Math.PI / 4; u.x = x + Math.cos(d) * q; u.y = y + Math.sin(d) * q; u.dir = dir; u.way.before = a > 0.1 ? 'walk' : 'idle'; }); });
   // living flames and a little smoke, each at its own depth among the people; the stream dark, with glints of the moon and of the fires
   { const { fire: flame, smoke } = await import('/js/fx.js'), T = (x, y) => [(x - y) * 32, (x + y) * 16], F = lamps.map((q, k) => { const [x, y] = T(q.x, q.y), big = k === 1; return { x: x - (big ? 0 : 28), y: y - (big ? 3 : 11), z: y + 1, big, k }; }); let left = [];
     const N = M.size, wet = []; for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) if (M.terrain[j * N + i] >= 2 && Math.abs(K.Q({ x: i, y: j })[0]) < 24 && Math.abs(K.Q({ x: i, y: j })[1]) < 24) wet.push([i, j]);
@@ -57,6 +57,6 @@ module.exports = { battle: 'narrai2', seconds: 4.5, before: 2, lay: async (K) =>
   K.camera([[-0.4, 2.3, -2.4, -1], [1.4, 2.36, -0.2, -0.9], [4.6, 2.6, 4.4, -0.3]]);
   // firelight: warm pools that flicker, laid over the blue; the ground takes the colour, the dark between them stays dark
   K.lamps = (c, wide, high, s) => { const z = R.cam.zoom * wide / 1920; K.rules.lights().forEach((q, n) => { const [x, y] = R.project(q.x, q.y), r = q.r * 54 * z * (1 + 0.05 * Math.sin(s * 11 + n * 2.3) + 0.04 * Math.sin(s * 19 + n)), k = wide / 1920; for (const [mode, a, r2, one, two] of [['color-dodge', 0.54, r, 'rgba(190,104,36,1)', 'rgba(96,44,12,0.5)'], ['screen', 0.34, r * 0.5, 'rgba(255,150,60,1)', 'rgba(200,80,20,0.3)']]) { c.save(); c.globalCompositeOperation = mode; c.globalAlpha = a * (q.a ?? 1); c.translate(x * k, y * k - 10 * z); c.scale(1, 0.56); const f = c.createRadialGradient(0, 0, 0, 0, 0, r2); f.addColorStop(0, one); f.addColorStop(0.45, two); f.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = f; c.fillRect(-r2, -r2, 2 * r2, 2 * r2); c.restore(); } }); };
-  K.light = { gain: '#585c66', tone: ['#7f98f2', 0.7], edge: 0.3 };
+  K.light = { gain: '#62666f', tone: ['#7f98f2', 0.7], edge: 0.3 };
   return { ...K.count(), notGrown: grown, tents: g.ents.filter((e) => e.pitched && !e.dead && e.owner === 1).length };
 } };
