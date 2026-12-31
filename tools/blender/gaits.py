@@ -31,7 +31,13 @@ SETS, SIZE, SW, SH, SAX, SAY = pe.SETS, X.SIZE, X.SW, X.SH, X.SAX, X.SAY; frame_
 N = 16
 # round: way of one whole round in the figure's own measure (hip .63 high); duty: how long a foot stands; x0: where it comes down; then the way through the air: share, ahead, lift, heel
 GAIT = {'march': dict(round=1.05, duty=.60, x0=.225, air=[(0, None, 0, 44), (.22, -.36, .060, 60), (.50, -.06, .075, 26), (.78, .22, .050, -12), (1, None, 0, -17)], heel=(.30, 1.5)),
+        'trot': dict(round=1.36, duty=.42, x0=.195, air=[(0, None, 0, 44), (.20, -.41, .070, 72), (.46, -.12, .125, 62), (.72, .19, .085, 8), (1, None, 0, -9)], heel=(.20, 1.4)),      # of people who work: short, level, almost without a leap
         'run': dict(round=1.70, duty=.31, x0=.165, air=[(0, None, 0, 46), (.18, -.41, .120, 82), (.42, -.17, .255, 92), (.64, .14, .190, 38), (.84, .275, .085, 0), (1, None, 0, -7)], heel=(.13, 1.3))}
+
+FOLK = ('villager', 'villagerw')
+def moves(kind):
+    """(name in the sheet, which of the gaits above, the old movement from which arms and load are taken)"""
+    return [('march', 'march', 'walk'), ('run', 'trot', 'walk'), ('haulmarch', 'march', 'haul'), ('haulrun', 'trot', 'haul')] if kind in FOLK else [('march', 'march', 'walk'), ('run', 'run', 'walk')]
 
 
 def curve(u, pts, s0, s1):
@@ -49,26 +55,47 @@ def foot(g, q):
     return x, max(0., curve(u, [(k[0], k[2]) for k in A], .35, -.30)), curve(u, [(k[0], k[3]) for k in A], 120, -10)
 
 
-def old_walk(kind, q):
+def old_walk(kind, q, base='walk'):
     """the kind's own old walk at any moment of its round"""
-    item, c, keys = next((it, c, k) for n, c, it, k in SETS[kind] if n == 'walk'); x = q * c; i = int(x) % c; u = x - int(x); a, b = (frame_pose(kind, 'walk', j % c, c, keys) for j in (i, i + 1)); mix = lambda r, s: r + (s - r) * u
+    item, c, keys = next((it, c, k) for n, c, it, k in SETS[kind] if n == base); x = q * c; i = int(x) % c; u = x - int(x); a, b = (frame_pose(kind, base, j % c, c, keys) for j in (i, i + 1)); mix = lambda r, s: r + (s - r) * u
     return {k: tuple(map(mix, a[k], b[k])) if isinstance(a[k], tuple) else mix(a[k], b[k]) for k in a}
 
 
-def pose(kind, g, i, n):
-    q = i / n; G = GAIT[g]; p = old_walk(kind, q); run = g == 'run'; s = math.cos(2 * math.pi * q); (lx, lz, lf), (rx, rz, rf) = foot(g, q), foot(g, (q + .5) % 1); mid = G['duty'] / 2; low = math.cos(4 * math.pi * (q - mid)); w = math.sin(2 * math.pi * (q - .03))
-    dz = (.060 + .034 * low) if run else (.030 - .014 * low); bob = -(dz - (.060 if run else .030)); wide = .034 if run else .046
+def pose(kind, g, i, n, base='walk'):
+    q = i / n; G = GAIT[g]; p = old_walk(kind, q, base); trot = g == 'trot'; run = g == 'run' or trot; s = math.cos(2 * math.pi * q); (lx, lz, lf), (rx, rz, rf) = foot(g, q), foot(g, (q + .5) % 1); mid = G['duty'] / 2; low = math.cos(4 * math.pi * (q - mid)); w = math.sin(2 * math.pi * (q - .03))
+    dz = (.055 + .018 * low) if trot else (.060 + .034 * low) if run else (.030 - .014 * low); bob = -(dz - (.055 if trot else .060 if run else .030)); wide = .034 if run else .046
     p.update(foot=1, gL=(lx, wide, lz), gR=(rx, -wide, rz), fL=lf, fR=rf, tL=3 if run else 5, tR=3 if run else 5, dz=dz, y=(.008 if run else .014) * w, pr=(2 if run else 3) * w, sr=-(2 if run else 3) * w, py=(-11 if run else -8) * s, x=.0)
-    p['sp'] = p['sp'] + (11 if run else 1.5) + (2 * low if run else 0); p['head'] = p['head'] + (-5 if run else 0); p['sy'] = p['sy'] * (1.25 if run else 1.05); p['hy'] = -p['sy'] * .45
+    p['sp'] = p['sp'] + (5 if trot else 11 if run else 1.5) + (2 * low if g == 'run' else 0); p['head'] = p['head'] + (-2 if trot else -5 if run else 0); p['sy'] = p['sy'] * (1.25 if run else 1.05); p['hy'] = -p['sy'] * .45
     for sd in 'RL':
         if p['arm' + sd] > .5: o = p['o' + sd]; p['o' + sd] = (o[0] + (.045 if run else 0), o[1], o[2] + bob - (.015 if run else 0))
-        else: a = p['a' + sd]; p['a' + sd] = (a[0] * (1.35 if run else 1.), *a[1:]); p['e' + sd] = p['e' + sd] + (38 if run and p['e' + sd] < 60 else 0)
+        else: a = p['a' + sd]; p['a' + sd] = (a[0] * (1.1 if trot else 1.35 if run else 1.), *a[1:]); p['e' + sd] = p['e' + sd] + ((30 if trot else 38) if run and p['e' + sd] < 60 else 0)
+    if base == 'haul':      # back straight and level, the load is carried from the hips; one hand holds it
+        s_ = math.cos(2 * math.pi * q); p.update(sp=1.5 if trot else 0, head=2, hy=0, hr=0, sy=5 * s_, py=-8 * s_, sr=-p['pr'], oR=(.035, -.150 - p['y'], 1.215 - dz + .003), aL=(3 - 17 * s_, 13, -12), eL=(34 if trot else 22) - 6 * s_, hold=1)
     p['air'] = min(lz, rz); return p
 
 
 def add(kind):
-    """the two new movements at the end of the kind's list; returns the numbers of their pictures"""
-    n = sum(c for _, c, _, _ in SETS[kind]); item = next(it for a, _, it, _ in SETS[kind] if a == 'walk'); SETS[kind] = [*SETS[kind], *((g, N, item, lambda i, n, g=g: pose(kind, g, i, n)) for g in ('march', 'run'))]; return list(range(n, n + 2 * N))
+    """the new movements at the end of the kind's list; returns the numbers of their pictures"""
+    n = sum(c for _, c, _, _ in SETS[kind]); item = next(it for a, _, it, _ in SETS[kind] if a == 'walk'); SETS[kind] = [*SETS[kind], *((m, N, item, lambda i, n, g=g, b=b: pose(kind, g, i, n, b)) for m, g, b in moves(kind))]; return list(range(n, n + len(moves(kind)) * N))
+
+
+def patched():
+    """apply(), after which the hand holds the load and nobody in the air touches the ground"""
+    old = X.apply
+    def apply_(J, p, *a, **k):
+        old(J, p, *a, **k)
+        if p.get('hold'): o = p['oR']; low = pe.HIPZ - p['dz'] - J['pel'].location.z; bpy.context.view_layer.update(); d = a[0] if a else k['d']; pe.reach(J, 'R', J['body'].matrix_world @ Vector((o[0], o[1], o[2] - low)), Matrix.Rotation(R(-45 * d), 3, 'Z') @ Vector(p['vR']))
+        if 'air' in p: lifted(J, p)
+    X.apply = apply_
+
+
+def crowns(kind, new):
+    """where the load lies in every new picture: moves_villager.measure() for these"""
+    import moves_villager as mv; J = X.soldier(kind); fr = frames_of(kind); k = PPU * SIZE; right, up, view = Vector((.7071, .7071, 0)), Vector((-.35355, .35355, .86603)), Vector((-.61237, .61237, -.5)); first = next(f for f, q in enumerate(fr) if q[0] == 'load'); out = {}
+    for f in [first, *new]:
+        anim, i, n, item, keys = fr[f]
+        for d in range(8): X.apply(J, frame_pose(kind, anim, i, n, keys), d, anim, i, item); bpy.context.view_layer.update(); c = mv.crown(J); h = J['handR'].matrix_world.translation; out.setdefault(f, []).append((c.dot(right) * k, -c.dot(up) * k, int((h - c).dot(view) < 0 and anim.startswith('haul'))))
+    return {str(f): [[round(x - a), round(y - b), w] for (x, y, w), (a, b, _) in zip(q, out[first])] for f, q in out.items() if f != first}
 
 
 def manifest_(edit):
@@ -87,47 +114,47 @@ def lifted(J, p):
 
 
 def draw(kind, d):
-    new = add(kind); old = X.apply
-    def apply_(J, p, *a, **k): old(J, p, *a, **k); 'air' in p and lifted(J, p)
-    X.apply = apply_; os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.render_dir(kind, d)
+    new = add(kind); patched(); os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.render_dir(kind, d)
 
 
 def prove(kind):
-    add(kind); scene(64, 64, 32, 32); J = X.soldier(kind); worst = {}
-    for g in ('march', 'run'):
+    add(kind); patched(); scene(64, 64, 32, 32); J = X.soldier(kind); worst = {}
+    for m, g, base in moves(kind):
         way = GAIT[g]['round'] * pe.SCALE / N; rows = []; pts = {}
         for i in range(N):
-            p = pose(kind, g, i, N); X.apply(J, p, 2, g, i, SETS[kind][-1][2]); lifted(J, p); fwd = Matrix.Rotation(R(-90), 3, 'Z') @ Vector((1, 0, 0))
+            p = pose(kind, g, i, N, base); X.apply(J, p, 2, m, i, SETS[kind][-1][2]); fwd = Matrix.Rotation(R(-90), 3, 'Z') @ Vector((1, 0, 0))
             for sd in 'LR':
                 q = (i / N + (.5 if sd == 'R' else 0)) % 1; M = J['an' + sd].matrix_world; f = p['f' + sd]; local = Vector((.095 if f > 0 else -.045, 0, -pe.SOLE)); pts[i, sd] = (q < GAIT[g]['duty'], f, *(((M @ Vector(k)).dot(fwd), (M @ Vector(k)).z) for k in ((.095, 0, -pe.SOLE), (-.045, 0, -pe.SOLE))))
         for i in range(N):
             for sd in 'LR':
                 a, b = pts[i, sd], pts[(i + 1) % N, sd]
                 if a[0] and b[0]: k = 2 if b[1] > 0 or a[1] > 0 else 3; back = a[k][0] - b[k][0]; rows.append((i, sd, back, abs(way - back) / way, a[k][1]))
-        slip = [r[3] for r in rows]; worst[g] = max(slip); u = 90.51 * SIZE; print('%s %s: body %.1f points a picture (%.0f a round, %.2f tiles); standing foot %.1f to %.1f; slip mean %.1f %%, worst %.1f %%; sole at most %.1f points off the ground; %d pictures without a foot on it' % (kind, g, way * u, way * u * N, tiles(kind, g), min(r[2] for r in rows) * u, max(r[2] for r in rows) * u, 100 * np.mean(slip), 100 * max(slip), max(abs(r[4]) for r in rows) * u, sum(not (pts[i, 'L'][0] or pts[i, 'R'][0]) for i in range(N))), flush=True)
+        slip = [r[3] for r in rows]; worst[m] = max(slip); u = 90.51 * SIZE; print('%s %s: body %.1f points a picture (%.0f a round, %.2f tiles); standing foot %.1f to %.1f; slip mean %.1f %%, worst %.1f %%; sole at most %.1f points off the ground; %d pictures without a foot on it' % (kind, m, way * u, way * u * N, tiles(kind, g), min(r[2] for r in rows) * u, max(r[2] for r in rows) * u, 100 * np.mean(slip), 100 * max(slip), max(abs(r[4]) for r in rows) * u, sum(not (pts[i, 'L'][0] or pts[i, 'R'][0]) for i in range(N))), flush=True)
     return worst
 
 
 def join(kind):
     """a sheet of its own, in the colours of the finished one"""
-    new = add(kind); fr = frames_of(kind); pal = kept(kind); cut = {}; ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
+    new = add(kind); patched(); fr = frames_of(kind); pal = kept(kind); cotton = X.Cotton(kind) if kind in COTTON else None; cut = {}; ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
     for d in DIRS:
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for f in new:
-            v = z[str(f)]; im = sprite(*X.settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], False), pal); b = im.getchannel('A').getbbox(); cut[d, f] = (im.crop(b), ax - b[0], ay - b[1])
+            v = z[str(f)]; im = sprite(*X.settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], False), pal); b = im.getchannel('A').getbbox(); cut[d, f] = (cotton(im.crop(b), d, f, ax - b[0], ay - b[1])[0] if cotton else im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, d, f, b)
     W = 1024 if sum((v[0].width + 1) * (v[0].height + 1) for v in cut.values()) < 1024 * 1900 else 2048; x = y = row = 0; pos = {}
-    for k in sorted(cut, key=lambda k: (k[1] >= new[N], -cut[k][0].height)):
+    for k in sorted(cut, key=lambda k: ((k[1] - new[0]) // N, -cut[k][0].height)):
         w, h = cut[k][0].size
         if x + w > W: x, y, row = 0, y + row + 1, 0
         pos[k] = (x, y); x += w + 1; row = max(row, h)
     sheet = Image.new('RGBA', (W, y + row)); [sheet.paste(cut[k][0], p) for k, p in pos.items()]
+    heads = crowns(kind, new) if kind in FOLK else None; assert not heads or int(min(heads, key=int)) == len(json.load(open(os.path.join(SPR, 'manifest.json')))['units'][kind]['frames']) // 8 or 'run' in json.load(open(os.path.join(SPR, 'manifest.json')))['units'][kind]['anims']
     def put(man):
         m = man['units'][kind]; per = len(m['frames']) // 8; files = [f for f in (m.get('files') or [m['file']])]
         if 'run' in m['anims']:      # drawn before: only the new pictures are changed
             per = min(m['anims']['march'][0], m['anims']['run'][0]); full = len(m['frames']) // 8; m['frames'] = [f for d in range(8) for f in m['frames'][d * full:d * full + per]]; files = files[:-1]
         assert m['dirs'] == DIRS, kind; name = '%s_gait.png' % kind; files.append(name); part = len(files) - 1
-        m['frames'] = [f for d in DIRS for f in [*m['frames'][d * per:d * per + per], *([*pos[d, k], *cut[d, k][0].size, *cut[d, k][1:], part] for k in new)]]; m['files'] = files; m['anims'].update(march=[per, N], run=[per + N, N]); m['pace'] = {g: round(N / tiles(kind, g), 3) for g in ('march', 'run')}
+        m['frames'] = [f for d in DIRS for f in [*m['frames'][d * per:d * per + per], *([*pos[d, k], *cut[d, k][0].size, *cut[d, k][1:], part] for k in new)]]; m['files'] = files; m['anims'].update({a: [per + j * N, N] for j, (a, _, _) in enumerate(moves(kind))}); m['pace'] = {a: round(N / tiles(kind, g), 3) for a, g, _ in moves(kind)[:2]}
+        if heads: m['heads'] = {**{k: v for k, v in m['heads'].items() if int(k) < per}, **heads}
     manifest_(put); save_png(sheet, os.path.join(SPR, '%s_gait.png' % kind)); print(kind, sheet.size, os.path.getsize(os.path.join(SPR, '%s_gait.png' % kind)) // 1024, 'KB')
 
 

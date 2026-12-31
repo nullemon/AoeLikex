@@ -400,8 +400,8 @@ export class Sprites {
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
-    const foot = name === 'walk' && m.anims.run && m.pace && !(this.sheets.get(m.files[m.files.length - 1]) || {}).bad, step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js
-    if (foot) name = (step ? step.run : speed > 1.25) ? 'run' : 'march';
+    const base = name === 'walk' ? '' : name === 'haul' && anim === 'walk' ? 'haul' : null, foot = base !== null && m.anims[base + 'run'] && m.pace && !(this.sheets.get(m.files[m.files.length - 1]) || {}).bad, step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js
+    const way2 = (step ? step.run : speed > 1.25) ? 'run' : 'march'; if (foot) name = base + way2;
     const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
     const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;
@@ -412,7 +412,7 @@ export class Sprites {
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (name === 'land') f = Math.min(count - 1, Math.floor(t * count)); // a swimmer finds ground and wades out: t from 0 to 1 (js/boatview.js)
-    else if (foot) f = step ? Math.floor(step.at * count) % count : Math.floor(t * speed * m.pace[name] + ((id * 0.618) % 1) * count) % count;
+    else if (foot) f = step ? Math.floor(step.at * count) % count : Math.floor(t * speed * m.pace[way2] + ((id * 0.618) % 1) * count) % count;
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
