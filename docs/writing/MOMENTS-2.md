@@ -111,7 +111,7 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 
 **Files.** The sheets and their entries in `manifest.json`; `tools/blender/moment_pics.py`, `moves_horse.py`, `moves_elephant.py`; scene `tools/blender/moments/heroes.js`; how to make the pictures: `docs/continue/tools/heroes/README.md`. Film: `docs/moments/heroes.mp4` (Maharana Pratap and Chhatrapati Shivaji Maharaj; Rani Naiki Devi and Rani Durgavati; Samrat Ashoka, Samrat Prithviraj Chauhan and Alexander; today, new, new slowly).
 
-**Numbers.** Sheets ×0.99 to ×1.36. The limit of one third is passed by a little in 11: `hambirrao` ×1.35, `akbar` ×1.34, `bhamashah` ×1.35, `kelhana` ×1.36, `mangalesha` ×1.34, `shivsingh` ×1.36, `ugrasena` ×1.34, `sangascars` ×1.35, `ajja` ×1.35, `ibrahimlodi` ×1.37, `husainmirza` ×1.35. `balance.mjs standard ordinary`, seeds 1 and 2: the same matches in every figure of the game. `saves`, `tallgrass`, `bigsiege`, `holes_saved`: all well.
+**Numbers.** Sheets ×0.99 to ×1.37. The limit of one third is passed by a little in 11: `hambirrao` ×1.35, `akbar` ×1.34, `bhamashah` ×1.35, `kelhana` ×1.36, `mangalesha` ×1.34, `shivsingh` ×1.36, `ugrasena` ×1.34, `sangascars` ×1.35, `ajja` ×1.35, `ibrahimlodi` ×1.37, `husainmirza` ×1.35. `balance.mjs standard ordinary`, seeds 1 and 2: the same matches in every figure of the game. `saves`, `tallgrass`, `bigsiege`, `holes_saved`: all well.
 
 **Not tested yet:** the speed of a fight of 200 with the heroes' larger sheets and `greatsheets` (neither has been run since the last heroes were added); a real phone; a match played by hand. In the running game seven heroes were looked at, in one direction; Alexander also in pictures in two directions.
 
