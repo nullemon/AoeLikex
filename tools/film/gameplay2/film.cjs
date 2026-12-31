@@ -4,6 +4,7 @@
 //   node film.cjs shot1 --from 1 --to 2.5        only these seconds (out/shot1_1-2.5.mp4); the scene is always played from its beginning, so parts fit together
 //   node film.cjs shot1 --stills                 two pictures, the first and the last moment: out/stills/shot1_first.jpg, shot1_last.jpg       --at 0,1.5,3: these moments
 //   node film.cjs shot1 --quick                  a small test clip, 480x270, 12 pictures a second: out/quick/shot1.mp4
+//   node film.cjs shot1 --events shot1.json      no film, but a list of everything that is heard in it, with time and place (sound.py)
 //   --png: PNG files instead of a film (out/shot1/00000.png ...)   --gpu: the graphics card, with the installed Chrome or Edge   --out FOLDER   --crf N   --nosound
 // Everything that is no land is switched off here and only here (panel, bars, life bars, rings, names, messages, pointer, hints); no file of the game is changed.
 const fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process');
@@ -38,7 +39,7 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
     for (const channel of ['chrome', 'msedge']) try { b = await chromium.launch({ channel, args: [...flags, '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] }); say('graphics card:', channel); break; } catch (e) { say(channel, 'is not here'); }
   }
   if (!b) b = await chromium.launch({ args: flags });
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: quick || opt.small ? 0.25 : 1 }); p.setDefaultTimeout(400000);
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: quick || opt.small || opt.events ? 0.25 : 1 }); p.setDefaultTimeout(400000);
   p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 500)));
   await p.addInitScript(([len]) => {
     const mk = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647; window.mk = mk; window.RB = mk(99); Math.random = window.RB; // chance is the same every time: a shot filmed twice is the same film
@@ -101,7 +102,13 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
   let i = -PRE; const run = async (n) => { while (i < n) { const m = Math.min(n, i + 60); await p.evaluate(([a, b, F]) => { for (let k = a; k < b; k++) go(k / F, 0); }, [i, m, FPS]); i = m; } };
   const state = () => p.evaluate(() => JSON.stringify(K.count()));
 
-  if (stills) {
+  if (opt.events) { // no film: when and where something is heard, for sound.py. [second, what, place across the picture 0..1, place down it 0..1, height of a man in the picture, more]
+    await p.evaluate(() => { const g = app.game, R = app.renderer, A = app.audio, E = (window.EV = []), n = (v) => +v.toFixed(3), on = (what, x, y, ...more) => { const q = x === undefined || x === null ? [960, 540] : R.project(x, y); E.push([n(window.now), what, n(q[0] / 1920), n(q[1] / 1080), n(R.sprites.unitTop('swordsman') * R.cam.zoom / 1080), ...more]); };
+      const play = A.play.bind(A); A.play = (k, x, y, soft, take) => { on('snd:' + k, x, y, n(soft ?? 1)); return play(k, x, y, soft, take); }; const kill = g.kill.bind(g); g.kill = (e, ...r) => { const dead = e.dead, v = kill(e, ...r); if (!dead) on('kill:' + (e.type || e.kind), e.x, e.y, e.kind, e.def && e.def.cls); return v; };
+      const was = new Map(), PACE = 4.5, ELE = 8.1; window.feet = () => { const M = g.map; for (const e of g.ents) if (e.kind === 'unit' && !e.dead && e.anim === 'walk') { const c = e.def.cls, wet = M.terrain[M.idx(Math.floor(e.x), Math.floor(e.y))] >= 2 && !(M.deck && M.deck[M.idx(Math.floor(e.x), Math.floor(e.y))]) ? 1 : 0; let f; if (c === 'cav' || c === 'elephant') { const q = R.gaits.get(e); if (!q) continue; f = Math.floor(q.d * (c === 'cav' ? PACE : ELE) + ((e.id * 0.618) % 1) * 8) % 8; } else { const s = R.sprites.steps.get(e); if (!s) continue; f = Math.floor(s.at * 2); } if (was.get(e) !== f) { was.set(e, f); const q = R.project(e.x, e.y); if (q[0] > -400 && q[0] < 2320 && q[1] > -250 && q[1] < 1450) on('foot:' + (c === 'cav' || c === 'elephant' ? c : 'man'), e.x, e.y, f, wet, e.type, e.owner, e.id); } } }; });
+    await run(0); await p.evaluate((s) => { K.at(s); warm(); }, 0); const n = Math.round(secs * FPS); for (; i < n; i += 30) await p.evaluate(([a, b, F]) => { for (let k = a; k < b; k++) { go(k / F, 1); feet(); } }, [i, Math.min(n, i + 30), FPS]);
+    fs.writeFileSync(opt.events, JSON.stringify({ shot: name, contact: await p.evaluate(() => K.contact || null), events: await p.evaluate(() => EV) })); say('events', opt.events, await state());
+  } else if (stills) {
     const dir = path.join(OUT, 'stills'); fs.mkdirSync(dir, { recursive: true });
     const at = opt.at ? String(opt.at).split(',').map(Number) : [0, secs - 1 / FPS], names = opt.at ? at.map((s) => `${name}_at${s}`) : [`${name}_first`, `${name}_last`];
     for (let n = 0; n < at.length; n++) { const f = Math.round(at[n] * FPS); await run(f); await p.evaluate((s) => { K.at(s); warm(); go(s, 1); }, f / FPS); i++; const file = path.join(dir, names[n] + '.jpg'); fs.writeFileSync(file, await shot('image/jpeg', 0.92)); say(file, await state()); }

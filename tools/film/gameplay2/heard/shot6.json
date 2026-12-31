@@ -1,0 +1,4 @@
+{"shot": "shot6", "contact": 1.2833333333333334, "events": [
+[1.283, "kill:rivergalbat", 0.655, 0.632, 0.103, "unit", "boat"],
+[1.283, "snd:gunfall", 0.654, 0.631, 0.104, 1]
+]}

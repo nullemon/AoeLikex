@@ -48,8 +48,14 @@ Shot 1 (4 s) was 125 MB at crf 8: reckon with about 1.2 GB for all.
 ## The word cards
 `node tools/film/gameplay2/count.mjs` (from the root) lays out every battle and counts: 69 battles, 16 legends that can be played now.
 
+## The sound
+`python tools/film/gameplay2/sound.py out.wav [folder]` makes the whole track in half a minute (numpy, scipy, ffmpeg): blows built for the very picture, details where the game says they happen, one recurring line of music that steps back under every blow, three breaths of near silence. `cut.py` calls it by itself and keeps the result as `<out>_parts/sound.wav`: delete that file to make it anew.
+- **A shot filmed anew needs two things.** `node film.cjs shotN --events heard/shotN.json` writes again what is heard in it and when (20 s, no film; the numbers in `sound.py` were read with alarm, frogs, doves and cries left out, and it skips them anyway). And look in the new film at the moments in `SEEN` at the top of `sound.py`: the game calls a wall fallen when it only begins to crack, so these are read off the pictures.
+- The shadow theatre needs nothing: feet, arrows and panels follow the same formulas as `shadow/opening.py`. If its times change, change them in `sound.py` too.
+- `python tools/film/gameplay2/sound_check.py out.wav folder <older film or -> report.md curve.jpg` measures: sync of every blow, spectrum, small speakers, music under effects, breaths, peaks, clicks. The last result: `docs/trailers/gameplay2/look/sound_measured.md`.
+
 ## The cut
-`python tools/film/gameplay2/cut.py <theatre> <shots> out.mp4 [width]` joins everything: 63.0 s, 60 pictures a second, one music, the game's sounds far below it. It names what is missing before it begins. Tried on 31 December with still pictures in place of the shots, 480 wide; nobody has heard the sound yet.
+`python tools/film/gameplay2/cut.py <theatre> <shots> out.mp4 [width]` joins everything: 63.0 s, 60 pictures a second, with the track of `sound.py`. It names what is missing before it begins. Tried on 31 December with still pictures in place of the shots, 480 wide; nobody has heard the sound yet.
 
 **One scene at a time on one machine.** Two at once can give another land (shot 5: the count at the start must say 16 v 15).
 
