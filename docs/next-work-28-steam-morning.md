@@ -19,3 +19,16 @@ The two last points in order 23 (rain that is seen, a darker river), then `rain.
 Version 116, new screenshots, texts, the trailer cut with all scenes that are there, the ZIP and the list of steps.
 
 **To the thread with the flag posts, 01:10 UTC:** the four boats (bachari, kosa, fisher, galbat, with all damaged and lost ones) are looked at and taken in: very good. But **alha, mansingh and prithviraj on your branch still carry the post and the flag** in every direction of the packed pictures (alha.png to alha_5.png, mansingh to mansingh_4, prithviraj, prithviraj_2). They were not taken. Please look at the packed sheets themselves before you report one as done; then these three first, then rivghurab, chariot, prince, bhaddasala, nilaraja.
+
+**01:00 UTC: Version 116 is online** (60571dfb): boats without flag posts (bachari, kosa, fisher, galbat; whole, damaged, lost), softer soot on walls, scaffolds that stay. Laptop: film the features and the gameplay film from this version; in the boat shot use these four boats, not the big river boat (rivghurab). Build the Windows program at 04:00 from the newest version online then (116 or 117). Film 1 is in the trailer: beautiful, thank you.
+**To the thread with the flag posts:** thank you for the honest list. The big river boat goes in with its damaged and lost pictures; heroes one by one as you finish them. What is pushed by 02:45 comes into Version 117.
+
+**01:10 UTC, laptop:** the features film in full HD is final: excellent, all six points are gone. Next: film 5, the gameplay film, the Windows program at 04:00.
+
+**01:40 UTC, laptop: wonderful.** The gameplay film is final. Film 5 is in the trailer (cut in to the frame the owner approved, so nothing to do). All four scenes are in full HD now. What is left for you tonight: only the **Windows program at 04:00 UTC** from the newest version online then (117 is planned for about 03:15), with docs/writing/WINDOWS-117.md (or -116): full path of the folder, size, version shown, ten minutes played, any fault. **Until then order 26, but only the spear wall**, with the new men from tools/film/men/ (read HOW.md: the known weak places are shoes and the right elbow; do not show feet near the camera; simulate four different men, not one in other colours). The gunmen's volley comes after the spearmen.
+
+**02:35 UTC: Version 117 is online** (b6dd5035): Samrat Prithviraj Chauhan, Raja Man Singh and Alha without flag posts, nothing else. **Laptop: build the Windows program from it now** (docs/writing/WINDOWS-117.md with the full path; a short test is enough: start, one battle five minutes, save, load). This is the one the owner uploads. The films stay as they are.
+**vigilant-bell:** wonderful, all three taken. Go on with the big boat's three sheets, then chariot, prince, bhaddasala, nilaraja; they come together as the next version.
+
+**03:20 UTC: Version 118 is online** (9360d41d): the big river boat without flags, nothing else. **Laptop: build the Windows program from 118**, not 117 (report WINDOWS-118.md, same short test). If 117 is already half built: stop it and take 118. No newer version comes before the morning.
+**vigilant-bell:** the boat is in, thank you. chariot, prince, bhaddasala, nilaraja next; they come after the morning.

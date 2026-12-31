@@ -98,6 +98,10 @@ export class Town {
   busy(e) { const q = this.done.get(e), t = q ? this.M.clock - q.at : -1; return t >= 0 && t < 3 ? q : null; }
   // The scaffold still hides the house, or comes down from the top and lets it be seen. True: it has been drawn.
   unveil(ctx, e, view) {
+    const old = this.old(e), A = this.R.sprites.ages, keep = A[e.owner]; if (!old) return this.bare(ctx, e, view);
+    A[e.owner] = old; try { return this.bare(ctx, e, view); } finally { A[e.owner] = keep; } // a new age has begun but is not here yet: scaffold and house are still those of the old one
+  }
+  bare(ctx, e, view) {
     const q = this.busy(e); if (!q || q.inside) return false; const t = this.M.clock - q.at, f = t < HOLD + DOWN && q.last(); if (!f) return false;
     if (t <= HOLD) this.R.blit(ctx, f, e.sx, e.sy);
     else { const z = (1 - ease((t - HOLD) / DOWN)) * (f.ay / f.pixel + e.size * HH + 6); q.inside = true; ctx.save(); this.level(ctx, e, z, true); ctx.clip(); this.R.house(ctx, e, view); ctx.restore(); q.inside = false; ctx.save(); this.level(ctx, e, z, false); ctx.clip(); this.R.blit(ctx, f, e.sx, e.sy); ctx.restore(); }
