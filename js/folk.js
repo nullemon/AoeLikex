@@ -13,12 +13,12 @@ const NEAR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, 
 const WARES = ['wares1', 'wares2', 'wares3'];
 
 export class Folk {
-  constructor(renderer, life) { this.R = renderer; this.life = life; this.all = []; this.goods = []; }
+  constructor(renderer, life) { this.R = renderer; this.life = life; this.guests = []; this.all = []; this.goods = []; }
   free(x, y, edge = 0.2) { return this.life.free(x, y, edge) && !this.goods.some((s) => Math.hypot(s.x - x, s.y - y) < 0.55); }
 
   // ---------------------------------------------------------------- who lives here
   begin(game) {
-    this.game = game; this.all = []; this.goods = []; this.t = 0; this.tick = 0; this.n = 0; this.fires = []; const M = game.mission; if (!M) return;
+    this.game = game; this.guests = []; this.all = []; this.goods = []; this.t = 0; this.tick = 0; this.n = 0; this.fires = []; const M = game.mission; if (!M) return;
     const map = game.map, homes = game.ents.filter((e) => e.kind === 'building' && e.fled && e.built && !e.dead && !e.def.line && (e.type === 'camp' || (M.folk && ['house', 'market', 'storehouse'].includes(e.type))));
     this.wells = []; const N = map.size, wet = (i, j) => map.inside(i, j) && (map.terrain[j * N + i] === T_WATER || map.terrain[j * N + i] === T_FORD);
     for (const s of this.life.solid || []) if (s.m && s.m.name === 'well') this.wells.push([s.x, s.y, 1.05]);
@@ -90,6 +90,7 @@ export class Folk {
   inside(c, long) { this.rest(c); c.in = long; c.x = c.at[0]; c.y = c.at[1]; if (c.what === 'water') c.stage = 0; }
 
   update(dt, game) {
+    this.travel(dt);
     if (game !== this.game) { if (!this.life.ready || this.life.game !== game) return; this.begin(game); }
     this.t += dt; if (!this.all.length) return; this.tick -= dt; const look = this.tick <= 0; if (look) this.tick = 0.4;
     const W = this.life.weather, night = game.mission.night ? game.mission.night(game) : 0, rain = W && W.rain > 0.35;
@@ -122,10 +123,21 @@ export class Folk {
   }
 
   // ---------------------------------------------------------------- drawing: they stand among the other sights of the land, so that whoever is in front hides whoever is behind
+  // Travellers who only pass (js/alive.js): each goes along his way, a list of places, and is gone at its end. type, owner: his pictures; pace: tiles a second; late: seconds until he sets out; end: called when he is there.
+  pass(type, owner, way, pace, late = 0, end = null) { this.guests.push({ type, owner, way, pace, late, end, k: 1, x: way[0].x, y: way[0].y, dir: 0, d: 0, id: 90001 + this.guests.length * 7 }); }
+  travel(dt) {
+    for (const c of this.guests) {
+      if ((c.late -= dt) > 0) continue; let go = c.pace * dt; c.d += go;
+      while (go > 0 && c.k < c.way.length) { const q = c.way[c.k], dx = q.x - c.x, dy = q.y - c.y, l = Math.hypot(dx, dy); if (l > 0.05) c.dir = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8; if (l <= go) { c.x = q.x; c.y = q.y; go -= l; c.k++; } else { c.x += dx / l * go; c.y += dy / l * go; go = 0; } }
+      if (c.k >= c.way.length && !c.gone) { c.gone = true; if (c.end) c.end(); }
+    }
+    if (this.guests.some((c) => c.gone)) this.guests = this.guests.filter((c) => !c.gone);
+  }
   sights(game, left, right, top, bottom, out) {
     if (game !== this.game || !this.fires) return; const S = this.R.sprites, seen = (o) => { o.sx = (o.x - o.y) * HW; o.sy = (o.x + o.y) * HH; return o.sx > left && o.sx < right && o.sy > top && o.sy < bottom && game.exploredAt(o.x, o.y); }; // as one sees their houses
     for (const f of this.fires) { if (f.e.dead || (this.life.weather && this.life.weather.rain > 0.35) || !seen(f)) continue; const k = f.n * 1.7, up = f.pot ? 6 : 2; out.push({ sx: f.sx, sy: f.sy + 0.5, paint: (ctx) => { smoke(ctx, f.sx, f.sy - up - 8, 0.45, this.t, k, 0.35); fire(ctx, f.sx, f.sy - up, 0.25, this.t, k); } }); }
     for (const s of this.goods) if (seen(s) && !(s.e && s.e.dead)) { const m = S.man.decor[s.name]; if (m) out.push({ sx: s.sx, sy: s.sy, paint: (ctx) => { const img = S.tint(m.file, s.e ? s.e.owner : 0, m.pixel); if (img) this.R.blit(ctx, { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, s.sx, s.sy); } }); }
+    for (const c of this.guests) { if (c.late > 0 || !seen(c)) continue; const f = S.unitFrame(c.type, c.owner, c.dir, 'walk', c.d, 1, { id: c.id, type: c.type, carry: null }, 99); if (f) out.push({ sx: c.sx, sy: c.sy, paint: (ctx) => this.R.blit(ctx, f, c.sx, c.sy) }); }
     for (const c of this.all) {
       if (!seen(c)) continue; c.seen = this.t; if (c.in > 0) continue; const pot = c.what === 'water' && !c.fast && c.stage < 2 && (c.way || c.stage === 0), u = { id: c.id, type: c.type, carry: pot ? { n: 1, res: 'food' } : null };
       const f = S.unitFrame(c.type, c.owner, c.dir, c.an, c.an === 'idle' ? c.t + 3 : c.t, c.fast ? HASTE : c.hut ? PACE * 0.55 : PACE, u, 99); if (!f) continue;

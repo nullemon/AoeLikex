@@ -9,3 +9,6 @@
 #hud.lesson.placing #tasks .does button { pointer-events: auto; opacity: 1; } /* in the lesson Skip is always there */
 #first-next p { margin: 0 0 8px; text-align: center; }
 @media (min-width: 900px) and (min-height: 521px) { #first-next { position: absolute; left: calc(340 * var(--p)); width: calc(1240 * var(--p)); top: calc(257 * var(--p)); display: grid; grid-auto-rows: calc(119.6 * var(--p)); align-items: center; } #first-next p { margin: 0; color: var(--lamp); font-size: calc(27 * var(--p)); line-height: calc(36 * var(--p)); } #screen-end[data-end="left"] > .sheet.letter::after { background: none; } }
+/* the first 40 seconds of a match (js/alive.js): the goal and the first words stand larger, for the eye is still on the land */
+@media (min-width: 900px) and (min-height: 521px) { #tasks, .toast { transition: font-size .6s, line-height .6s, width .6s; } #hud.dawn #tasks { width: 300px; max-width: 300px; font-size: 16px; line-height: 21px; } #hud.dawn #tasks b { font-size: 21px; line-height: 26px; } #hud.dawn #toasts { max-width: 400px; } #hud.dawn .toast { font-size: 17px; line-height: 22px; } }
+@media (prefers-reduced-motion: reduce) { #tasks, .toast { transition: none !important; } }
