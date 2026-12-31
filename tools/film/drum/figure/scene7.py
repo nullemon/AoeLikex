@@ -52,4 +52,4 @@ def draw(t,w,spp,out,seed,strands=1.):
     day.glint(a+np.array([-.42,.05,.34]),170,.055); e=np.array(I['eye']); common.light('AREA',14,(1,.86,.70),tuple(E0+[1.5,-1.7,-.25]),tuple(E0),1.2).visible_glossy=False
     day.finish(a,b,ln,1.5,e+[-.02,-.03,0],w,spp,out,seed,-.22,'AgX - High Contrast'); return I
 def speed(t): return float(np.linalg.norm(head(t+.25/24,'R')-head(t-.25/24,'R'))/(.5/24))
-if __name__=='__main__': day.film(draw,speed,14,.7,.1)      # the shutter opens just before the moment of the picture: so 720 shows the sticks on the skin
+if __name__=='__main__': day.film(draw,speed,24,.7,.1,.011)      # the shutter opens just before the moment of the picture: so 720 shows the sticks on the skin

@@ -11,7 +11,7 @@ After every few pictures: play them as a clip, look at the face large, mend befo
 - File number = picture + 1000, same command line as scene 1; PART, BLUR (most moments in one picture; 1 = off) and STRANDS as there. The same `waist1.npz` in HERO_TMP as for scene 1; if there is none, draw picture 684 alone first.
 - `day.py`: sky, sun, the army's spears in the haze, sweat, dust on the skins, for both. `rest_hand.npz`: how the open hand lies on the skin, solved so that the finger tips touch and do not go through.
 - The drums stand level here (in scene 1 they lean a little towards him), so that the low camera sees the skin jump. `elbow_r.npz` is only for scene 1; here the elbow is led by a direction that never lies along the arm, and cannot flip.
-- Pictures with the fast stick (712..721) are made of up to 14 moments and take correspondingly longer.
+- Pictures with the fast stick (712..721) are made of up to 24 moments and take correspondingly longer.
 - Learned: the bowl has a lid just under the skin, copper shows when the blow pushes the skin in (`open_bowl`); with arms high the skin of his sides stood out like wings (`flanks`); a bright sky mirrored in the eye looks milky (`eyes`).
 - `grip.py` (once: `python grip.py`, result `grip.npz` is there): a closed fist, solved so that no finger goes through the stick. Only scenes 7 and 10a use it; scene 1 still has the older grip of `d_pose.py`.
 - By day the grey of the beard runs softly into the dark, and the moustache lies close (`day.beard`). Scene 1 is unchanged; the same two switches (`soft`, `close` in hair.py) would do it there.

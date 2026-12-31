@@ -89,14 +89,14 @@ def finish(a,b,ln,fs,focus,w,spp,out,seed,expo,look='AgX - Medium High Contrast'
     common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(focus)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
     if os.environ.get('PART'): sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['PART'].split(','))
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look=look; sc.view_settings.exposure=expo; sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True)
-def film(draw,speed,most=12,shut=.5,mid=.5):
-    """command line of scene1.py. Where the stick is fast, several moments become one picture (real blur), so many that no ghosts are seen: one for each 2 cm"""
+def film(draw,speed,most=12,shut=.5,mid=.5,apart=.02):
+    """command line of scene1.py. Where the stick is fast, several moments become one picture (real blur), so many that no ghosts are seen: one for each 2 cm (scene 7: 1.1 cm)"""
     from PIL import Image
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); most=int(os.environ.get('BLUR',most)); str_=float(os.environ.get('STRANDS',1))
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=speed(t); n=1 if most<2 or v<1.1 else int(min(most,max(5,math.ceil(v*shut/24/.02))))
+        v=speed(t); n=1 if most<2 or v<1.1 else int(min(most,max(5,math.ceil(v*shut/24/apart))))
         if n==1: draw(t,w,spp,o+'.part.png',i+500,str_); os.replace(o+'.part.png',o)
         else:
             S=0
