@@ -1,5 +1,5 @@
 """The drummer's stance: where the sticks are says everything; hands and arms follow.   python d_pose.py  -> clay pictures"""
-import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[_h,os.path.join(_h,'..','..','men','scripts')]
 import bpy, math, numpy as np
 from mathutils import Vector, Quaternion
 import pose

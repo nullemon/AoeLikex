@@ -37,7 +37,7 @@ MEN['scarred']=like('gunner',shape=dict(age=.55,muscle=.85,weight=.60,height=.10
   hair=dict(grey=.08,beard=dict(n=11000,chin=.016,side=.008,cheekline=.004,curl=.7),moustache=dict(n=5600,len=.050,up=.75,twist=1.0),brows=dict(n=1700)),turban=dict(seed=31,thick=1.0,n=12),turban_col=(.045,.06,.12),
   coat_col=(.34,.055,.035),pattern=('dots',dict(col=(.70,.60,.44),period=.024,r=.0034)),trim_col=(.55,.38,.12),sash_col=(.55,.47,.34),skin=dict(tone=(.50,.40,.31),dark=.78,oil=.8,lines=1.,dust=.7),skirt=dict(hem=.42,seed=21,flutes=25),pose=dict(yaw=-46,tilt=10))
 # the old drummer of the film "The Drum": bare arms and chest, sinewy, grey
-MEN['drummer']=like('gunner',shape=dict(age=.72,muscle=.98,weight=.56,height=-.05,race=(.42,.33,.25),targets={
+MEN['drummer']=like('gunner',shape=dict(age=.72,muscle=1.,weight=.52,height=-.05,race=(.42,.33,.25),targets={
     'nose/nose-scale-horiz-incr':.35,'nose/nose-hump-incr':.65,'nose/nose-point-down':.55,'nose/nose-scale-vert-incr':.3,'nose/nose-width3-incr':.4,'eyebrows/eyebrows-trans-forward':.75,'eyebrows/eyebrows-trans-down':.25,'forehead/forehead-trans-backward':.25,'*eyes/eye-bag-incr':.75,'*eyes/eye-bag-out':.35,
     '*cheek/cheek-bones-incr':1.0,'*cheek/cheek-inner-decr':.65,'*cheek/cheek-volume-decr':.35,'head/head-age-incr':.65,'head/head-rectangular':.3,'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-angles-down':.2,'chin/chin-width-incr':.35,
     'asym/asym-nose-2-r':.7,'asym/asym-jaw-2-r':.5,'asym/asym-eye-3-l':.6,'asym/asym-mouth-1-r':.4}),

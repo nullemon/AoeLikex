@@ -14,9 +14,9 @@ def hide(R):
     """old skin: pale, stained by hands, dark and polished where the sticks fall, fine veins; light goes a little into it. Object space, middle = 0"""
     N=NT(bpy.data.materials.new('hide')); P=N.add('ShaderNodeTexCoord').outputs[3]; sp=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs; rr=N.math('SQRT',N.math('ADD',N.math('MULTIPLY',sp[0],sp[0]),N.math('MULTIPLY',sp[1],sp[1])))
     a=N.noise(P,5,7,.62,.6); b=N.noise(P,38,6,.68); fine=N.noise(P,420,4,.7); vein=N.add('ShaderNodeTexVoronoi',{'Vector':N.add('ShaderNodeVectorMath',{0:P,1:N.scale(N.add('ShaderNodeTexNoise',{'Vector':P,'Scale':7,'Detail':4}).outputs[1],(.09,)*3)},operation='ADD').outputs[0],'Scale':9},feature='DISTANCE_TO_EDGE').outputs[0]; ve=N.math('MULTIPLY',N.rng(vein,0,.030,1,0,True),N.rng(a,.45,.62))
-    c=N.mix(N.rng(a,.32,.70),(.62,.47,.30),(.40,.26,.145)); c=N.mix(N.rng(b,.48,.72,0,.55),c,(.26,.155,.08)); c=N.mix(N.math('MULTIPLY',ve,.35),c,(.24,.12,.07))
-    hit=N.math('MULTIPLY',N.rng(N.math('ADD',rr,N.math('MULTIPLY',N.math('SUBTRACT',b,.5),.10)),.03,.15,1,0,True),.80); c=N.mix(hit,c,(.105,.060,.034)); edge=N.rng(rr,R*.84,R,0,.6,True); c=N.mix(edge,c,(.17,.095,.05))
-    scr=N.noise(N.scale(P,(1,.045,1)),260,3); r=N.math('SUBTRACT',N.math('ADD',.50,N.math('MULTIPLY',b,.25)),N.math('MULTIPLY',hit,.26)); h=N.math('ADD',N.math('ADD',N.math('MULTIPLY',fine,.25),N.math('MULTIPLY',b,.9)),N.math('ADD',N.math('MULTIPLY',ve,.5),N.math('MULTIPLY',scr,.2)))
+    c=N.mix(N.rng(a,.32,.70),(.46,.315,.18),(.255,.150,.078)); c=N.mix(N.rng(b,.45,.70,0,.75),c,(.15,.080,.040)); c=N.mix(N.math('MULTIPLY',ve,.6),c,(.24,.12,.07))
+    hit=N.math('MULTIPLY',N.rng(N.math('ADD',rr,N.math('MULTIPLY',N.math('SUBTRACT',b,.5),.10)),.05,.19,1,0,True),.88); c=N.mix(hit,c,(.105,.060,.034)); edge=N.rng(rr,R*.84,R,0,.6,True); c=N.mix(edge,c,(.17,.095,.05))
+    scr=N.noise(N.scale(P,(1,.045,1)),260,3); r=N.math('SUBTRACT',N.math('ADD',.50,N.math('MULTIPLY',b,.25)),N.math('MULTIPLY',hit,.14)); h=N.math('ADD',N.math('ADD',N.math('MULTIPLY',fine,.25),N.math('MULTIPLY',b,.9)),N.math('ADD',N.math('MULTIPLY',ve,.5),N.math('MULTIPLY',scr,.2)))
     N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':r,'Normal':N.bump(h,.0009,.7),'Subsurface Weight':.18,'Subsurface Radius':(1,.45,.2),'Subsurface Scale':.004})); return N.m
 def drum(name,R,mats,seed=0,dent=0.):
     """middle of the skin at 0, looking up. dent(metres): how far the skin is pushed in this moment, waves run out from the blow"""
