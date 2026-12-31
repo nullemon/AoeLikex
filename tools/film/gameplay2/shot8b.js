@@ -1,6 +1,6 @@
 // A second design for shot 8 (the first: shot8.js). Three lands, three lights.
 // 8. The great one, in three parts, each another place and light: the ford of the Krishna at dawn, the Emperor Krishnadevaraya splashes through it with a few riders; the guns before Raichur at noon, the wall cracks and falls; sunset, the Emperor first through the gap, a handful behind him, the hall falls and the light turns to gold (the end card is gold too). Few people, clear groups, free ground.
-module.exports = { battle: 'raichur', seconds: 7.5, before: 1.6, lay: async (K) => {
+module.exports = { battle: 'raichur', river: 'deep', seconds: 7.5, before: 1.6, lay: async (K) => {
   const { g, M } = K; K.empty(); K.age(4); K.need = /_a4/; const all = [], move = (u, x, y) => { if (u && !u.dead) { u.firm = 0; g.cmdMove([u], x, y, false); } }, put = (t, own, x, y, dir) => { const u = g.addUnit(t, own, x, y); u.x = x; u.y = y; u.stay = null; u.dir = dir; return u; }, calm = (u, k) => { u.def = Object.assign(Object.create(u.def), { speed: u.def.speed * k }); return u; };
   // ---- the ford
   let n = 0, fx = 0, fy = 0; for (let j = 120; j < 146; j++) for (let i = 135; i < 162; i++) if (M.terrain[M.idx(i, j)] === 3) { n++; fx += i + 0.5; fy += j + 0.5; } fx /= n; fy /= n;

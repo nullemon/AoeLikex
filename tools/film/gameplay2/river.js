@@ -5,17 +5,18 @@
 const paint = (mode, col) => `g.globalCompositeOperation = '${mode}'; g.fillStyle = '${col}'; g.fillRect(0, 0, c.width, c.height);`;
 exports.deep = {
   film: {
+    '/js/ground.js': [['F.ford[k] = T[k] === T_FORD ? 1 : 0; }', "F.ford[k] = T[k] === T_FORD ? 1 : 0; } for (let t = 0; t < 4; t++) { const was = Float32Array.from(F.ford); for (let k = N + 1; k < n - N - 1; k++) if (T[k] === T_WATER) F.ford[k] = Math.max(was[k], 0.78 * Math.max(was[k - 1], was[k + 1], was[k - N], was[k + N]) - 0.04); }"]], // the ground sinks away slowly beside the ford
     '/js/water.js': [ // the moving surface: its waves stay, its turquoise goes
-      ["c.getContext('2d').drawImage(img, 0, -f * c.height);", `{ const g = c.getContext('2d'); g.drawImage(img, 0, -f * c.height); ${paint('saturation', '#808080')} g.globalCompositeOperation = 'soft-light'; g.drawImage(c, 0, 0); ${paint('color', '#4a7076')} ${paint('multiply', '#b4c8ba')} }`],
+      ["c.getContext('2d').drawImage(img, 0, -f * c.height);", `{ const g = c.getContext('2d'); g.drawImage(img, 0, -f * c.height); ${paint('saturation', '#808080')} g.globalCompositeOperation = 'soft-light'; g.drawImage(c, 0, 0); ${paint('color', '#48707c')} ${paint('multiply', '#c2d2d0')} }`],
       ['if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c', 'if (x1 > 0 && y1 > 0 && x < vw && y < vh && (ctx.globalAlpha = 0.2)) ctx.drawImage(foam.c'], // the lapping at the shore is only a breath
       ['ctx.setTransform(m); ctx.imageSmoothingQuality = blend;', 'ctx.setTransform(m); ctx.imageSmoothingQuality = blend; ctx.globalAlpha = 0.34;'], // round the stones no white water
       ['w / d, h / d); ctx.restore(); }\n  }\n}', 'w / d, h / d); ctx.restore(); }\n  }\n  ctx.globalAlpha = 1;\n}'],
     ],
     '/js/groundfill.js': [ // seen from below: the bed fades slowly under olive water into the dark
-      ['(edge - 0.5) * 2.3 *', '(edge - 0.5) * 1.95 *'], ['dep *= 1 - 0.74 * ff;', 'dep *= 1 - 0.44 * ff;'],
+      ['(edge - 0.5) * 2.3 *', '(edge - 0.5) * 1.95 *'], ['(ford + wob * 0.5 - 0.16) * 1.35))', '(ford + wob * 0.7 + 0.02) * 0.85))'], ['dep *= 1 - 0.74 * ff;', 'dep *= 1 - 0.72 * ff * ff * (3 - 2 * ff);'],
       ['const deep = 0.30 * dep * dep * (3 - 2 * dep), silt = 0.42 * Math.exp(-dep * 2.2), bed = 0.94 * Math.exp(-dep * (4.6 - ff * 0.6))', 'const deep = 0.50 * dep * dep * (3 - 2 * dep), silt = 0.50 * Math.exp(-dep * 1.7), bed = 0.94 * Math.exp(-dep * (4.3 - ff * 0.9))'],
-      ['let R_ = 34 * deep, G_ = 146 * deep, B_ = 178 * deep, al = deep;', 'let R_ = 27 * deep, G_ = 58 * deep, B_ = 62 * deep, al = deep;'],
-      ['R_ = R_ * (1 - silt) + 126 * silt; G_ = G_ * (1 - silt) + 214 * silt; B_ = B_ * (1 - silt) + 204 * silt;', 'R_ = R_ * (1 - silt) + 80 * silt; G_ = G_ * (1 - silt) + 102 * silt; B_ = B_ * (1 - silt) + 80 * silt;'],
+      ['let R_ = 34 * deep, G_ = 146 * deep, B_ = 178 * deep, al = deep;', 'let R_ = 28 * deep, G_ = 68 * deep, B_ = 80 * deep, al = deep;'],
+      ['R_ = R_ * (1 - silt) + 126 * silt; G_ = G_ * (1 - silt) + 214 * silt; B_ = B_ * (1 - silt) + 204 * silt;', 'R_ = R_ * (1 - silt) + 88 * silt; G_ = G_ * (1 - silt) + 120 * silt; B_ = B_ * (1 - silt) + 100 * silt;'],
     ],
     '/js/render.js': [['drawTide(ctx, this.', 'if (window.K && K.river) K.river(ctx, game.time, left, right, top, bottom); drawTide(ctx, this.'], ['this.blit(ctx, e.yard ? inCourt(', '(window.K && K.wade && K.wade(this, ctx, e, f)) || this.blit(ctx, e.yard ? inCourt(']],
   },
@@ -33,7 +34,7 @@ exports.deep = {
       const near = []; run.forEach((q, k) => { const o = q.o; if (o.x1 > x0 - 200 && o.x0 < x1 + 200 && o.y1 > y0 - 200 && o.y0 < y1 + 200) near.push(k); }); if (!near.length) return;
       c.save(); c.lineCap = c.lineJoin = 'round';
       // the deep: a broad shadow along the middle, faint at the fords, soft at its edge because it is laid on many times
-      for (const k of near) { const o = run[k].o, W = width(o); for (let n = 0; n < 4; n++) { const u = o.l * (n + 0.5) / 4, [x, y] = at(o, u, 0), f = kind(x, y) === 2 ? 1 : 0.4; for (let m = 1; m <= 6; m++) { const r = W * (0.30 + m * 0.13); c.globalAlpha = 0.028 * f; c.fillStyle = '#04140f'; c.save(); c.translate(x, y); c.scale(1, 0.5); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.restore(); } } }
+      for (const k of near) { const o = run[k].o, W = width(o); for (let n = 0; n < 4; n++) { const u = o.l * (n + 0.5) / 4, [x, y] = at(o, u, 0), f = kind(x, y) === 2 ? 1 : 0.15; for (let m = 1; m <= 6; m++) { const r = W * (0.30 + m * 0.13); c.globalAlpha = 0.028 * f; c.fillStyle = '#04140f'; c.save(); c.translate(x, y); c.scale(1, 0.5); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.restore(); } } }
       const wet = (x, y, m) => kind(x, y) >= 2 && kind(x - m, y) >= 2 && kind(x + m, y) >= 2 && kind(x, y - m / 2) >= 2 && kind(x, y + m / 2) >= 2;
       for (const k of near) { const q = run[k], o = q.o, W = width(o) * 0.92, LAP = 2240; // every thread lives on a round of so many pixels and comes by again
         for (let n = 0; n < 900; n++) { const [a, b, e, d, h] = T[n], w = (b * 2 - 1) * W, v = 34 * (1.15 - 0.6 * Math.abs(b * 2 - 1)) * (0.85 + e * 0.3), s = (a * LAP + t * v) % LAP, u = ((s - q.from) % LAP + LAP) % LAP; if (u >= o.l) continue;

@@ -1,5 +1,7 @@
 # Filming the eight shots of the gameplay trailer
 
+**Every daylight river has one look:** write `river: 'deep'` beside `battle` in the shot (deep green-blue, stony at the edges, current, glints, rings round the legs; `river.js`); `wade: false` if the shot paints its own waders. No other water patches in a shot; shots 5 (flood) and 7 (night) keep their own.
+
 The scenes are `shot1.js` to `shot8.js`, the tools they share are `kit.js`, the camera is `film.cjs`. Nothing of the game is changed: the film's own server hands the browser a slightly different copy (no blood, no light round heroes, more and longer rain in shot 5, sails stay set: the list `FILM` in `film.cjs`), and the panel, bars, rings, names, messages, pointer and hints are switched off in the page.
 
 ## Once, on the laptop (Windows, git bash)
