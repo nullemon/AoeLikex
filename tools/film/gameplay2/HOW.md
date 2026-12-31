@@ -45,3 +45,6 @@ Shot 1 (4 s) was 125 MB at crf 8: reckon with about 1.2 GB for all.
 
 ## The word cards
 `node tools/film/gameplay2/count.mjs` (from the root) lays out every battle and counts: 69 battles, 16 legends that can be played now.
+
+## The cut
+`python tools/film/gameplay2/cut.py <theatre> <shots> out.mp4 [width]` joins everything: 63.0 s, 60 pictures a second, one music, the game's sounds far below it. It names what is missing before it begins. Tried on 31 December with still pictures in place of the shots, 480 wide; nobody has heard the sound yet.

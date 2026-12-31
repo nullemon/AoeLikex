@@ -49,8 +49,16 @@ def card(name,k,w,spp,path):
     lamp(.25*d*(t-.7),.95,.88,kf(t,[(0,40),(.2,50),(.3,92),(.8,64)])*flick(t+n)); prop(name,0,z,.02,1.78,tilt=.012*d*math.sin(t*6)*math.exp(-t*1.5),hang=True); prop('ground',0,G-.150,.012,3.9); u=['horse_red','elephant_red','spear_red','horse_blue'][n-1]; sp=(.75,.20,.42,.75)[n-1]; gap=(.62,.98,.30,.62)[n-1]
     for i in range(9): x=-1.75+gap*i+sp*(t-.4); ph=t*(1.7,.62,1.25,1.7)[n-1]+i*.31; puppet(u,x*d,G+(.018 if 'horse' in u else 0),.03+.004*(i%3),d<0,(.62,.50,.80,.62)[n-1],walk=ph,amp=.26,rock=.06*math.sin(2*math.pi*ph),bob=.012*math.sin(2*math.pi*ph+1.2))
     camera((0,-2.62+.10*t,.90),(0,0,.89),40); sc.render.image_settings.file_format='PNG'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',name,k,round(time.time()-T,1),flush=True)
+def end(k,w,spp,path):
+    """the end, 240 pictures: the name again, the whole army marches past below it, then the lamp goes out"""
+    t=k/FPS; bpy.ops.wm.read_factory_settings(use_empty=True); import stage as S; S._mats.clear(); sc=setup(w,spp,k); stage(9+t*1.3); G=.27; z=kf(t,[(0,2.40),(.22,1.475),(.31,1.505),(.44,1.475)])
+    lamp(.30*math.sin(t*.4-.8),.95,.92,kf(t,[(0,38),(.22,48),(.34,98),(1.2,66),(5.6,60),(6.3,34),(6.6,44),(7.4,0.)])*flick(t)); prop('name',0,z,.02,1.64,tilt=.011*math.sin(t*5)*math.exp(-t*1.1),hang=True); prop('ground',0,G-.150,.012,3.9); prop('tree1',-1.36,G,.08,.62,tilt=.006*math.sin(t*2.5)); prop('tree2',1.40,G,.08,.60,tilt=.006*math.sin(t*2.5+1))
+    q=-.95+.27*t      # the head of the column
+    for i,(u,x) in enumerate([('spear_red',0.),('spear_red',-.17),('spear_red',-.34),('elephant_red',-.76),('horse_red',-1.30),('horse_red',-1.66),('elephant_red',-2.20),('spear_red',-2.62),('spear_red',-2.79),('horse_red',-3.12)]):
+        f={'s':1.0,'e':.55,'h':1.1}[u[0]]; ph=t*f+i*.31; puppet(u,q+x+.55,G+(.012 if u[0]=='h' else 0),.028+.004*(i%4),False,{'s':.66,'e':.475,'h':.58}[u[0]],walk=ph,amp={'s':.28,'e':.17,'h':.20}[u[0]],rock=.030*math.sin(2*math.pi*ph),bob=.008*abs(math.sin(2*math.pi*ph)))
+    camera((0,-2.62+.014*t,.92),(0,0,.90),40); sc.render.image_settings.file_format='PNG'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC end',k,round(time.time()-T,1),flush=True)
 if __name__=='__main__':
     a,b,w,spp=map(int,sys.argv[1:5]); out=os.path.abspath(sys.argv[5]); st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(out,exist_ok=True)
     for k in range(a,b+1,st):
         p=os.path.join(out,'%04d.png'%k)
-        if not os.path.exists(p): card(sys.argv[7],k,w,spp,p) if len(sys.argv)>7 else picture(k,w,spp,p)      # ... 0 44 1920 64 folder 1 card1
+        if not os.path.exists(p): (end(k,w,spp,p) if sys.argv[7]=='end' else card(sys.argv[7],k,w,spp,p)) if len(sys.argv)>7 else picture(k,w,spp,p)      # ... 0 44 1920 64 folder 1 card1

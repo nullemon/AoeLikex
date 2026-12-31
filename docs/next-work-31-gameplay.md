@@ -43,7 +43,7 @@ Pictures 354 to 390 have a see-through hole: `tools/film/shadow/join.py` puts th
 | 7 | 0:28.5 to 0:33 | Night: lanterns, torches, a camp; riders fall upon it. | night |
 | words | 0:33 to 0:34.5 | the number of legends that can be played now (not those marked "Coming soon") | |
 | 8 | 0:34.5 to 0:42 | **The great one.** The gun fires; the wall bulges, cracks, falls; through the gap elephants, riders, foot, a hero before them; at the end the hall falls. Three nears: gun, wall, gap. | great fort, sunset |
-| end | 0:42 to 0:50 | The name on the great fort as in The Drum's last scene (until that is drawn: the present end picture) | |
+| end | 0:42 to 0:50 | In the shadow theatre again: the name, the whole army marches past below it, the lamp goes out (`opening.py`, `end`). All times after shot 1 are one second later in the cut | |
 
 Three heroes, truly different, are seen leading: in 1, 5 and 8. No name is written; the player never is the legend.
 
