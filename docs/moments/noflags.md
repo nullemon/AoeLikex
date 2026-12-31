@@ -15,3 +15,7 @@ State 31 December, 04:20 UTC, on the branch `claude/vigilant-bell-0fwbxz`. All s
 - `prince`
 - `bhaddasala`
 - `nilaraja`
+
+**`noflags.jpg`, looked at row by row (five directions each):** kosa seen, bachari seen, bachari_laden seen, bachari_hurt seen, fisher seen, fisher_laden seen, fisher_hurt seen, galbat seen, galbat_h seen, galbat_hurt seen, rivghurab seen, rivghurab_hurt seen, kosa_lost seen, bachari_lost seen, fisher_lost seen, galbat_lost seen, galbat_lost_furled seen, rivghurab_lost seen, rivghurab_lost_furled seen, chariot seen, prince seen, bhaddasala seen, nilaraja seen, prithviraj seen, alha seen, mansingh seen.
+
+**To take in together with them:** `guardsman` and `cholaguard` (their blow was three hundredths too small) and `prithviraj` once more (his fallen horse was a little too light in Version 117).

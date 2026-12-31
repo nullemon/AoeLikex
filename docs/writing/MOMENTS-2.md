@@ -119,7 +119,7 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 
 ## F. No flag posts (order 21)
 
-**State, 30 December, 04:20 UTC: not finished.** Scripts: done. New sheets in the game's folder: `kosa`, `bachari`, `bachari_laden`, `bachari_hurt`, `kosa_lost`, `fisher`, `fisher_laden`, `fisher_hurt`, `fisher_lost`, `bachari_lost`, `galbat`, `galbat_h`, `galbat_hurt`, `galbat_lost`, `galbat_lost_furled`, `rivghurab`, `prithviraj`, `mansingh`, `alha`, `rivghurab_hurt`, `rivghurab_lost`, `rivghurab_lost_furled`, `chariot`, `prince`, `bhaddasala`, `nilaraja`. Every other sheet named below still shows its flag; they are being rendered in the order of the list at the end of `docs/next-work-21.md`.
+**State, 31 December, 04:25 UTC: finished.** All 26 sheets are in the game's folder without flag and post: 19 of boats, 7 of the chariot and the leaders. `docs/moments/noflags.jpg` shows each before and after in five directions, cut out of the packed files; each row was looked at (list in `docs/moments/noflags.md`). All 227 units of the game were looked through once more, in one direction: no other one carries a post.
 
 The owner: "heroes doesnt need flag, scrap that! for all", "Also get rid of unnecessary FLAG posts on boats, and characters." Flag, pole and the flag's shadow are taken out of the Blender scripts, and the pictures are being made anew; count, order and size of the pictures stay, and so do the colours of the old sheets.
 
@@ -127,4 +127,7 @@ The owner: "heroes doesnt need flag, scrap that! for all", "Also get rid of unne
 - In the firing pictures of `kosa`, `bachari` and `galbat` the matchlock man now moves as the game's matchlock men do since Version 111; the boats had been drawn before that. The water that hides sunken parts (`boats.py`) is wider: a sail that sank past its edge had shown again.
 - Chariot and leaders: `chariot`, `mansingh`, `alha`, `prithviraj`, `bhaddasala`, and `nilaraja` and `prince`, whose cars carried the same post. Narrow cloths on lances and royal umbrellas stay.
 - `ghurab`, `cholaship`, `englishship` and `dutchship` are not units of the game. Their scripts have no flags any more; their lost sheets in `docs/handover/boats` still show them.
+- `alha`: at the moment of the blow his elephant leans a little further, as the war elephant's movement does now.
+- Put right on the way: `moment_pics.py` took .72 instead of the unit's own size for every unit that is not in `heroes.py` (found on the chariot before it was pushed). It had reached the game in two sheets only: the blow of `guardsman` and `cholaguard` was three hundredths too small. Both are packed again; riders, elephants and the heroes were measured and are right. With `WHOLE=1` it now also calms a grey or dark horse that lies in the sun, as `pixel_art.py` does; `prithviraj` was packed again for that.
+- No longer used and taken away: `alha_5.png`, `chariot_3.png`, `prince_3.png`, `bhaddasala_3.png`, `nilaraja_3.png`. `index.html` still names them in its table of marks until `stamp.py` runs.
 - To pack: boats with `KEEP=1 COARSE=2` (colours of the sheet in the game); the others with `WHOLE=1 python3 tools/blender/moment_pics.py <folder> pack <unit>`, which stops if an old picture would be left. `moment_pics.py whole <unit>` names the pictures to render.
