@@ -33,16 +33,16 @@ def dust(t,t0,c,n,seed):
     o=np.array([[1,0,-.7],[-1,0,-.7],[0,1,.7],[0,-1,.7]]); V=(P[:,None]+s[:,None,None]*o[None]).reshape(-1,3); F=(np.arange(len(P))[:,None,None]*4+np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])[None]).reshape(-1,3); me=bpy.data.meshes.new('dust'); me.from_pydata(V.tolist(),[],F.tolist()); me.materials.append(common.plain('dust',(.75,.62,.45),1)); common.link(bpy.data.objects.new('dust',me)).visible_shadow=False
 def camera(t):
     q=ease((t-2.15)/1.75); s=.035*(t/5)      # one move: it creeps, then rises to his face
-    a=E0+np.array([-.98,-1.36,-.43])*(1-q)+np.array([-.46,-1.42,-.11])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array([-.30,-.42,-.565])*(1-q)+np.array([.02,.0,-.075])*q; a[1]-=.16*math.sin(math.pi*q)
+    a=E0+np.array([-1.22,-1.02,-.44])*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array([-.30,-.44,-.60])*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.16*math.sin(math.pi*q)
     f=np.array(d_pose.skinpt('R',.05,.06)+Vector((0,.10,.03)))*(1-q)+(E0+np.array([0,.02,0]))*q; return a,b,50+18*q,f,2.2+.6*q
 def draw(t,w,spp,out,seed,strands=1.):
     common.reset(); C={**men.MEN['drummer'],'waist':os.path.join(common.TMP,'waist1.npz')}; g=ease((t-4.12)/.42); far=np.array([-.62,-3.,1.47]); down=np.array(d_pose.skinpt('R'))+np.array([0,.02,0])
     # his eyes: on the skin of the drum, then up and past the camera
     I=drummer.build(C,stance(t),gaze=down*.45*(1-g)+far*(.55+.45*g),strands=strands,hit=dict(R=ring(t,2.,.011)+ring(t,4.,.012),L=(ring(t,2.02,.0012)+ring(t,4.02,.0013))))
-    fl=sum(math.sin(t*k+p)*a for k,p,a in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2))); jolt=sum(math.exp(-4*(t-h))*math.sin(26*(t-h)) for h in (2.,4.) if t>=h); drummer.FL=(.10*fl+.30*jolt,.07*fl-.12*jolt); os.environ['LAMP']=str(105*(1+.045*fl-.12*jolt)); drummer.light(E0,E0+[-1.02,-.60,-.60])
+    fl=sum(math.sin(t*k+p)*a for k,p,a in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2))); jolt=sum(math.exp(-4*(t-h))*math.sin(26*(t-h)) for h in (2.,4.) if t>=h); drummer.FL=(.10*fl+.30*jolt,.07*fl-.12*jolt); os.environ['LAMP']=str(105*(1+.045*fl-.12*jolt)); drummer.light(E0,E0+[-.86,-.10,-.60])
     for h,n,s in ((2.,3200,1),(4.,3200,2)): dust(t,h,d_pose.skinpt('R',.05,.06),n,s)
     a,b,ln,f,fs=camera(t); common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(f)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
-    sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3-.45*(1-ease((t-2.15)/1.75)); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return I
+    sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3-.95*(1-ease((t-2.15)/1.75)); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return I
 def tip(t): return np.array(track(t,KR)['tip'])
 if __name__=='__main__':
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(os.environ.get('BLUR',5)); str_=float(os.environ.get('STRANDS',1))
