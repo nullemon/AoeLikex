@@ -61,6 +61,21 @@ def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3
 BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,2.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
 def wallmat():
     M=np.eye(4); M[:2,0]=V; M[:2,1]=-U; M[:2,3]=-U*WALL; return M      # x along the wall, its near face looks to where ours go
+def calm(P):
+    """0 where the men run and stand, 1 a little beside it"""
+    a,b=P@U,P@V; o=np.maximum(np.maximum(np.abs(b-.6)-2.7,0),np.maximum(a-9,0)); return np.clip(o/1.6,0,1)
+def relief(P):
+    import ruin; Q=np.c_[P,np.zeros(len(P))]; far=np.clip((np.hypot(P[:,0],P[:,1])-14)/30,0,1); return -.004+calm(P)*(.10*ruin.noise3(Q,5,.8,3)+.05)+.010*ruin.noise3(Q,8,2.6,2)*(1-calm(P))+far*.7*ruin.noise3(Q,9,.13,2)
+def plants(cfg):
+    """tall dry grass in patches, short and trodden grass where the men go, bushes, trees in groups inside the fort and beyond the gap; all of them copies"""
+    import green; G=green.Plants(tuple(SUN),cfg,cfg['dist']); r=np.random.default_rng(14); cam=np.array([-1.2,-3.6]); on=lambda P: np.c_[P,relief(P)]
+    def pts(n,rad,mid=(1.,1.5)): a=r.uniform(0,6.283,n); d=rad*np.sqrt(r.random(n)); return np.c_[mid[0]+d*np.cos(a),mid[1]+d*np.sin(a)]
+    wall=lambda P: np.abs(P@U+WALL+.55)<.75      # not through the standing wall
+    P=pts(26000,17); a,b=P@U,P@V; gp=(b>-2.6)&(b<3.0); k=(calm(P)>.35)&~(wall(P)&~gp)&(np.linalg.norm(P-cam,axis=1)>1.5)&(green.patch(P,3,.55)+r.uniform(-.15,.15,len(P))>.50); green.scatter(G.tall,on(P[k]),r.uniform(.55,1.25,k.sum()),1)
+    P=pts(30000,46); k=(np.hypot(P[:,0]-1,P[:,1]-1.5)>16)&(green.patch(P,4,.35)>.40); green.scatter(G.tall,on(P[k]),r.uniform(1.2,2.1,k.sum()),2)
+    P=pts(30000,10,(0.,.5)); q=green.patch(P,6,.7)+.35*calm(P); k=(q+r.uniform(-.25,.25,len(P))>.40)&~wall(P)&(np.linalg.norm(P-cam,axis=1)>1.2); green.scatter(G.trod+G.trod+G.short[:1],on(P[k]),r.uniform(.65,1.45,k.sum())*(.75+.5*q[k]),3,.2); P=pts(15000,13); k=(calm(P)>.08)&(green.patch(P,7,.8)>.42)&~wall(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
+    P=np.array([U*q+V*w for q,w in ((-4.0,4.6),(-3.6,6.3),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
+    T=lambda L: on(np.array([U*q+V*w for q,w in L],float)); green.scatter(G.neem,T([(1.,19.),(3.5,24.),(-27,-7),(-34,5),(11.,27.)]),[.85,1.05,1.,1.15,1.1],6,.03); green.scatter(G.babul,T([(-2.8,16.),(6.,18.),(-22,2.5),(-30,-14),(9,34),(-26,9)]),[.8,.9,.95,1.1,1.2,1.],7,.04); green.scatter(G.palm,T([(5.,30.),(6.6,31.5),(3.6,33.),(-40,-2),(-41.5,.5)]),[1.,1.12,.9,1.05,1.2],8,.03)
 def straps(s,O):
     """the second strap goes round HIS forearm, where it lies when the shields press"""
     import gun; t=37.4; P,_,M,_=s.arms(t); q=[(np.array(P.head(b+'.L'))-M[:3,3])@M[:3,:3] for b in ('lowerarm01','wrist')]; k=np.clip((q[1][1]-.085-q[0][1])/max(1e-3,q[1][1]-q[0][1]),.25,.95); c=q[0]*(1-k)+q[1]*k; x,y,z=c; print(s.name,'forearm in the shield',np.round(c,3)); out=[]
@@ -77,7 +92,7 @@ def build(strands=1.):
     # behind the gap the dust hangs in the sun: from there the light comes towards us
     back=-U*(WALL+7.); a=common.light('AREA',1900,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
     b_=common.light('AREA',120,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
-    bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); x=np.linspace(-26,26,140); r=np.random.default_rng(1); G=np.array([(p,q,.035*math.sin(p*.9+q*.4)*math.sin(q*.7+1)*min(1,max(0,(abs(p)+abs(q)-5)/4))-.004) for q in x for p in x]); n=140; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
+    bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); r=np.random.default_rng(1); x=np.linspace(-1,1,280); x=np.sign(x)*np.abs(x)**1.5*62; X_,Y_=np.meshgrid(x,x); G=np.c_[X_.ravel(),Y_.ravel(),np.zeros(X_.size)]; G[:,2]=relief(G[:,:2]); n=280; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
     R=[]; W=lambda a,b: U*a+V*b
     for i in range(70):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
         s=1 if r.random()<.5 else -1; a=-WALL+r.uniform(-1.6,2.6); b=(3.3+abs(r.normal(0,1.5))) if s>0 else -(2.55+abs(r.normal(0,1.5))); z=.42+.75*r.random()**1.6; p=W(a,b); d=p-np.array([-1.95,-3.95])
@@ -85,6 +100,7 @@ def build(strands=1.):
         R.append((*p,z,max(0,(1.1-abs(a+WALL)*.4)*r.uniform(0,.8)-(.3 if i%2 else .9))))
     ruin.rubble(R,st); ruin.rubble([(*W(-WALL+r.uniform(-1,3.2),(1 if r.random()<.55 else -1)*r.uniform(2.3,4.4)),r.uniform(.10,.28)) for _ in range(60)],st,'chunks',31)
     lanes=[0,-1.22,1.22,2.45]; free=lambda x,y: min(abs(np.array([x,y])@V-l) for l in lanes)<.33 and abs(np.array([x,y])@U)<9; ruin.pebbles(1500,(-6,7,-3.4,7),st,free)
+    plants(cfg)
     ups=[]; L=men_()
     there=lambda n: os.path.exists(common.TMP+f'act_{n}.npz')
     if not all(there(n) for n in L): print('NOT ALL MEN ARE THERE, first: python scene9.py cast   missing:',[n for n in L if not there(n)],flush=True)

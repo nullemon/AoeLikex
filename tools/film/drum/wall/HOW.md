@@ -26,4 +26,5 @@ Quick looks without cloth: `python scene9.py clay out.jpg [first last step]`, `p
 - `flag.py`: the flag has its own small solver (threads keep their length, air presses on every piece): Blender's wind did not lift it.
 - `skirt.py`: the skirts have a solver of their own as well (Blender let them fly up and crumple when a man runs).
 - `ruin.py`: stones, wall with gap, fallen blocks, earth. `people.py`: who wears what.
+- `green.py`: grass (tall in patches, trodden where the men go), bushes, neem, babul and palms: a few plants, thousands of copies without memory. If `ground.py` of scene 11 is to be used everywhere, `plants()` in scene9.py and `thicket()` in scene10.py are the two places.
 - Ours: red, ochre, white. The others: blue and grey. Ours go to the right.

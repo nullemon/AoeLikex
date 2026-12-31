@@ -46,11 +46,14 @@ def clay_film(out):
     def things(t): p,u,l=pole(t); M=np.eye(4); q=np.array(Vector(u).to_track_quat('Z','Y').to_matrix()); M[:3,:3]=q*[1,1,l]; M[:3,3]=p+u*l/2; return [(o,M)]
     clay.film({'a':(r,(.5,.35,.25),f)},[T0+i*4/24 for i in range(18)],camera,out,(420,236),6,things); print('hands miss (mm)',np.round(np.max(miss,0)*1000,1))
 def thicket(z):
-    """thorn trees on the plain, dark in the haze"""
-    import world; had=set(bpy.data.objects); world.trees(tuple(SUN),{**CFG,'dist':70},40); [setattr(o,'location',(-20,30,z)) for o in bpy.data.objects if o not in had]
+    """the plain under the wall: grass in patches, bushes at the wall's foot, neem, babul and palms in groups; dry tufts in the joints of the broken wall"""
+    import green; G=green.Plants(tuple(SUN),CFG,CFG['dist']*1.7); r=np.random.default_rng(5); n=60000; P=np.c_[r.uniform(-60,26,n),r.uniform(8,95,n)]; k=green.patch(P,3,.16)+r.uniform(-.2,.2,n)>.42; P=P[k]; green.scatter(G.tall,np.c_[P,np.full(len(P),z)],r.uniform(1.3,2.6,len(P)),1); P=np.c_[r.uniform(-58,24,170),r.uniform(14,92,170)]; green.scatter(G.bush,np.c_[P,np.full(170,z)],r.uniform(1.2,3.0,170),2)
+    def grove(kind,L,seed): Q=np.array([(x+r.normal(0,4.5),y+r.normal(0,4.5),z) for x,y,m in L for _ in range(m)]); green.scatter(kind,Q,r.uniform(.75,1.2,len(Q)),seed,.04)
+    grove(G.neem,[(-14,58,5),(-34,74,6),(3,66,4),(-46,48,3)],3); grove(G.babul,[(-9,34,3),(-26,46,4),(10,50,3),(-38,30,2)],4); grove(G.palm,[(-20,66,4),(6,58,2),(-44,84,4)],5)
+    Q=np.array([(-1.25,.55,-.02),(-1.18,-.30,-.06),(1.27,.75,-.03),(-1.32,.10,-.25),(.02,-.36,-.10),(-.45,-.36,-.10),(1.30,-.33,-.12),(.55,-.40,-.13),(2.28,-.18,-.05),(3.1,-.18,.44),(1.55,-.22,-.08),(-.95,.92,-.03),(.85,.94,-.03),(-1.7,-.62,-.28)]); green.scatter(G.short+G.tall[:1],Q,r.uniform(.45,.95,len(Q)),6,.25)
 def pole_mesh():
     import gun; z=np.linspace(0,LEN+.05,60); W=gun.wood(); o=gun.tube('pole',np.c_[.004*np.sin(z*2.3),.003*np.sin(z*3.1+1),z],np.interp(z,[0,LEN],[.0158,.0125]),W,20); b=gun.tube('poleknob',[(0,0,LEN+.03),(0,0,LEN+.045),(0,0,LEN+.065),(0,0,LEN+.095),(0,0,LEN+.12),(0,0,LEN+.127)],[.014,.0185,.0165,.026,.016,.002],gun.brass('knobbrass',False),24); return [o,b]
-EXPO=.12; FSTOP=4.
+EXPO=.22; FSTOP=4.
 def focus(t): r=rig(); q=ease((t-41.15)/2.4); return np.array([-.18,.0,1.62])*(1-q)+np.array([.0,-.03,1.9])*q
 def build(strands=1.):
     import ruin, shoot, actor, flag, day
@@ -68,7 +71,7 @@ def build(strands=1.):
     while x<13: l=r.uniform(.8,1.4); k+=1; add((x+l/2,.45,-.26),(l-.012,1.3,.47),0,k); x+=l
     H.make('top',st); r=np.random.default_rng(3); G=ruin.Heap()
     for i in range(420):
-        s=.010+.05*r.random()**3; x,y=r.uniform(-2.6,1.3),r.uniform(-1.4,.85); 
+        s=.010+.05*r.random()**3; x,y=r.uniform(-1.18,1.24),r.uniform(-.27,.85)
         if (s>.02 and np.hypot(x+.2,y-.2)<.55) or np.hypot(x-.02,y+.05)<.05: continue
         G.add(*ruin.block(np.array([1.3,1,.7])*s,500+i,.1,2,4,.2*s,0),np.array([[1,0,0,x],[0,1,0,y],[0,0,1,(-.004 if x>-1.25 and y>-.32 else -.09)+s*.25],[0,0,0,1.]]),r.random(),i)
     G.make('grit',st); ruin.land(SUN,CFG,-11.); thicket(-11.)
