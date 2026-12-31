@@ -34,6 +34,16 @@ Marks are 1 to 10. **Sound was measured and its order checked, not heard**: thos
 3. **Film to start screen**: the start music is fetched while the film runs, as soon as the browser allows sound, so it need not be loaded when the film ends.
 4. **Teal coats**: with the new walk, blue spearmen turned teal while walking (`js/sprites.js`). Mended.
 
+**Second round, the same evening:**
+
+5. **First Steps begins with a deed**: choose a villager, send him to the fruit, and only then look round the land.
+6. **Something happens in the first 40 seconds** of an open match, never an attack and never the same as the last time: a trader's two carts pass, a rider brings word where the nearest unseen gold lies (it is true), or deer run off beside the hall (`first-minute/events.jpg`). For the eye only: the rules, saves and the computer player know nothing of it.
+7. **Larger first words**: goal and first step stand larger for the first 40 seconds (computer screens only).
+8. **One stroke of the great drum** when the lamp goes out, also before battles and First Steps, not in a saved game. By calculation, the drum of the trailer (`tools/sound/beginning.py`). Its loudness is calculated, **nobody has heard it yet**.
+9. **A simpler Single Player board, NOT switched on**: `?simple` in the address. 7 buttons instead of 34, 5 for whoever knows the game; the rest under "More choices" (`first-minute/board-before-after.jpg`). The owner decides.
+
+`?still` switches off 1, 6, 7 and 8 together.
+
 Not touched: the film, voices, tune, conch, symbols, faces, the look of the start screen, the lamp.
 
 ## The ten best changes
@@ -43,13 +53,13 @@ Not touched: the film, voices, tune, conch, symbols, faces, the look of the star
 | 1 | People at work in the first picture | the deadest moment | **done** |
 | 2 | First Steps first for newcomers | nobody should meet 30 buttons first | **done** |
 | 3 | The new cut of the film (below) | 8 seconds of doubt in 39 | days of drawing, half a day of cutting |
-| 4 | First Steps begins with a deed: choose a villager, send him to the fruit; "look round the land" comes third | the first order should be answered by a person, not by a moving map | 2 hours with its test |
-| 5 | An event in the first 40 seconds of an open match: a trader with an elephant passes, or a scout reports smoke | a question the player wants answered | 1 day, behind a switch |
-| 6 | Single Player in two steps: Begin, Easy / Medium / Hard; everything else under "More" | choice before knowledge tires | half a day; touches an approved board, so **the owner decides** |
-| 7 | One line under the lamp about the land that is coming | three seconds that could tell something | 1 hour; the lamp is approved as it is, so **the owner decides** |
-| 8 | Larger words at the start of a match: goal and first step stand small in two corners | the eye is on the hall and misses both | 2 hours |
-| 9 | A single drum stroke of our own when the lamp goes out | the match has no beginning one can hear | 1 hour, needs an ear |
-| 10 | The film's middle a little louder: seconds 8 to 21 measure about -21 dB, the ending -9 dB | the middle falls away from the ending | 1 hour with the new cut; the mix is approved |
+| 4 | First Steps begins with a deed: choose a villager, send him to the fruit; "look round the land" comes third | the first order should be answered by a person, not by a moving map | **done** |
+| 5 | An event in the first 40 seconds of an open match: a trader passes, a rider brings news, deer run | a question the player wants answered | **done** |
+| 6 | Single Player in two steps: Begin, Easy / Medium / Hard; everything else under "More" | choice before knowledge tires | **built behind `?simple`, the owner decides** |
+| 7 | One line under the lamp about the land that is coming | three seconds that could tell something | 1 hour; the lamp is approved: **left as it is** |
+| 8 | Larger words at the start of a match: goal and first step stand small in two corners | the eye is on the hall and misses both | **done** |
+| 9 | A single drum stroke of our own when the lamp goes out | the match has no beginning one can hear | **done**, needs an ear |
+| 10 | The film's middle a little louder: seconds 8 to 21 measure about -21 dB, the ending -9 dB | the middle falls away from the ending | only together with a new cut |
 
 ## The opening film against The Drum
 
