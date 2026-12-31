@@ -4,6 +4,8 @@ All four are filmed from the game itself, picture by picture, with the game's ow
 
 ## 1. Rain (order 23): `docs/trailers/rain-long.mp4` and `docs/trailers/rain.mp4`
 
+**Both approved by the owner on 31 December 2026.** That is not yet the yes for the Steam page.
+
 New from nothing, after the owner refused the first one ("It's not ASMR"). Recorded from **Version 113**. 1920x1080, 30 pictures a second. The sound: `docs/trailers/rain-sound.md`.
 
 **rain-long.mp4**: ten minutes, a loop. Eight shots of 75 seconds in which the camera stands still, joined over three seconds; the last goes over into the first in the same way. The file begins and ends six seconds into the first shot, where nothing dissolves, so that a player can go round it. The name stands small below for the first five seconds, then no word. The rain that is seen is the rain that is heard: `rain_film.py` writes down how hard it rains in each second, and `quiet_scene.js` follows it. Nine thunders; the lightning lights the whole land 1.4 seconds before a near one and three before a far one, never more than three flickers in a second.
