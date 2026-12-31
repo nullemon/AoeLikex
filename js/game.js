@@ -1003,7 +1003,7 @@ export class Game {
     if (u.owner !== 0 || !this.mission || u.def.hero || u.firm || u.machine || u.def.cls === 'gun' || u.def.cls === 'villager' || u.def.boat || !(u.def.atk > 0) || u.def.heals || u.def.walls) return false;
     const from = o.from || { x: u.x, y: u.y }; if (Math.hypot(u.x - from.x, u.y - from.y) > 14) return false;
     const t = this.reachable(u, 13); if (!t || (t.kind === 'building' && !t.seen) || (t.kind === 'unit' && !this.visibleAt(t.x, t.y)) || Math.hypot(t.x - from.x, t.y - from.y) > 18) return false;
-    u.order = { t: 'attack', id: t.id, resume: { t: 'amove', x: from.x, y: from.y, from, look: o.look } }; u.path = null; return true;
+    u.order = { t: 'attack', id: t.id, resume: { t: 'amove', x: from.x, y: from.y, from, look: o.look, own: o.own, seen: o.seen } }; u.path = null; return true; // own, seen: whose order it was goes with it, or Second Tarain counts it as a new word of the player
   }
 
   // On a rope up a rock face (Sinhagad): along its bends, step by step, and no order reaches him there. climb: { way: [{ x, y }], secs, f }
@@ -1023,7 +1023,7 @@ export class Game {
       u.swing.t -= dt;
       if (u.swing.t <= 0) {
         const t = this.byId.get(u.swing.id);
-        if (t && !t.dead) {
+        if (t && !t.dead && !(u.fled && u.order?.t !== 'attack')) { // who has given up lets the arrow go no more: nobody may strike back at him. A gun of the story (fled as well) is ordered to shoot
           if (u.def.projectile) this.shoot(u, t, u.def);
           else if (this.dist(u, t) <= u.def.range + 1) this.strike(u, t);
         }

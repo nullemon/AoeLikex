@@ -16,6 +16,8 @@ export default real({
   down: {"km": [-4.385, 4.385], "at": [-90.0, 90.0], "metres": [68.9]},
   marks: {"Fort": [33.4, 46.2], "Gate": [27.9, 53.1], "Path": [25.5, 62.8], "Camp": [64.6, 62.5], "West": [26.2, 84.9], "Far": [47.7, 102.2], "East": [92.5, 55.1], "South": [98.3, 79.1]},
   roads: [{"name": "west", "line": [[21.0, 94.7], [26.2, 84.9], [41.3, 73.3], [64.6, 62.5]]}, {"name": "southwest", "line": [[26.9, 84.7], [28.8, 85.6], [30.8, 84.3], [33.5, 84.8], [40.9, 90.7], [41.4, 95.4], [41.3, 97.4], [43.9, 97.4], [44.2, 99.6], [47.1, 101.9]]}, {"name": "east", "line": [[98.3, 79.1], [97.3, 65.2], [92.5, 55.1], [78.9, 59.7], [64.6, 62.5]]}, {"name": "fort", "line": [[27.9, 53.1], [25.0, 58.1], [25.5, 62.8], [33.4, 67.5], [41.3, 73.3]]}],
+  // The saddle in the west: the rock of the field and that of the country round it touched corner to corner, one tile thick, and from the village to the horsemen of Prataprao Gujar it was three times as far as it looks. By hand, not from tools/geo.
+  ways: [{ line: [[9.5, 95.5], [15, 94.5]], wide: 1.2 }],
   rivers: [{"name": "nala", "width": 1.8, "dry": true, "line": [[53.6, 46.1], [55.6, 49.3], [63.2, 53.9], [66.5, 53.5], [68.6, 55.5], [69.3, 58.5], [68.9, 63.5], [70.6, 68.6], [75.5, 70.1], [79.7, 68.0], [85.3, 70.7], [87.7, 70.0], [90.3, 71.6], [92.4, 76.5], [92.1, 79.5], [87.1, 83.6], [87.0, 86.5], [87.8, 90.5], [88.1, 93.3], [89.0, 94.3]]}],
   plots: [],
   woods: "hills",
