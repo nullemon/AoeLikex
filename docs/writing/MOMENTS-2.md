@@ -119,7 +119,7 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 
 ## F. No flag posts (order 21)
 
-**State, 30 December, 04:04 UTC: not finished.** Scripts: done. New sheets in the game's folder: `kosa`, `bachari`, `bachari_laden`, `bachari_hurt`, `kosa_lost`, `fisher`, `fisher_laden`, `fisher_hurt`, `fisher_lost`, `bachari_lost`, `galbat`, `galbat_h`, `galbat_hurt`, `galbat_lost`, `galbat_lost_furled`, `rivghurab`, `prithviraj`, `mansingh`, `alha`, `rivghurab_hurt`, `rivghurab_lost`, `rivghurab_lost_furled`, `chariot`, `prince`, `bhaddasala`. Every other sheet named below still shows its flag; they are being rendered in the order of the list at the end of `docs/next-work-21.md`.
+**State, 30 December, 04:20 UTC: not finished.** Scripts: done. New sheets in the game's folder: `kosa`, `bachari`, `bachari_laden`, `bachari_hurt`, `kosa_lost`, `fisher`, `fisher_laden`, `fisher_hurt`, `fisher_lost`, `bachari_lost`, `galbat`, `galbat_h`, `galbat_hurt`, `galbat_lost`, `galbat_lost_furled`, `rivghurab`, `prithviraj`, `mansingh`, `alha`, `rivghurab_hurt`, `rivghurab_lost`, `rivghurab_lost_furled`, `chariot`, `prince`, `bhaddasala`, `nilaraja`. Every other sheet named below still shows its flag; they are being rendered in the order of the list at the end of `docs/next-work-21.md`.
 
 The owner: "heroes doesnt need flag, scrap that! for all", "Also get rid of unnecessary FLAG posts on boats, and characters." Flag, pole and the flag's shadow are taken out of the Blender scripts, and the pictures are being made anew; count, order and size of the pictures stay, and so do the colours of the old sheets.
 
