@@ -26,8 +26,9 @@ _E=os.path.join(_h,'elbow_r.npz')
 def stance(t):
     """the elbow of the right arm is led by elbow.py between 2.55 and 4.6 s, or it would flip over"""
     c=stance0(t)
-    if os.path.exists(_E):
-        z=np.load(_E); T,p=z['t'],z['p']
+    for f in (_E,_E.replace('_r.npz','_r1.npz')):      # the second stroke, the first stroke (elbow1.py)
+        if not os.path.exists(f): continue
+        z=np.load(f); T,p=z['t'],z['p']
         if T[0]<=t<=T[-1]: c['R']={**c['R'],'elbow':Vector([float(np.interp(t,T,p[:,k])) for k in range(3)])}
     return c
 def stance0(t):
@@ -43,7 +44,20 @@ def camera(t):
     q=ease((t-2.15)/1.75); s=.035*(t/5)      # one move: it creeps, then rises to his face
     a=E0+np.array([-1.22,-1.02,-.44])*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array([-.30,-.44,-.60])*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.16*math.sin(math.pi*q)
     f=np.array(d_pose.skinpt('R',.05,.06)+Vector((0,.10,.03)))*(1-q)+(E0+np.array([0,.02,0]))*q; return a,b,50+18*q,f,2.2+2.0*q
-def draw(t,w,spp,out,seed,strands=1.):
+def camblur(o,t,sh):
+    """the camera's own movement during the open shutter (sh: part of a picture), without steps"""
+    sc=bpy.context.scene; sc.frame_set(1); q0=None
+    for k in (-1,0,1):
+        a,b,ln,f,fs=camera(t+k*.5*sh/24); common.look(o,tuple(a),tuple(b)); o.rotation_mode='QUATERNION'; q=(Vector(b)-Vector(a)).to_track_quat('-Z','Y')
+        if q0 is not None and q.dot(q0)<0: q.negate()
+        q0=q.copy(); o.location=tuple(a); o.rotation_quaternion=q; o.data.lens=ln; fr=1+k*.5
+        o.keyframe_insert('location',frame=fr); o.keyframe_insert('rotation_quaternion',frame=fr); o.data.keyframe_insert('lens',frame=fr)
+    for d in (o,o.data):
+        for c in d.animation_data.action.fcurves if hasattr(d.animation_data.action,'fcurves') else d.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
+            for p in c.keyframe_points: p.interpolation='LINEAR'
+    sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=1.; sc.render.motion_blur_position='CENTER'; sc.frame_set(1)
+def cammove(t): a,b=camera(t-.25/24),camera(t+.25/24); return float(np.linalg.norm(np.array(a[0])-b[0])+np.linalg.norm(np.array(a[1])-b[1]))*1000      # mm in half a picture
+def draw(t,w,spp,out,seed,strands=1.,sh=.5):
     common.reset(); C={**men.MEN['drummer'],'hair':{**men.MEN['drummer']['hair'],'lash':.000012},'waist':os.path.join(common.TMP,'waist1.npz')}; g=ease((t-4.12)/.42); far=camera(6)[0]+np.array([0,0,-.20]); down=np.array(d_pose.skinpt('R'))+np.array([0,.02,0])
     # his eyes: on the skin of the drum, then up and past the camera
     I=drummer.build(C,stance(t),gaze=down*.45*(1-g)+far*(.55+.45*g),strands=strands,hit=dict(R=ring(t,2.,.011)+ring(t,4.,.012),L=(ring(t,2.02,.0012)+ring(t,4.02,.0013))))
@@ -52,7 +66,8 @@ def draw(t,w,spp,out,seed,strands=1.):
     for o in bpy.context.scene.objects:      # no big white cards mirrored in his eyes
         if o.type=='LIGHT' and o.location.y<E0[1]-.5: o.visible_glossy=False
     a,b,ln,f,fs=camera(t); qf=ease((t-2.15)/1.75); f=f*(1-qf)+(np.array(I['eye'])+[-.01,-.012,-.005])*qf; common.light('AREA',4.*qf,(1,.74,.50),tuple(E0+[-.60,-1.25,.07]),tuple(I['eye']),.07);      # a little light for his eyes
-    common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(f)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
+    cam_=common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(f)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
+    if cammove(t)>1.2: camblur(cam_,t,sh)
     if os.environ.get('PART'): sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['PART'].split(','))      # only a part, to look at closely
     if qf>0:      # the glint of the lamp in his eyes: seen by mirrors only
         bpy.ops.mesh.primitive_uv_sphere_add(radius=.085,location=tuple(a+np.array([-.42,.05,.34]))); o=bpy.context.object; m=bpy.data.materials.new('glint'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); e=n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(1,.72,.42,1); e.inputs[1].default_value=30*qf; n.links.new(e.outputs[0],n.nodes.new('ShaderNodeOutputMaterial').inputs[0]); o.data.materials.append(m); o.visible_camera=o.visible_diffuse=o.visible_shadow=o.visible_transmission=False
@@ -68,6 +83,6 @@ if __name__=='__main__':
         else:
             from PIL import Image
             S=0
-            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*.5/24,w,max(8,spp*2//n),p,i*10+k,str_); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
+            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*.5/24,w,max(8,spp*2//n),p,i*10+k,str_,.5/n); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
             Image.fromarray((np.clip(S,0,1)**(1/2.2)*255+.5).astype('u1')).save(o)
-        print('PICTURE',i,'speed',round(v,1),'moments',n,'seconds',round(time.time()-t0),flush=True)
+        print('PICTURE',i,'speed',round(v,1),'camera mm',round(cammove(t),1),'moments',n,'seconds',round(time.time()-t0),flush=True)

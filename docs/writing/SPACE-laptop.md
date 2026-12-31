@@ -107,3 +107,5 @@ WK houses-c-9b3dba/story                    97    1916       0       3       7  
 WK order25/hd                               91       4       0      91       0       0
 SUM [121205, 66360, 22036, 7623, 25186]
 ```
+
+**31 December 2026, evening:** groups 1 and 2 are deleted with the owner's yes (about 36 GB). The owner said NO to the two old zips in Downloads and to the pip and npm caches: they stay, do not ask again. A safety copy of the whole project stands in `Downloads\LegendsOfIndia-Safety-Copy`: never delete it. Free: about 80 GB.

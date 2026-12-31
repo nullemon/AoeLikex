@@ -1,6 +1,7 @@
 #!/bin/bash
 # seq.sh who first last folder [samples] : pictures of 2a (blower) or 2b (rider). Two dress steps run ahead on the processor, ONE picture at a time on the card.
 cd /c/Users/Admin/AgeOfIndiaWork/order30/men/scripts; P2="/c/Users/Admin/Downloads/Age of India/.venv-bpy/Scripts/python.exe"; W=C:/Users/Admin/AgeOfIndiaWork/order30; export HERO_TMP=$W/workm EMBER=.05
+if [ "$1" = rider ] && [ ! -e $W/workm/gunman2.done ]; then unset CORDNEW; bash ../seq.sh blower 108 167 scene2a; echo "gunman again done $(date +%T)"; touch $W/workm/gunman2.done; fi      # the gunman's cord and eyes are mended: he comes first
 who=$1; a=$2; b=$3; d=$4; spp=${5:-128}; mkdir -p ../../$d ../../workm/seq; [ $who = blower ] && V="dawn.py face" || V="dawn2.py both"
 name(){ printf %04d $((1000+$1)); }
 build(){ local f=$1 q="$W/workm/seq/$who$1"; T=$("$P2" -c "print(round($f/24,5))" | tr -d '\r') OUTB=$q.part.blend HERO_GPU=0 HERO_THREADS=5 nice -n 10 "$P2" stage2.py $who > ../../workm/seq/$who$f.log 2>&1 && mv ../../workm/seq/$who$f.part.blend ../../workm/seq/$who$f.blend || touch ../../workm/seq/$who$f.failed; }
