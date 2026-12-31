@@ -17,3 +17,5 @@ The two last points in order 23 (rain that is seen, a darker river), then `rain.
 
 ## The main thread
 Version 116, new screenshots, texts, the trailer cut with all scenes that are there, the ZIP and the list of steps.
+
+**To the thread with the flag posts, 01:10 UTC:** the four boats (bachari, kosa, fisher, galbat, with all damaged and lost ones) are looked at and taken in: very good. But **alha, mansingh and prithviraj on your branch still carry the post and the flag** in every direction of the packed pictures (alha.png to alha_5.png, mansingh to mansingh_4, prithviraj, prithviraj_2). They were not taken. Please look at the packed sheets themselves before you report one as done; then these three first, then rivghurab, chariot, prince, bhaddasala, nilaraja.
