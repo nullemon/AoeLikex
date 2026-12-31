@@ -1,6 +1,6 @@
 # Steam: how to help the owner (31 December 2026)
 
-The owner wants the new thread on the second account to lead this too: "including readying STEAM acc n files n all now in other acc". Go through `START-HERE.txt` with the owner, **one step at a time, in plain words**, and wait until each is done.
+The thread "Heroes, film, and report" on the second account leads this too. The owner: "including readying STEAM acc n files n all now in other acc". Go through `START-HERE.txt` with the owner, **one step at a time, in plain words**, and wait until each is done.
 
 ## Where every file is (each one checked, the same as in the ZIP the owner has)
 | what | where |

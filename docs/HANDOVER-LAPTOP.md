@@ -1,8 +1,8 @@
 # HANDOVER: the laptop thread takes over (31 December 2026, 09:55 UTC)
 
-The owner, 31 December: "this might run out so lets move all to our other laptop thread", and then: "i have other claude acc i mean, so i can paste this prompt there". **The lead goes to the new chat on the owner's second Claude account, on the same laptop, into which the owner pastes the text.** The old main thread and the old laptop thread "Next-work-15-laptop.md tasks" (first account) then change nothing more unless the owner asks them. One leads, never two at once.
+The owner, 31 December: "this might run out so lets move all to our other laptop thread", and then: "i have other claude acc i mean, so i can paste this prompt there". Last word, the same day: "Lets not make that one lead it, lets make heroes lead it." **The thread "Heroes, film, and report" (second account) leads everything: game, films, Windows program, Steam.** "Legends of India handover" hands over what it has begun and stops. "Merge and implement game features" goes on with the heroes' three moments on its own branch. The old main thread and the closed laptop thread change nothing more unless the owner asks them. One leads, never two at once.
 
-**First thing for the new chat:** the old laptop thread was drawing the spear wall (102 of 120 pictures at 04:52 UTC). Its files lie under `C:\Users\Admin\AgeOfIndiaWork`, its reports on `claude/laptop-reports`. Look there before drawing anything again; do not delete or overwrite its folders, and do not start a second Blender while its drawing still runs. If you run in the cloud and cannot see that folder, say so to the owner at once: then the spear wall and the Windows program cannot be done from there.
+**First thing for the thread that leads:** the old laptop thread was drawing the spear wall (102 of 120 pictures at 04:52 UTC). Its files lie under `C:\Users\Admin\AgeOfIndiaWork`, its reports on `claude/laptop-reports`. Look there before drawing anything again; do not delete or overwrite its folders, and do not start a second Blender while its drawing still runs. If you run in the cloud and cannot see that folder, say so to the owner at once: then the spear wall and the Windows program cannot be done from there.
 
 Read in this order: this page, `CONTINUE-HERE.md`, the owner's rules in `HANDOFF.md`, `tools/BUILDERS.md`.
 
@@ -41,5 +41,6 @@ Read in this order: this page, `CONTINUE-HERE.md`, the owner's rules in `HANDOFF
 
 ## 5. The other threads
 - "Merge and implement game features" (second account, `claude/vigilant-bell-0fwbxz`): the heroes' three moments, going on.
-- "Heroes, film, and report" (second account, `claude/modest-sagan-l4ucci`): rain films, finished.
+- "Heroes, film, and report" (second account, `claude/modest-sagan-l4ucci`): leads now; its rain films are finished and approved.
+- "Legends of India handover" (second account): hands over and stops.
 - They cannot be messaged from here. They read orders at the end of `docs/next-work-28-steam-morning.md`; for anything urgent give the owner a text to paste.
