@@ -45,3 +45,6 @@ Good: the sound's measures (no gap, no jump, -22.9 LUFS), the warm windows, the 
 3. **Nearer.** The owner today about another film: "zoomed out in random places, like you can't actually see character". The first shot (0:00 to 0:12) and the last (1:02 to 1:15) at least one and a half times nearer; begin with the bazaar or the lantern house, not with the wide river.
 4. No archer with a drawn bow on the tower at 0:25: it is a peaceful evening. Take the guards out or choose a frame without them.
 Then rain.mp4 once more, check, push; then rain-long.mp4 the same way.
+
+## The version of 00:20 UTC, checked by the main thread: beautiful, two things are left
+Loudness, stillness, lamps, people and the soft changes are right. Not yet right: (1) **the rain itself** is hardly seen at full size: about twice as many streaks, a little longer and lighter, near ones larger than far ones, and rings on puddles and river; (2) **the river** still shines turquoise as on a fine day: a good deal darker and greyer, with the lamps' warm light on it near the houses. Only in the film, not in the game. Then the 10-minute film from the same settings, and all is done here.
