@@ -30,7 +30,13 @@ export class SingleView {
     this.land = make('div', { id: 'where' }); order.insertBefore(this.land, order.querySelector('.ages'));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !this.list.hidden && !app.game) { e.stopImmediatePropagation(); this.shut(); } }, true);
     import('./ownmap.js').then((m) => { this.maps = m; }, () => { /* the map builder is not there yet */ });
+    if (window.SIMPLE || new URLSearchParams(location.search).has('simple')) this.simple(court, order);
     this.draw();
+  }
+  // A PROPOSAL, not switched on (?simple in the address, or window.SIMPLE = true): the board shows what one must know to begin, and keeps the rest under one button. Nothing is lost: what was chosen there counts also while it is closed.
+  simple(court, order) {
+    const say = () => { const on = court.classList.contains('plain-board'); more.textContent = on ? 'More choices: kingdoms, land, age, size' : 'Fewer choices'; more.setAttribute('aria-expanded', String(!on)); };
+    const more = make('button', { type: 'button', className: 'plain', id: 'btn-more', onclick: () => { court.classList.toggle('plain-board'); say(); } }); court.classList.add('plain-board'); order.append(more); say();
   }
   get age() { return this.app.startAge; }
   keep() { if (!this.asked) try { localStorage.setItem(KEPT, JSON.stringify(this.ask)); } catch (e) { /* storage unavailable */ } }

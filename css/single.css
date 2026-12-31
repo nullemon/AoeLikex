@@ -36,3 +36,11 @@
 .row.pick button:disabled { color: #a99f86; filter: grayscale(1) brightness(.75); cursor: default; }
 #rules p.warn { color: #ffe2a8; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .view:has([data-play=""][aria-pressed="true"]) .lands button:disabled { filter: grayscale(1) brightness(.6); cursor: default; }
+/* the simple board, a proposal behind a switch (js/singleview.js, simple()): the words, the strength of the enemy, Begin; everything else under one button */
+.view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court.plain-board { & #rivals > :not(#first-offer), & #where, & .ages, & .lay, & #rules { display: none; } }
+:not(.view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court) > .order > #btn-more { display: none; }
+@media (min-width: 901px) and (min-height: 521px) {
+  .court:not(.plain-board) > .order:has(#btn-more) { position: static; } .court:not(.plain-board):has(#btn-more) { position: relative; } .court:not(.plain-board) > .order > #btn-more { position: absolute; left: 12px; bottom: 12px; width: 380px; min-height: 40px; margin: 0; }
+  .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court.plain-board { width: 520px; height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 10px;
+    & #rivals:not(:has(#first-offer)) { display: none; } & .order .tale { min-height: 0; font-size: 18px; line-height: 25px; } & .foes button { min-height: 62px; } & #btn-start { min-height: 72px; font-size: 32px; } & #btn-more { margin-top: 8px; min-height: 40px; width: 100%; } & #first-offer { margin: 0; } }
+}
