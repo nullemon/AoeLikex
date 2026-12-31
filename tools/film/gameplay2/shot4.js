@@ -1,18 +1,18 @@
-// 4. A bent row of gunmen fires, the front line goes down; the second row steps through the smoke and fires. The plain of Panipat, haze, a village behind.
-module.exports = { battle: 'panipat_vanguard', seconds: 4, before: 1.6, lay: async (K) => {
-  const { g } = K; K.empty(); K.age(4); K.C = [K.Z / 2, K.Z / 2]; K.C = K.P(-5, 7); K.gone((e) => { const [l, w] = K.Q(e); return Math.abs(l) < 30 && Math.abs(w) < 30; }); K.war(); K.wild(-26, 30, -22, 22, 0.62);
-  for (const [l, w, k] of [[-5, -13.5, 0], [0.5, -15, 1], [5.5, -13.6, 2], [10, -15.5, 0], [-10, -15.4, 1], [14.5, -13.6, 2]]) K.house('house', l, w, { r: 2, look: k, owner: l > 4 ? 1 : 0 }); K.scatter(['tree'], -14, 17, -13, -9.4, 16, 1.5); K.scatter(['tree', 'tree', 'stone'], -12, 15, 10.4, 14, 14, 1.7); K.scatter(['tree'], 9, 17, -8, 9, 4, 4);
-  // the gunmen in squads of six to eight, each squad a step before or behind the next, an officer beside it
-  const bent = (l0, seed) => { const U = []; let w = -11.5, s = 0; while (w < 11.5) { const n = 5 + Math.floor(K.rnd() * 4), off = 0.75 * Math.sin(s * 2.1 + seed) + 0.4 * Math.sin(w * 0.5), tilt = (K.rnd() - 0.5) * 0.16; for (let k = 0; k < n && w < 11.5; k++, w += 0.84 + K.rnd() * 0.2) { const u = K.man('matchlockman', 0, l0 + off + tilt * (k - n / 2) + (K.rnd() - 0.5) * 0.34, w); if (u) U.push(u); } w += 0.7 + K.rnd() * 0.5; s++; } return U; };
-  const R1 = bent(-1.9, 0.4), R2 = bent(-3.5, 2.2), R3 = bent(-5.0, 3.9), off = [[-2.9, -7], [-2.8, 1.6], [-2.9, 7.6]].map(([l, w]) => K.man('guardsman', 0, l, w)), S = K.host(['swordsman', 'guardsman', 'spearman'], 0, -6.3, 8, -12, 12, 0.76, { holes: 0.03 }), C = K.host(['rajput', 'horseman'], 0, -14, 5, -12, 12, 1.7), E = [[-9, -4], [-10, 5], [-12, 0]].map(([l, w]) => K.man('elephant', 0, l, w));
-  const F1 = K.host(['swordsman', 'spearman'], 1, 4.0, 3.2, -12, 12, 0.84, { bend: 1.1, holes: 0.05 }), F2 = K.host(['spearman', 'swordsman', 'guardsman'], 1, 7.2, 10, -12, 12, 0.76, { bend: 1, holes: 0.04 }), ride = [[4.2, -5.2], [3.6, 2.8], [5, 8.6]].map(([l, w]) => K.man('horseman', 1, l, w)), FE = [[12, -5], [11.4, 4.4], [15.4, 0]].map(([l, w]) => K.man('elephant', 1, l, w)), FC = K.host('horseman', 1, 17, 5, -12, 12, 1.7);
-  for (const u of [...F1, ...ride]) u.maxHp = u.hp = 1; K.hold([...R1, ...R2, ...R3, ...S, ...C, ...E, ...off]);
-  const run = [...F1, ...F2, ...ride, ...FE, ...FC], fire = (R, F, t, wide) => R.forEach((u, k) => K.when(t + ((k * 0.618) % 1) * wide, () => { const f = K.live(F).sort((a, b) => Math.abs(K.I(a)[1] - K.I(u)[1]) + K.I(a)[0] * 0.8 + (a.aimed || 0) - Math.abs(K.I(b)[1] - K.I(u)[1]) - K.I(b)[0] * 0.8 - (b.aimed || 0))[0]; if (!f) return; f.aimed = (f.aimed || 0) + 3; u.cooldown = 0; u.firm = 1; g.cmdAttack([u], f); })), puff = (R, t, wide) => R.forEach((u, k) => { const far = K.rnd() * 0.9, thick = K.rnd(); if (thick < 0.22) return; for (const n of thick > 0.75 ? [0, 1, 2, 3] : [0, 1, 2]) K.when(t + 0.05 + n * 0.07 + ((k * 0.618) % 1) * wide, () => { const [l, w] = K.I(u); K.smoke(l + 0.95 + n * (0.6 + far) + K.rnd() * 0.4, w + (K.rnd() - 0.5) * (0.5 + n * 0.5), 0.4 + n * (0.2 + thick * 0.2) + K.rnd() * 0.45, 25 + n * 5 + K.rnd() * 8); }); });
-  K.when(-9, () => run.forEach((u) => { u.def = Object.assign(Object.create(u.def), { speed: Math.min(u.def.speed, 1.7 + K.rnd() * 0.5) }); K.go([u], -11, 0); }));
-  fire(R1, [...ride, ...F1], -0.35, 0.45); puff(R1, -0.35, 0.45); puff(R2, 2.2, 0.4); K.when(0.75, () => R2.forEach((u) => { u.firm = 0; K.go([u], 2.6 + K.rnd() * 0.3); })); fire(R2, F1, 2.2, 0.4); K.when(2.6, () => R3.forEach((u) => { u.firm = 0; K.go([u], 2.4 + K.rnd() * 0.3); }));
-  K.each((s) => { for (const u of R3) u.cooldown = 1; if (s < 2.15) for (const u of R2) u.cooldown = 1; }); // nobody fires before his row is called
-  K.when(2.2, () => F1.forEach((u) => { u.maxHp = u.hp = 1; })); K.when(2.9, () => K.go([...S, ...C], 12, 0, true));
-  K.camera([[-0.4, 2.15, 1.0, -0.4], [4.4, 2.9, 1.9, 0.3]]);
-  K.light = { tone: ['#f3e6cf', 0.55], haze: ['#e9dcc0', 0.2, 0.6], sun: [0.5, -0.2, 0.9, '#ffe9bd', 0.22], edge: 0.2 };
+// 4. The ford of the Banas below Haldighati, clear forenoon. Our riders burst down through the shallow water in a wedge; a short line of spears holds the bank before the village; our archers loose together
+// from the reeds near the lens; far off the other side's riders come along the road to our second wave. The water carries the picture: a bend of the river, a village, big trees, open meadow.
+module.exports = { battle: 'haldighati', seconds: 4, before: 1.3, lay: async (K) => {
+  const { g } = K; K.empty(); K.age(4); K.C = [144.9, 126.6]; K.face(0); K.war(); K.wild(-20, -4, 1, 16, 0.5); K.wild(4, 22, -14, -5, 0.45); K.clear(-9, 6, -9, 4);
+  K.gone((e) => { const [l, w] = K.Q(e); return e.kind === 'building' && l > -1 && l < 3.6 && w > 3 && w < 11; });
+  const pace = (U, v) => { for (const u of U) u.def = Object.assign(Object.create(u.def), { speed: v }); return U; }, put = (t, own, L, dir) => L.map(([l, w]) => K.man(t, own, l, w, dir)).filter(Boolean), at = (t, own, L, dir) => L.map(([l, w]) => { const [x, y] = K.P(l, w), u = g.addUnit(t, own, x, y); u.stay = null; u.dir = dir; return u; });
+  // our wedge: one ahead, the others spread behind him with room between the horses
+  const R = pace(put('rajput', 0, [[-6.4, 2.2], [-8.0, 1.0], [-8.2, 3.4], [-9.8, 2.3], [-10.4, 0.3], [-10.7, 4.2], [-12.3, 1.3], [-12.7, 3.3]]), 4.2), F = pace(put('swordsman', 0, [[-13.2, 5.2], [-13.6, 6.4], [-14.5, 4.6], [-14.9, 5.9], [-15.7, 5.1], [-16.2, 6.5]]), 2.4), E = pace(at('elephant', 0, [[-12.5, -4.2], [-10.4, -7.6]], 0), 1.3);
+  const B = at('archer', 0, [[-6.0, 6.0], [-5.1, 7.0], [-6.7, 7.2], [-5.6, 8.2], [-7.6, 8.4], [-6.6, 9.4]], 7);
+  const S = put('spearman', 1, [[3.5, 0.0], [3.3, 0.9], [3.2, 1.8], [3.2, 2.7], [3.3, 3.6], [3.5, 4.5], [3.8, 5.4], [4.7, 1.4], [4.6, 3.1], [4.9, 4.7]], 4), A = at('archer', 1, [[1.9, 8.6], [3.0, 9.0], [2.3, 10.0], [3.5, 10.4]], 5), H = pace(at('horseman', 1, [[11, -6.4], [12.6, -7.6], [13.0, -5.6], [14.8, -6.6]], 3), 3.4);
+  K.hold([...S, ...A, ...B]); K.tough(R, 9); K.lead = R[0];
+  K.when(-9, () => { K.go(R, 17, 0.6); K.go(F, 15, -2.6); K.go(E, 9, 0); for (const u of H) g.cmdMove([u], ...K.P(K.Q(u)[0] - 13, K.Q(u)[1] + 1.4), false); });
+  K.when(0.3, () => K.against(B, S)); K.when(-0.2, () => K.against(A, R)); K.trample(R, S, { reach: 1.1, side: 0.6, far: 0.9 });
+  K.when(2.3, () => K.against(K.live(S), R)); K.when(2.5, () => K.against(R.slice(2), [...K.live(S), ...A])); K.when(2.4, () => K.against(H, [...E, ...F]));
+  K.camera([[-0.4, 1.9, -2.2, -1.2], [1.5, 2.1, -0.6, 0.8], [4.4, 2.5, 1.0, 3.2]]);
+  K.light = { tone: ['#fff3dc', 0.5], sun: [0.05, -0.2, 1, '#ffe7b0', 0.28], edge: 0.2 };
   return K.count();
 } };
