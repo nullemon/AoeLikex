@@ -1,6 +1,6 @@
 # The sound of the rain films (order 23)
 
-Ten minutes that go round without a seam, stereo, 48 kHz. Calculated from nothing by `tools/sound/rain_film.py`; not one recording is in it. It is heard in `rain-long.mp4` (all of it) and `rain.mp4` (75 seconds of it). `rain-sound.mp3` is still the first try-out of three minutes, before the five changes.
+Ten minutes that go round without a seam, stereo, 48 kHz. Calculated from nothing by `tools/sound/rain_film.py`; not one recording is in it. The times below are those of the sound; in the long film everything comes 4.5 seconds earlier. It is heard in `rain-long.mp4` (all of it) and `rain.mp4` (75 seconds of it). `rain-sound.mp3` is still the first try-out of three minutes, before the five changes.
 
 **The five changes of 30 December**
 1. Music: five phrases, all different. 0:42 the flute, 2:41 the plucked string alone, 5:14 the flute asks and the string answers, 7:18 one long low tone with the tanpura, 9:10 the first again, shorter. 11 to 12.7 dB under the rain of their own seconds; at least 78 seconds of only rain between two.
