@@ -21,11 +21,21 @@ def specks(t, c, n, seed, wide=.30, up=.30):
 def shine():
     """dust lets the light behind it through: it glitters instead of standing dark before the bright skin"""
     m = bpy.data.materials.new('dust'); m.use_nodes = True; T = m.node_tree; n = T.nodes; n.clear(); a, b, x, e, y, o = [n.new('ShaderNode' + k) for k in ('BsdfDiffuse', 'BsdfTranslucent', 'MixShader', 'Emission', 'AddShader', 'OutputMaterial')]; a.inputs[0].default_value = b.inputs[0].default_value = (.95, .82, .64, 1); x.inputs[0].default_value = .7; e.inputs[0].default_value = (1, .60, .30, 1); e.inputs[1].default_value = E('GLIT', .07); L = T.links; L.new(a.outputs[0], x.inputs[1]); L.new(b.outputs[0], x.inputs[2]); L.new(x.outputs[0], y.inputs[0]); L.new(e.outputs[0], y.inputs[1]); L.new(y.outputs[0], o.inputs[0]); return m
+def clock(t):
+    """the stick stays in the skin for two pictures: a dead, heavy stroke; after it he rests and does not wind up again"""
+    if t < 2.: return t
+    if t < 2.09: return 2. + .006 * (t - 2.) / .09
+    u = t - .084; return u if u < 2.66 else 2.66 + .16 * (1 - math.exp(-(u - 2.66) / .16))
+HIGH = E('HIGH', -1.0)      # how the other hand holds its stick meanwhile: its place this many seconds before a stroke, half raised
+def other(t):
+    a = 1.02; q = S1.ease((t - 2.15) / .8); u = t if t < a else a + (2. + HIGH - a) * S1.ease((t - a) / .5); return u - .20 * q      # it goes up with the first one, waits, and sinks a little after the stroke
+def stance(t): s = dict(swing.stance(clock(t))); s['L'] = swing.arm(other(t), 'L'); return s
+def tip(t, S): return np.array(stance(t)[S]['tip'])
 def draw(t, w, spp, out, seed, sh=.5):
     common.reset(); strong.on(); day.flanks(); C = copy.deepcopy(men.MEN['drummer']); day.beard(C); C['waist'] = os.path.join(F, 'waist1one.npz')
-    hit = {S: max(swing.press(t, S), ring(t, .011)) if swing.press(t, S) > 0 else ring(t, .011) for S in 'RL'}; drummer.build(C, swing.stance(t), strands=float(os.environ.get('STRANDS', .3)), hit=hit); common_night(); old = set(bpy.data.objects); cam = camera(t); turn = E('ARMY', 90.); R = Matrix.Translation(Vector(MID)) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Translation(-Vector(MID)); back = np.array(R.inverted() @ Vector(cam[0]))
-    backdrop.army(t, (back,)); [setattr(o, 'matrix_world', R @ o.matrix_world) for o in (bpy.context.view_layer.update(), list(set(bpy.data.objects) - old))[1]]
-    for S, k in (('L', 0), ('R', 9)): specks(t, greatdrum.SPOT[S], int(E('DUST', 9000)), 3 + k)
+    tc = clock(t); hit = dict(R=max(swing.press(tc, 'R') - .0012 * (2. <= t < 2.09), ring(t - .084, .011)), L=0.); drummer.build(C, stance(t), strands=float(os.environ.get('STRANDS', .3)), hit=hit); common_night(); old = set(bpy.data.objects); cam = camera(t); turn = E('ARMY', 80.); R = Matrix.Translation(Vector(MID)) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Translation(-Vector(MID)); back = np.array(R.inverted() @ Vector(cam[0]))
+    backdrop.army(t, (back,)); [bpy.data.objects.remove(o) for o in set(bpy.data.objects) - old if o.name.startswith(('bd_drum', 'bd_sk', 'bd_cord', 'bd_leg', 'bd_beam', 'bd_touch', 'bd_lace', 'bd_hoop', 'bd_pot'))]; [setattr(o, 'matrix_world', R @ o.matrix_world) for o in (bpy.context.view_layer.update(), list(set(bpy.data.objects) - old))[1]]
+    specks(t, greatdrum.SPOT['R'], int(E('DUST', 17000)), 12)
     fl = sum(math.sin(t * k + p) * a for k, p, a in ((7.1, 0, .5), (12.3, 1, .3), (23.7, 2, .2)))
     common.light('AREA', E('KEY', 17.) * (1 + .04 * fl), (1, .56, .27), tuple(on(*V('KEYAT', '-.90,.02,.20'))), tuple(on(-.0, 0, 0)), .10)      # a torch beyond the drum: it grazes the skin and shines through the dust
     common.light('AREA', E('SKY', 9.), (.38, .56, 1), tuple(on(.2, -1.3, 1.1)), tuple(on(0, 0, 0)), 1.2); common.light('AREA', E('NEAR', 2.), (1, .66, .40), tuple(on(.8, -.75, .45)), tuple(on(.1, 0, 0)), .3)
@@ -38,7 +48,7 @@ if __name__ == '__main__':
     for i in range(a, b + 1, st):
         o = os.path.join(d, '%04d.png' % (i + 1000)); t0 = time.time()
         if os.path.exists(o): continue
-        v = max(np.linalg.norm(swing.tip(i / 24 + .25 / 24, S) - swing.tip(i / 24 - .25 / 24, S)) for S in 'RL') / (.5 / 24); n = int(min(E('BLUR', 9), max(3, math.ceil(v * .5 / 24 / .03)))) if v > 1.1 and E('BLUR', 9) > 1 else 1
+        v = max(np.linalg.norm(tip(i / 24 + .25 / 24, S) - tip(i / 24 - .25 / 24, S)) for S in 'RL') / (.5 / 24) * (i < 66); n = int(min(E('BLUR', 6), max(3, math.ceil(v * .5 / 24 / .03)))) if v > 1.1 and E('BLUR', 6) > 1 else 1
         if n == 1: draw(i / 24, w, spp, o + '.part.png', i + 500); os.replace(o + '.part.png', o)
         else:      # where the stick is fast, several moments become one picture (moments.py of scene 1)
             import moments; md = os.path.join(d, 'moments', '%04d' % (i + 1000)); os.makedirs(md, exist_ok=True)
