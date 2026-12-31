@@ -76,7 +76,7 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
-SIZE = {'elephant': .80, 'warelephant': .82, 'naiki': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
+SIZE = {'elephant': .80, 'warelephant': .82, 'naiki': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(next(p for p in reversed(WHAT.split(':')) if not p.isdigit()).split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
 def settle(rgb, s, sh, lying, bay=0, grey=0, dark=0):
@@ -175,6 +175,12 @@ def bleach(kind):
     save_png(im, p); print('bleached', kind, sum_, 'points in', len(seen), 'pictures')
 
 
+def kept(kind):
+    """The colours of the sheet that is in the game (KEEP=1): a unit whose model was changed in one place is packed again and nothing else on it looks different."""
+    m = json.load(open(os.path.join(SPR, 'manifest.json')))['units'][kind]; px = np.concatenate([np.array(Image.open(os.path.join(SPR, f)).convert('RGBA')).reshape(-1, 4) for f in m.get('files') or [m['file']]])
+    px = np.unique(px[px[:, 3] == 255][:, :3], axis=0).astype(np.float32); return px[~team_of(px)]
+
+
 def assemble(kind):
     """Packs every frame, trimmed to its own size, into one atlas. All directions share one palette, so colours never flicker."""
     fr = frames_of(kind); raw, off = {}, {}; lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}
@@ -187,7 +193,7 @@ def assemble(kind):
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
-    pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}; cotton = Cotton(kind) if kind in COTTON else None
+    pal = kept(kind) if os.environ.get('KEEP') else palette_of([v[:2] for v in raw.values()], 72); cut = {}; cotton = Cotton(kind) if kind in COTTON else None
     for k, v in raw.items():
         im = sprite(*v, pal); b = im.getchannel('A').getbbox(); x, y = off[k]; im = im.crop(b); b = (b[0] + x, b[1] + y, b[2] + x, b[3] + y); cut[k] = (cotton(im, *k, ax - b[0], ay - b[1])[0] if cotton else im, ax - b[0], ay - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)

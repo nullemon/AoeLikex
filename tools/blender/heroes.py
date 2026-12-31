@@ -78,7 +78,6 @@ GEAR['mansinghking'] = dict(skin='#b97f52', torso='mail', mail=pe.MAIL, sleeve=e
                             hat='wrap', trim=GLD, beads=True, dagger=True, shins='boot', boot=('#7a2a18', GLD, '#f1e6cc'))
 GEAR['mansinghguard'] = dict(skin='#94603c', torso='quilt', coat=('#e6d6ae', '#a5762e', MAD), edge=TEAM, sleeve=edged('#e6d6ae', (.012, MAD)), long='#e6d6ae', dhoti=edged('#e6d6ae', (.012, MAD)), nopleat=True, hem=.275, beard='full', tache='up', hat='pagri', plain=True, cloth='#f1e6cc', trim=GLD, shins='boot', boot=('#4a2a1a', GLD, '#e6d6ae'))
 GEAR['mansinghdriver'] = dict(skin='#7e4a2a', torso='tunic', coat='#f1e6cc', skirt='#f1e6cc', sleeve='#f1e6cc', dhoti=edged('#f1e6cc', (.014, MAD)), pleat=('#f1e6cc', '#c9b27a'), hem=.255, beard=None, tache='up', hat='pagri', plain=True, cloth='#2f6b4a', trim=GLD, shins='anklet')
-FLAGS = ('mansingh', 'alha')
 CREW = dict(porus={'spearman': ['porusking'], 'villager': ['porusdriver']}, mansingh={'villager': ['mansinghdriver'], 'archer': ['mansinghking', 'mansinghguard']})
 pe.KIN.update(porusking='spearman', porusdriver='villager', mansinghking='archer', mansinghguard='archer', mansinghdriver='villager'); pe.OWN = (*pe.OWN, *(k for q in CREW.values() for l in q.values() for k in l))
 GEAR['pratap'] = dict(skin='#cf9a6c', torso='tunic', coat=IRON, skirt=IRON, sleeve=IRON, long=IRON, dhoti=skirts, nopleat=True, hem=.285, beard=None, tache='none',
@@ -221,7 +220,7 @@ for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if q[0] not in ('die', 'rot')]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
-    n = sum(q[1] for q in pe.SETS[k]); pe.TWIN[k] = {a: b for a, b in pe.TWIN.get(k, {}).items() if a < n and b < n and not (k in FLAGS and a < pe.SETS[k][0][1])}      # a flag never runs backwards: such a hero has every picture of standing for himself
+    n = sum(q[1] for q in pe.SETS[k]); pe.TWIN[k] = {a: b for a, b in pe.TWIN.get(k, {}).items() if a < n and b < n}
     if k in ELE or k in CAR: me.SCORE[k] = {a: q for a, q in me.SCORE[v].items() if a not in ('die', 'rot')}; bu.SINK[k] = (.07, .12)
     else: pe.LIKE[k] = v; mh.UNIT[k] = mh.UNIT[v]; bu.SINK[k] = (.05, .085); X.RIDERS.append(k)
 pe.OWN = (*pe.OWN, *HORSE); X.MOUNTED = (*X.MOUNTED, *KIN); mo.Mounted.STIRRUPS = (*mo.Mounted.STIRRUPS, *(k for k in HORSE if k not in ('chandragupta', 'seleucus'))); mh.WHO = (*mh.WHO, *HORSE)
@@ -700,12 +699,7 @@ gu.ARMS.update(porusking={'spear': royal_spear}, alhaking={'spear': royal_spear}
 if WHO_ in ELE:
     _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
     def apply(J, *a, seat=None, **k): return _apply(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)      # a taller man than the others
-    me.apply = apply; _Mounted = X.Mounted; FLAG = {}; _pose = _Mounted.pose
-    def pose(M, anim, i, n, d):      # a big standard streams behind him, made anew for every picture
-        _pose(M, anim, i, n, d)
-        if FLAG: M.lines.append(M.pennant(i / n * (2 if anim == 'idle' else 1), 1, par=M.beasts[0][0].tr, **FLAG)); bpy.context.view_layer.update()
-    _Mounted.pose = pose
-
+    me.apply = apply; _Mounted = X.Mounted
     def elephant_rider(kind):
         if kind == 'valleyking':      # the king sits on the bare cloth with his bow: no platform
             _next = mo.soldier; mo.soldier = lambda k, crew=False: _next('archer' if k == 'spearman' else k, crew); M = _Mounted('elephant'); mo.soldier = _next; (kj, _, at_, land), dr = M.riders
@@ -724,9 +718,9 @@ if WHO_ in ELE:
         if kind == 'vishnugopa': rings_of_gold(b)
         if kind == 'valleyking': flower_rope(b)
         if kind == 'govindrai': rings_of_gold(b, True)
-        if kind == 'alha': rings_of_gold(b); M.staff = (-.66, 0, 2.86); FLAG.update(long=1.5, deep=1.3); g = b.tr; rod((-.66, 0, 1.40), (-.66, 0, 2.92), .020, mat('#8a2a1a', .6), g, seg=8); ball(.040, mat('#f0b030', .3, .6), g, (-.66, 0, 2.94), seg=10)
+        if kind == 'alha': rings_of_gold(b)
         if hasattr(M, 'tail'): M.tail[0].parent = b.tr; M.tail[0].matrix_parent_inverse = Matrix(); M.tail[0].location = M.tail[1]
-        if kind == 'mansingh': rings_of_gold(b); steel_plates(b); M.staff = (-.66, 0, 3.02); FLAG.update(long=1.5, deep=1.35); g = b.tr; rod((-.66, 0, 1.66), (-.66, 0, 3.08), .020, mat('#8a2a1a', .6), g, seg=8); [ball(q, mat('#f0b030', .3, .6), g, (-.66, 0, z), seg=10) for q, z in ((.042, 3.10), (.026, 3.17))]
+        if kind == 'mansingh': rings_of_gold(b); steel_plates(b)
         for o in b.gear:
             if o.name not in known: b.meshes.append(o); a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); b.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
         return M
@@ -736,25 +730,16 @@ if WHO_ in LOW:      # a boy on a full-grown horse
     _ride = mh.apply; mh.apply = lambda J, *a, seat=None, **k: _ride(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)
 
 if WHO_ in ('nilaraja', 'bhaddasala'): _stand = me.apply; me.apply = lambda J, *a, seat=None, **k: _stand(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)      # he stands a little above his driver
-def _hidden(o): o.hide_render = o.hide_viewport = True; return o
 
 
 if WHO_ in CAR:      # a chariot: his own driver, a pair of his own horses, his colours on the car
     _soldier, _Mounted = mo.soldier, X.Mounted; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
     import inspect, textwrap      # the hide panels of the ordinary car break up into hooks at the size of the game: here they are cream with one plain lozenge
     _src = textwrap.dedent(inspect.getsource(mo.Mounted.chariot)); _old = "hide = horse.pick(patch > .75, D['madder'], horse.pick(patch > .5, D['tan'], D['white']))"      # once mounted.py itself has the lozenge, nothing is replaced here
-    if WHO_ == 'achyuta':      # no standard on his car: from behind it stood right before his head; the sunshade shows the king
-        _i, _j = _src.index('W.tube(fine([(x0, y0, .04)'), _src.index('W.make(TIMBER, c)'); _src = _src[:_i] + '\n' + ' ' * (_j - _src.rindex('\n', 0, _j) - 1) + _src[_j:]
-    else:      # the others keep theirs, on the far corner and so high that the flag flies over their heads
-        for _a, _b in (('x0, y0 = -.33, -.345; self.staff = (x0, y0, 1.66)', 'x0, y0 = -.33, .345; self.staff = (x0, y0, 2.44)'), ('(x0, y0, 1.72)], 14)', '(x0, y0, 2.50)], 14)'), ('B.lathe((x0, y0, 1.70)', 'B.lathe((x0, y0, 2.48)'), ('y0 + s_ * .026, 1.70)', 'y0 + s_ * .026, 2.48)')):
-            assert _a in _src, _a
-            _src = _src.replace(_a, _b)
     exec(_src.replace(_old, "hide = horse.pick(abs(u) * .9 + abs(v) < .026, D['gold'], horse.pick(abs(u) * .9 + abs(v) < .074, D['madder'], D['cream']))"), mo.__dict__); mo.Mounted.chariot = mo.__dict__.pop('chariot')
     def car_cloth(x, h, e, t):      # the owner's colour, plain, with small gold lozenges far apart, inside a yellow and a dark border
         D = horse.DYE; d = abs((x / .115) % 1 - .5) + abs((h / .10) % 1 - .5); return horse.weave(e, t, ((.014, D['gold']), (.030, D['turmeric']), (.012, D['deep']), (.012, D['cream'])), horse.pick(d < .20, D['gold'], D['team']))
-    horse.yoke_cloth = car_cloth; C_ = horse.C_; horse.DYE.update({'bhaddasala': dict(madder=C_('#3f5a2a'), teal=C_('#3f5a2a'), saffron=C_('#e0b45a'), deep=C_('#1c2a14')), 'prince': dict(teal=C_('#7e1c1e')), 'achyuta': dict(madder=C_('#3a3278'), teal=C_('#2a5a86'), saffron=C_('#e8c46a'), deep=C_('#1c1848')), 'nilaraja': dict(madder=C_('#1f3f8a'), teal=C_('#1f3f8a'), saffron=C_('#f0d99a'), deep=C_('#122452'))}[WHO_]); _flag = mo.Mounted.pennant
-    mo.Mounted.pennant = lambda M, t, blow, **k: _flag(M, t, blow, long=1.6, deep=1.5)      # a king's standard is larger
-    if WHO_ == 'achyuta': _lines = mo.Mounted.pennant; mo.Mounted.pennant = lambda M, t, blow, **k: _hidden(_lines(M, t, blow))
+    horse.yoke_cloth = car_cloth; C_ = horse.C_; horse.DYE.update({'bhaddasala': dict(madder=C_('#3f5a2a'), teal=C_('#3f5a2a'), saffron=C_('#e0b45a'), deep=C_('#1c2a14')), 'prince': dict(teal=C_('#7e1c1e')), 'achyuta': dict(madder=C_('#3a3278'), teal=C_('#2a5a86'), saffron=C_('#e8c46a'), deep=C_('#1c1848')), 'nilaraja': dict(madder=C_('#1f3f8a'), teal=C_('#1f3f8a'), saffron=C_('#f0d99a'), deep=C_('#122452'))}[WHO_])
     def car_rider(kind):
         M = _Mounted(kind)
         if kind == 'achyuta': g = sunshade(2.02, .37, 'deep', 'cream'); g.parent = M.cbody; g.location = (-.30, .02, .07)      # so high that his head is seen below it from the left and from behind

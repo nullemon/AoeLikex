@@ -87,7 +87,6 @@ class Fisher(Boat):
         for z, r in ((.52, .055), (.38, .105), (.22, .120), (.12, .125)): K.tube([(-.56 + r * math.cos(w), -.17 + r * math.sin(w), z) for w in np.linspace(0, PI2, 15)[:-1]], .012, C('#7a5426'), 4, closed=True)
         K.make(CLOTH, J); loft([(0, .05, .05), (.07, .10, .10), (.15, .08, .08), (.18, .045, .045), (.21, .06, .06)], mat('#8a452a', .8, noise=.25, scale=18), J, loc=(-.55, .16, .08), seg=14)
         if s.LOAD: s.heap(J, g)
-        rod((-1.52, .10, .25), (-1.58, .10, 1.62), .020, mat('#8a6236', .8), J, r2=.013); s.flag = pennant(J, (-1.575, .10, 1.48), .62, .26)      # whose boat it is
         rod((-1.35, .27, .36), (1.15, .30, .40), .020, mat('#b98d4c', .7), J, seg=7)      # the pole for shallow water lies along the side
         s.pads = [paddle(J, 1.30), paddle(J, 1.45)]; s.bowl = joint(J); loft([(0, .03, .03), (.04, .075, .075), (.08, .09, .09)], mat('#5a3a22', .7), s.bowl, seg=12)
         if s.HURT:
@@ -108,7 +107,6 @@ class Fisher(Boat):
         if anim == 'haul': heel, tip = (0, 0, 0, 0, 0, 0)[i], (.6, 1.0, 1.4, 1.6, .8, .2)[i]
         if anim == 'die': k = i / (n - 1); z = -.52 * ease(k * 1.05); tip = -(3 * ease(k * 2) + 9 * k * k); heel = 14 * ease(k * 1.4)
         loop = anim in ('idle', 'walk'); M = s.rock(d, t if loop else 0, 1.8 if anim == 'idle' else 1.1, .7, z, tip, heel); s.bowl.location = (0, 0, -9)
-        wind = Matrix.Rotation(R(45 * d), 3, 'Z') @ Vector((.80, .60, 0)); s.flag(t * (1 if anim == 'idle' else 2) if loop else i / 6, wind + Vector((-.5 if anim == 'walk' else 0, 0, 0)))
         lost = anim == 'die' and i > 1; [setattr(o, 'hide_render', lost) for p in s.pads for o in p.children]
         if not lost: s.old(anim, i, n, t, M); s.young(anim, i, n, t, M)
         s.foam(t if loop else 0, go, .6 if anim != 'die' else 1.3); bpy.context.view_layer.update()

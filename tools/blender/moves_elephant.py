@@ -306,7 +306,6 @@ def car(M, anim, k, step_, rot, dead, F):
             w.location = inv @ (Vector((-.88, y * .45, .47)) - M.cbody.location); w.rotation_euler = (inv @ Matrix.Rotation(R(SPIN * t if anim == 'walk' else 0), 3, 'Y')).to_euler()
     for o in M.car: o.hide_render = False
     for o in M.shaft[1:]: o.hide_render = dead
-    if rot < 3: M.lines.append(M.pennant({'walk': t, 'idle': (0, .16, .33, .5)[k % 4], 'guard': (0, .2, .4)[k % 3]}.get(anim, .15 * k), 1 if not dead else max(.25, 1 - u)))
     bpy.context.view_layer.update()
     if dead:
         low = min((M.carco[o.name] @ np.array(o.matrix_world)[2]).min() for o in M.car if not o.hide_render); M.croot.location.z -= low * q

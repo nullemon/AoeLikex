@@ -169,7 +169,7 @@ class Boat:
     def __init__(s, kind):
         core.INK = .62; s.kind = kind; s.root = joint(); s.hullj = joint(s.root); s.loose = []; s.t = 0; s.build()
         m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
-        h = mesh([(-9, -9, -.004), (9, -9, -.004), (9, 9, -.004), (-9, 9, -.004)], [(0, 1, 2, 3)], m); h.visible_shadow = h.visible_diffuse = False; h['earth'] = 1
+        h = mesh([(-40, -40, -.004), (40, -40, -.004), (40, 40, -.004), (-40, 40, -.004)], [(0, 1, 2, 3)], m); h.visible_shadow = h.visible_diffuse = False; h['earth'] = 1
     def tidy(s): [bpy.data.objects.remove(o) for o in s.loose]; s.loose = []; [c.clear() for c in s.crews]
     def rock(s, d, t, roll=1.2, pitch=.6, z=0., tip=0., heel=0.):
         s.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); s.hullj.matrix_basis = Matrix.Translation((0, 0, z + .012 * math.sin(PI2 * t + 1))) @ Matrix.Rotation(R(roll * math.sin(PI2 * t) + heel), 4, 'X') @ Matrix.Rotation(R(pitch * math.sin(PI2 * t + 1.7) + tip), 4, 'Y'); bpy.context.view_layer.update(); return s.hullj.matrix_world
@@ -202,7 +202,6 @@ class Bachari(Boat):
         for i, x in enumerate((1.31, .69, .07, -.55, -1.17)):
             for q in (1, -1): b = s.beam(2 * x / s.L); K = Kit(); o = Vector((0, q, .22)); K.lathe((x, q * (b + .055), .31), o, [(0, .185, C('#5a3a1e')), (.012, .185, C('#97763f')), (.022, .150, C('#7d6034')), (.030, .145, C('#6a2a1c') if i % 2 else C('#3e3222')), (.045, .080, C('#6a2a1c') if i % 2 else C('#3e3222')), (.046, .075, C('#8a6a34')), (.075, .030, C('#8a6a34')), (.080, .001, C('#8a6a34'))], 18); K.make(CLOTH, J)
         for x, y, q in ((-2.02, .20, .10), (-2.02, -.18, .085), (2.02, .24, .075)): ball(q, mat('#8a452a', .8, noise=.2, scale=20), J, (x, y, .34 + q), seg=12); rod((x, y, .34 + 1.8 * q), (x, y, .34 + 2.25 * q), q * .5, mat('#6b3520', .8), J)
-        rod((-2.78, -.16, .3), (-2.86, -.16, 2.25), .024, mat('#7a5230', .8), J, r2=.016); ball(.045, mat('#8a6a34', .45, .5), J, (-2.86, -.16, 2.27), seg=10); s.flag = pennant(J, (-2.855, -.16, 2.05), 1.15, .36)
         s.pads = [[paddle(J) for _ in s.ROWS] for _ in (1, -1)]; s.steer = paddle(J, 2.3); s.stick = joint(J); rod((0, 0, 0), (.62, 0, 0), .016, mat('#7c4420', .7), s.stick); ball(.024, gu.glow('#ff8a1e', 2.0), s.stick, (.63, 0, 0), seg=8)
 
     def ends(s, J, X):
@@ -224,7 +223,7 @@ class Bachari(Boat):
         if anim == 'attack': amp = 0; gun = i; shot = i == 2
         if anim == 'die': k = i / (n - 1); z = -.62 * ease(k * 1.05); tip = (3 * ease(k * 2) + 10 * k * k); heel = 11 * ease(k * 1.4); amp = 0; alive = 1 - k
         M = s.rock(d, t if anim in ('idle', 'walk') else 0, 1.6 if anim == 'idle' else .9, .5 if anim == 'idle' else .8, z + (.03 if shot else 0), tip, heel); s.steps(anim, i, n, t, row, amp, M)
-        wind = Matrix.Rotation(R(45 * d), 3, 'Z') @ Vector((.80, .60, 0)); s.flag(t * (1 if anim == 'idle' else 2) if anim in ('idle', 'walk') else i / 4, wind + Vector((-.5 if anim == 'walk' else 0, 0, 0))); kick = {2: -.12, 3: -.08, 4: -.03}.get(gun, 0); s.gun.location = (2.42 + kick, 0, .72); s.gun.rotation_euler = (0, R(-3), 0); [setattr(o, 'hide_render', anim == 'die' and i > 1) for o in s.gun.children]; [setattr(o, 'hide_render', not shot) for o in s.flash.children_recursive]
+        kick = {2: -.12, 3: -.08, 4: -.03}.get(gun, 0); s.gun.location = (2.42 + kick, 0, .72); s.gun.rotation_euler = (0, R(-3), 0); [setattr(o, 'hide_render', anim == 'die' and i > 1) for o in s.gun.children]; [setattr(o, 'hide_render', not shot) for o in s.flash.children_recursive]
         s.foam(t if anim != 'die' else 0, go, 1. if anim != 'die' else 1.4); bpy.context.view_layer.update()
 
     def steps(s, anim, i, n, t, row, amp, M):
@@ -479,7 +478,7 @@ class Galbat(Ship):
         K = Kit(); g = random.Random(5); [K.rows([[Vector((x, t * (s.beam(2 * x / s.L) - .04), z)) for t in np.linspace(-1, 1, 9)] for x in np.linspace(a, b, m)], [[C('#80633e') * (.7 if j % 3 == 0 else 1) * g.uniform(.9, 1.1)] * 9 for j in range(m)], closed=False) for a, b, m, z in ((2.35, 3.30, 22, .46), (-3.62, -1.95, 36, .52))]; K.make(TIMBER, J); box(.05, 1.10, .36, (-1.95, 0, .36), mat('#5c3f28', .8, noise=.3), J)
         for x in s.ROWS: plank(J, (x, -s.beam(2 * x / s.L) + .03, .34), (x, s.beam(2 * x / s.L) - .03, .34), .18, .05, '#7a5636', int(x * 9))
         for q in (1, -1): g_ = joint(J, (2.95, q * .22, .82)); cannon_barrel(g_, .95, .060); s.guns.append((g_, gu.flash(g_, (.56, 0, 0), .85, .27, 4 + q), 0, 0)); box(.34, .17, .16, (2.82, q * .22, .62), mat('#5a3a22', .8, noise=.3), J)
-        s.oars = [[s.oar(J) for _ in s.ROWS] for _ in (1, -1)]; s.flag = pennant(J, (-3.52, 0, 2.55), 1.35, .40); rod((-3.50, 0, .5), (-3.52, 0, 2.80), .026, mat('#6b4a2e', .8), J, r2=.015); s.mastj = joint(J)
+        s.oars = [[s.oar(J) for _ in s.ROWS] for _ in (1, -1)]; s.mastj = joint(J)
         for x, y in ((-2.2, .34), (-2.35, -.36), (2.45, 0)): ball(.10, mat('#6e3a26', .85, noise=.3, scale=18), J, (x, y, .62 if x < 0 else .55), seg=12)
         b = plank(J, (-X - .03, 0, -.3), (-X - .26, 0, 1.05), .05, .30, '#5c3f28', 6)
     def oar(s, J): g = joint(J); K = Kit(); w = C('#94704a'); K.tube([(-.52, 0, 0), (1.45, 0, 0)], .024, w, 7); K.rows([[Vector((x, 0, b)), Vector((x, .013, 0)), Vector((x, 0, -b)), Vector((x, -.013, 0))] for x, b in ((1.38, .024), (1.50, .060), (1.90, .068), (1.94, .02))], [[w * .85] * 4] * 4); K.make(TIMBER, g); return g
@@ -499,7 +498,7 @@ class Galbat(Ship):
                         if p0.z > 0 > p1.z: w = p0.lerp(p1, p0.z / (p0.z - p1.z)); s.loose += blobs(s.root, [((w.x + g.uniform(-.10, .10), w.y + g.uniform(-.08, .08), .01), g.uniform(.03, .05), .4) for _ in range(5)])
     def pose(s, anim, i, n, d):
         t = i / n; M, w, k = s.under_way(d, anim, i, n, t); lost = anim == 'die' and i > 1; before = set(bpy.data.objects); s.lateen(s.mastj, .35, 3.9, 4.9, anim != 'walk' and anim != 'die', t, 3, z0=.2, rake=9); s.loose += [o for o in bpy.data.objects if o not in before and o not in s.loose]
-        s.flag(t * (2 if anim == 'walk' else 1), w + Vector((-.45 if anim == 'walk' else 0, 0, 0))); s.fire(lambda k_, q, x: anim == 'attack' and i == 2 + (k_ % 2)); go = anim == 'walk'
+        s.fire(lambda k_, q, x: anim == 'attack' and i == 2 + (k_ % 2)); go = anim == 'walk'
         if not lost:
             s.rowers(M, t if go else None, t); s.helm(M, 2, (-3.05, 0, .53)); s.shooter(M, anim, i, n, [(-2.45, .22, .53, 0), (2.42, -.02, .47, 0)])
         else: [setattr(o, 'hide_render', True) for r_ in s.oars for g in r_ for o in g.children]
@@ -511,7 +510,7 @@ class Galbat(Ship):
 class Ghurab(Galbat):
     """A ghurab of two masts: broad and shallow; a low pointed prow like a galley's before a bulkhead, through which two guns fire ahead; guns along the sides; a raised deck aft.
     MOGUL: as used on the rivers, with an awning on the after deck; the other one is of the Maratha fleet."""
-    L = 8.4; SINK, HEEL = 2.5, 56; PAINT = ('#5c2a1a', '#3b2a1e', '#84662f'); MOGUL = False
+    L = 8.4; SINK, HEEL = 2.5, 56; PAINT = ('#5c2a1a', '#3b2a1e', '#84662f'); MOGUL = False; TALL = True
     def beam(s, u): return .98 * (1 - max(0, abs(u) - .25) ** 2.2 * (.62 if u > 0 else .42)) if abs(u) <= 1 else .5
     def sheer(s, u): return .98 + (.10 * max(0, u) ** 2 if u > 0 else .62 * max(0, -u) ** 3)
     def wl(s, u): return s.beam(u) * .86
@@ -527,12 +526,12 @@ class Ghurab(Galbat):
         box(.62, .50, .10, (1.5, 0, .62), dark, J); [rod((1.24 + .13 * k, -.24, .685), (1.24 + .13 * k, .24, .685), .012, mat('#2a1c12', .9), J, seg=5) for k in range(5)]; box(.40, .34, .26, (-.6, .34, .70), mat('#75543a', .85, noise=.3), J); [ball(.12, mat('#6e3a26', .85, noise=.3, scale=18), J, (-1.0, .42 - .25 * k, .70), seg=12) for k in range(3)]; tube([(.20 + .11 * math.cos(a), -.42 + .11 * math.sin(a), .61 + .006 * a) for a in np.linspace(0, 18, 60)], .020, mat('#8f7a4c', .95), J, seg=5)
         plank(J, (-X - .03, 0, -.3), (-X - .20, 0, 1.40), .06, .40, '#5c3f28', 6)
         if s.MOGUL:
-            K = Kit(); [K.tube([(x, q * .62, 1.05), (x, q * .62, 2.42)], .028, C('#7a5a30'), 7) for x in (-3.95, -2.75) for q in (1, -1)]; K.rows([[Vector((x, y, 2.42 + .30 * (1 - (abs(y) / .74) ** 1.6) - .04 * math.sin((x + 4.08) * 2.35))) for y in np.linspace(-.74, .74, 41)] for x in np.linspace(-4.08, -2.62, 30)], [[C('#7c6a48') if e in (0, 1, 28, 29) or a in (0, 1, 39, 40) else C('#6d2a1e') * (.8 if a % 5 == 0 else 1) for a in range(41)] for e in range(30)], closed=False); K.make(CLOTH, J)
-        s.flag = pennant(J, (-X + .06, .0, 3.55 if s.MOGUL else 3.0), 1.7, .50); rod((-X + .10, 0, 1.0), (-X + .06, 0, 3.8 if s.MOGUL else 3.25), .030, dark, J, r2=.016); s.top = pennant(J, (.70 + .62, 0, 6.65), 1.5, .26); s.mastj = joint(J)
+            K = Kit(); [K.tube([(x, q * .62, 1.05), (x, q * .62, 2.42)], .028, C('#7a5a30'), 7) for x in (-3.95, -2.75) for q in (1, -1)]; K.rows([[Vector((x, y, 2.42 + .30 * (1 - (abs(y) / .74) ** 1.6) - .04 * math.sin((x + 4.08) * 2.35))) for y in np.linspace(-.74, .74, 41)] for x in np.linspace(-4.08, -2.62, 30)], [[C('#7c6a48') if e in (0, 1, 28, 29) or a in (0, 1, 39, 40) else D['team'] * (.8 if a % 5 == 0 else 1) for a in range(41)] for e in range(30)], closed=False); K.make(CLOTH, J)
+        s.mastj = joint(J)
     def pose(s, anim, i, n, d):
         t = i / n; M, w, k = s.under_way(d, anim, i, n, t); lost = anim == 'die' and i > 1; furl = anim in ('idle', 'attack') and False; before = set(bpy.data.objects); a = s.lateen(s.mastj, .70, 5.6, 6.4, anim in ('idle',), t, 5, z0=.5, rake=6); b = s.lateen(s.mastj, -2.0, 4.1, 4.3, anim in ('idle',), t + .3, 9, z0=.5, rake=5)
         ropes(s.mastj, [(a[0], (x, q * (s.beam(2 * x / s.L) - .03), s.sheer(2 * x / s.L))) for x in (.05, .45, .9) for q in (1, -1)] + [(b[0], (x, q * (s.beam(2 * x / s.L) - .03), s.sheer(2 * x / s.L))) for x in (-2.7, -2.3) for q in (1, -1)] + [(a[0], (s.L / 2 + 2.2, 0, .80)), (b[0], (.2, 0, .6))]); s.loose += [o for o in bpy.data.objects if o not in before and o not in s.loose]
-        tt = t * (2 if anim == 'walk' else 1); s.flag(tt, w); s.top(tt + .3, w); s.fire(lambda k_, q, x: anim == 'attack' and (i == 1 if x == 9 else i == 2 + (k_ // 2) % 3))
+        s.fire(lambda k_, q, x: anim == 'attack' and (i == 1 if x == 9 else i == 2 + (k_ // 2) % 3))
         if not lost:
             s.helm(M, 2, (-3.55, 0, 1.06)); s.stand(M, 0, [(1.9, .45, .59, 80), (-.9, -.40, .59, 170), (.0, .5, .59, 95)]); s.stand(M, 1, [(3.2, -.2, .59, 10), (.95, -.45, .59, -85), (-1.5, .45, .59, 20)]); s.shooter(M, anim, i, n, [(-2.55, -.45, 1.06, -40), (-2.60, .48, 1.06, 40)])
         s.foam(t, .8 if anim == 'walk' else 0, 1.6); bpy.context.view_layer.update()
@@ -560,7 +559,7 @@ class English(Ghurab):
         plank(J, (-X - .05, 0, -.6), (-X - .10, 0, 1.3), .08, .50, '#3d2a1c', 6); rod((X - .7, 0, 1.75), (X + 2.7, 0, 3.05), .085, dark, J, r2=.045, seg=10); plank(J, (X - .3, 0, 1.30), (X + 1.05, 0, 1.62), .26, .10, '#5a3a24', 3); [tube([(X - .55, q * .42, 1.75), (X + .3, q * .26, 1.55), (X + 1.0, q * .08, 1.72)], .035, och, J) for q in (1, -1)]
         for q in (1, -1): [rod((x, q * (s.beam(2 * x / s.L) - .05), s.sheer(2 * x / s.L) - .1), (x, q * (s.beam(2 * x / s.L) - .05), s.sheer(2 * x / s.L) + .22), .024, dark, J, seg=6) for x in np.linspace(-5.7, -4.25, 5)]; tube([(x, q * (s.beam(2 * x / s.L) - .05), s.sheer(2 * x / s.L) + .22) for x in np.linspace(-5.75, -4.22, 8)], .028, dark, J)
         box(.80, .70, .12, (1.2, 0, 1.24), dark, J); [rod((.86 + .14 * k, -.33, 1.31), (.86 + .14 * k, .33, 1.31), .014, mat('#1c130c', .9), J, seg=5) for k in range(6)]; box(1.5, .42, .24, (-.75, .0, 1.36), mat('#75543a', .85, noise=.3), J); [tube([(q * .0 + 2.4 + .13 * math.cos(a), q * .7 + .13 * math.sin(a), 1.20 + .006 * a) for a in np.linspace(0, 18, 60)], .022, mat('#8f7a4c', .95), J, seg=5) for q in (1, -1)]
-        s.flag = pennant(J, (-X + .02, 0, 4.15), 1.9, .85); rod((-X + .10, 0, 2.2), (-X + .02, 0, 4.62), .034, dark, J, r2=.02); s.top = pennant(J, (.1, 0, 9.55), 2.1, .26); s.mastj = joint(J)
+        s.mastj = joint(J)
     def square(s, J, x, z0, H, spars, t, furl, seed):
         """A mast in two lengths with a round top, and a sail on each spar: (height of the spar, half its length, height of the foot, half the foot)."""
         wood = mat('#6b4a2e', .75, noise=.3, scale=12); w = wood; rod((x, 0, z0), (x, 0, H * .60), .115, w, J, r2=.09, seg=12); rod((x + .07, 0, H * .55), (x + .07, 0, H), .070, w, J, r2=.035, seg=10); loft([(0, .16, .16), (.10, .34, .34), (.14, .36, .36), (.30, .37, .37)], mat('#4c3322', .8, noise=.3), J, loc=(x, 0, H * .57), seg=18); a = R(s.lee * (52 - 42 * s.run)); D_ = Vector((math.sin(a), math.cos(a), 0)); ahead = Vector((math.cos(a), -math.sin(a), 0)); up_ = Vector((0, 0, 1)); L = []
@@ -577,7 +576,7 @@ class English(Ghurab):
             for q in (1, -1):
                 feet = [Vector((x - .75 + .28 * j, q * (s.beam(2 * (x - .75 + .28 * j) / s.L) + .02), s.sheer(2 * (x - .75 + .28 * j) / s.L))) for j in range(5)]; hi = mid + Vector((0, q * .30, 0)); R_ += [(p, hi) for p in feet]; R_ += [(feet[0].lerp(hi, v), feet[4].lerp(hi, v)) for v in np.linspace(.08, .92, 13)]
         R_ += [(m[0], f[1]), (f[0], (X + 2.6, 0, 3.0)), (f[1], (X + 1.4, 0, 2.55)), (m[1], (3.7, 0, 1.9)), (z[0], (.1, 0, 5.2))]; ropes(J, R_, .013); s.loose += [o for o in bpy.data.objects if o not in before and o not in s.loose]
-        tt = t * (2 if anim == 'walk' else 1); s.flag(tt, w); s.top(tt + .4, w); s.fire(lambda k_, q, x: anim == 'attack' and i == 1 + (k_ % 8) * 4 // 8)
+        s.fire(lambda k_, q, x: anim == 'attack' and i == 1 + (k_ % 8) * 4 // 8)
         if not lost:
             s.helm(M, 2, (-3.3, 0, 1.73)); s.stand(M, 0, [(1.9, .75, 1.19, 80), (-.6, -.75, 1.19, 170), (4.2, .3, 1.79, 15), (-4.9, .5, 2.19, 60)]); s.stand(M, 1, [(2.7, -.6, 1.19, -60), (.6, .85, 1.19, 90), (-1.6, -.8, 1.19, -95), (-4.6, -.6, 2.19, -30)])
         s.foam(t, .7 if anim == 'walk' else 0, 2.); bpy.context.view_layer.update()
@@ -597,7 +596,7 @@ class Chola(Galbat):
     def sheer(s, u): return .74 + .78 * abs(u) ** 3.2
     def wl(s, u): return s.beam(u) * .84
     def build(s): s.crews = [Crew('paddler'), Crew('paddlerb'), Crew('steerer'), Crew('archer', False)]; s.fit(); s.oars = [[s.oar(s.hullj) for _ in s.ROWS] for _ in (1, -1)]
-    def fit(s, flag=True):
+    def fit(s):
         """The hull and all that is fast to it (also for the ship drawn up on the sand: tools/blender/coast.py)."""
         J = s.hullj; X = s.L / 2; s.guns = []; keel = -.45; s.shell = hull(J, s.L, s.beam, s.sheer, keel=keel, n=8, seed=51, floor=.30, paint=('#5a2418',), tone=.92); s.lining = hull.inner; dark = mat('#4c3322', .8, noise=.3, scale=12)
         K = Kit(); n = 8      # the seams: coir cord over a wadding, light against the oiled planks
@@ -618,7 +617,6 @@ class Chola(Galbat):
             o = paddle(J, 2.9); a = Vector((-2.55, q * (s.beam(-.64) + .10), 1.30)); b = Vector((-3.75, q * (s.beam(-.9) + .42), -.55)); o.matrix_basis = Matrix.Translation(a) @ (b - a).normalized().to_track_quat('X', 'Z').to_matrix().to_4x4()
         for x, y, r in ((.75, .42, .17), (.80, -.30, .15), (.42, .05, .16), (-.20, .40, .14)): loft([(0, r * .5, r * .5), (r * .7, r, r), (r * 1.4, r * .8, r * .8), (r * 1.7, r * .42, r * .42), (r * 1.9, r * .58, r * .58)], mat('#8a452a', .8, noise=.25, scale=18), J, loc=(x, y, .30), seg=14)      # jars of water and oil
         for x, y, a in ((-.05, -.36, 10), (.30, -.42, -14)): box(.42, .30, .26, (x, y, .45), mat('#9a8050', .95, noise=.3, scale=30), J, (0, 0, a), .03)
-        if flag: s.flag = pennant(J, (-X + .25, 0, 3.10), 1.5, .44); rod((-X + .30, 0, 1.0), (-X + .25, 0, 3.34), .028, dark, J, r2=.016)
     def sail(s, J, x, h, half, z0, t, furl, seed):
         """A pole mast and one tall sail of matting on a yard."""
         wood = mat('#6b4a2e', .75, noise=.3, scale=12); top = Vector((x, 0, z0 + h)); rod((x, 0, z0), top, .085, wood, J, r2=.050, seg=12); a = R(s.lee * (52 - 42 * s.run)); D_ = Vector((math.sin(a), math.cos(a), 0)); ahead = Vector((math.cos(a), -math.sin(a), 0)); up_ = Vector((0, 0, 1)); c = top - up_ * .30 + ahead * .09
@@ -631,7 +629,6 @@ class Chola(Galbat):
     def pose(s, anim, i, n, d):
         t = i / n; M, w, k = s.under_way(d, anim, i, n, t); lost = anim == 'die' and i > 1; go = anim == 'walk'; furl = anim == 'idle'; before = set(bpy.data.objects); a = s.sail(s.mastj, .95, 4.7, 1.25, .3, t, furl, 3); b = s.sail(s.mastj, -1.55 + .9, 3.7, 1.0, .3, t + .3, furl, 9) if False else s.sail(s.mastj, -2.05, 3.6, 1.0, .9, t + .3, furl, 9)
         ropes(s.mastj, [(m[0], (x + e, q * (s.beam(2 * (x + e) / s.L) - .03), s.sheer(2 * (x + e) / s.L))) for m, x in ((a, .95), (b, -2.05)) for e in (-.3, .45) for q in (1, -1)] + a[2] + b[2] + [(a[0], (s.L / 2 - .1, 0, s.sheer(1) + .3)), (b[0], (.9, 0, 3.4))], .010); s.loose += [o for o in bpy.data.objects if o not in before and o not in s.loose]
-        s.flag(t * (2 if go else 1), w + Vector((-.45 if go else 0, 0, 0)))
         if not lost:
             s.rowers(M, t if go else None, t); s.helm(M, 2, (-2.85, 0, .99)); s.shooter(M, anim, i, n, [(2.75, .22, .93, 0), (3.15, -.20, .93, 0), (-3.2, .05, .99, 0)])
         else: [setattr(o, 'hide_render', True) for r_ in s.oars for g in r_ for o in g.children]

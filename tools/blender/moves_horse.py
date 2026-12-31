@@ -326,8 +326,18 @@ def spent(who, i):
     return h, r
 
 
+BOWS = ('prithviraj', 'ghuridarcher')
+def looks_after(who, i):
+    """After the shot of a rider with a bow (`wind`): he rises in the stirrups with the string hand open, sinks the bow and looks after his arrow, then reaches for the next; the horse shakes its neck a little."""
+    g = UNIT[who][1]; z = .05 if who == 'prithviraj' else 0.; q = dict(py=-14); calm = guard(g)[0][0]; h = between(calm, spent('horseman', (1, 2, 3, 3)[i])[0], (.35, .60, .75, .30)[i])
+    r = (aim((.47, .19, .90 + z), (-.20, -.34, .98), sp=-4, sy=-44, hy=58, head=6, ax=(.30, -.06, .95), sz=.07, vR=(-.6, -1, .3), **q), aim((.42, .24, .76), (-.12, -.40, .74), sp=-6, sy=-34, hy=50, head=12, ax=(.62, -.10, .78), sz=.09, vR=(-.8, -1, -.3), **q),
+         aim((.36, .25, .70), (-.02, -.33, .68), sp=-2, sy=-24, hy=38, head=10, ax=(.72, -.12, .68), sz=.04, vR=(-.8, -1, -.4), **q), aim((.35, .22, .75), (-.06, -.18, 1.04), sp=4, sy=-18, hy=30, ax=(.52, -.14, .84), vR=(-.4, -1, .5), **q))[i]
+    return h, r
+
+
 def moment(who, anim, i, n):
     """(horse, rider) of one frame."""
+    if anim == 'wind' and LIKE.get(who, who) in BOWS: return looks_after(who, i)
     if anim in ('lift', 'rush', 'wind'): return gathered(who, i) if anim == 'lift' else rushing(who, i / 8) if anim == 'rush' else spent(who, i)
     rest, g, one, other, _, hit = UNIT[who]
     if anim == 'idle': return waits(rest)[IDLE_PLAY[i]]
@@ -385,13 +395,11 @@ def pose(M, anim, i, n, d):
 
 
 def extra(M, b, anim, i, n, d, F, h):
-    """The king's parasol or banner, set behind the saddle: sways with the horse, topples in the fall."""
+    """The king's parasol, set behind the saddle: sways with the horse, topples in the fall."""
     j, up, down, tilt = M.extra; t = i / n; m = b.tr.matrix_world @ Matrix.Translation(up) @ Matrix.Rotation(R(-h['pitch'] * .55), 4, 'Y')
     if anim == 'die':
         v = (0, .04, .12, .34, .66, .92, 1)[i]; m = b.tr.matrix_world @ Matrix.Translation(up); a, e = m.translation.copy(), F @ down
         m = Matrix.Translation(a.lerp(e, v)) @ (F.to_3x3() @ Matrix.Rotation(R(tilt[2] * v), 3, 'Z') @ Matrix.Rotation(R(tilt[0] * v), 3, 'X') @ Matrix.Rotation(R(tilt[1] * v + (0, 5, 14, 10, 4, 0, 0)[i]), 3, 'Y')).to_4x4(); m.translation.z = max(e.z, a.z * (1 - v ** 3))
     j.matrix_world = m
     for o in j.children_recursive: o.hide_render = False
-    if M.who == 'prithviraj':
-        t = IDLE_PLAY[i] / 6 if anim == 'idle' else t if anim == 'walk' else GUARD_PLAY[i] / 3 if anim == 'guard' else i / 9; M.lines.append(M.pennant(t, 1 if anim != 'die' else 1 - .9 * v, j, 1.35, 1.6, .55 if anim != 'die' else .55 * (1 - v)))
     bpy.context.view_layer.update()

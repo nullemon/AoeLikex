@@ -60,7 +60,6 @@ class Mounted:
                 if o.name not in known:
                     b.meshes.append(o); a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); b.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
         if who == 'ashoka': self.extra = (parasol(), Vector((-.22, 0, .98)), Vector((-.55, .95, .30)), (74, 10, 20))
-        if who == 'prithviraj': self.extra = (banner(), Vector((-.30, .10, .98)), Vector((-1.02, .72, .05)), (89, 0, 14)); self.staff = (0, 0, 1.38)
         self.who = who; self.pool = pool(); self.lines = []
 
     def chariot(self):
@@ -101,10 +100,6 @@ class Mounted:
             p = Vector((-.27 + .055 * g, .375, .10)); ax = Vector((-.05 + .03 * g, .04, 1)).normalized(); hue = (D['madder'], D['teal'], D['turmeric'])[g]; W.tube(fine([p, p + ax * .45, p + ax * .95], 9), .0125, lambda t, hue=hue: hue if t < .48 or .56 < t < .70 else D['cream'] if t < .74 else D['pale'], 6)
             B.lathe(p + ax * .94, ax, [(0, .014, D['bronze']), (.03, .014, D['gold']), (.04, .008, D['white']), (.07, .026, D['white']), (.16, .001, D['white'])], 5); T.tassel(p + ax * .93 + Vector((0, .012, 0)), .09, .018, D['saffron'], D['cream'])
         for z in (.14, .34): W.tube([(-.31, .35, z), (-.31, .392, z), (-.12, .392, z), (-.12, .35, z)], .012, D['leather'], 6)
-        # standard with a gilded head
-        x0, y0 = -.33, -.345; self.staff = (x0, y0, 1.66); W.tube(fine([(x0, y0, .04), (x0, y0, .85), (x0, y0, 1.72)], 14), .0165, lambda t: (D['madder'], D['wood'], D['turmeric'], D['wood'])[int(t * 15) % 4], 7)
-        B.lathe((x0, y0, 1.70), (0, 0, 1), [(0, .020, D['gold']), (.02, .034, D['gold']), (.035, .016, D['bronze']), (.06, .040, D['gold']), (.09, .040, D['gold']), (.115, .016, D['gold']), (.14, .022, D['gold']), (.20, .001, D['gold'])], 10)
-        for s_ in (1, -1): T.tassel((x0, y0 + s_ * .026, 1.70), .13, .019, D['saffron'], D['madder'])
         W.make(TIMBER, c); B.make(METAL, c); T.make(CLOTH, c)
         # the pole rises between the horses to a yoke lying on their necks, just ahead of the withers
         yx, yz = 1.80, .845; V, Y, YB = Kit(), Kit(), Kit(); pole_ = fine([(-.30, 0, .03), (.30, 0, .03), (.75, 0, .10), (1.20, 0, .42), (1.58, 0, .74), (yx + .06, 0, yz + .01)], 14)
@@ -174,7 +169,6 @@ class Mounted:
                 w.rotation_euler = (R(76 * q) if y > 0 else 0, R(45 * t) if anim == 'walk' else 0, 0); w.location = (-.08 - .30 * q * (y > 0), y * .45 + .10 * q * (y > 0), -.16 * q if y > 0 else 0)
             for o in self.car: o.hide_render = False
             for o in self.shaft[1:]: o.hide_render = fall is not None
-            if rot < 3: self.lines.append(self.pennant(t if anim in ('walk', 'idle') else hit * 2 if anim == 'attack' else .3, 1 if fall is None else .25))
             bpy.context.view_layer.update()
             if fall is not None:
                 low = min((self.carco[o.name] @ np.array(o.matrix_world)[2]).min() for o in self.car if not o.hide_render); self.croot.location.z -= low * q; bpy.context.view_layer.update()
@@ -216,24 +210,12 @@ class Mounted:
                 if v < 1: m.translation.z = max(b_.z, a.z * (1 - v * v))
             j.matrix_world = m
             for o in j.children_recursive: o.hide_render = rot >= 3
-            if self.who == 'prithviraj' and rot < 3: self.lines.append(self.pennant(t if anim in ('walk', 'idle') else hit * 2 if anim == 'attack' else .3, 1 if fall is None else 1 - .9 * min(1, fall / .8), j, 1.35, 1.6, .55 if fall is None else 0))
             bpy.context.view_layer.update()
         # one pool under the animals
         big = {'horseman': 1.35, 'chariot': 1.7, 'elephant': 1.95}[kind]; r = POOL.get((anim, i), 0) * big; pl = self.pool
         c = F @ Vector((.05 if not self.car else .45, -.25 if kind != 'elephant' else -.38, 0)); pl.location = (c.x, c.y, .004); pl.rotation_euler = (0, 0, R(-45 * d)); pl.scale = (max(r, .01),) * 3
         for o in [pl, *pl.children]: o.hide_render = not r
 
-
-    def pennant(self, t, blow, par=None, long=1., deep=1., veer=0.):
-        """Swallow-tailed flag streaming back from the standard, in a rolling wave; it droops when the car is still or wrecked."""
-        K = Kit(); x0, y0, z1 = self.staff; rows, cols = [], []; n, m = 34, 17; D = DYE
-        for i in range(n + 1):
-            u = i / n; r, c = [], []
-            for j in range(m + 1):
-                w = j / m; L = .50 * long * (1 - .34 * (1 - abs(2 * w - 1))); s = u * L; ph = 2 * math.pi * (t - s * 2.4); r.append(Vector((x0 - .012 - s * (.90 if blow > .5 else .55), y0 + s * veer + .055 * math.sin(ph) * u ** .7 * blow, z1 - w * .21 * deep * (1 - .15 * u) - s * (.22 + (1 - blow) * (.8 if par is None else -.1)) + .018 * math.cos(ph) * u)))
-                e = min(w, 1 - w, (1 - u) * L / .21 * 1.0); d = abs((s / .11) % 1 - .5) + abs(w - .5) * 1.6; c.append(D['gold'] if e < .07 else D['cream'] if e < .14 else D['gold'] if d < .17 else D['deep'] if d < .27 else D['team'])
-            rows.append(r); cols.append(c)
-        K.rows(rows, cols, closed=False); return K.make(CLOTH, par or self.cbody)
 
     def stirrups(self, J):
         """Iron stirrups on leather straps from the saddle."""
@@ -297,15 +279,6 @@ def parasol():
     for k in range(8): a = 2 * math.pi * k / 8; B.tube([(0, 0, H - .24), (r * .4 * math.cos(a), r * .4 * math.sin(a), H - .13), (r * .8 * math.cos(a), r * .8 * math.sin(a), H - .16)], .007, D['wood'], 5)
     K.make(CLOTH, j); B.make(METAL, j)
     return j
-
-
-def banner():
-    """Staff of the king's standard, set behind his saddle. The flag itself is made anew for every frame."""
-    j = joint(); D = DYE; W, B, T = Kit(), Kit(), Kit()
-    W.tube(fine([(0, 0, 0), (0, 0, .7), (0, 0, 1.42)], 12), .0165, lambda t: (D['madder'], D['turmeric'], D['wood'], D['wood'])[int(t * 16) % 4], 7)
-    B.lathe((0, 0, 1.40), (0, 0, 1), [(0, .020, D['gold']), (.02, .034, D['gold']), (.035, .016, D['bronze']), (.06, .036, D['gold']), (.085, .036, D['gold']), (.105, .014, D['gold']), (.20, .001, D['gold'])], 10)
-    for s in (1, -1): T.tassel((0, s * .026, 1.40), .13, .019, D['saffron'], D['white'])
-    W.make(TIMBER, j); B.make(METAL, j); T.make(CLOTH, j); return j
 
 
 def at_die(u): return at(DIE, .16 + .84 * u)
