@@ -50,7 +50,7 @@ class Host:
     def __init__(s,air,t):
         f=os.path.join(TMP,'host.npz')
         if not os.path.exists(f): raise SystemExit('first: python host.py')
-        s.z=np.load(f); s.m=hostmat(air); s.t=t; s.have={}; s.names={k[:-2] for k in s.z.files}
+        s.z=np.load(f); s.m=hostmat(air); s.t=t; s.have={}; s.names={k[:-2] for k in s.z.files}; s.spots=[]
     def at(s,name,k):
         """the shape of this figure at its own picture k (waiting beasts glide between the kept moments; walkers have 24 moments, a loop)"""
         if (name,k) in s.have: return s.have[name,k]
@@ -63,6 +63,7 @@ class Host:
         s.have[name,k]=mesh(name,V,F,[s.m],c=c,g=g/6.); return s.have[name,k]
     def put(s,name,k,x,y,z,yaw,size=1.,lean=(0,0)):
         """yaw: degrees, 0 = towards -Y (into the picture)"""
+        name[0]!='w' and s.spots.append((x,y))
         o=bpy.data.objects.new(name,s.at(name,k)); o.matrix_world=Matrix.Translation((x,y,z))@Matrix.Rotation(math.radians(yaw-90),4,'Z')@Matrix.Rotation(lean[0],4,'X')@Matrix.Rotation(lean[1],4,'Y')@Matrix.Scale(size,4); bpy.context.scene.collection.objects.link(o); return o
 def crowd(r,x0,x1,y0,y1,gap=(.95,1.30),deep=1.35,loose=.16,miss=.07):
     """places of a company: rows that bend a little, uneven gaps, some places empty, the edge frayed"""

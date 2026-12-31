@@ -9,12 +9,12 @@ import bpy, math, numpy as np
 from mathutils import Vector, Matrix
 from scipy.interpolate import RectBivariateSpline
 from scipy.special import betainc
-import common, skin
+import common, skin, ground as earth
 from skin import NT
 from scene3 import wave
 ease=lambda x:(lambda q:q*q*(3-2*q))(min(1,max(0,x))); sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
-TOPZ=9.; DEEP=3.; POLE=np.array([11.2,-1.0]); GAP=(3.6,5.0); HIGH=8.6; FORT=(-190.,-700.,-20.); AIR=dict(far=2600.,mist=.0030,high=6.,foot=0.,low=(1.,.70,.42),mid=(.50,.52,.60),top=(.055,.14,.38),glow=.8,disc=0,cloud=.75,start=6.,mistcol=(1.,.93,.82))
-SUN=np.array([.84,.40,.285]); SUN/=np.linalg.norm(SUN)
+TOPZ=9.; DEEP=3.; POLE=np.array([11.2,-1.0]); GAP=(3.6,5.0); HIGH=8.6; FORT=(-190.,-700.,-20.); AIR=dict(far=4200.,mist=.0019,high=4.5,foot=-4.,low=(.98,.72,.46),mid=(.40,.50,.66),top=(.030,.095,.32),glow=.9,disc=0,cloud=.8,start=8.,mistcol=(.97,.95,.92))
+SUN=np.array([.86,.36,.225]); SUN/=np.linalg.norm(SUN)
 RIDER11=lambda: os.path.join(common.TMP,'rider11.blend')
 def make():
     """the young rider as in scene 2, standing, his right hand closed round the pole (ranks.py of the drummer's scene made the grip)"""
@@ -117,12 +117,7 @@ def wall(air):
     # what fell: a slope of stones on both sides of the gap
     n=1700; u=r.normal(0,1,(n,2)); x=GAP[0]+u[:,0]*3.4; y=-1.5+u[:,1]*3.3; h=heap(x,y); s=np.clip(r.lognormal(-1.15,.50,n),.07,.72); s=np.where(np.abs(x-GAP[0]+.4)<1.9,np.minimum(s,.20),s); S=np.c_[s*r.uniform(.9,1.6,n),s*r.uniform(.7,1.1,n),s*r.uniform(.55,.85,n)]; ax=r.normal(0,1,(n,4)); ax[:,1:]*=.55; ax[:,0]=np.abs(ax[:,0])+.6; ax/=np.linalg.norm(ax,axis=1)[:,None]; th=r.uniform(0,6.28,n); Q=np.array([np.array((Matrix.Rotation(t_,3,'Z')@Quat(q)).to_3x3()) for q,t_ in zip(ax,th)]); blocks('rubble',np.c_[x,y,h-s*.30],S,Q,tint(r,n),a,r,.05,.035)
     # what grows in the joints: tufts, and small bushes hanging from the cracks
-    P=[]
-    for _ in range(150): x=r.uniform(-40,36); (not gone(x,TOPZ,.2)) and P.append(np.c_[r.normal(x,.16,26),r.normal(-.55 if r.random()<.6 else -DEEP+.5,.10,26),np.full(26,TOPZ+.02)])
-    for q in (-1,1):
-        for _ in range(26): z=r.uniform(1,TOPZ); P.append(np.c_[r.normal(edge(z,q)+q*.35,.14,30),r.normal(r.uniform(-1.2,-.2),.12,30),r.normal(z,.05,30)])
-    for _ in range(170): P.append(np.c_[r.normal(r.uniform(-32,33),.22,34),r.normal(.30,.14,34),np.full(34,0.)])
-    field.grass(air,np.concatenate(P),.42,8,air.t,((.085,.10,.030),(.27,.22,.085)),1.,.0042); L=field.leafmat(air); B=[]
+    L=field.leafmat(air); B=[]
     for i in range(3): v,f,c=field.treemesh(70+i); B.append(field.mesh('bush',v*[.8,.8,.55],f,[L],False,c=c*1.25))
     for x,z,s in [(-7.6,6.9,.17),(-14.2,5.2,.13),(-20.5,7.6,.20),(-3.6,8.2,.12),(13.6,6.1,.15),(18.8,7.7,.19),(24.5,4.6,.13),(28.5,8.0,.16),(10.4,4.1,.12)]+[(float(edge(z_,q_))+q_*.4,z_,.13) for z_,q_ in ((7.1,1),(5.2,-1),(3.3,1))]: o=common.link(bpy.data.objects.new('bush',B[int(r.integers(0,3))])); o.location=(x,-.12,z); o.rotation_euler=(r.uniform(-.9,-.5),r.normal(0,.2),r.uniform(0,.8)); o.scale=(s,s,s)
     return a
@@ -130,11 +125,32 @@ def Quat(q):
     from mathutils import Quaternion
     return Quaternion(q).to_matrix()
 def heap(x,y): return 2.1*np.exp(-((np.asarray(x)-GAP[0])/4.4)**2-((np.asarray(y)+1.5)/3.6)**2)+.10*np.sin(np.asarray(x)*2.1)*np.cos(np.asarray(y)*1.7)*(np.exp(-((np.asarray(x)-GAP[0])/5)**2))
-def land(x,y):
+GR=None
+def land(x,y): return GR.height(x,y)
+def bare(x,y):
     x,y=np.asarray(x,float),np.asarray(y,float); u,v=x-FORT[0],y-FORT[1]; q=np.hypot(u/1.12,v/.95)/175.; return heap(x,y)-.25*sm(0,3,np.abs(y+1.5))*0+.5*wave(x,y,70,2)*sm(15,60,-y)-5*sm(60,300,-y)+sm(1.35,.52,q)**1.15*(39+4*wave(u,v,48,3))+(14*sm(700,1700,-y)*(1+wave(x,y,300,4)))
-def ground(air):
-    r=np.r_[np.linspace(.3,70,260),np.geomspace(70.5,3600,300)]; a=np.linspace(-.92,.92,520); R,A=np.meshgrid(r,a,indexing='ij'); X,Y=2+R*np.sin(A),62-R*np.cos(A); V=np.stack([X,Y,land(X,Y)],-1).reshape(-1,3); N=NT(bpy.data.materials.new('earth')); P=N.add('ShaderNodeNewGeometry').outputs[0]; n=N.noise(P,.022,6,.6); n2=N.noise(P,.5,7,.65); n3=N.noise(P,9,5,.7); c=N.mix(N.rng(n,.38,.62),(.205,.135,.062),(.075,.098,.026)); c=N.mix(N.rng(n2,.40,.68,0,.65),c,(.235,.165,.085)); c=N.mix(N.rng(n3,.5,.75,0,.5),c,(.080,.060,.030)); road=N.attr('road').outputs['Fac']; c=N.mix(N.math('MULTIPLY',road,N.rng(n2,.2,.7,1,.6)),c,(.30,.21,.115)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.95,'Specular IOR Level':.15,'Normal':N.bump(N.math('ADD',n3,N.math('MULTIPLY',n2,2.)),.05,.7)})); air.veil([N.m]); rd=np.exp(-((V[:,0]-way(V[:,1]))/4.5)**2); common.link(bpy.data.objects.new('earth',field.mesh('earth',V,field.quads(*R.shape)[:,::-1],[N.m],road=rd)))
-    for d,h,s in ((1900,120,5),(2700,240,8),(3500,400,11)): x=np.linspace(-3000,3000,900); z=h*(.42+.45*wave(x,0*x,620,s)+.10*wave(x,0*x,120,s)); common.link(bpy.data.objects.new('hills',field.mesh('hills',np.r_[np.c_[x,0*x-d,z-8],np.c_[x,0*x-d,0*x-60]],field.quads(2,900),[N.m],road=np.zeros(1800))))
+STREAM=[(150,-72),(100,-62),(72,-49),(56,-42.5),(30,-41),(12,-38.5),(2,-37.5),(-8,-40),(-20,-41),(-38,-41.5),(-56,-70),(-90,-68),(-150,-84)]
+def road(x,y):
+    """trodden by the columns: the road through the gap, and narrow trails beside it"""
+    x,y=np.asarray(x,float),np.asarray(y,float); f=np.maximum(0,-y); w=way(y); n=earth.noise(x,y,3.5,77)-.5; a=np.exp(-(np.abs(x-w+1.6*n)/(2.5+.012*f))**2.6); b=.75*np.exp(-((x-w-9-.18*f-3*np.sin(f/23)+n)/.75)**2)*sm(8,20,f)+.75*np.exp(-((x-w+8+.22*f-2.5*np.sin(f/19+1)+n)/.7)**2)*sm(8,20,f); return np.clip(np.maximum(a,b),0,1)*sm(620,420,f)
+def open_(x,y): return (np.abs(x-1)<(54-y)*.76+4)&((y<-3.6)|((y>.35)&(y<24)))&(np.hypot(x-FORT[0],y-FORT[1])>150)&(np.hypot(x-38,y+1.2)>6.8)&(np.hypot(x+31,y+1.2)>6.4)
+def plants(air,t,H):
+    from scipy.spatial import cKDTree
+    q=cKDTree(np.array(H.spots) if H else np.array([[999.,999.]])); GR.feet=q; GR.mesh(air,(2,62),-.92,.92,near=135,nr=900,na=900); eye=(3.,14.); GR.grass(air,t,eye,open_,much=float(os.environ.get('GRASS',1))); GR.reeds(air,t); GR.stones(air,eye,open_); far=lambda x,y,g: q.query((x,y))[0]<.30*g+.8 or abs(x-float(way(y)))<4+.35*g or float(GR.bed(x,y))<1.25
+    r=np.random.default_rng(23); grove=[(66,-52,7,3,dict(mango=2,neem=1),.95),(27,-37,5,3,dict(babul=2,date=1),.9),(-26,-38,6,4,dict(date=2,babul=1),1.),(-56,-52,9,4,dict(neem=2,palash=1),1.),(84,-90,14,6,dict(mango=3,neem=2,palash=1),1.),(-88,-104,14,5,dict(banyan=1,neem=2),1.),(49,-108,9,4,dict(palash=1,babul=2),1.),(-44,-82,6,3,dict(palmyra=3),.95),(24,-146,8,3,dict(banyan=1,palmyra=1),.85),(104,-140,18,7,dict(mango=2,banyan=1,neem=2),1.05)]
+    kinds=[dict(mango=4,neem=2),dict(neem=3,palash=1),dict(palmyra=4,date=1),dict(babul=4,scrub=2),dict(banyan=1,neem=2),dict(palash=2,babul=2),dict(mango=3,palmyra=1)]
+    for _ in range(46): y=-r.uniform(140,640)**1.; x=r.uniform(-1,1)*(34+.74*-y); (math.hypot(x-FORT[0],y-FORT[1])>185) and grove.append((x,y,r.uniform(6,20)*(1+-y/500),int(r.integers(3,13)),kinds[int(r.integers(0,7))],r.uniform(.8,1.15)))
+    for _ in range(70): y=-22-560*r.random()**1.7; x=r.uniform(-1,1)*(38+.74*-y); grove.append((x,y,r.uniform(2,7),int(r.integers(2,9)),dict(scrub=1),r.uniform(.7,1.4)))
+    GR.trees(air,grove,avoid=far)
+    # the wall: what has rooted at its foot, on it and in the gap
+    P=[]
+    for _ in range(330): x=r.uniform(-40,36); (not gone(x,TOPZ,.1)) and P.append((x,-.60 if r.random()<.6 else -DEEP+.45,TOPZ+.0))
+    for q_ in (-1,1):
+        for _ in range(70): z=r.uniform(.6,TOPZ-.1); P.append((float(edge(z,q_))+q_*r.uniform(-.1,.7),r.uniform(-2.4,-.3),z))
+    top=np.array(P); GR.strip(air,t,top,('mid','gold','flower'),size=.72); n=900; x=r.uniform(-34,33,n); y=np.where(r.random(n)<.5,r.uniform(.35,2.2,n),r.uniform(-6.5,-DEEP-.3,n)); k=np.abs(x-GAP[0])>4.4; GR.strip(air,t,np.c_[x,y,GR.height(x,y)-.03][k],('tall','flower','gold','mid'),size=1.,seed=9)
+def hills(air):
+    N=NT(bpy.data.materials.new('hills')); P=N.add('ShaderNodeNewGeometry').outputs[0]; n=N.noise(P,.02,7,.65); N.out(N.add('ShaderNodeBsdfDiffuse',{0:N.mix(N.rng(n,.4,.6),(.10,.095,.045),(.045,.065,.022))})); air.veil([N.m])
+    for d,h,s in ((1900,120,5),(2700,240,8),(3500,400,11)): x=np.linspace(-3000,3000,900); z=h*(.42+.45*wave(x,0*x,620,s)+.10*wave(x,0*x,120,s)); common.link(bpy.data.objects.new('hills',field.mesh('hills',np.r_[np.c_[x,0*x-d,z-8],np.c_[x,0*x-d,0*x-60]],field.quads(2,900),[N.m])))
 def way(y):
     """the road from the gap to the fort"""
     f=np.maximum(0,-np.asarray(y,float)); return GAP[0]-FORT[0]*0-.16*np.maximum(0,f-25)+9*np.sin(f/75.)*sm(20,90,f)
@@ -160,7 +176,7 @@ def host(air,t):
             if abs(x-float(way(-y)))>4.2+.02*y and free(x,-y,.7) and not (-4.3<-y<1.2): H.put('foot%d'%r.integers(0,12),0,x,-y,float(land(x,-y))-.02,r.normal(0,16)+(r.uniform(-150,150) if r.random()<.12 else 0),r.uniform(.95,1.05),(.012*math.sin(t*1.3+x*1.7),.010*math.sin(t*1.1+y*2.3))); n+=1
     for x in list(r.uniform(-24,-3,12))+list(r.uniform(-60,-38,6))+list(r.uniform(16,32,7)):       # on the wall
         if not gone(x,TOPZ,1.2): H.put('foot%d'%r.integers(0,12),0,x,-1.3+r.uniform(-.7,.3),TOPZ,r.uniform(-50,50),r.uniform(.96,1.04))
-    print('figures',n,'shapes',len(H.have)); return busy
+    print('figures',n,'shapes',len(H.have)); return H
 # ---- the flag
 def flag(air,t):
     """a plain flag, deep red with a gold edge, no sign on it; its movement is the real cloth of tools/film/startflags.npz"""
@@ -202,14 +218,8 @@ def draw(t,w,spp,out,seed,strands=1.):
     air.world(); flag(air,t)
     if has('wall'): wall(air)
     p=np.array([POLE[0],POLE[1],TOPZ+1.15]); l=common.light('AREA',210,(1,.84,.62),tuple(p+[2.2,3.4,1.9]),tuple(p),.7); l.data.spread=math.radians(38); l.visible_glossy=False      # a little more morning on him alone
-    ground(air); field.fort(air,FORT,200.,1.15)
-    busy=host(air,t) if has('host') else []
-    r=np.random.default_rng(9); P=[]
-    while len(P)<95:
-        y=-r.uniform(22,560); x=r.uniform(-1,1)*(30+.75*-y); 
-        if abs(x-float(way(y)))>12+.03*-y and (y<-105 or abs(x)>52+.2*-y) and math.hypot(x-FORT[0],y-FORT[1])>150 and all(math.hypot(x-q[0],y-q[1])>5+q[2] for q in busy): P.append((x,y,float(land(x,y)),r.choice([.8,1.,1.3,1.6,2.])*r.uniform(.85,1.15)))
-    field.trees(air,P)
-    field.wisps(air,[(-20,-210,-4.5,420,12,.45),(10,-330,-5,620,18,.6),(-60,-470,-4,900,30,.65)],t)
-    common.light('SUN',7.6,(1,.69,.38),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
+    global GR; GR=earth.Ground(bare,seed=3,path=road,stream=STREAM); hills(air); field.fort(air,FORT,200.,1.15); H=host(air,t) if has('host') else None; plants(air,t,H)
+    field.wisps(air,[(-20,-260,-4.5,460,9,.30),(10,-380,-5,700,15,.45),(-60,-500,-4,950,28,.55)],t); earth.rays(air,SUN,[(0,-95,-6,260,46),(10,-190,-8,460,80),(-10,-360,-10,820,130)],t,.13)
+    common.light('SUN',8.6,(1,.70,.40),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
     dist=np.linalg.norm(a-np.array([POLE[0]-1.5,POLE[1],TOPZ+HIGH-1.3])); D=3.0; focus=a+d*max(3.,dist); field.finish(a,a+d*10,ln,11. if t<44.2 else 0,focus,w,spp,out,seed,float(os.environ.get('EXPO',-.05)),'AgX - High Contrast',clamp=12.)
 if __name__=='__main__': make() if sys.argv[1:]==['make'] else field.film(draw)
