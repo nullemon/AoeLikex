@@ -66,6 +66,13 @@ def pose(name,move,phase,shoot=None):
         m=len(j['moves']['attack']['tower']); Q=walk.stand(j,'attack',shoot/(m-1),False); (x0,z0,a0,_),(x1,z1,a1,_)=Q['tower'],P['tower']; d=a1-a0; c,s=math.cos(d),math.sin(d)
         for q in P:
             if q[:2] in('a_','b_'): x,z,a,k=Q[q]; P[q]=(x1+c*(x-x0)-s*(z-z0),z1+s*(x-x0)+c*(z-z0),a+d,k)
+    if name.startswith('elephant'):      # the trunk swings from its root to its tip, always a little later further down
+        w=2*math.pi*(phase if loop else phase/6); turn=0.; old=None
+        for i,q in enumerate(('n0','n1','n3','n5')):
+            x,z,a,k=P[q]
+            if old: (ox,oz),(nx,nz),d=old; c,s=math.cos(d),math.sin(d); X,Z=nx+c*(x-ox)-s*(z-oz),nz+s*(x-ox)+c*(z-oz)
+            else: X,Z=x,z
+            turn+=(.05,.10,.17,.20)[i]*math.sin(w-.75*i)+(0,.02,.05,.08)[i]*math.sin(2*w-i); old=((x,z),(X,Z),turn); P[q]=(X,Z,a+turn,k)
     return j,P
 def _bow(j,P,pre,at,off):
     """ends of the bow, and the hand if it holds the string"""
@@ -81,6 +88,8 @@ def compose(name,move,phase,shoot=None,res=430):
     if (move=='attack' and 'strings' in j and name.startswith('archer')): shots['']=(phase,None)
     if shoot is not None: m=len(j['moves']['attack']['tower']); t0=walk.stand(j,'attack',shoot/(m-1),False)['tower']; shots={'a_':(shoot,t0),'b_':(shoot,t0)}
     for q,M,at,o,c in L:
+        if q=='r_ann':      # the reins, from the bit to the hand that leads the horse
+            x,z,a,_=P['head']; c_,s_=math.cos(a),math.sin(a); u,v=.199,-.249; b=np.array([x+c_*u-s_*v,z+s_*u+c_*v]); h=np.array(P['r_handf'][:2]); m_=(b+h)/2+np.array([0,-.10]); C_=[tuple((((1-t)**2*h+2*t*(1-t)*m_+t*t*b)*np.array([1,-1])*res-lo)) for t in np.linspace(0,1,16)]; g.line(C_,fill=(16,11,9,255),width=max(4,round(res*.024)),joint='curve'); g.line(C_,fill=(170,40,26,255),width=max(2,round(res*.011)),joint='curve')
         for pre,(k,t0) in shots.items():
             if q==pre+'armn':      # string and arrow lie behind the near arm
                 T,hand=_bow(j,P,pre,k,t0); T=[(x*res-lo[0],-z*res-lo[1]) for x,z in T]; lw=max(2,round(res*.011))
@@ -89,6 +98,8 @@ def compose(name,move,phase,shoot=None,res=430):
                     g.line([tuple(h_),tuple(e)],fill=(70,34,16,255),width=max(3,round(res*.016))); g.polygon([tuple(e+d*res*.09),tuple(e+n*res*.024),tuple(e-n*res*.024)],fill=(16,11,9,255)); g.polygon([tuple(h_+d*res*.02),tuple(h_+d*res*.05+n*res*.028),tuple(h_+d*res*.16+n*res*.028),tuple(h_+d*res*.19),tuple(h_+d*res*.16-n*res*.028),tuple(h_+d*res*.05-n*res*.028)],fill=(200,48,32,255))
                 else: g.line([T[0],T[1]],fill=(20,14,10,255),width=lw)
         a,b=np.floor(c.min(0)-lo)-2,np.ceil(c.max(0)-lo)+2; Mi=np.linalg.inv(M); off=at-Mi@(o-lo-a); C.alpha_composite(_pic(name,q).transform((int(b[0]-a[0]),int(b[1]-a[1])),PI.AFFINE,(Mi[0,0],Mi[0,1],off[0],Mi[1,0],Mi[1,1],off[1]),PI.BICUBIC),(int(max(0,a[0])),int(max(0,a[1]))))
+        if q=='r_handn':      # the fist closes round the spear
+            x,z=P[q][:2]; e=np.array([x*res-lo[0],-z*res-lo[1]])+np.array([0,.02*res]); r_=.050*res; g.ellipse([e[0]-r_*1.05,e[1]-r_*.85,e[0]+r_*1.05,e[1]+r_*.85],fill=(244,186,92,255),outline=(16,11,9,255),width=max(2,round(res*.012))); [g.line([e[0]-r_*.15,e[1]+r_*y_,e[0]+r_*.85,e[1]+r_*y_],fill=(16,11,9,255),width=max(1,round(res*.007))) for y_ in(-.35,0,.35)]
     return C,lo/res,res,P
 def figure(name,x,z,y=.03,move='walk',phase=0.,size=1.,flip=False,shoot=None,res=430,stick=.10,lean=0.):
     """a jointed puppet; x,z: the ground under its middle. A thin stick leads it from below, seen as a soft shadow (stick: how far behind)"""

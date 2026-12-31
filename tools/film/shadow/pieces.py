@@ -149,6 +149,8 @@ for q in ORDER:
         if sk:
             if q not in skin or not set(skin[q])&set(sk[1]): continue
             w=sum(sk[2][list(sk[1]).index(k)] for k in skin[q] if k in sk[1]); lim=.16 if q!='trunk' else .30 if KIND=='elephant' else .07; v=np.nonzero(w>lim)[0]
+            if q=='trunk' and o is b.__dict__.get('flesh'):      # shoulder and haunch belong to the body too, down to the line of the belly: no light between belly and legs
+                c0=np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co',c0); z0=c0.reshape(-1,3)[:,2]; up=z0>np.percentile(z0[w>.6],3); top=sum(sk[2][list(sk[1]).index(n+'0')] for n in('FL','FR','RL','RR')); v=np.nonzero((w>lim)|((top>.25)&up))[0]
             if o.name!=(b.flesh.name if KIND=='horse' else b.hide.name):       # cloths and hair: whole, with the part that carries most of them
                 big={k:float(sk[2][i].sum()) for i,k in enumerate(sk[1])}; top=max(big,key=big.get)
                 if top=='trunk': 
@@ -172,6 +174,9 @@ for q in ORDER:
     info[q]=dict(at=[round(a_[0]-x0,1),round(a_[1]-y0,1)],size=[int(x1-x0),int(y1-y0)],ang=math.atan2(t.z-s.z,t.x-s.x)); limb=q[-1].isdigit() or any(k in q for k in('hip','kn','arm','el')) and 'shield' not in q
     for side in SIDES:
         leather.FL.clear(); C,al=leather.puppet(z,side,SC,hide=KIND=='elephant' and (q in skin)); I=(np.dstack([sR(C),al])*255).clip(0,255)
+        if q=='trunk' and KIND=='horse':      # what the cut left open inside the body is closed with the leather around it
+            m=I[...,3]>90; l,n_=nd.label(~m); z_=np.bincount(l.ravel()); small=(~m)&(z_[l]<900); m=m|small; sol=nd.binary_fill_holes(nd.binary_closing(np.pad(m,60),iterations=30)[60:-60,60:-60]); gap=nd.binary_dilation(sol&~m,iterations=9)&sol&~nd.binary_dilation(~sol,iterations=6)
+            ok=~gap&m&(I[...,:3].sum(-1)>190)&(I[...,3]>200); near=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True); I[gap,:3]=I[near[0],near[1]][gap][:,:3]; I[gap,3]=255; edge=sol&~m&~gap; I[edge]=(16,11,9,255)
         yy,xx=np.mgrid[:I.shape[0],:I.shape[1]]
         for (u,v),yes in (((a_[0]-x0,a_[1]-y0),limb or q in('head','neck','tail')),):       # the rivet: a black ring round a point of light
             if yes and 0<=u<I.shape[1] and 0<=v<I.shape[0]:

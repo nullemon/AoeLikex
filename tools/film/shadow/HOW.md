@@ -1,5 +1,13 @@
 # The shadow theatre: opening and word cards of the gameplay trailer
 
+**Share the pictures out like this** (any range by itself, the same picture on every machine; an empty work folder, else old pictures are kept; about 30 s a picture on 4 cores):
+
+    FARM=~/farm-new bash tools/film/farm.sh theatre opening 130 200       # 0 to 390; from 354 on see-through
+    FARM=~/farm-new bash tools/film/farm.sh theatre card1 0 44            # card1 to card4
+    FARM=~/farm-new bash tools/film/farm.sh theatre end 0 239
+
+With a graphics card: `CARD=OPTIX FIG=tools/film/shadow/leather python tools/film/shadow/opening.py 130 390 1920 28 <pictures>` (cards: `... 0 44 1920 28 <pictures>/card1 1 card1`, the end: `... 0 239 1920 28 <pictures>/end 1 end`).
+
 Leather puppets as in India's old lamp theatre, cut from the game's own figures. Everything is Blender and calculation, no foreign picture.
 
 **Drawing it** (the finished leather lies in `leather/`, nothing else is needed but Blender's Python and numpy):
