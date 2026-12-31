@@ -1,0 +1,61 @@
+"""Scene 6b of "The Drum": 0:26 to 0:29, over the shoulders of the second row.   python scene6b.py first last width samples folder [step]
+Pictures 624..695 of the film (12 more before and after). File number = picture + 1000.
+Through the thin smoke of the first volley one sees shadows coming on, far off. At 26.5 s the second row fires; the smoke hides everything; it opens: the whole line lies on the ground, nobody stands.
+From far, no blood, no faces, no horse. Same men, coats, sun and smoke as in scene6a.py."""
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import bpy, math, time, numpy as np
+from mathutils import Vector, Matrix
+import common, world
+import scene6a as A
+from scene6a import env, ease, STEP, COL, SUN
+os.environ.setdefault('FADE','1.75'); os.environ.setdefault('SMOKE','36'); N2=11; ORDER=[4,1,6,2,8,3,5,0,9,7,10]; FIRE=[0]+[26.5+.050*ORDER.index(i)+.011*((i*5)%3) for i in range(N2)]
+FAR=[((.060,.085,.150),(.36,.37,.38)),((.17,.19,.21),(.055,.075,.14)),((.09,.12,.18),(.30,.30,.29)),((.25,.26,.27),(.08,.10,.17)),((.045,.06,.10),(.42,.41,.38))]
+SWAP=26.92      # behind the thickest smoke
+def bare(c):
+    """the same man without gun, stand, horn and match: for the line far off"""
+    q=bpy.data.collections.new(c.name+'_bare'); drop=('barrel','stock','butt','plate','serpent','jaw','match','ember','pan','lid','trigger','sight','notch','bead','band','rest','fork','rod','ram','gun','Sphere','coil','ring','pole','tine','spike','shoeing')
+    par={o for o in c.objects if o.parent}      # the gun hangs on one empty
+    for o in c.objects:
+        if o in par or o.type=='EMPTY' or o.name.lower().startswith(tuple(x.lower() for x in drop)): continue
+        q.objects.link(o)
+    return q
+def spear(M,L=2.7):
+    me=bpy.data.meshes.new('spear'); V=[];F=[]
+    for z,r in ((0,.014),(L,.011),(L+.01,.030),(L+.10,.026),(L+.32,.001)): V+=[(r*math.cos(a),r*math.sin(a)*(1 if z<=L else .3),z) for a in np.arange(8)*.7854]
+    F=[(i*8+j,i*8+(j+1)%8,(i+1)*8+(j+1)%8,(i+1)*8+j) for i in range(4) for j in range(8)]; me.from_pydata(V,[],F); [me.materials.append(m) for m in M]; me.polygons.foreach_set('material_index',[0]*8+[1]*24); return me
+def shield(m):
+    me=bpy.data.meshes.new('shield'); V=[];F=[]; R=[(0,.09),(.10,.085),(.20,.055),(.27,.012),(.29,0)]
+    for r,z in R: V+=[(max(r,.001)*math.cos(a),max(r,.001)*math.sin(a),z) for a in np.arange(24)*2*math.pi/24]
+    F=[(i*24+j,i*24+(j+1)%24,(i+1)*24+(j+1)%24,(i+1)*24+j) for i in range(4) for j in range(24)]; me.from_pydata(V,[],F); me.materials.append(m); me.shade_smooth(); return me
+def camera(t):
+    g=(t-26)/3; return np.array([env('BX',1.30)+.10*g,env('BY',1.75)-.10*g,env('BZ',1.86)+.10*g]),np.array([env('TX',7.0),env('TY',-10.0),env('TZ',1.15)-.45*g]),env('LENS',38)
+def draw(t,w,spp,out):
+    common.reset(); sc=bpy.context.scene; M=[A.load(k) for k in A.WHO]; muz=[];pans=[]
+    def inst(c,X,ci,col=COL): o=bpy.data.objects.new('m',None); o.instance_type='COLLECTION'; o.instance_collection=c; o.matrix_world=X; o['dyek']=1.; o['dye_c'],o['dye_t']=[list(x) for x in col[ci%len(col)]]; common.link(o); return np.array(o.matrix_world)
+    for i in range(1,N2+1):      # as they stood at the end of 6a
+        r=np.random.default_rng(90+i); r.uniform(0,.35); yj=r.uniform(-.1,.1); dx=r.uniform(-.08,.08); rz=r.uniform(-.06,.06); sz=r.uniform(.965,1.035); c,G,e=M[(i+1)%len(M)]; rec=A.kick(t-FIRE[i]-.035); br=.003*math.sin(2*math.pi*(t/3.2+i*.41))
+        low=ease((t-27.55-.13*((i*3)%5))/1.1)      # after the shot the guns sink a little: they look
+        X=inst(c,Matrix.Translation((STEP*(i-.5)+dx,.05+yj+.030*rec,br*.6))@Matrix.Rotation(rz+.004*math.sin(t*1.2+i),4,'Z')@Matrix.Rotation(math.radians(-1.9*rec+1.6*low),4,'X')@Matrix.Diagonal((1,1,sz,1)),i+3); at=lambda q: (X@np.r_[q,1.])[:3]; mz=at([G['x'],G['yb']-1.73,G['z']]); pn=at([G['x']-.026,G['yb']-.46,G['z']+.012]); muz.append((mz,FIRE[i])); pans.append((pn,FIRE[i])); d=t-FIRE[i]; f=-X[:3,1]; f/=np.linalg.norm(f)
+        if 0<=d<.085: A.flame(pn,[-.35,0,.95],.10*(1.2-d*8),.020,9*(1-d*7),i*31+int(t*24),'pan%d'%i)
+        if .035<=d<.110: A.flame(mz,f,.62*(1.25-(d-.035)*8),.062,13*(1-(d-.035)*9),i*17+int(t*24),'muzzle%d'%i)
+    B=[bare(m[0]) for m in M]; iron=common.plain('iron_far',(.12,.12,.13),.45,1); wood=common.plain('wood_far',(.10,.055,.030)); hide=common.plain('hide_far',(.035,.028,.026),.45); sp=spear((wood,iron)); sh=shield(hide); rng=np.random.default_rng(17)
+    def thing(me,X): o=common.link(bpy.data.objects.new(me.name,me)); o.matrix_world=X
+    for j in range(int(env('MANY',105))):
+        x=rng.uniform(-10,36); y=-17.5-rng.uniform(0,1)**1.3*21-.10*x+1.5*math.sin(x*.4); k=int(rng.integers(0,len(B))); yaw=rng.uniform(0,6.283); s=rng.uniform(.95,1.05); side=rng.random(); a2=rng.uniform(0,6.283); q1,q2,q3=rng.uniform(-1,1,3); ph=rng.uniform(0,6.28)
+        if t<SWAP:      # shadows that come on
+            run=2.6*(t-SWAP); up=.05*abs(math.sin(t*9+ph)); X=Matrix.Translation((x,y+run,up))@Matrix.Rotation(math.pi+.15*q1,4,'Z')@Matrix.Rotation(math.radians(5+3*q2),4,'X'); inst(B[k],X@Matrix.Diagonal((1,1,s,1)),j,FAR); thing(sp,Matrix.Translation((x+.35,y+run+.4,.55+up))@Matrix.Rotation(math.radians(-38+6*q3),4,'X'))
+        else:      # they lie: on the back, on the front, on the side, each his own way
+            roll=math.radians(-90 if side<.42 else 90 if side<.80 else 90); lay=Matrix.Rotation(yaw,4,'Z')@Matrix.Rotation(roll,4,'X')@Matrix.Rotation(math.radians(rng.uniform(-28,28) if side<.8 else rng.choice([-80,80])),4,'Z')
+            inst(B[k],Matrix.Translation((x,y,.10 if side<.8 else .16))@lay@Matrix.Translation((0,0,-.85))@Matrix.Diagonal((1,1,s,1)),j,FAR)
+            thing(sp,Matrix.Translation((x+q1,y+q2,.03))@Matrix.Rotation(a2,4,'Z')@Matrix.Rotation(math.radians(89.3),4,'X'))
+            if j%3==0: thing(sh,Matrix.Translation((x+1.1*q2,y+.9*q3,.03))@Matrix.Rotation(.10*q1,4,'X')@Matrix.Rotation(a2,4,'Z'))
+    loc,at,lens=camera(t); g=ease((t-27.3)/1.0); fo=np.array([3.0,-1.7,1.5])*(1-g)+np.array([9.,-20,.3])*g; common.camera(tuple(loc),tuple(at),lens,fstop=env('F',4.),focus=tuple(fo)); LC=dict(haze=(.86,.50,.24),top=(.30,.33,.42),sky=env('SKY',.66),dist=env('DIST',75),tufts=46); LC['from']=3.2
+    mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); world.ground(SUN,LC); world.trees(SUN,LC); world.sun(SUN,env('KEY',6.),(1,.60,.29)); common.light('AREA',env('FILL',90),(.86,.88,1),(-1.5,4.2,3.6),(2.5,0,1.3),3.)
+    old=[(np.array([STEP*i,-1.75,1.5]),23.0+.058*i) for i in range(9)] if t<27.2 else []      # what is left of the first volley
+    n=0 if os.environ.get('LITE') else A.smoke(t,old+muz,pans); sc=common.setup((w,round(w*9/16/2)*2),spp,.015); c=sc.cycles; c.max_bounces=7; c.volume_bounces=2; c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return n
+if __name__=='__main__':
+    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True)
+    for i in range(a,b+1,st):
+        o=os.path.join(d,'%04d.png'%(i+1000))
+        if os.path.exists(o) and os.path.getsize(o)>1000: continue
+        t0=time.time(); q=o+'.part.png'; n=draw(i/24,w,spp,q); os.replace(q,o); print('PICTURE',i,'puffs',n,'seconds',round(time.time()-t0),flush=True)
