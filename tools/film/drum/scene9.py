@@ -110,6 +110,7 @@ def straps(s,O):
     """the second strap goes round HIS forearm, where it lies when the shields press"""
     import gun; t=37.4; P,_,M,_=s.arms(t); q=[(np.array(P.head(b+'.L'))-M[:3,3])@M[:3,:3] for b in ('lowerarm01','wrist')]; k=np.clip((q[1][1]-.085-q[0][1])/max(1e-3,q[1][1]-q[0][1]),.25,.95); c=q[0]*(1-k)+q[1]*k; x,y,z=c; print(s.name,'forearm in the shield',np.round(c,3)); out=[]
     for o in O:
+        if o.name.split('.')[0]=='grip': m=o.data.materials[0]; bpy.data.objects.remove(o); out.append(gun.tube('grip',gun.spline([(-.078,.186,.018),(-.072,.187,-.035),(-.052,.188,-.068),(-.02,.188,-.070),(.02,.188,-.070),(.052,.188,-.068),(.072,.187,-.035),(.078,.186,.018)],44),.0142,m,14)); continue      # as thick as his fist is closed
         if o.name.split('.')[0]!='armstrap': out.append(o); continue
         m=o.data.materials[0]; bpy.data.objects.remove(o); out.append(band('armstrap',gun.spline([(x*.75-.05,y,.045),(x-.052,y,z*.55),(x-.050,y,z-.012),(x-.028,y,z-.046),(x+.028,y,z-.046),(x+.050,y,z-.012),(x+.052,y,z*.55),(x*.75+.05,y,.045)],44),.046,m))
     return out

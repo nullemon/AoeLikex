@@ -29,7 +29,7 @@ def motion(t):
     move.spine(P,y,2+14*down-5*ease((t-42.35)/.6)+1.1*br,-4-11*ease((t-42.45)/.7),0); [P.axis('clavicle.'+S,(0,1,0),(-1 if S=='L' else 1)*(.8*br)) for S in 'LR']
     far=lambda t: gaze(t); g=.5*(gaze(t-.10)+gaze(t-.20)); move.look(P,g,.86,most=58)      # the eyes go first, the head comes after
     hold=lambda z: FOOT+u*_lift(t)+u*z
-    hi=1.50-.02*down; lo=1.15-.02*down; L=lambda *p: tuple(move.loc(y,p))
+    hi=1.57-.02*down; lo=1.24-.02*down; L=lambda *p: tuple(move.loc(y,p))
     move.reach(P,'R',hold(hi)); move.reach(P,'L',hold(lo))
     P.miss=[move.fist(P,'R',hold(hi),tuple(u),L(.60,-.62,0),L(-.62,.12,-1.3)),move.fist(P,'L',hold(lo),tuple(u),L(-.60,-.62,0),L(.70,.10,-1.2))]
     # both hands stay on the pole
