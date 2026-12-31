@@ -26,18 +26,6 @@ def hero_rider():
     return r
 
 
-class Field(OF.Grass):
-    """Grass that the wind combs and that gives way where a horse has just gone through."""
-    def go(s, t, tracks):
-        """tracks: (x, y) of every horse now"""
-        from mathutils import Matrix
-        P = s.at[:, :3]; w = .5 * s.wind(P + [0, 0, .3], t) + .5 * s.wind(P + [0, 0, .3], t - .25); l = np.linalg.norm(w[:, :2], axis=1); an = np.minimum(.016 * l ** 1.5, .6)[:, None] * w[:, :2] / (l[:, None] + 1e-6)
-        for x, y in tracks: d = x + .7 - P[:, 0]; sd = P[:, 1] - y; k = np.exp(-(sd / .42) ** 2) * np.clip(d / .5, 0, 1) * np.exp(-np.maximum(d - .8, 0) / 5.) ; an = an + np.c_[.55 * k, .75 * k * np.sign(sd) * np.exp(-np.abs(sd) / .5)]
-        m = np.linalg.norm(an, axis=1); m2 = np.minimum(m, 1.25); ax = np.c_[-an[:, 1], an[:, 0]] / (m[:, None] + 1e-9); c, q = np.cos(m2), np.sin(m2); ca, sa = np.cos(s.at[:, 3]), np.sin(s.at[:, 3]); k = s.at[:, 4]; x, y = ax.T; z = 0 * x
-        Rm = np.stack([np.stack([c + x * x * (1 - c), x * y * (1 - c), y * q], -1), np.stack([x * y * (1 - c), c + y * y * (1 - c), -x * q], -1), np.stack([-y * q, x * q, c], -1)], 1); Rz = np.stack([np.stack([ca, -sa, z], -1), np.stack([sa, ca, z], -1), np.stack([z, z, z + 1], -1)], 1); M = np.zeros((len(k), 4, 4)); M[:, :3, :3] = (Rm @ Rz) * k[:, None, None]; M[:, :3, 3] = P; M[:, 3, 3] = 1
-        for o, m_ in zip(s.o, M): o.matrix_world = Matrix(m_.tolist())
-
-
 def eye(t):
     """one sure movement: he slowly draws level with us"""
     q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .6 + q * .4; at = V3(2.95 - .95 * q, -2.85 + .10 * q, .88 + .14 * q); to = V3(.42 - .12 * q, 0, 1.70 + .20 * ease(t, 1.1, 2.1) + .04 * q); return at, to
@@ -80,13 +68,14 @@ class Scene:
         print('built', round(time.time() - t0), 's', flush=True)
 
     def land(s):
-        bpy = s.bpy; m = OF.earth_mat(); q = np.sign(np.linspace(-1, 1, 161)) * np.abs(np.linspace(-1, 1, 161)) ** 3 * 4200; X, Y = np.meshgrid(q + 20, q + 8, indexing='ij'); d = np.hypot(X - 20, Y - 8); p = np.stack([X, Y, 0 * X], -1); OF.flat_mesh('plain', np.stack([X, Y, 14 * np.clip((d - 300) / 1200, 0, 1) * (OF.speck(p, .004) - .6)], -1), OC.grid_faces(161, 161), m); OF.height = lambda x, y: 0 * np.asarray(x, float); g = np.random.RandomState(6); sp_ = []
-        n = int(ENV('GRASS', 15000)); x, y = g.uniform(-34, 52, n * 3), -3.4 + 34 * g.rand(n * 3) ** 1.9; near = OF.speck(np.stack([x, y, 0 * x + 3], -1), .45) > .40; x, y = x[near][:n], y[near][:n]; s.gr = Field([(a, b, .95 if b < 2 else 1.1) for a, b in zip(x, y)], OC.Wind((-2.4, .8, 0), .42, 2), tall=.42, blades=40); OF.stones(700, -30, 50, -3.4, 9); old = set(bpy.data.objects); OF.country(LA, SUN, np.array((13., -9.5)), clear=30., palms=5, wide=30.)
-        far = sorted((o for o in set(bpy.data.objects) - old if o.name.startswith('hill')), key=lambda o: max(o.dimensions)); [bpy.data.objects.remove(o) for o in far[1:]]      # the farthest ranges shine pale blue before this warm sky
-        e = bpy.data.objects.new('land', None); s.s.collection.objects.link(e); e.location = (12, 0, 0); e.rotation_euler = (0, 0, R(ENV('TURN', 20)))
-        for o in set(bpy.data.objects) - old - {e}:
-            big = max(o.dimensions) if o.type == 'MESH' else 0
-            if o.parent is None and not (o.active_material and any(n_.type in ('PRINCIPLED_VOLUME', 'VOLUME_SCATTER') for n_ in (o.active_material.node_tree.nodes if o.active_material.node_tree else ()))): o.parent = e
+        import meadow; bpy = s.bpy; tr = [0.] + [q[2] for q in RIDERS] + [q[1] + d for q in BULLS for d in (-.35, .35)]; OF.height = lambda x, y: 0 * np.asarray(x, float); g = np.random.RandomState(15)
+        G = [(-62, 46, 'nnk'), (-48, 60, 'kkbd'), (-37, 41, 'knb'), (-25, 72, 'nndn'), (-16, 48, 'kbk'), (-4, 58, 'ddk'), (7, 43, 'nkb'), (18, 66, 'nnk'), (30, 47, 'kdb'), (42, 60, 'nkn'), (-80, 70, 'nnkd'), (56, 50, 'kkb'), (-74, 29, 'nkb'), (-57, 27, 'kb'), (-92, 44, 'nnn'), (-46, 37, 'nbd'), (-104, 30, 'nkk')]
+        B = [(x, y, z) for x, y, z in zip(np.linspace(-46, 50, 34) + g.normal(size=34), np.where(np.arange(34) % 3 == 0, 13.9, np.where(np.arange(34) % 3 == 1, 17.4, 36.5)) + g.normal(size=34) * .25, g.uniform(.45, 1.05, 34)) if not any(abs(y - q[1]) < 2.0 for q in BULLS)]
+        s.gr = meadow.Meadow((-.8, 18.6), (-48, 54, -5.2, 44), tr, int(ENV('GRASS', 17000)), eye=-2.8, wind=(-2.4, .8, 0), groves=G, bushes=B); old = set(bpy.data.objects); OF.country(LA, SUN, np.array((13., -9.5)), clear=30., palms=5, wide=30.); far = sorted((o for o in set(bpy.data.objects) - old if o.name.startswith('hill')), key=lambda o: max(o.dimensions)); [bpy.data.objects.remove(o) for o in far[1:]]; [s.gr.prune(m) for m in {o.data for o in set(bpy.data.objects) - old if o.name.startswith('tree') and o.data.name.startswith('leaves')}]      # the farthest ranges shine pale blue before this warm sky
+        e = bpy.data.objects.new('land', None); s.s.collection.objects.link(e); e.location = (12, 0, 0); e.rotation_euler = (0, 0, R(ENV('TURN', 20))); new = [o for o in set(bpy.data.objects) - old - {e}]
+        for o in new:
+            if o.parent is None and not (o.active_material and any('VOLUME' in n_.type for n_ in (o.active_material.node_tree.nodes if o.active_material.node_tree else ()))): o.parent = e
+        s.gr.settle(new)
 
     def things(s):
         """reins, stirrup leathers and the blade"""
@@ -111,7 +100,7 @@ class Scene:
         k = pic - K0; t = k / 24 - .5; dt = 1 / 24; X = [GAIT.v * q for q in (t, t + dt)]
         if s.on:
             C.ahead([q for q, _ in s.R] + [q.crew for q in s.B] + [q for q, _ in s.run], k); [q.to(k) for q, _ in s.R]; [q.to(k) for q in s.B]; [q.to(k) for q, _ in s.run]
-            for o, x, y in s.inst: o.location = (x - 4 + 3.5 * k / 24, y, 0); OF.rail(o, [move((x - 4 + 3.5 * (k + i) / 24, y, 0)) for i in (0, 1)])
+            for o, x, y in s.inst: OF.rail(o, [move((q, y, float(s.gr.high(q, y)))) for q in (x - 4 + 3.5 * (k + i) / 24 for i in (0, 1))])
         s.gr.go(k / 24, [(X[0], 0.)] + [(r.gait.x0 + r.gait.v * (k / 24 - r.gait.t0), r.gait.y0) for _, r in s.R])
         if s.hero:
             A = s.h.to(t, k); s.man and s.man.to(pic); c = [s.cords(B, Cn, t + i * dt) for i, (B, Cn) in enumerate(zip(A, s.h.C))]
