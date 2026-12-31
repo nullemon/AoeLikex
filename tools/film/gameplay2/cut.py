@@ -9,7 +9,7 @@ H=os.path.dirname(os.path.abspath(__file__)); T,S,OUT=(os.path.abspath(q) for q 
 R=11.8      # the cloth tears
 sh=lambda n:os.path.join(S,f'shot{n}')
 # name, seconds in the film, where the pictures come from, second at which the piece starts in its source
-LIST=[('opening',13.,T,0.),('shot1',3.8,sh(1),1.2),('card1',1.5,T+'/card1',0.),('shot2',4.,sh(2),0.),('shot3',4.,sh(3),0.),('card2',1.5,T+'/card2',0.),('shot4',4.,sh(4),0.),('shot5',4.,sh(5),0.),('card3',1.5,T+'/card3',0.),('shot6',4.,sh(6),0.),('shot7',4.5,sh(7),0.),('card4',1.5,T+'/card4',0.),('shot8',7.5,sh(8),0.),('end',8.2,T+'/end',0.)]
+LIST=[('opening',13.,T,0.),('shot1',3.8,sh(1),1.2),('card1',1.5,T+'/card1',0.),('shot2',4.,sh(2),0.),('shot3',4.,sh(3),0.),('card2',1.5,T+'/card2',0.),('shot4',4.,sh(4),0.),('shot6',4.,sh(6),0.),('card3',1.5,T+'/card3',0.),('shot5',4.,sh(5),0.),('shot7',4.5,sh(7),0.),('card4',1.5,T+'/card4',0.),('shot8',7.5,sh(8),0.),('end',8.2,T+'/end',0.)]
 need={'opening':391,'end':240}; bad=[]
 for n,s,q,_ in LIST:
     if n[0]=='s' and n[1]=='h': bad+=[q+e for e in ('.mp4',) if not os.path.exists(q+e)]

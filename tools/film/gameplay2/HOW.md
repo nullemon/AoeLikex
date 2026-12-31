@@ -1,6 +1,6 @@
 # Filming the eight shots of the gameplay trailer
 
-The scenes are `shot1.js` to `shot8.js`, the tools they share are `kit.js`, the camera is `film.cjs`. Nothing of the game is changed: the film's own server hands the browser a slightly different copy (no blood, no light round heroes, sails stay set: the list `FILM` in `film.cjs`), and the panel, bars, rings, names, messages, pointer and hints are switched off in the page.
+The scenes are `shot1.js` to `shot8.js`, the tools they share are `kit.js`, the camera is `film.cjs`. Nothing of the game is changed: the film's own server hands the browser a slightly different copy (no blood, no light round heroes, more and longer rain in shot 5, sails stay set: the list `FILM` in `film.cjs`), and the panel, bars, rings, names, messages, pointer and hints are switched off in the page.
 
 ## Once, on the laptop (Windows, git bash)
 Node 18 or newer, `ffmpeg` in the PATH (`ffmpeg -version` must answer), Chrome or Edge installed.
@@ -48,3 +48,5 @@ Shot 1 (4 s) was 125 MB at crf 8: reckon with about 1.2 GB for all.
 
 ## The cut
 `python tools/film/gameplay2/cut.py <theatre> <shots> out.mp4 [width]` joins everything: 63.0 s, 60 pictures a second, one music, the game's sounds far below it. It names what is missing before it begins. Tried on 31 December with still pictures in place of the shots, 480 wide; nobody has heard the sound yet.
+
+**One scene at a time on one machine.** Two at once can give another land (shot 5: the count must say 159 v 159; 131 v 72 is the wrong one).

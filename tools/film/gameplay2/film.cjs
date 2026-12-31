@@ -17,6 +17,7 @@ const FILM = {
   '/js/sprites.js': [['if (!pool && open < 4 * shut) continue; // red cloth stays as it is', 'if (!pool && open < 4 * shut) { for (const i of spot) { const L = (from[i] & 255) / 255; to[i] = (0xff000000 | ((30 + 50 * L) << 16) | ((40 + 70 * L) << 8) | (55 + 90 * L)) >>> 0; } continue; }'], // spots between the limbs: earth brown
     ['const cut = pool ? Math.round(deep * 0.32) : 0;', 'for (const i of spot) to[i] = 0; continue; const cut = 0;']], // no blood under the fallen
   '/js/glow.js': [["export const shines = (e) => e.kind === 'unit' && e.def.hero && !e.dead;", 'export const shines = () => false;']], // no golden light round a hero
+  '/js/weather.js': [['Math.min(1000, 90 + R.vw * R.vh / 1150)', '9000'], ['if (on(x, y) > 2 || on(x - 3, y - 12) > 2 || on(x - 6, y - 24) > 2) continue;', ''], ['size = clamp(1 / z, 0.7, 1.3)', 'size = 1.3']], // the monsoon seen from high above: more and longer drops, also in front of the people
   '/js/boatview.js': [["const isFurled = (U, e) => e.anim === 'idle'", "const isFurled = (U, e) => false && e.anim === 'idle'"], // the sails stay set, also of a boat that lies still or shoots
     ['const pic = (type, dir) => S.unitFrame(type, e.owner, dir, e.anim, e.animT,', "const sets = e.anim === 'idle' || (e.anim === 'attack' && ((e.def.art || e.type) === 'galbat' || e.animT > 0.5)), pic = (type, dir) => S.unitFrame(type, e.owner, dir, sets ? 'walk' : e.anim, sets || e.anim === 'walk' ? game.time + (e.id % 7) * 0.13 : e.animT,"]],
 };
