@@ -38,4 +38,12 @@ if __name__ == '__main__':
     for i in range(a, b + 1, st):
         o = os.path.join(d, '%04d.png' % (i + 1000)); t0 = time.time()
         if os.path.exists(o): continue
-        draw(i / 24, w, spp, o + '.part.png', i + 500); os.replace(o + '.part.png', o); print('PICTURE', i, 'seconds', round(time.time() - t0), flush=True)
+        v = max(np.linalg.norm(swing.tip(i / 24 + .25 / 24, S) - swing.tip(i / 24 - .25 / 24, S)) for S in 'RL') / (.5 / 24); n = int(min(E('BLUR', 9), max(3, math.ceil(v * .5 / 24 / .03)))) if v > 1.1 and E('BLUR', 9) > 1 else 1
+        if n == 1: draw(i / 24, w, spp, o + '.part.png', i + 500); os.replace(o + '.part.png', o)
+        else:      # where the stick is fast, several moments become one picture (moments.py of scene 1)
+            import moments; md = os.path.join(d, 'moments', '%04d' % (i + 1000)); os.makedirs(md, exist_ok=True)
+            for k in range(n):
+                p = os.path.join(md, '%03d.png' % k)
+                if not os.path.exists(p): draw((i + (k / (n - 1) - .5) * .8 * .5) / 24, w, max(6, spp * 2 // n), p + '.part.png', i * 10 + k); os.replace(p + '.part.png', p)
+            moments.join(md, o)
+        print('PICTURE', i, 'speed', round(v, 1), 'moments', n, 'seconds', round(time.time() - t0), flush=True)
