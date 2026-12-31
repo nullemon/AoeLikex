@@ -1,5 +1,7 @@
 # Order 29: the trailer again (31 December 2026). A PLAN: nothing is filmed before the owner says yes.
 
+**REPLACED on 31 December by `docs/next-work-30-the-drum.md`** (the owner: entirely new, no old clips, no shouted word).
+
 **The owner refused `docs/steam/trailer-45s.mp4` on 31 December:** "What an abysmal trailer, it doesnt have anything i asked and inspiration from age of empires. Watch it yourself and you will find a 100 error, and this is not even the one I asked! voices cut off, music cut off, and all random?!" It does not go to Steam. The file stays where it is until the owner says otherwise. The yes of 30 December ("Yes, this is it") is thereby over.
 
 ## What is wrong, looked at and measured
