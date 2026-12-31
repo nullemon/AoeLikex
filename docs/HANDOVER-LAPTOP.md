@@ -16,7 +16,7 @@ Read in this order: this page, `CONTINUE-HERE.md`, the owner's rules in `HANDOFF
 1. Finish the **spear wall** (order 26). Look at every picture. A new scene comes into the trailer only in a new version which the owner sees first; until he says yes, today's trailer stays.
 2. **Windows program from Version 119** (or the newest), same folder, short test, `docs/writing/WINDOWS-119.md`. This is the one he uploads.
 3. **The heroes' three moments** on `claude/vigilant-bell-0fwbxz` (about 60 figures: netaji, murad, harsha, samrathemu ...). Take them together when that thread writes that the row is done. Way: section 3. Every sheet is looked at before.
-4. Help the owner with Steam: he signs up, pays and signs himself.
+4. **Lead the owner through Steam, beside all the rest: `docs/steam/FOR-THE-ASSISTANT.md`.** The owner signs up, pays and signs himself.
 5. Volley (order 26) and nearer men in film 4: only if credits allow; Steam lets a trailer be exchanged at any time.
 
 **Small things seen, for after the release:** rock pattern of painted hills a little coarse at the nearest zoom (`raise()` in `js/ground.js`); outlines of many men behind the palace lie over each other like scribbles.
