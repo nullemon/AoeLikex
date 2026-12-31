@@ -75,8 +75,8 @@ def host(air,t):
     # foot: companies of different size and depth, lanes between them, men who stand apart
     C=[(-15,-2.5,23,37),(1.0,13,25,37),(-33,-18,30,46),(17,29,34,43),(-24,-4,56,72),(0,20,60,76),(36,58,52,66),(-62,-42,58,76),(-34,-8,80,96),(10,36,92,112),(-2,22,116,134),(44,72,70,84),(-78,-48,90,112),(-44,-16,110,130),(-90,-56,126,150),(50,90,118,140),(-30,8,140,160),(12,60,146,162),(-60,-24,166,190),(-16,30,188,214),(48,110,176,200),(-130,-80,170,200),(-80,-10,215,240),(10,90,226,250),(-150,-90,226,256),(100,170,214,250)]
     for x0,x1,a,b in C:
-        for x,y in field.crowd(r,x0,x1,a,b,(.95,1.35) if a<120 else (1.15,1.7),1.45 if a<120 else 1.9):
-            if free(x,-y,hole): q=int(r.integers(0,12)); H.put('foot%d'%q,0,x,-y,float(land(x,-y))-.02,r.normal(0,7)+(r.uniform(-60,60) if r.random()<.05 else 0),r.uniform(.95,1.05),(.012*math.sin(t*1.3+x*1.7),.010*math.sin(t*1.1+y*2.3))); n+=1
+        for x,y in field.crowd(r,x0,x1,a,b,(.72,1.45) if a<66 else (.95,1.35) if a<120 else (1.15,1.7),1.38 if a<66 else 1.45 if a<120 else 1.9,.42 if a<66 else .16,.09 if a<66 else .07):
+            if free(x,-y,hole): q=int(r.integers(0,12)); H.put('foot%d'%q,0,x,-y,float(land(x,-y))-.02,r.normal(0,15 if a<66 else 7)+(r.uniform(-70,70) if r.random()<(.14 if a<66 else .05) else 0),r.uniform(.95,1.05),(.012*math.sin(t*1.3+x*1.7),.010*math.sin(t*1.1+y*2.3))); n+=1
     # the other army before its fort, faces towards us
     for x0,x1,a,b in ((-206,-160,421,431),(-150,-92,415,427),(-84,-36,413,425),(-28,28,415,426),(38,84,419,430),(94,128,424,432),(-180,-110,433,439),(-70,70,432,438)):
         for x,y in field.crowd(r,x0,x1,a,b,(1.1,1.7),2.4): H.put('foot%d'%r.integers(0,12),0,x,-y,float(land(x,-y)),180+r.normal(0,10),r.uniform(1.7,1.85)); n+=1
@@ -90,7 +90,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     def tufts(n,far,ln,sd,rad):
         g=r.random((int(n*strands),2)); f=.5+far*g[:,0]**.85; x=.4+(g[:,1]-.5)*2*(1.5+f*.95); keep=np.sin(x*1.9+f*.7)+np.sin(x*.8-f*1.6)+r.normal(0,.9,len(x))>-.9; P=np.c_[x,-f,0*x][keep]; P[:,2]=land(P[:,0],P[:,1])-.01; field.grass(air,P,ln,sd,t,((.10,.105,.035),(.30,.25,.10)),1.,rad)
     tufts(170000,9.5,.12,4,.0012); tufts(26000,16,.27,5,.0011)
-    field.wisps(air,[(-2,-46,FOOT+.1,120,6,.30),(20,-86,FOOT+.1,190,8,.38),(-30,-140,FOOT,300,11,.50),(10,-210,FOOT,420,15,.60),(-20,-330,FOOT-.5,620,13,.50),(-60,-478,FOOT-.5,1000,26,1.)],t)
+    field.wisps(air,[(-2,-46,FOOT+.1,150,4.6,.30),(20,-86,FOOT+.1,230,6,.40),(-30,-140,FOOT,300,11,.50),(10,-210,FOOT,420,15,.60),(-20,-330,FOOT-.5,620,13,.50),(-60,-478,FOOT-.5,1000,26,1.)],t,1,True)
     common.light('SUN',2.2+3.2*ease((t-10.4)/2.6),(1,.60,.30),tuple(LAMP*50),(0,0,0),math.radians(1.2)); L=common.light('AREA',26,(.62,.74,1),(1.5,3.2,3.6),(0,0,1.5),2.4); L.visible_glossy=False
     q=np.array([e[0],.02,1.62]); f_=(1-ease((t-10.6)/2.2)); foc=q*f_+np.array([0,-26,-5.])*(1-f_); 
     field.finish(a,b,ln,5.6,foc if f_>.02 else np.array([0,-26,-5.]),w,spp,out,seed,float(os.environ.get('EXPO',0.)),clamp=12.)
