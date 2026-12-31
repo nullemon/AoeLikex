@@ -35,10 +35,12 @@ GAIT = {'march': dict(round=1.05, duty=.60, x0=.225, air=[(0, None, 0, 44), (.22
         'run': dict(round=1.70, duty=.31, x0=.165, air=[(0, None, 0, 46), (.18, -.41, .120, 82), (.42, -.17, .255, 92), (.64, .14, .190, 38), (.84, .275, .085, 0), (1, None, 0, -7)], heel=(.13, 1.3))}
 
 FOLK = ('villager', 'villagerw')
+# in coats to the calf: they run with the shorter steps of the trot, with high knees the coat would stand open like a barrel
+LONG = ('khandait', 'longbowman', 'shivaji', 'shivajiraja', 'chandbibi', 'jaimal', 'patta', 'jaja', 'muhammadkhan', 'krishnadevarayafoot', 'killedar', 'suryajikakde', 'annajidatto', 'surjanhada', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'dharavarsha', 'kadambavasa', 'devabhata', 'ratipala', 'ranamalla', 'alauddin', 'chanakya', 'timmarasu')
 def moves(kind):
     """(name in the sheet, which of the gaits above, the old movement from which arms and load are taken)"""
     # with a load they go at the light trot at every speed (js/render.js, stride()): a slow walk with a load would take 2 MB more of memory and is hardly ever seen
-    return [('march', 'march', 'walk'), ('run', 'trot', 'walk'), ('haulrun', 'trot', 'haul')] if kind in FOLK else [('march', 'march', 'walk'), ('run', 'run', 'walk')]
+    return [('march', 'march', 'walk'), ('run', 'trot', 'walk'), ('haulrun', 'trot', 'haul')] if kind in FOLK else [('march', 'march', 'walk'), ('run', 'trot' if kind in LONG else 'run', 'walk')]
 
 
 def curve(u, pts, s0, s1):
@@ -80,11 +82,37 @@ def add(kind):
     n = sum(c for _, c, _, _ in SETS[kind]); item = next(it for a, _, it, _ in SETS[kind] if a == 'walk'); SETS[kind] = [*SETS[kind], *((m, N, item, lambda i, n, g=g, b=b: pose(kind, g, i, n, b)) for m, g, b in moves(kind))]; return list(range(n, n + len(moves(kind)) * N))
 
 
+def robe(J, p, d, anim, i, item, look=None, cut=1, hem='#8a3a24', band=GLD):
+    """skirt() of maratha.py for wide steps: the cloth goes round both legs at every height, and falls straight from where a knee lifts it, so no knee comes through."""
+    old = J.pop('skirt', None)
+    if old: bpy.data.objects.remove(old)
+    bpy.context.view_layer.update(); W = lambda o, q=(0, 0, 0): np.array(J[o].matrix_world @ Vector(q)); n, m, ns = 96, 30, 180; S = pe.SCALE; look = look or ma.chintz(10); v, c = [], []; length = 0
+    path = []
+    for s, q in ((1, 'L'), (-1, 'R')):
+        l = np.array(spline([tuple(W('pel', (0, s * .050, .045))), tuple(W('hip' + q)), tuple(W('kn' + q)), tuple(W('kn' + q, (0, 0, -pe.SHIN * .62)))], 10)); k = len(l) - 1; t = np.linspace(0, k * cut, 80); j = np.minimum(t.astype(int), k - 1); path.append(l[j] + (l[j + 1] - l[j]) * (t - j)[:, None])
+    path = np.array(path); f_ = np.linspace(0, 1, 80); o = path[:, 0].mean(0); end = path[:, -1, 2]; top, low = max(o[2], (path[:, :, 2] + (.060 + .042 * f_) * S).max() if cut > .4 else o[2]), .4 * end.mean() + .6 * end.min(); fwd = np.array(J['pel'].matrix_world.to_3x3() @ Vector((1, 0, 0))); a0 = math.atan2(fwd[1], fwd[0]) - math.pi / 2; th = np.arange(ns) * 2 * math.pi / ns; D = np.stack([np.cos(th), np.sin(th)], 1); H = None; before = None
+    for j in range(m + 1):
+        f = j / m; z = top + (low - top) * f; L = np.full(ns, -9.); r = (.072 + .042 * f_) * S
+        for l in path:
+            dz = np.abs(l[:, 2] - z); on = dz < r * .98; on[np.argmin(dz)] |= not on.any() and l[:, 2].max() >= z; q = np.sqrt(np.maximum(r ** 2 - dz ** 2, (.55 * r) ** 2)); L = L if not on.any() else np.maximum(L, ((l[on, :2] - o[:2]) @ D.T + q[on, None]).max(0))
+        if j == 0: L = np.full(ns, .078 * S); L = np.maximum(L, np.abs(D @ np.array([math.cos(a0), math.sin(a0)])) * .125 * S)      # tight round the waist: from there the cloth lies over the thighs
+        H = L if H is None else np.maximum(L, H - .30 * (top - low) / m); h = H
+        for _ in range(3): h = np.maximum(H, (np.roll(h, 1) + 2 * h + np.roll(h, -1)) / 4)
+        g = (np.roll(h, -1) - np.roll(h, 1)) / (2 * 2 * math.pi / ns); P = np.stack([h * D[:, 0] - g * D[:, 1], h * D[:, 1] + g * D[:, 0]], 1); mid = P.mean(0); A = np.unwrap(np.arctan2(*(P - mid).T[::-1])); order = np.argsort(A % (2 * math.pi)); R_ = np.hypot(*(P - mid).T)[order]; A = (A % (2 * math.pi))[order]
+        ang = a0 + np.arange(n) * 2 * math.pi / n; rr = np.interp(ang % (2 * math.pi), A, R_, period=2 * math.pi); now = o[:2] + mid; length += 0 if before is None else math.hypot(*(now - before), (top - low) / m); before = now
+        for s in range(n):
+            g_ = 2 * math.pi * s / n; fold = math.sin(9 * g_ + 2.2 * f); e = 1.02 + .08 * f * (fold + .3); v.append(Vector((*(now + rr[s] * e * np.array([math.cos(ang[s]), math.sin(ang[s])])), z))); c.append((np.array(look(s / n, length)) if j < m - 2 else C(band) if j < m else C(hem)) * (1 - .30 * f * (.5 - .5 * fold)))
+    inv = J['root'].matrix_world.inverted(); J['skirt'] = mesh([inv @ a for a in v], [(j * n + s, j * n + (s + 1) % n, (j + 1) * n + (s + 1) % n, (j + 1) * n + s) for j in range(m) for s in range(n)], mat('#ffffff', .9, vcol=True), J['root'], cols=c)
+
+
 def patched():
     """apply(), after which the hand holds the load and nobody in the air touches the ground"""
+    global ma
+    ma = sys.modules.get('maratha')
+    if ma: ma.skirt = robe
     old = X.apply
-    def apply_(J, p, *a, **k):
-        old(J, p, *a, **k)
+    def apply_(J, p, d, anim='walk', *a, **k):
+        old(J, p, d, 'walk' if anim in ('march', 'run') else anim, *a, **k); a = (d, anim, *a)      # what a man wears and holds is that of his walk
         if p.get('hold'): o = p['oR']; low = pe.HIPZ - p['dz'] - J['pel'].location.z; bpy.context.view_layer.update(); d = a[0] if a else k['d']; pe.reach(J, 'R', J['body'].matrix_world @ Vector((o[0], o[1], o[2] - low)), Matrix.Rotation(R(-45 * d), 3, 'Z') @ Vector(p['vR']))
         if 'air' in p: lifted(J, p)
     X.apply = apply_

@@ -400,8 +400,8 @@ export class Sprites {
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
-    const base = name === 'walk' ? '' : name === 'haul' && anim === 'walk' ? 'haul' : null, foot = base !== null && m.anims[base + 'run'] && m.pace && !(this.sheets.get(m.files[m.files.length - 1]) || {}).bad, step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js
-    const way2 = (step ? step.run : speed > 1.25) || !m.anims[base + 'march'] ? 'run' : 'march'; if (foot) name = base + way2;
+    const base = name === 'walk' ? '' : name === 'haul' && anim === 'walk' ? 'haul' : null, foot = base !== null && (m.anims[base + 'run'] || m.anims[base + 'march']) && m.pace && !(this.sheets.get(m.files[m.files.length - 1]) || {}).bad, step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js
+    const way2 = m.anims[base + 'run'] && ((step ? step.run : speed > (m.pace.at || 1.25)) || !m.anims[base + 'march']) ? 'run' : 'march'; if (foot) name = base + way2;
     const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
     const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;
@@ -416,7 +416,8 @@ export class Sprites {
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
-    if (u) f = stir(u, m, name, start, f); // the last steps of a charge: js/charge.js
+    if (u && foot && m.anims.rush) { const o = m.anims.walk[0], k = Math.floor(f / 2), g = stir(u, m, 'walk', o, k); if (g !== k) f = o + g - start; } // animals: the last steps of a charge are 8 pictures, and lie where they lay when the walk had 8 too
+    else if (u) f = stir(u, m, name, start, f); // the last steps of a charge: js/charge.js
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot', anim === 'die' && m.anims.rot ? (name === 'rot' ? f : 0) : -1);
       return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };

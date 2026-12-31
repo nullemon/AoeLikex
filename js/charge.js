@@ -20,6 +20,7 @@ const PUSH = 0.55, FAR = 1.9; // how long men sway back from a blow, and how far
 // ---------------------------------------------------------------- which picture
 const moods = new WeakMap(); // unit -> { near: so close that it charges, up: 0 walking, 1 half way, 2 head and trunk raised, out: its next blow comes out of the charge }
 // m: the unit's sheet. name, start, f: the picture that would be shown. Returns the one to show, counted from `start` too.
+export const charging = (u) => { const s = moods.get(u); return !!s && s.up > 0; }; // it goes with `lift` and `rush`, whose steps are not as long as those of its slow walk
 let clock = 0; // the time of the game, as update() below has seen it last
 export function stir(u, m, name, start, f) {
   if (!m.anims.rush) { if (name !== 'wind' || !m.anims.hurt || !u.lastHit || clock - u.lastHit >= 0.35) return f; const [h, n] = m.anims.hurt; return h - start + Math.min(n - 1, Math.floor((clock - u.lastHit) / 0.35 * n)); }
