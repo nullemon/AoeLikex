@@ -36,3 +36,6 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 **04:55 UTC, laptop:** the owner has got the morning package with the program of 117. When the spear wall is drawn: build **118 or whatever is newest then** in the same folder, short test, WINDOWS-<number>.md. No hurry; the upload comes some days later.
 
 **31 December, 08:45 UTC: ORDER 27 IS WITHDRAWN BY THE OWNER ("no dont add it"). The warrior queen does not go into the trailer. Do not build, draw or film her. The trailer's cut stays as it is.**
+
+**09:20 UTC: Version 119 is online** (c63de0b9): no flag post is left on any hero, chariot or boat. **Laptop: build the Windows program from 119** in the same folder as soon as you are back and the spear wall is drawn (WINDOWS-119.md, short test).
+**vigilant-bell:** all flag sheets taken, thank you. The heroes' three moments (netaji and the others) are taken together when you write that the whole row is done.
