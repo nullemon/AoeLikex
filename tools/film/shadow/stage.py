@@ -1,0 +1,88 @@
+"""The shadow theatre: a cloth, a lamp behind it, leather puppets between.  python stage.py first last width samples folder [step]   (30 pictures a second; env FIG=folder with the puppets' png)
+The lamp is a real light, the leather lets its colours through, the cloth glows: nearer to the lamp a puppet grows and blurs, as in the real theatre."""
+import sys,os,math,time,json; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H]
+import bpy, numpy as np
+from mathutils import Vector
+FIG=os.path.abspath(os.environ.get('FIG','.')); FPS=30
+def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
+def kf(t,K):
+    if t<=K[0][0]: return K[0][1]
+    for (a,x),(b,y) in zip(K,K[1:]):
+        if t<=b: return x+(y-x)*ease((t-a)/(b-a))
+    return K[-1][1]
+class NT:
+    def __init__(s,name): s.m=bpy.data.materials.new(name); s.m.use_nodes=True; s.t=s.m.node_tree; s.t.nodes.clear()
+    def n(s,k,**i):
+        x=s.t.nodes.new(k)
+        for a,b in i.items(): s.put(x,a,b)
+        return x
+    def put(s,x,a,b):
+        q=x.inputs[int(a[1:]) if a[0]=='_' and a[1:].isdigit() else a.replace('_',' ')]
+        if hasattr(b,'is_output'): s.t.links.new(b,q)
+        else: q.default_value=b
+def link(o): bpy.context.scene.collection.objects.link(o); return o
+def grid(name,nx,ny,f,mat):
+    V=[tuple(f(i/nx,j/ny)) for j in range(ny+1) for i in range(nx+1)]; F=[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]; me=bpy.data.meshes.new(name); me.from_pydata(V,[],F); uv=me.uv_layers.new(); 
+    for p in me.polygons:
+        for li,vi in zip(p.loop_indices,p.vertices): uv.data[li].uv=((vi%(nx+1))/nx,(vi//(nx+1))/ny)
+    me.materials.append(mat); me.shade_smooth(); return link(bpy.data.objects.new(name,me))
+def cloth_mat():
+    N=NT('cloth'); tc=N.n('ShaderNodeTexCoord').outputs['UV']; w=[]
+    for d in ('X','Y'):
+        x=N.n('ShaderNodeTexWave',Vector=tc,Scale=150. if d=='X' else 95.,Distortion=1.2,Detail=2.,Detail_Scale=3.); x.bands_direction=d; w.append(x.outputs[1])
+    a=N.n('ShaderNodeMath',_0=w[0],_1=w[1]); a.operation='ADD'; no=N.n('ShaderNodeTexNoise',Vector=tc,Scale=5.,Detail=8.,Roughness=.6); r=N.n('ShaderNodeMapRange',Value=no.outputs[0]); r.inputs[3].default_value=.72; r.inputs[4].default_value=1.05
+    r2=N.n('ShaderNodeMapRange',Value=a.outputs[0]); r2.inputs[1].default_value=0.; r2.inputs[2].default_value=2.; r2.inputs[3].default_value=.80; r2.inputs[4].default_value=1.; mu=N.n('ShaderNodeMath',_0=r.outputs[0],_1=r2.outputs[0]); mu.operation='MULTIPLY'
+    c=N.n('ShaderNodeVectorMath'); c.operation='SCALE'; c.inputs[0].default_value=(.93,.84,.70); N.put(c,'Scale',mu.outputs[0]); t=N.n('ShaderNodeBsdfTranslucent',Color=c.outputs[0]); d=N.n('ShaderNodeBsdfDiffuse',Color=c.outputs[0]); m=N.n('ShaderNodeMixShader',Fac=.22); N.t.links.new(t.outputs[0],m.inputs[1]); N.t.links.new(d.outputs[0],m.inputs[2]); tp=N.n('ShaderNodeBsdfTransparent',Color=(1,.86,.68,1)); m2=N.n('ShaderNodeMixShader',Fac=.0); N.t.links.new(m.outputs[0],m2.inputs[1]); N.t.links.new(tp.outputs[0],m2.inputs[2]); N.t.links.new(m2.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0]); return N.m
+_mats={}
+def leather(name):
+    """what is not leather lets all light through; the leather lets its dye through"""
+    if name in _mats: return _mats[name]
+    im=bpy.data.images.load(os.path.join(FIG,name+'.png'),check_existing=True); N=NT(name); i=N.n('ShaderNodeTexImage'); i.image=im; i.extension='CLIP'; i.interpolation='Cubic'; mx=N.n('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=0; N.t.links.new(i.outputs[1],mx.inputs[0]); mx.inputs[6].default_value=(1,1,1,1); N.t.links.new(i.outputs[0],mx.inputs[7]); tr=N.n('ShaderNodeBsdfTransparent',Color=mx.outputs[2]); N.t.links.new(tr.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0]); _mats[name]=(N.m,im.size[0],im.size[1]); return _mats[name]
+M=.262            # metres on the cloth for one unit of the game's world
+J=json.load(open(os.path.join(FIG,'joints.json')))
+def piece(img,x0,y0,x1,y1,o,k,par,dy=0.):
+    """one cut of leather; o: the picture point that becomes its turning point; k: metres per picture point"""
+    m,_,_=leather(img); me=bpy.data.meshes.new(img); q=[(x0,y1),(x1,y1),(x1,y0),(x0,y0)]; me.from_pydata([((x-o[0])*k,0,-(y-o[1])*k) for x,y in q],[],[(0,1,2,3)]); uv=me.uv_layers.new()
+    for l,c in zip(uv.data,((0,0),(1,0),(1,1),(0,1))): l.uv=c
+    me.materials.append(m); ob=link(bpy.data.objects.new(img,me)); ob.parent=par; ob.location.y=dy; return ob
+def prop(img,x,z,y=.03,width=1.,flip=False,tilt=0.,hang=False):
+    """a cut without joints, standing at x,z (hang=True: x,z is the middle of its upper edge)"""
+    _,w,h=leather(img); e=link(bpy.data.objects.new('e',None)); e.location=(x,y,z); e.scale.x=-1 if flip else 1; e.rotation_euler=(0,tilt,0); return piece(img,0,0,w,h,(w/2,0 if hang else h*.952),width/w,e)
+def puppet(name,x,z,y=.03,flip=False,size=1.,walk=0.,amp=.22,rock=0.,bob=0.):
+    """x,z: the ground under its middle; walk: the step in turns; rock: whole body, radians"""
+    j=J[name]; w,h=j['size']; k=M/j['ppu']*size; e=link(bpy.data.objects.new('e',None)); e.location=(x,y,z+bob); e.scale.x=-1 if flip else 1; o=(w/2,h-60); r=link(bpy.data.objects.new('r',None)); r.parent=e; r.location.z=.25*size; r.rotation_euler=(0,rock,0); o2=(o[0],o[1]-.25*size/k)
+    piece(name+'_body',0,0,w,h,o2,k,r)
+    for i,(l,q) in enumerate(j['legs'].items()):
+        ph={'ha':0,'hb':.5,'fn':.30,'ff':.80,'h':0,'f':.5}[l]; p=q['piv']; c=link(bpy.data.objects.new('c',None)); c.parent=r; c.location=((p[0]-o2[0])*k,.002+.0012*i,-(p[1]-o2[1])*k); c.rotation_euler=(0,amp*math.sin(2*math.pi*(walk+ph)),0); piece(name+'_'+l,*q['box'],p,k,c)
+    return e
+CW,CH=3.6,1.72      # the cloth
+def stage(sway=0.,cloth=True):
+    c=cloth and grid('cloth',150,72,lambda u,v: ((u-.5)*CW,.010*math.sin(u*19+sway)*(1-.6*v)*.6+.006*math.sin(u*41+v*5-sway*1.4),v*CH),cloth_mat())
+    N=NT('border'); tc=N.n('ShaderNodeTexCoord').outputs['UV']; N2=N.n('ShaderNodeBsdfTranslucent',Color=(.34,.020,.012,1)); d=N.n('ShaderNodeBsdfDiffuse',Color=(.30,.03,.02,1)); m=N.n('ShaderNodeMixShader',Fac=.5); N.t.links.new(N2.outputs[0],m.inputs[1]); N.t.links.new(d.outputs[0],m.inputs[2]); N.t.links.new(m.outputs[0],N.n('ShaderNodeOutputMaterial').inputs[0])
+    for a,b,e,f in ((-CW/2-.4,CW/2+.4,CH-.02,CH+.5),(-CW/2-.5,-CW/2+.03,-.1,CH),(CW/2-.03,CW/2+.5,-.1,CH)): grid('border',60,20,lambda u,v,a=a,b=b,e=e,f=f:(a+(b-a)*u,-.02+.012*math.sin(u*50*(b-a)),e+(f-e)*v),N.m)
+    K=NT('dark'); K.t.links.new(K.n('ShaderNodeBsdfDiffuse',Color=(.02,.013,.009,1)).outputs[0],K.n('ShaderNodeOutputMaterial').inputs[0]); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-.05,-.17),scale=(6,.30,.36)); bpy.context.object.data.materials.append(K.m); return c
+def torn(c0,op,sway=0.,seed=5):
+    """the cloth when it is torn from the middle outwards: two halves that fly aside; op: 0..1"""
+    rng=np.random.default_rng(seed); hh=np.interp(np.linspace(0,1,121),np.linspace(0,1,25),rng.uniform(-.055,.055,25))+rng.uniform(-.008,.008,121); m=cloth_mat(); edge=lambda v:c0+hh[int(round(v*120))]
+    def gap(v): x=(op*1.25-abs(v-.50)*.55)/.62; return .95*ease(x)*(1-.25*abs(v-.5))
+    def f(s): 
+        def g(u,v):
+            e=edge(v); far=(-CW/2 if s<0 else CW/2); x=e+(far-e)*u; d=abs(x-e); G=gap(v); q=math.exp(-d/.55); return (x+s*G*q*(1-.25*q)+0*far, .010*math.sin(u*19+sway)-G*(.42*math.exp(-d/.20)+.10*math.sin(d*21+v*6+sway)*math.exp(-d/.5)), v*CH+G*.05*math.sin(d*9+v*9)*q)
+        return g
+    out=[grid('half',170,120,f(s),m) for s in (-1,1)]
+    cu=bpy.data.curves.new('threads','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.0011; 
+    for i in range(230):
+        s=-1 if i%2 else 1; v=rng.random(); G=gap(v)
+        if G<.01: continue
+        p=np.array(f(s)(0.,round(v*120)/120)); L=rng.uniform(.02,.11); sp=cu.splines.new('POLY'); sp.points.add(5); a=rng.uniform(-.8,.8); [setattr(sp.points[q],'co',(p[0]-s*L*t*math.cos(a),p[1]-.3*L*t+.01*math.sin(t*5+i),p[2]+L*t*math.sin(a)-.35*L*t*t,1)) for q,t in enumerate(np.linspace(0,1,6))]
+    cu.materials.append(m); link(bpy.data.objects.new('threads',cu)); return out
+def lamp(x,y,z,e,r=.028):
+    l=bpy.data.lights.new('lamp','POINT'); l.energy=e; l.color=(1,.43,.12); l.shadow_soft_size=r; o=link(bpy.data.objects.new('lamp',l)); o.location=(x,y,z); o.visible_camera=False; return o
+def setup(w,spp,seed):
+    sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=spp; sc.cycles.use_denoising=True; sc.cycles.seed=seed; sc.cycles.max_bounces=4; sc.cycles.transparent_max_bounces=64; sc.cycles.diffuse_bounces=2; sc.render.resolution_x=w; sc.render.resolution_y=round(w*9/16/2)*2; sc.view_settings.view_transform='Filmic'; sc.view_settings.look='Very High Contrast'; sc.view_settings.exposure=.55; wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(.004,.005,.009,1); th=int(os.environ.get('HERO_THREADS',0))
+    if th: sc.render.threads_mode='FIXED'; sc.render.threads=th
+    d=os.environ.get('CARD')
+    if d: p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type=d; p.get_devices(); [setattr(x,'use',True) for x in p.devices]; sc.cycles.device='GPU'
+    return sc
+def camera(loc,at,lens):
+    c=bpy.data.cameras.new('c'); c.lens=lens; o=link(bpy.data.objects.new('c',c)); o.location=loc; o.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); bpy.context.scene.camera=o; return o

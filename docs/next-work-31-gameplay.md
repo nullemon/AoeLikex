@@ -2,7 +2,11 @@
 
 The owner about the Age of Empires gameplay trailer: *"You can see how good their gameplay trailer is compared to ours. We need to set a better standard for this."* And to the laptop's chat: film it without asking. **Copy nothing of theirs. Nothing goes to Steam before the owner's yes.** Read first: `docs/film-standard.md`, `docs/film-direction.md`.
 
-**In one sentence:** fifty seconds, eight lands, each full to its corners and each with one thing that happens, on one piece of drum music; between them a few words.
+The owner on the evening of 31 December: *"how it really starts completely in the start, like how there is a something else, just not directly gameplay. Like we need that kind of direction. ... Take some creative liberty."* So the film no longer begins with the game.
+
+**The idea: the shadow theatre.** India has told its stories of heroes for many hundred years with painted, pierced leather puppets before a lamp. So the film begins in the dark: a lamp is lit behind a cloth, two armies of leather march to a fort, the name appears cut into leather, a war elephant comes nearer until it fills the cloth, **the cloth tears, and behind it stands the same elephant in the real game.** The puppets are cut from the game's own figures. All the word cards are such leather too.
+
+**In one sentence:** thirteen seconds of shadow theatre, then fifty seconds with eight lands, each full to its corners and each with one thing that happens, on one piece of drum music; between them a few words.
 
 ## Rules for every picture
 1. **Only the land.** No panel, no top bar, no life bars, no rings, no pointer, no names, no messages, no hint line, no numbers. A switch in the film script only; the game itself is not changed.
@@ -13,11 +17,22 @@ The owner about the Age of Empires gameplay trailer: *"You can see how good thei
 6. Whoever is hit falls. No caravans or oxen near a fight. No dust under feet. No flags on people, boats, animals. No holy building is attacked. No fire on stone.
 7. Set the people by hand before the shot, let the game's own rules play it, film with the game's clock (`film.cjs`: every picture exactly 1/60 of a second later). 1920x1080, 60 pictures a second.
 
-## The film: 50 seconds. One beat = half a second, cuts on strokes
+## The opening: 13 seconds, made in Blender (`tools/film/shadow/`)
+| time | what |
+|---|---|
+| 0:00 to 0:02.4 | Dark. A lamp catches behind the cloth, flickers, grows. A rider and a tree. |
+| 0:02.4 to 0:05 | Close: feet, bells and painted hide of a war elephant pass by, with spearmen before it. |
+| 0:05 to 0:08.4 | Two armies before a fort run at each other. |
+| 0:08.4 to 0:10.8 | A panel falls into the picture: LEGENDS OF INDIA, the light comes only through the letters. |
+| 0:10.8 to 0:13 | The elephant comes to the lamp, its shadow grows over the whole cloth, a stroke, the cloth tears from the middle, the camera goes through into shot 1. |
+
+Pictures 354 to 390 have a see-through hole: `tools/film/shadow/join.py` puts the first 1.2 seconds of shot 1 behind it. So shot 1 needs 1.2 seconds more at its beginning, with a big war elephant in the middle.
+
+## The game: 50 seconds. One beat = half a second, cuts on strokes. Times counted from the tearing of the cloth
 | | time | what | land and hour |
 |---|---|---|---|
-| 1 | 0:00 to 0:04 | **Straight in.** A long line of war elephants strikes the enemy's line; men are thrown down, a gap opens. | open field, golden morning |
-| words | 0:04 to 0:05.5 | LEGENDS OF INDIA, small | dark stone, one stroke |
+| 1 | 0:00 to 0:04 | A great war elephant in the middle, near, walking to the right; then its whole line of elephants strikes the enemy's line; men are thrown down, a gap opens. | open field, golden morning |
+| words | 0:04 to 0:05.5 | BUILD YOUR KINGDOM | pierced leather before the lamp, one stroke |
 | 2 | 0:05.5 to 0:09.5 | A great town at work: fields, wells, market, smithy, a wonder going up, fifty people who all do something. The new age runs outwards from the hall. | river land, noon |
 | 3 | 0:09.5 to 0:13.5 | A fort on its hill; the army climbs the path to the gate from two sides, archers on the wall. | the hills of the Sahyadri, late light |
 | words | 0:13.5 to 0:15 | the number of battles, **counted in the game before it is written** | |
@@ -33,7 +48,7 @@ The owner about the Age of Empires gameplay trailer: *"You can see how good thei
 Three heroes, truly different, are seen leading: in 1, 5 and 8. No name is written; the player never is the legend.
 
 ## Words
-Our own letters made in Blender, gold on dark stone, as on the start screen. Large, in the middle, never over the game. At most four words a card.
+Our own letters, cut into dark leather before the lamp (`tools/film/shadow/`), so that the opening runs through the whole film. Large, in the middle, never over the game. At most four words a card.
 
 ## Sound
 One piece from the first to the last second, made by the cloud thread to the final cut times (`tools/film/drum/gameplay_score.py`, comes when the cut stands; the drum of the trailer, faster). The game's own sounds under it, 10 dB lower, each to its own end. No voices, no shouts, no conch.
