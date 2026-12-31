@@ -1,0 +1,16 @@
+// 2. A great town of the fourth age between two rivers: hall, market, wells, a garden palace, walls of red sandstone, everybody at work. Peacock cloth, so that it is nobody's red village again.
+module.exports = { place: 'kaveri', age: 4, colours: [6, 1], seconds: 2, before: 4, lay: async (K) => {
+  const { g } = K; K.empty(); K.quiet = false; K.C = [142, 141]; K.age(4);
+  K.gone((e) => { const [l, w] = K.Q(e); return Math.abs(l) < 24 && Math.abs(w) < 26 && (e.kind === 'building' || (l > -17 && l < 17 && Math.abs(w) < 14)); }); K.marks((m) => Math.hypot(m.x - K.C[0], m.y - K.C[1]) < 24 && !/reed|lily|lotus/.test(m.name));
+  const got = {}, put = (t, l, w, q = {}) => { const b = K.house(t, l, w, { r: 2, ...q }); if (!b) console.log('no room', t, l, w); got[t] = (got[t] || 0) + (b ? 1 : 0); return b; };
+  put('town', -1, -1.5, { r: 1 });
+  for (const [t, l, w, look] of [['market', 7, 1.6], ['wonder', -10.4, -5.6], ['vidya', 6.6, -7.8], ['arogya', -8.4, 4.6], ['smithy', 11.8, -3.4], ['fort', 13.4, 4.6], ['stable', -14.6, 1.6], ['house', 2.6, 5.4, 0], ['house', -3.4, 6.2, 1], ['house', 6.4, 7, 2], ['house', -0.4, 9.2, 2], ['house', 10.6, 8, 1], ['house', -7, 9.4, 0], ['house', 1.4, -9.8, 1], ['house', -3.6, -10, 2], ['house', 11.2, -9, 0], ['house', 15.2, -6.6, 2], ['house', 4.4, 10.8, 1], ['house', -12, 8, 2], ['mill', -3.6, 12.2], ['storehouse', 9.2, 12], ['house', 14.6, 9.8, 0], ['house', 15.8, -1.2, 1], ['house', 6.8, -12.8, 2], ['house', -15.8, -9.2, 1], ['house', -15, 6.4, 0]]) put(t, l, w, { look });
+  const F = [[-11.4, 12], [-15.4, 11.4], [-14.6, -13], [13.8, 13]].map(([l, w]) => put('farm', l, w, { r: 3 })).filter(Boolean); for (const f of F) { f.amount = f.def.food * 0.8; for (let k = 0; k < 3; k++) { const u = g.addUnit('villager', 0, f.x - 1 + k, f.y + 0.6 - (k % 2)); g.cmdGather([u], f); } }
+  for (const [n, l, w] of [['well', 3.4, 2.6], ['well', -5.8, 3.4], ['pots', 4.2, 3], ['wares1', 9.8, 3.4], ['wares2', 4.9, 3.5], ['wares3', 6, 4.2], ['cart', -1, 4.2], ['haystack', -5.6, 12], ['cow', -8.6, 12], ['cow2', 2.2, 8], ['woodpile', 7.4, 10.2], ['peacocks', 3.2, -6.4], ['banana', 0.6, 6.6], ['banana', 8.6, 8.8], ['lamp', 2.8, 0.4], ['bed', -5, 8]]) K.decor(n, l, w);
+  await K.trees([['mango_1', 3.4, -4.6], ['neem_1', -5.4, -8], ['coconut_1', 9.4, -5.6], ['coconut_2', 0.6, 7.6], ['bananas_1', -9.4, 7.6], ['bananas_2', 12.8, 1], ['coconut_3', -12.8, 4.4], ['ashoka_1', 3.6, -1.2], ['ashoka_2', 4.2, 0], ['peepal_1', -5.6, 1.8], ['areca_1', 8.6, 5], ['jackfruit_1', 13.4, -12]]);
+  const L = ['food', 'wood', 'stone', 'gold']; K.stroll([[-13, 5.8], [-7, 7.4], [-1, 7.8], [4.4, 8.6], [8.4, 9.8]], 11, 'villager', L[0]); K.stroll([[-5.6, 5], [-1, 4], [3.4, 3.9], [5.2, -1], [5, -5]], 11, ['villagerw', 'villager'].filter((t) => t in K.U), L[1]); K.stroll([[13, -6.2], [9, -1.2], [4.6, 4.4]], 8, 'villager', L[2]); K.stroll([[-6, -9], [-6, -3.4], [-6, 1], [-3.6, 4]], 8, 'villager', L[0]); K.stroll([[3.6, -7.4], [8.8, -10.6], [13, -6.6]], 6, 'villager'); K.stroll([[9.6, 5.6], [11.6, 6.2], [12.4, 11]], 6, 'villager', L[1]);
+  K.stroll([[-9, -0.6], [-7, 2.2], [-2, 4.6], [4, 4.6], [9.6, -0.6]], 4, ['rajput', 'horseman']); K.stroll([[2.8, 1.6], [3, 4.2], [8, 4.6]], 5, ['guardsman', 'spearman']);
+  K.camera([[-1, 1.68, -0.3, -0.1], [4, 1.68, -0.3, -0.1]]);
+ 
+  return got;
+} };
