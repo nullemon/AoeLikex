@@ -41,7 +41,7 @@ import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, lo
 import { howto } from './howto.js';
 import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
-import { FirstSteps } from './firststeps.js';
+import { FirstSteps } from './firststeps.js'; import { rouse } from './alive.js';
 import { giveUp, forget } from './giveup.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
@@ -388,7 +388,7 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game === g) this.cover(false); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game !== g) return; this.cover(false); if (!g.mission && !this.fromSave) rouse(this, g); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
     if (!this.paused && !g.over) {
       this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
