@@ -24,8 +24,8 @@ export class FirstSteps {
   offer() {
     if (get(KEY) || get('age-of-india-land') || AUTOS.some(look) || CAMPAIGNS.some(winsOf)) return;
     const at = $('rivals'), s = this.slip = document.createElement('div'); if (!at) return; s.id = 'first-offer'; const p = document.createElement('p'); p.textContent = 'New to the game? A short calm match shows how to play, one step at a time.';
-    s.append(p, button('Play your first steps', () => this.play()), button('Later', () => { keep(KEY, 'later'); s.remove(); this.slip = null; }));
-    const put = () => { if (this.slip && this.slip.parentNode !== at) at.append(this.slip); }; put(); new MutationObserver(put).observe(at, { childList: true }); // the panel is written anew at every choice
+    s.append(p, button('Play your first steps', () => this.play(), 'primary'), button('Later', () => { keep(KEY, 'later'); s.remove(); this.slip = null; }));
+    const put = () => { if (this.slip && this.slip.parentNode !== at) at.prepend(this.slip); }; put(); new MutationObserver(put).observe(at, { childList: true }); // the panel is written anew at every choice
   }
   // From the last page to the board that was pressed there.
   arrive() {

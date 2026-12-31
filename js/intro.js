@@ -28,6 +28,7 @@ export class Intro {
   play(first = false) { return this.on ||= this.show(first).catch((e) => { console.warn('intro', e); document.getElementById('intro')?.remove(); this.app.music.want = null; this.begin(); }).finally(() => { this.on = null; }); }
 
   async show(first) {
+    this.soon = null;
     const { app } = this, sheet = document.createElement('div'), film = document.createElement('video'), line = document.createElement('p'), small = navigator.connection?.saveData || Math.min(innerWidth, innerHeight) < 600 || Math.min(innerWidth, innerHeight) * devicePixelRatio < 800;      // phones and small windows
     sheet.id = 'intro'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', this.name); sheet.tabIndex = -1;
     sheet.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#000;opacity:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:0';
@@ -52,7 +53,7 @@ export class Intro {
     const away = () => { if (document.hidden) film.pause(); else if (running && !film.ended) start(); };
     sheet.addEventListener('click', press); window.addEventListener('keydown', press, true); document.addEventListener('visibilitychange', away);
     film.addEventListener('playing', () => { clearTimeout(late); running = true; film.style.opacity = 1; }); film.addEventListener('ended', () => end('ended')); film.addEventListener('error', () => end('error')); film.lastChild.addEventListener('error', () => end('no film'));
-    film.addEventListener('waiting', () => { clearTimeout(late); late = setTimeout(() => end('late'), PATIENCE); }); film.addEventListener('timeupdate', () => clearTimeout(late));
+    film.addEventListener('waiting', () => { clearTimeout(late); late = setTimeout(() => end('late'), PATIENCE); }); film.addEventListener('timeupdate', () => { clearTimeout(late); if (!this.soon && film.currentTime > 2 && app.audio.ctx && !app.music.silent) this.soon = app.music.load(app.music.file('title')); }); // the music of the start screen is there when the film ends: no silence between them
     if (!first) app.audio.start(); start();
     this.last = await over; if (running && this.reel === FILM) try { localStorage.setItem(SEEN, '1'); } catch (e) { /* storage unavailable */ }
     clearTimeout(late); window.removeEventListener('keydown', press, true); document.removeEventListener('visibilitychange', away); sheet.removeEventListener('click', press); say('');
