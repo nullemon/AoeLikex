@@ -18,7 +18,7 @@ def build(C,pose_,gaze=(-.55,-3.,1.50),strands=1.,hit=None):
         for S in 'lr':
             e,h=J(S+'-elbow'),J(S+'-hand'); u=(h-e)/np.linalg.norm(h-e); a=(R-e)@u; l=np.linalg.norm(h-e); ok=(a>0)&(a<l*.96)&(np.linalg.norm(R-e-a[:,None]*u,axis=1)<.07); w=ok*(.35+.65*(R[:,1]>(e+a[:,None]*u)[:,1])); e2,h2=B['lowerarm01.'+S.upper()],B['wrist.'+S.upper()]; u2=(h2-e2)/np.linalg.norm(h2-e2); r,n,q_=hair.sample(D,w,int(2100*strands),rng); comb=np.tile(u2,(len(r),1))+rng.normal(0,.25,(len(r),3)); Q=hair.grow(r,n,hair.norm(comb),rng.uniform(.006,.015,len(r)),rng,8,.22,.05,.3); hair.curves('arm_'+S,Q,.000045,g2 if S=='q' else g1)
     skin.sweat(D,L,M,C.get('sweat',260))
-    tm=fabric.cotton('turban_cloth',C['turban_col'],pattern=fabric.border(col=(.50,.33,.12),hi=.16,edge=.016,wide=.010,one=True),dust=.14,trans=.14,sheen=.08,crease=.2); fabric.turban(D[2],L,M,C.get('turban',{}),tm)
+    tm=fabric.cotton('turban_cloth',C['turban_col'],pattern=fabric.border(col=(.50,.33,.12),hi=.16,edge=.016,wide=.010,one=True),dust=.14,trans=.14,sheen=.08,crease=.2); fabric.turban(D[2],L,M,C.get('turban',{}),tm); [bpy.data.objects.remove(o) for o in list(bpy.context.scene.objects) if o.name.split('.')[0]=='fan']
     # waist: cloth wound about the hips, a sash over it
     pel=B['spine05']; zw=float(pel[2])+.03; X=D[0]; sec=X[(np.abs(X[:,2]-zw)<.02)&(np.abs(X[:,0])<.24)]; cx=sec[:,:2].mean(0); zs=X[(np.abs(X[:,0])<.25)&(X[:,2]>zw-.3)&(X[:,2]<zw+.2)]
     n=720; h=cloth.ring(cloth.hull(sec[:,:2]),n)

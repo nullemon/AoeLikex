@@ -62,8 +62,14 @@ def face_hair(D,info,M,cfg,seed=1):
     m=cfg.get('moustache')
     if m:
         top=np.interp(ax,[0,.008,.016,.026,.034],[.0135,.0145,.0135,.006,-.004]); bot=np.interp(ax,[0,.012,.024,.034],[.0055,.0058,.0025,-.007]); mk=near*(dy<.04)*sm(top-dz,-.0015,.003)*sm(dz-bot,-.0015,.002)*sm(.036-ax,0,.004)
+        lie=.62
+        if m.get('onlip',True):      # only on the skin of the upper lip: not on the nose (all that stands farther forward than the lip) and not on its underside
+            gx=np.linspace(0,.036,13); fr=[]
+            for g in gx: k=(np.abs(ax-g)<.0022)&(np.abs(dz+.003)<.0015)&(dy<.055); fr.append(dy[k].min() if k.any() else np.nan)
+            fr=np.array(fr); w=~np.isnan(fr); fr=np.interp(gx,gx[w],fr[w]); RN=N@H
+            top=np.interp(ax,[0,.008,.016,.026,.034],[.0085,.0095,.0105,.006,-.003]); bot=np.interp(ax,[0,.012,.024,.034],[-.0015,-.0015,-.003,-.009]); mk=near*(dy<.042)*sm(top-dz,-.001,.002)*sm(dz-bot,-.0015,.002)*sm(.036-ax,0,.004)*sm(dy-np.interp(ax,gx,fr),-.0022,-.0004)*sm(RN[:,2],-.50,-.25); lie=.95
         r,n,q=sample(D,mk,m.get('n',3800),rng); a=np.abs(q[:,0]); s=np.where(np.abs(q[:,0])<.0012,rng.choice([-1,1],len(q)),np.sign(q[:,0])); o=sm(a,.0,.03)
-        comb=norm(np.c_[s*(.62+.5*o),-.18+.62*o,-.70+m.get('up',.45)*o])@H.T; ln=np.interp(a,[0,.012,.03],[.015,.022,m.get('len',.034)])*rng.uniform(.65,1.12,len(q))
+        comb=norm(np.c_[s*(lie+.5*o),-.18+.62*o,-.70+m.get('up',.45)*o])@H.T; ln=np.interp(a,[0,.012,.03],[.015 if lie<.7 else .0105,.022 if lie<.7 else .018,m.get('len',.034)])*rng.uniform(.65,1.12,len(q))
         Q=grow(r,n,comb,ln,rng,14,.50,.030,.08,clump=22,clumpk=.75,settle=.9,gravity=.10)
         # the twisted ends rise
         t=np.linspace(0,1,14); rise=(t**2.2)[None,:]*(o*ln*m.get('twist',.55))[:,None]; Q=Q+rise[...,None]*(np.array([0,0,1.])@H.T); lay('moust',Q,rng.uniform(.00004,.000062,len(q)),r,grey*(.35+.5*rng.random(len(q))))
