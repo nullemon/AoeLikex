@@ -105,7 +105,36 @@ Measured: 74.7 s, -16.9 LUFS, peak -2.4 dB, sides -6 dB, no standstill, no black
 
 ---
 
-## Film 3: gameplay, with the ten corrections, 1 minute 36 seconds (`docs/trailers/gameplay.mp4`, 1920x1080, 60 pictures a second)
+## Film 3: gameplay, FINAL, 1 minute 36 seconds (`docs/trailers/gameplay.mp4`, 1920x1080, 60 pictures a second, 65 MB)
+
+**Ready for Steam.** Every scene filmed again in Version 116, with the new wall.
+
+### What was asked for the last filming
+| | |
+|---|---|
+| New wall, nearer at the breach | **Done.** 1:04 to 1:17 at 3 times: cracks, the piece bulges and breaks at 1:07.6, the men climb over the heap. No flame on brick |
+| Music never under -30 dB | **Done.** At the soft places the last note rings on (`carry.py`: only its own fading echo is added, the piece is unchanged). Under -30 dB only beneath the closing title, from 1:32 |
+| Wagons out of the town | **Done** |
+| Line, guns, breach, hall at the nearest view | **Done**, all at 3 times. The town is wide for about 1.5 s, then the view goes to the soldiers on the square |
+| Ordering soldiers with one picture and a number | **Done**, 0:21 |
+
+### Found and mended before the push
+- Three men stood inside the standing wall beside the breach. They are now kept to the gaps.
+- Horses and a woman with a basket stood in the burning hall. Everybody now steps back two seconds before it falls, and nobody goes in afterwards. No villagers near it.
+- A whole field of dead lay before the hall. Most of the older dead are taken away.
+
+### The twelve questions
+Measured: 96.0 s, -17.0 LUFS, peak -1.7 dB, sides -6 dB, no black, no jumps in the sound. It stands still only in the closing title (1:33). All 20 sheets looked at, breach and hall also at full size.
+1 yes, in the defence and the breach. 2 none; an empty cart without animals stands behind the hall. 3 rings and life bars where men are chosen, as in the game; the red flag at 0:23 and 0:50 marks the gathering place. 4 no flame on the wall; the hall burns after its fall. 5 **not everywhere:** 0:12 to 0:21 shows the town at 1.9 times, 0:26 to 0:42 the defence at 2.55, 1:00 the riders at 2.4. 6 crowded in the breach (1:10 to 1:16) and in the line at 0:45. 7 sounds ring on over the cuts (measured, not heard). 8 one piece, `credits`, with one jump at 1:28. 9 only names of buildings and the title. 10 yes, 116. 11 0:04 to 0:07, the woodcutters are half hidden by the trees. 12 from 0:26 on yes, before that calmer.
+
+### Arranged for the camera
+A real match, played on with mouse and keys. The hall's fall is set to one moment; weather, hint line and messages are off; caravans are out, and rams, stone throwers and guns are out of the line, the town and the hall. 1:00 is the battle of Palkhed with Bajirao.
+
+**For the main thread:** the damaged royal hall of the last age is still too bright, almost white (1:22 to 1:26).
+
+---
+
+## Before that: gameplay with the ten corrections, Version 113
 
 Filmed in Version 113. **It is not final: the wall scene (1:04 to 1:17) still shows the old wall, with flames on brick, to hold the place.** The new wall is not in the game yet. When it is, I film these 13 seconds again; nothing else has to change.
 
