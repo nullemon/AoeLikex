@@ -2,18 +2,22 @@
   python sand.py draw <first> <last> <folder> [width 1280] [samples 24] [step]    the pictures in Cycles; a picture that exists is kept
   python sand.py join <folder> <picture of scene 1, or -> <out folder>             what stands behind the drum: that picture, into which the film melts, or the night
   python sand.py sound <the wav of sound.py> <out.wav>                              adds the soft tap and the patter of the grains
+  python sand.py fit <picture of scene 1> <its lens> x,y x,y ...                    the last camera, fitted to the edge of the skin in that picture: put what it prints into END
 0.2 s a soft tap: the grains hop to the nearest still line of the skin (rings). 2.0 s a blow: they leap and land as a sixteenfold sound figure (Bessel functions, a round skin) with the name in it. 4.0 s the great blow: all fly up, the camera sinks to the side.
 Lengths: the radius of the drum is 1.
 THE END IS EASY TO CHANGE: END is the last camera (el: angle above the skin, d: distance, yaw/pit/rol: turned aside, up, tilted). Only pictures 95 to 143 depend on it. With a picture of scene 1 for `join` the film melts into it; END must then be fitted to the rim of the drum in that picture. With - in its place it ends on our one drum before the night."""
 import sys,os,math,time,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); FPS=24; NAME=(('KANG',.205,.150),('WAY',.205,-.115),('GAMES',.115,-.315)); BLOW=(.2,2.,4.); G=5.; RG=.0027; N=140000
-END=dict(el=.205,d=2.86,yaw=0.,pit=.092,rol=0.); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.); LENS=42
+END=dict(el=.395057,d=3.043278,yaw=-.055061,pit=.139697,rol=.017255,lens=29.); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.,lens=42.)
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(np.clip(x,0,1))
 # ---- the camera: one move, it creeps nearer and then sinks
 def cam(t):
-    a=ease((t-3.95)/1.85); p={k:TOP[k]*(1-a)+END[k]*a for k in TOP}; p['d']-=.30*min(1,t/4.4)*(1-a); el,d=p['el'],p['d']
+    a=ease((t-3.95)/1.85); return place({k:TOP[k]*(1-a)+END[k]*a-(k=='d')*.30*min(1,t/4.4)*(1-a) for k in TOP})
+def place(p):
+    """place, right, up, forward and lens of a camera"""
+    el,d=p['el'],p['d']
     C=np.array([0,-math.cos(el)*d,math.sin(el)*d]); f=-C/d; r=np.array([1.,0,0]); u=np.cross(r,f); y,q,o=p['yaw'],p['pit'],p['rol']
-    f1=f*math.cos(y)+r*math.sin(y); r1=np.cross(f1,u); f2=f1*math.cos(q)+u*math.sin(q); u2=np.cross(r1,f2); r3=r1*math.cos(o)+u2*math.sin(o); return C,r3,np.cross(r3,f2),f2
+    f1=f*math.cos(y)+r*math.sin(y); r1=np.cross(f1,u); f2=f1*math.cos(q)+u*math.sin(q); u2=np.cross(r1,f2); r3=r1*math.cos(o)+u2*math.sin(o); return C,r3,np.cross(r3,f2),f2,p['lens']/36
 # ---- the skin
 def skin(r,a,t):
     """height of the trembling skin"""
@@ -121,13 +125,14 @@ def draw(a,b,out,W=1280,spp=24,step=1):
     torch=lamp('torch',(-3.2,-.9,1.42),2100,(1,.60,.31),.10); second=lamp('second',(2.2,2.4,2.6),230,(1,.42,.17),.5); front=lamp('front',(-1.9,-3.2,1.3),0,(1,.72,.48),.4)
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.10,.16,.30,1); w.node_tree.nodes['Background'].inputs[1].default_value=.02
     # camera with its movement written picture by picture
-    c=bpy.data.cameras.new('c'); co_=new('c',c); c.lens=LENS; c.clip_start=.02; sc.camera=co_; co_.rotation_mode='QUATERNION'; last=None
+    c=bpy.data.cameras.new('c'); co_=new('c',c); c.clip_start=.02; sc.camera=co_; co_.rotation_mode='QUATERNION'; last=None
     for i in range(-1,146):
-        C,r,u,f=cam(i/FPS); co_.location=C; q_=Matrix(np.c_[r,u,-f].tolist()).to_quaternion()
+        C,r,u,f,F=cam(i/FPS); c.lens=F*36; c.keyframe_insert('lens',frame=i); co_.location=C; q_=Matrix(np.c_[r,u,-f].tolist()).to_quaternion()
         if last and q_.dot(last)<0: q_.negate()
         last=q_.copy(); co_.rotation_quaternion=q_; [co_.keyframe_insert(k,frame=i) for k in ('location','rotation_quaternion')]
-    for fc in co_.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
-        for p in fc.keyframe_points: p.interpolation='LINEAR'
+    for o in (co_,c):
+        for fc in o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
+            for p in fc.keyframe_points: p.interpolation='LINEAR'
     c.dof.use_dof=True
     # the grains: a cloud of small balls that know their speed (for real motion blur)
     S=Sand(); pc=bpy.data.pointclouds.new('sand'); pc.resize(N); so=new('sand',pc); pc.materials.append(sa.m); [pc.attributes.new(n,k,'POINT') for n,k in (('velocity','FLOAT_VECTOR'),('tint','FLOAT_COLOR'),('hot','FLOAT')) if n not in pc.attributes]
@@ -142,27 +147,32 @@ def draw(a,b,out,W=1280,spp=24,step=1):
         t0=time.time(); t=i/FPS; P,hot=S.at(t); e=.25/FPS; V=(S.at(t+e)[0]-S.at(t-e)[0])/(2*e); pc.attributes['position'].data.foreach_set('vector',P.astype(np.float32).ravel()); pc.attributes['radius'].data.foreach_set('value',S.big(t).astype(np.float32)); pc.attributes['velocity'].data.foreach_set('vector',V.astype(np.float32).ravel()); pc.attributes['hot'].data.foreach_set('value',(hot*1.5).astype(np.float32)); pc.update_tag()
         X=base.copy(); X[:,2]+=skin(br,ba,t)*(RR.ravel()<.99); sk.data.vertices.foreach_set('co',X.astype(np.float32).ravel()); sk.data.update()
         q=float(ease((t-4.05)/1.5)); fl=.030*math.sin(t*7.1)+.022*math.sin(t*12.3+1)+.012*math.sin(t*23.7+2)
-        torch.energy=2100*(1+fl)*(1-.35*q); front.energy=130*q; second.energy=230*(1-.8*q); pale.outputs[0].default_value=q; gone.outputs[0].default_value=float(ease((t-4.05)/.6)); ge_.hide_render=t>4.75
-        C,_,_,f=cam(t); c.dof.focus_distance=float(np.dot(-C,f))*(1-q)+float(np.dot(np.array([-.1,-.45,0])-C,f))*q
+        torch.energy=2100*(1+fl)*(1-.55*q); front.energy=80*q; second.energy=230*(1-.8*q); pale.outputs[0].default_value=q; gone.outputs[0].default_value=float(ease((t-4.05)/.6)); ge_.hide_render=t>4.75
+        C,_,_,f,_=cam(t); c.dof.focus_distance=float(np.dot(-C,f))*(1-q)+float(np.dot(np.array([-.1,-.45,0])-C,f))*q
         c.dof.aperture_fstop=.55*(1-q)+.42*q; sc.frame_set(i); sc.render.filepath=o+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',i,round(time.time()-t0,1),flush=True)
 def join(src,still,out):
     from PIL import Image,ImageDraw,ImageFilter; from scipy.ndimage import map_coordinates; from scipy.spatial import ConvexHull
-    os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE=cam(143/FPS); F=LENS/36; D=6.5      # the still stands as a wide picture behind the drum, square to the last camera
+    os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE,FE=cam(143/FPS); D=END['d']+1.7      # the still stands as a wide picture behind the drum, square to the last camera
     A=np.linspace(0,2*math.pi,240,endpoint=False); ring=lambda R,z: np.c_[R*np.cos(A),R*np.sin(A),0*A+z]
     def shape(c,w,h,X,low=False):      # where the drum stands in the picture
-        C,r,u,f=c; q=X-C; z=q@f; q=q[z>.05]; z=z[z>.05]; p=np.c_[w/2+w*F*(q@r)/z,h/2-w*F*(q@u)/z]; p=p[ConvexHull(p).vertices]; p=np.r_[p,p+[0,2*h]] if low else p; p=p[ConvexHull(p).vertices]*4; m=Image.new('L',(w*4,h*4),0); ImageDraw.Draw(m).polygon([tuple(x) for x in p],fill=255); return m.resize((w,h),Image.LANCZOS)
+        C,r,u,f,F=c; q=X-C; z=q@f; q=q[z>.05]; z=z[z>.05]; p=np.c_[w/2+w*F*(q@r)/z,h/2-w*F*(q@u)/z]; p=p[ConvexHull(p).vertices]; p=np.r_[p,p+[0,2*h]] if low else p; p=p[ConvexHull(p).vertices]*4; m=Image.new('L',(w*4,h*4),0); ImageDraw.Draw(m).polygon([tuple(x) for x in p],fill=255); return m.resize((w,h),Image.LANCZOS)
     S=None
     for i in range(144):
         p=os.path.join(src,'%04d.png'%i)
         if not os.path.exists(p): continue
-        I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f=c; a=float(ease((i/FPS-5.10)/.55)); J=I
+        I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.10)/.55)); J=I
         if S0 is None:
             y=-(np.arange(h)+.5-h/2)/(w*F); up=f[2]+y*u[2]; g=np.interp(up/np.hypot(1,y),[-.02,.03,.12,.35],[0,.35,1,.75])*float(ease((i/FPS-4.5)/.9)); bg=np.repeat((g[:,None]*np.array([.060,.074,.108]))[:,None],w,1); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/500)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m)); Image.fromarray((np.clip(J+(np.random.default_rng(i).random(J.shape)-.5)/255,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i)); continue
         if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.03,-.01),True).filter(ImageFilter.GaussianBlur(w/320)),float)/255; edge=np.clip(np.minimum(np.arange(w),np.arange(w)[::-1])/(.10*w),0,1); B=S*(1-own[...,None])*edge[None,:,None]      # without its own near drum
         if a>0:
-            x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*F+w/2-.5; py=-(X@uE)/D*w*F+h/2-.5
+            x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*FE+w/2-.5; py=-(X@uE)/D*w*FE+h/2-.5
             bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='constant') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
         e=float(ease((i/FPS-5.42)/(143/FPS-5.42))); J=J*(1-e)+S*e; Image.fromarray((np.clip(J,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i))
+def fit(picture,lens,*points):
+    """END out of a picture of scene 1: the lens of its camera and some 15 points x,y all round the edge of the skin, in the picture's own pixels. Writes fit.jpg to look at."""
+    from scipy.optimize import least_squares; from PIL import Image,ImageDraw; I=Image.open(picture).convert('RGB'); w,h=I.size; P=np.array([[float(x) for x in q.split(',')] for q in points]); A=np.linspace(0,2*math.pi,720,endpoint=False); K=np.c_[np.cos(A),np.sin(A),0*A]; n=('el','d','yaw','pit','rol')
+    def rim(v): C,r,u,f,F=place({**dict(zip(n,v)),'lens':float(lens)}); q=K-C; z=q@f; return np.c_[w/2+w*F*(q@r)/z,h/2-w*F*(q@u)/z]
+    s=min((least_squares(lambda v:np.sqrt(((P[:,None]-rim(v)[None])**2).sum(2)).min(1),[e,d,0,.1,k]) for e in (.2,.5,.8) for d in (2.5,3.5,5) for k in (-.15,.15)),key=lambda s:s.cost); print('END=dict('+','.join('%s=%.6f'%q for q in zip(n,s.x))+',lens=%s)'%lens,'mean error %.1f pixels of %d'%(np.sqrt((s.fun**2).mean()),w)); ImageDraw.Draw(I).line([tuple(q) for q in rim(s.x)],fill=(0,255,0),width=2); I.save('fit.jpg')
 def sound(src,out):
     """on the six seconds of sound.py: the soft tap at 0.2 s (its own blow at 2.0 s, softer and darker) and the patter of the sand, one tiny click for each grain that lands"""
     import wave; from scipy.signal import butter,sosfilt
@@ -175,4 +185,4 @@ def sound(src,out):
 if __name__=='__main__':
     v=sys.argv[2:]
     if sys.argv[1]=='draw': draw(int(v[0]),int(v[1]),v[2],*(int(x) for x in v[3:]))
-    else: dict(join=join,sound=sound)[sys.argv[1]](*v)
+    else: dict(join=join,sound=sound,fit=fit)[sys.argv[1]](*v)
