@@ -43,3 +43,5 @@ In film 4 (arrow) the front row of the enemy stands near and plain from about 4.
 
 ## 31 December, 00:55 UTC: the recipe for the new men is here
 `tools/film/men/HOW.md` (scripts, the CC0 base, licences) and what comes out: `docs/trailers/stills/new-man.jpg`. **This is the level.** Build him with `stage1.py`, `stage2.py`, `render.py` as written there; the finished .blend files are too big for the branch. Then make the ten men of the volley, each a man of his own (`men.py`), then the wall. The main thread's helper is building the spearman and the warrior queen the same way; they come into the same folder.
+
+**31 December, 08:45 UTC: ORDER 27 IS WITHDRAWN BY THE OWNER ("no dont add it"). No warrior queen in the trailer; do not build, draw or film her.**
