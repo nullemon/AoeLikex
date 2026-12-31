@@ -22,7 +22,7 @@ def picture(k,w,spp,path):
         a=t-CUT['C']; u=a/3.4; m=2.3*(1-math.exp(-a/1.9))/(1-math.exp(-2.3/1.9))*.84; st=ease((a-1.9)/.5); lamp(-.05+.12*u,.80,.86,34*flick(t))      # m: they run at each other and hold where they meet
         prop('fort',1.44,G,.09,1.75); prop('tree1',-1.12,G,.08,.92,tilt=wob(.006,.4)); prop('moon',.30,.985,.06,.24,tilt=.12*t); [prop('bird',-.75+.30*i+.12*a+.05*(i%2),1.10+.05*math.sin(i*2.2)-.05*i,.03,.085,tilt=.10*math.sin(t*9+i)) for i in range(3)]
         ele(-.66+.10*a,.025,0.,1.06); ele(-1.52+.10*a,.035,.37,1.02)
-        for i in range(4): x=-.18+.150*i+.08*m-(i%2)*.02; puppet('spear_red',x+st*.012*math.sin(t*15+i*2),G,.018+.004*i,False,1.12,walk=t*1.25*(1-.75*st)+i*.29,amp=.30,rock=.045*math.sin(2*math.pi*t*1.25+i*1.8)+.05*st*math.sin(t*15+i*2),bob=.010*abs(math.sin(2*math.pi*(t*1.25+i*.29))))
+        for i in range(3): x=-.24+.255*i+.08*m; puppet('spear_red',x+st*.012*math.sin(t*15+i*2),G,.018+.004*i,False,1.12,walk=t*1.25*(1-.75*st)+i*.29,amp=.30,rock=.045*math.sin(2*math.pi*t*1.25+i*1.8)+.05*st*math.sin(t*15+i*2),bob=.010*abs(math.sin(2*math.pi*(t*1.25+i*.29))))
         for i in range(5): x=1.04+.36*i-.17*m; e=puppet('horse_blue',x,G+.018,.020+.005*i,True,1.0,walk=t*1.7+i*.31,amp=.26,rock=.085*math.sin(2*math.pi*(t*1.7+i*.31))-(.42*st*(.75+.25*math.sin(t*6)) if i==0 else 0),bob=.028*math.sin(2*math.pi*(t*1.7+i*.31)+1.2)+(.05*st if i==0 else 0))
         for i in range(22):      # two volleys of arrows
             q=(a-.35-(i%11)*.035-(1.25 if i>10 else 0))/1.05
@@ -46,7 +46,7 @@ def picture(k,w,spp,path):
 def card(name,k,w,spp,path):
     """a word card, 45 pictures: the panel falls into the light, puppets of the game run past below it"""
     t=k/FPS; n=int(name[4:]); bpy.ops.wm.read_factory_settings(use_empty=True); import stage as S; S._mats.clear(); sc=setup(w,spp,k); stage(n+t*1.3); d=1 if n%2 else -1; z=kf(t,[(0,2.35),(.20,1.50),(.29,1.53),(.40,1.50)]); G=.17
-    lamp(.25*d*(t-.7),.95,.88,kf(t,[(0,40),(.2,50),(.3,92),(.8,64)])*flick(t+n)); prop(name,0,z,.02,1.78,tilt=.012*d*math.sin(t*6)*math.exp(-t*1.5),hang=True); prop('ground',0,G-.045,.012,3.9); u=['horse_red','elephant_red','spear_red','horse_blue'][n-1]; sp=(.75,.20,.42,.75)[n-1]; gap=(.62,.98,.24,.62)[n-1]
+    lamp(.25*d*(t-.7),.95,.88,kf(t,[(0,40),(.2,50),(.3,92),(.8,64)])*flick(t+n)); prop(name,0,z,.02,1.78,tilt=.012*d*math.sin(t*6)*math.exp(-t*1.5),hang=True); prop('ground',0,G-.045,.012,3.9); u=['horse_red','elephant_red','spear_red','horse_blue'][n-1]; sp=(.75,.20,.42,.75)[n-1]; gap=(.62,.98,.30,.62)[n-1]
     for i in range(9): x=-1.75+gap*i+sp*(t-.4); ph=t*(1.7,.62,1.25,1.7)[n-1]+i*.31; puppet(u,x*d,G+(.018 if 'horse' in u else 0),.03+.004*(i%3),d<0,(.62,.50,.80,.62)[n-1],walk=ph,amp=.26,rock=.06*math.sin(2*math.pi*ph),bob=.012*math.sin(2*math.pi*ph+1.2))
     camera((0,-2.62+.10*t,.90),(0,0,.89),40); sc.render.image_settings.file_format='PNG'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',name,k,round(time.time()-T,1),flush=True)
 if __name__=='__main__':
