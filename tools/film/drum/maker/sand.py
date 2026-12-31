@@ -157,6 +157,16 @@ def behind(S,own):
         if top[x]<h: y=max(0,top[x]-3); n=h-top[x]; B[top[x]:,x]=S[np.maximum(y-np.arange(n),max(0,y-int(.05*h))),x]
     for s,y0 in ((w/500,.01),(w/120,.05)): q=gaussian_filter1d(B,s,axis=1); k=np.clip((np.arange(h)[:,None]-top[None]-y0*h)/(.03*h),0,1)[...,None]; B=B*(1-k)+q*k
     return B
+def calm(I,m,t):
+    """the dark ground beside the drum without the squarish blotches of its pattern: only slow light and dark is left. m: where the drum is; flying grains (bright) are left alone"""
+    k=1-float(ease((t-4.05)/.35))
+    if k<=0: return I
+    from scipy.ndimage import gaussian_filter; w=I.shape[1]; free=((I.max(-1)<.30)&(m<.004)).astype(float); out=I.copy(); n=lambda s: np.maximum(gaussian_filter(free,s),1e-4); a,b=n(w/420),n(w/13); e=gaussian_filter(1-(m<.004).astype(float),w/300)
+    for c in range(3): q=I[...,c]*free; out[...,c]+=k*free*np.clip(1-2*e,0,1)*(gaussian_filter(q,w/13)/b-gaussian_filter(q,w/420)/a)
+    return out
+def grain(J,i):
+    """a trace of film grain, so that dark places do not break up into squares when the film is packed; it fades before the last picture, which stays exactly the picture of scene 1"""
+    from scipy.ndimage import gaussian_filter; n=gaussian_filter(np.random.default_rng(1000+i).normal(size=J.shape[:2]),.6); return J+(n/n.std()*.0060*(1-float(ease((i-134)/9))))[...,None]
 def join(src,still,out):
     from PIL import Image,ImageDraw,ImageFilter; from scipy.ndimage import map_coordinates; from scipy.spatial import ConvexHull
     os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE,FE=cam(143/FPS); D=END['d']+1.7      # the still stands as a wide picture behind the drum, square to the last camera
@@ -167,14 +177,14 @@ def join(src,still,out):
     for i in range(144):
         p=os.path.join(src,'%04d.png'%i)
         if not os.path.exists(p): continue
-        I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.02)/.60)); J=I
+        I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.02)/.60)); I=calm(I,np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.075,-.074),ring(1.0,-.1),ring(1.1,-.8)]),float)/255,i/FPS); J=I
         if S0 is None:
             y=-(np.arange(h)+.5-h/2)/(w*F); up=f[2]+y*u[2]; g=np.interp(up/np.hypot(1,y),[-.02,.03,.12,.35],[0,.35,1,.75])*float(ease((i/FPS-4.5)/.9)); bg=np.repeat((g[:,None]*np.array([.060,.074,.108]))[:,None],w,1); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/500)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m)); Image.fromarray((np.clip(J+(np.random.default_rng(i).random(J.shape)-.5)/255,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i)); continue
         if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.085,-.012),True).filter(ImageFilter.GaussianBlur(w/640)),float)/255; B=behind(S,own>.02); B=B*own[...,None]+S*(1-own[...,None])      # without its own near drum: what stands above its edge goes on behind it
         if a>0:
             x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*FE+w/2-.5; py=-(X@uE)/D*w*FE+h/2-.5
             bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='nearest') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
-        e=float(ease((i/FPS-5.42)/(143/FPS-5.42))); J=J*(1-e)+S*e; Image.fromarray((np.clip(J,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i))
+        e=float(ease((i/FPS-5.42)/(143/FPS-5.42))); J=grain(J*(1-e)+S*e,i); Image.fromarray((np.clip(J,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i))
 def fit(picture,lens,*points):
     """END out of a picture of scene 1: the lens of its camera and some 15 points x,y all round the edge of the skin, in the picture's own pixels. Writes fit.jpg to look at."""
     from scipy.optimize import least_squares; from PIL import Image,ImageDraw; I=Image.open(picture).convert('RGB'); w,h=I.size; P=np.array([[float(x) for x in q.split(',')] for q in points]); A=np.linspace(0,2*math.pi,720,endpoint=False); K=np.c_[np.cos(A),np.sin(A),0*A]; n=('el','d','yaw','pit','rol')
