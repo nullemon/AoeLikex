@@ -30,7 +30,7 @@ def shield(m):
     N=_nt(m); P=N.add('ShaderNodeTexCoord').outputs[3]; sc=None
     for k,(r,x) in enumerate((((1,16,1),0),((14,1.5,1),1),((9,12,1),2))):
         w=N.add('ShaderNodeMapping',{'Vector':P,'Rotation':(0,0,.6*k+.3),'Scale':r}); q=N.noise(w,9+3*k,2,.4); l=N.rng(N.math('ABSOLUTE',N.math('SUBTRACT',q,.5)),0,.012,1,0,True); l=N.math('MULTIPLY',l,N.rng(N.noise(P,7+k,3,.6),.50,.60)); sc=l if sc is None else N.math('MAXIMUM',sc,l)
-    s=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs; rad=N.math('SQRT',N.math('ADD',N.math('MULTIPLY',s[0],s[0]),N.math('MULTIPLY',s[1],s[1]))); rim=N.math('MULTIPLY',N.rng(rad,.235,.283,0,1),N.rng(N.noise(P,22,4,.6),.40,.60)); du=N.rng(N.noise(P,11,6,.7),.42,.66,0,.60); over(N,lambda c: N.mix(N.math('MULTIPLY',N.math('MAXIMUM',sc,N.math('MULTIPLY',rim,.8)),.75),N.mix(du,c,(.19,.125,.075)),(.31,.205,.125)))
+    s=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs; rad=N.math('SQRT',N.math('ADD',N.math('MULTIPLY',s[0],s[0]),N.math('MULTIPLY',s[1],s[1]))); rim=N.math('MULTIPLY',N.rng(rad,.235,.283,0,1),N.rng(N.noise(P,22,4,.6),.40,.60)); du=N.rng(N.noise(P,7,6,.72),.40,.72,.05,.38); over(N,lambda c: N.mix(N.math('MULTIPLY',N.math('MAXIMUM',sc,N.math('MULTIPLY',rim,.8)),.75),N.mix(du,c,(.125,.080,.048)),(.20,.125,.072)))
     for n in N.n:
         if n.type=='BSDF_PRINCIPLED': N.set(n,'Roughness',N.rng(N.noise(P,14,5,.65),.3,.7,.50,.80)); n.inputs['Coat Weight'].default_value=0.
 def sweaty(m,k=1.):

@@ -148,6 +148,7 @@ def build(strands=1.):
     for k,(da,db) in ((3,(-7.,1.2)),(5,(-6.5,-1.5)),(6,(2.2,1.9)),(7,(1.2,3.6)),(8,(2.6,2.8))):
         if k<len(COL): o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(*(U*da+V*db),0)
     for k,x,y in ((3,-1.75,2.35),(5,-.75,3.6),(0,-2.6,3.7)):      # those who are just coming through the gap when the shields meet
+        if k>=len(COL): continue
         n_,a_,b_,lag_,_d=BEHIND[k]; s_=L[n_]; pa=s_.walk.path; q=pa(37.1-lag_)+U*(a_-(pa(39.6)@U))+V*(b_-(pa(39.6)@V)); o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(x-q[0],y-q[1],0)
     hit=lambda n,t0: L[n].shield_at(t0)[:3,3]+L[n].shield_at(t0)[:3,2]*.09
     rim=lambda n,t0,q: (lambda M: M[:3,3]+M[:3,:3]@np.array([.27*math.cos(q),.27*math.sin(q),.02]))(L[n].shield_at(t0))

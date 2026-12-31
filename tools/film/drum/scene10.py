@@ -11,7 +11,7 @@ T0,T1=984/24,1055/24
 BEAR=(128.,11.); SUN=np.array([math.cos(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[1]))]); CFG=dict(sky=.55,dist=520,warm=(1.35,.80,.42),cool=(.36,.44,.57),**{'from':22.})      # the sun stands low behind the flag
 FOOT=np.array([.02,-.05,-.16]); LEN=3.98      # the cleft between two blocks into which the pole goes; how far the pole reaches above its foot
 _lift=Keys([(30,.27),(41.10,.27),(41.45,.18),(41.68,.015),(41.76,0),(50,0)]); _tilt=Keys([(30,5.5),(41.0,5.5),(41.35,5.2),(41.70,2.6),(42.05,-1.1),(42.35,.5),(42.7,0),(50,0)]); _side=Keys([(30,5),(41.2,5),(41.7,2),(42.1,-.5),(42.5,0),(50,0)])
-def wind(t): return float(np.interp(t,[0,41.3,41.8,42.3,43.3,50],[1.3,1.3,3.4,7.2,5.6,5.6]))
+def wind(t): return float(np.interp(t,[0,41.3,41.8,42.3,43.3,50],[1.3,1.3,3.4,6.6,4.9,4.9]))
 def pole(t):
     """foot, way up, how far to the top"""
     g=float(np.interp(t,[41.9,42.6],[0,1])); a=math.radians(_tilt(t)+g*.32*math.sin(t*6.1)); b=math.radians(_side(t)+g*.18*math.sin(t*4.3+1)); u=np.array([math.sin(a),math.sin(b),math.cos(a)*math.cos(b)]); u/=np.linalg.norm(u); return FOOT+u*_lift(t),u,LEN

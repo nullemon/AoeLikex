@@ -3,7 +3,7 @@ W,H: length and height; it is sewn to a sleeve round the pole. The pole's way co
 import base, bpy, math, sys, os, time, numpy as np
 from mathutils import Vector
 import common, cloth, fabric
-WL,HT=2.15,1.24; NX,NZ=107,62; COL=(.34,.024,.016)
+WL,HT=2.15,1.24; NX,NZ=107,62; COL=(.34,.024,.016); SLACK=np.array([1.,1.,.90])      # sewn to the pole a little shorter than it is: so it swells in folds
 def lattice(foot,u,top,side):
     """flat cloth beside the pole: hoist edge on it"""
     x=np.linspace(0,1,NX); z=np.linspace(0,1,NZ); return np.array([foot+u*(top-HT*b)+side*(.017+WL*a) for b in z for a in x])
@@ -22,9 +22,9 @@ def make(pole,t0,t1,wind,file,before=2.6,sub=26):
             t=t0-before+k/fps+h*dt; fo,u,tp=pole(max(t,t0-.6)); Lp=lattice(fo,u,tp,side(u)); 
             if h%2==0:      # the air: gusts that travel with the wind
                 S=wind(t); c=X[F].mean(1); vq=V[F].mean(1); d1=X[F[:,2]]-X[F[:,0]]; d2=X[F[:,3]]-X[F[:,1]]; N=.5*np.cross(d1,d2); A=np.linalg.norm(N,axis=1); N/=np.maximum(A,1e-12)[:,None]; a_=c[:,0]-S*.75*t; g=lambda i,f1,f2: np.sin(a_*f1+c[:,2]*f2+ph[i,0]+t*2.1)
-                Wd=np.c_[S*(1+.16*g(0,3.1,.8)),S*(.10+.74*g(1,2.9,1.1)+.40*g(2,5.8,-2.3)+.08*np.sin(t*3.3)),S*(.09+.20*g(3,4.3,1.9))]; vr=Wd-vq; pn=(vr*N).sum(1); f=(.5*1.2*1.9*np.abs(pn)*pn*A)[:,None]*N+.5*1.2*.055*A[:,None]*np.linalg.norm(vr,axis=1)[:,None]*vr; Fo=np.zeros_like(X); 
+                Wd=np.c_[S*(1+.16*g(0,3.1,.8)),S*(.10+.95*g(1,2.3,.9)+.45*g(2,4.7,-1.9)+.08*np.sin(t*3.3)),S*(.09+.20*g(3,4.3,1.9))]; vr=Wd-vq; pn=(vr*N).sum(1); f=(.5*1.2*1.9*np.abs(pn)*pn*A)[:,None]*N+.5*1.2*.055*A[:,None]*np.linalg.norm(vr,axis=1)[:,None]*vr; Fo=np.zeros_like(X); 
                 for q in range(4): Fo+=np.stack([np.bincount(F[:,q],f[:,z]*.25,len(X)) for z in range(3)],1)
-            V+=dt*(Fo*w[:,None]+[0,0,-9.81]); V[pin]=0; P=X+dt*V; P[pin]=Lp[pin]
+            V+=dt*(Fo*w[:,None]+[0,0,-9.81]); V[pin]=0; P=X+dt*V; P[pin]=Lp[pin]+[0,0,0]; zc=Lp[pin].mean(0); P[pin]=zc+(Lp[pin]-zc)*SLACK
             for (p,q,al),l in zip(E,L):
                 d=P[p]-P[q]; ln=np.linalg.norm(d,axis=1); C=ln-l; 
                 if al>1e-5: C=np.minimum(C,0)      # only against folding too sharply

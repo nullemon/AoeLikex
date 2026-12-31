@@ -100,7 +100,7 @@ def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=9):
     return H.make('wall',mat)
 def fine_wall(a,b,z0,z1,mat,seed,name='farwall',deep=1.6,battle=True):
     """a standing wall seen from farther off: long level courses, flat faces, thin joints; the weather is in the stone's colour, not in its shape"""
-    r=np.random.default_rng(seed); a,b=np.array(a,float),np.array(b,float); L=np.linalg.norm(b-a); d=(b-a)/L; H=Heap(); R=np.array([[d[0],-d[1],0],[d[1],d[0],0],[0,0,1]]); z=z0; i=0
+    r=np.random.default_rng(seed); a,b=np.array(a,float),np.array(b,float); L=np.linalg.norm(b-a); d=(b-a)/L; H=Heap(); rh=np.random.default_rng(17); R=np.array([[d[0],-d[1],0],[d[1],d[0],0],[0,0,1]]); z=z0; i=0
     def put(u,z,l,h,dp,off=0.,cut=.006):
         nonlocal i; i+=1; x,y,w=l/2,dp/2,h/2; c=cut; V=np.array([(sx*(x-c*(k!=0)),sy*(y-c*(k!=1)),sz*(w-c*(k!=2))) for sx in (-1,1) for sy in (-1,1) for sz in (-1,1) for k in range(3)]); ix=lambda p,q,t,k: ((p*2+q)*2+t)*3+k; F=[]
         for k in range(3):
@@ -111,8 +111,9 @@ def fine_wall(a,b,z0,z1,mat,seed,name='farwall',deep=1.6,battle=True):
                 F.append(q if (e==1)==(k!=1) else q[::-1])
         H.add((V+[u,off+r.normal(0,.006),0])@R.T+[a[0],a[1],z],np.array(F),None,float(np.clip(r.normal(.5,.24),0,1)),i+seed*1000)
     while z<z1-.1:
-        h=float(r.choice([.46,.50,.54])); u=-r.uniform(0,1.)
-        while u<L: l=r.uniform(.95,1.9); put(u+l/2,z+h/2,l-.010,h-.010,deep); u+=l
+        h=float(rh.choice([.46,.50,.54])); u=0. if L<4 else -r.uniform(0,1.)
+        while u<L-.02:
+            l=r.uniform(.95,1.9); l=min(l,L-u) if L<4 or u+l>L else l; l=L-u if L<4 and L-u-l<.4 else l; put(u+l/2,z+h/2,l-.010,h-.010,deep); u+=l
         z+=h
     if battle:
         put(L/2,z+.13,L,.26,deep+.16)
