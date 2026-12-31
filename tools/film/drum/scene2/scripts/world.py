@@ -7,7 +7,7 @@ import common
 def sky_nodes(N,d,sun,cfg):
     """colour of the hazy air in direction d"""
     s=N.add('ShaderNodeSeparateXYZ',{0:d}).outputs; el=N.math('MAXIMUM',s[2],0); dt=N.math('MAXIMUM',N.add('ShaderNodeVectorMath',{0:d,1:tuple(sun)},operation='DOT_PRODUCT').outputs[1],0)
-    hz=cfg.get('haze',(.80,.63,.43)); top=cfg.get('top',(.34,.44,.56)); c=N.mix(N.rng(el,.0,.55,0,1,True),hz,top); away=N.rng(dt,.0,.85,1,0,True); c=N.mix(N.math('MULTIPLY',away,.40),c,(.46,.44,.43))
+    hz=cfg.get('haze',(.80,.63,.43)); top=cfg.get('top',(.34,.44,.56)); c=N.mix(N.rng(el,.0,.55,0,1,True),hz,top); away=N.rng(dt,.0,.85,1,0,True); c=N.mix(N.math('MULTIPLY',away,cfg.get('cool',.40)),c,cfg.get('away',(.46,.44,.43)))
     g1=N.math('POWER',dt,6); g2=N.math('POWER',dt,60); g3=N.math('POWER',dt,900)
     c=N.mix(1,c,N.mix(1,(1.0,.66,.34),N.math('MULTIPLY',g1,.75),'MULTIPLY'),'ADD'); c=N.mix(1,c,N.mix(1,(1.0,.80,.52),N.math('MULTIPLY',g2,1.3),'MULTIPLY'),'ADD'); return N.mix(1,c,N.mix(1,(1,.9,.7),N.math('MULTIPLY',g3,5),'MULTIPLY'),'ADD')
 def world(sun_dir,cfg):

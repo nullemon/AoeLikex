@@ -1,6 +1,6 @@
 """A rich Indian plain instead of bare earth: tall grass in tufts that waves in the wind, trodden low where men stand, plume grass, shrubs, and several kinds of trees
 (neem or mango, wide banyan, flat thorn tree, palmyra and date palm), all seen through the same haze as the men (world.haze).
-meadow(sun,cfg,t,cam,at,lens,low) : cam, at, lens = a fixed camera of the scene (only what it sees is planted); low(x,y) -> how high the grass may stand there, 0..1"""
+meadow(sun,cfg,t,cam,at,lens,low) : cam, at, lens = a fixed camera of the scene (only what it sees is planted); low(x,y) -> how high the grass may stand there, 0..1; clear(x,y): no shrub and no plume grass there"""
 import sys,os,math; _h=os.path.dirname(os.path.abspath(__file__))
 import bpy, numpy as np
 import common, hair, world
@@ -32,12 +32,12 @@ def thorn(seed): p=Plant(seed); p.grow(np.array([0,0,-.3]),np.array([p.r.normal(
 def palm(seed,date=False):
     p=Plant(seed); r=p.r; H=r.uniform(4.,5.5) if date else r.uniform(7,10); q=np.array([0,0,-.3]); b=r.uniform(-.7,.7,2); K=9
     for i in range(K): u=(i+1)/K; e=np.array([b[0]*u*u,b[1]*u*u,H*u]); p.seg(q,e,.19-.06*u if not date else .23-.05*u,.18-.06*u if not date else .22-.05*u,(.085,.070,.052)); q=e
-    for i in range(34 if date else 26):
-        a=r.uniform(0,6.283); up=r.uniform(-.45,1.05); L=r.uniform(1.7,2.4) if date else r.uniform(1.1,1.5); h=np.array([math.cos(a),math.sin(a),0]); s_=np.linspace(0,1,22); C=q+np.outer(s_*L*math.cos(up),h)+np.outer(s_*L*math.sin(up)-(.75 if date else .30)*L*s_**2.2,[0,0,1.]); sd=np.cross(h,[0,0,1.]); col=np.array((.050,.070,.024))*r.uniform(.6,1.3)
+    for i in range(38 if date else 40):
+        a=r.uniform(0,6.283); up=r.uniform(-.45,1.15) if date else r.uniform(-.75,1.45); L=r.uniform(1.9,2.7) if date else r.uniform(1.35,1.8); h=np.array([math.cos(a),math.sin(a),0]); s_=np.linspace(0,1,22); C=q+np.outer(s_*L*math.cos(up),h)+np.outer(s_*L*math.sin(up)-(.75 if date else .30)*L*s_**2.2,[0,0,1.]); sd=np.cross(h,[0,0,1.]); col=np.array((.050,.070,.024))*r.uniform(.6,1.3)
         if date:
             for sg in (-1,1): w=(.34*np.sin(np.pi*(.12+.86*s_)))[:,None]; tip=C+sg*sd*w+h*w*.7+[0,0,-.02]; n=len(C); p.quads(C,C+h*.018,tip+h*.006,tip,np.tile(col,(n,1)))
         else:      # palmyra: a fan at the end of a stalk
-            p.seg(q,C[12],.022,.014,(.10,.11,.05)); o=C[12]; an=np.linspace(-1.9,1.9,20); dr=(C[13]-C[11])/np.linalg.norm(C[13]-C[11]); f=np.outer(np.cos(an),dr)+np.outer(np.sin(an),sd); E=o+f*r.uniform(.70,.85)*L*.62+[0,0,-.05]; g=np.cross(f,np.cross(dr,sd)); n=20; p.quads(np.tile(o,(n,1)),o+f*L*.28+g*.045,E,o+f*L*.28-g*.045,np.tile(col,(n,1))*r.uniform(.8,1.2,(n,1)))
+            p.seg(q,C[12],.022,.014,(.10,.11,.05)); o=C[12]; an=np.linspace(-1.9,1.9,20); dr=(C[13]-C[11])/np.linalg.norm(C[13]-C[11]); f=np.outer(np.cos(an),dr)+np.outer(np.sin(an),sd); E=o+f*r.uniform(.75,.95)*L*.66+[0,0,-.05]; g=np.cross(f,np.cross(dr,sd)); n=20; p.quads(np.tile(o,(n,1)),o+f*L*.28+g*.045,E,o+f*L*.28-g*.045,np.tile(col,(n,1))*r.uniform(.8,1.2,(n,1)))
     return p
 def bush(seed):
     p=Plant(seed); r=p.r
@@ -47,9 +47,9 @@ KIND=[lambda i:neem(20+i),lambda i:banyan(40+i),lambda i:thorn(60+i),lambda i:pa
 def leafmat(sun,cfg,D): N=NT(bpy.data.materials.new('leaf')); c=N.attr('c').outputs[0]; N.out(world.haze(N,N.add('ShaderNodeMixShader',{0:.38,1:N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.65}),2:N.add('ShaderNodeBsdfTranslucent',{0:c})}),sun,cfg,D)); return N.m
 def under(sun,cfg):
     """the earth between the blades: dark litter and low green, only a little bare soil"""
-    N=NT(bpy.data.materials.new('sward')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.35,5,.6); b=N.noise(P,4,6,.65); c=N.noise(P,60,5,.7); col=N.mix(N.rng(a,.35,.65),(.070,.075,.026),(.150,.120,.050)); col=N.mix(N.rng(b,.45,.70,0,.65),col,(.115,.078,.042)); col=N.mix(N.rng(c,.5,.75,0,.6),col,(.24,.19,.085)); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':col,'Roughness':.95,'Normal':N.bump(N.math('ADD',N.math('MULTIPLY',b,.5),c),.05,.9),'Specular IOR Level':.1}),sun,cfg,cfg.get('dist',17))); bpy.ops.mesh.primitive_plane_add(size=1600); g=bpy.context.object; g.name='ground'; g.data.materials.append(N.m)
+    N=NT(bpy.data.materials.new('sward')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.35,5,.6); b=N.noise(P,4,6,.65); c=N.noise(P,60,5,.7); col=N.mix(N.rng(a,.35,.65),(.055,.078,.024),(.130,.120,.046)); col=N.mix(N.rng(b,.45,.70,0,.65),col,(.115,.078,.042)); col=N.mix(N.rng(c,.5,.75,0,.6),col,(.24,.19,.085)); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':col,'Roughness':.95,'Normal':N.bump(N.math('ADD',N.math('MULTIPLY',b,.5),c),.05,.9),'Specular IOR Level':.1}),sun,cfg,cfg.get('dist',17))); bpy.ops.mesh.primitive_plane_add(size=1600); g=bpy.context.object; g.name='ground'; g.data.materials.append(N.m)
 def wave(t,x,y): return .13+.10*np.sin(1.7*t+x*.55+y*.35)+.06*np.sin(3.9*t+x*1.7-y*.9)+.03*np.sin(7.3*t+x*4.1+y*3.3)
-def meadow(sun,cfg,t,cam,at,lens,low,seed=5,tufts=11000,far=75.,height=.62,plumes=420,bushes=60,trees=44,nearest=38.,wind=(.9,-.35),veil=1.,treehaze=2.4):
+def meadow(sun,cfg,t,cam,at,lens,low,seed=5,tufts=11000,far=75.,height=.62,plumes=420,bushes=60,trees=44,nearest=38.,clear=lambda x,y:False,front=(),wind=(.9,-.35),veil=1.,treehaze=2.4):
     r=np.random.default_rng(seed); cam,at=np.array(cam,float),np.array(at,float); d=at-cam; mid=math.atan2(d[1],d[0]); half=math.atan(18/lens)+.16; under(sun,cfg); W=np.array([wind[0],wind[1],0])
     def spots(n,a,b,p=1.): q=r.uniform(0,1,n); R=a*(b/a)**(q**p); A=mid+r.uniform(-half,half,n); return cam[0]+R*np.cos(A),cam[1]+R*np.sin(A),R
     # tufts: many near, coarser far, so that the ground is covered everywhere for the same number of blades
@@ -58,13 +58,15 @@ def meadow(sun,cfg,t,cam,at,lens,low,seed=5,tufts=11000,far=75.,height=.62,plume
     Q=base+D*(op*le)[:,None,None]*u**1.8+W*(g*le)[:,None,None]*u**2+np.array([0,0,1.])*(le[:,None,None]*(u-.24*op[:,None,None]*u**2))
     def mat(name,a,b,c):
         M=NT(bpy.data.materials.new(name)); i=M.add('ShaderNodeHairInfo'); P=M.add('ShaderNodeNewGeometry').outputs[0]; z=M.noise(P,.45,4,.6); col=M.mix(i.outputs['Random'],a,b); col=M.mix(M.rng(z,.42,.66,0,.75),col,c); col=M.mix(M.rng(i.outputs['Intercept'],0,.55,.62,0),col,(.030,.032,.012)); M.out(world.haze(M,M.add('ShaderNodeMixShader',{0:.45,1:M.add('ShaderNodeBsdfPrincipled',{'Base Color':col,'Roughness':.55}),2:M.add('ShaderNodeBsdfTranslucent',{0:col})}),sun,cfg,cfg.get('dist',17)*veil)); return M.m
-    hair.curves('grass',Q,.0016*r.uniform(.6,1.35,n)*wide**.85,mat('grass',(.105,.135,.036),(.24,.23,.070),(.44,.34,.135)),.12)
+    hair.curves('grass',Q,.0016*r.uniform(.6,1.35,n)*wide**.85,mat('grass',(.080,.140,.034),(.185,.225,.062),(.40,.33,.135)),.12)
     # plume grass: tall stalks with pale feathers
     if plumes:
-        c=max(6,plumes//14); gx,gy,gr=spots(c,5.,far*.8); j=r.integers(0,c,plumes); px=gx[j]+r.normal(0,.30,plumes); py=gy[j]+r.normal(0,.30,plumes); hh=np.array([low(a,b) for a,b in zip(px,py)]); keep=hh>.75; px,py=px[keep],py[keep]; m=len(px); pr=np.hypot(px-cam[0],py-cam[1]); L=r.uniform(.95,1.55,m); az=r.uniform(0,6.283,m); g=wave(t,px,py)*1.25; stem=lambda v: np.stack([px+np.cos(az)*.16*L*v**2+W[0]*g*L*v**2,py+np.sin(az)*.16*L*v**2+W[1]*g*L*v**2,L*v],1); S=np.stack([stem(v) for v in np.linspace(0,1,7)],1); hair.curves('stalks',S,.0022*np.maximum(1,pr/7),mat('stalk',(.30,.26,.10),(.42,.34,.16),(.40,.32,.15)),.5)
+        c=max(6,plumes//14); gx,gy,gr=spots(c,5.,far*.8); j=r.integers(0,c,plumes); px=gx[j]+r.normal(0,.30,plumes); py=gy[j]+r.normal(0,.30,plumes); hh=np.array([low(a,b) for a,b in zip(px,py)]); keep=(hh>.75)&~np.array([clear(a,b) for a,b in zip(px,py)]); px,py=px[keep],py[keep]; L=r.uniform(.95,1.55,len(px))
+        for fx,fy,fh,fn in front: px=np.r_[px,fx+r.normal(0,.075,fn)]; py=np.r_[py,fy+r.normal(0,.075,fn)]; L=np.r_[L,fh*r.uniform(.82,1.04,fn)]      # a few before the lens, out of focus
+        m=len(px); pr=np.hypot(px-cam[0],py-cam[1]); az=r.uniform(0,6.283,m); g=wave(t,px,py)*1.25; stem=lambda v: np.stack([px+np.cos(az)*.16*L*v**2+W[0]*g*L*v**2,py+np.sin(az)*.16*L*v**2+W[1]*g*L*v**2,L*v],1); S=np.stack([stem(v) for v in np.linspace(0,1,7)],1); hair.curves('stalks',S,.0022*np.maximum(1,pr/7),mat('stalk',(.30,.26,.10),(.42,.34,.16),(.40,.32,.15)),.5)
         f=34; v=r.uniform(.70,1.02,(m,f)); ro=np.stack([np.stack([np.interp(v[i],np.linspace(0,1,7),S[i,:,q]) for q in range(3)],1) for i in range(m)]).reshape(-1,3); a2=r.uniform(0,6.283,m*f); ln=np.repeat(L,f)*r.uniform(.07,.15,m*f); w=np.linspace(0,1,4)[None,:,None]; F=ro[:,None]+np.stack([np.cos(a2)*.35+W[0]*.8,np.sin(a2)*.35+W[1]*.8,np.full(m*f,.75)],1)[:,None]*ln[:,None,None]*w-np.array([0,0,1.])*ln[:,None,None]*.45*w**2; hair.curves('plumes',F,.0011*np.repeat(np.maximum(1,pr/6),f),mat('plume',(.62,.54,.42),(.78,.70,.58),(.66,.55,.42)),.4)
     def put(me,x,y,s,z=0.): o=common.link(bpy.data.objects.new(me.name,me)); o.location=(x,y,z); o.rotation_euler=(0,0,r.uniform(0,6.28)); o.scale=(s*r.uniform(.88,1.15),s*r.uniform(.88,1.15),s*r.uniform(.9,1.1))
-    m1=leafmat(sun,cfg,cfg.get('dist',17)*veil); B=[bush(i).done('bush',m1) for i in range(4)]; bx,by,br=spots(bushes,8.,90.,.8); [put(B[i%4],a,b,r.uniform(.8,2.1)) for i,(a,b) in enumerate(zip(bx,by)) if low(a,b)>.75]
+    m1=leafmat(sun,cfg,cfg.get('dist',17)*veil); B=[bush(i).done('bush',m1) for i in range(4)]; bx,by,br=spots(bushes,8.,90.,.8); [put(B[i%4],a,b,r.uniform(.8,2.1)) for i,(a,b) in enumerate(zip(bx,by)) if low(a,b)>.75 and not clear(a,b)]
     m2=leafmat(sun,cfg,cfg.get('dist',17)*treehaze); T=[[k_(i).done('tree',m2) for i in range(2)] for k_ in KIND]; tx,ty,tr=spots(trees,nearest,240.,.75); pick=r.choice(5,trees,p=(.34,.18,.18,.16,.14)); [put(T[q][i%2],a,b,r.uniform(.85,1.45)) for i,(a,b,q) in enumerate(zip(tx,ty,pick))]
     # far groves and low hills close the plain
     G=Plant(7); 
