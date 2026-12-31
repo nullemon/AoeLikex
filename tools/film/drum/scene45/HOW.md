@@ -39,3 +39,6 @@ Memory: Cycles says that it holds 3.2 GB (scene 5) and 1.7 GB (scene 4); on a ca
 - Look at how much the forearm must twist (`PROBE=1 python ride1.py`) before a new movement of the arm: the palm has to turn with it.
 - The figure must be finished in the very pose in which the clothes were kept (`hero.finish` sets the bones back).
 - An elephant's hide drawn twice as fine costs 2 GB each; those of scene 5 stand 15 m away and go without.
+
+## Sheets of the test clips
+`docs/trailers/drum/sheets/scene5_440-463.jpg` (every picture, cut to the rider) and `scene4_376-406.jpg` (every second picture). They show the movement; both were drawn before the last changes (camera, tail, blade; in scene 4 also the new driver). The look is that of the stills.
