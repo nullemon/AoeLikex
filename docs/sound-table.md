@@ -61,6 +61,7 @@ Left as they are: `bark`, `buffalo`, `bulbul`, `click`, `cock`, `coins`, `cow`, 
 - **Far is far:** duller, wider, softer, and a great blow comes a little later.
 - **Signals:** conch, hero wounded, new age and victory make everything else step back for one to two and a half seconds.
 - **Never the same twice:** the last half of the takes stay out; pitch and loudness differ a little each time.
+- **Victory:** drums under the tune, but never after a victory that nobody cheers (`quiet` in the battle, like Kalinga).
 - **Feet:** elephants by their steps, horses and marching men by how many are in view.
 - **Music** goes forward with the fight and back when blows are few, steps aside for the greatest blows, and after a battle there are about ten seconds of silence before the calm tune.
 
@@ -72,9 +73,9 @@ Left as they are: `bark`, `buffalo`, `bulbul`, `click`, `cock`, `coins`, `cow`, 
 | Strongest tenth of the battle (95 of 100) | -22.2 dB | -19.6 dB |
 | Highest peak in the battle / with 40 sounds within 0.16 s | -6.6 / -6.3 dB | -2.2 / -2.1 dB: nothing clips |
 | Unpacked sound at most, computer (limit 120 MB) | 110 MB | 114 MB |
-| Unpacked sound at most, telephone (limit 70 MB) | 72 MB | 70 MB counted, 74 in the browser |
+| Unpacked sound at most, telephone (limit 70 MB) | 72 MB counted, 70 in the browser | 69 MB counted, 71 in the browser |
 
-`node tools/tests/sound.cjs` and `sound.cjs new`: all well. With `phone` the memory line is over its limit by 2 MB with the old set and by 4 MB with the new one on the machine used here.
+`node tools/tests/sound.cjs` and `sound.cjs new`: all well. With `phone` the memory line is over its limit by 1 to 2 MB with either set on the machine used here. A telephone gets three takes of the short sounds and one of the long ones.
 
 ## Open, for the ear
 - A single great gun lifts itself 7.5 dB out of the battle, before 10.5: it is louder, but the battle round it is fuller. If it is still too tame, lower `BEDS2.battle` and the feet first.

@@ -379,7 +379,7 @@ const app = {
     tale.onclick = () => { page.hidden = true; this.story.play([g.mission.id], { head: `This is what truly happened${year ? `: ${year}` : ''}` }).then(() => sheet()); };
     sheet(true);
     this.audio.hush();
-    if (NEW && won) this.audio.play('triumph');
+    if (NEW && won && !quiet) this.audio.play('triumph');
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();
   },

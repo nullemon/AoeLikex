@@ -186,7 +186,7 @@ const ALL = 26; // sources at once, whatever they are
 const PHONE = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4), MB = 2 ** 20;
 export const ROOM = PHONE ? { all: 60, least: 8, voices: 6 } : { all: 116, least: 24, voices: 12 }; // MB unpacked: everything together; what the short sounds keep however full it is; voices
 const SMALL = (weight.NEW ? (PHONE ? 0.02 : 0.055) : 0.1) * MB; // blows and arrows weigh next to nothing and are wanted all the time: they stay
-if (weight.NEW) { ROOM.least = PHONE ? 6 : 16; ROOM.all = PHONE ? 52 : 110; for (const n in TAKES2) TAKES[n] = PHONE ? TAKES2[n].slice(0, TAKES2[n][0][2] > 1.2 ? 2 : 3) : TAKES2[n]; /* a telephone has fewer of each */ Object.assign(LEVEL, weight.LEVEL2); Object.assign(BEDS, weight.BEDS2); MEAN.battle = -24; }
+if (weight.NEW) { ROOM.least = PHONE ? 6 : 16; ROOM.all = PHONE ? 48 : 110; for (const n in TAKES2) TAKES[n] = PHONE ? TAKES2[n].slice(0, TAKES2[n][0][2] > 1.2 ? 1 : 3) : TAKES2[n]; /* a telephone has fewer of each */ Object.assign(LEVEL, weight.LEVEL2); Object.assign(BEDS, weight.BEDS2); MEAN.battle = -24; }
 const gainOf = (db) => 10 ** (db / 20);
 
 // Starts on the first click, as browsers require. The recordings are fetched when a match begins (prepare), animals when the first of their kind calls.
@@ -257,7 +257,7 @@ export class Audio {
     let over = this.weight - this.room(); if (over <= 0) return; const list = [];
     for (const n in this.takes) this.takes[n].forEach((b, k) => { if (b && n + k !== but && sizeOf(b) > SMALL) list.push([this.used[n + k] || 0, n, k]); });
     for (const [, n, k] of list.sort((p, q) => p[0] - q[0])) {
-      const all = this.takes[n], loose = n.startsWith('thunder') || (weight.NEW && PHONE && sizeOf(all[k]) > 0.4 * MB) || (LEVEL[n].kind || SOUNDS[n].kind) === 'wild'; if (!loose && all.filter(Boolean).length < 2) continue;
+      const all = this.takes[n], loose = n.startsWith('thunder') || (weight.NEW && PHONE && sizeOf(all[k]) > 0.25 * MB) || (LEVEL[n].kind || SOUNDS[n].kind) === 'wild'; if (!loose && all.filter(Boolean).length < 2) continue;
       const s = sizeOf(all[k]); all[k] = null; this.weight -= s; over -= s; if (!all.some(Boolean)) this.gone[n] = true; if (over <= 0) return;
     }
   }
