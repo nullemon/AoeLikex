@@ -10,11 +10,23 @@ Everything above the hips (weapon, shield, load) is taken from the kind's own ol
 """
 import sys, os, math
 if __name__ == '__main__' and len(sys.argv) != 3: sys.exit(__doc__)
-WHAT_ = sys.argv[2]; JOB = WHAT_.split(':')[0] if WHAT_.startswith(('prove:', 'join:')) else ''
-if JOB: sys.argv[2] = 'sheet:' + WHAT_.split(':')[1]
+WHAT_ = sys.argv[2]; JOB = WHAT_.split(':')[0] if WHAT_.startswith(('prove:', 'join:')) else ''; KIND = WHAT_.split(':')[1 if JOB else 0]
+import re, json, importlib
 import numpy as np
+
+
+def home(kind):
+    """the file in which the kind is dressed: it readies picture, size and movements when it is loaded for that kind"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for f in ('people', 'maratha', 'soldiers', 'newfolk', 'footheroes'):
+        if re.search(r"GEAR\['%s'\]|GEAR\.update\([^\n]*\b%s=" % (kind, kind), open(os.path.join(here, f + '.py'), encoding='utf-8').read()): return f
+    return 'people'
+
+
+sys.argv[2] = KIND + ':0'; HOME = home(KIND); HOME == 'people' or importlib.import_module(HOME)
+import pixel_art as X, people as pe
 from pixel_art import *
-import people as pe
+SETS, SIZE, SW, SH, SAX, SAY = pe.SETS, X.SIZE, X.SW, X.SH, X.SAX, X.SAY; frame_pose, frames_of = pe.frame_pose, pe.frames_of; OUT = os.path.abspath(sys.argv[1])
 
 N = 16
 # round: way of one whole round in the figure's own measure (hip .63 high); duty: how long a foot stands; x0: where it comes down; then the way through the air: share, ahead, lift, heel
@@ -75,17 +87,17 @@ def lifted(J, p):
 
 
 def draw(kind, d):
-    new = add(kind); old = pe.apply
+    new = add(kind); old = X.apply
     def apply_(J, p, *a, **k): old(J, p, *a, **k); 'air' in p and lifted(J, p)
-    globals()['apply'] = apply_; import pixel_art; pixel_art.apply = apply_; os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); render_dir(kind, d)
+    X.apply = apply_; os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.render_dir(kind, d)
 
 
 def prove(kind):
-    add(kind); scene(64, 64, 32, 32); J = soldier(kind); worst = {}
+    add(kind); scene(64, 64, 32, 32); J = X.soldier(kind); worst = {}
     for g in ('march', 'run'):
         way = GAIT[g]['round'] * pe.SCALE / N; rows = []; pts = {}
         for i in range(N):
-            p = pose(kind, g, i, N); apply(J, p, 2, g, i, SETS[kind][-1][2]); lifted(J, p); fwd = Matrix.Rotation(R(-90), 3, 'Z') @ Vector((1, 0, 0))
+            p = pose(kind, g, i, N); X.apply(J, p, 2, g, i, SETS[kind][-1][2]); lifted(J, p); fwd = Matrix.Rotation(R(-90), 3, 'Z') @ Vector((1, 0, 0))
             for sd in 'LR':
                 q = (i / N + (.5 if sd == 'R' else 0)) % 1; M = J['an' + sd].matrix_world; f = p['f' + sd]; local = Vector((.095 if f > 0 else -.045, 0, -pe.SOLE)); pts[i, sd] = (q < GAIT[g]['duty'], f, *(((M @ Vector(k)).dot(fwd), (M @ Vector(k)).z) for k in ((.095, 0, -pe.SOLE), (-.045, 0, -pe.SOLE))))
         for i in range(N):
@@ -102,7 +114,7 @@ def join(kind):
     for d in DIRS:
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for f in new:
-            v = z[str(f)]; im = sprite(*settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], False), pal); b = im.getchannel('A').getbbox(); cut[d, f] = (im.crop(b), ax - b[0], ay - b[1])
+            v = z[str(f)]; im = sprite(*X.settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], False), pal); b = im.getchannel('A').getbbox(); cut[d, f] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, d, f, b)
     W = 1024 if sum((v[0].width + 1) * (v[0].height + 1) for v in cut.values()) < 1024 * 1900 else 2048; x = y = row = 0; pos = {}
     for k in sorted(cut, key=lambda k: (k[1] >= new[N], -cut[k][0].height)):
@@ -124,4 +136,4 @@ if __name__ == '__main__':
     if JOB == 'prove': prove(k[1])
     elif JOB == 'join': join(k[1])
     else: draw(k[0], int(k[1]))
-    if os.path.exists(TMP): os.remove(TMP)
+    if os.path.exists(X.TMP): os.remove(X.TMP)
