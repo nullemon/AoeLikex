@@ -1,10 +1,11 @@
 """Joins the eight long shots (rain.cjs with SCENE=quiet_scene.js) and the sound (tools/sound/rain_film.py) into the two rain films of docs/next-work-23-rain.md.
 
     python3 tools/film/rain_long.py <folder with the shots> <sound.wav> long OUT.mp4 [megabytes=91]      ten minutes, a loop
-    python3 tools/film/rain_long.py <folder with the shots> <sound.wav> short OUT.mp4 [megabytes=88]     75 seconds
+    python3 tools/film/rain_long.py <folder with the shots> <sound.wav> short OUT.mp4 [megabytes=88]     75 seconds; PLAIN=1 before it: the joined picture of the last run is taken again
 
 The loop: a shot begins every 75 seconds and lasts 78, so three seconds of each lie under the next, and the last goes over into the first in the same way. The file begins just after such a dissolve, and its last picture is the one before its first;
 the sound is turned by the same 1.5 seconds. The short one takes the first minute with its thunder and the flute, then the thunder at 3:34; a third is laid between them. Its shots are taken where it rained as hard as it is heard to rain.
+The short one is louder on the whole than the -23 LUFS of the order (three thunders in 75 seconds), for at -23 its rain is nearly silent: the rain is as loud in both films.
 Lightning: laid over the finished shots, two soft flickers and an afterglow, never more than three in a second; the thunder follows it."""
 import json, os, subprocess, sys
 import numpy as np
@@ -38,7 +39,7 @@ pulse = lambda a, up, down: f'(gte(t,{a:.3f})*min(1,(t-{a:.3f})/{up})*exp(-max(0
 cut = 3. if WHICH == 'long' else 0.; end = '' if WHICH == 'long' else f',fade=t=in:d=0.6,fade=t=out:st={S - 1.3:.2f}:d=1.3'
 net += f";[{last}]trim=start={cut}:duration={S},setpts=PTS-STARTPTS,eq=eval=frame:gamma='1+{G}*({F})':gamma_b='1+.22*({F})':gamma_r='1-.08*({F})':contrast='1+.28*({F})'[b];[{N}:v]format=rgba,fade=t=in:st={t0:.2f}:d=1.2:alpha=1" + (f",fade=t=out:st={t1 - 1.3:.2f}:d=1.3:alpha=1" if WHICH == 'long' else '') + f"[w];[b][w]overlay=0:0:format=auto:eof_action=pass:enable='between(t,{t0:.2f},{t1:.2f})'{end},format=yuv420p[o]"
 src = [a for s, u, n in parts for a in ('-ss', f'{u:.3f}', '-t', f'{n:.3f}', '-i', f'{D}/{s}.mkv')] + ['-loop', 1, '-framerate', FPS, '-t', f'{t1 + .1:.2f}', '-i', png]; mid = f'{D}/{WHICH}_plain.mkv'
-ff(*src, '-filter_complex', net, '-map', '[o]', '-frames:v', round(S * FPS), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 10, *COL, mid)
-rate = min(9000, int(MB * 8000 / S) - 200); V = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow' if WHICH == 'long' else 'medium', '-tune', 'film', '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 4}k', '-g', 10 * FPS if WHICH == 'long' else 8 * FPS, '-x264-params', 'ipratio=1.05:pbratio=1.05:open-gop=1:rc-lookahead=60',      # a key picture sharper than its neighbours is a pulse that one sees
+if not os.environ.get('PLAIN'): ff(*src, '-filter_complex', net, '-map', '[o]', '-frames:v', round(S * FPS), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', 10, *COL, mid)
+rate = min(9000, int(MB * 8000 / S) - 200); V = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow' if WHICH == 'long' else 'medium', '-tune', 'film', '-b:v', f'{rate}k', '-maxrate', f'{rate * 2}k', '-bufsize', f'{rate * 4}k', '-g', 10 * FPS if WHICH == 'long' else 8 * FPS, '-x264-params', 'ipratio=1.05:pbratio=1.05:open-gop=0:rc-lookahead=60',      # a key picture sharper than its neighbours is a pulse that one sees
       *COL, '-passlogfile', f'{D}/pass_{WHICH}']
 ff('-i', mid, '-an', *V, '-pass', 1, '-f', 'null', '-'); ff('-i', mid, '-f', 'f32le', '-ar', SR, '-ac', 2, '-i', f'{D}/{WHICH}.f32', '-map', '0:v', '-map', '1:a', *V, '-pass', 2, '-c:a', 'aac', '-b:a', '192k', '-map_metadata', -1, '-movflags', '+faststart', OUT); print(OUT, '%.1f MB' % (os.path.getsize(OUT) / 1e6), rate, 'kbit')

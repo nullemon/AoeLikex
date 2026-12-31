@@ -6,20 +6,22 @@ All four are filmed from the game itself, picture by picture, with the game's ow
 
 New from nothing, after the owner refused the first one ("It's not ASMR"). Recorded from **Version 113**. 1920x1080, 30 pictures a second. The sound: `docs/trailers/rain-sound.md`.
 
-**rain-long.mp4**: ten minutes, a loop. Eight shots of 75 seconds in which the camera stands still, joined over three seconds; the last goes over into the first in the same way. The name stands small below for the first five seconds, then no word. The rain that is seen is the rain that is heard: `rain_film.py` writes down how hard it rains in each second, and `quiet_scene.js` follows it; far lightning comes ten seconds before each strong roll of thunder.
+**rain-long.mp4**: ten minutes, a loop. Eight shots of 75 seconds in which the camera stands still, joined over three seconds; the last goes over into the first in the same way. The name stands small below for the first five seconds, then no word. The rain that is seen is the rain that is heard: `rain_film.py` writes down how hard it rains in each second, and `quiet_scene.js` follows it. Nine thunders; the lightning lights the whole land 1.4 seconds before a near one and three before a far one, never more than three flickers in a second.
 
 | from | shot | what is heard |
 |---|---|---|
-| 0:00 | the town at dusk, the lanterns are lit | the drops from the eaves, thunder, the flute |
-| 1:13 | the river, a boat drifts down with the stream | the first wave of rain, thunder at 1:50, frogs |
+| 0:00 | the town at dusk, the lanterns are lit | lightning and near thunder at 0:10, drops from the eaves, the flute |
+| 1:13 | the river, a boat drifts down with the stream | far thunder at 1:28, the first wave of rain, near thunder at 2:12, frogs |
 | 2:28 | the well and the great house by the water | the plucked string alone, the second wave grows |
-| 3:43 | the houses between the palms | the heaviest rain, the longest thunder |
-| 4:58 | the bazaar with its lamps, puddles before the doors | flute and string; the rain grows less |
-| 6:13 | a fire below the eaves, the goats | almost only drops, frogs; very far thunder |
-| 7:28 | the elephant stable | the long low tone, the third wave, thunder |
-| 8:43 | the last house by the river, the night grows lighter | the first phrase again, shorter |
+| 3:43 | the houses between the palms | the heaviest rain; the longest thunder began just before, at 3:32; a far one at 4:44 |
+| 4:58 | the bazaar with its lamps, puddles before the doors | flute and string; near thunder at 5:48, then the rain grows less |
+| 6:13 | a fire below the eaves, the goats | almost only drops, frogs; very far thunder at 6:46 |
+| 7:28 | the elephant stable | the third wave, near thunder at 7:54 |
+| 8:43 | the last house by the river, the night grows lighter | far thunder at 8:48, the first phrase again, shorter |
 
-**rain.mp4**: 75 seconds for the shop page, six of these places, one thunder and the phrase of the plucked string; the name at the end. It takes the place of the refused film.
+**rain.mp4**: 75 seconds for the shop page, six of these places, three thunders with lightning (0:03, 0:31, 1:05), the flute, the name at the end.
+
+**Mended after the owner had seen the first version** ("literally no thunder", "the screen is shaky a bit"). The shaking was an error in our own script: the nearness of the camera wavered in its last digit, and the game then moved the whole picture by a part of a pixel, now and then. It is now one fixed number. The lamps also came on at one stroke and now brighten slowly, and the pictures the encoder stores whole no longer look sharper than their neighbours. Measured picture against picture: outside the lightning no picture differs from the one before by more than 2.5 times the usual (it was up to ten times).
 
 How it is made: `tools/sound/rain_film.py`, then `tools/film/rain.cjs` with `quiet_scene.js` (`SKY=` the file the sound wrote), then `tools/film/rain_long.py`.
 
@@ -29,9 +31,12 @@ How it is made: `tools/sound/rain_film.py`, then `tools/film/rain.cjs` with `qui
 |---|---|
 | length, size | 75.0 s, 86 MB |
 | nearly silent / jumps over 14 dB / stands still / black | nowhere / none / nowhere / nowhere |
-| sides, loudness, peak | -5 dB, -22.9 LUFS, -3.6 dBFS |
+| sides, loudness, peak | -5 dB, -19.6 LUFS, -4.2 dBFS |
+| greatest change from picture to picture outside the lightning | 1.8, the usual one is 0.7 |
 
-The twelve questions: 1 nobody is hit. 2 no battle. 3 no flag on the boat (it was taken out of the boat's pictures for the film; the game's own boat still has it until its new sheet is ready), no ring, pointer or panel, no birds in front; the houses have theirs. 4 no flames on stone. 5 no battle. 6 some carriers walk in pairs, nobody walks on the spot or through a wall. 7 nothing is cut off; in the short film the string rings out into the end. 8 one piece, single phrases on purpose. 9 name right, no god, no harm to an animal. 10 Version 113. 11 the weakest: the well by the river, where the boat lies still; it is in for its light and its water. 12 the lamps and the river read well when small; it is a film to rest by, not one that asks to play.
+The short film is 3 dB louder than the order asked (-23 LUFS): three thunders in 75 seconds lift the average, and at -23 the check called the rain between them nearly silent. The rain itself is as loud as in the long film.
+
+The twelve questions: 1 nobody is hit. 2 no battle. 3 no flag on the boat (it was taken out of the boat's pictures for the film; the game's own boat still has it until its new sheet is ready), no ring, pointer or panel, small birds cross the river, none large in front; the houses have theirs. 4 no flames on stone. 5 no battle. 6 some carriers walk in pairs, nobody walks on the spot or through a wall. 7 nothing is cut off; in the short film the last thunder dies away into the end. 8 one piece, single phrases on purpose. 9 name right, no god, no harm to an animal. 10 Version 113. 11 the weakest: the well by the river, where the boat lies still; it is in for its light and its water. 12 the lamps and the river read well when small; it is a film to rest by, not one that asks to play.
 
 **What is weak:** it is one town all the way through; the river is a strong blue even at dusk, as the game paints it; people go on working in the rain.
 
