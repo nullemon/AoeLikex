@@ -77,6 +77,10 @@ def pack(folder, kind):
         assert first[a][1] == c, (a, first[a], c)
     slot = lambda n: first[fr[n][0]][0] + fr[n][1]      # number among the unit's movements -> place in the sheet
     px = np.concatenate([np.array(i).reshape(-1, 4) for i in old]); px = px[px[:, 3] == 255][:, :3]; px = np.unique(px, axis=0).astype(np.float32); pal = px[~((np.minimum(px[:, 0], px[:, 2]) > 2.5 * px[:, 1]) & (abs(px[:, 0] - px[:, 2]) < 30))]
+    down = lambda n: lie(n) or fr[n][:2] == ('die', 3)
+    def light(n):      # as in assemble() of pixel_art.py: a horse that lies in the sun turns neither orange nor white
+        calm = 0 if kind not in pa.BAY else {1: .62, 2: .75, 3: .88}.get(fr[n][1], .5) if fr[n][0] == 'die' else .5
+        return lie(n) and (kind in pa.RIDERS and 'horse' or True), calm, (kind in pa.GREY and down(n)) * (.5 if kind == 'ashoka' else 1), kind in pa.DARK and down(n) and fr[n][:2] not in (('rot', 3), ('rot', 4))
     lie = lambda n: fr[n][0] == 'rot' or fr[n][0] == 'die' and fr[n][1] > 3; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); twin = {slot(a): slot(b) for a, b in pa.TWIN.get(kind, {}).items()}; pics, new = {}, {}
     from PIL import ImageFilter
     grow = lambda m, r: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(5))) / 255.
@@ -86,7 +90,7 @@ def pack(folder, kind):
     for d in range(8):
         z = np.load(os.path.join(folder, f'{kind}_{d}.npz'))
         for k in z.files:
-            v = cut(z[k], d) if kind in GREAT else z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], lie(int(k)), .5 * (kind in pa.BAY and kind not in GREAT), 0, 0); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
+            v = cut(z[k], d) if kind in GREAT else z[k]; v = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], *(light(int(k)) if WHOLE else (lie(int(k)), .5 * (kind in pa.BAY and kind not in GREAT), 0, 0))); im = pa.sprite(*v, pal); b = im.getchannel('A').getbbox(); new[d, slot(int(k))] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', d, k, b)
     def shelves(together):      # so many directions at a time, highest first
         parts, x, y, row, pos, high = [[]], 0, 0, 0, {}, 0

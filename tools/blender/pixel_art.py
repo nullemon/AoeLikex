@@ -76,7 +76,7 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
-SIZE = {'elephant': .80, 'warelephant': .82, 'naiki': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
+SIZE = {'elephant': .80, 'warelephant': .82, 'naiki': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(next(p for p in reversed(WHAT.split(':')) if not p.isdigit()).split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
 def settle(rgb, s, sh, lying, bay=0, grey=0, dark=0):
