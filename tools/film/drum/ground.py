@@ -62,7 +62,7 @@ def stone(seed):
     V=V*[1,r.uniform(.6,.95),r.uniform(.45,.75)]+.03*np.sin(V*7+r.uniform(0,6,3))[:,[1,2,0]]; F=[[v.index for v in f.verts] for f in bm.faces]; bm.free(); return V,np.array(F)
 # ---- trees
 TREES=dict(     # height, half width and height of the crown, where it begins, tips, leaves, their size, colours, kind of crown
- banyan=dict(h=15,r=11.0,c=10.5,z=4.,tips=330,n=66000,l=.30,col=((.030,.062,.014),(.075,.125,.028)),trunk=.72,lumps=11,roots=16,flat=.8),
+ banyan=dict(h=15,r=11.0,c=10.5,z=4.,tips=330,n=66000,l=.30,col=((.030,.062,.014),(.075,.125,.028)),trunk=.72,lumps=11,roots=11,flat=.8),
  neem=dict(h=12.5,r=5.0,c=9.4,z=3.0,tips=210,n=52000,l=.21,col=((.050,.095,.018),(.120,.185,.035)),trunk=.30,lumps=9,flat=1.),
  mango=dict(h=11,r=5.6,c=9.0,z=2.0,tips=220,n=52000,l=.25,col=((.022,.050,.012),(.060,.105,.024)),trunk=.34,lumps=7,flat=.95,young=(.24,.105,.035)),
  babul=dict(h=6.6,r=4.0,c=2.6,z=2.9,tips=120,n=24000,l=.125,col=((.070,.100,.035),(.150,.175,.065)),trunk=.15,lumps=6,flat=.55,crook=.45),
@@ -82,7 +82,12 @@ def tree(kind,seed):
     for i in range(len(X)-1,0,-1): load[par[i]]+=load[i]
     rad=K['trunk']*s*np.maximum((load/load[0])**.52,.022); rad[:9]*=np.linspace(1.12,.74,9); rad[0]*=1.35; V=[];F=[];Co=[]; cnt=0; bark=np.array((.080,.060,.043) if kind!='babul' else (.045,.034,.027))
     segs=[(X[par[i]],X[i],rad[par[i]] if par[i]<9 else min(rad[par[i]],rad[i]*1.35),rad[i]) for i in range(1,len(X)) if rad[i]>(.012 if kind!='scrub' else .0015)]
-    for _ in range(K.get('roots',0)): p=X[tips[int(r.integers(0,len(tips)))]]; g=np.array([p[0]*.72,p[1]*.72,p[2]]); segs.append((g,np.array([g[0]+r.normal(0,.2),g[1]+r.normal(0,.2),-.2]),.05,r.uniform(.05,.16)))
+    if K.get('roots'):      # aerial roots: a few, thick and thin, near the trunk and grown together with it; some only hang down
+        big=[i for i in range(9,len(X)) if rad[i]>.10 and np.hypot(X[i,0],X[i,1])<R*.62]; q0=r.uniform(0,6.283)
+        for w_ in range(K['roots']):
+            if not big: break
+            p=X[big[int(r.integers(0,len(big)))]]; ang=math.atan2(p[1],p[0]); d=min(np.hypot(p[0],p[1]),R*(.16+.42*r.random()**1.6)); ang=q0+(ang-q0)*.45 if w_%3 else ang; top=p.copy(); thick=r.choice([.05,.09,.20,.34],p=[.35,.3,.22,.13]); hang=r.random()<.35 and thick<.15; end=p[2]*r.uniform(.35,.65) if hang else -.3; low=np.array([math.cos(ang)*d,math.sin(ang)*d,end]); wob=r.normal(0,.16,3); last=top
+            for u in (.3,.6,.85,1.): c_=top*(1-u)+low*u; c_=c_+np.array([wob[0]*math.sin(u*4),wob[1]*math.sin(u*5),0])+(low-top)*[1,1,0]*(.25*math.sin(math.pi*u)); segs.append((last,c_,thick*(.75+.25*u) if not hang else thick*(1-.6*u),thick*(.8+.45*u**3) if not hang else thick*(1-.75*u))); last=c_
     for a_,b_,ra,rb in segs:
         d=b_-a_; L=np.linalg.norm(d); 
         if L<1e-4: continue
@@ -119,7 +124,7 @@ class Ground:
         if s.st is None: return np.full(np.broadcast(x,y).shape,99.)
         X,Y=np.broadcast_arrays(x,np.asarray(y,float)); d=s.st.query(np.c_[X.ravel(),Y.ravel()])[0].reshape(X.shape); return d/(s.wide*(.75+.6*noise(X,Y,9,s.seed+5)))
     def height(s,x,y):
-        x,y=np.asarray(x,float),np.asarray(y,float); z=s.land(x,y); b=s.bed(x,y); p=s.path(x,y); return z+s.rel*(.55*(rough(x,y,26,s.seed,2)-.5)+.16*(rough(x,y,5,s.seed+1,3)-.5)*(1-.7*p))-.10*p*s.rel-s.deep*sm(1.55,.55,b)+.10*np.exp(-((b-1.7)/.35)**2)
+        x,y=np.asarray(x,float),np.asarray(y,float); z=s.land(x,y); b=s.bed(x,y); p=s.path(x,y); far=sm(620,300,np.hypot(x,y)); return z+s.rel*far*(.55*(rough(x,y,26,s.seed,2)-.5)+.16*(rough(x,y,5,s.seed+1,3)-.5)*(1-.7*p))-.10*p*s.rel-s.deep*sm(1.55,.55,b)+.10*np.exp(-((b-1.7)/.35)**2)
     def worn(s,x,y,far=1.15):
         """0..1: trodden by those who stand here"""
         x=np.asarray(x,float)

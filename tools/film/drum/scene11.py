@@ -129,18 +129,24 @@ GR=None
 def land(x,y): return GR.height(x,y)
 HILL=None
 def bare(x,y):
-    x,y=np.asarray(x,float),np.asarray(y,float); return heap(x,y)+.5*wave(x,y,70,2)*sm(15,60,-y)-5*sm(60,300,-y)+14*sm(1000,1900,-y)*(1+wave(x,y,300,4))+HILL.land(x,y)
+    x,y=np.asarray(x,float),np.asarray(y,float); return heap(x,y)+.5*wave(x,y,70,2)*sm(15,60,-y)*sm(560,300,-y)-5*sm(60,300,-y)+14*sm(1000,1900,-y)*(1+wave(x,y,300,4))+HILL.land(x,y)
 STREAM=[(150,-72),(100,-62),(72,-49),(56,-42.5),(30,-41),(12,-38.5),(2,-37.5),(-8,-40),(-20,-41),(-38,-41.5),(-56,-70),(-90,-68),(-150,-84)]
 def road(x,y):
     """trodden by the columns: the road through the gap, and narrow trails beside it"""
     x,y=np.asarray(x,float),np.asarray(y,float); f=np.maximum(0,-y); w=way(y); n=earth.noise(x,y,3.5,77)-.5; a=np.exp(-(np.abs(x-w+1.6*n)/(2.5+.012*f+4.*sm(215,280,f)))**2.6); b=.75*np.exp(-((x-w-9-.18*f-3*np.sin(f/23)+n)/.75)**2)*sm(8,20,f)+.75*np.exp(-((x-w+8+.22*f-2.5*np.sin(f/19+1)+n)/.7)**2)*sm(8,20,f); return np.clip(np.maximum(a,b),0,1)*sm(390,372,f)
-def open_(x,y): return (np.abs(x-1)<(54-y)*.76+4)&((y<-3.6)|((y>.35)&(y<24)))&(np.hypot(x-FORT[0],y-FORT[1])>325)&(np.hypot(x-38,y+1.2)>6.8)&(np.hypot(x+31,y+1.2)>6.4)
+def foot(x,y,k=.93):
+    """outside the slope of the castle's hill?"""
+    x,y=np.asarray(x,float),np.asarray(y,float); q=(np.c_[x.ravel(),y.ravel()]-HILL.at[:2])@HILL.R/HILL.k; r=np.hypot(q[:,0],q[:,1]); o=r>300; j=np.where(~o)[0]
+    if len(j): o[j]=r[j]>k*HILL.ring(np.degrees(np.arctan2(q[j,1],q[j,0])))[4]
+    return o.reshape(x.shape)
+def open_(x,y): return (np.abs(x-1)<(54-y)*.76+4)&((y<-3.6)|((y>.35)&(y<24)))&foot(x,y)&(np.hypot(x-38,y+1.2)>6.8)&(np.hypot(x+31,y+1.2)>6.4)
 def plants(air,t,H):
     from scipy.spatial import cKDTree
     q=cKDTree(np.array(H.spots) if H else np.array([[999.,999.]])); GR.feet=q; GR.mesh(air,(2,62),-.92,.92,near=135,nr=900,na=900); eye=(3.,14.); GR.grass(air,t,eye,open_,much=float(os.environ.get('GRASS',1))); GR.reeds(air,t); GR.stones(air,eye,open_); far=lambda x,y,g: q.query((x,y))[0]<.30*g+.8 or abs(x-float(way(y)))<4+.35*g or float(GR.bed(x,y))<1.25
     r=np.random.default_rng(23); grove=[(66,-52,7,3,dict(mango=2,neem=1),.95),(49,-38,5,3,dict(babul=2,date=1),.9),(-26,-38,6,4,dict(date=2,babul=1),1.),(-56,-52,9,4,dict(neem=2,palash=1),1.),(84,-90,14,6,dict(mango=3,neem=2,palash=1),1.),(-92,-112,12,4,dict(neem=2,palash=1),.85),(49,-108,9,4,dict(palash=1,babul=2),1.),(-44,-82,6,3,dict(palmyra=3),.95),(24,-146,8,3,dict(banyan=1,palmyra=1),.85),(104,-140,18,7,dict(mango=2,banyan=1,neem=2),1.05)]
     kinds=[dict(mango=4,neem=2),dict(neem=3,palash=1),dict(palmyra=4,date=1),dict(babul=4,scrub=2),dict(banyan=1,neem=2),dict(palash=2,babul=2),dict(mango=3,palmyra=1)]
     for _ in range(46): y=-r.uniform(140,640)**1.; x=r.uniform(-1,1)*(34+.74*-y); (math.hypot(x-FORT[0],y-FORT[1])>345) and grove.append((x,y,r.uniform(6,20)*(1+-y/500),int(r.integers(3,13)),kinds[int(r.integers(0,7))],r.uniform(.8,1.15)))
+    for _ in range(64): y=-r.uniform(620,1650); x=r.uniform(-1,1)*(34+.72*-y); (math.hypot(x-FORT[0],y-FORT[1])>380) and grove.append((x,y,r.uniform(18,60),int(r.integers(5,15)),kinds[int(r.integers(0,4))],r.uniform(.9,1.3)))
     for _ in range(70): y=-22-560*r.random()**1.7; x=r.uniform(-1,1)*(38+.74*-y); (math.hypot(x-FORT[0],y-FORT[1])>320) and grove.append((x,y,r.uniform(2,7),int(r.integers(2,9)),dict(scrub=1),r.uniform(.7,1.4)))
     GR.trees(air,grove,avoid=far)
     # the wall: what has rooted at its foot, on it and in the gap
@@ -230,7 +236,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     if has('wall'): wall(air)
     p=np.array([POLE[0],POLE[1],TOPZ+1.15]); l=common.light('AREA',210,(1,.84,.62),tuple(p+[2.2,3.4,1.9]),tuple(p),.7); l.data.spread=math.radians(38); l.visible_glossy=False      # a little more morning on him alone
     global GR,HILL; HILL=HILL or fort.Fort(FORT,200.,1.15,-5.); GR=earth.Ground(bare,seed=3,path=road,stream=STREAM); HILL.build(air,t); HILL.ranges(air); H=host(air,t) if has('host') else None; plants(air,t,H)
-    field.wisps(air,[(-20,-260,-4.5,460,9,.30),(150,-400,-5,420,12,.34),(-60,-900,-2,1500,45,.60)],t); earth.rays(air,SUN,[(0,-95,-6,260,46),(10,-190,-8,460,80),(60,-360,-10,560,130)],t,.13); field.wisps(air,[(-150,-500,-4.5,330,9,.34)],t,7); fort.birds(air,t-43,(66,-262,47),(-9.4,-2.2,.25))
+    field.wisps(air,[(-20,-260,-4.5,460,9,.30),(150,-400,-5,420,12,.34),(-60,-900,-2,1500,45,.60)],t); earth.rays(air,SUN,[(0,-95,-6,260,46),(10,-190,-8,460,80),(60,-360,-10,560,130)],t,.13); field.wisps(air,[(-40,-690,-5.5,1300,17,.62),(160,-1050,-6,1900,30,.70)],t,7); fort.birds(air,t-43,(66,-262,47),(-9.4,-2.2,.25))
     common.light('SUN',8.6,(1,.70,.40),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
     dist=np.linalg.norm(a-np.array([POLE[0]-1.5,POLE[1],TOPZ+HIGH-1.3])); D=3.0; focus=a+d*max(3.,dist); field.finish(a,a+d*10,ln,11. if t<44.2 else 0,focus,w,spp,out,seed,float(os.environ.get('EXPO',.05)),'AgX - High Contrast',clamp=12.)
 if __name__=='__main__': make() if sys.argv[1:]==['make'] else field.film(draw)

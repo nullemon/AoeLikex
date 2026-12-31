@@ -18,10 +18,11 @@ import common
 from skin import NT
 D=np.pi/180
 LINE=np.array([(-180,82),(-170,87),(-160,87),(-150,83),(-140,82),(-130,76),(-120,78),(-110,78.5),(-100,78),(-90,76),(-80,72),(-70,72.5),(-60,75),(-50,75.5),(-40,81),(-30,80),(-20,96),(-10,96.5),(0,96),(10,88),(25,82),(90,76),(155,80),(180,82)],float)
+TOWERS=[(-76.1, 6.5, 6.7), (-75.3, -9.8, 7.6), (-74.3, -27.1, 10.4), (-66.2, -43.5, 5.4), (-50.8, -55.7, 9.6), (-34.8, -68.5, 3.6), (-13.8, -76.0, 4.3), (8.3, -69.9, 9.0), (26.3, -60.6, 6.7), (46.9, -57.4, 5.9), (61.1, -44.7, 8.0), (66.9, -28.0, 10.2), (88.3, -15.6, 9.5), (93.3, 3.8, 4.0)]      # x, y, radius of the great round towers: the rock comes out under each
 GATE=-108.                                                     # angle of the main gate
 WAY=[(-108,79,50.),(-107,88,47.5),(-99,99,44),(-86,108,40.5),(-73,116,37),(-66,124,35),(-70,133,33),(-84,139,30.5),(-99,144,28),(-113,151,25.5),(-119,161,24),(-112,171,22.5),(-101,180,20),(-90,190,17.5),(-81,203,15.5),(-82,220,13.8),(-90,238,13.),(-96,262,13.),(-100,300,13.)]
 LAKE=(-136.,-236.,84.,46.,-14.)                              # middle, half length, half width, turn: a small lake below the cliffs, it catches the light
-GROVES=[(-196,-186,17,7,(5,2,2)),(-214,-214,12,4,(5,4)),(-66,-262,15,6,(5,2,3)),(-40,-250,8,4,(4,4,2)),(-14,-243,12,5,(2,3,5)),(24,-226,10,5,(2,1)),(66,-205,16,7,(5,2,3)),(112,-166,13,6,(3,2,1)),(-205,-120,14,6,(2,3)),(-58,-196,8,4,(2,3)),(-150,-184,8,4,(4,4,1)),(-90,-262,7,3,(4,1))]      # x, y, half width, trees, kinds: at the shore, at the bends of the road, in the folds of the foot; nowhere evenly
+GROVES=[(-150,-232,20,9,(5,2,3,2)),(-112,-214,11,5,(2,4,2)),(-196,-186,17,7,(5,2,2)),(-214,-214,12,4,(5,4)),(-66,-262,15,6,(5,2,3)),(-40,-250,8,4,(4,4,2)),(-14,-243,12,5,(2,3,5)),(24,-226,10,5,(2,1)),(66,-205,16,7,(5,2,3)),(112,-166,13,6,(3,2,1)),(-205,-120,14,6,(2,3)),(-58,-196,8,4,(2,3)),(-150,-184,8,4,(4,4,1)),(-90,-262,7,3,(4,1))]      # x, y, half width, trees, kinds: at the shore, at the bends of the road, in the folds of the foot; nowhere evenly
 OUTER=[(-154,92),(-154,114),(-151,138),(-145,160),(-134,178),(-122,192),(-110,203),(-98,210),(-81,212),(-69,203),(-58,189),(-47,177),(-37,164),(-29,146),(-23,128),(-20,110),(-18,101)]
 pol=lambda a,r: np.stack([np.asarray(r)*np.cos(np.asarray(a)*D),np.asarray(r)*np.sin(np.asarray(a)*D)],-1)
 def ridged(x,y,s,k,n=5):
@@ -29,17 +30,25 @@ def ridged(x,y,s,k,n=5):
     for i in range(n): v=1-np.abs(2*noise(x,y,s/2**i,k+i)-1); a=a+f*v*v; w+=f; f*=.5
     return a/w
 class Fort:
+    lake=False      # seen from the plain, low over the ground, a lake is only a grey band: left out
     def __init__(s,at,yaw,scale,ground,seed=4):
         s.at,s.yaw,s.k=np.array(at,float),math.radians(yaw),scale; s.low=(ground-at[2])/scale; c,q=math.cos(s.yaw),math.sin(s.yaw); s.R=np.array([[c,-q],[q,c]]); s.M=Matrix.Translation(at)@Matrix.Rotation(s.yaw,4,'Z')@Matrix.Scale(scale,4); s.seed=seed
         w=np.array(WAY); u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pol(w[:,0],w[:,1]),axis=0),axis=1))]; v=np.linspace(0,u[-1],900); xy=pol(w[:,0],w[:,1]); z=s.low+(w[:,2]-13.)*(50.-s.low)/(50.-13.); s.way=np.c_[PchipInterpolator(u,xy[:,0])(v),PchipInterpolator(u,xy[:,1])(v),PchipInterpolator(u,z)(v)]; s.way[:,:2]=gaussian_filter1d(s.way[:,:2],7,axis=0,mode='nearest'); s.wt=cKDTree(s.way[:,:2])
     # ---- the shape of the hill
+    def under(s,a):
+        """how far out the rock must stand to carry the towers"""
+        a=np.asarray(a,float); out=np.zeros(a.shape)
+        for x,y,r in TOWERS: R=r*1.17+4.4; d=math.hypot(x,y); w=(a-math.degrees(math.atan2(y,x))+180)%360-180; q=R*R-(d*np.sin(w*D))**2; out=np.where((q>0)&(np.abs(w)<60),np.maximum(out,d*np.cos(w*D)+np.sqrt(np.maximum(q,0))),out)
+        return gaussian_filter1d(out,max(1.,len(out)/420),mode='wrap') if out.ndim==1 and len(out)>800 and np.all(np.diff(a)>0) else out
     def ring(s,a):
         """round the hill, for the angle a: radius of the rock's edge under the walls, its height, height of the cliff's foot, its radius, where the slope runs out"""
         c,q=np.cos(a*D),np.sin(a*D); n=lambda f,k,m=3: rough(c*f*10,q*f*10,10,s.seed*7+k,m); r=np.interp((a+180)%360-180,LINE[:,0],LINE[:,1]); da=np.abs((a-GATE+180)%360-180); g=np.exp(-(da/8.)**2)
-        drop=np.clip((n(1.6,1)-.44)*24,0,6.5)-1.2; zt=50.4-drop*(1-g)-1.5*g; spur=sm(.50,.72,n(1.1,9))*11*(1-g); rt=r+3.0+spur+2.5*(n(4,14)-.4); h=(4+34*sm(.30,.72,n(.95,19)))*(1-.88*g); h=h*(1-.80*sm(.60,.70,n(2.1,27,2))); zf=np.maximum(zt-h,s.low+6+8*n(1.3,33)); rc=rt+2+.16*(zt-zf); rf=185+85*(n(.9,39)-.35)+35*(n(2.4,45)-.5); return rt,zt,zf,rc,rf
+        drop=np.clip((n(1.6,1)-.44)*24,0,6.5)-1.2; zt=50.4-drop*(1-g)-1.5*g; spur=sm(.50,.72,n(1.1,9))*11*(1-g); rt=r+3.0+spur+2.5*(n(4,14)-.4); rt=np.maximum(rt,s.under(a)+1.2*(n(9,15)-.5)); h=(4+34*sm(.30,.72,n(.95,19)))*(1-.88*g); h=h*(1-.80*sm(.60,.70,n(2.1,27,2))); zf=np.maximum(zt-h,s.low+6+8*n(1.3,33)); rc=rt+2+.16*(zt-zf); rf=185+85*(n(.9,39)-.35)+35*(n(2.4,45)-.5); return rt,zt,zf,rc,rf
     def shore(s,x,y):
         """1 at the edge of the lake, less inside"""
-        x,y=np.asarray(x,float),np.asarray(y,float); a=LAKE[4]*D; u,v=x-LAKE[0],y-LAKE[1]; p,q=u*math.cos(a)+v*math.sin(a),-u*math.sin(a)+v*math.cos(a); return np.hypot(p/LAKE[2],q/LAKE[3])+.55*(rough(x,y,34,171,3)-.5)
+        x,y=np.asarray(x,float),np.asarray(y,float)
+        if not s.lake: return np.full(np.broadcast(x,y).shape,9.)
+        a=LAKE[4]*D; u,v=x-LAKE[0],y-LAKE[1]; p,q=u*math.cos(a)+v*math.sin(a),-u*math.sin(a)+v*math.cos(a); return np.hypot(p/LAKE[2],q/LAKE[3])+.55*(rough(x,y,34,171,3)-.5)
     def hill(s,x,y,road=True):
         """height of the slope, in the fort's own measure"""
         x,y=np.asarray(x,float),np.asarray(y,float); r=np.hypot(x,y); a=np.degrees(np.arctan2(y,x)); rt,zt,zf,rc,rf=s.ring(a); t=np.clip((r-rc)/(rf-rc),0,1); c,q=x/np.maximum(r,1),y/np.maximum(r,1); w=.10*(noise(x,y,42,71)-.5); gul=ridged((c+w)*34,(q+w)*34,14,51,3)-.42; env=np.sin(np.pi*np.clip(t,0,1)**.62)
@@ -115,14 +124,40 @@ class Fort:
         cnt=0;V=[];F=[];C=[]
         for v_,f_,c_ in s.wv: V.append(v_); F.append(np.asarray(f_)+cnt); C.append(c_); cnt+=len(v_)
         me=bpy.data.meshes.new('walls'); me.from_pydata(np.concatenate(V).tolist(),[],[list(dict.fromkeys(q)) for q in np.concatenate(F).tolist()]); me.materials.append(m); C=np.concatenate(C); me.attributes.new('c','FLOAT_COLOR','POINT').data.foreach_set('color',np.c_[C,np.ones(len(C))].astype('f').ravel()); o=common.link(bpy.data.objects.new('walls',me)); o.matrix_world=s.M
+    def feet(s,air,me,V):
+        """every round tower stands on two broad steps of rough stone, and belts of stone run round it: so one sees where wall ends and rock begins"""
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        vi=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',vi); mi=np.empty(len(me.polygons),int); me.polygons.foreach_get('material_index',mi); Q=vi.reshape(-1,4)[mi==1]; Q=Q[(V[Q][:,:,2].min(1)<50.6)&(np.ptp(V[Q][:,:,2],axis=1)>2.5)]; w={}; E=[]
+        for q in Q:
+            l=[w.setdefault(tuple(np.round(V[i,:2],1)),len(w)) for i in q if V[i,2]<50.9]
+            if len(l)==2: E.append(l)
+        E=np.array(E); P=np.array(list(w)); n,c=connected_components(coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(len(P),)*2),False); s.wv=[]; m=s.masonry(air,'towerfoot'); s.round=[]
+        for k in range(n):
+            p=P[c==k]
+            if len(p)<10: continue
+            A=np.c_[2*p,np.ones(len(p))]; z,*_=np.linalg.lstsq(A,(p**2).sum(1),rcond=None); r=math.sqrt(max(z[2]+z[0]**2+z[1]**2,0)); e=np.abs(np.hypot(*(p-z[:2]).T)-r).max()
+            if e<.5 and 1.5<r<12: s.round.append((z[0],z[1],r))
+        r_=np.random.default_rng(8)
+        def drum(x,y,r,z0,z1,rough_,top,tint):
+            na=max(28,int(2*np.pi*r/1.3)); rows=max(2,int((z1-z0)/.95)); g=np.arange(na+1)*2*np.pi/na; zz=np.linspace(z0,z1,rows+1); cnt=0; V_=[];F_=[];C_=[]
+            for j in range(rows):      # course by course, each stone a little in or out
+                off=r_.normal(0,rough_,na); sh=r_.uniform(0,1); t=tint*r_.uniform(.80,1.18,na)*(1 if r_.random()>.12 else .72); a0=g[:-1]+sh*g[1]; a1=a0+g[1]*.985
+                for a,b,u,v in ((a0,a1,zz[j]+.03,zz[j+1]-.03),): R0=r+off; q=np.stack([np.stack([x+R0*np.cos(a_),y+R0*np.sin(a_),np.full(na,h_)],1) for a_,h_ in ((a,u),(b,u),(b,v),(a,v))],1); V_.append(q.reshape(-1,3)); F_.append(cnt+np.arange(na)[:,None]*4+np.arange(4)); C_.append(np.repeat(np.outer(t,(1,1,1)),4,0)); cnt+=4*na
+            ring=lambda q,h: np.stack([x+q*np.cos(g[:-1]),y+q*np.sin(g[:-1]),np.full(na,h)],1); k=len(V_) and cnt; V_+=[ring(r-.12,z0),ring(r-.12,z1),ring(r+.05,z1),ring(top,z1+.35)]; F_+=[np.array([(k+i,k+(i+1)%na,k+na+(i+1)%na,k+na+i) for i in range(na)]),np.array([(k+2*na+i,k+2*na+(i+1)%na,k+3*na+(i+1)%na,k+3*na+i) for i in range(na)])]; C_+=[np.full((2*na,3),.42),np.full((2*na,3),.95)*tint]; s.wv.append((np.concatenate(V_),np.concatenate(F_),np.concatenate(C_)))
+        for x,y,r in s.round:
+            a=math.degrees(math.atan2(y,x)); zt=float(s.ring(np.array([a]))[1][0]); f=zt+r_.uniform(1.2,2.6); drum(x,y,r*1.10+.45,f-7.,f,.09,r*1.05,.90); drum(x,y,r*1.15+1.1,f-8.,f-r_.uniform(2.0,3.0),.15,r*1.08,.80); 
+        cnt=0;V2=[];F2=[];C2=[]
+        for v_,f_,c_ in s.wv: V2.append(v_); F2.append(np.asarray(f_)+cnt); C2.append(c_); cnt+=len(v_)
+        if V2: C2=np.concatenate(C2); s.put('feet',np.concatenate(V2),np.concatenate(F2),m,False,c=C2)
+        print('towers with a foot',len(s.round))
     def palace(s,air):
         """walls and houses of the great fort; their feet go down to the broken edge of the rock"""
         with bpy.data.libraries.load(os.path.join(field._r,'tools','film','greatfort.blend')) as (a,b): b.objects=[x for x in a.objects if x.startswith('fort')]
-        o=b.objects[0]; common.link(o); o.matrix_world=s.M@o.matrix_world; me=o.data; V=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); lowk=V[:,2]<50.9; V[lowk,2]-=17; me.vertices.foreach_set('co',V.ravel()); me.update()
+        o=b.objects[0]; common.link(o); o.matrix_world=s.M@o.matrix_world; me=o.data; V=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); lowk=V[:,2]<50.9; s.feet(air,me,V); V[lowk,2]-=17; me.vertices.foreach_set('co',V.ravel()); q=np.empty(len(V)*3,'f'); me.attributes['at'].data.foreach_get('vector',q); q=q.reshape(-1,3); q[lowk,1]-=17; q[lowk,2]+=17; me.attributes['at'].data.foreach_set('vector',q.ravel()); me.update()      # the courses of stone go on below, they are not drawn out
         for m in me.materials:
             if m.name.split('.')[0]=='lamp_windows': m.use_nodes=True; m.node_tree.nodes.clear(); N=NT.__new__(NT); N.m=m; N.t=m.node_tree; N.n=m.node_tree.nodes; N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.020,.016,.014),'Roughness':.4}))
             if m.name.split('.')[0]=='mason':      # rain and age on the great walls
-                N=NT.__new__(NT); N.m=m; N.t=m.node_tree; N.n=m.node_tree.nodes; b=next((q for q in N.n if q.type=='BSDF_PRINCIPLED'),None); i=b.inputs['Base Color']; c=i.links[0].from_socket if i.links else tuple(i.default_value)[:3]; P=N.add('ShaderNodeTexCoord').outputs[3]; run=N.noise(N.scale(P,(.55,.55,.045)),1.,7,.68); n=N.noise(P,.16,7,.66); n2=N.noise(P,1.6,6,.7); c=N.mix(1,c,N.mix(N.rng(n,.33,.67),(.78,.92,.90),(1.06,1.10,1.0)),'MULTIPLY'); c=N.mix(1,c,N.mix(N.rng(n2,.35,.65),(.78,.76,.74),(1.10,1.10,1.08)),'MULTIPLY'); z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; c=N.mix(N.math('MULTIPLY',N.rng(run,.47,.64,0,1,True),N.rng(z,40,72,.45,.78)),c,(.070,.048,.036)); N.set(b,'Base Color',N.mix(N.math('MULTIPLY',N.rng(n,.60,.70,0,1,True),.55),c,(.46,.37,.26)))
+                N=NT.__new__(NT); N.m=m; N.t=m.node_tree; N.n=m.node_tree.nodes; b=next((q for q in N.n if q.type=='BSDF_PRINCIPLED'),None); i=b.inputs['Base Color']; c=i.links[0].from_socket if i.links else tuple(i.default_value)[:3]; P=N.add('ShaderNodeTexCoord').outputs[3]; run=N.noise(N.scale(P,(.42,.42,.13)),1.,7,.70,.5); n=N.noise(P,.16,7,.66); n2=N.noise(P,1.6,6,.7); c=N.mix(1,c,N.mix(N.rng(n,.33,.67),(.78,.92,.90),(1.06,1.10,1.0)),'MULTIPLY'); c=N.mix(1,c,N.mix(N.rng(n2,.35,.65),(.78,.76,.74),(1.10,1.10,1.08)),'MULTIPLY'); z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; A=N.attr('at').outputs[1]; U=N.add('ShaderNodeSeparateXYZ',{0:A}).outputs; cell=N.add('ShaderNodeTexBrick',{'Vector':N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeCombineXYZ',{0:U[0],1:U[1]}).outputs[0],1:N.scale(N.add('ShaderNodeTexNoise',{'Vector':P,'Scale':.5,'Detail':3}).outputs[1],(.22,.10,0))},operation='ADD').outputs[0],'Color1':(.80,.78,.76,1),'Color2':(1.14,1.11,1.07,1),'Mortar':(.52,.47,.43,1),'Scale':1.,'Mortar Size':.030,'Mortar Smooth':.3,'Bias':0.,'Brick Width':1.55,'Row Height':.62},offset=.5,squash=1.).outputs; c=N.mix(.85,c,N.mix(1,c,cell[0],'MULTIPLY')); row=N.noise(N.scale(P,(.02,.02,.62)),1.,3,.6); c=N.mix(N.rng(row,.56,.66,0,.42,True),c,N.mix(1,c,(.60,.58,.58),'MULTIPLY')); fix=N.noise(N.scale(P,(.12,.12,.16)),1.,2,.4); c=N.mix(N.math('MULTIPLY',N.rng(fix,.615,.635,0,1,True),.75),c,N.mix(1,cell[0],(.46,.33,.215),'MULTIPLY')); c=N.mix(N.math('MULTIPLY',N.rng(run,.52,.68,0,1,True),N.rng(z,40,72,.25,.55)),c,(.085,.060,.045)); N.set(b,'Normal',N.bump(N.math('ADD',N.math('MULTIPLY',cell[1],-1.),N.math('MULTIPLY',n2,.6)),.16,1.)); N.set(b,'Base Color',N.mix(N.math('MULTIPLY',N.rng(N.math('ADD',n,N.math('MULTIPLY',N.math('SUBTRACT',n2,.5),.5)),.57,.78,0,1,True),.42),c,(.42,.33,.225)))
         air.veil(list(me.materials))
     def water(s,air):
         """the lake: still, dark at the reeds, bright where the sky lies in it"""
@@ -144,10 +179,10 @@ class Fort:
         g=np.array(old); P.append(np.c_[g[:,0],g[:,1],np.maximum(s.hill(g[:,0],g[:,1])[0],s.low)-.1]); I.append(g[:,3].astype(int)); S.append(g[:,4])
         j=900; a=r.uniform(0,6.283,j); t_=LAKE[4]*D; f=1+r.normal(.05,.10,j); px,py=np.cos(a)*LAKE[2]*f,np.sin(a)*LAKE[3]*f; x,y=LAKE[0]+px*math.cos(t_)-py*math.sin(t_),LAKE[1]+px*math.sin(t_)+py*math.cos(t_); w=s.shore(x,y); k=(w>.94)&(w<1.16)&(noise(x,y,13,195)>.47); s.rd=np.c_[x,y][k]
         P=np.concatenate(P); m=len(P); scatter('hillgreen',O,s.out(P),np.concatenate(I),np.c_[r.normal(0,.05,(m,2)),r.uniform(0,6.28,m)],np.concatenate(S)*s.k); print('hill: plants',m)
-        R_=ground.leafy('lakereeds',air); O2=[bpy.data.objects.new('lr',(lambda q: field.mesh('lr',q[0],q[1],[R_],False,c=q[2]))(ground.tuft('reed',400+i,t,1.7*i,1))) for i in range(4)]; j=len(s.rd); scatter('lakereeds',O2,s.out(np.c_[s.rd,np.full(j,s.low-.8)]),r.integers(0,4,j),np.c_[r.normal(0,.05,(j,2)),r.uniform(0,6.28,j)],r.uniform(.8,1.3,j)*s.k)
+        R_=ground.leafy('lakereeds',air); O2=[bpy.data.objects.new('lr',(lambda q: field.mesh('lr',q[0],q[1],[R_],False,c=q[2]))(ground.tuft('reed',400+i,t,1.7*i,1))) for i in range(4)]; j=len(s.rd); s.lake and scatter('lakereeds',O2,s.out(np.c_[s.rd,np.full(j,s.low-.8)]),r.integers(0,4,j),np.c_[r.normal(0,.05,(j,2)),r.uniform(0,6.28,j)],r.uniform(.8,1.3,j)*s.k)
         G=ground.leafy('hillgrass',air); O=[bpy.data.objects.new('hg',(lambda q: field.mesh('hg',q[0],q[1],[G],False,c=q[2]))(ground.tuft(kk,300+i,t,1.3*i,2 if kk!='gold' else 1))) for i,kk in enumerate(('turf','mid','gold','tall'))]; j=24000; a=r.uniform(-200,20,j); rt,zt,zf,rc,rf=s.ring(a); u=r.random(j)**.8; R=rc+u*(rf*1.15-rc); x,y=np.cos(a*D)*R,np.sin(a*D)*R; k=(r.random(j)<.45+.5*u)&(s.shore(x,y)>1.08)&(s.wt.query(np.c_[x,y])[0]>3.6); x,y=x[k],y[k]; z,tt,led=s.hill(x,y); k=led<.35; x,y,z=x[k],y[k],z[k]; j=len(x); scatter('hillgrass',O,s.out(np.c_[x,y,z-.05]),r.integers(0,4,j),np.c_[r.normal(0,.1,(j,2)),r.uniform(0,6.28,j)],r.uniform(.7,1.2,j)*s.k)
     def build(s,air,t=0.):
-        m=s.rock(air); s.palace(air); s.cliffs(m); s.slope(m); b=s.scree(m,air); s.walls(air); s.water(air); s.green(air,t); print('fort: blocks',b)
+        m=s.rock(air); s.palace(air); s.cliffs(m); s.slope(m); b=s.scree(m,air); s.walls(air); s.lake and s.water(air); s.green(air,t); print('fort: blocks',b)
     def ranges(s,air,rows=((1500,95,5),(2300,215,8),(3300,390,11)),half=3100,middle=0.):
         """the hills behind: broken crests with side ridges, rock on the steep places; heights as before"""
         m=s.rock(air); base=s.low*s.k+s.at[2]

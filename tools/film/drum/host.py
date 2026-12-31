@@ -7,12 +7,15 @@ TMP=os.path.abspath(os.environ.get('HERO_TMP') or os.path.join(_h,'..','men','wo
 KEY=6                                    # a waiting beast is kept every sixth picture; between them the drawing glides
 def fewer(Vs,F,C,G,c):
     """the same figure with fewer points: all points of one small cube of the first moment become one, for every moment alike"""
-    k=np.floor(Vs[0]/c).astype(int); k=np.c_[k,G]; _,i=np.unique(k,axis=0,return_inverse=True); i=i.ravel(); n=np.bincount(i); m=lambda A: np.stack([np.bincount(i,A[:,j])/n for j in range(3)],1)
+    k=np.floor(Vs[0]/c).astype(int); k=np.c_[k,G,PART[:len(G)]] if len(PART)==len(G) else np.c_[k,G]; _,i=np.unique(k,axis=0,return_inverse=True); i=i.ravel(); n=np.bincount(i); m=lambda A: np.stack([np.bincount(i,A[:,j])/n for j in range(3)],1)
     f=[]
     for q in F: q=i[q]; f.append(q)
     f=np.concatenate([np.r_[q[:,:3],q[:,[0,2,3]]] if q.shape[1]==4 else q for q in f]); f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]; g=np.zeros(len(n)); np.maximum.at(g,i,G); return [m(v) for v in Vs],f,m(C),g
 SHINE=dict(iron=1,brass=2,hair=3,coat=4,hide=5,ivory=6)
+PART=[]
 def gather(st,ats,cell):
+    global PART
+    PART=np.concatenate([np.full(len(p['rest']),j) for j,p in enumerate(st)])      # cloth and the body under it are never melted into one
     F,C,G,k=[],[],[],0
     for p in st:
         n=len(p['rest']); q=np.asarray(p['F'])+k
@@ -21,14 +24,25 @@ def gather(st,ats,cell):
 OUT={}
 def keep(name,Vs,F,C,G,z0=None):
     Vs=np.array(Vs); lo=Vs.min((0,1)); sc=max((Vs.max((0,1))-lo).max()/65000,1e-6); OUT[name+'_v']=np.round((Vs-lo)/sc).astype('u2'); OUT[name+'_o']=np.r_[lo,sc]; OUT[name+'_f']=F.astype('i4'); OUT[name+'_c']=C.astype('f4'); OUT[name+'_g']=G.astype('u1'); print(name,Vs.shape,len(F),round(time.time()-T0),'s',flush=True)
+def calm(OA):
+    """how they carry: the elbows hang close to the body and a little back (they stood out as if the men held their heads); the spear hand at the shaft before the hip or at the shoulder, the shield arm bent before the belly or hanging"""
+    from opening_elephant import V3,move,rot
+    class Man(OA.Foot):
+        def places(s,k):
+            t=k/OA.FPS; m=s.m; z=m.size; q=s.w; bob=.015*math.sin(4*math.pi*t/s.T_+q[0]); d=.03*math.sin(q[1]); H={'shoulder':((.19,-.15,1.26+bob),(-.35,.10,-1.)),'upright':((.27,-.24+d,1.13+.06*math.sin(q[2])+bob),(-.45,.06,-1.)),'slant':((.24,-.21,1.04+bob),(-.5,.08,-1.))}[s.how]; c={-1:H}
+            if s.sh: c[1]=((.13+.05*math.sin(q[3]),.27,1.00+.05*math.sin(q[2])-bob),(-.55,.10,-1.))
+            B=m.march(t,s.x,s.y,s.v,s.T_,carry=c); C=B['chest']; sw=math.sin(2*math.pi*t/s.T_+q[1]); up=V3(*{'shoulder':(-.42,.10,1),'upright':(.03,0,1),'slant':(.30,-.06,1)}[s.how])+[s.lean[0]+.03*sw,s.lean[1]+.02*sw,0]; pl={'spear':m.grip(B,-1,up)}
+            if s.sh: h=(B['lowL']@np.append(V3(.0,.46,1.02)*z,1))[:3]; Q=np.eye(4); Q[:3,:3]=C[:3,:3]; Q[:3,3]=h+C[:3,:3]@V3(.03,.07,0); pl['shield']=Q@rot('x',-80)@rot('y',14)
+            pl['sword']=B['pelvis']@move(V3(.02,.175,1.0)*z)@rot('y',-18+8*sw); return B,pl
+    return Man
 def foot():
-    import opening_army as OA
+    import opening_army as OA; Man=calm(OA)
     for i in range(12):
-        f=OA.Foot(140+i,0,0,.02,cell=.022); f.how=('upright','upright','slant','upright')[i%4]; Vs,F,C,G=gather(f.static(),[f.at(3)],.018); V=Vs[0]; V[:,:2]-=np.median(V[:,:2],0); keep('foot%d'%i,[V],F,C,G)
+        f=Man(140+i,0,0,.02,cell=.022); f.how=('upright','upright','slant','upright')[i%4]; Vs,F,C,G=gather(f.static(),[f.at(3)],.016); V=Vs[0]; V[:,:2]-=np.median(V[:,:2],0); keep('foot%d'%i,[V],F,C,G)
     for i in range(7):
-        f=OA.Foot(180+i,0,0,1.28,cell=.026); f.T_=1.; f.how=('upright','shoulder','slant')[i%3]; at=[]
+        f=Man(180+i,0,0,1.28,cell=.026); f.T_=1.; f.how=('upright','shoulder','slant')[i%3]; at=[]
         for k in range(24): at.append([np.asarray(v)-[1.28*k/24,0,0] for v in f.at(k)])
-        keep('walk%d'%i,*gather(f.static(),at,.022))
+        keep('walk%d'%i,*gather(f.static(),at,.020))
 def horsemen(which=range(6)):
     import opening_army as OA, opening_horse as HO
     class Stand(HO.Canter):
