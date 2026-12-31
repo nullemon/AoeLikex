@@ -2,7 +2,7 @@
 great(hit={'R':metres,'L':metres}) -> an empty with the whole drum, middle of the skin at 0, looking up; place it with .location.   R0 half width, SPOT[S] where each stick falls (x to his left, y towards him)"""
 import math, numpy as np, bpy
 import drums, gun
-R0=.50; SPOT=dict(R=(-.155,.125),L=(.155,.125))
+R0=.50; SPOT=dict(R=(-.115,.005),L=(.115,.005))
 def hide2(R):
     """the skin of drums.py, worn dark and smooth in two places: under the right and under the left stick"""
     m=drums.hide(R); T=m.node_tree; n=T.nodes; L=T.links; sq=[q for q in n if q.type=='MATH' and q.operation=='SQRT'][0]; tc=[q for q in n if q.type=='TEX_COORD'][0]
@@ -16,6 +16,8 @@ def hide2(R):
 def great(hit=None,R=R0,mats=None,seed=5,floor=.93):
     mats=mats or (drums.copper(),hide2(R),gun.cord('drcord',(.44,.34,.22)),gun.leather('griplea',(.09,.035,.018))); e=drums.drum('great',R,mats,seed,0.,44,floor); hit=hit or {}
     for o in e.children:
+        if o.name.startswith('bowl'):      # the kettle is open at the top: its lid shone red through the skin at the blow
+            import bmesh; b=bmesh.new(); b.from_mesh(o.data); b.faces.ensure_lookup_table(); top=max(v.co.z for v in b.verts); dead=[q for q in b.faces if all(v.co.z>top-.004 for v in q.verts)]; bmesh.ops.delete(b,geom=dead,context='FACES'); b.to_mesh(o.data); b.free(); print('kettle opened, faces',len(dead))
         if not o.name.startswith('hide'): continue
         q=np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co',q); q=q.reshape(-1,3); r=np.linalg.norm(q[:,:2],axis=1)/R; edge=np.clip(1-r**6,0,1)*(r<.985)
         for S,a in hit.items(): x=np.linalg.norm(q[:,:2]-np.array(SPOT[S]),axis=1)/R; q[:,2]+=edge*(-a*np.exp(-(x/.34)**2)+a*.10*np.cos(x*26)*np.exp(-x*1.5))

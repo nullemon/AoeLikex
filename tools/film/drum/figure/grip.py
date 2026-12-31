@@ -55,6 +55,6 @@ def solve():
         K=np.array([J[f][0]*[[x],[1],[1]] for f in (2,3,4,5) for x in (.6,.8,1.)]).reshape(-1,3) if False else np.vstack([J[f][0]*np.array([[.6],[.8],[1.]])*[1,1,1] for f in (2,3,4,5)]); D=np.linalg.norm(np.cross(K-g,s),axis=1)-STICK-.0125; tot+=4000*(np.minimum(D,0)**2).sum()+300*max(0,D.min())**2+.4*(p[3]-1.1)**2*.05
         return (tot,out,D.min()*1000) if full else tot
     from scipy.optimize import differential_evolution
-    q=differential_evolution(cost,[(.06,.13),(.015,.055),(-.03,.03),(1.08,1.24)],maxiter=22,popsize=8,seed=1,polish=False); p0=q.x; tot,out,palm=cost(p0,True); p=np.r_[p0,np.concatenate([o[0] for o in out])]; print('cost',tot,'g',p0[:3].round(4),'angle',round(math.degrees(p0[3])),'palm free',round(palm,1)); [print(f,o[0],o[1].round(1),'mm free') for f,o in zip((2,3,4,5),out)]
+    q=differential_evolution(cost,[(.06,.13),(.015,.055),(-.03,.03),(float(os.environ.get('TH0',1.08)),float(os.environ.get('TH1',1.24)))],maxiter=int(os.environ.get('ITER',22)),popsize=8,seed=1,polish=False); p0=q.x; tot,out,palm=cost(p0,True); p=np.r_[p0,np.concatenate([o[0] for o in out])]; print('cost',tot,'g',p0[:3].round(4),'angle',round(math.degrees(p0[3])),'palm free',round(palm,1)); [print(f,o[0],o[1].round(1),'mm free') for f,o in zip((2,3,4,5),out)]
     np.savez(FILE,g=p[:3],th=p[3],thumb=np.array([.040,.021,.010,.35]),**{'c%d'%f:p[4+3*i:7+3*i] for i,f in enumerate((2,3,4,5))})
 if __name__=='__main__': solve()

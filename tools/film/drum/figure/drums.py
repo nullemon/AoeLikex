@@ -49,5 +49,5 @@ def drum(name,R,mats,seed=0,dent=0.,k=36,floor=1.2):
     return e
 def stick(g,s,ln,mat,le):
     """turned hard wood, bound with leather at the grip, thick rounded head; g grip, s way it points, ln from the grip to the middle of its head"""
-    s=np.array(s); g=np.array(g); t=np.array([-.095,-.088,-.06,.03,.07,.16,ln-.075,ln-.045,ln-.02,ln,ln+.018,ln+.027,ln+.0285]); r=np.array([.004,.0115,.0125,.0118,.0112,.0108,.0118,.0145,.0195,.0215,.0175,.0085,.001]); q=np.linspace(t[0],t[-1],160); rr=np.interp(q,t,r); k=np.ones(5)/5; rr[2:-2]=np.convolve(rr,k,'valid')
+    s=np.array(s); g=np.array(g); t=np.array([-.095,-.088,-.06,.05,.09,.18,ln-.080,ln-.045,ln-.02,ln,ln+.022,ln+.034,ln+.036]); r=np.array([.005,.0125,.0125,.0125,.0140,.0145,.0155,.0185,.0250,.0275,.0225,.0110,.001]); q=np.linspace(t[0],t[-1],160); rr=np.interp(q,t,r); k=np.ones(5)/5; rr[2:-2]=np.convolve(rr,k,'valid')
     O=[gun.tube('stick',g+q[:,None]*s,rr,mat,32)]; u=np.cross(s,[.2,.3,.9]); u/=np.linalg.norm(u); w=np.cross(s,u); a=np.linspace(0,2*np.pi*15,700); O.append(gun.tube('grip',g+np.linspace(-.075,.062,700)[:,None]*s+.0128*(np.cos(a)[:,None]*u+np.sin(a)[:,None]*w),.0026,le,8)); return O
