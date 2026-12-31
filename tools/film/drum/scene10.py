@@ -83,11 +83,12 @@ def build(strands=1.):
         G.add(*ruin.block(np.array([1.3,1,.7])*s,500+i,.1,2,4,.2*s,0),np.array([[1,0,0,x],[0,1,0,y],[0,0,1,(-.004 if x>-1.25 and y>-.32 else -.09)+s*.25],[0,0,0,1.]]),r.random(),i)
     G.make('grit',st); ruin.land(SUN,CFG,-11.); import cloth; thicket(-11.)
     # the fort's wall goes on behind him, tower after tower
-    far=ruin.stone('farstone',SUN,CFG); way_=[(12.6,1.2),(21.,22.),(17.,58.),(30.,110.),(74.,150.)]
+    far=ruin.stone('farstone',SUN,CFG); ruin.weather(far); way_=[(12.6,1.2),(21.,22.),(17.,58.),(30.,110.),(74.,150.)]
     for i in range(4):
-        a,b=np.array(way_[i]),np.array(way_[i+1]); d=(b-a)/np.linalg.norm(b-a); ruin.fine_wall(a+d*(2.6 if i else 0),b-d*2.6,-11.,(.55 if i==0 else -.4),far,70+i)
+        a,b=np.array(way_[i]),np.array(way_[i+1]); d=(b-a)/np.linalg.norm(b-a); ruin.fine_wall(a+d*(2.6 if i else 0),b-d*2.6,-11.,(.55 if i==0 else -.4),far,70+i,patches=((9.5,-3.6,2.8,1.7),(24.,-6.8,2.6,2.6)) if i==1 else ())
         R_=3.5; T_=[b+R_*np.array([math.cos(q),math.sin(q)]) for q in np.linspace(0,2*math.pi,15)]
         for k in range(14): ruin.fine_wall(T_[k+1],T_[k],-11.,1.5,far,200+i*20+k,'tower',.9)
+    import green; g_=green.Plants(tuple(SUN),CFG,CFG['dist']); r=np.random.default_rng(8); a,b=np.array(way_[1]),np.array(way_[2]); d=(b-a)/np.linalg.norm(b-a); nn=np.array([-d[1],d[0]]); u=r.uniform(4.,32.,46); zz=-10.4+9.6*r.random(46)**1.2; Q=np.c_[a+np.outer(u,d)+nn*.84,zz]; green.scatter(g_.short+g_.bush[:1],Q,r.uniform(1.4,3.2,46),31,.45)      # weeds in the joints
     ruin.ridges(-11.,SUN,CFG)
     A=actor.Actor('rider10',face,gaze); Fl=flag.Flag('flag10.npz'); P=pole_mesh()
     def pm(t): p,u,_=pole(t); M=np.eye(4); M[:3,:3]=np.array(Vector(u).to_track_quat('Z','Y').to_matrix()); M[:3,3]=p; return M

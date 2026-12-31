@@ -98,7 +98,7 @@ def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=9):
         if any(abs(u-a)<l/2 and abs(z-b)<h/2+.45 for a,b in slits): continue
         torn=min(abs(u-e) for e in gap(z))<l*1.1; X,F=block((l-.012,deep*(r.uniform(.8,1.1) if torn else 1),h-.012),1000*seed+i,.62,int(torn),n,.011,.035); T=np.eye(4); a=r.normal(0,.004+.05*torn*0); T[:3,3]=[u,deep/2+r.normal(0,.007),z]; H.add(X,F,np.asarray(M)@T,r.random(),i)
     return H.make('wall',mat)
-def fine_wall(a,b,z0,z1,mat,seed,name='farwall',deep=1.6,battle=True):
+def fine_wall(a,b,z0,z1,mat,seed,name='farwall',deep=1.6,battle=True,patches=()):
     """a standing wall seen from farther off: long level courses, flat faces, thin joints; the weather is in the stone's colour, not in its shape"""
     r=np.random.default_rng(seed); a,b=np.array(a,float),np.array(b,float); L=np.linalg.norm(b-a); d=(b-a)/L; H=Heap(); rh=np.random.default_rng(17); R=np.array([[d[0],-d[1],0],[d[1],d[0],0],[0,0,1]]); z=z0; i=0
     def put(u,z,l,h,dp,off=0.,cut=.006):
@@ -113,12 +113,21 @@ def fine_wall(a,b,z0,z1,mat,seed,name='farwall',deep=1.6,battle=True):
     while z<z1-.1:
         h=float(rh.choice([.46,.50,.54])); u=0. if L<4 else -r.uniform(0,1.)
         while u<L-.02:
-            l=r.uniform(.95,1.9); l=min(l,L-u) if L<4 or u+l>L else l; l=L-u if L<4 and L-u-l<.4 else l; put(u+l/2,z+h/2,l-.010,h-.010,deep); u+=l
+            l=r.uniform(.95,1.9); l=min(l,L-u) if L<4 or u+l>L else l; l=L-u if L<4 and L-u-l<.4 else l; 
+            if any((abs(u+l/2-pu)/pw)**2+(abs(z+h/2-pz)/ph)**2<1 for pu,pz,pw,ph in patches):      # broken once and mended with smaller, paler stones
+                w=u
+                while w<u+l-.05: k=min(r.uniform(.28,.55),u+l-w); [put(w+k/2,z+h*(q+.5)/2,k-.016,h/2-.016,deep,r.normal(0,.02)) for q in (0,1)]; w+=k
+            else: put(u+l/2,z+h/2,l-.010,h-.010,deep)
+            u+=l
         z+=h
     if battle:
         put(L/2,z+.13,L,.26,deep+.16)
         for u in np.arange(.5,L,1.12): put(u,z+.26+.44,.74,.88,.5,-deep/2+.3,.03)
     o=H.make(name,mat); o.data.polygons.foreach_set('use_smooth',[False]*len(o.data.polygons)); return z
+def weather(m):
+    """long dark runs of rain from the battlements, pale salt near the ground, soot and moss in places"""
+    import wear; N=wear._nt(m); P=N.add('ShaderNodeNewGeometry').outputs[0]; run=N.noise(N.scale(P,(1.1,1.1,.07)),1.,6,.68); thin=N.noise(N.scale(P,(4.2,4.2,.16)),1.,5,.7); big=N.noise(P,.16,5,.65); z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; hi=N.rng(z,-10.,-1.,.25,1.); a=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(run,.44,.58,0,.95,True),hi),N.rng(thin,.30,.52,.45,1)); b=N.rng(big,.46,.60,0,.70); low=N.math('MULTIPLY',N.rng(z,-10.6,-8.2,.55,0),N.rng(N.noise(P,.7,5,.65),.4,.6))
+    wear.over(N,lambda c: N.mix(low,N.mix(b,N.mix(a,c,N.mix(1,c,(.30,.25,.21),'MULTIPLY')),N.mix(1,c,(.58,.48,.37),'MULTIPLY')),(.17,.16,.075)))
 def ridges(z,sun,cfg,seed=5):
     """hills one behind the other, each with its own broken line, woods on the near ones"""
     r=np.random.default_rng(seed)
