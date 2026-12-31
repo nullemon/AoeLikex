@@ -24,5 +24,6 @@ Quick looks without cloth: `python scene9.py clay out.jpg [first last step]`, `p
 - `cast.py`: coat, skirt and trousers are cut and dressed as in scene 2, then real cloth through the whole scene. Belt, sash, strap, seams go with the cloth; turban, beard and eyes with the head; shoes bend at the ball of the foot. Result: `act_<name>.blend` and `.npz`.
 - `actor.py` sets a man to any moment, with face (blink, brows, fear), eyes and true blur.
 - `flag.py`: the flag has its own small solver (threads keep their length, air presses on every piece): Blender's wind did not lift it.
+- `skirt.py`: the skirts have a solver of their own as well (Blender let them fly up and crumple when a man runs).
 - `ruin.py`: stones, wall with gap, fallen blocks, earth. `people.py`: who wears what.
 - Ours: red, ochre, white. The others: blue and grey. Ours go to the right.
