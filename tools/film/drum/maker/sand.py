@@ -8,7 +8,7 @@ Lengths: the radius of the drum is 1.
 THE END IS EASY TO CHANGE: END is the last camera (el: angle above the skin, d: distance, yaw/pit/rol: turned aside, up, tilted). Only pictures 95 to 143 depend on it. With a picture of scene 1 for `join` the film melts into it; END must then be fitted to the rim of the drum in that picture. With - in its place it ends on our one drum before the night."""
 import sys,os,math,time,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); FPS=24; NAME=(('KANG',.205,.150),('WAY',.205,-.115),('GAMES',.115,-.315)); BLOW=(.2,2.,4.); G=5.; RG=.0027; N=140000
-END=dict(el=0.137812,d=3.618410,yaw=-0.053284,pit=0.252198,rol=-0.015782,lens=27.5); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.,lens=42.)
+END=dict(el=0.165651,d=3.667561,yaw=-0.050202,pit=0.269679,rol=-0.021404,lens=27.5); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.,lens=42.)
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(np.clip(x,0,1))
 # ---- the camera: one move, it creeps nearer and then sinks
 def cam(t):
@@ -150,6 +150,13 @@ def draw(a,b,out,W=1280,spp=24,step=1):
         torch.energy=2100*(1+fl)*(1-.55*q); front.energy=80*q; second.energy=230*(1-.8*q); pale.outputs[0].default_value=q; gone.outputs[0].default_value=float(ease((t-4.05)/.6)); ge_.hide_render=t>4.75
         C,_,_,f,_=cam(t); c.dof.focus_distance=float(np.dot(-C,f))*(1-q)+float(np.dot(np.array([-.1,-.45,0])-C,f))*q
         c.dof.aperture_fstop=.55*(1-q)+.42*q; sc.frame_set(i); sc.render.filepath=o+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',i,round(time.time()-t0,1),flush=True)
+def behind(S,own):
+    """the picture with the drum taken away: in every column the ground, mist or cloth just above the drum goes on downwards, softer the farther down"""
+    from scipy.ndimage import gaussian_filter1d; h,w=own.shape; B=S.copy(); top=np.where(own.any(0),own.argmax(0),h)
+    for x in range(w):
+        if top[x]<h: y=max(0,top[x]-3); n=h-top[x]; B[top[x]:,x]=S[np.maximum(y-np.arange(n),max(0,y-int(.05*h))),x]
+    for s,y0 in ((w/500,.01),(w/120,.05)): q=gaussian_filter1d(B,s,axis=1); k=np.clip((np.arange(h)[:,None]-top[None]-y0*h)/(.03*h),0,1)[...,None]; B=B*(1-k)+q*k
+    return B
 def join(src,still,out):
     from PIL import Image,ImageDraw,ImageFilter; from scipy.ndimage import map_coordinates; from scipy.spatial import ConvexHull
     os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE,FE=cam(143/FPS); D=END['d']+1.7      # the still stands as a wide picture behind the drum, square to the last camera
@@ -160,19 +167,19 @@ def join(src,still,out):
     for i in range(144):
         p=os.path.join(src,'%04d.png'%i)
         if not os.path.exists(p): continue
-        I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.10)/.55)); J=I
+        I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.02)/.60)); J=I
         if S0 is None:
             y=-(np.arange(h)+.5-h/2)/(w*F); up=f[2]+y*u[2]; g=np.interp(up/np.hypot(1,y),[-.02,.03,.12,.35],[0,.35,1,.75])*float(ease((i/FPS-4.5)/.9)); bg=np.repeat((g[:,None]*np.array([.060,.074,.108]))[:,None],w,1); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/500)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m)); Image.fromarray((np.clip(J+(np.random.default_rng(i).random(J.shape)-.5)/255,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i)); continue
-        if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.03,-.01),True).filter(ImageFilter.GaussianBlur(w/320)),float)/255; edge=np.clip(np.minimum(np.arange(w),np.arange(w)[::-1])/(.012*w),0,1); B=S*(1-own[...,None])*edge[None,:,None]      # without its own near drum
+        if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.085,-.012),True).filter(ImageFilter.GaussianBlur(w/640)),float)/255; B=behind(S,own>.02); B=B*own[...,None]+S*(1-own[...,None])      # without its own near drum: what stands above its edge goes on behind it
         if a>0:
             x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*FE+w/2-.5; py=-(X@uE)/D*w*FE+h/2-.5
-            bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='constant') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
+            bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='nearest') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
         e=float(ease((i/FPS-5.42)/(143/FPS-5.42))); J=J*(1-e)+S*e; Image.fromarray((np.clip(J,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i))
 def fit(picture,lens,*points):
     """END out of a picture of scene 1: the lens of its camera and some 15 points x,y all round the edge of the skin, in the picture's own pixels. Writes fit.jpg to look at."""
     from scipy.optimize import least_squares; from PIL import Image,ImageDraw; I=Image.open(picture).convert('RGB'); w,h=I.size; P=np.array([[float(x) for x in q.split(',')] for q in points]); A=np.linspace(0,2*math.pi,720,endpoint=False); K=np.c_[np.cos(A),np.sin(A),0*A]; n=('el','d','yaw','pit','rol')
     def rim(v): C,r,u,f,F=place({**dict(zip(n,v)),'lens':float(lens)}); q=K-C; z=q@f; return np.c_[w/2+w*F*(q@r)/z,h/2-w*F*(q@u)/z]
-    s=min((least_squares(lambda v:np.sqrt(((P[:,None]-rim(v)[None])**2).sum(2)).min(1),[e,d,0,.1,k]) for e in (.2,.5,.8) for d in (2.5,3.5,5) for k in (-.15,.15)),key=lambda s:s.cost); print('END=dict('+','.join('%s=%.6f'%q for q in zip(n,s.x))+',lens=%s)'%lens,'mean error %.1f pixels of %d'%(np.sqrt((s.fun**2).mean()),w)); ImageDraw.Draw(I).line([tuple(q) for q in rim(s.x)],fill=(0,255,0),width=2); I.save('fit.jpg')
+    s=min((least_squares(lambda v:np.sqrt(((P[:,None]-rim(v)[None])**2).sum(2)).min(1),[e,d,0,.1,k],bounds=([.02,1.2,-.8,-.8,-.6],[1.5,12,.8,.8,.6])) for e in (.2,.5,.8) for d in (2.5,3.5,5) for k in (-.15,.15)),key=lambda s:s.cost); print('END=dict('+','.join('%s=%.6f'%q for q in zip(n,s.x))+',lens=%s)'%lens,'mean error %.1f pixels of %d'%(np.sqrt((s.fun**2).mean()),w)); ImageDraw.Draw(I).line([tuple(q) for q in rim(s.x)],fill=(0,255,0),width=2); I.save('fit.jpg')
 def sound(src,out):
     """on the six seconds of sound.py: the soft tap at 0.2 s (its own blow at 2.0 s, softer and darker) and the patter of the sand, one tiny click for each grain that lands"""
     import wave; from scipy.signal import butter,sosfilt
