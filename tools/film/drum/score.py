@@ -44,9 +44,11 @@ RIDE = '0 0 0 2 0 0 3 2 0 0 0 4 3 2 1 2'
 ost(32, 46, RIDE, .75, .95); ost(34, 46, RIDE, .30, .45, 1); s.beats('X.tTN.tT D.D.NtTt', 32, 45.5, .74, .2); s.pound(32, 45.5, ((0, 1.1, 1), (.75, .5, 0), (1.5, .75, 1), (2, .8, 1), (2.75, .5, 0), (3.5, .7, 0)), .66)
 s.blow(BIG, 34, .36); s.follow(BIG, 34, .34, busy=False); stroke(34, 1.05, .8); stroke(38, .8, .4); stroke(42, .9, .5)
 # --- 6: two volleys, then only the tone
-stroke(46, 1.0, .3); ost(47, 53, '0 . 0 . 0 . 2 .', .55, .8); s.pound(47.5, 52.8, ((0, .7, 1), (1, .5, 0), (2, .7, 1), (3, .6, 0)), .5); stroke(53, 1.15, .4); s.put(s.pluck(SA / 2, 6, .7), 55, .34, -.1); s.sing([(4, 2.5), (3, 1), (2, 1.8, 'glide')], 54.5, .22, .2)
+stroke(46, 1.0, .3); ost(46.5, 53, '0 . 0 2 0 . 3 2', .95, 1.05); s.pound(47.5, 52.8, ((0, .9, 1), (1, .6, 0), (2, .9, 1), (3, .7, 0)), .72); s.blow([(0, 3), (1, 2.4)], 47.5, .26); stroke(53, 1.15, .4); s.put(s.pluck(SA / 2, 6, .7), 55, .34, -.1); s.sing([(4, 2.5), (3, 1), (2, 1.8, 'glide')], 54.5, .22, .2)
 # --- 7, 8: he strikes again; three blows on the wall
-stroke(60, 1.2, .6); ost(60, 68, '0 0 1 0 0 0 2 1', .45, .95); s.pound(60, 68, ((1, .5, 0), (1.5, .6, 0), (3, .5, 0), (3.5, .6, 0)), .5); stroke(62, 1.05); stroke(65, 1.15); stroke(68, 1.35, 1.); s.blow([(0, 2.6), (1, 2.6)], 62.5, .20); s.blow([(0, 2.8)], 68, .34)
+stroke(60, 1.2, .6); ost(60, 66.8, '0 0 1 0 0 0 2 1', .38, .80)
+W = [2 * (30 + 20 / 24 + q / 24) for q in (20, 42, 64)]      # the blows on the wall as they are in the finished film: scene 8 starts at picture 740 (30.833 s), blows at its pictures 20, 42, 64
+stroke(W[0], 1.1, .3); stroke(W[1], 1.2, .4); stroke(W[2], 1.45, 1.1); s.put(s.war(1.3), W[2], .9, .1, 1.4, 0); s.blow([(0, 2.2), (1, 2.6)], 62.2, .20); s.blow([(0, 3.8)], W[2], .36); ost(67.5, 71, '0 0 0 2 0 0 3 2', .5, .85)
 # --- 9: through the gap
 ost(70, 80, RIDE, .85, 1.); ost(71, 80, RIDE, .35, .5, 1); s.beats('X.tTN.tT D.D.NtTt', 71, 79.5, .80, .2); s.pound(71, 79.5, ((0, 1.1, 1), (.75, .55, 0), (1.5, .75, 1), (2, .85, 1), (2.75, .5, 0), (3.5, .7, 0)), .70)
 stroke(71, 1.1, .9); s.blow(BIG[:-1], 71, .42); s.follow(BIG[:-1], 71, .36, busy=False); stroke(75, .85, .5); stroke(80, 1.1, .8)
@@ -65,8 +67,8 @@ def lay(n, t, db, pan=0., rate=1.):
 lay('wind_1', 0, -25, -.3); lay('wind_2', 4.5, -27, .3); lay('horse_snort_1', 9.1, -19, .4); lay('elephant_trumpet_1', 16.15, -10, .1)
 for k in range(26): lay(f'matchlock_{k % 3 + 1}', 23 + .5 * (k / 25) + r.normal(0, .008), -15 - r.uniform(0, 7), k / 13 - 1, r.uniform(.86, 1.12))
 for k in range(30): lay(f'matchlock_{k % 3 + 1}', 26.5 + abs(r.normal(0, .07)), -13 - r.uniform(0, 7), r.uniform(-.9, .9), r.uniform(.8, 1.05))
-for t, db, rate in ((31, -11, .8), (32.5, -9, .75), (34, -5, .7)): lay('ballstone_1', t, db, -.1, rate); lay('ballstone_2', t + .03, db - 3, .2, rate)
-lay('collapse_1', 34.05, -6, -.2, .8); lay('collapse_2', 34.35, -8, .3, .75); lay('elephant_trumpet_2', 34.95, -8, .05, .94)
+for t, db, rate in ((W[0] / 2, -11, .8), (W[1] / 2, -9, .75), (W[2] / 2, -5, .7)): lay('ballstone_1', t, db, -.1, rate); lay('ballstone_2', t + .03, db - 3, .2, rate)
+lay('collapse_1', W[2] / 2 + .05, -6, -.2, .8); lay('collapse_2', W[2] / 2 + .4, -8, .3, .75); lay('elephant_trumpet_2', W[2] / 2 + 1.05, -8, .05, .94)
 n = fx.shape[1]; N = 1 << int(np.ceil(np.log2(2 * n))); t = np.arange(int(2.2 * SR)) / SR      # the open land answers
 for c in range(2):
     ir = r.normal(0, 1, len(t)) * np.exp(-t * 3.); q = np.fft.rfftfreq(N, 1 / SR); h = np.fft.rfft(ir, N) / (1 + (q / 1800) ** 2) * (q / (q + 120)); h /= np.sqrt((np.fft.irfft(h, N) ** 2).sum()); fx[c] += .5 * np.fft.irfft(np.fft.rfft(fx[c], N) * h, N)[:n]

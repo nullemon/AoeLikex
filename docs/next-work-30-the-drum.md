@@ -35,9 +35,9 @@ Same faces, clothes and colours in every scene. The others wear blue and grey, s
 | 5 | 0:17 to 0:22 | 120 | The charge. The camera runs beside the young rider, low, near; behind him riders, three elephants, spears. Grass bends. | full music, a stroke each half second |
 | 6a | 0:22 to 0:26 | 96 | The gunmen, along the row. The first row fires, one after the other within half a second; white smoke; through it, first as shadows, the second row steps forward. | fire at 0:23 |
 | 6b | 0:26 to 0:29 | 72 | Over their shoulders: the second row fires into the smoke. It opens. **The whole line that came on lies on the ground; nobody stands.** From far, without blood, no faces, no hurt horse. | fire at 0:26.5; then the drum is silent for one and a half seconds |
-| 7 | 0:29 to 0:30.5 | 36 | The drummer again, now in full sun, sweat, both arms high: he strikes. | 0:30 |
-| 8 | 0:30.5 to 0:35.5 | 120 | The wall from inside: crack; light through the joints; it falls; out of the dust comes the war elephant towards us. **This is the scene in `order26\wall\hd`** (never shown in any film): finish it, then hold it against the standard below. | blows at 0:31, 0:32.5, 0:34 |
-| 9 | 0:35.5 to 0:40 | 108 | Through the gap: young rider first, spearmen beside him, shield against shield, near; the others give way, throw down their arms, run. | full music |
+| 7 | 0:29 to 0:30.833 | 44 | The drummer again, now in full sun, sweat, both arms high: he strikes. | 0:30 |
+| 8 | 0:30.833 to 0:35.833 | 120 | The wall from inside: crack; light through the joints; it falls; out of the dust comes the war elephant towards us. **This is the scene in `order26\wall\hd`** (never shown in any film): finish it, then hold it against the standard below. | **finished** (`spear_wall.mp4`, laptop's branch); blows at its pictures 20, 42, 64 = 0:31.67, 0:32.58, 0:33.5; the music is set to them |
+| 9 | 0:35.833 to 0:40 | 100 | Through the gap: young rider first, spearmen beside him, shield against shield, near; the others give way, throw down their arms, run. | full music |
 | 10 | 0:40 to 0:43 | 72 | Quiet. Dust in the sun. The young rider stands on the broken wall and sets the flag; the wind takes it. | one held tone; a single stroke at 0:41 |
 | 11 | 0:43 to 0:50 | 168 | From the flag the camera draws back: the wall, the army, the great fort in full morning light. **LEGENDS OF INDIA**, below it **A Game by Kang Way**. | the last chord at 0:44; it dies away by itself |
 
