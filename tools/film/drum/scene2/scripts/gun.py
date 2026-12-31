@@ -79,8 +79,11 @@ def cord(name='cord',col=(.42,.31,.18)):
     N=NT(bpy.data.materials.new(name)); uv=N.add('ShaderNodeUVMap').outputs[0]; f=N.add('ShaderNodeTexWave',{'Vector':uv,'Scale':330,'Distortion':2,'Detail':2},bands_direction='DIAGONAL').outputs[1]; n=N.noise(N.add('ShaderNodeTexCoord').outputs[3],80,5)
     c=N.mix(N.rng(n,.35,.65),tuple(x*.55 for x in col),col); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.9,'Normal':N.bump(f,.0006,.8),'Sheen Weight':.3})); return N.m
 def ember():
-    """a glowing cord end: the whole of it glows, ash lies on it in thin flakes, the rim is darker"""
-    N=NT(bpy.data.materials.new('ember')); P=N.add('ShaderNodeTexCoord').outputs[3]; n=N.noise(P,420,5,.62); a=N.noise(P,1500,3,.6); f=N.add('ShaderNodeLayerWeight',{'Blend':.5}).outputs[1]; c=N.ramp(n,[(.30,(.55,.035,.004)),(.50,(1,.17,.02)),(.70,(1,.48,.11))]); e=N.math('MULTIPLY',N.rng(n,.30,.68,3.5,17),N.rng(f,.25,.95,1,.22)); e=N.math('MULTIPLY',e,N.rng(a,.52,.70,1,.45)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.12,.10,.09),'Roughness':.95,'Emission Color':c,'Emission Strength':e,'Normal':N.bump(N.math('ADD',n,a),.0006,.8)})); return N.m
+    """a glowing cord end: hottest near the tip, towards the cord it dies away into black char and grey ash; ash flakes lie on the glow"""
+    N=NT(bpy.data.materials.new('ember')); P=N.add('ShaderNodeTexCoord').outputs[3]; uv=N.attr('along').outputs['Fac']; n=N.noise(P,420,5,.62); a=N.noise(P,1300,4,.65); f=N.add('ShaderNodeLayerWeight',{'Blend':.5}).outputs[1]
+    h=N.math('ADD',uv,N.math('MULTIPLY',N.math('SUBTRACT',n,.5),.55)); hot=N.rng(h,.30,.62,0,1,True); c=N.ramp(N.math('MULTIPLY',hot,N.rng(n,.30,.70,.45,1)),[(.05,(.35,.012,.002)),(.45,(1,.13,.015)),(.95,(1,.46,.10))])
+    e=N.math('MULTIPLY',N.math('MULTIPLY',hot,N.rng(n,.30,.68,3.5,15)),N.rng(f,.25,.95,1,.25)); e=N.math('MULTIPLY',e,N.rng(a,.50,.66,1,.22)); ash=N.mix(N.rng(h,.05,.40),(.16,.13,.10),N.mix(N.rng(a,.42,.62),(.045,.038,.033),(.40,.37,.34)))
+    N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':ash,'Roughness':.95,'Emission Color':c,'Emission Strength':e,'Normal':N.bump(N.math('ADD',n,a),.0009,.9)})); return N.m
 def bevel(o,w,seg=2):
     m=o.modifiers.new('b','BEVEL'); m.width=w; m.segments=seg; m.limit_method='ANGLE'; m.angle_limit=math.radians(35); m.harden_normals=False; return o
 def box(name,c,size,mat,b=.001,rot=None):

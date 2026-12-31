@@ -85,7 +85,7 @@ ed=cloth.boundary(coat); VN=cloth.normals(coat)
 for s in 'lr':
     k=loop_order(coat,{i for i in ed if S[i]>.8 and (R[i,0]>0)==(s=='l')}); Q=P[k]; N=VN[k]; ax=(np.array(B['lowerarm01.'+s.upper()][0])-np.array(B['wrist.'+s.upper()][0])); ax/=np.linalg.norm(ax); 
     Q2=fabric.ribbon('cuff_'+s,Q+ax*.009,N,.019,.0010,trim,off=.0022,closed=True); fabric.stitches('cs_'+s,np.vstack([Q,Q[:1]])+ax*.021,np.vstack([N,N[:1]]),thread,off=.0022)
-nk=[i for i in ed if S[i]<0 and R[i,2]>nz-.06]; k=loop_order(coat,set(nk)); Q=P[k]; N=VN[k]; dn=np.array(B['spine01'][0])-np.array(B['neck01'][1]); dn/=np.linalg.norm(dn); fabric.ribbon('collar',Q+dn*.006,N,.016,.0016,trim,off=.0016,closed=True,puff=.0012)
+nk=[i for i in ed if S[i]<0 and R[i,2]>nz-.06]; k=loop_order(coat,set(nk)); Q=P[k]; N=VN[k]; dn=np.array(B['spine01'][0])-np.array(B['neck01'][1]); dn/=np.linalg.norm(dn); fabric.ribbon('collar',Q+dn*.006,N,.016,.0016,trim,off=.0036 if ST else .0016,closed=True,puff=.0012)
 # the crossing front: from the neck in a curve to his right armpit, then ties
 def front(x,z): return np.array([x,-.40,z])
 from mathutils.bvhtree import BVHTree
@@ -186,7 +186,7 @@ else: E.location=(G['x'],G['yb'],G['z']); ly=G['yb']-.86; gun.rest(G['x'],ly,G['
 print('built',round(time.time()-t0),flush=True)
 for o in list(sc.objects):
     if o.name in ('body','coat','skirt','trousers','rig','legs'): bpy.data.objects.remove(o)
-e=(at(L['leye'])+at(L['reye']))/2; sc['eye']=e.tolist(); sc['G']=json.dumps(G)
+e=(at(L['leye'])+at(L['reye']))/2; sc['eye']=e.tolist(); sc['G']=json.dumps(G); sc['mouth']=(at(L['lip'])+H@np.array([0,.025,-.001])).tolist()
 man=bpy.data.collections.new('man'); sc.collection.children.link(man); bpy.context.view_layer.update()
 for o in list(sc.collection.objects): man.objects.link(o); sc.collection.objects.unlink(o)
 bpy.ops.wm.save_as_mainfile(filepath=os.environ.get('OUTB') or common.TMP+who+'.blend',compress=not SM); print('saved',round(time.time()-t0))

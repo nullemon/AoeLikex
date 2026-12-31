@@ -49,7 +49,7 @@ def match(G,B,P,T):
     for f in (3,4,5): palm=h(f'finger{f}-1')*.55+w*.45; hol.append(free((palm+(h(f'finger{f}-2')+h(f'finger{f}-3')+t(f'finger{f}-3'))/3)/2,.016))
     # the way from room to room and out on the palm's side: the shortest one that keeps off the skin
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
-    st=.0025; nn=np.cross(h('finger5-1')-w,h('finger2-1')-w); nn/=np.linalg.norm(nn); nn*=np.sign(nn@((h('finger3-3')+h('finger4-3'))/2-(h('finger3-1')+h('finger4-1'))/2)); end=hol[2]+nn*.012+[.004,0,-.060]; pts=[p,*hol,end]; lo=np.min(pts,0)-.028; hi=np.max(pts,0)+.028; n=np.ceil((hi-lo)/st).astype(int); X_=np.stack(np.meshgrid(*[lo[k]+st*np.arange(n[k]) for k in range(3)],indexing='ij'),-1); D_=np.array([out(x) for x in X_.reshape(-1,3)]).reshape(n); I_=np.arange(D_.size).reshape(n); r_,c_,v_=[],[],[]
+    st=.0025; nn=np.cross(h('finger5-1')-w,h('finger2-1')-w); nn/=np.linalg.norm(nn); nn*=np.sign(nn@((h('finger3-3')+h('finger4-3'))/2-(h('finger3-1')+h('finger4-1'))/2)); end=hol[2]+nn*.006+[.002,0,-.085]; pts=[p,*hol,end]; lo=np.min(pts,0)-.028; hi=np.max(pts,0)+.028; n=np.ceil((hi-lo)/st).astype(int); X_=np.stack(np.meshgrid(*[lo[k]+st*np.arange(n[k]) for k in range(3)],indexing='ij'),-1); D_=np.array([out(x) for x in X_.reshape(-1,3)]).reshape(n); I_=np.arange(D_.size).reshape(n); r_,c_,v_=[],[],[]
     pen=1+40*np.clip((R+.0022-D_)/.002,0,1)+4000*(D_<R*.75)
     for o_ in [(a,b,c) for a in (-1,0,1) for b in (-1,0,1) for c in (-1,0,1) if (a,b,c)>(0,0,0)]:
         A=tuple(slice(max(0,-q),n[k]-max(0,q)) for k,q in enumerate(o_)); Bq=tuple(slice(max(0,q),n[k]+min(0,q)) for k,q in enumerate(o_)); r_.append(I_[A].ravel()); c_.append(I_[Bq].ravel()); v_.append((np.linalg.norm(o_)*st*(pen[A]+pen[Bq])/2).ravel())
@@ -61,9 +61,15 @@ def match(G,B,P,T):
     way=np.vstack([p[None],X_.reshape(-1,3)[way]]); ker=np.ones(5)/5
     for _ in range(9):
         for k in range(3): way[2:-2,k]=np.convolve(way[:,k],ker,'valid')
+    i5=int(np.argmin(np.linalg.norm(way-hol[2],axis=1))); q5=way[max(2,i5-6):].copy()      # under the fist it bends slowly, no kink
+    for _ in range(90):
+        for k in range(3): q5[2:-2,k]=np.convolve(q5[:,k],ker,'valid')
+    way=np.vstack([way[:max(2,i5-6)],q5])
     q=way[-1]; path=[e-ax*.004,*way[::3]]+[q+[x,y,z] for x,y,z in ((.002,0,-.03),(.004,-.001,-.09),(.002,0,-.17),(.006,.001,-.24),(.020,.002,-.28),(.032,.002,-.255))]
     c=gun.spline(path,260); dep=np.array([out(x) for x in c]); L_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; print('cuts at mm along the cord',[(int(1000*L_[k]),round(1000*dep[k],1)) for k in range(len(c)) if dep[k]<-.001],'pinch at',int(1000*np.linalg.norm(p-e))); print('rope inside the skin: %d of %d points, deepest %.1f mm'%((dep<-.001).sum(),len(c),-1000*min(0,dep.min())),'hollow room mm',[round(1000*out(x),1) for x in hol])
-    gun.rope('match',c,R,gun.cord()); a=np.linspace(0,1,14); r=np.interp(a,[0,.12,.5,.85,1],[.0012,.0028,.0035,.0035,.0032]); gun.tube('ember',(e+ax*.014)[None]-ax[None]*(a[:,None]*.022),r,em_(gun.ember()),18)
+    i_h=int(np.argmin(np.linalg.norm(c-hol[2],axis=1))); i_p=int(np.argmin(np.linalg.norm(c-p,axis=1))); pin=np.linalg.norm(p-e); u_p=(hol[0]-p)/np.linalg.norm(hol[0]-p); mc=gun.cord()
+    for q_ in (gun.spline([(e+ax*.012)*.52+p*.48,(e+ax*.012)*.30+p*.70,p,p-ax*.007],40),c[max(0,i_h-3):]): gun.rope('match',q_,R,mc)      # what lies inside the fist is not seen and not built
+    a=np.linspace(0,1,60); r=np.interp(a,[0,.05,.16,.45,.75,1],[.0008,.0020,.0028,.0032,.0034,.0033])*(1+.05*np.sin(a*41)+.035*np.sin(a*97+1)); tl=e+ax*.012; back=tl+(p-tl)*.52; q_=tl[None]*(1-a[:,None])**2+2*(a*(1-a))[:,None]*(e-ax*.006)[None]+back[None]*(a**2)[:,None]; o_=gun.tube('ember',q_,r,em_(gun.ember()),24); V_=np.array([v.co[:] for v in o_.data.vertices]); k_=np.argmin(((V_[:,None]-q_[None])**2).sum(-1),1); o_.data.attributes.new('along','FLOAT','POINT').data.foreach_set('value',(1-a[k_]).astype('f'))
 def place_gun(E):
     a,b=Vector(GUN['foot']),Vector(GUN['top']); E.rotation_mode='QUATERNION'; q=Vector((0,-1,0)).rotation_difference(b-a); E.rotation_quaternion=Quaternion((b-a).normalized(),math.radians(float(os.environ.get('GUNTURN',180))))@q; E.location=a
 if __name__=='__main__':
