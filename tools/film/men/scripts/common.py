@@ -45,3 +45,14 @@ def sheet(names,out):
     I=[Image.open(TMP+n).convert('RGB') for n in names]; W=Image.new('RGB',(sum(i.width for i in I),max(i.height for i in I))); x=0
     for i in I: W.paste(i,(x,0)); x+=i.width
     W.save(TMP+out)
+
+def render():
+    """draw; if the graphics card does it, wait for the lock: several programs may build at the same time, but only one is ever on the card"""
+    if os.environ.get('HERO_GPU')=='0' or not os.environ.get('CARDLOCK'): bpy.ops.render.render(write_still=True); return
+    import msvcrt, time
+    with open(os.environ['CARDLOCK'],'a+') as f:
+        while True:
+            try: f.seek(0); msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1); break
+            except OSError: time.sleep(.15)
+        try: bpy.ops.render.render(write_still=True)
+        finally: f.seek(0); msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
