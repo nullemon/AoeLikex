@@ -10,7 +10,7 @@ module.exports = { battle: 'raichur', seconds: 7.5, before: 1.6, lay: async (K) 
   const all = [hero, ...E, ...ride, ...foot, ...more, ...crew]; K.tough(all, 8); K.hold([...foot, ...more, ...crew, ...ride]);
   for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !W.includes(b)) b.maxHp = b.hp = 1e6;
   K.when(-1.2, () => K.go([hero, ...E], -0.6, 0)); K.each((s) => { if (s < 1.05) for (const b of W) if (b && !b.dead) b.hp = b.maxHp; });
-  G.forEach((u, k) => K.when([0.62, 0.7, 0.86][k], () => { u.cooldown = 0; if (W[k]) g.cmdAttack([u], W[k]); })); G.forEach((u, k) => K.when([0.74, 0.82, 0.98][k], () => K.gunsmoke(u, 1.5, 44)));
+  G.forEach((u, k) => K.when([0.62, 0.7, 0.86][k], () => { u.cooldown = 0; if (W[k]) g.cmdAttack([u], W[k]); })); G.forEach((u, k) => K.when([0.74, 0.82, 0.98][k], () => K.gunsmoke(u, 0.85, 40)));
   [1.32, 1.4, 1.46, 1.56].forEach((t, k) => K.when(t, () => { if (W[k] && !W[k].dead) g.kill(W[k], 0); }));
   K.when(1.6, () => { G.forEach((u) => { u.order = null; u.cooldown = 99; }); });
   K.when(1.6, () => { const go = (U, w, wide, x0, y0, x1, y1) => U.forEach((u) => { if (!u || u.dead) return; u.firm = 0; const [x, y] = K.T(1.2, w + (K.rnd() - 0.5) * wide); g.cmdMove([u], x, y, false); u.then = [x0 + K.rnd() * (x1 - x0), y0 + K.rnd() * (y1 - y0)]; }); go([hero], -0.2, 0, 196, 209, 196.4, 209.4); go(E.slice(0, 2), -1.2, 0.3, 194.8, 207.5, 196, 210.5); go(E.slice(2), -0.2, 0.3, 196.4, 211, 197.4, 213); K.when(2.1, () => go(ride, -0.6, 2.2, 194.4, 203.4, 197.4, 211)); K.when(2.7, () => { go(foot, -0.2, 2.8, 194.4, 205, 197.6, 213.6); go(more, -0.6, 2.4, 194.4, 206, 197, 213.6); }); });
