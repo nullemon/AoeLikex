@@ -39,7 +39,7 @@ def picture(k,w,spp,path):
             torn(0.,min(1,rip),sw); sc.render.film_transparent=True
             for o in bpy.data.objects:
                 if o.type=='MESH' and o.name.split('.')[0] not in ('half','border','Cube'): o.visible_camera=False
-            l=bpy.data.lights.new('day','AREA'); l.energy=6; l.size=1.2; l.color=(1,.72,.42); o=link(bpy.data.objects.new('day',l)); o.location=(0,.8,.9); o.rotation_euler=(-math.pi/2,0,0); o.visible_camera=False
+            l=bpy.data.lights.new('day','AREA'); l.energy=6*ease((t-CUT['RIP'])*FPS/19); l.size=1.2; l.color=(1,.72,.42); o=link(bpy.data.objects.new('day',l)); o.location=(0,.8,.9); o.rotation_euler=(-math.pi/2,0,0); o.visible_camera=False      # the daylight swells with the hole (full at picture 373): no flash at the first tear
         camera((shake*math.sin(t*71),-2.43+1.55*ease((t-CUT['RIP']-.10)/1.0),.98+shake*math.sin(t*57)-.06*ease(rip)),(0,.3,1.02-.10*ease(rip)),40)
     if t<CUT['RIP']: pass
     sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',k,round(time.time()-T,1),flush=True)
