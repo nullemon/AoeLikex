@@ -1,0 +1,58 @@
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=48-71@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 48 157 s
+11:24.350  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0049.png'
+walk 49 203 s
+Killed
+exit 137  CAST=/tmp/gatecast_09 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 54-59
+all built
+04:42.048  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0054.png.part.png'
+picture 54 223.6 s peak GB 6.07
+Killed
+exit 2  mkdir -p render-out/boats3 && for w in kosa:2 kosa:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in galbat:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in rivghurab:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in rivghurab:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in ghurab:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 143  CAST=/tmp/introriv39_13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 104-111
+06:19.223  render           | Saved: '/home/user/AoeLikex/render-out/introfilm39/river/0106.png.part.png'
+picture 106 110.5 s
+08:05.573  render           | Saved: '/home/user/AoeLikex/render-out/introfilm39/river/0107.png.part.png'
+picture 107 106.3 s
+exit 1  mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:2 > render-out/chola_a/cholaship-2.log 2>&1
+bash: line 1: render-out/chola_a/cholaship-2.log: Is a directory
+exit 1  mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:3 > render-out/chola_b/cholaship-3.log 2>&1
+bash: line 1: render-out/chola_b/cholaship-3.log: Is a directory
+exit 1  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+bash: line 1: render-out/boats3/englishship-4.log: Is a directory
+exit 1  mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+bash: line 1: render-out/boats3draft/dutchship-1.log: Is a directory
+exit 137  mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+bash: line 1: 18562 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+exit 137  mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+bash: line 1: 28440 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+bash: line 1: 27821 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3080-3119/3120@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+ferry 1557 3114 24 s
+08:34.873  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry271961.png'
+08:46.469  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry271960.png'
+ferry 1558 3116 24 s
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+bash: line 1: 13360 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+exit 137  mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+bash: line 1: 24644 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+exit 137  LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=5920-5999/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
+sail 1496 5984 37 s
+12:37.709  render           | Saved: '/home/user/AoeLikex/render-out/startsail/_sail311021.png'
+12:56.789  render           | Saved: '/home/user/AoeLikex/render-out/startsail/_sail311020.png'
+sail 1497 5988 39 s
+exit 137  LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=6400-6479/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
+sail 1613 6452 34 s
+10:18.373  render           | Saved: '/home/user/AoeLikex/render-out/startsail/_sail325371.png'
+10:34.639  render           | Saved: '/home/user/AoeLikex/render-out/startsail/_sail325370.png'
+sail 1614 6456 34 s

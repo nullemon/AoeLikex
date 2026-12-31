@@ -1,0 +1,17 @@
+# Pictures camps_3.patch needs: from claude/render-e, copy to assets/sprites under the same name.
+render-out/tents/tentlord_ochre_fall.png -> assets/sprites/tentlord_ochre_fall.png
+render-out/tents/tentlord_ochre_hurt.png -> assets/sprites/tentlord_ochre_hurt.png
+render-out/tents/tentlord_white_fall.png -> assets/sprites/tentlord_white_fall.png
+render-out/tents/tentlord_white_hurt.png -> assets/sprites/tentlord_white_hurt.png
+render-out/tents/tentmess_ochre_fall.png -> assets/sprites/tentmess_ochre_fall.png
+render-out/tents/tentmess_ochre_hurt.png -> assets/sprites/tentmess_ochre_hurt.png
+render-out/tents/tentmess_white_fall.png -> assets/sprites/tentmess_white_fall.png
+render-out/tents/tentmess_white_hurt.png -> assets/sprites/tentmess_white_hurt.png
+render-out/tents/tentsmall2_ochre_fall.png -> assets/sprites/tentsmall2_ochre_fall.png
+render-out/tents/tentsmall2_ochre_hurt.png -> assets/sprites/tentsmall2_ochre_hurt.png
+render-out/tents/tentsmall2_white_fall.png -> assets/sprites/tentsmall2_white_fall.png
+render-out/tents/tentsmall2_white_hurt.png -> assets/sprites/tentsmall2_white_hurt.png
+render-out/tents/tentsmall_ochre_fall.png -> assets/sprites/tentsmall_ochre_fall.png
+render-out/tents/tentsmall_ochre_hurt.png -> assets/sprites/tentsmall_ochre_hurt.png
+render-out/tents/tentsmall_white_fall.png -> assets/sprites/tentsmall_white_fall.png
+render-out/tents/tentsmall_white_hurt.png -> assets/sprites/tentsmall_white_hurt.png

@@ -1,0 +1,55 @@
+diff --git a/index.html b/index.html
+index a06cb22f..b6a51582 100644
+--- a/index.html
++++ b/index.html
+@@ -254,7 +254,7 @@ try { if (FILM && localStorage.getItem('aoi-intro') !== '1' && !matchMedia('(pre
+         </div>
+         <button id="btn-next" class="primary" type="button" hidden>Next battle</button>
+         <button id="btn-again" class="primary" type="button">Play again</button>
+-        <button id="btn-tale" class="plain" type="button" hidden>The story</button>
++        <button id="btn-tale" class="plain" type="button" hidden>The history</button>
+         <button id="btn-leave" class="plain" type="button">Menu</button>
+       </div>
+     </div>
+diff --git a/js/main.js b/js/main.js
+index 3de21aae..94edbd7e 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -343,9 +343,13 @@ const app = {
+     $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); if (g.rules) $('end-tally').querySelector('.head p').textContent += manners(g); leaf('day'); if (!g.mission && won) note(this.difficulty);
+     forgetMatch(g); afterBattle(this, won, begin);
+     $('screen-end').classList.toggle('lost', !won);
+-    const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
+-    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; const page = $('screen-end'); if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
+-    after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
++    // First one's own result: the sheet with Victory or Defeat and the numbers. What truly happened comes after it, behind its button, and says so on top.
++    const page = $('screen-end'), tale = $('btn-tale'), year = g.mission && find(g.mission.id)?.chapter.year;
++    const sheet = (first) => { if (this.game !== g) return; if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth', !first); };
++    tale.hidden = true; tale.textContent = 'The history';
++    if (g.mission) this.story.list().then((list) => { if (this.game === g && list[g.mission.id]) { tale.hidden = false; truth.hidden = true; } });
++    tale.onclick = () => { page.hidden = true; this.story.play([g.mission.id], { head: `This is what truly happened${year ? `: ${year}` : ''}` }).then(() => sheet()); };
++    sheet(true);
+     this.audio.hush();
+     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
+     g.revealAll(); g.updateFog();
+diff --git a/js/story.js b/js/story.js
+index c3e3c716..3330a96b 100644
+--- a/js/story.js
++++ b/js/story.js
+@@ -129,14 +129,14 @@ export class Story {
+       return q.map((x) => { const k = x.text.reduce((a, s) => a + count(s), 0), to = m.s[x.to] ?? m.d, w = m.w && m.w.slice(c, c + k); c += k; return { ...x, voice: p.voice, a: m.s[x.from], b: to, s: m.s.slice(x.from, x.to), w: w && w.length === k ? w : null }; });
+     });
+     let last = null; for (const p of this.parts) { if (made.includes(p.picture)) last = p.picture; p.picture = last; } if (!last || this.on) return false; const first = this.parts.find((p) => p.picture).picture; for (const p of this.parts) p.picture ||= first; // a drawing that is not made yet: the one before it stays
+-    this.on = true; this.n = -1; this.now = null; this.read = null; this.mark = null; this.held = this.started = this.ended = false; this.plot.textContent = ''; this.root.classList.remove('over'); this.title.textContent = title.title || ''; this.line.textContent = title.line || ''; this.write('', ''); this.root.hidden = false; this.root.focus({ preventScroll: true }); this.lay();
++    this.head = title.head || ''; this.on = true; this.n = -1; this.now = null; this.read = null; this.mark = null; this.held = this.started = this.ended = false; this.plot.textContent = ''; this.root.classList.remove('over'); this.title.textContent = title.title || this.head; this.line.textContent = title.line || ''; this.write('', ''); this.root.hidden = false; this.root.focus({ preventScroll: true }); this.lay();
+     this.pic(first); this.after(title.title ? 1.8 : 0.4, () => this.open(0)); this.voice(this.parts[0].voice); this.timer = setInterval(() => { this.tick(); this.flicker(performance.now() / 1000); }, 33); if (document.hidden) this.hold(true);
+     return new Promise((ok) => { this.done = ok; });
+   }
+   write(a, b) { this.written.textContent = a; this.coming.textContent = b; }
+   after(s, then) { this.wait = { left: s, then }; this.beat = performance.now(); }
+   async open(n) { // a paragraph: the old drawing goes, the new one is drawn, then the voice begins
+-    const p = this.parts[n], same = this.now && this.now.name === p.picture, mark = this.mark = {}; this.stopRead(); this.wait = null; this.ready = false; this.n = n; this.ended = false; this.root.classList.remove('over'); this.title.textContent = this.line.textContent = ''; this.text = p.text.join(' '); this.write('', this.text); this.fit(); this.aloud.textContent = this.text; this.dos[1].disabled = n === 0;
++    const p = this.parts[n], same = this.now && this.now.name === p.picture, mark = this.mark = {}; this.stopRead(); this.wait = null; this.ready = false; this.n = n; this.ended = false; this.root.classList.remove('over'); this.title.textContent = this.head || ''; this.line.textContent = ''; this.text = p.text.join(' '); this.write('', this.text); this.fit(); this.aloud.textContent = this.text; this.dos[1].disabled = n === 0;
+     if (!same && this.now) { const g = this.now; this.now = null; g.over = true; g.box.animate([{ opacity: getComputedStyle(g.box).opacity }, { opacity: 0 }], { duration: GONE * 1000, fill: 'forwards', easing: 'ease-in' }).onfinish = () => g.box.remove(); }
+     const [i, v] = await Promise.all([same ? null : this.pic(p.picture), this.voice(p.voice, p.a, p.b), new Promise((ok) => setTimeout(ok, same || !n ? 0 : GONE * 800))]); if (!this.on || this.mark !== mark) return;
+     this.read = v; this.plan(p, v); if (i) this.draw(p.picture, i); this.ready = true; if (this.now) this.zoom(this.now); this.after(same ? 0.4 : LEAD, () => this.say(this.start));

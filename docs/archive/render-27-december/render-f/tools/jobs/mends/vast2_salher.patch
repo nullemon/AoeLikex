@@ -1,0 +1,13 @@
+diff --git a/js/missions/shivaji_salher.js b/js/missions/shivaji_salher.js
+index b98245b2..0f52b824 100644
+--- a/js/missions/shivaji_salher.js
++++ b/js/missions/shivaji_salher.js
+@@ -7,7 +7,7 @@ import valley from '../lands/salher.js';
+ const M = valley.marks, CAMP = tiles(M.Camp), WEST = tiles(M.West), EAST = tiles(M.East), FAR = tiles(M.Far), FORT = tiles(M.Fort), PATH = tiles(M.Path), LINES = [[-8, 7], [8, 8], [-8, -8]].map(([x, y]) => ({ x: CAMP.x + x, y: CAMP.y + y })); // the horse lines on three sides of the camp: west, south, north; each body of riders is drawn away by itself
+ const RING = 13, RIDERS = 8, FOOT = 10, TOGETHER = { easy: 150, standard: 110, hard: 60 }; // how far from its middle one is at the camp; so many of each army count as having come, and within so many seconds of each other
+ const CHASE = { easy: 27, standard: 30, hard: 36 }, GALLOP = { easy: 45, standard: 55, hard: 110 }; // so many tiles from the camp, and their horses can do no more; nor can they after so many seconds of galloping: every chase ends
+-const FOOD = { easy: 1260, standard: 1080, hard: 840 }, REST = { easy: 270, standard: 210, hard: 115 }, FORCE = { easy: 0.58, standard: 0.68, hard: 0.95 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // seconds until the fort is hungry; how long they rest
++const FOOD = { easy: 1260, standard: 1080, hard: 840 }, REST = { easy: 270, standard: 210, hard: 115 }, FORCE = { easy: 0.58, standard: 0.68, hard: 0.84 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // seconds until the fort is hungry; how long they rest
+ const LOADING = 250, RICE = 6, ENOUGH = 4, GATE = { x: M.Gate[0] + O, y: M.Gate[1] + O + 3.5 }; // seconds until the rice of the camp is on the carts; so many carts, so many must come to the gate
+ const SOUTH = tiles(M.South), AGAIN = [{ t: 18, from: SOUTH, men: { mughalhorse: 9, spearman: 6 } }, { t: 70, from: FAR, men: { mughalhorse: 12 } }, { t: 122, from: SOUTH, men: { mughalhorse: 8, mughalbow: 5 } }, { t: 172, from: FAR, men: { mughalhorse: 9, spearman: 5 } }, { t: 216, from: SOUTH, men: { mughalhorse: 6, spearman: 4 } }, { t: 217, from: FAR, men: { mughalhorse: 6, mughalbow: 3 } }]; // the beaten gather once more, at the end on two sides at once
+ const TENTS = [[-3, -8], [2, -8], [7, -6], [8, 0], [7, 6], [1, 8], [-8, -3], [-1, -3]];

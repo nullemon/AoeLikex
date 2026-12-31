@@ -1,0 +1,1164 @@
+diff --git a/assets/sprites/manifest.json b/assets/sprites/manifest.json
+index f939841a..e23c9ec0 100644
+--- a/assets/sprites/manifest.json
++++ b/assets/sprites/manifest.json
+@@ -4605,6 +4605,374 @@
+   }
+  },
+  "falls": {
++  "tentlord_ochre": {
++   "file": "tentlord_ochre_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     336,
++     255,
++     145,
++     166
++    ],
++    [
++     337,
++     0,
++     335,
++     212,
++     144,
++     132
++    ],
++    [
++     673,
++     0,
++     336,
++     181,
++     145,
++     101
++    ],
++    [
++     1010,
++     0,
++     335,
++     181,
++     144,
++     101
++    ],
++    [
++     1346,
++     0,
++     335,
++     181,
++     144,
++     101
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentlord_white": {
++   "file": "tentlord_white_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     336,
++     254,
++     145,
++     166
++    ],
++    [
++     337,
++     0,
++     335,
++     212,
++     144,
++     132
++    ],
++    [
++     673,
++     0,
++     336,
++     181,
++     145,
++     101
++    ],
++    [
++     1010,
++     0,
++     335,
++     181,
++     144,
++     101
++    ],
++    [
++     1346,
++     0,
++     335,
++     181,
++     144,
++     101
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentmess_ochre": {
++   "file": "tentmess_ochre_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     276,
++     226,
++     125,
++     133
++    ],
++    [
++     277,
++     0,
++     273,
++     213,
++     125,
++     120
++    ],
++    [
++     551,
++     0,
++     308,
++     160,
++     160,
++     79
++    ],
++    [
++     860,
++     0,
++     311,
++     160,
++     163,
++     78
++    ],
++    [
++     1172,
++     0,
++     311,
++     160,
++     163,
++     78
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentmess_white": {
++   "file": "tentmess_white_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     276,
++     226,
++     125,
++     133
++    ],
++    [
++     277,
++     0,
++     273,
++     213,
++     125,
++     120
++    ],
++    [
++     551,
++     0,
++     308,
++     160,
++     160,
++     79
++    ],
++    [
++     860,
++     0,
++     311,
++     160,
++     163,
++     78
++    ],
++    [
++     1172,
++     0,
++     311,
++     160,
++     163,
++     78
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall2_ochre": {
++   "file": "tentsmall2_ochre_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     235,
++     170,
++     117,
++     104
++    ],
++    [
++     236,
++     0,
++     235,
++     166,
++     117,
++     100
++    ],
++    [
++     472,
++     0,
++     251,
++     125,
++     133,
++     59
++    ],
++    [
++     724,
++     0,
++     254,
++     125,
++     136,
++     59
++    ],
++    [
++     979,
++     0,
++     254,
++     125,
++     136,
++     59
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall2_white": {
++   "file": "tentsmall2_white_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     235,
++     170,
++     117,
++     104
++    ],
++    [
++     236,
++     0,
++     235,
++     166,
++     117,
++     100
++    ],
++    [
++     472,
++     0,
++     251,
++     125,
++     133,
++     59
++    ],
++    [
++     724,
++     0,
++     254,
++     125,
++     136,
++     59
++    ],
++    [
++     979,
++     0,
++     254,
++     125,
++     136,
++     59
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall_ochre": {
++   "file": "tentsmall_ochre_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     236,
++     171,
++     118,
++     104
++    ],
++    [
++     237,
++     0,
++     236,
++     166,
++     118,
++     100
++    ],
++    [
++     474,
++     0,
++     251,
++     125,
++     133,
++     59
++    ],
++    [
++     726,
++     0,
++     254,
++     125,
++     136,
++     59
++    ],
++    [
++     981,
++     0,
++     254,
++     125,
++     136,
++     59
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall_white": {
++   "file": "tentsmall_white_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     236,
++     171,
++     118,
++     104
++    ],
++    [
++     237,
++     0,
++     236,
++     166,
++     118,
++     100
++    ],
++    [
++     474,
++     0,
++     251,
++     125,
++     133,
++     59
++    ],
++    [
++     726,
++     0,
++     254,
++     125,
++     136,
++     59
++    ],
++    [
++     981,
++     0,
++     254,
++     125,
++     136,
++     59
++    ]
++   ],
++   "pixel": 2.0
++  },
+   "barracks": {
+    "file": "barracks_fall.png",
+    "frames": [
+@@ -14208,6 +14576,434 @@
+   }
+  },
+  "hurts": {
++  "tentlord_ochre": {
++   "burns": [
++    [
++     -4,
++     -46,
++     1.0
++    ],
++    [
++     28,
++     -42,
++     0.48
++    ]
++   ],
++   "file": "tentlord_ochre_hurt.png",
++   "fires": [
++    [
++     [
++      14,
++      -25
++     ],
++     [
++      -10,
++      -51
++     ]
++    ],
++    [
++     [
++      14,
++      -12
++     ],
++     [
++      -10,
++      -49
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     346,
++     274,
++     145,
++     186
++    ],
++    [
++     347,
++     0,
++     336,
++     240,
++     145,
++     168
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentlord_white": {
++   "burns": [
++    [
++     -4,
++     -46,
++     1.0
++    ],
++    [
++     31,
++     -30,
++     1.0
++    ]
++   ],
++   "file": "tentlord_white_hurt.png",
++   "fires": [
++    [
++     [
++      14,
++      -25
++     ],
++     [
++      -10,
++      -51
++     ]
++    ],
++    [
++     [
++      14,
++      -12
++     ],
++     [
++      -10,
++      -49
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     346,
++     274,
++     145,
++     186
++    ],
++    [
++     347,
++     0,
++     336,
++     240,
++     145,
++     168
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentmess_ochre": {
++   "burns": [
++    [
++     8,
++     -23,
++     1.0
++    ],
++    [
++     -16,
++     -44,
++     1.0
++    ]
++   ],
++   "file": "tentmess_ochre_hurt.png",
++   "fires": [
++    [
++     [
++      7,
++      -22
++     ],
++     [
++      -15,
++      -48
++     ]
++    ],
++    [
++     [
++      7,
++      -15
++     ],
++     [
++      -16,
++      -46
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     277,
++     265,
++     125,
++     172
++    ],
++    [
++     278,
++     0,
++     273,
++     203,
++     125,
++     133
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentmess_white": {
++   "burns": [
++    [
++     -18,
++     -44,
++     1.0
++    ],
++    [
++     16,
++     -24,
++     1.0
++    ]
++   ],
++   "file": "tentmess_white_hurt.png",
++   "fires": [
++    [
++     [
++      7,
++      -22
++     ],
++     [
++      -15,
++      -48
++     ]
++    ],
++    [
++     [
++      7,
++      -15
++     ],
++     [
++      -16,
++      -46
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     277,
++     265,
++     125,
++     172
++    ],
++    [
++     278,
++     0,
++     273,
++     198,
++     125,
++     133
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall2_ochre": {
++   "burns": [
++    [
++     -18,
++     -20,
++     1.0
++    ]
++   ],
++   "file": "tentsmall2_ochre_hurt.png",
++   "fires": [
++    [
++     [
++      -17,
++      -18
++     ],
++     [
++      3,
++      -14
++     ]
++    ],
++    [
++     [
++      -17,
++      -17
++     ],
++     [
++      3,
++      -8
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     235,
++     201,
++     117,
++     140
++    ],
++    [
++     236,
++     0,
++     235,
++     169,
++     117,
++     104
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall2_white": {
++   "burns": [
++    [
++     -17,
++     -18,
++     1.0
++    ]
++   ],
++   "file": "tentsmall2_white_hurt.png",
++   "fires": [
++    [
++     [
++      -17,
++      -18
++     ],
++     [
++      3,
++      -14
++     ]
++    ],
++    [
++     [
++      -17,
++      -17
++     ],
++     [
++      3,
++      -8
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     235,
++     201,
++     117,
++     140
++    ],
++    [
++     236,
++     0,
++     235,
++     169,
++     117,
++     104
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall_ochre": {
++   "burns": [
++    [
++     -15,
++     -24,
++     1.0
++    ]
++   ],
++   "file": "tentsmall_ochre_hurt.png",
++   "fires": [
++    [
++     [
++      -5,
++      -8
++     ],
++     [
++      -19,
++      -27
++     ]
++    ],
++    [
++     [
++      -5,
++      -6
++     ],
++     [
++      -19,
++      -26
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     235,
++     201,
++     117,
++     140
++    ],
++    [
++     236,
++     0,
++     236,
++     167,
++     118,
++     104
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentsmall_white": {
++   "burns": [
++    [
++     -16,
++     -24,
++     1.0
++    ]
++   ],
++   "file": "tentsmall_white_hurt.png",
++   "fires": [
++    [
++     [
++      -5,
++      -8
++     ],
++     [
++      -19,
++      -27
++     ]
++    ],
++    [
++     [
++      -5,
++      -6
++     ],
++     [
++      -19,
++      -26
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     235,
++     201,
++     117,
++     140
++    ],
++    [
++     236,
++     0,
++     236,
++     167,
++     118,
++     104
++    ]
++   ],
++   "pixel": 2.0
++  },
+   "barracks": {
+    "burns": [
+     [
+diff --git a/js/audio.js b/js/audio.js
+index 99bbd855..a2ebee0e 100644
+--- a/js/audio.js
++++ b/js/audio.js
+@@ -100,6 +100,8 @@ export const SOUNDS = {
+   pluck: { len: 0.16, vol: 0.10, gap: 140, kind: 'work', make(d, r) { rush(d, r, 0, 0.05, 0.6, 1800, 6000, 0.02); rush(d, r, 0.06, 0.05, 0.4, 2200, 7000, 0.01); } },
+   creak: { len: 0.9, vol: 0.4, gap: 200, kind: 'big', make(d, r) { let t = 0; const f = between(r, 330, 420); while (t < 0.8) { ring(d, t, wood(f * (1 + t * 0.25), 0.02), 0.16 + 0.34 * t); t += between(r, 0.8, 1.2) * (0.034 - 0.026 * t); } crackle(d, r, 0.45, 0.4, 14, 0.25); } },
+   treefall: { len: 1.2, vol: 0.6, gap: 200, kind: 'big', make(d, r) { rush(d, r, 0, 0.5, 0.45, 900, 5000, 0.05); thud(d, 0.03, 85, 40, 0.32, 0.9); rush(d, r, 0.03, 0.16, 0.7, 90, 800); crackle(d, r, 0.02, 0.5, 26, 0.3, 500, 2600); thud(d, 0.24, 75, 45, 0.16, 0.35); } },
++  // a tent comes down: a pole or two crack, the cloth flaps and sighs out of the air, one soft landing
++  clothfall: { len: 1.5, vol: 0.6, gap: 300, kind: 'big', make(d, r) { crackle(d, r, 0, 0.25, 5, 0.3, 500, 2200); rush(d, r, 0.02, 0.55, 0.9, 250, 2400, 0.12); for (const t of [0.12, 0.27, 0.45]) rush(d, r, t, 0.09, 0.55, 400, 3200, 0.02); rush(d, r, 0.55, 0.7, 0.6, 90, 900, 0.05); thud(d, 0.6, 110, 55, 0.18, 0.45); } },
+   collapse: { len: 1.9, vol: 0.8, gap: 300, kind: 'big', make(d, r) { rush(d, r, 0, 1.4, 1.1, 50, 420, 0.08); rush(d, r, 0.1, 1.1, 0.25, 700, 3500, 0.2); for (let k = 0; k < 9; k++) thud(d, 0.9 * r() ** 1.3, between(r, 60, 120), 38, between(r, 0.12, 0.35), between(r, 0.25, 0.7)); crackle(d, r, 0, 1.1, 46, 0.3, 300, 1900); } },
+   built: { len: 2.0, vol: 0.5, gap: 300, kind: 'big', make(d, r) { ring(d, 0, wood(520, 0.06), 0.4); const f = 587; ring(d, 0.14, [[f * 0.5, 0.35, 1.3], [f, 1, 1.5], [f * 1.19, 0.45, 1.0], [f * 1.5, 0.3, 0.8], [f * 2, 0.55, 0.9], [f * 2.74, 0.25, 0.5], [f * 4.1, 0.15, 0.3]], 0.26); rush(d, r, 0.14, 0.02, 0.2, 2000, 7000); } }, // the last peg, then a brass temple bell
+   bell: { len: 4.2, vol: 0.5, gap: 1500, kind: 'sign', make(d, r) { for (let k = 0; k < 4; k++) { const f = 349 * (1 + (k % 2) * 0.004), t = 0.02 + k * 0.62, a = 0.2 * (k % 2 ? 0.8 : 1); ring(d, t, [[f * 0.5, 0.5, 1.5], [f, 1, 1.2], [f * 1.2, 0.5, 0.9], [f * 1.5, 0.3, 0.7], [f * 2, 0.6, 0.7], [f * 2.67, 0.25, 0.4], [f * 4.05, 0.14, 0.2]], a); rush(d, r, t, 0.015, 0.12, 1500, 5000); } } }, // the bell of the hall: every villager inside
+@@ -136,7 +138,7 @@ export function placeTape(name) {
+   p.make(d, r); if (d.length > n) for (let i = 0; i < lap; i++) { const u = i / lap; d[i] = d[i] * Math.sqrt(u) + d[n + i] * Math.sqrt(1 - u); }
+   const o = d.slice(0, n); let e = 0; for (const x of o) e += x * x; e = Math.sqrt(e / n) || 1; const k = (name === 'crickets' ? 0.12 : 0.2) / e; for (let i = 0; i < n; i++) o[i] = Math.max(-1, Math.min(1, o[i] * k)); return o;
+ }
+-const VARIANTS = { koel: 2, cock: 2, built: 1, bell: 1, collapse: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2, cannon: 3, gunfall: 1, ramming: 2 };
++const VARIANTS = { koel: 2, cock: 2, built: 1, bell: 1, collapse: 2, clothfall: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2, cannon: 3, gunfall: 1, ramming: 2 };
+ export function record(name, v) {
+   let a = (name.length * 7919 + name.charCodeAt(0) * 104729 + v * 1299709) >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+   const s = SOUNDS[name], d = new Float32Array(Math.ceil(s.len * SR)); s.make(d, r);
+@@ -151,7 +153,7 @@ const LEVEL = {
+   sword: { db: -20.5 }, spear: { db: -23 }, sabre: { db: -21.5 }, cut: { db: -24 }, stab: { db: -25 }, shield: { db: -22.5 }, axe: { db: -24, of: 'chop' }, shoot: { db: -27, gap: 70 },
+   arrowhit: { db: -26 }, arrowshield: { db: -26.5 }, arrowwall: { db: -28 }, arrowground: { db: -35, same: 2 }, ricochet: { db: -28, same: 2 }, ramrod: { db: -32, same: 2 },
+   matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, greatgun: { db: -11, gap: 300, kind: 'big', same: 2, of: 'cannon', deep: 0.6 }, beamfall: { db: -17, gap: 300, kind: 'big', same: 2, of: 'ram', deep: 0.75 }, greatram: { db: -25, gap: 300, kind: 'big', same: 1, of: 'ramming', deep: 0.7 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
+-  tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
++  tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, clothfall: { db: -18, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
+   chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, bell: { db: -20, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
+   // of: made from the takes of another sound; deep: played so much slower and lower
+   // more: a call is given again this many times (least, most) with so many seconds from one to the next
+diff --git a/js/bits.js b/js/bits.js
+index 5d542f58..e7cdf5da 100644
+--- a/js/bits.js
++++ b/js/bits.js
+@@ -1,5 +1,6 @@
+ // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
+ // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
++import { kindOf } from './sprites.js';
+ import { hoop, splash } from './boatview.js';
+ import { blast, struck } from './fortworks.js';
+ import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
+@@ -185,9 +186,10 @@ export class Bits {
+     for (let k = 0; k < 5; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip('leaf', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.7), rand(0, TWO), 0.3, rand(0.2, 0.7), { drift: true, g: 1.8, spin: rand(-6, 6) }); }
+   }
+   // The colour of a building's dust.
+-  tone(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse', 'mill'].includes(b.type) ? 'earth' : 'straw'; }
++  tone(b) { return kindOf(b) !== b.type ? 'straw' : this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse', 'mill'].includes(b.type) ? 'earth' : 'straw'; }
+   // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
+   crumble(ev) {
++    if (kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what) { this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 1.6, r: ev.size * 20, tone: 'earth', alpha: 0.7 }); return; } // a tent sinks together: cloth and dust, nothing flies
+     const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;
+     this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
+     if (!this.cells) return;
+@@ -218,7 +220,7 @@ export class Bits {
+     else if (hard ? Math.random() < 0.7 : Math.random() < 0.12) this.spark(p.x, p.y, z);
+     return ev.heavy ? 'ram' : hard ? 'pick' : 'axe';
+   }
+-  stuff(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 && !WALLS[b.type] ? ['stone', 'flake', 'pebble'] : WALLS[b.type] || ['wood', 'splint', 'straw', 'brick']; }
++  stuff(b) { if (kindOf(b) !== b.type) return ['straw', 'wood', 'splint']; return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 && !WALLS[b.type] ? ['stone', 'flake', 'pebble'] : WALLS[b.type] || ['wood', 'splint', 'straw', 'brick']; }
+   // A villager's tool lands at (x, y). back: the direction he stands in; t: what he works on.
+   stroke(kind, x, y, back, t) {
+     if (kind === 'chop') { // chips of three kinds fly back towards him, now and then a leaf comes down
+diff --git a/js/court.js b/js/court.js
+index 05c582f5..af56971d 100644
+--- a/js/court.js
++++ b/js/court.js
+@@ -5,6 +5,7 @@
+ // hall, whole, hurt, wet or grown over; while it is being built or falls nothing is cut.
+ import { TILE_W, TILE_H } from './data.js';
+ import { freshImage } from './fresh.js';
++import { kindOf, royalTent } from './sprites.js';
+ 
+ const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', masks = new Map();
+ let pad = null;
+@@ -38,8 +39,9 @@ export function courtOf(game, x, y) {
+ // Order of drawing: a hall with a court comes before everybody who can stand in it.
+ export const depthOf = (b) => (b.tx + b.ty + 5) * HH - 1;
+ // The picture f of somebody who stands at (sx, sy) on the map, depth z, in the court of b: without what the front parts of the hall hide.
++const nameFor = (b, age) => (royalTent(b) ? kindOf(b) : 'sabha' + (age > 1 ? '_a' + age : ''));
+ export function inCourt(sprites, f, sx, sy, z, b, age) {
+-  const q = f && f.img && !f.flip && !f.cut && front(sprites, 'sabha' + (age > 1 ? '_a' + age : '')); if (!q) return f;
++  const q = f && f.img && !f.flip && !f.cut && front(sprites, nameFor(b, age)); if (!q) return f;
+   const hide = q.parts.filter((p) => (b.tx + b.ty + p.z) * HH > z); if (!hide.length) return f;
+   if (!pad) { pad = document.createElement('canvas'); pad.turn = -1; } /* painted anew for every man: never kept (js/render.js put()) */ if (pad.width < f.sw || pad.height < f.sh) { pad.width = Math.max(pad.width, f.sw); pad.height = Math.max(pad.height, f.sh); }
+   const g = pad.getContext('2d'), pu = f.pixel || 2, pm = q.m.pixel, s = pu / pm; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pad.width, pad.height);
+@@ -51,7 +53,7 @@ export function inCourt(sprites, f, sx, sy, z, b, age) {
+ // Does the pointer (px, py) lie on the open floor of a court? Not where the right wing is seen before it: that is the hall itself (js/input.js). The gateway and the stands do not count: one looks through them into the court.
+ export function yardAt(sprites, R, game, px, py) {
+   const b = courtOf(game, ...R.pick(px, py)); if (!b) return false;
+-  const age = b.style || sprites.ages[b.owner] || 1, q = front(sprites, 'sabha' + (age > 1 ? '_a' + age : '')); if (!q) return true;
++  const age = b.style || sprites.ages[b.owner] || 1, q = front(sprites, nameFor(b, age)); if (!q) return true;
+   const [sx, sy] = R.project(b.x, b.y), k = q.m.pixel / R.cam.zoom, x = Math.round(q.m.ax + (px - sx) * k), y = Math.round(q.m.ay + (py - sy) * k);
+   return !q.parts.some((p) => p.wing && p.c.getContext('2d').getImageData(x, y, 1, 1).data[3]);
+ }
+diff --git a/js/game.js b/js/game.js
+index 86b494db..13995a71 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -1425,8 +1425,8 @@ export class Game {
+       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
+       if (e.studies) dropAll(this, e); // what was being studied stops; the cost comes back like that of a queue
+       this.recomputePopCap(e.owner); if (e.type === 'town' && e.built) this.hallFell(e.owner);
+-      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.def.plan || e.def.wharf ? e.look ?? e.id : e.id, age: e.style || this.players[e.owner].age, t: 0 });
+-      if (e.type !== 'farm') this.events.push({ type: 'collapse', what: e.type, id: e.id, age: e.style || this.players[e.owner]?.age, built: !!e.built, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
++      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, pitched: e.pitched, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.def.plan || e.def.wharf ? e.look ?? e.id : e.id, age: e.style || this.players[e.owner].age, t: 0 });
++      if (e.type !== 'farm') this.events.push({ type: 'collapse', what: e.type, tent: e.pitched, id: e.id, age: e.style || this.players[e.owner]?.age, built: !!e.built, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
+     } else {
+       this.stand(e, false);
+     }
+diff --git a/js/main.js b/js/main.js
+index 8d05153b..3e7930d9 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -1,4 +1,5 @@
+ // Entry point: loads art, starts a match, runs the game loop and the menus.
++import { kindOf } from './sprites.js';
+ import { volumePanel } from './volume.js';
+ import { Game } from './game.js';
+ import { LOOK, LOOKS, setLook } from './looks.js';
+@@ -264,7 +265,7 @@ const app = {
+           setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and carried away`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
+         }
+         case 'collapse':
+-          if (seen) { R.bits.crumble(ev); a.play('collapse', ev.x, ev.y); }
++          if (seen) { R.bits.crumble(ev); a.play(kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what ? 'clothfall' : 'collapse', ev.x, ev.y); }
+           break;
+         case 'built': if (ev.owner === 0) { a.play('built', ev.x, ev.y); this.ui.dirty = true; } break;
+         case 'trained': if (ev.owner === 0) a.play('trained'); break;
+diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
+index 4e31a119..ef011a4a 100644
+--- a/js/missions/foecamp.js
++++ b/js/missions/foecamp.js
+@@ -22,13 +22,13 @@ export const LAYOUTS = {
+   // one long side of houses, the carts drawn up in a line across from it
+   road: { tents: 1, lord: 0, mess: 4, h: [[6, -9.5], [6, -6], [6, -3], [6, 0], [6, 3]], s: [-7, 1], t: [-7, -9], d: [['cart', -6, -7.5], ['horseline', -6, -4], ['haystack', -8.5, -3], ['cart', -6, 5], ['woodpile', -8, 4], ['cookplace', -5, 3], ['cookplace', -4.5, -8], ['armsrack', -4.5, 6], ['armsrack', 4.5, 6], ['pots', 4, -1.5]] },
+   // a crescent of houses close together, their backs to the rock
+-  height: { turns: 1, h: [[-7, -2], [-6, -6], [0, -7], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['cookplace', -5, 1], ['cookplace', 5, 1], ['armsrack', 0, -5], ['armsrack', -8, 2], ['armsrack', 8, 2]] },
++  height: { turns: 1, tents: 1, lord: 2, mess: 3, h: [[-7, -2], [-6, -6], [0, -8], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['cookplace', -5, 1], ['cookplace', 5, 1], ['armsrack', 0, -5], ['armsrack', -8, 2], ['armsrack', 8, 2]] },
+   // an old village taken over: two crooked clusters and one house apart, a well on the open side, cattle and hay
+   village: { h: [[-6, -6], [-8.5, -3.5], [6, -7], [8.5, -5], [-9, 6]], s: [-3, -8], t: [9, 3], d: [['well', -7, 1.5], ['cow', -9, 1], ['buffalo', 7, -1], ['cow2', 8.5, -0.5], ['haystack', -10.5, -6], ['haystack', 3.5, -8.5], ['woodpile', -7, 8], ['pots', -5, -3.5], ['pots', 5, -5], ['cookplace', -5, 5], ['armsrack', 5, 6]] },
+   // a king's camp: a wide straight street of houses that leads to the main house
+   square: { tents: 1, lord: 4, mess: 1, h: [[-7, 2], [7, 2], [-7, 6], [7, 6], [0, -7.5]], s: [-7, 10], t: [7, 10], d: [['armsrack', -4.5, 4], ['armsrack', 4.5, 4], ['armsrack', -4.5, 8], ['armsrack', 4.5, 8], ['horseline', -6.5, -4.5], ['haystack', 7, -5], ['cookplace', -5.5, -0.8], ['cookplace', 5.5, -0.8], ['campbales', 0, -5]] },
+   // by the water: the stores, bales and carts along the bank, the houses drawn back on both sides
+-  river: { turns: 1, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['cookplace', -5.5, 1], ['woodpile', 5.5, 3], ['armsrack', -5, 6], ['armsrack', 5, 6]] },
++  river: { turns: 1, tents: 1, lord: 4, mess: 2, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6.5]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['cookplace', -5.5, 1], ['woodpile', 5.5, 3], ['armsrack', -5, 6], ['armsrack', 5, 6]] },
+ };
+ const RIDERS = new Set(['mughal', 'timurid', 'ghurid', 'lodi', 'seleucid', 'macedon', 'bijapur', 'ahmadnagar', 'gujarat', 'hyderabad', 'bahmani', 'malwa']); // armies that come from far and live in tents
+ const WHITE = new Set([...RIDERS]), PITCHED = new Set(['horseline', 'cookplace', 'armsrack']); // white canvas for the armies from far, ochre for the rest; these pictures come in both
+@@ -47,6 +47,7 @@ function lay(g, K, hall) {
+   const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = 1; return b; };
+   const cloth = WHITE.has(g.mission?.flags?.[1]) ? '_white' : '_ochre';
+   L.h.forEach((p, k) => { const b = put1('house', p); if (b && L.tents) b.pitched = (k === L.lord ? 'tentlord' : k === L.mess ? 'tentmess' : k % 2 ? 'tentsmall2' : 'tentsmall') + cloth; });
++  if (L.tents && hall.type === 'town') hall.pitched = 'tentcourt' + cloth; // the main house too: a royal tent court on the Royal Hall's plot, drawn once its pictures are there (js/sprites.js)
+   put1('storehouse', L.s); put1('tower', L.t);
+   for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([PITCHED.has(what) ? what + cloth : what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
+   return { name, dress };
+diff --git a/js/render.js b/js/render.js
+index 83b28dd2..8c518c60 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -22,7 +22,7 @@ import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
+ import { TowerMen } from './towermen.js';
+ import { courtOf, depthOf, inCourt } from './court.js';
+ import { wallShade, Apart } from './wallshade.js';
+-import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
++import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf } from './sprites.js';
+ import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js'; import { TallGrass } from './tallgrass.js';
+ import { wardsOf } from './orders.js';
+ 
+@@ -32,7 +32,6 @@ const HW = TILE_W / 2, HH = TILE_H / 2;
+ export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
+ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
+ 
+-const tentOf = (e) => (!e.pitched ? e.type : typeof e.pitched === 'string' ? e.pitched : 'camp'); // a house of the enemy's camp that is drawn as a tent
+ const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
+ const KEEP = typeof location !== 'undefined' && /[?&]draw=kept\b/.test(location.search); // ?draw=kept: pictures kept ready from the first moment, for comparing; without it only where the graphics are slow (judge())
+ export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
+@@ -396,7 +395,7 @@ export class Renderer {
+       ctx.globalAlpha = LOOK.shadow;
+       for (const e of list) {
+         if (e.kind === 'unit' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || e.kind === 'mast' || (e.kind === 'building' && !e.built)) continue;
+-        const f = e.kind === 'building' ? this.sprites.building(tentOf(e), e.owner, e.id) : this.sprites.node(e);
++        const f = e.kind === 'building' ? this.sprites.building(kindOf(e), e.owner, e.id) : this.sprites.node(e);
+         if (!f || f.pixel) continue; // its shadow is part of the sprite
+         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
+         ctx.save();
+@@ -838,13 +837,13 @@ export class Renderer {
+     }
+     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
+     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
+-    const pic = (e.pitched && sp.building(tentOf(e), e.owner, look, e.style)) || (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
++    const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
+     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
+     if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
+     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
+     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
+     if (e.type === 'farm') { this.scorch(ctx, e); return; }
+-    const f = this.changing(e, now) && sp.building(tentOf(e), e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
++    const f = this.changing(e, now) && sp.building(kindOf(e), e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
+     if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
+     if (w && w.n >= 0 && now - w.done < 0.45) {
+       const f = sp.rise(e, look, w.n);
+@@ -966,7 +965,7 @@ export class Renderer {
+   // The heap burns out, then only smoulders.
+   drawEmbers(ctx, r) {
+     if (/^(bags|trench)/.test(r.type)) return;
+-    if (r.type === 'camp') { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
++    if (r.type === 'camp' || kindOf(r) !== r.type) { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
+     const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
+     for (let k = 0; k < n; k++) {
+       const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+diff --git a/js/sprites.js b/js/sprites.js
+index 5ffd13e6..08c5aa78 100644
+--- a/js/sprites.js
++++ b/js/sprites.js
+@@ -12,6 +12,13 @@ import { barred } from './kingdoms.js';
+ import { FACES, navigable } from './dock.js';
+ import { freshJson, freshImage, fresh, stamped } from './fresh.js';
+ 
++// What a building is drawn as: a house of the enemy's camp may be drawn as a tent (js/missions/foecamp.js), and then whole, hurt, burning and fallen as that tent.
++export const kindOf = (e) => (!e.pitched || (!ROYAL && tentCourt(e)) ? e.type : typeof e.pitched === 'string' ? e.pitched : 'camp');
++// The royal tent court stands in the Royal Hall's place in a marching army's camp: the same plot and rules, other pictures. Until they are there, the hall of stone stands.
++const tentCourt = (e) => String(e.pitched).startsWith('tentcourt');
++let ROYAL = false;
++export const royalTent = (e) => !!e.pitched && ROYAL && tentCourt(e);
++
+ const BASE = 'assets/sprites/';
+ const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
+ const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
+@@ -97,6 +104,7 @@ export class Sprites {
+     // The Royal Hall with its court (SABHA in js/data.js) has pictures of its own, "sabha". As long as they are not all there, the hall keeps its old plot.
+     // When they are, they become the first look of the hall, and the old pictures its second: the look of a hall that stands alone (look 1).
+     const AGES_ = ['', '_a2', '_a3', '_a4'], sabha = AGES_.every((a) => this.man.buildings['sabha' + a]); court(sabha);
++    ROYAL = !!(this.man.buildings.tentcourt_white && this.man.buildings.tentcourt_ochre);
+     if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const a of AGES_) {
+       const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
+       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
+@@ -192,7 +200,7 @@ export class Sprites {
+   // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
+   muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).filter((k) => !UNITS[k].fleet).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
+   // What a building may soon have to look like when it is struck: its fall.
+-  fall(e) { const looks = this.looks(e.type, e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
++  fall(e) { const looks = this.looks(kindOf(e), e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
+   // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
+   attend(game) {
+     const now = this.now = performance.now() / 1000;
+@@ -203,7 +211,7 @@ export class Sprites {
+       if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
+       else if (e.kind === 'building') {
+         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
+-        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
++        const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
+         if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
+         if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
+       }
+@@ -377,7 +385,7 @@ export class Sprites {
+   unitTop(type) { const m = this.man.units[type]; return m.top || m.ay / 2 - 2; }
+   // height of a building or resource above its centre
+   tallness(e) {
+-    const f = e.kind === 'building' ? this.building(e.type, e.owner, e.look ?? e.id, e.style) : this.node(e);
++    const f = e.kind === 'building' ? this.building(kindOf(e), e.owner, e.look ?? e.id, e.style) : this.node(e);
+     return f.pixel ? f.ay / f.pixel : f.ay / 2;
+   }
+   // Pool of blood for units whose sheets have none of their own.
+@@ -421,7 +429,7 @@ export class Sprites {
+   }
+   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
+   ruin(r) {
+-    const looks = this.looks(r.type, r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
++    const looks = this.looks(kindOf(r), r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
+     if (!m || !this.sheet(m.file)) return null;
+     const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[looks[r.look % looks.length]] ? 1 : 0; // the first picture shows it all but whole: it was already broken
+     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
+@@ -430,7 +438,7 @@ export class Sprites {
+   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
+   // Null while the picture is loading or when there is none: then the whole building is shown.
+   hurt(e, variant, bad, open = false) {
+-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
++    const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
+     const m = this.hurtSheet(key); if (!m) return null;
+     const n = m.frames.length;
+     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
+@@ -461,7 +469,7 @@ export class Sprites {
+   // Where a hurt building burns, in map pixels from its foot: [x, y, size] in the order in which the fires catch. Every place is solid roof or
+   // wall in the battered and in the broken picture (tools/fireplaces.py), so a fire that has caught can stay where it is. Null when nothing is known.
+   fires(e, variant) {
+-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
++    const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
+     return (m && m.burns && m.burns.length && m.burns) || null;
+   }
+   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
+diff --git a/js/ui.js b/js/ui.js
+index 4cf2417c..923a7c6c 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -1,4 +1,5 @@
+ // The HTML interface around the map: resources, selection panel, command buttons, messages.
++import { kindOf, royalTent } from './sprites.js';
+ import { roam, roams } from './scout.js';
+ import { stamped } from './fresh.js';
+ import { LOOK } from './looks.js';
+@@ -320,7 +321,7 @@ export class UI {
+     else { // the goal of an open match, and under it a finished wonder: its clock is on the screen for both sides
+       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), box = $('tasks'), goal = app.tidings.goal(g); box.hidden = false;
+       if (box.classList.contains('brief') !== !!this.brief) box.classList.toggle('brief', !!this.brief); const say = this.brief ? 'Show the whole goal' : 'Fold the goal';
+-      this.setHtml(box, `<b>${goal.title}</b>${goal.lines.slice(0, this.brief ? 1 : 9).map((t) => `<p>${esc(t)}</p>`).join('')}${all.map((e, n) => `<b>${nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join('')}<i class="fold" role="button" tabindex="0" title="${say}" aria-label="${say}"></i>`,
++      this.setHtml(box, `<b>${goal.title}</b>${goal.lines.slice(0, this.brief ? 1 : 9).map((t) => `<p>${esc(t)}</p>`).join('')}${all.map((e, n) => `<b>${royalTent(e) ? 'Royal Tent' : nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join('')}<i class="fold" role="button" tabindex="0" title="${say}" aria-label="${say}"></i>`,
+         Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner && g.sides < 3 ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? PLAYERS[e.owner].name + ' wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
+     }
+     this.renderPanels();
+@@ -552,7 +553,7 @@ export class UI {
+       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
+       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
+       const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
+-      html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld || e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? nameOf(e.type, its) : TREE_NAMES[tree] || d.name)}</h3>`;
++      html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
+       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
+       if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.ceil(e.hp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
+       if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
+diff --git a/js/weathering.js b/js/weathering.js
+index 1b8a22c4..373ccfe9 100644
+--- a/js/weathering.js
++++ b/js/weathering.js
+@@ -2,6 +2,7 @@
+ // Only for the eye: the rules never ask for it. A building carries `clean`, the moment it was last clean, and `lush`, how fast things grow where it
+ // stands; both are saved with it, and the clock they are told by (game.damp, seconds, running faster in the wet) as well. Everything else follows
+ // from its number and its place, so a loaded game looks as it did. Mending or a new age of its side makes a building clean again.
++import { kindOf } from './sprites.js';
+ import { T_DIRT, T_WATER, T_FORD } from './map.js';
+ 
+ // seconds after which each of the four steps begins to show, and how long it takes to come
+@@ -79,7 +80,7 @@ export class Weathering {
+     if (k) this.lay(ctx, e, m, at + k - 1, f, whole, cut);
+     if (more > 0.02) { ctx.globalAlpha = was * more; this.lay(ctx, e, m, at + k, f, whole, cut); ctx.globalAlpha = was; }
+   }
+-  key(e, look) { const l = this.sprites.looks(e.type, e.style || this.sprites.ages[e.owner] || 1); return l[look % l.length]; }
++  key(e, look) { const l = this.sprites.looks(kindOf(e), e.style || this.sprites.ages[e.owner] || 1); return l[look % l.length]; }
+   lay(ctx, e, m, n, f, whole, cut) {
+     let p = this.frame(m, n); if (!p) return;
+     if (f.img !== whole.img && !(p = this.torn(m, n, p, f, whole))) return;
+@@ -119,7 +120,7 @@ export class Weathering {
+   // A ruin is swallowed by green before it goes. alpha: how much of the ruin itself is left to see
+   ruin(ctx, r, alpha) {
+     if (!this.on || r.t < RUIN[0]) return;
+-    const looks = this.sprites.looks(r.type, r.age || 1), key = looks[r.look % looks.length], m = this.sheet('wilds', key);
++    const looks = this.sprites.looks(kindOf(r), r.age || 1), key = looks[r.look % looks.length], m = this.sheet('wilds', key);
+     if (!m || !this.fits(m, this.sprites.man.falls[key], true)) return;
+     let k = RUIN.length - 1; while (r.t < RUIN[k]) k--;
+     const p = Math.min(1, (r.t - RUIN[k]) / RUIN_IN);

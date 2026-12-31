@@ -1,0 +1,13 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index a5165eb4..a667b583 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -131,7 +131,7 @@ export const CAMPS = [[10.7, 58], [22.1, 17], [68.9, 18.5]].map(([x, y]) => spot
+ const LORDS = ['Mian Makhan', 'Mian Farmuli', 'Mian Maruf'], CREWS = [{ swordsman: 10, spearman: 10, archer: 8, lodihorse: 6 }, { swordsman: 11, spearman: 11, archer: 8, lodihorse: 7, elephant: 1 }, { swordsman: 9, spearman: 9, archer: 8, lodihorse: 7 }];
+ const CREW = 0.76; // part of those men who are there: in a loose fight more of them strike at once
+ export const REAR = spot(-3, 62); // the road to Bayana, where the lords gather what is left
+-const TENTS = { easy: 0.4, standard: 0.45, hard: 0.25 }, FRESH2 = { easy: 16, standard: 18, hard: 34 }, LINES2 = [{ lodihorse: 11, archer: 5 }, { spearman: 12, archer: 6 }, { swordsman: 12, lodihorse: 6, archer: 4 }]; // TENTS: how many more come out of the tents of a camp, twice; FRESH2: men of Mewar who come up after each camp
++const TENTS = { easy: 0.4, standard: 0.45, hard: 0.25 }, FRESH2 = { easy: 16, standard: 18, hard: 38 }, LINES2 = [{ lodihorse: 11, archer: 5 }, { spearman: 12, archer: 6 }, { swordsman: 12, lodihorse: 6, archer: 4 }]; // TENTS: how many more come out of the tents of a camp, twice; FRESH2: men of Mewar who come up after each camp
+ const DOUBT = { easy: 95, standard: 80, hard: 72 }, AGREE = { easy: 190, standard: 150, hard: 130 }, PACK = 70; // how long the next one thinks; how long until they agree, counted from the last broken camp; how long the last one packs
+ 
+ export const dholpur = {

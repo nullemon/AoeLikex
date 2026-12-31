@@ -1,0 +1,13 @@
+diff --git a/js/missions/shivaji_rain.js b/js/missions/shivaji_rain.js
+index 1c0137165..94825ba2a 100644
+--- a/js/missions/shivaji_rain.js
++++ b/js/missions/shivaji_rain.js
+@@ -11,7 +11,7 @@ import plain from '../lands/chakan.js';
+ // The real table mountain and the ridge to the west: docs/places/panhala.md. The posts of the ring are guessed.
+ const A = table.marks, EXIT = tiles(A.Exit), RIDERS = tiles(A.Ring3), POSTS = ['Ring1', 'Ring2', 'Ring4', 'Ring5', 'Ring6'].map((k) => tiles(A[k]));
+ const LONG = 28, SHORT = 14, DAWN = 540, LOOK = 75, GRIP = { easy: 12, standard: 8, hard: 4 }; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found; how long they must stand round a litter that nobody guards
+-const FOOLED = { easy: 155, standard: 145, hard: 140 }; // seconds until they see that they have caught the wrong man
++const FOOLED = { easy: 155, standard: 200, hard: 140 }; // seconds until they see that they have caught the wrong man
+ const pour = (g) => { if (g.time < 6) return 1; const t = g.time % (LONG + SHORT), k = Math.min(1, t / 4, Math.max(0, (LONG + 3 - t) / 4)); return 0.45 + 0.55 * k; }; // how hard it rains
+ const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litter
+ const CARRY = ['Shiva Kashid', 'The Maharaj'], CHAIR = ['kashidlitter', 'maharajlitter']; // in this order: the wrong one, the right one

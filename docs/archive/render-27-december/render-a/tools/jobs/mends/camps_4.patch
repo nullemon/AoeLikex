@@ -1,0 +1,449 @@
+diff --git a/assets/sprites/manifest.json b/assets/sprites/manifest.json
+index f1eed03f..caf134a3 100644
+--- a/assets/sprites/manifest.json
++++ b/assets/sprites/manifest.json
+@@ -1,5 +1,21 @@
+ {
+  "buildings": {
++  "tentcourt_white": {
++   "ax": 383,
++   "ay": 483,
++   "file": "tentcourt_white.png",
++   "h": 723,
++   "pixel": 2.0,
++   "w": 815
++  },
++  "tentcourt_ochre": {
++   "ax": 383,
++   "ay": 438,
++   "file": "tentcourt_ochre.png",
++   "h": 676,
++   "pixel": 2.0,
++   "w": 775
++  },
+   "tentlord_ochre": {
+    "ax": 144,
+    "ay": 193,
+@@ -4605,6 +4621,98 @@
+   }
+  },
+  "falls": {
++  "tentcourt_white": {
++   "file": "tentcourt_white_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     806,
++     639,
++     386,
++     416
++    ],
++    [
++     807,
++     0,
++     760,
++     563,
++     386,
++     333
++    ],
++    [
++     0,
++     640,
++     772,
++     438,
++     413,
++     221
++    ],
++    [
++     773,
++     640,
++     781,
++     403,
++     428,
++     188
++    ],
++    [
++     0,
++     1079,
++     735,
++     394,
++     383,
++     179
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentcourt_ochre": {
++   "file": "tentcourt_ochre_fall.png",
++   "frames": [
++    [
++     0,
++     0,
++     766,
++     620,
++     383,
++     376
++    ],
++    [
++     767,
++     0,
++     761,
++     527,
++     386,
++     305
++    ],
++    [
++     0,
++     621,
++     770,
++     429,
++     401,
++     213
++    ],
++    [
++     771,
++     621,
++     777,
++     415,
++     407,
++     199
++    ],
++    [
++     0,
++     1051,
++     744,
++     402,
++     383,
++     186
++    ]
++   ],
++   "pixel": 2.0
++  },
+   "tentlord_ochre": {
+    "file": "tentlord_ochre_fall.png",
+    "frames": [
+@@ -10145,6 +10253,22 @@
+   }
+  },
+  "fronts": {
++  "tentcourt_white": {
++   "ax": 377,
++   "ay": 187,
++   "file": "tentcourt_white_front.png",
++   "h": 373,
++   "pixel": 2.0,
++   "w": 693
++  },
++  "tentcourt_ochre": {
++   "ax": 377,
++   "ay": 167,
++   "file": "tentcourt_ochre_front.png",
++   "h": 349,
++   "pixel": 2.0,
++   "w": 697
++  },
+   "sabha": {
+    "ax": 321,
+    "ay": 179,
+@@ -14576,6 +14700,94 @@
+   }
+  },
+  "hurts": {
++  "tentcourt_white": {
++   "file": "tentcourt_white_hurt.png",
++   "fires": [
++    [
++     [
++      74,
++      -103
++     ],
++     [
++      26,
++      -155
++     ]
++    ],
++    [
++     [
++      78,
++      -75
++     ],
++     [
++      26,
++      -149
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     815,
++     738,
++     386,
++     482
++    ],
++    [
++     816,
++     0,
++     754,
++     656,
++     383,
++     413
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentcourt_ochre": {
++   "file": "tentcourt_ochre_hurt.png",
++   "fires": [
++    [
++     [
++      74,
++      -103
++     ],
++     [
++      26,
++      -155
++     ]
++    ],
++    [
++     [
++      78,
++      -75
++     ],
++     [
++      26,
++      -149
++     ]
++    ]
++   ],
++   "frames": [
++    [
++     0,
++     0,
++     777,
++     681,
++     386,
++     437
++    ],
++    [
++     778,
++     0,
++     756,
++     576,
++     386,
++     375
++    ]
++   ],
++   "pixel": 2.0
++  },
+   "tentlord_ochre": {
+    "burns": [
+     [
+@@ -23874,6 +24086,82 @@
+   }
+  },
+  "rises": {
++  "tentcourt_white": {
++   "file": "tentcourt_white_rise.png",
++   "frames": [
++    [
++     0,
++     0,
++     714,
++     370,
++     383,
++     178
++    ],
++    [
++     715,
++     0,
++     812,
++     624,
++     383,
++     432
++    ],
++    [
++     0,
++     625,
++     813,
++     639,
++     383,
++     432
++    ],
++    [
++     814,
++     625,
++     816,
++     654,
++     386,
++     432
++    ]
++   ],
++   "pixel": 2.0
++  },
++  "tentcourt_ochre": {
++   "file": "tentcourt_ochre_rise.png",
++   "frames": [
++    [
++     0,
++     0,
++     714,
++     370,
++     383,
++     178
++    ],
++    [
++     715,
++     0,
++     774,
++     584,
++     383,
++     392
++    ],
++    [
++     0,
++     585,
++     774,
++     614,
++     383,
++     392
++    ],
++    [
++     775,
++     585,
++     777,
++     636,
++     386,
++     392
++    ]
++   ],
++   "pixel": 2.0
++  },
+   "barracks": {
+    "file": "barracks_rise.png",
+    "frames": [
+diff --git a/assets/sprites/wet.json b/assets/sprites/wet.json
+index 1247b8ff..f7db1797 100644
+--- a/assets/sprites/wet.json
++++ b/assets/sprites/wet.json
+@@ -1,4 +1,6 @@
+ {
++ "tentcourt_ochre": {"w": 775, "h": 676, "runs": [[-234, -77, 151], [-248, -84, 151], [-198, -59, 151], [-166, -43, 151], [-239, -79, 150], [212, -76, 97], [-133, -254, 92], [238, -117, 63], [186, -83, 59], [202, -90, 54], [267, -124, 52], [259, -119, 47], [-158, -104, 42], [286, -121, 37], [252, -123, 54], [31, 59, 45], [150, -78, 88], [-148, -34, 151], [-6, 103, 33], [231, -113, 43], [144, -90, 98], [-287, -98, 57], [41, 65, 44], [-170, -115, 58], [167, -81, 23], [-24, 95, 25], [-203, -61, 150], [24, 58, 49], [-129, -24, 150], [192, -94, 70], [279, -137, 63], [246, -111, 48], [-198, -98, 27], [-144, -254, 34], [-157, -38, 150], [176, -78, 27], [-17, 100, 25], [-182, -51, 151], [54, 78, 26], [-292, -98, 56], [-276, -95, 59], [-217, -68, 150], [-227, -73, 150], [-187, -103, 38], [-179, -108, 47], [-205, -97, 23], [221, -72, 88], [162, -73, 64], [48, 72, 33], [-140, -30, 151], [-174, -47, 151], [272, -133, 60], [228, -68, 82], [-263, -82, 73], [-187, -53, 150], [-192, -56, 151], [156, -75, 76], [-123, -21, 150], [-208, -64, 151], [-128, -246, 90], [-153, -94, 35], [-268, -87, 75], [-164, -105, 41], [197, -88, 58], [-30, 91, 28], [-12, 100, 37], [-138, -251, 43], [-169, -101, 34], [-135, -27, 150], [-281, -98, 60], [36, 60, 48], [-192, -100, 32]]},
++ "tentcourt_white": {"w": 815, "h": 723, "runs": [[-18, -63, 104], [-90, -99, 104], [-136, -122, 104], [241, -137, 92], [-220, -95, 68], [74, -155, 35], [55, 72, 35], [139, -122, 34], [114, -134, 34], [64, -158, 33], [3, -190, 33], [40, -171, 33], [-5, -185, 24], [206, 42, 23], [-191, -106, 65], [35, -173, 32], [109, -136, 33], [172, -106, 31], [103, 57, 70], [247, -141, 127], [-113, -33, 164], [74, -39, 70], [29, -178, 34], [179, 56, 37], [149, -109, 26], [283, -158, 126], [-58, -83, 102], [88, -140, 27], [-8, -58, 85], [121, 51, 67], [-124, -38, 168], [-41, -205, 26], [-159, -104, 42], [131, -125, 33], [-294, -99, 54], [104, -139, 34], [212, 40, 36], [-173, -111, 44], [154, 53, 44], [140, -72, 87], [-17, 100, 25], [13, -184, 29], [232, -133, 28], [-43, -76, 102], [-265, -101, 159], [122, -123, 27], [265, -150, 91], [59, -31, 66], [161, 56, 44], [-234, -85, 65], [-358, -144, 143], [274, -154, 127], [68, 76, 68], [-124, -116, 83], [-24, 95, 25], [-17, -200, 33], [-28, -68, 102], [23, -172, 25], [183, -108, 101], [217, 30, 44], [196, -115, 122], [160, -111, 95], [-1, -55, 42], [-11, 29, 143], [196, 44, 41], [-106, -21, 158], [83, 70, 23], [24, -42, 97], [187, 44, 45], [-278, -100, 75], [127, -65, 96], [253, -135, 118]]},
+ "tentlord_ochre": {"w":351,"h":302,"runs":[[-25,-3,57],[10,-24,55],[4,-18,52],[135,-53,49],[111,-41,49],[18,-22,48],[-40,-9,48],[73,-21,48],[-80,-22,48],[-70,-23,48],[124,-47,47],[54,-12,46],[-116,-27,39],[-5,-11,26],[37,-12,48],[-91,-35,49],[28,-17,49],[-11,-7,49],[96,-20,40],[-75,-26,48],[68,-20,49],[-102,-36,51],[146,-44,39],[140,-51,46],[87,-29,49],[-58,-17,48],[-52,-14,48],[119,-45,47],[-18,-4,47],[-65,-21,48],[-86,-32,49],[81,-25,48],[59,-14,48],[105,-38,35],[46,-9,49],[-46,-12,48],[-108,-45,59],[-31,-5,49],[-97,-38,50],[129,-50,48],[23,-20,48]]},
+ "tentlord_white": {"w":351,"h":302,"runs":[[16,-30,58],[5,-19,53],[-11,-7,49],[-92,-36,49],[135,-53,49],[111,-41,49],[-70,-23,48],[-43,-10,48],[73,-21,48],[-55,-16,48],[124,-47,47],[54,-12,46],[-116,-27,39],[0,-15,31],[-79,-28,48],[37,-12,48],[28,-17,49],[-26,-3,56],[10,-24,55],[96,-20,40],[-108,-45,59],[68,-20,49],[146,-44,39],[-49,-13,48],[140,-51,46],[87,-29,49],[-99,-34,51],[-6,-10,26],[119,-45,47],[-17,-5,49],[-65,-14,47],[-35,-7,49],[-87,-33,49],[81,-25,48],[59,-14,48],[105,-38,35],[46,-9,49],[-60,-18,48],[21,-21,48],[-102,-47,59],[129,-50,48]]},
+ "tentmess_ochre": {"w":279,"h":266,"runs":[[-6,-43,68],[-74,-78,67],[0,-40,67],[-33,-57,66],[-40,-60,66],[-83,-82,66],[9,-36,62],[15,-33,61],[-68,-75,61],[-24,-52,56],[20,-31,48],[-62,-72,42],[-19,-50,37],[-57,-69,25],[-45,-63,66]]},
+diff --git a/js/flags.js b/js/flags.js
+index 1760e58e..297dff7d 100644
+--- a/js/flags.js
++++ b/js/flags.js
+@@ -2,6 +2,7 @@
+ // Pictures: tools/blender/flags.py. What is known of each flag, and what is our own design: docs/flags.md.
+ // Whatever is missing is simply not drawn. Nothing here changes the game.
+ import { stamped } from './fresh.js';
++import { royalTent } from './sprites.js';
+ import { PLAYERS, TILE_W } from './data.js';
+ 
+ const BASE = 'assets/flags/', PIXEL = 2, PACE = 8; // sprite pixels per map pixel; pictures a second
+@@ -45,9 +46,10 @@ function pole(name) {
+ 
+ // The mast stands at the right hand corner of the hall's plot. size: tiles along one side of the plot.
+ export function atHall(R, ctx, game, e, t) {
+-  const key = flagOf(game, e.owner), f = key && cloth(key, t + e.id), p = f && pole('pole');
++  const tent = royalTent(e), key = flagOf(game, e.owner), f = key && cloth(key, t + e.id), p = f && pole(tent ? 'staff' : 'pole');
+   if (!p) return;
+   const x = e.plan ? e.sx + 2 * TILE_W - 8 : e.sx + e.size * TILE_W / 2 - 8, y = e.plan ? e.sy + TILE_W / 2 + 2 : e.sy + 2; // with a court: at the back corner of the right wing
++  if (tent) { ctx.strokeStyle = 'rgba(52,38,22,0.8)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (const [dx, dy] of [[-24, 6], [22, -5]]) { ctx.moveTo(x, y - p.top * 0.8); ctx.lineTo(x + dx, y + dy); } ctx.stroke(); }
+   R.blit(ctx, p, x, y); R.blit(ctx, f, x, y - p.top);
+ }
+ 
+diff --git a/js/ground.js b/js/ground.js
+index f7688d05..a16dc027 100644
+--- a/js/ground.js
++++ b/js/ground.js
+@@ -278,7 +278,7 @@ export function wearGround(map, buildings, age = () => 1) {
+     F.laneOf.set(b.id, lane);
+   }
+   F.lanes = [...F.laneOf.values()].flatMap((l) => l.way);
+-  const halls = homes.filter((b) => b.type === 'town' && b.built && age(b) > 1).map((b) => ({ id: b.id, x: b.x, y: b.y, r: b.size / 2 }));
++  const halls = homes.filter((b) => b.type === 'town' && b.built && !b.pitched && age(b) > 1).map((b) => ({ id: b.id, x: b.x, y: b.y, r: b.size / 2 }));
+   for (const [a, b] of [[halls, F.halls], [F.halls, halls]]) for (const h of a) if (!b.some((o) => o.id === h.id)) near(h.x, h.y, 9);
+   F.halls = halls;
+   return out;
+diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
+index ef011a4a..008ca144 100644
+--- a/js/missions/foecamp.js
++++ b/js/missions/foecamp.js
+@@ -46,9 +46,9 @@ function lay(g, K, hall) {
+   const at = ([x, y]) => { for (let q = 0; q < turn; q++) [x, y] = [-y, x]; if (Math.abs(x) < 6 && y > 3 && y < 12) y = -y; return { x: hall.x + x, y: hall.y + y }; }; // the way out of the door stays free
+   const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = 1; return b; };
+   const cloth = WHITE.has(g.mission?.flags?.[1]) ? '_white' : '_ochre';
++  if (L.tents && hall.type === 'town') hall.pitched = 'tentcourt' + cloth; // the main house too: a royal tent court on the Royal Hall's plot, on the Royal Hall's plot, court and all
+   L.h.forEach((p, k) => { const b = put1('house', p); if (b && L.tents) b.pitched = (k === L.lord ? 'tentlord' : k === L.mess ? 'tentmess' : k % 2 ? 'tentsmall2' : 'tentsmall') + cloth; });
+-  if (L.tents && hall.type === 'town') hall.pitched = 'tentcourt' + cloth; // the main house too: a royal tent court on the Royal Hall's plot, drawn once its pictures are there (js/sprites.js)
+-  put1('storehouse', L.s); put1('tower', L.t);
++  for (const b of [put1('storehouse', L.s), put1('tower', L.t)]) if (b && L.tents) { b.style = 1; b.plain = 1; }
+   for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([PITCHED.has(what) ? what + cloth : what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
+   return { name, dress };
+ }
+@@ -82,7 +82,7 @@ export function pitch(g, K, home) { // home: the player's hall
+   const door = { x: hall.x, y: hall.y + (hall.h || hall.size || 4) / 2 + 2 };
+   for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, CREW, 4)) mark(u);
+   const n = Math.max(3, Math.round((C?.guard ?? GUARD) * (SHARE[g.difficulty] || 1))), men = kinds.length ? kinds : ['spearman', 'archer'];
+-  for (let k = 0; k < n; k++) { const a = k / n * 6.283, [u] = put(g, men[k % men.length], 1, door.x + Math.cos(a) * 5, door.y + 1 + Math.sin(a) * 4); if (u) { mark(u); u.post = { x: u.x, y: u.y }; } }
++  for (let k = 0; k < n; k++) { const a = k / n * 6.283, [u] = put(g, men[k % men.length], 1, door.x + Math.cos(a) * 5, door.y + 1 + Math.sin(a) * 4); if (u) { mark(u); if (k < 2 && hall.pitched && hall.plan) { u.x = hall.tx + (k ? 4.5 : 1.5); u.y = hall.ty + 4.5; } u.post = { x: u.x, y: u.y }; } }
+   g.task.foe = { hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6, kings: [], found: 0, name: C?.name || 'their camp', layout: camp?.name, dress: camp?.dress };
+ }
+ 
+diff --git a/js/render.js b/js/render.js
+index 8c518c60..af59a41a 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -22,7 +22,7 @@ import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
+ import { TowerMen } from './towermen.js';
+ import { courtOf, depthOf, inCourt } from './court.js';
+ import { wallShade, Apart } from './wallshade.js';
+-import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf } from './sprites.js';
++import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf, royalTent } from './sprites.js';
+ import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js'; import { TallGrass } from './tallgrass.js';
+ import { wardsOf } from './orders.js';
+ 
+@@ -41,6 +41,8 @@ const COARSE = 230; // a phone keeps no more coarse pieces of the ground than th
+ const YARD = ['banana', 'banana', 'banana', 'pots', 'pots', 'woodpile', 'woodpile', 'bed', 'bed', '', '', ''], YARDS = { bed: [[-0.75, 0.12], [0.12, -0.72]], any: [[-0.12, 0.05], [0.14, -0.35]] }; // beside a house: at its left or its right corner
+ 
+ import { slits } from './vidya.js';
++const LAMP = { x: 1.42, y: 2.55, z: 36 }; // the braziers at the gate of a royal tent court: tiles from its middle, and map pixels up (tools/blender/tents.py)
++
+ export class Renderer {
+   constructor(canvas, minimap, sprites) {
+     this.canvas = canvas;
+@@ -497,7 +499,13 @@ export class Renderer {
+     }
+     const dark = game.mission && game.mission.night ? game.mission.night(game) : 0;
+     if (dark > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = dark * 0.72; ctx.fillStyle = '#36498c'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore(); }
+-    if (dark > 0 && game.mission.lights) this.lights(ctx, game.mission.lights(game), dark, game.time);
++    if (dark > 0) { // the battle's torches, and the two lamps at the gate of a royal tent court
++      const all = game.mission.lights ? [...game.mission.lights(game)] : [], court = game.task?.foe && game.byId.get(game.task.foe.hall);
++      const lit = court && !court.dead && court.seen && royalTent(court);
++      if (lit) for (const side of [-LAMP.x, LAMP.x]) all.push({ x: court.x + side, y: court.y + LAMP.y, r: 2.2 });
++      if (all.length) this.lights(ctx, all, dark, game.time);
++      if (lit) for (const [k, side] of [-LAMP.x, LAMP.x].entries()) { const x = court.x + side, y = court.y + LAMP.y; fire(ctx, (x - y) * TILE_W / 2, (x + y) * TILE_H / 2 - LAMP.z, 0.4, game.time, k * 3 + 1); }
++    }
+ 
+     if (game.mission && game.mission.signs) for (const q of game.mission.signs(game)) {
+       let [sx, sy] = toScreen(q.x, q.y); if (q.edge) { sx = Math.max(left + 40 / z, Math.min(right - 40 / z, sx)); sy = Math.max(top + (this.vh < 500 ? 105 : 240) / z, Math.min(bottom - (30 + (this.padBottom || 0)) / z, sy)); }
+diff --git a/js/ui.js b/js/ui.js
+index 838b4a64..57c9fe68 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -586,7 +586,7 @@ export class UI {
+       const owner = e.owner >= 0 ? (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[e.owner] : '';
+       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
+       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
+-      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
++      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? (!e.plain && e.style) || g.players[e.owner].age : 1;
+       html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
+       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
+       if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;

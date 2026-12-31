@@ -1,0 +1,121 @@
+diff --git a/tools/blender/folk.py b/tools/blender/folk.py
+new file mode 100644
+index 00000000..a003f00f
+--- /dev/null
++++ b/tools/blender/folk.py
+@@ -0,0 +1,38 @@
++"""The people who come to the village while it is built: the hunter, the old master smith and the trader, who walks beside his pack bullock. The bullock only
++stands and walks and is never harmed: it stands by when the man is struck, and has walked away where his remains lie. All dress and gear are ours.
++
++    python3 tools/blender/folk.py <outdir> <hunter|mastersmith|trader>:<dir>        one direction, every frame
++    python3 tools/blender/folk.py <outdir> sheet:<unit>                             all eight directions into the game's sheet
++"""
++import sys, os
++if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
++ARG = sys.argv[2]; WHO = ARG[6:] if ARG.startswith('sheet:') else ARG.split(':')[0]
++OUTDIR = sys.argv[1]; sys.argv = sys.argv[:2] + ['check:' + WHO]      # footheroes.py readies the figure; nothing of its own is run
++import footheroes as F, packox as P
++X, pe = F.X, F.pe
++from core import *
++
++
++class Trader:
++    """The man at the near shoulder of his bullock."""
++    def __init__(self, kind='trader'):
++        self.J = pe.soldier('trader'); self.beast = P.Pack(); self.fr = pe.frames_of('trader'); self.at = {(a, i): (item, keys, n) for a, i, n, item, keys in self.fr}
++
++    def pose(self, anim, i, n, d):
++        turn = Matrix.Rotation(R(-45 * d), 4, 'Z'); item, keys, n_ = self.at[anim, i]
++        self.beast.pose('walk' if anim == 'walk' else 'idle', i * 8 // n if anim == 'walk' else (i // 3 if anim.startswith('idle') else 0), 8, d)
++        self.beast.root.matrix_basis = turn @ Matrix.Translation((-.06, -.24, 0))
++        pe.apply(self.J, X.frame_pose('trader', anim, i, n, keys), d, anim, i, item)
++        self.J['root'].location = turn @ Vector((.10, .30, 0))
++        for o in [self.beast.root, *self.beast.root.children_recursive]: o.hide_render = anim == 'rot'
++        bpy.context.view_layer.update()
++
++
++if WHO == 'trader':
++    X.MOUNTED = (*X.MOUNTED, 'trader'); X.Mounted = Trader; X.SW, X.SH, X.SAX, X.SAY = fit(280, 244, 138, 158)
++if __name__ == '__main__':
++    if ARG.startswith('sheet:'):
++        X.assemble(WHO)
++    else: X.render_dir(WHO, int(ARG.split(':')[1]))
++    print('done', ARG)
++    if os.path.exists(X.TMP): os.remove(X.TMP)
+diff --git a/tools/blender/footheroes.py b/tools/blender/footheroes.py
+index 65ccea40..1e083cc9 100644
+--- a/tools/blender/footheroes.py
++++ b/tools/blender/footheroes.py
+@@ -102,15 +102,23 @@ GEAR['rautaraya'] = man('#8a5230', 'lamellar', OCHRE2, '#7a2a1c', cols=(HIDE, '#
+ GEAR['stonecutter'] = dict(skin='#7a4727', torso='bare', dhoti='#cbbd9c', pleat=('#d8ccb0', '#a59674'), hem=.160, beard=None, tache='up', hat='wrap', trim='#b9b0a0', shins=None, barefoot=True)
+ GEAR['rajaraja'] = dict(skin='#8a5230', torso='bare', hip=edged('#a3201f', (.012, GLD), (.014, '#f6efe0')), dhoti=edged('#f6efe0', (.018, GLD), (.014, '#a3201f'), (.008, GLD)), nopleat=True, hem=.250, beard='short', tache='up', hat='knot', trim=GLD, shins='anklet', barefoot=True, torque=True, belly=True)
+ GEAR['cholasailor'] = dict(skin='#7a4727', torso='bare', hip=edged('#2f5a6a', (.012, '#e9dcbc')), dhoti=edged('#d8ccb0', (.012, '#2f5a6a')), nopleat=True, hem=.150, beard=None, tache='thin', hat='wrap', trim=TEAM, shins=None, barefoot=True)
++# the people who come to the village while it is built (js/missions/village_life.js): the states of a villager without his work, and no fighting
++FOLK = ('hunter', 'mastersmith', 'trader')
++GEAR['hunter'] = dict(skin='#7a4526', torso='bare', hip=edged('#6b5a2a', (.012, '#3f4a22')), dhoti=edged('#8a7440', (.014, '#3f4a22')), nopleat=True, hem=.175, beard='short', tache='droop', hat='knot', trim='#8a3a1a', shins='anklet', barefoot=True, quiver=True, beads=True)
++GEAR['mastersmith'] = dict(skin='#8a5230', torso='bare', dhoti=edged('#cbbd9c', (.012, '#6e4a2c')), pleat=('#d8ccb0', '#a59674'), hem=.215, beard='full', tache='droop', grey=True, hat='pagri', plain=True, cloth='#efe6cf', trim='#8a4a2a', shins=None, barefoot=False)
++GEAR['trader'] = man('#b07a4c', 'tunic', edged('#e6d8b4', (.012, '#8a2430'), (.012, '#2f4a6a')), '#a8501e', plain=True, beard='short', grey=True, tache='thin', hem=.265, shawl=False, dagger=False, baldric=False)
++
++
+ SKIRTS = dict(muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
+               devabhata=('#5a4630', .74, '#c98a3a'), ratipala=(FOREST, .92, GLD), ranamalla=('#7a4a26', .78, GLD), alauddin=('#3a2230', 1.10, GLD))      # cloth, length, hem
+ for k, (c, cut, _) in SKIRTS.items():
+     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
+ SIZES = {'rajaraja': .77, 'cholasailor': .73, 'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
++SIZES.update(hunter=.73, mastersmith=.73, trader=.75)
+ WORKERS = {'stonecutter': 'mine', 'axeman': 'attack', 'miner': 'mine'}      # what each does all day
+ KIN = dict(rajaraja='swordsman', cholasailor='swordsman', muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
+-           **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
+-SPARED = tuple(k for k in KIN if k not in WORKERS and k != 'cholasailor')      # nobody sees them dying: struck, they only reel
++           **{k: 'villager' for k in FOLK}, **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
++SPARED = tuple(k for k in KIN if k not in WORKERS and k not in FOLK and k != 'cholasailor')      # nobody sees them dying: struck, they only reel
+ 
+ for k, v in KIN.items():
+     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
+@@ -122,6 +130,11 @@ for who, work in WORKERS.items():      # a worker stands, walks and works: a sto
+     pe.SETS[who], pe.TWIN[who], _n = [], {}, 0
+     for q in (next(s for s in pe.SETS['villager'] if s[0] == a) for a in ('idle', 'idle2', 'walk', work, 'hurt', 'die', 'rot')):
+         pe.SETS[who].append(q); o = mv.V[q[0]][2] if q[0] in mv.V else range(q[1]); pe.TWIN[who].update({_n + i: _n + list(o).index(x) for i, x in enumerate(o) if list(o).index(x) != i}); _n += q[1]
++for who in FOLK:
++    pe.SETS[who], pe.TWIN[who], _n = [], {}, 0
++    for q in (next(s for s in pe.SETS['villager'] if s[0] == a) for a in ('idle', 'idle2', 'walk', 'hurt', 'die', 'rot')):
++        pe.SETS[who].append(q); o = mv.V[q[0]][2] if q[0] in mv.V else range(q[1]); pe.TWIN[who].update({_n + i: _n + list(o).index(x) for i, x in enumerate(o) if list(o).index(x) != i}); _n += q[1]
++    pe.TIMES[who] = {a: x for a, x in pe.TIMES['villager'].items() if a in ('idle', 'idle2')}
+ pe.TIMES['axeman'] = pe.TIMES['miner'] = pe.TIMES['stonecutter'] = {a: x for a, x in pe.TIMES['villager'].items() if a in ('idle', 'idle2')}
+ def shortblade(ha):
+     """A sailor's blade: short, broad towards the point, a plain wooden grip."""
+@@ -264,6 +277,34 @@ def men(J, role, sp, pel, hd, gold):
+     if role == 'miner':      # an empty basket for earth on his back, on two cords
+         g = joint(sp, (-.150, 0, .130)); g.rotation_euler = (0, R(-96), 0); dyed([(.060, .118, .118), (.040, .120, .120), (.005, .100, .100), (-.030, .052, .052)], pe.weave('check', 16, .030, '#c8954a', '#8a5a24', '#6d4014'), g, n=1, amp=0, dark=0, seg=64); tube(ringpts(.119, .119, .060, n=24), .0095, mat('#7a4a1c', .8), g, closed=True, seg=6)
+         for y in (1, -1): tube([(-.105, y * .062, .205), (-.02, y * .082, .285), (.075, y * .078, .235), (.095, y * .085, .150), (.030, y * .125, .085), (-.085, y * .085, .070)], .0062, mat('#c9ab70', .9), sp, seg=6)
++    if role == 'hunter':      # an unstrung bow of bamboo across the back, a coil of cord for snares, a horn at the hip; the owner's colour round the waist
++        vi.sash(pel, TEAM); bamboo, hemp = mat('#9a7a3a', .7), mat('#c9ab70', .95)
++        g = joint(sp, (-.118, 0, .135)); g.rotation_euler = (R(42), 0, 0); q = spline([(0, -.012, -.33), (-.022, .014, -.17), (-.030, .020, 0), (-.022, .014, .17), (0, -.012, .33)], 6); tube([tuple(v) for v in q], [.0068 + .0068 * math.sin(math.pi * k / (len(q) - 1)) for k in range(len(q))], bamboo, g, seg=8); rod((0, -.012, -.33), (0, -.012, .33), .0026, hemp, g, seg=4)
++        for z in (-.02, .02): ball(.017, mat('#5a2a1a', .8), g, (-.030, .020, z), (1, 1, .6), seg=8)
++        c = joint(pel, (.02, -.135, -.015)); c.rotation_euler = (R(90), 0, R(8))
++        for k in range(3): tube(ringpts(.050 - .004 * k, .058 - .004 * k, .007 * k, n=20), .0058, hemp, c, closed=True, seg=5)
++        tube([(.085, .085, .02), (.10, .10, -.035), (.085, .11, -.095), (.055, .112, -.13)], [.020, .016, .010, .003], mat('#d8c9a0', .6), pel, seg=8)
++        return
++    if role == 'mastersmith':      # a leather apron, a hammer and tongs in his girdle, an armlet of iron; a sash of the owner's colour
++        hide, iron, wood = mat('#6a3c1e', .85, noise=.25, scale=30), mat('#5d6468', .4, .6), mat('#8a5a30', .8)
++        n, m = 10, 8; w = n + 1; v = [on(-48 + 96 * i / n, -.012 + .180 * j / m, .030) for j in range(m + 1) for i in range(w)]; mesh(v, [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(m) for i in range(n)], hide, sp)
++        for y in (1, -1): tube([on(y * 40, .168, .033), on(y * 62, .240, .028), on(y * 120, .268, .024), on(180 - y * 20, .200, .024)], .0075, hide, sp, seg=5)
++        vi.sash(pel, TEAM)
++        last = J.get('after')
++        def after(J, p, *a):
++            if last: last(J, p, *a)
++            ma.skirt(J, p, *a, look=lambda u, q: C('#6a3c1e') * (.9 + .12 * math.sin(u * 60)) if min(u, 1 - u) < .17 else C('#cbbd9c'), cut=.62, hem='#3f2412', band='#3f2412')
++        J['after'] = after
++        g = joint(pel, (.02, .150, -.02)); g.rotation_euler = (R(14), R(10), 0); rod((0, 0, -.150), (0, 0, .060), .0105, wood, g, seg=8); box(.082, .040, .042, (.008, 0, .070), iron, g)
++        g = joint(pel, (.03, -.148, -.01)); g.rotation_euler = (R(-12), R(12), 0)
++        for y in (1, -1): tube([(0, y * .024, -.155), (0, y * .006, -.02), (0, -y * .010, .035), (0, -y * .020, .062)], .0056, iron, g, seg=6)
++        ball(.009, iron, g, (0, 0, .005), seg=8); tube(ringpts(.047, .045, -.040, n=16), .0075, iron, J['armR'], closed=True, seg=6)
++        return
++    if role == 'trader':      # a merchant on the road: purse and keys at a broad sash of the owner's colour, a bundle of accounts, rings in the ears
++        vi.sash(pel, TEAM); g = joint(pel, (.090, -.085, -.015)); ball(.034, mat('#7a4522', .7), g, (0, 0, -.035), (1, 1, 1.15), seg=12); tube(ringpts(.016, .016, .000, n=12), .0050, mat('#c9ab70', .9), g, closed=True, seg=5)
++        box(.026, .080, .105, (.084, .070, .060), mat('#9a2a1c', .8), pel); box(.020, .072, .096, (.108, .074, .070), mat('#f1e6c8', .9), pel)
++        for q in (1, -1): ball(.0095, gold, hd, (.004, q * .071, -.030), seg=8)
++        return
+     if role in WORKERS: return
+     if role == 'udaybhan':      # four plates and steel sleeves
+         st = mat('#c3ccd0', .32, .45)

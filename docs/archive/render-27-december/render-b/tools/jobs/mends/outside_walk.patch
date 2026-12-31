@@ -1,0 +1,196 @@
+diff --git a/js/input.js b/js/input.js
+index 8c3c3b71..1d05cd58 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -461,7 +461,10 @@ export class Input {
+     this.keys.add(k);
+     const app = this.app, v = this.view;
+     if (k === 'escape') {
+-      if (app.paused) app.togglePause();
++      const page = app.paused && ['sound', 'saves', 'keys'].find((n) => !document.getElementById('menu-' + n).hidden); // a page of the menu: one step back
++      if (page) document.getElementById(`btn-${page}-back`).click();
++      else if (app.paused) app.togglePause();
++      else if (!document.getElementById('news').hidden) app.ui.showNews(false);
+       else if (v.placing) this.stopPlacing();
+       else if (v.amove || v.boxMode || v.gather || v.mode || v.drawFront) { v.amove = v.boxMode = v.gather = v.drawFront = false; v.mode = null; app.ui.dirty = true; }
+       else if (v.selected.size) this.setSelection([]);
+diff --git a/js/ownmap.js b/js/ownmap.js
+index 2a7965ab..7a413428 100644
+--- a/js/ownmap.js
++++ b/js/ownmap.js
+@@ -170,7 +170,7 @@ export function fromGame(map, key, beasts = []) {
+   const s = new Sketch(map.area, key, map.land.title.split(',')[0]), { N } = s, { kind } = map.land.read(), F = map.flora;
+   for (const k of s.tiles()) { const c = kind[k]; s.ground[k] = c === '#' ? ROCK : c === '^' ? SLOPE : c === '~' ? WATER : c === '=' ? FORD : c === 'd' ? SAND : map.terrain[k] === T_DIRT ? EARTH : GRASS; }
+   for (const o of map.nodes) { const k = o.j * N + o.i; if (s.inside(o.i, o.j)) s.thing[k] = o.type === 'tree' ? TREE + kindOf(F.tree[k]) : TYPES.indexOf(o.type); }
+-  s.starts = map.starts.map((p) => [p.x, p.y]); s.plots = F.fields.filter((f) => f.w > 1 && f.h > 1 && f.w < 10 && f.h < 10).slice(0, MOST.plots).map((f) => [f.x, f.y, f.w, f.h, f.crop]);
++  s.starts = map.starts.map((p) => [p.x, p.y]); s.plots = F.fields.map((f) => [Math.round(f.x), Math.round(f.y), f.w, f.h, f.crop]).filter(([x, y, w, h]) => w > 1 && h > 1 && w < 10 && h < 10 && s.inside(x, y) && s.inside(x + w - 1, y + h - 1)).slice(0, MOST.plots); /* a field of the wide country can lie half a tile off: a map keeps whole tiles */
+   const thin = (r) => { const p = r.filter((q, n) => s.inside(Math.floor(q[0]), Math.floor(q[1])) && (n % 2 === 0 || r.length < 20 || n === r.length - 1)); return p.slice(0, MOST.points).map(([x, y]) => [round(x), round(y)]); };
+   s.roads = (map.land.roads || []).slice(0, MOST.roads).map(thin).filter((r) => r.length > 1); s.huts = (map.land.huts || []).filter(([x, y]) => s.inside(x, y) && s.inside(x + 1, y + 1)).slice(0, MOST.huts).map(([x, y, l]) => [x, y, l || 0]);
+   for (const m of F.marks) { const tree = TREES[m.name], name = m.holy && tree ? tree.kind : m.name === 'cow2' ? 'cow' : m.name; if (SIGHTS.includes(name) && s.inside(Math.floor(m.x), Math.floor(m.y))) s.sights.push([name, round(m.x), round(m.y)]); }
+diff --git a/js/pause.js b/js/pause.js
+index c0895621..2418ad13 100644
+--- a/js/pause.js
++++ b/js/pause.js
+@@ -3,6 +3,15 @@
+ // #menu-line is the place where a line can be typed one day. Nothing is there now, and nothing is shown.
+ const $ = (id) => document.getElementById(id), AGAIN = 'gives up this game';
+ 
++// Tab stays on the sheet that lies over everything: it never wanders to the buttons behind it.
++addEventListener('keydown', (e) => {
++  if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
++  const top = ['#mapmaker .dim', '#screen-menu', '#screen-end'].map((q) => document.querySelector(q)).find((x) => x && !x.hidden && x.checkVisibility()); if (!top) return;
++  const all = [...top.querySelectorAll('button, input, select, [tabindex]')].filter((x) => !x.disabled && x.tabIndex >= 0 && x.checkVisibility({ visibilityProperty: true })); if (!all.length) return;
++  const at = all.indexOf(document.activeElement); e.preventDefault(); e.stopImmediatePropagation();
++  all[at < 0 ? (e.shiftKey ? all.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
++}, true);
++
+ export function pausePanel(app) {
+   const all = [['Go on', () => app.togglePause()], ['Save', () => app.showSaves(true)], ['Sound', () => $('btn-volume').click()], ['How to Play', () => app.showKeys(true)], ['Start again', () => $('btn-restart').click()], ['Save and leave', () => $('btn-title').click()]];
+   const at = document.createElement('div'); at.id = 'menu-short'; at.className = 'sheet closed'; at.hidden = true;
+diff --git a/js/render.js b/js/render.js
+index 8c518c60..ac2b15a7 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -93,6 +93,7 @@ export class Renderer {
+     this.mw = Math.max(1, mr.width); this.mh = Math.max(1, mr.height);
+     this.mini.width = Math.round(this.mw * this.dpr);
+     this.mini.height = Math.round(this.mh * this.dpr);
++    if (this.land) { const least = this.zoomMin(); if (this.cam.zoom < least) { this.cam.zoom = least; this.zoomTo = null; } } // a window that grew in a battle: the view comes as near as the farthest zoom allows
+   }
+ 
+   // Centre the visible part of the map (between the lintel and the panel) on a tile.
+diff --git a/js/save.js b/js/save.js
+index 45257da5..07c657bc 100644
+--- a/js/save.js
++++ b/js/save.js
+@@ -144,8 +144,9 @@ export function fetchSlot(slot) {
+ // Is there a game that this version cannot open any more? Then the player is told so.
+ export function outdated() { return SLOTS.some((slot) => { const s = look(slot); return s && !s.fits; }); }
+ export function newest() {
+-  const all = SLOTS.map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at), best = all[0] || look('aside');
+-  return best && best.fits ? fetchSlot(best.slot) : null;
++  const all = SLOTS.map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at);
++  for (const s of [...all, look('aside')]) { const got = s && s.fits && fetchSlot(s.slot); if (got) return got; } // one that cannot be read does not hide the others
++  return null;
+ }
+ 
+ // Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.
+diff --git a/js/startmenu.js b/js/startmenu.js
+index 7bba3cdc..dff00486 100644
+--- a/js/startmenu.js
++++ b/js/startmenu.js
+@@ -49,7 +49,7 @@ $('btn-sound-back').addEventListener('click', () => { if (!globalThis.app?.game)
+ const hang = () => { // which boards hang there: only those that lead somewhere
+   const b = $('btn-continue'), text = b.querySelector('small')?.textContent || (/^Continue: (.*) played$/.exec(b.textContent) || [])[1] || '', small = document.createElement('small'); small.textContent = text;
+   boards.on.hidden = b.hidden || b.disabled; boards.on.replaceChildren('Continue', ...(text ? [small] : [])); boards.on.title = text; boards.on.classList.toggle('two', !!text); boards.on.classList.toggle('long', text.length > 26);
+-  boards.load.hidden = b.hidden || b.disabled; boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
++  boards.load.hidden = b.hidden || (b.disabled && !b.title); /* only old games: the list says why none opens */ boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
+ };
+ new MutationObserver(hang).observe($('btn-continue'), { attributes: true, childList: true, characterData: true, subtree: true }); hang();
+ new MutationObserver(() => { if (!host.hidden) { if (on) view.begin(); } else if (globalThis.app?.game) view.stop(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // a match has begun: the film is given back
+diff --git a/js/ui.js b/js/ui.js
+index 838b4a64..1a714a11 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -650,7 +650,7 @@ export function savesPanel(app, { freeze, open, close }) {
+   const box = $('menu-saves'), list = box.querySelector('.tale'), note = box.querySelector('.note'), b = Object.fromEntries(['keep', 'open', 'drop', 'yes', 'no'].map((k) => [k, $('saves-' + k)]));
+   let at = 'auto', ask = null, last = null; // the place that is chosen; the question that is open; where this match was saved last
+   const label = (slot) => OWN[slot] || 'Place ' + (PLACES.indexOf(slot) + 1);
+-  const usual = () => (app.game ? 'Choose a place, then save or open.' : 'Choose a saved game, then open it.');
++  const usual = () => (app.game ? 'Choose a place, then save or open.' : SLOTS.map(look).some((s) => s && s.fits) || !SLOTS.some(look) ? 'Choose a saved game, then open it.' : 'The game has changed since these were saved, so they cannot be opened any more. Please begin a new one.');
+   const show = (text) => {
+     const top = list.scrollTop, own = AUTOS.map((slot) => [slot, look(slot)]).filter(([slot, s]) => s || slot === 'auto').sort((x, y) => (y[1]?.at || 1e15) - (x[1]?.at || 1e15)), all = [...own, ...PLACES.map((slot) => [slot, look(slot)])], mine = all.find(([slot]) => slot === at)?.[1]; // those the game keeps by itself first, the newest on top
+     list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
+diff --git a/tools/tests/campaign_screens.cjs b/tools/tests/campaign_screens.cjs
+index 9b8aa441..80cded5e 100644
+--- a/tools/tests/campaign_screens.cjs
++++ b/tools/tests/campaign_screens.cjs
+@@ -1,54 +1,44 @@
+-// SHOTS=<folder> node tools/tests/campaign_screens.cjs [w m l p]: the way through a campaign on the real pages, with a picture of every step.
+-// Needs Playwright and the server on port 8123. Porus gets four chapters here (the later ones are Kalinga under new names), and more legends are added
+-// to try a long list; the game itself knows nothing of them. Leaves with an error if anything fails.
+-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), S = process.env.SHOTS || './';
+-const SIZES = { w: [1440, 810], m: [1280, 720], l: [844, 390, 1], p: [390, 844, 1] };
+-const LIST = () => fs.readFileSync(path.join(__dirname, '../../js/campaigns.js'), 'utf8') + `
+-CAMPAIGNS[0].chapters.splice(1, 99, { id: 'two', title: 'Test Chapter', place: 'Odisha', year: '320 BCE' }, { id: 'three', title: 'Siege of the Test', place: 'Odisha', year: '319 BCE' }, { id: 'four', title: 'Last Test', place: 'Odisha', year: '318 BCE' });
+-const { kalinga } = await import('./missions/ashoka.js'); for (const c of CAMPAIGNS[0].chapters.slice(1)) MISSIONS[c.id] = { ...kalinga, id: c.id, title: c.title };
+-if (globalThis.many) for (let k = CAMPAIGNS.length + 1; k < 26; k++) CAMPAIGNS.push({ ...CAMPAIGNS[k % 3], id: 'x' + k, legend: 'Legend ' + k, chapters: [{ id: 'y' + k, title: 'T', place: 'P', year: '1' }] });`;
++// [PORT=8123] [SHOTS=<folder>] node tools/tests/campaign_screens.cjs [w m]: the way through a campaign on the real pages of a computer: the board Campaigns, the map,
++// Begin, a battle lost, its history, the same battle won, Next battle back to the map, the next battle begun, Save and leave, and the board Continue. Once more in a
++// browser that keeps nothing. (The map itself, at every size and with keys and touch: tools/tests/campmap.cjs.) Needs Playwright and a server of the game.
++const { chromium } = require('playwright'), path = require('path'), S = process.env.SHOTS, URL_ = `http://localhost:${process.env.PORT || 8123}/?seed=7`;
++const SIZES = { w: [1920, 1080], m: [1366, 768] };
+ let faults = 0; const check = (ok, what) => { console.log(ok ? '  ok   ' : '  FAULT', what); if (!ok) faults++; };
+ 
+-async function way(b, key, refused) { // refused: a browser that keeps nothing
+-  const [width, height, touch] = SIZES[key]; let errors = 0; console.log(`${width}x${height}${refused ? ', storage refused' : ''}`);
+-  const c = await b.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: touch ? 2 : 1 });
+-  await c.route(/\/js\/campaigns\.js(\?|$)/, (r) => r.fulfill({ contentType: 'text/javascript', body: LIST() }));
+-  const page = async () => { const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); }); await p.addInitScript(() => { setInterval(() => { const b = document.querySelector('[data-do="skip"]'); if (b && b.offsetParent) b.click(); }, 500); }); return p; }; // the told stories before and after a chapter (js/story.js) are passed over
+-  const ready = (p) => p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 90000 });
+-  const p = await page(), $ = (id) => p.locator('#' + id);
++async function way(b, key, refused) {
++  const [width, height] = SIZES[key]; console.log(`${width}x${height}${refused ? ', storage refused' : ''}`);
++  const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); let errors = 0; p.setDefaultTimeout(90000);
++  p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); });
+   if (refused) await p.addInitScript(() => { for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { get() { throw new Error('refused'); } }); });
+-  const shot = async (n, q = p) => { await q.waitForTimeout(700); if (!refused) await q.screenshot({ path: path.join(S, `camp_${key}_${n}.png`) }); };
+-  const plates = () => p.$$eval('#legends .battle', (l) => l.map((e) => (e.disabled ? '-' : 'o')).join(''));
+-  const fits = () => p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), a = r('.court'); return a.bottom <= innerHeight && ['#battles', '#btn-start', '#btn-help', '.order .tale'].every((q) => r(q).bottom <= a.bottom + 1 && r(q).right <= a.right + 1); });
+-  const end = async (over) => { await p.waitForFunction(() => app.game && !app.game.over && !app.paused); await p.waitForTimeout(400); await p.evaluate((o) => { app.game.checkVictory = function () { this.over = o; }; }, over); await $('screen-end').waitFor({ state: 'visible' }); };
+-  const truth = async () => (await $('end-history').isVisible()) && /What happened/.test(await $('end-history').textContent());
++  await p.addInitScript(() => { setInterval(() => { const s = document.querySelector('[data-do="skip"]'); if (s && s.offsetParent) s.click(); }, 500); }); // the told stories (js/story.js)
++  const shot = async (n) => { if (S) { await p.waitForTimeout(700); await p.screenshot({ path: path.join(S, `camp_${key}_${n}.png`) }); } };
++  const ready = () => p.waitForFunction(() => window.app && app.title && !document.getElementById('btn-start').disabled);
++  const playing = (id) => p.waitForFunction((i) => app.game && app.game.mission && app.game.mission.id === i && !app.hold && !app.paused && !app.game.over, id);
++  const end = async (over) => { await p.waitForTimeout(400); await p.evaluate((o) => { app.game.checkVictory = function () { this.over = o; }; }, over); await p.locator('#screen-end').waitFor({ state: 'visible' }); };
++  const history = async () => { if (await p.locator('#btn-truth').isVisible()) await p.click('#btn-truth'); await p.waitForTimeout(300); /* after a defeat it lies behind a button, after a victory it is there at once */ return (await p.locator('#end-history').isVisible()) && /What happened/.test(await p.textContent('#end-history')); };
++  const fights = () => p.$$eval('.cm-near .cm-fight', (l) => l.map((e) => e.dataset.fight + (e.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
+ 
+-  await p.goto('http://localhost:8123/?seed=7'); await ready(p); await shot('1_legends');
+-  check(await fits() && await p.evaluate(() => app.play === null), 'opens with the open match chosen');
+-  await p.click('[data-legend=porus]'); await p.waitForFunction(() => document.getElementById('start-lede').textContent.length > 50); await shot('2_chapters');
+-  check(await plates() === 'o---' && await fits(), 'only the first chapter is open');
+-  await p.click('#btn-start'); await end('defeat'); await shot('3_lost');
+-  check(await $('btn-next').isHidden() && await truth(), 'lost: the true story, and no next chapter');
+-  await p.click('#btn-again'); await end('victory'); await shot('4_won');
+-  check(await $('btn-next').isVisible() && await truth(), 'won: the true story, and the next chapter');
+-  await p.click('#btn-next'); await $('screen-next').waitFor({ state: 'visible' }); await shot('5_next');
+-  check(await $('next-title').textContent() === 'Test Chapter' && (await $('next-when').textContent()).startsWith('Chapter 2'), 'its opening story is told first');
+-  await p.click('#btn-march'); await p.waitForFunction(() => app.game.mission.id === 'two' && !app.paused && !app.hold && !app.game.over); check(await $('screen-next').isHidden(), 'the second chapter begins');
+-  if (refused) { await end('victory'); check(await $('btn-next').isVisible(), 'chapters still open one after the other'); check(!errors, 'no errors on the page'); await c.close(); return; }
+-
+-  await p.evaluate(() => { app.autosave(); app.togglePause(); window.old = true; }); await p.click('#btn-title'); await p.waitForFunction(() => !window.old && window.app); await ready(p); await shot('6_back');
+-  check(await plates() === 'oo--' && await p.evaluate(() => app.play === 'two') && await fits(), 'the menu opens where one was');
+-  check(/Test Chapter/.test(await $('btn-continue').textContent()), 'the battle can be continued'); await p.click('#btn-continue'); await p.waitForFunction(() => app.game && app.game.mission.id === 'two'); check(true, 'and goes on');
+-  await p.close();
+-
+-  const q = await page(); await q.addInitScript(() => { globalThis.many = true; }); await q.goto('http://localhost:8123/?seed=7'); await ready(q); await q.waitForTimeout(500);
+-  let pages = 1; while (await q.isEnabled('#legend-on') && pages < 30) { await q.click('#legend-on'); await q.waitForTimeout(150); pages++; }
+-  await shot('7_many', q); check(/ to 25 of 25/.test(await q.textContent('#legend-count')), `25 legends on ${pages} pages`);
+-  await q.click('[data-legend=x25]'); check(await q.evaluate(() => app.play === 'y25'), 'the last of them can be chosen');
++  await p.goto(URL_); await ready(); const [one, two] = await p.evaluate(async () => (await import('./js/campaigns.js')).CAMPAIGNS.find((q) => q.id === 'pratap').chapters.map((q) => q.id));
++  await p.click('[data-board=legends]'); await p.waitForSelector('.cm-there'); await p.waitForTimeout(900); await shot('1_map');
++  await p.click('[data-campaign=pratap] .cm-thing'); await p.waitForSelector('.cm-near .cm-fight', { state: 'attached' }); await p.waitForTimeout(900); await shot('2_legend');
++  check((await fights()) === one + '*', 'at first only the first battle, and it is chosen');
++  await p.click('#btn-start'); await playing(one); await end('defeat'); await shot('3_lost');
++  check(await p.locator('#btn-next').isHidden(), 'lost: no next battle'); check(await history(), 'lost: the history can be read');
++  await p.click('#btn-again'); await playing(one); await end('victory'); await shot('4_won');
++  check(await p.locator('#btn-next').isVisible(), 'won: the next battle'); check(await history(), 'won: the history can be read');
++  await p.evaluate(() => { window.old = true; }); await p.click('#btn-next');
++  if (refused) { await p.waitForFunction(() => !window.old && window.app); await ready(); check(!errors, 'no errors on the page'); await c.close(); return; } // nothing was kept: the start screen as for a first visit
++  await p.waitForSelector('.cm-near .cm-fight', { state: 'attached' }); await p.waitForTimeout(1500); await shot('5_next');
++  check((await fights()) === `${one} ${two}*` && (await p.evaluate(() => app.play)) === two, 'the map at the same legend, the second battle open and chosen');
++  await p.click('#btn-start'); await playing(two); check(true, 'the second battle begins');
++  await p.waitForTimeout(1500); await p.click('#btn-menu'); await p.evaluate(() => { window.old = true; }); await p.click('#btn-title');
++  await p.waitForFunction(() => !window.old && window.app); await ready(); await p.waitForTimeout(2000);
++  for (let n = 0; n < 3 && !(await p.locator('[data-board=on]').isVisible()); n++) { await p.keyboard.press('Escape'); await p.waitForTimeout(1200); } // from the map to the boards
++  await shot('6_back'); check(await p.locator('[data-board=on]').isVisible(), 'the board Continue hangs there'); await p.click('[data-board=on]'); await playing(two); check(true, 'and the battle goes on');
+   check(!errors, 'no errors on the page'); await c.close();
+ }
+ (async () => {
+   const b = await chromium.launch(), keys = process.argv.slice(2);
+-  for (const key of keys.length ? keys : Object.keys(SIZES)) { await way(b, key, false); if (key === 'w') await way(b, key, true); }
++  for (const key of keys.length ? keys : Object.keys(SIZES)) { await way(b, key, false); if (key === 'm') await way(b, key, true); }
+   await b.close(); console.log(faults ? `${faults} FAULTS` : 'all well'); process.exit(faults ? 1 : 0);
+ })().catch((e) => { console.log('STOPPED', e.message); process.exit(1); });

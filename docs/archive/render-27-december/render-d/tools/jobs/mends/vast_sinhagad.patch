@@ -1,0 +1,30 @@
+diff --git a/js/missions/shivaji_sinha.js b/js/missions/shivaji_sinha.js
+index 2a93ef13b..afcfbc1cd 100644
+--- a/js/missions/shivaji_sinha.js
++++ b/js/missions/shivaji_sinha.js
+@@ -2,7 +2,7 @@
+ import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hunt, station, alive, atLeast, until, signs } from './kit.js';
+ import { UNITS, TILE_W, TILE_H } from '../data.js';
+ import { many, far, know, mapped, ping, calm, near } from './pratap_land.js';
+-import { begin, tiles, hillstone, homes, tough } from './shivaji_land.js';
++import { begin, tiles, hillstone, homes } from './shivaji_land.js';
+ import rock from '../lands/sinhagad.js';
+ 
+ const FOOT = tiles([44, 78]), TOP = tiles([47, 65]), GATE = tiles([69, 41.5]), INSIDE = tiles([69, 44.5]), HALL = tiles([57, 57]), WAIT = tiles(rock.marks.Suryaji);
+@@ -52,7 +52,6 @@ export const sinhagad = {
+   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
+ 
+   judge(g) {
+-    tough(g, 1.15);
+     const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
+     const K = mine(g, 1, 'udaybhan')[0], over = (u) => u.up || u.band === 2 || u.type === 'suryaji', high = us.filter((u) => u.up || (over(u) && u.y > GATE.y + 0.8));
+     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
+@@ -80,7 +79,7 @@ export const sinhagad = {
+       for (const u of watch) if (u.round !== undefined) { const r = ROUNDS[u.round], p = tiles(r[u.leg]); if (far(u, p) < 1.8) u.leg = (u.leg + 1) % r.length; if (!u.order || u.order.t !== 'move') { const q = tiles(r[u.leg]); g.cmdMove([u], q.x, q.y, false); } } else { if (far(u, u.post) > 2 && !u.order) g.cmdMove([u], u.post.x, u.post.y, false); still(u); }
+       for (const u of foes) if (u.hut) still(u); for (const u of [...us, ...foes]) { u.scanT = 3; if (u.owner === 0) still(u); }
+     } else {
+-      const t = g.time - T.loud; for (const u of foes) if (u.hut && t < 8 + ((u.id * 37) % 100) / 100 * ({ easy: 62, standard: 60 }[g.difficulty] || 34)) { u.scanT = 3; still(u); } // one after the other finds his weapon
++      const t = g.time - T.loud; for (const u of foes) if (u.hut && t < 8 + ((u.id * 37) % 100) / 100 * ({ easy: 62, standard: 60 }[g.difficulty] || 52)) { u.scanT = 3; still(u); } // one after the other finds his weapon
+       const ready = foes.filter((u) => !u.line && (!u.order || u.order.t !== 'wait')), guards = ready.filter((u) => u.watch && !u.hold && far(u.post || u, INSIDE) < 4 && !T.open); hunt(g, ready.filter((u) => !u.hold && !guards.includes(u)), high[0] || null, 0);
+       for (const u of guards) { const v = high.find((q) => far(q, u) < 7); if (v) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], v); } else if (u.post && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); }
+       const HOLD = { x: HALL.x + 4, y: HALL.y + 4 };

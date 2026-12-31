@@ -1,0 +1,179 @@
+exit 143  mkdir -p render-out/introfilm13 && CAST=/tmp/introhog18 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 18-23
+picture 18 143.6 s
+05:44.166  render           | Saved: '/home/user/AoeLikex/render-out/introfilm13/horses/0019.png.part.png'
+picture 19 172.5 s
+Terminated
+exit 137  CAST=/tmp/gatecast_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 0-5
+picture 2 117.7 s peak GB 6.26
+09:37.132  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0003.png.part.png'
+picture 3 155.5 s peak GB 6.26
+Killed
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 97 127 s
+11:14.794  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0098.png'
+walk 98 186 s
+Terminated
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=0-23@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 11 85 s
+33:19.805  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0012.png'
+walk 12 89 s
+Terminated
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start3 far:land,city,road
+city 115 s
+road 143 s
+memory 1191 MB
+Terminated
+exit 137  python3 tools/blender/portrait.py test render-out/portrait_test pratap side
+   turban 29.6 s
+   dress 35.9 s
+built 37 s
+Killed
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start3 far:land,city,road
+00:02.072  cycles           | WARNING CUEW initialization failed: Error opening the library
+ranges 463.16265869140625
+Terminated
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+kila
+/home/user/AoeLikex/tools/blender/credits.py:191: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#6d7c9c'); q.inputs[1].default_value = .30 * power
+Terminated
+exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+  File "/home/user/AoeLikex/tools/blender/heroes.py", line 302, in <lambda>
+    _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
+                                                                                                                                                      ~~~~~^^^^^^
+KeyError: 'spearman'
+exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+  File "/home/user/AoeLikex/tools/blender/heroes.py", line 302, in <lambda>
+    _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
+                                                                                                                                                      ~~~~~^^^^^^
+KeyError: 'spearman'
+exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+  File "/home/user/AoeLikex/tools/blender/heroes.py", line 302, in <lambda>
+    _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
+                                                                                                                                                      ~~~~~^^^^^^
+KeyError: 'spearman'
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=192-215@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 201 130 s
+23:16.789  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0202.png'
+walk 202 117 s
+Killed
+exit 137  CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 50-53
+yard
+all built
+shadows 0.4 s
+Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 16-19
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+03:04.340  render           | Saved: '/home/user/AoeLikex/render-out/introfilm33/elephant/0016.png.part.png'
+picture 16 142.5 s
+Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 40-43
+picture 40 150.0 s
+06:28.354  render           | Saved: '/home/user/AoeLikex/render-out/introfilm33/elephant/0041.png.part.png'
+picture 41 160.6 s
+Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 76-79
+picture 76 7.1 + 179.5 s
+07:55.023  render           | Saved: '/home/user/AoeLikex/render-out/introfilm20b/village/0077.png.part.png'
+picture 77 11.0 + 232.5 s
+Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 88-91
+picture 88 182.2 s
+06:09.980  render           | Saved: '/home/user/AoeLikex/render-out/introfilm33/elephant/0089.png.part.png'
+picture 89 137.5 s
+Killed
+exit 2  mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
+sh: 1: cannot create render-out/busts12/surjanhada.log: Is a directory
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 6,18,30,42,54,66,78,90
+picture 18 215.2 s
+12:34.618  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0030.png.part.png'
+picture 30 211.3 s
+Killed
+exit 137  AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 4,16,28,40,52,64,76,88
+  w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; t = w.node_tree; k = t.nodes.new('ShaderNodeTexSky'); sky_like(k, sun, haze)
+/home/user/AoeLikex/tools/blender/opening_film.py:29: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introproof3 elephant 60
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+/home/user/AoeLikex/tools/blender/opening_film.py:29: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+Killed
+exit 2  mkdir -p render-out/boats3 && for w in kosa:0 kosa:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in galbat:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in rivghurab:0; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in rivghurab:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in ghurab:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 2  mkdir -p render-out/boats3 && for w in ghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
+exit 137  mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft englishship:5:test > render-out/boats3draft/englishship-5.log 2>&1
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=120-159/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+07:14.870  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry90770.png'
+ferry 74 148 25 s
+07:26.979  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry90771.png'
+Killed
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=360-399/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+05:13.356  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry97691.png'
+05:25.661  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry97690.png'
+ferry 189 378 25 s
+Killed
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=600-639/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+07:45.292  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry99010.png'
+ferry 315 630 23 s
+07:57.557  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry99011.png'
+Killed
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=840-879/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+07:54.180  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry100770.png'
+ferry 435 870 25 s
+08:07.089  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry100771.png'
+Killed
+exit 137  LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3000-3039/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
+05:09.265  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry108851.png'
+05:22.117  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry108850.png'
+ferry 1508 3016 27 s
+Killed
+exit 137  LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3480-3519/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
+05:32.022  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry111851.png'
+05:44.233  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry111850.png'
+ferry 1749 3498 25 s
+Killed
+exit 137  LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3240-3279/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
+07:49.412  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry110090.png'
+ferry 1634 3268 25 s
+08:01.718  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry110091.png'
+Killed
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=1080-1119/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+08:03.683  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry127061.png'
+08:14.724  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry127060.png'
+ferry 556 1112 23 s
+Killed
+exit 1  mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a3 > render-out/hallcourt2/grow/sabha_a3.log 2>&1
+exit 1  mkdir -p render-out/hallcourt2 && python3 tools/blender/soak.py render-out/hallcourt2 sabha_a4 > render-out/hallcourt2/sabha_a4_wet.log 2>&1
+exit 1  COARSE=2 python3 tools/blender/boathurt.py render-out/boathurt sheet:rivghurab_hurt
+  File "/usr/local/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/AoeLikex/render-out/boathurt/rivghurab_hurt_6.npz'
+exit 137  mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 MOVE=8:24-35/192 SAMPLES=28 python3 tools/blender/credits.py render-out/credits steps
+scrub 7315
+houses 748
+town 822638 faces
+Killed
+exit 137  mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 MOVE=8:168-179/192 SAMPLES=28 python3 tools/blender/credits.py render-out/credits steps
+scrub 7315
+houses 748
+town 822638 faces
+Killed

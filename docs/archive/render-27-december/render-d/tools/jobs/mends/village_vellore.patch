@@ -1,0 +1,47 @@
+diff --git a/js/missions/shivaji_vellore.js b/js/missions/shivaji_vellore.js
+index 0b0b5b7ab..d7982c229 100644
+--- a/js/missions/shivaji_vellore.js
++++ b/js/missions/shivaji_vellore.js
+@@ -16,17 +16,19 @@ const ROAD = country.road('jinji'), PATH = [...country.road('north').slice(0, -1
+ const at = (d, s) => ({ x: CAMP.x + (s + d) / 2 * 1.4, y: CAMP.y + (s - d) / 2 * 1.4 }), dark = (t) => { const s = t % (DAY + NIGHT) - DAY; return s < 0 ? 0 : Math.min(1, s / 5, (NIGHT - s) / 5); };
+ const nearest = (u, list) => list.reduce((b, v) => (!b || far(u, v) < far(u, b) ? v : b), null), works = (g, h, built) => g.ents.filter((e) => e.type === 'tower' && e.owner === 0 && !e.dead && !!e.built === built && far(e, h) < TOP);
+ const UNDER = { ...BUILDINGS.tower.cost };
+-const month = (g) => (g.difficulty === 'easy' ? 60 : MONTH); // on Easy the king waits longer: twenty longer months
++const month = (g) => (g.difficulty === 'easy' ? 60 : g.difficulty === 'hard' ? 62 : MONTH); // on Easy the king waits longer: twenty longer months
+ const BALL = { ...UNITS.cannon, atk: 13, bonus: { building: 3 }, splash: 0.7 }, OURS = { ...UNITS.cannon, atk: 0, splash: 0 };
+ 
+ export const vellore = {
+   places: { CAMP, HILLS, GATE, NORTH, SOUTH, TOP }, // for the practice players
+-  names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], notrain: true, builds: ['farm', 'storehouse', 'tower'], weather: 'fair',
++  names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], notrain: true, builds: ['farm', 'storehouse', 'tower', 'house', 'barracks', 'range'], weather: 'fair',
+   land: country.with({ starts: [M.Camp, M.Fort], keep: (x, y) => (Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 12 && Math.hypot(x - 24, y - 66) > 19) || (x > X0 - 6 && x < X1 + 6 && y > Y0 - 6 && y < Y1 + 6) || (x >= X1 && x < X1 + 11 && y > 60 && y < 72) }), // wells, cattle and old trees only round the camp and outside the ditch, never in the fort or on the way to its gate
+   story: "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the Maharaj rode on. He left Narahari Rudra the hard one. Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said. Abdullah Khan did not mean to give it up. But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. It would take more than a year.",
+   hint: "Do not try the ditch; feed the camp and raise two gun forts on the hills.",
+   truth: "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and the few men sent to help him were beaten on the road. He gave up in July or August 1678 for a promise of money and land. The English at Madras wrote that only half of the money was paid, and that he left. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1689 the Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
+ 
++  village: { guard: 0.6, keep: ['cannon', 'villager'], villagers: 6, folk: [], most: 90, comes: 'The siege begins', near: 'The army of Jinji is ready to go up to the fort. One minute more.', here: 'The siege begins.', res: { food: 900, wood: 500, stone: 260, iron: 200 }, hard: { res: { food: 4000, wood: 600, stone: 300, iron: 200 } }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
++
+   setup(g) {
+     begin(g, { left: 1, guns: [0, 0], load: 0, theirs: 0, night: 0, hunger: 0, cart: 12 }); know(g, (x, y) => country.open(x, y) / 2); Object.assign(g.players[0].res, { food: { easy: 700, standard: 600, hard: 380 }[g.difficulty], wood: 330, stone: 260 });
+     clear(g, (e) => far(e, CAMP) < 7 || HILLS.some((h) => far(e, h) < TOP) || far(e, GATE) < 9 || FIELDS.some((f) => far(e, at(...f)) < 3.2));
+diff --git a/tools/tests/shivaji_play.mjs b/tools/tests/shivaji_play.mjs
+index 00ca46c27..51497bb04 100644
+--- a/tools/tests/shivaji_play.mjs
++++ b/tools/tests/shivaji_play.mjs
+@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
+ import TABLE from '../../js/lands/panhala.js';
+ import GORGE from '../../js/lands/pavankhind.js';
+ import HILL from '../../js/lands/purandar.js';
+-import { withVillage } from './village_play.mjs';
++import { withVillage, waiting, econ } from './village_play.mjs';
+ export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'], umrani: ['truce', 'sunset', 'whole'], ponda: ['both', 'north'], vellore: ['two'], lastride: ['lure'] }, BAD = { lastride: ['idle', 'fight', 'light', 'road'], vellore: ['idle', 'camp'], ponda: ['idle', 'ladders', 'road'], umrani: ['idle', 'camp', 'mute'], purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
+ import { O } from '../../js/missions/kit.js';
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
+@@ -316,3 +316,7 @@ PLAY.umrani = withVillage(PLAY.umrani, { build: ['stable', 'stable'], train: { m
+ PLAY.ponda = withVillage(PLAY.ponda, { build: ['barracks', 'range', 'stable'], train: { mavala: 4, archer: 2, marathahorse: 2 }, villagers: 12 }); // opens with a village
+ PLAY.dindori = withVillage(PLAY.dindori, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+ PLAY.panhala1673 = withVillage(PLAY.panhala1673, { build: ['barracks', 'barracks'], train: { mavala: 1 }, villagers: 12 }); // opens with a village
++{ // vellore keeps its own villagers beside the camp: until the siege begins the new village gathers, builds and trains; then it only trains, and the old plan has everybody
++  const old = PLAY.vellore, plan = { build: ['barracks', 'range'], train: { mavala: 3, archer: 2 }, villagers: 12 };
++  PLAY.vellore = (g, mode, me) => { if (mode === 'idle') return; if (waiting(g)) return econ(g, plan); econ(g, { ...plan, folk: false }); const C = file.vellore.places.CAMP; for (const u of me) if (u.type === 'villager') u.sieger ??= Math.hypot(u.x - C.x, u.y - C.y) < 30 ? 1 : 0; const real = g.time; g.time = real - g.task.village.t0; g.inBattle = true; try { old(g, mode, me.filter((u) => u.type !== 'villager' || u.sieger)); } finally { g.time = real; g.inBattle = false; } };
++}

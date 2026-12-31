@@ -1,0 +1,22 @@
+diff --git a/js/weather.js b/js/weather.js
+index dde790a87..b436b635b 100644
+--- a/js/weather.js
++++ b/js/weather.js
+@@ -21,7 +21,7 @@ export class Sky {
+   }
+   any(a, b) { return a + this.rnd() * (b - a); }
+   add(dt, cloud, wind, rain = 0, storm = 0) { this.keys.push([this.keys[this.keys.length - 1][0] + dt, cloud, wind, rain, storm]); }
+-  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is of any length from 4 to 33, never the same: the owner's wish, no rain when a battle has only begun), then a rain of 7 to 15 (the owner, 27 December), that breathes: light rain, steady rain, heavy showers, now
++  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is of any length from 4 to 33, never the same: the owner's wish, no rain when a battle has only begun), then a rain of about 11 to 14 minutes, now and then 20 to 30 (the owner, 27 December), that breathes: light rain, steady rain, heavy showers, now
+   // and then the heart of a storm. Nothing begins or ends at once. In the monsoon chapters it rains nearly all the time.
+   spell() {
+     const a = (p, q) => this.any(p, q), first = this.n++ === 0, wet = this.kind === 'monsoon', open = first && [[4, 7], [8, 12], [12, 17], [24, 33]][Math.floor(this.rnd() * (wet ? 3 : 4))];
+@@ -30,7 +30,7 @@ export class Sky {
+       if (!wet && this.rnd() < 0.16) this.add(d, a(0.62, 0.82), a(0.35, 0.55)); else this.add(d, wet ? a(0.45, 0.75) : a(0.12, 0.42), a(0.10, 0.34)); // sometimes clouds pass and it stays dry
+     }
+     this.add(70, 0.75, 0.4); this.add(35, 0.95, a(0.7, 0.9)); this.add(30, 1, 0.6, 0.08); this.add(45, 1, 0.45, 0.22); // the gust before the rain, then the first drops
+-    let left = 60 * a(5.7, 13), was = 1, storms = 0; // and half a minute to come and to go
++    let left = 60 * (this.rnd() < 0.22 ? a(18, 27) : a(8.6, 11.6)), was = 1, storms = 0; // never under ten minutes, now and then twenty to thirty (the owner, 27 December); a minute more to come and to go
+     while (left > 0) {
+       const r = this.rnd(), kind = left < 150 ? 0 : was === 2 && storms < 2 && r < 0.45 ? 3 : r < 0.24 ? 0 : r < 0.66 ? 1 : 2, d = Math.min(Math.max(60, left), kind === 0 ? a(70, 150) : kind === 1 ? a(90, 210) : kind === 2 ? a(80, 170) : a(170, 320)); left -= d; was = kind;
+       if (kind === 3) { storms++; this.add(40, 1, 0.9, 0.95, 0.8); this.add(d - 80, 1, a(0.8, 0.95), a(0.9, 1), 1); this.add(40, 1, 0.65, 0.75, 0); continue; }

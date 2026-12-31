@@ -1,0 +1,13 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 5bdf666e..f222102e 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -26,7 +26,7 @@ const { marks: AT } = khamnor, MOUTH = spot(...AT.Mouth), HOME = spot(...AT.Bali
+ export const PLAIN = spot(35, 16), FRONT = spot(35.5, 33), REAR = spot(29, 5), ROUGH = 25, over = (u) => { const x = u.x - O, y = u.y - O; return y > 12 ? x > 28 : y > -2 ? x > 27.5 : x > 47 || y > 4 - (x - 27) * 0.75; }; // whether somebody is across the river; ROUGH: below this line the ground is broken
+ export const STAND = spot(36.5, 40);
+ const CROSS = 170, READY = 20, SCOUTS = 22, AGAIN = 76, HOLDOUT = 100, BREATH = 122, TIRED = 30, LATE = 270; // the crossing may last so long; from the end of the skirmish to the charge; when their scouts come, and when they come again; how long the last stand waits; how long the breath lasts in seconds; below this the drums are believed; when the rear guard comes by itself
+-const FURY = { easy: 0.7, standard: 1, hard: 1.4 }, MAIL = { easy: 1.6, standard: 2, hard: 2.36 }; // how much more his men can bear
++const FURY = { easy: 0.7, standard: 1, hard: 1.4 }, MAIL = { easy: 1.6, standard: 2.2, hard: 2.36 }; // how much more his men can bear
+ const tough = (u, k) => { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; };
+ const HOMELY = 1.4; // how much harder they hit on the broken ground
+ const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent

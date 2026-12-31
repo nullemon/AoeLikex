@@ -1,0 +1,211 @@
+diff --git a/js/missions/first_line.js b/js/missions/first_line.js
+new file mode 100644
+index 00000000..664cc4d9
+--- /dev/null
++++ b/js/missions/first_line.js
+@@ -0,0 +1,69 @@
++// The first line of the panel says what to DO now, in a short plain command; the number or the state stands below it.
++// A battle whose own first line is already such a command is not listed. Each rule gets the battle's notes (g.task) and `has`,
++// which finds a line the battle itself wrote: that line is moved up. A rule may also give words of its own, or nothing.
++const words = (l) => (typeof l === 'string' ? l : l.text);
++
++const RULES = {
++  ahmedabad_akbar: (T) => !T.won && !T.woke && 'Strike their camps while they still sit there',
++  ahmednagar: (T) => (T.s !== 'dig' ? 'Hold the gap while the masons build' : T.mines.some((q) => q.heard && !q.done) ? 'Carry the powder out of the mine' : T.found < 2 && 'Find their mines: let a man stand still'),
++  ahmednagar_murad: (T, has) => (T.s === 'dig' ? 'Dig the three tunnels' : T.offer ? 'Answer her offer of peace' : has(/Call them back|Go back!/) ? 'Call the men back to the camp' : has(/rest/i) ? 'Let the men rest in the camp' : has(/Strike again/) ? 'Strike at the gap again' : 'Fight at the gap'),
++  bayana: (T, has) => (has(/^Dust/) ? 'Ride to the dust and beat the riders' : has(/^(Riders on|Beat Abdul|Out of the)/) ? 'Beat them before they reach the fort' : 'Watch the four roads for dust'),
++  bazbahadur: (T, has) => has(/^Attack .* in /) && 'Get your men to the pass',
++  bhopal: (T) => (T.phase === 'shut' ? 'Take their grass and grain. Shun the guns' : T.phase === 'march' && 'Ride round him. Keep out of the gun fire'),
++  dholpur: (T, has) => (T.rear ? has(/^On the road/) && 'Clear the road to Bayana' : 'Break their three camps'),
++  dindori: () => 'Ride beside the pack train and guard it',
++  diwani: (T, has, g) => (T.sultan === 2 ? null : T.back ? 'Beat the last men at Kovilkonda' : T.joined ? 'Beat the lords, though they have joined' : g.time < T.watch ? 'Rest until they quarrel again' : 'Beat the next lord before they agree'),
++  forestkings: (T, has) => has(/^(Wound|Beat the men)/) || 'Win the forest kings, one after another',
++  gagron: (T, has) => (has(/^Out of the ring/) ? 'Get your men out of the ring' : has(/^He yields/) && 'Keep your men back. He is yielding'),
++  gogunda: (T, has) => !T.gone && (has(/^Carts now on/) ? 'Take the carts on the road' : 'Wait by the roads for the next cart'),
++  gogunda_amber: (T, has) => (T.leave ? has(/^Drive off/) || 'Lead everybody out by the northern road' : has(/^Carts on/) ? 'Meet the carts and bring them in' : has(/^Guards in the town.*\(/) && T.inside < 14 ? 'Keep fourteen men in the town' : 'Guard the town until the next cart'),
++  haldighati: (T, has) => has(/^A short rest/) && 'Rest, and close your ranks',
++  haldighati_amber: (T, has) => (T.won ? null : !T.go ? 'Bring your men over the Banas' : has(/^(Back to the open|Give ground)/) || (has(/^They are tired/) ? 'Beat the drums now!' : null)),
++  hinduvat: () => null,
++  hotdish: (T, has) => has(/^In the hills/) && 'Bring your men back to the hills',
++  hydaspes: (T, has) => (has(/^Next crossing/) ? 'Meet Alexander where he crosses' : 'Beat back the last attack'),
++  kalinga: (T, has) => !T.fell && (has(/still stand$/) ? 'Beat the men who stand against you' : has(/^Gather your men/) || has(/^Bring down/)),
++  kanchi: (T, has) => (has(/^Decide about/) ? 'Decide what becomes of the king' : has(/^Beat Prince/) || has(/^Take /)),
++  kasahrada: (T, has) => (!T.came ? 'Set your men by the narrow way' : has(/^(Let them all|Close the narrow)/)),
++  khanwa: (T, has) => (T.won ? null : has(/^(Break one|Go round)/) || (has(/household troops/) ? 'Beat Padshah Babur’s household troops' : 'Beat the men who are left')),
++  khatoli: (T, has) => has(/^(They are coming|Attack \d|A short rest)/) && 'Hold your ground at the banner',
++  kolhapur: () => null,
++  kondavidu: (T, has) => (T.open ? has(/^Take Prince/) : !T.deal ? has(/^A chest is on/) ? 'Ride beside the chest' : 'Hold the camp and gather the gold' : has(/^(Hold the camp|Wait for)/) || (has(/^At the door/) ? 'Bring eight men on foot to the door' : 'Send men to make noise at the ditch')),
++  lastgate: (T, has) => (T.blaze ? 'Hold the walls while the ramp burns' : has(/burn the ramp!$/) || (has(/^They set the ramp/) ? 'Guard the men at the western tower' : 'Hold the gate and watch the ramp')),
++  lasthunt: (T, has) => (has(/^Smoke of the camp/) ? 'Gather food, and move before they see you' : has(/^On the way/) && 'Ride with the families to the new camp'),
++  mahoba: (T, has) => has(/^Home to the west/) && 'Lead your men home to the west',
++  mohi: (T, has) => has(/^Wait/) && 'Stay hidden. Do not strike yet',
++  narmada: (T, has) => has(/^Drive/) || (has(/^Dust behind/) ? 'See who is coming at the pass' : has(/pass: /) ? 'Meet the real attack on the steep path' : 'Keep a few men at each pass'),
++  palkhed: (T) => T.phase !== 'ride' && 'Keep his army away from the water',
++  panhala1673: (T, has) => (T.won ? null : has(/^(First defeat|Bring everybody|Hold the gate)/) || (has(/^They climb/) ? 'Wait while your men climb up' : has(/^The trumpeters draw/) ? 'Move each trumpeter to a new spot' : T.alarm ? 'Beat the soldiers in the fort' : 'Spread your trumpeters round the fort')),
++  panipat_vanguard: (T, has) => (T.arrow || T.s === 'guns' ? null : has(/: stop him$/) || has(/meet him at the ring$/) || (T.open ? 'Ride round to his back with eight riders' : has(/losing their breath/) ? 'Wait, then ride round to his back' : 'Wait behind the ravine till they tire')),
++  pataliputra: () => null,
++  ponda: (T, has) => !T.won && (has(/Ladders forward/) ? has(/^“Ladders/) ? 'Make ladders' : has(/^Soldiers on foot/) : has(/^Way to the/) ? 'Make ladders and bring up the men' : 'Cut wood, and open a way at a wall'),
++  puri: (T, has) => (T.lord ? 'Take the harbours before he sails' : has(/^Take the/) ? 'Take the two harbours' : has(/^Beat the lord/)),
++  raichur: (T, has) => (T.rout ? (!T.town ? null : !T.clear ? 'Shoot the archers off the wall' : 'Bring twenty men to the gate') : T.adv ? 'Hold your line against theirs' : has(/guns: silent/) ? 'Charge the guns while they load' : 'Draw their fire, then charge the guns'),
++  ranthambore_akbar: (T, has) => (T.offer ? has(/^Receive/) || 'Wait for the sons of Rao Surjan' : has(/^A gun is nailed/) ? has(/^A gun is nailed/) : has(/^(Piece|Clearing)/) ? 'Send six men to clear the way' : 'Guard the guns up to the edge'),
++  salher: (T, has) => !T.path && !T.won && 'Strike their camp with both armies',
++  seleucus: (T, has) => !T.talk && (has(/^He holds/) ? 'Drive him back from the ford' : has(/^(Upper|Middle|Lower): (needs|seen|strength|he comes)/) ? 'Send elephants where he tries to cross' : 'Watch the three crossings'),
++  sinhagad: (T, has) => (has(/rope is broken/) ? 'Hold on until the rope is mended' : has(/^Uday Bhan is guarded/) && 'First beat the men round Uday Bhan'),
++  sonpet: (T, has) => has(/^Your men gathered/) && 'Gather your men',
++  stone: (T) => T.s === 'hit' && 'Get ready to ride out',
++  threekings: (T, has) => has(/Drive them out!$/) || has(/^Drive the last/) || (has(/(is on|storms|is on the field)/) ? 'Beat the king who has come' : 'Get ready for the next king'),
++  umberkhind: (T, has) => (T.truce ? 'Answer Rai Bagan: press the button' : T.sign && 'Hold the barrier, the pool and the way back'),
++  umrani: (T, has) => (T.part !== 3 ? null : !T.down ? 'Wait. Nobody can call Prataprao back' : 'Hold the line and keep the men’s courage'),
++  uncle: (T, has) => has(/^They are at the store/) ? 'Drive them from the store' : has(/^Beat King/) || 'Send grain carts to the villages',
++  vellore: (T, has) => (T.won ? null : T.asks ? has(/^Press the button/) : has(/^Light in/) ? 'Build the towers now, while it is night' : 'Hold the hills, and build by night'),
++};
++RULES.delhi = (T, has) => has(/(is|are) beaten$/) && has(/^(Gather|Send|Show|Beat|Now)/);
++RULES.dewair = (T, has) => has(/^They are lighting/) && 'Reach the beacon and stop them';
++RULES.vatapi = (T, has) => has(/^They are in the town/) && 'Drive them out of the town';
++
++RULES.udayagiri = (T, has) => has(/^Rock \d/) && 'Break the rocks that block the road';
++RULES.mahoba = ((old) => (T, has, g, lines) => old(T, has) || (/^The strength of your men/.test(words(lines[0])) && 'Hold your men together and fight on'))(RULES.mahoba);
++RULES.narrai = (T, has) => has(/shows herself/) && 'Draw the riders into the gorge';
++RULES.purandar = (T, has) => (has(/^Soldiers on the/) ? 'Let the stones go when the bend is full' : T.wave && !T.beaten && T.heaps.some(Boolean) && 'Hold the bends against the attack');
++
++export function firstLine(g, lines) {
++  const rule = g.mission && RULES[g.mission.id]; if (!rule || g.over || (g.task.village && g.task.village.t0 === null)) return lines;
++  const say = rule(g.task, (re) => lines.find((l) => re.test(words(l))), g, lines); if (!say || say === lines[0]) return lines;
++  return [say, ...lines.filter((l) => l !== say)];
++}
+diff --git a/js/missions/kit.js b/js/missions/kit.js
+index aeafcbaa..8d6248b5 100644
+--- a/js/missions/kit.js
++++ b/js/missions/kit.js
+@@ -35,7 +35,8 @@ export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Ma
+ // Has the player ever given his men an order? Men who fight by themselves do not count (order.auto), nor villagers, nor those whom the battle itself sends about (late). Some battles are not won before.
+ // A battle that uses this asks it at the top of judge(g), in every step from the beginning: an order that has been carried out is not seen any more.
+ export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && u.order.t !== 'enter' && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
+-export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
++// at: the place the line speaks of; a click on the message or the space key leads there. A line that was said less than 40 seconds ago is not said again.
++export const say = (g, text, bad, at) => { const heard = (g.heard ||= {}); if (g.time - heard[text] < 40) return; heard[text] = g.time; g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); };
+ export const outside = (u) => !u.housed; // whoever is inside a house (js/game.js, stays) lives and counts, but holds no place, digs nothing and reaches nothing
+ export const lives = (u) => u && !u.dead && !u.fled;
+ // A place that has to be held until an hour has come is not held from inside the houses. Asked in every step: false as long as more than two in five sit inside, and for 20 seconds after that, while there is still an enemy who came for the place.
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index 226551ad..73a4028e 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -266,6 +266,7 @@ export const gogunda = {
+     if (!P) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.through >= THROUGH) { T.end = 'fed'; g.over = 'defeat'; } else if (T.gone && g.time > T.gone + 12) g.over = 'victory';
+   },
+ 
++  rings(g) { return g.task.gone ? [] : ROADS.map((q) => ({ ...spot(...q.row[Math.floor(q.row.length / 2)]), r: 4, name: `${q.name[0].toUpperCase()}${q.name.slice(1)} road` })); }, // the three roads the carts come on
+   tasks(g) {
+     const T = g.task, P = mine(g, 0, 'pratap')[0], road = ROADS[ORDER[T.n % ORDER.length]], on = [...new Set(mine(g, 1, 'supplycart').filter((c) => !c.left).map((c) => ROADS[c.road].name))];
+     if (T.gone) return ['The army is leaving Gogunda'];
+diff --git a/js/missions/prithviraj_early.js b/js/missions/prithviraj_early.js
+index db499383..b33d8f3e 100644
+--- a/js/missions/prithviraj_early.js
++++ b/js/missions/prithviraj_early.js
+@@ -328,7 +328,7 @@ export const mahoba = {
+       ...(U && !U.fled && T.stage ? [{ text: 'Drive Udal of Mahoba from the field', bar: part(U), bad: true }] : []), ...(T.stage === 3 && !T.a ? [{ text: 'Drive Alha of Mahoba from the field', bar: part(A), bad: true }] : []),
+       { text: 'The strength of your men', bar: men.reduce((s, u) => s + u.hp, 0) / Math.max(1, men.reduce((s, u) => s + u.maxHp, 0)) },
+       ...(shut.length ? [`Robbed: ${names(shut)}`] : []), `Keep Prithviraj Chauhan safe${health(P)}`];
+-    return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, ...(shut.length ? [`Closed: ${names(shut)}`, ...(openWay(T) >= 0 ? [`Open road: past ${names(VILLAGES.filter((v) => v.road === openWay(T)).map((v) => v.name).reverse())}`] : [])] : ['Every village lets the army pass']), `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
++    return [{ text: T.safe < T.need ? `Home to the west: ${T.safe} of ${T.need} men` : `Home to the west: ${T.safe} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, ...(shut.length ? [`Closed: ${names(shut)}`, ...(openWay(T) >= 0 ? [`Open road: past ${names(VILLAGES.filter((v) => v.road === openWay(T)).map((v) => v.name).reverse())}`] : [])] : ['Every village lets the army pass']), `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
+   },
+   risks: (g) => { const T = g.task, n = marching(g).length; return [T.king ? { text: 'Prithviraj Chauhan is safe' } : alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), T.won ? atLeast(T.safe + n, T.need, true) : atLeast(n, 5, true)]; },
+ 
+diff --git a/js/missions/pulakeshin.js b/js/missions/pulakeshin.js
+index 58fedff3..a1fa0e5d 100644
+--- a/js/missions/pulakeshin.js
++++ b/js/missions/pulakeshin.js
+@@ -97,6 +97,9 @@ export const narmada = {
+ 
+   dust: (g) => g.task.dust.filter((q) => q.told && g.time < q.at + 2).map((q) => ({ x: PASSES[q.pass].pass.x - 5, y: PASSES[q.pass].pass.y - 5, big: Math.min(1, (g.time - q.from) / 8, (q.at + 2 - g.time) / 4) })), // js/render.js draws it, also at the edge of the picture when the pass is out of sight
+ 
++  // The three passes are marked from the start; a pass with dust behind it shows red.
++  rings(g) { return PASSES.map((p, k) => ({ x: p.pass.x, y: p.pass.y, r: 4, name: ['West pass', 'Middle pass', 'East pass'][k], bad: g.task.dust.some((q) => q.pass === k && q.told && !q.out) })); },
++
+   tasks(g) {
+     const worth = (q) => (!q.seen ? 1 : listed(q.men).includes('trick') ? 0 : 2), T = g.task, P = mine(g, 0, 'pulakeshin')[0], H = mine(g, 1, 'harsha')[0], out = [], d = DAYS[T.day];
+     for (const q of T.dust.filter((k) => k.told && !k.out).sort((a, b) => worth(b) - worth(a))) out.push({ text: q.seen ? `${PASSES[q.pass].name[0].toUpperCase() + PASSES[q.pass].name.slice(1)}: ${listed(q.men).split(',')[0]}` : `Dust behind ${PASSES[q.pass].name}`, bad: true });
+diff --git a/js/missions/pulakeshin_early.js b/js/missions/pulakeshin_early.js
+index 31eaa3b6..fd2d5a65 100644
+--- a/js/missions/pulakeshin_early.js
++++ b/js/missions/pulakeshin_early.js
+@@ -101,6 +101,7 @@ export const uncle = {
+   // js/render.js: a golden sheaf over a village that has grain, a grey one where there is none; a small one over a loaded cart. edge: at first the three nearest also show at that side of the picture where they lie
+   signs: (g) => VILLAGES.map((v, k) => ({ x: v.x, y: v.y, art: 'g_food_l.webp', grey: !g.task.fed[k], edge: k < 3 && !g.task.was[k] && g.time < 90 })).concat(mine(g, 0, 'supplycart').filter((c) => c.load).map((c) => ({ x: c.x, y: c.y, art: 'g_food_l.webp', small: true }))),
+ 
++  rings(g) { return VILLAGES.flatMap((v, k) => (g.task.fed[k] ? [] : [{ x: v.x, y: v.y, r: 3 }])); }, // the villages that have no grain yet
+   tasks(g) {
+     const T = g.task, P = mine(g, 0, 'pulakeshin')[0], M = mine(g, 1, 'mangalesha')[0], n = T.fed.reduce((s, q) => s + q, 0), out = [];
+     if (T.lost > 0) out.push({ text: 'They are at the store!', bad: true });
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 15dc5f3f..78c18101 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -110,7 +110,7 @@ export const khatoli = {
+     if (T.caught && g.time > T.caught + 6) return done('won', 'victory');
+   },
+ 
+-  rings: (g) => { const S = mine(g, 0, 'sanga')[0]; const P = g.task.won && !g.task.caught && mine(g, 1).find((u) => u.lord); return [...(S && g.task.lost ? [{ x: S.x, y: S.y, r: SEEN }] : []), ...(P ? [{ x: P.x, y: P.y, r: 2, bad: true, name: 'The Lodi prince' }] : [])]; },
++  rings: (g) => { const S = mine(g, 0, 'sanga')[0]; const P = g.task.won && !g.task.caught && mine(g, 1).find((u) => u.lord); return [...(g.task.won ? [] : [{ x: BANNER.x, y: BANNER.y, r: 5, name: 'The banner' }]), ...(S && g.task.lost ? [{ x: S.x, y: S.y, r: SEEN }] : []), ...(P ? [{ x: P.x, y: P.y, r: 2, bad: true, name: 'The Lodi prince' }] : [])]; },
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], I = mine(g, 1, 'ibrahimlodi')[0], out = [];
+@@ -437,7 +437,7 @@ export const bayana = {
+     }
+   },
+ 
+-  rings: (g) => g.task.dust.filter((d) => !d.done).map((d) => ({ x: ROADS[d.k].way[0].x, y: ROADS[d.k].way[0].y, r: 5 })),
++  rings: (g) => ROADS.map((q, k) => ({ x: q.way[0].x, y: q.way[0].y, r: 5, bad: g.task.dust.some((d) => d.k === k && !d.done) })), // the four roads; one with dust on it shows red
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], all = mine(g, 1), out = [], rides = all.filter((u) => u.road !== undefined && !u.fled).length, left = all.filter((u) => u.out && !u.fled).length, A = all.find((u) => u.type === 'abdulaziz' && !u.fled);
+diff --git a/js/missions/shivaji_umber.js b/js/missions/shivaji_umber.js
+index 4cbbc9b4..5832f81a 100644
+--- a/js/missions/shivaji_umber.js
++++ b/js/missions/shivaji_umber.js
+@@ -100,6 +100,7 @@ export const umberkhind = {
+     const inn = inside(T); T.inn = inn; T.heart = 100 - (inn - 1) * 6;
+     for (const u of mine(g, 1)) { u.order = null; u.path = null; } g.events.push({ type: 'collapse', x: BLOCK.x, y: BLOCK.y, owner: 0, size: 1 }); say(g, `${words} ${inn > 4 ? 'Their whole army is in the gorge.' : 'But part of their army is still up on the path.'}`);
+   },
++  rings(g) { const T = g.task; return [BLOCK, SPRING, TAIL].map((p, k) => ({ x: p.x, y: p.y, r: 4, name: ['Barrier', 'Pool', 'Way back'][k], bad: !!T.sign && !T.held[k] })); },
+   acts(g) { const T = g.task; return !T.sign && g.time > 2 ? [{ key: 'sign', label: 'Beat the drums' }] : T.truce ? [{ key: 'terms', label: 'Let them go home' }] : []; },
+   act(g, key) {
+     const T = g.task; if (key === 'sign' && !T.sign) umberkhind.start(g, 'Drums and horns from every side, and nobody down there can tell how many men are up here.');
+diff --git a/js/render.js b/js/render.js
+index 8c518c60..4bc7ccf2 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -913,8 +913,8 @@ export class Renderer {
+     const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
+     ctx.save(); ctx.font = '600 11px "Bharat Text", sans-serif';
+     for (const [q, x, y, rx, ry] of names) { const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
+-      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 7 || cy > this.mh - 7) continue; const n = hits([X - w, cy - 5, X + w, cy + 5]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+-      if (best && best[0] < 2) { this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 5, best[1] + best[3], best[2] + 5]); } }
++      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y], [x, y + ry + 21], [x, y - ry - 21], [x + rx + w, y + 14], [x - rx - w, y + 14], [x + rx + w, y - 14], [x - rx - w, y - 14], [x, y + ry + 35]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 8 || cy > this.mh - 8) continue; const n = hits([X - w, cy - 7, X + w, cy + 7]); if (!best || n < best[0]) best = [n, X, cy, w]; }
++      if (best && best[0] < 2) { this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 7, best[1] + best[3], best[2] + 7]); } }
+     ctx.restore();
+   }
+   // What the row of wall under the pointer would cost, beside its far end.
+diff --git a/js/ui.js b/js/ui.js
+index 923a7c6c..b4677e7b 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -1,5 +1,6 @@
+ // The HTML interface around the map: resources, selection panel, command buttons, messages.
+ import { kindOf, royalTent } from './sprites.js';
++import { firstLine } from './missions/first_line.js';
+ import { roam, roams } from './scout.js';
+ import { stamped } from './fresh.js';
+ import { LOOK } from './looks.js';
+@@ -330,8 +331,8 @@ export class UI {
+ 
+   // All tasks on a computer. On a phone the first one, and under it in few words whatever can lose the battle: risks(g) of the battle, or without that what its tasks say of it.
+   taskLines(g) {
+-    const m = g.mission, all = m.tasks(g), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
+-    if (!this.brief) return all.filter((t) => !t.count).slice(0, 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
++    const m = g.mission, own_ = m.tasks(g), all = firstLine(g, own_), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
++    if (!this.brief) return all.filter((t) => !t.count).slice(0, all.length > own_.length ? 10 : 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
+     const LIFE = /must live|alive|\bsafe \(/i, guess = () => all.slice(1).map((t) => (typeof t === 'string' ? { text: t } : t)).filter((t) => t.text.length < 60 && (LIFE.test(t.text) || /\bhold|standing|lost:|slipped|got through|until|in \d+:\d\d|^(grain|water)\b(?! in his)/i.test(t.text)))
+       .sort((a, b) => LIFE.test(b.text) - LIFE.test(a.text)).slice(0, 4).map((t) => ({ text: t.text.replace(/^Keep (.+?) (alive|safe)/, '$1').replace(' must live', '').replace(/ \((\d+%)\)$/, ' $1'), bad: t.bad }));
+     return all.slice(0, 1).map((t) => this.taskLine(t)).join('') + chips(own || guess());

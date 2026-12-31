@@ -1,0 +1,48 @@
+diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
+index d435d4a4..10ed3871 100644
+--- a/js/missions/bajirao.js
++++ b/js/missions/bajirao.js
+@@ -142,7 +142,7 @@ export const POSTS = [
+   { name: 'the northern road', at: spot(14, 24), from: [[21, 6], [14, 24]] }, { name: 'the road to Kulpahar', at: spot(42, 26), from: [[45, -14], [45, 9], [42, 26], [30, 40]] },
+   { name: 'the road to Nowgong', at: spot(49, 68), from: [[63, 112], [62, 95], [49, 68], [32, 55]] }, { name: 'the western road', at: spot(24, 76), from: [[31, 106], [26, 88], [24, 76]] },
+ ];
+-const JOINS = { easy: 40, standard: 16, hard: 14 }; // seconds that Qaim Khan has to stand in his father’s camp until the two armies are one
++const JOINS = { easy: 40, standard: 16, hard: 20 }; // seconds that Qaim Khan has to stand in his father’s camp until the two armies are one
+ const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = { easy: 195, standard: 210, hard: 180 }, PATIENCE = { easy: 540, standard: 600, hard: 510 }, SALLY = { easy: 62, standard: 76, hard: 54 }, DUG = 2; // men at a post; seconds with every road shut until he gives in; how long the fort holds out; when the son comes; the rains; seconds between two sorties; how much harder the camp fights behind its earth wall while it still has bread
+ 
+ export const jaitpur = {
+@@ -160,7 +160,7 @@ export const jaitpur = {
+     village(g, [[29, 57], [31, 60], [33, 56], [35, 58], [36, 54], [38, 51], [38, 47], [43, 49], [44, 45], [45, 41], [42, 39], [47, 43], [48, 39], [49, 36], [39, 43], [34, 62]]);
+     const E = BANGASH; for (const [x, y] of [[-4, -4], [0, -6], [4, -4], [-6, 1], [-4, 5], [1, 6], [5, 4]]) calm(raise(g, 'camp', 1, E.x + x, E.y + y));
+     for (let k = 0; k < 40; k++) { const a = (k / 40) * 6.283, x = Math.floor(E.x + Math.cos(a) * 10.5), y = Math.floor(E.y + Math.sin(a) * 10.5); if ([0, 1.35, 4.6, 6.283].some((d) => Math.abs(a - d) < 0.36)) continue; if (g.canPlace(0, 'wall', x, y, true)) { const w = g.addBuilding('wall', 1, x, y, true); w.style = 1; calm(w); } } // he "entrenched himself"
+-    put(g, 'bajirao', 0, COMES.x, COMES.y)[0].firm = 1; ranks(g, 'marathahorse', 0, COMES.x - 6, COMES.y - 4, 66, 11);
++    put(g, 'bajirao', 0, COMES.x, COMES.y)[0].firm = 1; ranks(g, 'marathahorse', 0, COMES.x - 6, COMES.y - 4, 66, 11); hardy(g, 1.2);
+     put(g, 'bangash', 1, E.x, E.y); const home = [...ranks(g, 'mughalhorse', 1, E.x, E.y - 2, many(g, 20), 5), ...ranks(g, 'swordsman', 1, E.x + 2, E.y + 1, many(g, 18), 6), ...ranks(g, 'matchlockman', 1, E.x + 6, E.y - 3, many(g, 10), 3)]; for (const u of [...home, ...mine(g, 1, 'bangash')]) { u.camp = 1; u.ox = u.x - E.x; u.oy = u.y - E.y; }
+     POSTS.forEach((p, k) => { for (const u of [...ranks(g, 'swordsman', 1, p.at.x, p.at.y, many(g, 4), 4), ...ranks(g, 'mughalhorse', 1, p.at.x, p.at.y + 2, many(g, 2), 3)]) u.post = { ...p.at }; });
+     for (const u of [...ranks(g, 'swordsman', 1, FORTGATE.x, FORTGATE.y - 2, many(g, 12), 4), ...ranks(g, 'mughalhorse', 1, FORTGATE.x - 6, FORTGATE.y - 2, many(g, 6), 3), ...ranks(g, 'matchlockman', 1, FORTGATE.x - 2, FORTGATE.y + 3, many(g, 8), 4)]) { u.siege = 1; u.post = { ...FORTGATE }; }
+@@ -394,7 +394,7 @@ const EAT = 230, OUTGO = 175, STEP = 0.5, LIMIT = { easy: 14, standard: 12, hard
+ 
+ export const bhopal = {
+   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.7, lead: 1.6, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 110, foe: 'Nizam Asaf Jah', raises: { camp: ['villager'], stable: ['marathahorse'] } },
++  village: { hall: 'camp', guard: 0.7, lead: 1.6, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 110, foe: 'Nizam Asaf Jah', camp: { at: [28, 62] }, /* west of the town: the land's own place lies beside Malhar Rao Holkar and the road out */ raises: { camp: ['villager'], stable: ['marathahorse'] } },
+   land: lake.with({ starts: [[78, 15], [52, 60]], wells: 0, sights: [['well', 49.5, 65.5], ['well', 60.5, 61.5], ['well', 45.5, 60.5], ['fire', 80.5, 12.5], ['haystack', 36.5, 29.5], ['haystack', 38.5, 31.5], ['haystack', 19.5, 38.5], ['haystack', 21.5, 40.5], ['haystack', 51.5, 4.5], ['haystack', 53.5, 6.5]] }),
+   story: 'The emperor had called for the old Nizam, the man whom Peshwa Bajirao had caught at Palkhed. He was back with a great army and the best guns in India. This time he would not leave them behind. So the Peshwa let him keep them. He could wait. The Nizam had gone into Bhopal, with the lake at his back, and felt safe there. The Peshwa’s brother Chimaji stood on the Tapti and let no help come from the south. Now keep every sack of grain out of that town.',
+   hint: 'Gather, build and train soldiers first. Stay out of reach of the guns, and take away the grass, the grain and the road.',
+@@ -406,14 +406,14 @@ export const bhopal = {
+     for (const [type, x, y, style] of [['town', 31, 73, 0], ['town', 46, 60, 3], ['market', 51, 58, 3], ['storehouse', 59, 74, 3]]) { const b = raise(g, type, 1, O + x, O + y); if (b) { if (style) b.style = style; calm(b); } }
+     for (const [x, y] of [[48, 53], [51, 52], [46, 56], [55, 55], [58, 57], [61, 58], [44, 67], [42, 63], [57, 61], [63, 62], [66, 63], [50, 68], [51, 64], [55, 65], [60, 66], [64, 67], [68, 67], [42, 68], [45, 71], [49, 70], [53, 69], [58, 70], [62, 71], [66, 71], [50, 73], [40, 71]]) { const b = raise(g, 'house', 1, O + x, O + y); if (b) { b.style = 2; calm(b); } }
+     for (const [x, y] of [[62, 39], [65, 41], [61, 43], [68, 43], [64, 46], [69, 48]]) calm(raise(g, 'camp', 1, O + x, O + y)); for (const [x, y] of [[80, 11], [76, 11]]) calm(raise(g, 'camp', 0, O + x, O + y));
+-    put(g, 'bajirao', 0, O + 78, O + 16)[0].firm = 1; ranks(g, 'marathahorse', 0, O + 77, O + 19, 44, 9); put(g, 'malharrao', 0, O + 22, O + 14); ranks(g, 'marathahorse', 0, O + 22, O + 17, 16, 6); put(g, 'ranojishinde', 0, O + 101, O + 47); ranks(g, 'marathahorse', 0, O + 101, O + 50, 16, 6); hardy(g, 1.2);
++    put(g, 'bajirao', 0, O + 78, O + 16)[0].firm = 1; ranks(g, 'marathahorse', 0, O + 77, O + 19, 44, 9); put(g, 'malharrao', 0, O + 22, O + 14); ranks(g, 'marathahorse', 0, O + 22, O + 17, 16, 6); put(g, 'ranojishinde', 0, O + 101, O + 47); ranks(g, 'marathahorse', 0, O + 101, O + 50, 16, 6); hardy(g, 1.5);
+     BATTERIES.forEach((p, k) => { for (const M of put(g, 'cannon', 1, p.x, p.y)) { M.gun = k; M.fled = true; M.firm = 1; M.cooldown = 1e9; M.pin = { x: M.x, y: M.y }; } for (const u of ranks(g, 'matchlockman', 1, p.x, p.y + 2, many(g, 3), 3)) { u.post = { ...p }; u.wall = 1; } });
+     know(g, lake.open); mapped(g); for (const p of g.players) p.popCap = 260;
+   },
+ 
+   judge(g) {
+     const T = g.task, P = hero(g, 'bajirao', 'Peshwa Bajirao'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+-    lasting(g, HOLD.bhopal); const own = soldiers(g, 0), go = orders(g, 28), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; }, all = mine(g, 1);
++    lasting(g, HOLD.bhopal, true); const own = soldiers(g, 0), go = orders(g, 28), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; }, all = mine(g, 1);
+     if (!P) return done('peshwa', 'defeat'); if (own.length < 10) return done('men', 'defeat');
+     if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'He is in Bhopal. Close the roads.'); for (const r of ROADS) ping(g, spot(...r.way[1])); }
+     if (T.said < 2 && g.time > 13) { T.said = 2; say(g, 'Not so near! His guns reach further than our spears.'); say(g, 'Your men fight best beside a captain: the Peshwa, Malhar Rao Holkar or Ranoji Shinde.'); }

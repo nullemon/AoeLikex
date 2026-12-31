@@ -1,0 +1,59 @@
+diff --git a/js/pots.js b/js/pots.js
+new file mode 100644
+index 000000000..fce70b952
+--- /dev/null
++++ b/js/pots.js
+@@ -0,0 +1,24 @@
++// Clay pots in the pavilions of the Royal Hall (tools/blender/pots.py, manifest group "pots"): the pot always stands there; while it rains a fire burns in it.
++import { stamped } from './fresh.js';
++import { kindOf } from './sprites.js';
++const UP = 3, DOWN = 8, FPS = 14; // seconds to catch and to die down; pictures a second
++
++export class Pots {
++  constructor(renderer, sprites) { this.R = renderer; this.sprites = sprites; this.lit = new WeakMap(); this.sheets = new Map(); }
++  draw(ctx, e, look, weather) {
++    const sp = this.sprites, all = sp.man.pots; if (!all || !e.built || e.def.line || e.dead || e.fled || e.lit || e.hp < e.maxHp * 0.66) return;
++    const looks = sp.looks(kindOf(e), e.style || sp.ages[e.owner] || 1), m = all[looks[look % looks.length]]; if (!m) return;
++    let img = this.sheets.get(m.file); if (!img) { img = new Image(); img.src = stamped('assets/sprites/' + m.file); this.sheets.set(m.file, img); }
++    if (!img.complete || !img.naturalWidth) return;
++    const wet = !!weather && weather.rain > 0.05, now = performance.now() / 1000; let s = this.lit.get(e); if (!s) this.lit.set(e, (s = { v: 0, t: now }));
++    const dt = Math.min(0.1, now - s.t); s.t = now; s.v = Math.max(0, Math.min(1, s.v + (wet ? dt / UP : -dt / DOWN)));
++    m.at.forEach(([x, y], k) => {
++      const px = e.sx + x / m.pixel, py = e.sy + y / m.pixel, cut = (col) => this.R.blit(ctx, { img, pixel: m.pixel, sx: col * m.w, sy: k * m.h, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, px, py);
++      cut(0); if (!(s.v > 0)) return;
++      ctx.save(); ctx.globalAlpha = s.v; cut(1 + (Math.floor(now * FPS + e.id * 7) % m.n));
++      ctx.globalCompositeOperation = 'lighter'; const r = 15, gy = py - 9, g = ctx.createRadialGradient(px, gy, 1, px, gy, r), a = 0.20 + 0.04 * Math.sin(now * 9 + k * 2.1) + 0.03 * Math.sin(now * 17 + k);
++      g.addColorStop(0, `rgba(255,150,60,${a})`); g.addColorStop(1, 'rgba(255,110,30,0)'); ctx.fillStyle = g; ctx.fillRect(px - r, gy - r, r * 2, r * 2);
++      ctx.restore();
++    });
++  }
++}
+diff --git a/js/render.js b/js/render.js
+index 50b961972..d6d2f0d08 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -18,6 +18,7 @@ import { Using } from './using.js';
+ import { Behind } from './behind.js';
+ import { Weathering } from './weathering.js';
+ import { Hearth } from './hearth.js';
++import { Pots } from './pots.js';
+ import { atHall, atGate, atHero, leads } from './flags.js';
+ import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
+ import { TowerMen } from './towermen.js';
+@@ -66,6 +67,7 @@ export class Renderer {
+     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
+     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
+     this.hearth = new Hearth(this, sprites); // lantern light indoors while it rains
++    this.pots = new Pots(this, sprites); // the fire pots of the Royal Hall
+     this.burning = new Map(); // where the fires of a hurt building are, for its ruin
+     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
+     this.men = new TowerMen(sprites); // the archers on the archer towers
+@@ -850,7 +852,7 @@ export class Renderer {
+     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
+     const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
+     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
+-    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
++    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } this.hearth.draw(ctx, e, look, this.weather); this.pots.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
+     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
+     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
+     if (e.type === 'farm') { this.scorch(ctx, e); return; }

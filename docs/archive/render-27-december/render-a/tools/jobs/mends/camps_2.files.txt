@@ -1,0 +1,24 @@
+# Pictures camps_2.patch needs. Copy them with the patch, or the game cannot load: from claude/render-e, render-out/tents/<name>.png to assets/sprites/<name>.png,
+# and every <name>_wet.png to assets/sprites/wet_<name>.png.
+render-out/tents/armsrack_ochre.png -> assets/sprites/armsrack_ochre.png
+render-out/tents/armsrack_white.png -> assets/sprites/armsrack_white.png
+render-out/tents/cookplace_ochre.png -> assets/sprites/cookplace_ochre.png
+render-out/tents/cookplace_white.png -> assets/sprites/cookplace_white.png
+render-out/tents/horseline_ochre.png -> assets/sprites/horseline_ochre.png
+render-out/tents/horseline_white.png -> assets/sprites/horseline_white.png
+render-out/tents/tentlord_ochre.png -> assets/sprites/tentlord_ochre.png
+render-out/tents/tentlord_white.png -> assets/sprites/tentlord_white.png
+render-out/tents/tentmess_ochre.png -> assets/sprites/tentmess_ochre.png
+render-out/tents/tentmess_white.png -> assets/sprites/tentmess_white.png
+render-out/tents/tentsmall2_ochre.png -> assets/sprites/tentsmall2_ochre.png
+render-out/tents/tentsmall2_white.png -> assets/sprites/tentsmall2_white.png
+render-out/tents/tentsmall_ochre.png -> assets/sprites/tentsmall_ochre.png
+render-out/tents/tentsmall_white.png -> assets/sprites/tentsmall_white.png
+render-out/tents/tentlord_ochre_wet.png -> assets/sprites/wet_tentlord_ochre.png
+render-out/tents/tentlord_white_wet.png -> assets/sprites/wet_tentlord_white.png
+render-out/tents/tentmess_ochre_wet.png -> assets/sprites/wet_tentmess_ochre.png
+render-out/tents/tentmess_white_wet.png -> assets/sprites/wet_tentmess_white.png
+render-out/tents/tentsmall2_ochre_wet.png -> assets/sprites/wet_tentsmall2_ochre.png
+render-out/tents/tentsmall2_white_wet.png -> assets/sprites/wet_tentsmall2_white.png
+render-out/tents/tentsmall_ochre_wet.png -> assets/sprites/wet_tentsmall_ochre.png
+render-out/tents/tentsmall_white_wet.png -> assets/sprites/wet_tentsmall_white.png

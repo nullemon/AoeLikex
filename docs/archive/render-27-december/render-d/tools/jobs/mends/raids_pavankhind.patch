@@ -1,0 +1,30 @@
+diff --git a/js/missions/shivaji_rain.js b/js/missions/shivaji_rain.js
+index 94825ba2a..143136951 100644
+--- a/js/missions/shivaji_rain.js
++++ b/js/missions/shivaji_rain.js
+@@ -148,12 +148,15 @@ export const panhala = {
+ const Q = gorge.marks, PASS = tiles(Q.Pass), REST = tiles(Q.Rest), LAIR = tiles(Q.East), ROAD = gorge.road('vishalgad'), BEYOND = tiles(Q.West);
+ const along = (line, x) => { const k = line.findIndex((p, n) => n && (p[0] - x) * (line[n - 1][0] - x) <= 0), [a, b] = [line[k - 1], line[k]], t = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + (b[1] - a[1]) * t]; }; // where a road crosses this x
+ const BARE = { easy: 130, standard: 115, hard: 80 }, BED = 8; // seconds, all told, that the pass may stand open: then the riders of Bijapur are through it; how far round the resting place men recover
+-const RIDE = 480, GAP = 17, SLIP = { easy: 18, standard: 15, hard: 10 }, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; seconds between two ranks; how many may get past; where the pursuers appear
++const RIDE = 660, GAP = 17, SLIP = { easy: 18, standard: 15, hard: 10 }, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; seconds between two ranks; how many may get past; where the pursuers appear
++const LATE = { easy: 0.5, standard: 0.4, hard: 0.85 }; // how strong the two last attacks are
+ const ROCKS = [[3, 19, 38], [6, 17, 39], [5, 18, 31], [7, 16, 30]]; // rows of rock along both sides of the pass, on ground where nobody can walk anyway: from x to x, at y
+ const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
+   { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }, { swordsman: 5 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
+   { t: 150, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }, { swordsman: 5 }], say: 'They come again, spears in front.' },
+   { t: 300, ranks: [{ swordsman: 10 }, { swordsman: 8, matchlockman: 6 }, { swordsman: 7 }, { swordsman: 7, spearman: 3 }], say: 'The third attack. Now they send the best they have.' },
++  { t: 450, late: 1, ranks: [{ matchlockman: 6, spearman: 5 }, { swordsman: 9 }, { matchlockman: 4, swordsman: 6 }], say: 'Siddi Masud has brought up his matchlocks. Do not stand and be shot at: send the archers forward, and rush those who come near.' },
++  { t: 590, late: 1, ranks: [{ swordsman: 10 }, { spearman: 8, swordsman: 5 }, { swordsman: 9 }], say: 'No guns yet from Vishalgad, and Siddi Masud throws in everybody he has left.' },
+ ];
+ 
+ export const pavankhind = {
+@@ -183,7 +186,7 @@ export const pavankhind = {
+     const S = STORMS[T.wave];
+     if (S && g.time > S.t && (T.rank || foes.length < 6 || g.time > S.t + 30)) { // the third attack comes before the guns, however slowly the second is beaten
+       if (!T.rank) { say(g, S.say, true); ping(g, FAR); T.next = g.time; }
+-      if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n * (g.difficulty === 'hard' ? 1 : 0.8)), 5); T.rank++; T.next = g.time + GAP; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
++      if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n * (g.difficulty === 'hard' ? 1 : g.difficulty === 'easy' ? 0.8 : 0.72) * (S.late ? LATE[g.difficulty] : 1)), 5); T.rank++; T.next = g.time + GAP; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
+     }
+     if (T.wave > 0 && !T.rank && !foes.length && T.calm !== T.wave) { T.calm = T.wave; if (T.wave < STORMS.length) say(g, T.wave === 1 ? 'They fall back. Send the wounded back to drink and rest, and bring rested men forward. If the men behind did not strike, release “Hold”.' : 'They fall back. Drink, bind your wounds, and change places.'); }
+     if (!STORMS[T.wave] && g.time > T.next + 40) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, g.difficulty === 'hard' ? 9 : 6), 5)) u.more = 1; } // there is always another rank

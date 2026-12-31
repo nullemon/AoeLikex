@@ -1,0 +1,13 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 5bdf666e..ce1d3253 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -33,7 +33,7 @@ const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
+ 
+ export const haldighati_amber = {
+   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'hot', nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
++  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', camp: { at: [-4, 78] }, /* on the side of Mewar, behind the hills: the land's own place is for the battle seen from the other side, and lies beside this army */ raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
+   land: khamnor.with({ woods: 'hills', starts: [AT.Molela, AT.Mouth], soil: [1.12, 1.12, 0.52] }),
+   story: '<b>Man Singh of Amber</b> was twenty-five years old, a Rajput and a general of Padshah Akbar. Three years before he had sat with Maharana Pratap and asked him to come to court. The Maharana refused. Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him. There were Rajputs in both armies. Man Singh’s men still had to wade through the Banas. Then the Maharana would come, and his first charge would be terrible. Do not break against it. Give ground, keep the reserve, and wait for the drums.',
+   hint: 'Gather, build and train soldiers first. Draw the charge onto the open plain. When it is tired, beat the drums.',

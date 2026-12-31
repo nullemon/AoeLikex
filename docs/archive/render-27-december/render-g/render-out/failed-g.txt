@@ -1,0 +1,273 @@
+exit 1  LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=0-39/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\start_march.py", line 99, in figures
+    import __main__ as P, subprocess, shutil, fcntl; c = P.CASTS[0]; os.makedirs(c, exist_ok=True); f = os.path.join(c, ALL); run = lambda *a: subprocess.run([sys.executable, os.path.abspath(__file__), *a], check=True, stdout=subprocess.DEVNULL)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fcntl'
+exit 1  LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=40-79/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\start_march.py", line 99, in figures
+    import __main__ as P, subprocess, shutil, fcntl; c = P.CASTS[0]; os.makedirs(c, exist_ok=True); f = os.path.join(c, ALL); run = lambda *a: subprocess.run([sys.executable, os.path.abspath(__file__), *a], check=True, stdout=subprocess.DEVNULL)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fcntl'
+exit 1  LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=80-119/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\start_march.py", line 99, in figures
+    import __main__ as P, subprocess, shutil, fcntl; c = P.CASTS[0]; os.makedirs(c, exist_ok=True); f = os.path.join(c, ALL); run = lambda *a: subprocess.run([sys.executable, os.path.abspath(__file__), *a], check=True, stdout=subprocess.DEVNULL)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fcntl'
+exit 1  mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_1
+check: BAD no picture written in render-out\story during the job
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+exit 1  mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_2
+check: BAD no picture written in render-out\story during the job
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+exit 1  mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_truth_2
+check: BAD no picture written in render-out\story during the job
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+exit 1  mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_1
+check: BAD no picture written in render-out\story during the job
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+exit 1  mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_2
+check: BAD no picture written in render-out\story during the job
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+exit 0  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:0
+check: BAD no picture written in render-out\boats16 during the job
+11:12.531  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px31624.png'
+11:17.578  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px31624.exr'
+11:30.484  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px31624.png'
+done bachari_h:0
+exit 0  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:1
+check: BAD no picture written in render-out\boats16 during the job
+10:52.172  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px55748.png'
+10:59.687  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px55748.exr'
+11:14.093  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px55748.png'
+done bachari_h:1
+exit 127  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:2
+check: BAD no picture written in render-out\boats16 during the job
+04:33.031  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px57228.exr'
+04:49.610  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px57228.png'
+05:46.360  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px57228.png'
+05:57.156  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px57228.exr'
+exit 127  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:6
+check: BAD no picture written in render-out\boats16 during the job
+  m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+00:46.469  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+aoi_gpu: rendering on OPTIX ['NVIDIA GeForce RTX 4060 Laptop GPU']
+00:57.453  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px5132.png'
+exit 127  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:5
+check: BAD no picture written in render-out\boats16 during the job
+aoi_gpu: rendering on OPTIX ['NVIDIA GeForce RTX 4060 Laptop GPU']
+01:01.422  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px10412.png'
+01:12.828  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px10412.exr'
+01:28.687  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px10412.png'
+exit 127  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:4
+check: BAD no picture written in render-out\boats16 during the job
+03:18.734  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px4912.png'
+04:25.812  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px4912.png'
+04:37.375  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px4912.exr'
+04:55.562  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px4912.png'
+exit 127  mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:3
+check: BAD no picture written in render-out\boats16 during the job
+04:20.703  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px7996.exr'
+04:37.718  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px7996.png'
+05:41.875  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px7996.png'
+05:54.640  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\boats16\_px7996.exr'
+exit 1  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=220-239/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0220.png
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\pavilion.py", line 245, in fetch
+    import subprocess, shutil; c = CASTS[0]; aside = os.path.join(c, 'p%d' % os.getpid()); os.makedirs(aside, exist_ok=True); a, _, b = name.partition('_'); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'opening_cast.py'), aside, 'flag:' + b if a == 'flag' else a + ':' + b.replace('_', ':')], check=True, stdout=subprocess.DEVNULL); os.replace(os.path.join(aside, name + '.blend'), os.path.join(c, name + '.blend')); shutil.rmtree(aside)
+                                                                                                                                                                                                                                                                                                                                                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:/Users/Admin/Downloads/Age of India/bench/tmp/pavilion_cast2\\p37212\\villager_idle_0.blend' -> 'C:/Users/Admin/Downloads/Age of India/bench/tmp/pavilion_cast2\\villager_idle_0.blend'
+exit 1  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=240-259/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0240.png
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\pavilion.py", line 245, in fetch
+    import subprocess, shutil; c = CASTS[0]; aside = os.path.join(c, 'p%d' % os.getpid()); os.makedirs(aside, exist_ok=True); a, _, b = name.partition('_'); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'opening_cast.py'), aside, 'flag:' + b if a == 'flag' else a + ':' + b.replace('_', ':')], check=True, stdout=subprocess.DEVNULL); os.replace(os.path.join(aside, name + '.blend'), os.path.join(c, name + '.blend')); shutil.rmtree(aside)
+                                                                                                                                                                                                                                                                                                                                                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:/Users/Admin/Downloads/Age of India/bench/tmp/pavilion_cast2\\p37212\\villager_idle_0.blend' -> 'C:/Users/Admin/Downloads/Age of India/bench/tmp/pavilion_cast2\\villager_idle_0.blend'
+exit 1  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=260-279/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0260.png
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\pavilion.py", line 245, in fetch
+    import subprocess, shutil; c = CASTS[0]; aside = os.path.join(c, 'p%d' % os.getpid()); os.makedirs(aside, exist_ok=True); a, _, b = name.partition('_'); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'opening_cast.py'), aside, 'flag:' + b if a == 'flag' else a + ':' + b.replace('_', ':')], check=True, stdout=subprocess.DEVNULL); os.replace(os.path.join(aside, name + '.blend'), os.path.join(c, name + '.blend')); shutil.rmtree(aside)
+                                                                                                                                                                                                                                                                                                                                                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'C:/Users/Admin/Downloads/Age of India/bench/tmp/pavilion_cast2\\p37212\\villager_idle_0.blend' -> 'C:/Users/Admin/Downloads/Age of India/bench/tmp/pavilion_cast2\\villager_idle_0.blend'
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=820-839/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0820.png
+39:34.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0818.png'
+march 818 15 s
+39:49.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0819.png'
+march 819 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=840-859/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0840.png
+39:34.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0818.png'
+march 818 15 s
+39:49.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0819.png'
+march 819 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=860-879/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0860.png
+39:34.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0818.png'
+march 818 15 s
+39:49.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0819.png'
+march 819 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1040-1059/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 1 of 20 pictures missing, first march-1059.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=880-899/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0880.png
+39:34.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0818.png'
+march 818 15 s
+39:49.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0819.png'
+march 819 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1060-1079/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1060.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=900-919/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0900.png
+39:34.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0818.png'
+march 818 15 s
+39:49.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0819.png'
+march 819 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=920-939/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-0920.png
+39:34.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0818.png'
+march 818 15 s
+39:49.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0819.png'
+march 819 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1520-1539/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 11 of 20 pictures missing, first march-1529.png
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1540-1559/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1540.png
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1560-1579/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1560.png
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1080-1099/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1080.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1100-1119/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1100.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1280-1299/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 2 of 20 pictures missing, first march-1298.png
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1580-1599/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1580.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1600-1619/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1600.png
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1120-1139/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1120.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1140-1159/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1140.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1160-1179/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1160.png
+39:03.437  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1057.png'
+march 1057 15 s
+39:18.781  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1058.png'
+march 1058 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1620-1639/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1620.png
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1300-1319/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1300.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1320-1339/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1320.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1340-1359/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1340.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1360-1379/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1360.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1380-1399/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1380.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1400-1419/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1400.png
+38:41.015  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1296.png'
+march 1296 15 s
+38:55.890  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1297.png'
+march 1297 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1640-1659/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 20 of 20 pictures missing, first march-1640.png
+35:24.328  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1527.png'
+march 1527 15 s
+35:39.391  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-1528.png'
+march 1528 15 s
+exit 127  ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=680-699/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+check: BAD 3 of 20 pictures missing, first march-0697.png
+01:38:55.547  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0695.png'
+march 695 16 s
+01:39:11.235  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\startround\march-0696.png'
+march 696 16 s

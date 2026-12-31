@@ -1,0 +1,2 @@
+# What was written on the seven drawing branches of 27 December 2026
+`claude/render-a` to `render-g` were made for drawing with many machines. They hold in-between pictures, logs and shapes, and beside them these notes, patches and scripts, which stood nowhere else (compared by content with every branch, 31 December). They are kept here before the branches go. `.xz`: packed, open with `xz -d`. Most patches went into the game long ago in another form; look before using one.

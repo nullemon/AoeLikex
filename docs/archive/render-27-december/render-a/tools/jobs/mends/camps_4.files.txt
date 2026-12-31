@@ -1,0 +1,13 @@
+# Pictures camps_4.patch needs: from claude/render-e (0bcca483), copy to assets/sprites (the _wet ones as wet_<name>.png).
+render-out/tentcourt/tentcourt_white.png -> assets/sprites/tentcourt_white.png
+render-out/tentcourt/tentcourt_white_front.png -> assets/sprites/tentcourt_white_front.png
+render-out/tentcourt/tentcourt_white_rise.png -> assets/sprites/tentcourt_white_rise.png
+render-out/tentcourt/tentcourt_white_hurt.png -> assets/sprites/tentcourt_white_hurt.png
+render-out/tentcourt/tentcourt_white_fall.png -> assets/sprites/tentcourt_white_fall.png
+render-out/tentcourt/tentcourt_white_wet.png -> assets/sprites/wet_tentcourt_white.png
+render-out/tentcourt/tentcourt_ochre.png -> assets/sprites/tentcourt_ochre.png
+render-out/tentcourt/tentcourt_ochre_front.png -> assets/sprites/tentcourt_ochre_front.png
+render-out/tentcourt/tentcourt_ochre_rise.png -> assets/sprites/tentcourt_ochre_rise.png
+render-out/tentcourt/tentcourt_ochre_hurt.png -> assets/sprites/tentcourt_ochre_hurt.png
+render-out/tentcourt/tentcourt_ochre_fall.png -> assets/sprites/tentcourt_ochre_fall.png
+render-out/tentcourt/tentcourt_ochre_wet.png -> assets/sprites/wet_tentcourt_ochre.png

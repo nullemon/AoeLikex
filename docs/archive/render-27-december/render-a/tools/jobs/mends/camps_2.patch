@@ -1,0 +1,242 @@
+diff --git a/assets/sprites/manifest.json b/assets/sprites/manifest.json
+index dcc70f7d..f939841a 100644
+--- a/assets/sprites/manifest.json
++++ b/assets/sprites/manifest.json
+@@ -1,5 +1,69 @@
+ {
+  "buildings": {
++  "tentlord_ochre": {
++   "ax": 144,
++   "ay": 193,
++   "file": "tentlord_ochre.png",
++   "h": 302,
++   "pixel": 2.0,
++   "w": 351
++  },
++  "tentlord_white": {
++   "ax": 144,
++   "ay": 193,
++   "file": "tentlord_white.png",
++   "h": 302,
++   "pixel": 2.0,
++   "w": 351
++  },
++  "tentmess_ochre": {
++   "ax": 126,
++   "ay": 172,
++   "file": "tentmess_ochre.png",
++   "h": 266,
++   "pixel": 2.0,
++   "w": 279
++  },
++  "tentmess_white": {
++   "ax": 126,
++   "ay": 172,
++   "file": "tentmess_white.png",
++   "h": 266,
++   "pixel": 2.0,
++   "w": 278
++  },
++  "tentsmall2_ochre": {
++   "ax": 118,
++   "ay": 140,
++   "file": "tentsmall2_ochre.png",
++   "h": 219,
++   "pixel": 2.0,
++   "w": 250
++  },
++  "tentsmall2_white": {
++   "ax": 118,
++   "ay": 140,
++   "file": "tentsmall2_white.png",
++   "h": 219,
++   "pixel": 2.0,
++   "w": 250
++  },
++  "tentsmall_ochre": {
++   "ax": 117,
++   "ay": 141,
++   "file": "tentsmall_ochre.png",
++   "h": 198,
++   "pixel": 2.0,
++   "w": 235
++  },
++  "tentsmall_white": {
++   "ax": 117,
++   "ay": 141,
++   "file": "tentsmall_white.png",
++   "h": 198,
++   "pixel": 2.0,
++   "w": 235
++  },
+   "bags1": {
+    "ax": 165,
+    "ay": 124,
+@@ -2763,6 +2827,54 @@
+   }
+  },
+  "decor": {
++  "armsrack_ochre": {
++   "ax": 66,
++   "ay": 120,
++   "file": "armsrack_ochre.png",
++   "h": 155,
++   "pixel": 2.0,
++   "w": 176
++  },
++  "armsrack_white": {
++   "ax": 66,
++   "ay": 120,
++   "file": "armsrack_white.png",
++   "h": 155,
++   "pixel": 2.0,
++   "w": 176
++  },
++  "cookplace_ochre": {
++   "ax": 98,
++   "ay": 65,
++   "file": "cookplace_ochre.png",
++   "h": 112,
++   "pixel": 2.0,
++   "w": 190
++  },
++  "cookplace_white": {
++   "ax": 98,
++   "ay": 65,
++   "file": "cookplace_white.png",
++   "h": 112,
++   "pixel": 2.0,
++   "w": 190
++  },
++  "horseline_ochre": {
++   "ax": 149,
++   "ay": 99,
++   "file": "horseline_ochre.png",
++   "h": 192,
++   "pixel": 2.0,
++   "w": 299
++  },
++  "horseline_white": {
++   "ax": 149,
++   "ay": 99,
++   "file": "horseline_white.png",
++   "h": 192,
++   "pixel": 2.0,
++   "w": 299
++  },
+   "banana": {
+    "ax": 92,
+    "ay": 160,
+diff --git a/assets/sprites/wet.json b/assets/sprites/wet.json
+index baef7e68..1247b8ff 100644
+--- a/assets/sprites/wet.json
++++ b/assets/sprites/wet.json
+@@ -1,4 +1,12 @@
+ {
++"tentlord_ochre": {"w":351,"h":302,"runs":[[-25,-3,57],[10,-24,55],[4,-18,52],[135,-53,49],[111,-41,49],[18,-22,48],[-40,-9,48],[73,-21,48],[-80,-22,48],[-70,-23,48],[124,-47,47],[54,-12,46],[-116,-27,39],[-5,-11,26],[37,-12,48],[-91,-35,49],[28,-17,49],[-11,-7,49],[96,-20,40],[-75,-26,48],[68,-20,49],[-102,-36,51],[146,-44,39],[140,-51,46],[87,-29,49],[-58,-17,48],[-52,-14,48],[119,-45,47],[-18,-4,47],[-65,-21,48],[-86,-32,49],[81,-25,48],[59,-14,48],[105,-38,35],[46,-9,49],[-46,-12,48],[-108,-45,59],[-31,-5,49],[-97,-38,50],[129,-50,48],[23,-20,48]]},
++"tentlord_white": {"w":351,"h":302,"runs":[[16,-30,58],[5,-19,53],[-11,-7,49],[-92,-36,49],[135,-53,49],[111,-41,49],[-70,-23,48],[-43,-10,48],[73,-21,48],[-55,-16,48],[124,-47,47],[54,-12,46],[-116,-27,39],[0,-15,31],[-79,-28,48],[37,-12,48],[28,-17,49],[-26,-3,56],[10,-24,55],[96,-20,40],[-108,-45,59],[68,-20,49],[146,-44,39],[-49,-13,48],[140,-51,46],[87,-29,49],[-99,-34,51],[-6,-10,26],[119,-45,47],[-17,-5,49],[-65,-14,47],[-35,-7,49],[-87,-33,49],[81,-25,48],[59,-14,48],[105,-38,35],[46,-9,49],[-60,-18,48],[21,-21,48],[-102,-47,59],[129,-50,48]]},
++"tentmess_ochre": {"w":279,"h":266,"runs":[[-6,-43,68],[-74,-78,67],[0,-40,67],[-33,-57,66],[-40,-60,66],[-83,-82,66],[9,-36,62],[15,-33,61],[-68,-75,61],[-24,-52,56],[20,-31,48],[-62,-72,42],[-19,-50,37],[-57,-69,25],[-45,-63,66]]},
++"tentmess_white": {"w":278,"h":266,"runs":[[-6,-43,68],[-74,-78,67],[0,-40,67],[-33,-57,66],[-40,-60,66],[-83,-82,66],[9,-36,62],[15,-33,61],[-68,-75,61],[-24,-52,56],[20,-31,48],[-62,-72,42],[-19,-50,37],[-57,-69,25],[-45,-63,66]]},
++"tentsmall2_ochre": {"w":250,"h":219,"runs":[]},
++"tentsmall2_white": {"w":250,"h":219,"runs":[]},
++"tentsmall_ochre": {"w":235,"h":198,"runs":[]},
++"tentsmall_white": {"w":235,"h":198,"runs":[]},
+ "barracks": {"h":380,"runs":[[160,-171,179],[170,-164,165],[-77,-162,145],[44,-100,144],[6,-120,104],[11,-118,103],[72,-54,103],[51,-58,101],[5,-8,76],[61,-40,74],[-41,-105,73],[-30,-17,72],[4,12,57],[-25,-76,51],[33,-7,74],[25,-7,77],[-6,-88,44],[17,11,61],[47,-30,41],[-37,-12,65],[136,-175,191],[-68,-156,144],[77,-57,101],[-74,-124,103],[44,-60,98],[19,-6,77],[94,-81,97],[-90,-168,130],[38,-67,100],[-15,-82,41],[-56,-113,102],[-24,-16,72],[120,-94,96],[154,-172,178],[54,-25,40],[-101,-166,76],[141,-173,185],[2,-86,65],[-26,-98,73],[27,6,66],[106,-87,96],[25,-111,99],[-18,-68,45],[62,-53,100],[-84,-165,144],[35,-106,145],[147,-173,183],[-19,5,54],[-40,-88,57],[-96,-171,138],[9,-80,65],[-51,-109,99],[-30,-70,42],[-34,-101,74],[14,-9,79],[59,-25,42],[20,-113,101],[12,6,66],[111,-89,96],[127,-97,96],[-67,-118,102],[22,14,58],[30,-108,144],[-23,-63,39],[-21,-97,73],[-62,-114,98],[130,-171,191],[67,-52,100],[99,-83,97],[56,-55,98],[82,-63,105],[54,-38,53]],"w":471},
+ "barracks_a2": {"h":398,"runs":[[104,-147,198],[176,-184,193],[154,-137,159],[60,-112,114],[-152,-137,111],[-54,-127,111],[68,-104,107],[155,-78,96],[130,-66,96],[107,-54,96],[-33,-51,84],[-14,-121,84],[17,-16,57],[28,4,31],[147,-74,96],[195,-158,165],[-62,-119,96],[147,-182,42],[27,-125,104],[-157,-140,111],[134,-127,159],[113,-117,159],[-1,-139,90],[-21,-80,41],[-44,-110,92],[-37,-107,94],[-84,-130,43],[97,-49,96],[41,-68,49],[134,-182,217],[-23,-151,110],[30,-73,51],[14,-131,84],[-72,-124,80],[120,-164,208],[-26,-30,67],[158,-184,38],[-91,-184,131],[-79,-128,47],[5,-86,34],[-71,-174,126],[101,-133,187],[34,-121,102],[22,-70,47],[16,4,37],[-63,-171,154],[28,-87,65],[47,-115,141],[-17,-26,67],[-37,-157,153],[-144,-134,112],[-105,-191,131],[112,-154,202],[-10,-25,62],[40,-118,99],[112,-57,96],[-137,-130,111],[130,-88,117],[74,-101,107],[70,-53,50],[126,-175,215],[-20,-124,86],[-130,-126,107],[19,-130,106],[61,-58,59],[54,-61,83],[166,-143,159],[-67,-122,72],[-10,-79,45],[0,-114,64],[183,-194,202],[-15,-82,44]],"w":533},
+ "barracks_a3": {"h":336,"runs":[[-147,-138,137],[-172,-150,109],[124,-66,103],[131,-69,102],[73,-50,98],[56,-58,96],[-38,-105,95],[-29,-92,80],[-24,-29,65],[18,-77,54],[-46,-100,51],[-19,-86,49],[32,-50,31],[92,-13,23],[35,2,60],[156,-82,103],[103,-55,104],[199,-106,106],[36,-68,49],[27,-57,35],[25,9,46],[-93,-133,42],[138,-73,103],[90,-49,103],[178,-93,103],[46,-54,51],[-134,-133,137],[8,-82,31],[-67,-120,74],[12,2,52],[19,-2,57],[168,-80,56],[-72,-122,81],[-35,-87,27],[-79,-125,103],[-104,-138,81],[135,-152,29],[95,-51,102],[2,-85,33],[41,-66,97],[82,-45,101],[-84,-128,47],[41,-51,66],[150,-78,104],[194,-101,103],[14,-15,68],[126,-148,29],[-60,-116,101],[-55,-114,91],[100,-13,25],[-28,-66,25],[-17,-26,65],[143,-75,102],[-153,-141,137],[-9,-91,58],[13,-80,51],[-167,-148,136],[26,-73,51],[-4,-88,40],[111,-59,102],[183,-95,104],[118,-62,104],[-10,-18,60],[-34,-71,31],[67,-53,99],[-141,-135,137],[189,-98,102],[173,-90,102],[-99,-136,43],[-110,-142,99],[163,-85,102],[-14,-93,59]],"w":465},
+diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
+index 50c65644..4e31a119 100644
+--- a/js/missions/foecamp.js
++++ b/js/missions/foecamp.js
+@@ -15,21 +15,23 @@ import { UNITS, BUILDINGS } from '../data.js';
+ const GUARD = 12, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, STOCK = { easy: 3, standard: 6, hard: 10 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man; STOCK: for how many of them there are goods in store at the start, the workers bring more
+ // Six camps. Each has the same five houses, one storehouse and one tower beside the main house; only where they stand, what lies between them and (tents) how they look differ.
+ // h: the houses, s: the store, t: the tower: the middle of each, in tiles from the middle of the main house. d: scenery, only for the eye (js/render.js). The door of the main house is at the +y side.
++// tents: the houses are drawn as tents; lord: which of them is the commander's, mess: which the mess tent. All of a picture only: for the rules they stay houses.
+ export const LAYOUTS = {
+   // tents in a ring, fires and fodder within
+-  riders: { tents: 1, h: [[-7.5, 0], [-6, -6], [0, -8], [6, -6], [7.5, 0]], s: [-9, 6], t: [9, 8], d: [['haystack', -3, -5], ['haystack', -1.5, -5], ['haystack', 1.5, -5], ['haystack', 3, -5], ['campfire', -5, -2], ['campfire', 5, -2], ['campbales', -5, 2], ['campspears', 5, 2], ['campfire', 0, -5.5]] },
++  riders: { tents: 1, lord: 2, mess: 3, h: [[-7.5, 0], [-6, -6], [0, -8.5], [6, -6], [7.5, 0]], s: [-9, 6], t: [9, 8], d: [['horseline', -5.5, -3], ['horseline', 5.5, -3], ['haystack', -3.5, -5.5], ['haystack', 3.5, -5.5], ['cookplace', -5, 2.5], ['cookplace', 5, 2.5], ['armsrack', -5, 5.5], ['armsrack', 5, 5.5], ['campbales', -10.5, 2]] },
+   // one long side of houses, the carts drawn up in a line across from it
+-  road: { h: [[6, -9], [6, -6], [6, -3], [6, 0], [6, 3]], s: [-7, 1], t: [-7, -9], d: [['cart', -6, -6], ['cart', -6, -4], ['cart', -6, -2], ['woodpile', -8, 4], ['haystack', -8, -3], ['campfire', -5, 3], ['cart', -6, 4.5], ['pots', 4, -1.5]] },
++  road: { tents: 1, lord: 0, mess: 4, h: [[6, -9.5], [6, -6], [6, -3], [6, 0], [6, 3]], s: [-7, 1], t: [-7, -9], d: [['cart', -6, -7.5], ['horseline', -6, -4], ['haystack', -8.5, -3], ['cart', -6, 5], ['woodpile', -8, 4], ['cookplace', -5, 3], ['cookplace', -4.5, -8], ['armsrack', -4.5, 6], ['armsrack', 4.5, 6], ['pots', 4, -1.5]] },
+   // a crescent of houses close together, their backs to the rock
+-  height: { turns: 1, h: [[-7, -2], [-6, -6], [0, -7], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['campfire', -5, 1], ['campfire', 5, 1], ['campspears', -8, 2], ['campspears', 8, 2]] },
++  height: { turns: 1, h: [[-7, -2], [-6, -6], [0, -7], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['cookplace', -5, 1], ['cookplace', 5, 1], ['armsrack', 0, -5], ['armsrack', -8, 2], ['armsrack', 8, 2]] },
+   // an old village taken over: two crooked clusters and one house apart, a well on the open side, cattle and hay
+-  village: { h: [[-6, -6], [-8.5, -3.5], [6, -7], [8.5, -5], [-9, 6]], s: [-3, -8], t: [9, 3], d: [['well', -7, 1.5], ['cow', -9, 1], ['buffalo', 7, -1], ['cow2', 8.5, -0.5], ['haystack', -10.5, -6], ['haystack', 3.5, -8.5], ['woodpile', -7, 8], ['pots', -5, -3.5], ['pots', 5, -5]] },
++  village: { h: [[-6, -6], [-8.5, -3.5], [6, -7], [8.5, -5], [-9, 6]], s: [-3, -8], t: [9, 3], d: [['well', -7, 1.5], ['cow', -9, 1], ['buffalo', 7, -1], ['cow2', 8.5, -0.5], ['haystack', -10.5, -6], ['haystack', 3.5, -8.5], ['woodpile', -7, 8], ['pots', -5, -3.5], ['pots', 5, -5], ['cookplace', -5, 5], ['armsrack', 5, 6]] },
+   // a king's camp: a wide straight street of houses that leads to the main house
+-  square: { h: [[-7, 2], [7, 2], [-7, 6], [7, 6], [0, -7]], s: [-7, 10], t: [7, 10], d: [['campspears', -4.5, 4], ['campspears', 4.5, 4], ['campspears', -4.5, 8], ['campspears', 4.5, 8], ['campspears', -4.5, 11.5], ['campspears', 4.5, 11.5], ['campfire', -5.5, -2], ['campfire', 5.5, -2]] },
++  square: { tents: 1, lord: 4, mess: 1, h: [[-7, 2], [7, 2], [-7, 6], [7, 6], [0, -7.5]], s: [-7, 10], t: [7, 10], d: [['armsrack', -4.5, 4], ['armsrack', 4.5, 4], ['armsrack', -4.5, 8], ['armsrack', 4.5, 8], ['horseline', -6.5, -4.5], ['haystack', 7, -5], ['cookplace', -5.5, -0.8], ['cookplace', 5.5, -0.8], ['campbales', 0, -5]] },
+   // by the water: the stores, bales and carts along the bank, the houses drawn back on both sides
+-  river: { turns: 1, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['woodpile', -3.5, -5.5], ['campfire', 5.5, 3]] },
++  river: { turns: 1, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['cookplace', -5.5, 1], ['woodpile', 5.5, 3], ['armsrack', -5, 6], ['armsrack', 5, 6]] },
+ };
+ const RIDERS = new Set(['mughal', 'timurid', 'ghurid', 'lodi', 'seleucid', 'macedon', 'bijapur', 'ahmadnagar', 'gujarat', 'hyderabad', 'bahmani', 'malwa']); // armies that come from far and live in tents
++const WHITE = new Set([...RIDERS]), PITCHED = new Set(['horseline', 'cookplace', 'armsrack']); // white canvas for the armies from far, ochre for the rest; these pictures come in both
+ // Which camp stands in a battle: what the land round it and the enemy allow, and of those one by the battle's name, so that it is always the same one. Gives [name, how often it is turned a quarter].
+ function choose(g, K, c) {
+   if (K.camp?.layout) return [K.camp.layout, 0];
+@@ -43,9 +45,10 @@ function lay(g, K, hall) {
+   const [name, turn] = choose(g, K, hall), L = LAYOUTS[name], dress = [];
+   const at = ([x, y]) => { for (let q = 0; q < turn; q++) [x, y] = [-y, x]; if (Math.abs(x) < 6 && y > 3 && y < 12) y = -y; return { x: hall.x + x, y: hall.y + y }; }; // the way out of the door stays free
+   const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = 1; return b; };
+-  for (const p of L.h) { const b = put1('house', p); if (b && L.tents) b.pitched = 1; }
++  const cloth = WHITE.has(g.mission?.flags?.[1]) ? '_white' : '_ochre';
++  L.h.forEach((p, k) => { const b = put1('house', p); if (b && L.tents) b.pitched = (k === L.lord ? 'tentlord' : k === L.mess ? 'tentmess' : k % 2 ? 'tentsmall2' : 'tentsmall') + cloth; });
+   put1('storehouse', L.s); put1('tower', L.t);
+-  for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
++  for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([PITCHED.has(what) ? what + cloth : what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
+   return { name, dress };
+ }
+ const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
+diff --git a/js/render.js b/js/render.js
+index db58de0e..ba8c0c40 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -32,6 +32,7 @@ const HW = TILE_W / 2, HH = TILE_H / 2;
+ export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
+ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
+ 
++const tentOf = (e) => (!e.pitched ? e.type : typeof e.pitched === 'string' ? e.pitched : 'camp'); // a house of the enemy's camp that is drawn as a tent
+ const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
+ const KEEP = typeof location !== 'undefined' && /[?&]draw=kept\b/.test(location.search); // ?draw=kept: pictures kept ready from the first moment, for comparing; without it only where the graphics are slow (judge())
+ export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
+@@ -391,7 +392,7 @@ export class Renderer {
+       ctx.globalAlpha = LOOK.shadow;
+       for (const e of list) {
+         if (e.kind === 'unit' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || e.kind === 'mast' || (e.kind === 'building' && !e.built)) continue;
+-        const f = e.kind === 'building' ? this.sprites.building(e.pitched ? 'camp' : e.type, e.owner, e.id) : this.sprites.node(e);
++        const f = e.kind === 'building' ? this.sprites.building(tentOf(e), e.owner, e.id) : this.sprites.node(e);
+         if (!f || f.pixel) continue; // its shadow is part of the sprite
+         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
+         ctx.save();
+@@ -556,7 +557,10 @@ export class Renderer {
+       const h = Math.imul(e.tx * 73 + e.ty * 179 + 11, 2654435761) >>> 8, name = YARD[h % YARD.length], s = e.size, [x, y] = (YARDS[name] || YARDS.any)[(h >> 9) % 2]; if (!name) continue;
+       const a = e.tx + (x < 0 ? x : s + x), b = e.ty + (y < 0 ? y : s + y); if (map.inside(Math.floor(a), Math.floor(b)) && map.terrain[Math.floor(b) * N + Math.floor(a)] < T_WATER) add(name, a, b, true);
+     }
+-    for (const [what, x, y] of game.task?.foe?.dress || []) if (game.exploredAt(x, y)) add(what, x, y, true); // what stands about in the enemy's camp (js/missions/foecamp.js)
++    for (const [what, x, y] of game.task?.foe?.dress || []) if (game.exploredAt(x, y)) {
++      add(what, x, y, true); // what stands about in the enemy's camp (js/missions/foecamp.js)
++      if (what.startsWith('cookplace')) { const a = x - 0.46, b = y + 0.22, sx = (a - b) * HW, sy = (a + b) * HH; if (sx > left && sx < right && sy > top && sy < bottom) out.push({ sx, sy: sy + 1, paint: (ctx) => fire(ctx, sx, sy, 0.4, performance.now() / 1000, Math.round(x * 7 + y * 13)) }); } // the flame under the pots
++    }
+     for (const u of flora(map).under) { // at the feet of a tree, as long as it stands
+       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
+       const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
+@@ -830,13 +834,13 @@ export class Renderer {
+     }
+     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
+     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
+-    const pic = (e.pitched && sp.building('camp', e.owner, look, e.style)) || (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
++    const pic = (e.pitched && sp.building(tentOf(e), e.owner, look, e.style)) || (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
+     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
+     if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
+     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
+     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
+     if (e.type === 'farm') { this.scorch(ctx, e); return; }
+-    const f = this.changing(e, now) && sp.building(e.pitched ? 'camp' : e.type, e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
++    const f = this.changing(e, now) && sp.building(tentOf(e), e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
+     if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
+     if (w && w.n >= 0 && now - w.done < 0.45) {
+       const f = sp.rise(e, look, w.n);

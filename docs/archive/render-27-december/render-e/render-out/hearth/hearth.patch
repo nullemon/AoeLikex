@@ -1,0 +1,173 @@
+diff --git a/assets/sprites/manifest.json b/assets/sprites/manifest.json
+index a02e57e..85eacb3 100644
+--- a/assets/sprites/manifest.json
++++ b/assets/sprites/manifest.json
+@@ -804054,5 +804054,16 @@
+     ]
+    ]
+   }
++ },
++ "hearths": {
++  "house_a3": {
++   "file": "house_a3_hearth.png",
++   "pixel": 2.0,
++   "n": 8,
++   "w": 216,
++   "h": 296,
++   "ax": 114,
++   "ay": 164
++  }
+  }
+ }
+\ No newline at end of file
+diff --git a/js/hearth.js b/js/hearth.js
+new file mode 100644
+index 0000000..ac44fa3
+--- /dev/null
++++ b/js/hearth.js
+@@ -0,0 +1,27 @@
++// A fire burns indoors while it rains: a sheet of added light and flames (tools/blender/hearth.py, manifest group "hearths") laid over the house with 'lighter'.
++// Only houses named here have one; others can be added when their sheets are made. It comes up over some seconds and goes out slowly after the rain.
++import { stamped } from './fresh.js';
++import { kindOf } from './sprites.js';
++
++const HOUSES = new Set(['house_a3']);
++const UP = 4, DOWN = 12, FPS = 7; // seconds to come up and to go out; pictures a second
++
++export class Hearth {
++  constructor(renderer, sprites) { this.R = renderer; this.sprites = sprites; this.lit = new WeakMap(); this.sheets = new Map(); }
++
++  draw(ctx, e, look, weather) {
++    const sp = this.sprites; if (!weather || !e.built || e.def.line || !sp.man.hearths) return;
++    const looks = sp.looks(kindOf(e), e.style || sp.ages[e.owner] || 1), key = looks[look % looks.length], m = sp.man.hearths[key]; if (!m || !HOUSES.has(key)) return;
++    const whole = !e.dead && !e.fled && !e.lit && e.hp >= e.maxHp * 0.66, wet = weather.rain > 0.05 || weather.wet > 0.5, now = performance.now() / 1000;
++    let s = this.lit.get(e); if (!s) this.lit.set(e, (s = { v: 0, t: now }));
++    const dt = Math.min(0.1, now - s.t); s.t = now;
++    s.v = whole ? Math.max(0, Math.min(1, s.v + (wet ? dt / UP : -dt / DOWN))) : 0;
++    if (!(s.v > 0)) return;
++    let img = this.sheets.get(m.file); if (!img) { img = new Image(); img.src = stamped('assets/sprites/' + m.file); this.sheets.set(m.file, img); }
++    if (!img.complete || !img.naturalWidth) return;
++    const n = (Math.floor(now * FPS) + e.id * 3) % m.n;
++    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = s.v * s.v * (3 - 2 * s.v);
++    this.R.blit(ctx, { img, pixel: m.pixel, sx: n * m.w, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, e.sx, e.sy);
++    ctx.restore();
++  }
++}
+diff --git a/js/render.js b/js/render.js
+index 8c518c6..1c79e23 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -17,6 +17,7 @@ import { Bits } from './bits.js';
+ import { Using } from './using.js';
+ import { Behind } from './behind.js';
+ import { Weathering } from './weathering.js';
++import { Hearth } from './hearth.js';
+ import { atHall, atGate, atHero, leads } from './flags.js';
+ import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
+ import { TowerMen } from './towermen.js';
+@@ -62,6 +63,7 @@ export class Renderer {
+     this.effects = [];
+     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
+     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
++    this.hearth = new Hearth(this, sprites); // a fire indoors while it rains
+     this.burning = new Map(); // where the fires of a hurt building are, for its ruin
+     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
+     this.men = new TowerMen(sprites); // the archers on the archer towers
+@@ -839,7 +841,7 @@ export class Renderer {
+     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
+     const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
+     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
+-    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
++    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
+     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
+     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
+     if (e.type === 'farm') { this.scorch(ctx, e); return; }
+diff --git a/tools/blender/hearth.py b/tools/blender/hearth.py
+new file mode 100644
+index 0000000..c0e522f
+--- /dev/null
++++ b/tools/blender/hearth.py
+@@ -0,0 +1,83 @@
++"""A fire inside a house while it rains: only the light it adds and its flames, to be laid over the usual picture (js/hearth.js). The house itself is built as ever
++and nothing of it changes: the sun and the sky are put out, the dark of its doorway and behind its lattices glows, a small fire burns just inside the door and
++a flame stands on the brass lamp by the step.
++
++    python3 tools/blender/hearth.py <outdir> house_a3        <name>_hearth.png (8 frames beside each other) and .json"""
++import sys, os, json
++if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
++import age3 as A
++from kit import *
++import core as pa
++from core import OUT, WHAT, SPR, TMP
++N = 8
++HOUSES = {'house_a3': dict(door=(.30, .02, .20), lamp=(.74, -.34), size=2)}      # the doorway's foot, the standing lamp
++
++
++def glow(name, strength, col, top=1.0):
++    """Light that comes out of a surface, strong near its foot and fading upwards."""
++    m = bpy.data.materials.new(name); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); o = T.nodes.new('ShaderNodeOutputMaterial'); e = T.nodes.new('ShaderNodeEmission')
++    c = T.nodes.new('ShaderNodeTexCoord'); s = T.nodes.new('ShaderNodeSeparateXYZ'); r = T.nodes.new('ShaderNodeMapRange')
++    T.links.new(c.outputs['Generated'], s.inputs[0]); T.links.new(s.outputs['Z'], r.inputs[0]); r.inputs[3].default_value = strength; r.inputs[4].default_value = strength * (1 - top)
++    T.links.new(r.outputs[0], e.inputs['Strength']); e.inputs['Color'].default_value = (*lin(col)[:3], 1); T.links.new(e.outputs[0], o.inputs[0]); return m, r
++
++
++def tongue(x, y, z, h, w, m, lean=(0, 0)):
++    """One tongue of flame: a drop drawn out to a point."""
++    seg = 7; rings = ((0, .35), (.12, .85), (.30, 1.0), (.55, .66), (.80, .28), (1.0, .02)); v = []
++    for t, r in rings:
++        for k in range(seg): a = 2 * math.pi * k / seg; v.append((x + lean[0] * t * t + w * r * math.cos(a), y + lean[1] * t * t + w * r * math.sin(a), z + h * t))
++    me = bpy.data.meshes.new('f'); me.from_pydata(v, [], [(j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + (i + 1) % seg, (j + 1) * seg + i) for j in range(len(rings) - 1) for i in range(seg)]); me.materials.append(m)
++    o = bpy.data.objects.new('f', me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; return o
++
++
++def main():
++    H = HOUSES[WHAT]; t = A.THINGS[WHAT]; pa.rnd.seed(t.get('seed', 4)); n = t['size']; W = int(n * 64 + t['side']); W += W % 2; up = t['up']; Hh = int(up + n * 16 + 40); Hh += Hh % 2; W, Hh, AX, AY = fit(W, Hh, W // 2 - 14, int(up))
++    g = scene(W, Hh, AX, AY); t['fn'](); s = bpy.context.scene
++    for o in list(s.collection.all_objects):
++        if o.type == 'LIGHT': bpy.data.objects.remove(o)
++    next(q for q in s.world.node_tree.nodes if q.type == 'BACKGROUND').inputs[1].default_value = 0; s.render.film_transparent = False
++    g.is_shadow_catcher = False; earth = bpy.data.materials.new('earth'); earth.use_nodes = True; next(q for q in earth.node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (*lin('#7d6a4a')[:3], 1); g.data.materials.clear(); g.data.materials.append(earth)
++    dark = A.DARK(); low = glow('low', .72, '#ff9a3c', .85)[0]; high = glow('high', .17, '#f08a30', .5)[0]; door = glow('door', 1.5, '#ff9636', .93)[0]
++    plain = pa.mat('#7a3326', .8)
++    for o in s.collection.all_objects:
++        if o.type != 'MESH' or o == g: continue
++        for i, m in enumerate(o.data.materials):
++            if m is None: continue
++            b = next((q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'), None) if m.use_nodes else None
++            if b and not b.inputs['Base Color'].is_linked:
++                c = b.inputs['Base Color'].default_value
++                if c[0] > .9 and c[1] < .05 and c[2] > .9: o.data.materials[i] = plain      # the owner's cloth: an ordinary red for this, or it would give magenta light
++            if m == dark:
++                pts = [o.matrix_world @ Vector(q) for q in o.bound_box]; zc = sum(p.z for p in pts) / 8; tall = max(p.z for p in pts) - min(p.z for p in pts); xc = sum(p.x for p in pts) / 8
++                o.data.materials[i] = door if tall > .7 and zc < .9 else low if zc < 1.1 else high
++    x, y, z = H['door']; x -= .05
++    def light(at, power, col, size):
++        l = bpy.data.lights.new('h', 'POINT'); l.energy, l.color, l.shadow_soft_size = power, lin(col)[:3], size; o = bpy.data.objects.new('h', l); s.collection.objects.link(o); o.location = at; return o
++    inside = light((x - .02, y - .09, z + .20), 3.0, '#ff9a42', .05)      # just within the jambs
++    out = light((x - .04, y - .34, z + .36), 1.5, '#ff9a48', .12)      # what falls out over the step
++    lx, ly = H['lamp']; bpy.context.view_layer.update(); tops = [max((o.matrix_world @ Vector(q)).z for q in o.bound_box) for o in s.collection.all_objects if o.type == 'MESH' and o != g and all(abs((o.matrix_world @ Vector(q)).x - lx) < .16 and abs((o.matrix_world @ Vector(q)).y - ly) < .16 for q in o.bound_box)]; lz = max(tops or [.66])
++    lamp_ = light((lx, ly - .03, lz + .10), .45, '#ffa850', .03)
++    red, orange, gold = [glow(nm, st, col, 0)[0] for nm, st, col in (('fr', 1.0, '#d8400c'), ('fo', 1.35, '#ff8c14'), ('fy', 1.6, '#ffd060'))]
++    s.cycles.samples = 24; s.cycles.use_denoising = True; SS = 2; s.render.resolution_x, s.render.resolution_y = W * SS, Hh * SS; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .04; s.render.threads_mode = 'AUTO'
++    frames, flames = [], []
++    for f in range(N):
++        for o in flames: bpy.data.objects.remove(o)
++        flames = []; q = 2 * math.pi * f / N; r = pa.random.Random(100 + f)
++        breathe = 1 + .09 * math.sin(q) + .04 * math.sin(2 * q + 1.3)      # it breathes; no flicker
++        inside.data.energy, out.data.energy, lamp_.data.energy = 3.0 * breathe, 1.5 * breathe, .45 * (1 + .07 * math.sin(q + 2))
++        for k, (dx, hh, ww) in enumerate(((-.085, .15, .040), (.0, .24, .058), (.082, .17, .042))):
++            h = hh * 1.18 * (1 + .22 * math.sin(q + 2.1 * k) + .06 * r.random()); lean = (.035 * math.sin(q + 1.7 * k), 0)
++            flames += [tongue(x + dx, y - .075, z + .015, h, ww, red, lean), tongue(x + dx, y - .095, z + .02, h * .80, ww * .76, orange, lean), tongue(x + dx, y - .113, z + .025, h * .50, ww * .44, gold, lean)]
++        flames += [tongue(lx, ly - .02, lz, .085 * (1 + .14 * math.sin(q + 4)), .024, orange, (.012 * math.sin(q), 0)), tongue(lx, ly - .045, lz + .005, .05, .012, gold)]
++        s.render.filepath = TMP; bpy.ops.render.render(write_still=True)
++        a = np.array(Image.open(TMP).convert('RGB')).astype(float).reshape(Hh, SS, W, SS, 3).mean((1, 3)); frames.append(a); os.remove(TMP); print('frame', f, flush=True)
++    st = np.stack(frames); on = st.max((0, 3)) > 13; ys, xs = np.where(on); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; w, h = x1 - x0, y1 - y0
++    sheet = Image.new('RGBA', (w * N, h))
++    for f, a in enumerate(frames):
++        a = np.clip(a[y0:y1, x0:x1] - 9, 0, 255) * 1.04; a = np.where(a.max(-1, keepdims=True) > 4, np.round(a / 5) * 5, 0); sheet.paste(Image.fromarray(np.dstack([np.clip(a, 0, 255), 255 * (a.max(-1) > 0)]).astype(np.uint8), 'RGBA'), (f * w, 0))
++    sheet.save(os.path.join(OUT, WHAT + '_hearth.png'), optimize=True)
++    json.dump({'group': 'hearths', 'entry': {'file': WHAT + '_hearth.png', 'pixel': DENS, 'n': N, 'w': int(w), 'h': int(h), 'ax': int(AX - x0), 'ay': int(AY - y0)}}, open(os.path.join(OUT, WHAT + '_hearth.json'), 'w'))
++    print('done', sheet.size, AX - x0, AY - y0)
++
++
++if __name__ == '__main__': main()

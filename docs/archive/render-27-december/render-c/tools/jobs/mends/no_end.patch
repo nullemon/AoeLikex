@@ -1,0 +1,213 @@
+diff --git a/js/missions/ashoka.js b/js/missions/ashoka.js
+index b8a0a12b..96966e26 100644
+--- a/js/missions/ashoka.js
++++ b/js/missions/ashoka.js
+@@ -162,7 +162,7 @@ export const kalinga = {
+       if (camp && n > 1 && T.stand < STANDS.length) { const from = { x: camp.x, y: camp.y - 8 }, men = [...put(g, 'spearman', 0, from.x, from.y, Math.ceil(n * 0.4)), ...put(g, 'swordsman', 0, from.x, from.y + 2, Math.round(n * 0.3)), ...put(g, 'archer', 0, from.x, from.y - 2, Math.floor(n * 0.3))]; const to = { x: X + T.breach[0], y: Y + T.breach[1] }; for (const u of men) { g.cmdMove([u], to.x, to.y, true); if (u.order) u.order.own = 1; } say(`${men.length} fresh men are on their way from the camp to the gate.`); }
+     }
+   },
+-  rings: (g) => { const T = g.task; return T.stand === undefined || T.fell || T.stand >= STANDS.length ? [] : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
++  rings: (g) => { const T = g.task, H = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'); if (T.fell) return []; return T.stand === undefined || T.stand >= STANDS.length ? (H ? [{ x: H.x, y: H.y, r: 5, bad: true, name: 'Royal Hall' }] : []) : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
+ 
+   tasks(g) {
+     if (g.task.fell) return [`The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`];
+diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
+index e6e7e79d..425b2e14 100644
+--- a/js/missions/durgavati.js
++++ b/js/missions/durgavati.js
+@@ -236,7 +236,7 @@ export const narrai = {
+     if (own.length < 6) return done('men', 'defeat');
+   },
+ 
+-  rings: (g) => (g.task.sign ? (g.task.rout ? [{ x: MOUTH.x, y: MOUTH.y, r: 5, name: 'Mouth of the gorge' }] : []) : [{ x: SIGN.x, y: SIGN.y, r: 4, name: 'Here the sign is given' }]),
++  rings: (g) => (g.task.sign ? (g.task.rout ? [{ x: MOUTH.x, y: MOUTH.y, r: 5, name: 'Mouth of the gorge' }] : ((l) => (l.length && !g.task.held ? [{ x: l.reduce((s, u) => s + u.x, 0) / l.length, y: l.reduce((s, u) => s + u.y, 0) / l.length, r: 6, bad: true }] : []))(mine(g, 1, 'mughalhorse').filter((u) => !u.fled && u.troop >= 0))) : [{ x: SIGN.x, y: SIGN.y, r: 4, name: 'Here the sign is given' }]),
+ 
+   tasks(g) {
+     const T = g.task, out = [], riders = mine(g, 1, 'mughalhorse').filter((u) => !u.fled && u.troop >= 0), left = Math.max(0, GUNS[g.difficulty] - g.time), R = mine(g, 0, 'durgavati')[0];
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index 35394c39..5a5b4efd 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -459,10 +459,16 @@ export const dewair = {
+     if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && T.wave === TROOPS.length && (!soldiers(g, 1).some((u) => u.at === 4) || (g.time > T.hold && !foes.some((u) => u.at === 4 && !u.lastHit && g.time < T.hold + 60) && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
+   },
+ 
++  rings(g) { // the beacon to be reached next, and a rider who carries the warning
++    const T = g.task, q = T.posts.find((p) => !p.taken), b = q && g.byId.get(q.fire), r = soldiers(g, 1).find((u) => u.news);
++    return [...(b && !T.hold ? [{ x: b.x, y: b.y, r: 3, bad: true, name: 'Beacon' }] : []), ...(r ? [{ x: r.x, y: r.y, r: 2, bad: true, name: 'Rider' }] : [])];
++  },
++
+   tasks(g) {
+     const T = g.task, k = T.posts.findIndex((p) => !p.taken), p = T.posts[k], foes = soldiers(g, 1), rider = foes.some((u) => u.news), out = [{ text: `Posts taken: ${T.at} of 4`, bar: T.at / 4 }];
+     if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of ${TROOPS.length} have come`); }
+     if (T.late && !T.hold) out.unshift({ text: `The whole valley is warned in ${clock(Math.max(0, (T.mark || 0) + IDLE - g.time))}`, bad: true });
++    if (p && !T.hold) out.unshift(`Take post ${k + 1}. Send riders to its beacon first`);
+     if (rider) out.unshift('Catch the rider before he warns the next post');
+     const lit = T.posts.findIndex((q, n) => !q.taken && q.light > 0 && !g.byId.get(q.fire).lit);
+     if (lit >= 0) out.unshift({ text: `They are lighting the beacon of post ${lit + 1}`, bar: T.posts[lit].light / (LIGHT[g.difficulty] || 10), bad: true });
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index 6a521520..60ea70c7 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -140,6 +140,8 @@ export const chittor = {
+     if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS) g.over = 'victory';
+   },
+ 
++  rings: (g) => RAMPART.filter(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }).slice(0, 6).map(([x, y]) => ({ x: O + x + 0.5, y: O + y + 0.5, r: 1.5, bad: true })), // where the wall stands open
++
+   tasks(g) {
+     const T = g.task, S = sun(g, DAY, NIGHT), J = mine(g, 0, 'jaimal')[0], P = mine(g, 0, 'patta')[0], gaps = RAMPART.filter(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }).length;
+     const out = [{ text: S.dark ? `Night ${S.n + 1} of ${NIGHTS}: mend the wall. Morning in ${clock(S.left)}` : `Day ${S.n + 1}: hold the gaps. Night in ${clock(S.left)}`, bar: g.time / ((DAY + NIGHT) * NIGHTS) }];
+@@ -404,7 +406,7 @@ export const lasthunt = {
+     for (const u of foes) if (!u.order) { const v = own.filter((q) => far(q, u) < 12).sort((a, b) => far(a, u) - far(b, u))[0] || (foes.length < 4 && own.sort((a, b) => far(a, u) - far(b, u))[0]); if (v) g.cmdAttack([u], v); else if (far(u, U) > 5) g.cmdMove([u], U.x + (u.id % 5) - 2, U.y + (u.id % 3) - 1, true); else { const w = own.sort((a, b) => far(a, u) - far(b, u))[0]; if (w) g.cmdMove([u], w.x, w.y, true); } } // nobody waits in the town for ever: they look for the Maharana
+     if (T.rally >= RALLY.length && few && g.time > T.rallyAt + 5) { for (const u of foes) u.fled = true; g.over = 'victory'; }
+   },
+-  rings: (g) => (g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : []),
++  rings: (g) => (g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : g.task.home ? HOLDS.filter((h, k) => !g.task.posts[k].taken).map((h) => ({ ...spot(...h.at), r: 6, bad: true })) : []), // the posts that are still theirs
+   acts(g) {
+     const T = g.task; if (T.home || T.move || !g.byId.get(T.camp)) return [];
+     return [5, 1].map((d) => (T.at + d) % 6).map((n) => ({ key: 'to' + n, label: `Move camp: ${GLADES[n].name}` }));
+diff --git a/js/missions/samudragupta_far.js b/js/missions/samudragupta_far.js
+index 5238a505..b8de0a81 100644
+--- a/js/missions/samudragupta_far.js
++++ b/js/missions/samudragupta_far.js
+@@ -217,6 +217,8 @@ export const kanchi = {
+     if (key === 'keep') { T.k[k] = 4; T.when[k] = g.time + 26; const us = [...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 3, 5, 5), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 5, 6, 6), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7, 5, 5)]; tough(us, 1.5); for (const u of mine(g, 1)) if (u.k === k && !u.def.hero) leave(g, u); say(g, `King ${q.name} is led to the camp in chains. His gold has paid for sixteen men.`); ping(g, CAMP); }
+   },
+ 
++  rings: (g) => mine(g, 1).filter((u) => u.def.hero && !u.fled).filter((u) => (g.task.coast ? u.coast : LORDS.some((q, i) => q.type === u.type && !(g.task.k[i] >= 2)))).map((u) => ({ x: u.x, y: u.y, r: 2.5, bad: true, name: 'Take alive' })), // the kings the tasks name
++
+   tasks(g) {
+     const T = g.task, left = RAIN[g.difficulty] - g.time, k = T.k.indexOf(2), out = [{ text: `The rains come in ${clock(Math.max(0, left))}`, bad: left < 90 }];
+     if (k >= 0) out.push({ text: `Decide about King ${LORDS[k].name}: ${clock(Math.max(0, T.when[k] + ASK - g.time))}`, bad: true }, 'If nobody decides, he stays a prisoner');
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 1de5712e..7c15303e 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -110,7 +110,7 @@ export const khatoli = {
+     if (T.caught && g.time > T.caught + 6) return done('won', 'victory');
+   },
+ 
+-  rings: (g) => { const S = mine(g, 0, 'sanga')[0]; return S && g.task.lost ? [{ x: S.x, y: S.y, r: SEEN }] : []; },
++  rings: (g) => { const S = mine(g, 0, 'sanga')[0]; const P = g.task.won && !g.task.caught && mine(g, 1).find((u) => u.lord); return [...(S && g.task.lost ? [{ x: S.x, y: S.y, r: SEEN }] : []), ...(P ? [{ x: P.x, y: P.y, r: 2, bad: true, name: 'The Lodi prince' }] : [])]; },
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], I = mine(g, 1, 'ibrahimlodi')[0], out = [];
+@@ -320,14 +320,15 @@ export const gagron = {
+       const close = own.some((o) => far(o, u) < 9);
+       if (u === M) { if (T.s === 'rest') continue; if (away) { if (far(u, T.post) > 2.5 && (!u.order || u.order.t !== 'move')) g.cmdMove([u], T.post.x, T.post.y, false); } else if (T.s === 'back' && (far(u, MAHMUD) > 6 || !close)) go(u, MAHMUD, 4, false); else if (close) hunt(g, [u]); else go(u, S, 5, true); continue; }
+       if (T.s === 'rest') continue;
+-      if (u.gujarat) { if (T.khan ? close && far(u, M) < 14 : close) hunt(g, [u]); else if (T.khan) go(u, M, 5, true); else if (g.time > T.t0 + 30) go(u, own.reduce((b, o) => (far(o, u) < far(b, u) ? o : b)), 3, true); continue; } // they wait a little, as their general wanted
++      const rides = T.khan && g.time > T.khan + 150; // nobody comes at them: they do not stand by the Sultan for ever
++      if (u.gujarat) { if (T.khan && !rides ? close && far(u, M) < 14 : close) hunt(g, [u]); else if (T.khan) go(u, rides ? S : M, 5, true); else if (g.time > T.t0 + 30) go(u, own.reduce((b, o) => (far(o, u) < far(b, u) ? o : b)), 3, true); continue; } // they wait a little, as their general wanted
+       if (u.guard && !away && far(u, M) > 7 && !close) { go(u, M, 3, true); continue; }
+       if (close) hunt(g, [u]); else if (u.guard && T.s === 'back') go(u, M, 4, true); else if (away && u.host) { u.fled = true; u.order = null; } else if (!u.line || g.time > T.t0 + 22) go(u, S, 4, true);
+     }
+     for (const u of mine(g, 1)) if (u.fled && u !== M) { if (u.y - O > 106 || far(u, spot(66, 112)) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], O + 66, O + 110, false); }
+   },
+ 
+-  rings: (g) => { const M = mine(g, 1, 'mahmudkhalji')[0]; return g.task.s === 'alone' && M ? [{ x: M.x, y: M.y, r: RING }] : []; },
++  rings: (g) => { const M = mine(g, 1, 'mahmudkhalji')[0], T = g.task; if (T.s === 'alone') return M ? [{ x: M.x, y: M.y, r: RING }] : []; const men = T.s === 'back' && !T.pause || T.s === 'last' ? mine(g, 1).filter((u) => !u.fled && (T.s === 'last' ? u.guard : T.khan ? u.gujarat : u.host)) : []; return men.length ? [{ x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length, r: 5, bad: true }] : []; }, // where those stand whom the task names
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], M = mine(g, 1, 'mahmudkhalji')[0], n = mine(g, 1).filter((u) => u.guard && !u.fled).length, out = [], fresh = Math.min(1, g.time / RESTED);
+@@ -556,8 +557,15 @@ export const khanwa = {
+     if (T.won && g.time > T.won + 7) return done('won', 'victory');
+   },
+ 
++  rings(g) { // where to go next
++    const T = g.task; if (T.won) return [];
++    if (!T.wings.some((w) => w.broken)) return WINGS.map((q) => ({ x: q.at.x, y: q.at.y, r: 5, bad: true, name: `His ${q.name} wing` }));
++    const men = mine(g, 1).filter((u) => !u.fled && (T.guns ? u.gun : u.house)); return men.length ? [{ x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length, r: 6, bad: true, name: T.guns ? 'The guns' : 'Padshah Babur’s tents' }] : [];
++  },
++
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], A = mine(g, 0, 'ajja')[0], out = [];
++    if (!T.won && T.guns) out.push(T.wings.some((w) => w.broken) ? 'Go round where the wing stood, and take the guns from behind' : 'Break one of his two wings. Do not ride at the guns from the front');
+     T.wings.forEach((w, k) => out.push(w.broken ? `His ${WINGS[k].name} wing is broken` : `His ${WINGS[k].name} wing: ${w.left} ${w.left === 1 ? 'man' : 'men'}`)); if (T.tent) out.push({ text: T.won ? 'Padshah Babur’s household troops are beaten' : `Padshah Babur’s household troops: ${T.lines ? soldiers(g, 1).filter((u) => u.house).length : 'drawing up'}`, bad: !T.won });
+     if (T.guns) out.push({ text: `Guns still firing: ${T.guns} of ${GUNS.length}${T.guns && T.wings.some((w) => w.broken) ? '. Take them from behind' : ''}`, bad: T.guns > 0 });
+     if (T.struck) out.push({ text: `The army keeps heart for ${clock(T.left)}`, bad: T.left < 60 }, `Keep Raj Rana Ajja safe${health(A)}`); else out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 9227f333..3221d118 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -80,11 +80,16 @@ function thin(g, units, share, keep) { // every kind for itself, evenly along th
+ 
+ // More of the enemy: of the men in `came` some get a comrade beside them, who has the same orders, the same party, everything the battle has written on the first.
+ const OWN = new Set(['id', 'x', 'y', 'px', 'py', 'path', 'pathI', 'goal', 'swing', 'carry', 'cooldown', 'scanT', 'repathT', 'lastHit', 'anim', 'animT', 'tx', 'ty', 'sx', 'sy', 'z', 'wx', 'wy', 'dead']);
+-function swell(g, came, times) {
+-  const V = g.task.village; if (!(times > 1)) return;
++// A man who is one of a kind gets none: he stands for himself in the battle's notes (by his number), has a name, leads, carries a letter, or is an engine. A twin of him would stand about with nobody's orders, or bar the path to the first one.
++const numbers = (o, out = new Set()) => { if (typeof o === 'number') out.add(o); else if (o && typeof o === 'object') for (const k in o) numbers(o[k], out); return out; };
++export function swell(g, came, times) {
++  const V = g.task.village; if (!(times > 1) || !came.length) return;
++  const noted = new Set(); for (const k in g.task) if (k !== 'village') numbers(g.task[k], noted); // not the village's own notes: its counters are numbers of the newest men
+   for (const u of came) {
+     if (u.owner !== 1 || u.dead || u.fled || u.def.hero || u.def.unarmed) continue;
+-    for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) {
++    V.more = (V.more || 0) + times - 1; // the extra man is still to come: the next ordinary one gets him
++    if (noted.has(u.id) || u.name || u.lord || u.machine || u.def.cls === 'gun' || (u.rider && typeof u.rider === 'object')) continue;
++    for (; V.more >= 1; V.more--) {
+       const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) continue;
+       for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
+       if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
+diff --git a/tools/tests/no_end.mjs b/tools/tests/no_end.mjs
+new file mode 100644
+index 00000000..5dff0672
+--- /dev/null
++++ b/tools/tests/no_end.mjs
+@@ -0,0 +1,31 @@
++// node tools/tests/no_end.mjs <battle> [mode ...]: does a match end when the player stops playing it through? Standard, seed 1.
++// stop25: the practice player until minute 25, then not one order. defend: he builds and trains until the battle begins, then not one order.
++// bare: he builds and trains; a minute after the battle has begun every soldier but the leaders is gone: villagers are left.
++// A match with NO END is printed with what is left of both sides, the tasks at the top and the last words spoken. LIMIT=<seconds> (default 3600).
++import { readdirSync } from 'node:fs';
++import { Game } from '../../js/game.js';
++import { summon, find } from '../../js/campaigns.js';
++const [id, ...asked] = process.argv.slice(2), modes = asked.length ? asked : ['stop25', 'defend', 'bare'], LIMIT = +(process.env.LIMIT || 3600);
++await summon(id); const legend = find(id).campaign.id;
++let robot = null; for (const f of [`${legend}_play.mjs`, ...readdirSync(new URL('.', import.meta.url)).filter((q) => q.endsWith('_play.mjs') && q !== 'village_play.mjs' && q !== 'levels_play.mjs')]) { try { const m = await import(`./${f}`); if (m.PLAY && m.PLAY[id]) { robot = m; break; } } catch (e) {} }
++if (!robot) { console.log(`${id} -: no practice player`); process.exit(0); }
++const men = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 0);
++for (const mode of modes) {
++  const g = new Game({ seed: 1, difficulty: 'standard', mission: id }), log = []; let n = 0, began = null, bare = false;
++  const village = !!g.task.village;
++  try {
++    while (!g.over && g.time < LIMIT) {
++      g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
++      const t0 = g.task.village ? g.task.village.t0 : 0; if (began === null && t0 !== null) began = g.time;
++      const plays = mode === 'stop25' ? g.time < 1500 : began === null;
++      if (++n % 45 === 0 && plays) robot.PLAY[id](g, robot.GOOD[id][0], robot.men ? robot.men(g, 0) : men(g));
++      if (plays && g.task.village && t0 === null && g.time > 370) g.mission.act(g, 'village');
++      if (mode === 'bare' && !bare && began !== null && g.time > began + 60) { bare = true; for (const u of men(g)) if (u.type !== 'villager' && !u.def.hero) g.kill(u, 1); }
++    }
++    console.log(`${id} ${mode}${village ? '' : ' (no village)'}: ${g.over || 'NO END'} ${g.task.end || ''} ${(g.time / 60).toFixed(1)} min`);
++    if (!g.over) {
++      const count = (o) => Object.entries(g.ents.reduce((c, e) => { if (e.kind === 'unit' && !e.dead && !e.fled && e.owner === o) c[e.type] = (c[e.type] || 0) + 1; return c; }, {})).map(([k, v]) => `${k} ${v}`).join(', ');
++      console.log(`    yours: ${count(0)}\n    theirs: ${count(1)}\n    tasks: ${g.mission.tasks(g).map((q) => q.text || q).join(' | ')}\n    said: ${log.slice(-4).join(' / ')}`);
++    }
++  } catch (e) { console.log(`${id} ${mode}: CRASH ${e.stack.split('\n').slice(0, 4).join(' ')}`); }
++}
+diff --git a/tools/tests/swell.mjs b/tools/tests/swell.mjs
+new file mode 100644
+index 00000000..2756436b
+--- /dev/null
++++ b/tools/tests/swell.mjs
+@@ -0,0 +1,17 @@
++// node tools/tests/swell.mjs: the village layer gives the enemy more men, but never a twin of one who is one of a kind (js/missions/village.js, swell).
++import { Game } from '../../js/game.js';
++import { summon } from '../../js/campaigns.js';
++import { put } from '../../js/missions/kit.js';
++import { swell } from '../../js/missions/village.js';
++await summon('ranthambore');
++const g = new Game({ seed: 1, difficulty: 'hard', mission: 'ranthambore' }), at = g.map.starts[1];
++const one = (type) => put(g, type, 1, at.x, at.y)[0];
++const kinds = { noted: one('spearman'), listed: one('archer'), named: one('spearman'), leader: one('horseman'), rider: one('horseman'), engine: one('stonethrower'), plain: one('swordsman') };
++kinds.named.name = 'Somebody'; kinds.leader.lord = 1; kinds.rider.rider = { to: 1 };
++g.task.probe = { id: kinds.noted.id }; g.task.sent = [kinds.listed.id]; g.task.village.last = kinds.plain.id; // the village's own counter does not single a man out
++const before = new Set(g.ents.map((e) => e.id)); g.task.village.more = 0;
++swell(g, Object.values(kinds), 2);
++const made = g.ents.filter((e) => !before.has(e.id));
++const bad = made.filter((e) => e.type !== 'swordsman');
++if (bad.length || !made.length) { console.log('FAIL', made.map((e) => e.type)); process.exit(1); }
++console.log(`ok: ${made.length} extra men, all beside the ordinary one`);

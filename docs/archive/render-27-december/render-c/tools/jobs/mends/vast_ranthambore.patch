@@ -1,0 +1,12 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index 20b11daf..7e492bc0 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -69,6 +69,7 @@ export const ranthambore = {
+     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Their machines come one by one, fast in the valley and slowly on the steep path. Meet them on the path.'); ping(g, WAY[5]); }
+ 
+     // the machines. s: 0 not yet, 1 on the way, 2 in its place before the gate, 3 at the bend, 4 burning, 5 burnt out
++    for (const u of mine(g, 1)) if (u.machine && u.id !== T.mach[u.mach]?.id) leave(g, u); // there are three machines: a copy made where the enemy gets more men would only stand in the path and bar it
+     T.mach.forEach((m, k) => {
+       if (!m.s && g.time > START[k]) {
+         m.s = 1; const M = put(g, 'stonethrower', 1, O + 73, O + 74)[0]; M.mach = k; M.machine = M.firm = 1; m.id = M.id; m.leg = 1;

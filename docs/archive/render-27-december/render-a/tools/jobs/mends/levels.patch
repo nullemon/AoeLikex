@@ -1,0 +1,42 @@
+diff --git a/js/ai.js b/js/ai.js
+index 057e11d7..bb623e79 100644
+--- a/js/ai.js
++++ b/js/ai.js
+@@ -59,7 +59,13 @@ export class AI {
+   get final() { return !this.g.mission && this.g.time > this.cfg.last && !this.g.wonderOf(this.owner); }
+   get soft() { return !this.g.mission && this.cfg.soft && this.g.time < this.cfg.soft.until && !this.target() ? this.cfg.soft : null; }
+   // Single Player, Easy and Medium (tire in js/rivals.js): it no longer makes good what it loses, against a small kingdom from a certain time on, or once its hall has fallen (hall 2; until a quarter of an hour after `last`).
+-  get tired() { return !!this.cfg.tire && ((this.hall === 2 && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < 70 && this.g.players[0].pop > 9)); }
++  // finish (js/rivals.js): from then on a player with almost no soldiers is not spared any longer.
++  get weak() {
++    const f = this.cfg.finish, g = this.g; if (!f || !g.rules || g.time < f.from) return false;
++    if (!this.seenWeak || g.time - this.seenWeak.at > 5) this.seenWeak = { at: g.time, yes: g.ents.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length < f.men };
++    return this.seenWeak.yes;
++  }
++  get tired() { return !this.weak && !!this.cfg.tire && ((this.hall === 2 && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < 70 && this.g.players[0].pop > 9)); }
+   // Medium in Single Player: against a player whose kingdom has grown well (more than 40 people) it keeps so many more men in the first twenty minutes, and more of them come on a visit. A newcomer never notices.
+   answers(part) { return this.cfg.follow ? Math.max(0, Math.round((this.g.players[0].pop - 40) * part)) : 0; }
+   get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
+@@ -341,7 +347,7 @@ export class AI {
+     const toward = (k) => (g.map.land.way ? onWay(g.map.land, me, k, this.foe) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
+ 
+     // a few stragglers do not hold up the next wave, and an enemy without soldiers is not given time to recover
+-    const mild = g.time < (cfg.mercy || 0) && !this.target(), final = this.final;
++    const mild = g.time < (cfg.mercy || 0) && !this.target() && !this.weak, final = this.final;
+     const beaten = !cfg.mercy && g.time > 700 && !Object.values(this.known).some((k) => k !== 'villager'), p = g.players[me];
+     // elephants take the room of three: with the kingdom full, half the number is a whole army
+     const full = p.pop >= this.people - 3 ? Math.ceil(this.wave * 0.5) : this.wave;
+diff --git a/js/rivals.js b/js/rivals.js
+index d51db224..493195ae 100644
+--- a/js/rivals.js
++++ b/js/rivals.js
+@@ -38,7 +38,8 @@ const HOW = {
+ // half hour, and it wants an end only after an hour. tire: from then on, against a player with 10 to 69 people, it raises nobody in the place of its dead, mends nothing and builds only
+ // what it needs, on Easy too: or a slow player would run against its towers for ever (js/ai.js tired). If the match is still open after the hour it grows again and comes with all it has. follow: from that second on it is no larger than this part of the player's people (the whole of it once the player
+ // has 140), but always `least`; pace: seconds between two soldiers against a player of up to 40 people, fewer against a larger one: it grows as the player does, up to the limit. Whoever does nothing is still beaten.
+-const CALM = { easy: { tire: 1800, shy: 8 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 600, age3: 1320, age4: 2400, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
++// Hard: it grows with the player too (follow), a little behind him: somebody good beats it, somebody ordinary now and then. finish: from then on a player with fewer soldiers than that is spared no longer.
++const CALM = { easy: { tire: 1800, shy: 8 }, standard: { follow: { from: 600, part: 0.93, least: 35, pace: 14 }, wonder: 4200, mercy: 1600, late: 1800, tire: 2700, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 135, waveMax: 20, waveLate: 32, finish: { from: 1200, men: 9 }, spare: 6, age2: 600, age3: 1320, age4: 2400, gains: 900, gainRest: 170, villagers: 18, pack: 12 }, hard: { follow: { from: 480, part: 0.8, least: 44, pace: 10 } } };
+ // How large its kingdom becomes where the people limit was chosen (rules.limit): the part of the limit it fills in the end, villagers beyond its usual number, soldiers it keeps beyond a wave.
+ // On Medium it grows on for half an hour: from half of the limit, a hundredth part more in every minute.
+ const FILL = { easy: [0.34, 0, 4, 0, 0.34], standard: [0.32, 0.03, 8, 0.012, 0.88], hard: [0.96, 0.10, 99, 0, 0.96] };

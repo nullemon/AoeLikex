@@ -1,0 +1,11 @@
+diff --git a/css/campmap.css b/css/campmap.css
+index 805f89d1..ace23768 100644
+--- a/css/campmap.css
++++ b/css/campmap.css
+@@ -78,3 +78,6 @@ button.cm-legend > span::after { content: ''; position: absolute; inset: calc(va
+ @media (hover: hover) { .cm-legend.soon:hover b { color: var(--ochre); } .cm-ring:hover { opacity: .85; } }
+ @keyframes cm-in { from { opacity: 0; } }
+ @media (prefers-reduced-motion: reduce) { .campmap, .campmap *, .view.cm-near > .court { transition: none !important; animation: none !important; } }
++/* The room of the button for the voice is kept while there is none, so that Begin does not jump when the reading starts. */
++.cm-near .order:not(.left):not(:has(.teller))::after { content: ''; flex: none; height: max(40px, calc(var(--u) * 20 * 1.1 + 12px)); }
++@media (max-width: 1500px) { .cm-near .order:not(.left):not(:has(.teller))::after { height: 40px; } }
