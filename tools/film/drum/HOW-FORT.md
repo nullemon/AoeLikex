@@ -9,3 +9,4 @@
 - `ring()`: for each direction the rock's edge, the height of the cliff (4 to 38 m), its bays and spurs, how far the slope runs out. `hill()`: slope with gullies, ledges of the same layers, the road cut into it. `WAY`: the bends of the road. `OUTER`: the line of the outer wall; it crosses the road once, at the lowest gate.
 - Keep grass and trees of `ground.py` 325 m away from the middle (at scale 1.15): the hill has its own.
 - No temples: palace, houses with flat or tiled roofs, a stepped tank.
+- Measured (scene 11, 4 processor cores): 53 to 70 s a picture at 640 wide and 24 samples, 592 to 723 s at 1920 and 72 samples (before a minute of needless work was taken out of every picture); renderer alone 3.5 GB, whole program 11.9 GB of ordinary memory, steady over twelve pictures. If a machine has less, draw in shorter rows.

@@ -16,9 +16,11 @@ from scipy.spatial import cKDTree
 import common
 from skin import NT
 sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
+_T={}
 def noise(x,y,s,k=0):
     """soft noise, 0 to 1, spots about s metres wide; the same at the same place for ever"""
-    T=np.random.default_rng(1000+k).random((256,256)); x,y=np.asarray(x,float)/s+37.3*k,np.asarray(y,float)/s-11.7*k; i,j=np.floor(x).astype(int),np.floor(y).astype(int); u,v=x-i,y-j; u,v=u*u*(3-2*u),v*v*(3-2*v); g=lambda a,b: T[(i+a)&255,(j+b)&255]; return (g(0,0)*(1-u)+g(1,0)*u)*(1-v)+(g(0,1)*(1-u)+g(1,1)*u)*v
+    if k not in _T: _T[k]=np.random.default_rng(1000+k).random((256,256))
+    T=_T[k]; x,y=np.asarray(x,float)/s+37.3*k,np.asarray(y,float)/s-11.7*k; i,j=np.floor(x).astype(int),np.floor(y).astype(int); u,v=x-i,y-j; u,v=u*u*(3-2*u),v*v*(3-2*v); g=lambda a,b: T[(i+a)&255,(j+b)&255]; return (g(0,0)*(1-u)+g(1,0)*u)*(1-v)+(g(0,1)*(1-u)+g(1,1)*u)*v
 def rough(x,y,s,k=0,n=4): 
     a=0;w=0
     for i in range(n): a=a+noise(x,y,s/2**i,k+i)*.55**i; w+=.55**i

@@ -120,6 +120,11 @@ def finish(a,b,ln,fs,focus,w,spp,out,seed,expo,look='AgX - Medium High Contrast'
     c=sc.cycles; c.seed=seed; c.max_bounces=6; c.transparent_max_bounces=24; c.sample_clamp_indirect=4; c.sample_clamp_direct=clamp; c.denoising_prefilter='ACCURATE'; sc.view_settings.look=look; sc.view_settings.exposure=expo; sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out)
     if os.environ.get('STATS'): bpy.app.handlers.render_stats.append(lambda *a: print('STATS',a[0] if isinstance(a[0],str) else a,flush=True))
     bpy.ops.render.render(write_still=True)
+def tidy():
+    """gives the memory of the finished picture back, so that a long row of pictures does not grow"""
+    import gc; common.reset(); gc.collect()
+    try: import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except OSError: pass
 def peak():
     try: import resource; return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1048576,1)
     except ImportError: return '?'      # Windows
@@ -129,4 +134,4 @@ def film(draw):
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time()
         if os.path.exists(o): continue
-        draw(i/24,w,spp,o+'.part.png',i+500,float(os.environ.get('STRANDS',1))); os.replace(o+'.part.png',o); print('PICTURE',i,'seconds',round(time.time()-t0),'most memory',peak(),'GB',flush=True)
+        draw(i/24,w,spp,o+'.part.png',i+500,float(os.environ.get('STRANDS',1))); os.replace(o+'.part.png',o); tidy(); print('PICTURE',i,'seconds',round(time.time()-t0),'most memory',peak(),'GB',flush=True)

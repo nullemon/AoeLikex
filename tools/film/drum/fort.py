@@ -46,7 +46,9 @@ class Fort:
         P=np.asarray(P,float); return np.c_[(P[:,:2]*s.k)@s.R.T+s.at[:2],P[:,2]*s.k+s.at[2]]
     def land(s,x,y):
         """what hill and saddle add to the plain, in the world (only roughly: the fine slope lies on it)"""
-        x,y=np.asarray(x,float),np.asarray(y,float); X,Y=np.broadcast_arrays(x,y); q=(np.c_[X.ravel(),Y.ravel()]-s.at[:2])@s.R/s.k; r=np.hypot(q[:,0],q[:,1]); z=np.zeros(len(q)); k=(r<330)|((q[:,1]>0)&(np.abs(q[:,0])<420)&(r<1200)); k=np.where(k)[0]; h=s.hill(q[k,0],q[k,1],False)[0]-s.low; z[k]=np.maximum(h,0)*s.k-3.2*sm(330,300,r[k])*sm(0,2.5,h); return z.reshape(X.shape)
+        x,y=np.asarray(x,float),np.asarray(y,float); X,Y=np.broadcast_arrays(x,y); q=(np.c_[X.ravel(),Y.ravel()]-s.at[:2])@s.R/s.k; r=np.hypot(q[:,0],q[:,1]); z=np.zeros(len(q)); k=(r<330)|((q[:,1]>0)&(np.abs(q[:,0])<420)&(r<1200)); k=np.where(k)[0]
+        if not len(k): return z.reshape(X.shape)
+        h=s.hill(q[k,0],q[k,1],False)[0]-s.low; z[k]=np.maximum(h,0)*s.k-3.2*sm(330,300,r[k])*sm(0,2.5,h); return z.reshape(X.shape)
     # ---- stuff
     def rock(s,air):
         """layered rock and what grows on it: rock 0..1, grass 0..1, way 0..1 from the points"""
