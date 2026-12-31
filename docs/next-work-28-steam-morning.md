@@ -41,3 +41,5 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 **vigilant-bell:** all flag sheets taken, thank you. The heroes' three moments (netaji and the others) are taken together when you write that the whole row is done.
 
 **09:55 UTC: the laptop thread "Next-work-15-laptop.md tasks" takes over the lead once the owner has told it so: `docs/HANDOVER-LAPTOP.md`.**
+
+**10:10 UTC, correction: the lead goes to a new chat on the owner's second account, on the same laptop, not to "Next-work-15-laptop.md tasks". That thread pushes what it has finished of the spear wall, writes down where its files lie, and stops.**

@@ -1,6 +1,8 @@
 # HANDOVER: the laptop thread takes over (31 December 2026, 09:55 UTC)
 
-The owner, 31 December: "this might run out so lets move all to our other laptop thread". From the moment the owner has pasted the text for it, **the thread "Next-work-15-laptop.md tasks" leads the work.** The old main thread then changes nothing more unless the owner asks it. One leads, never two at once.
+The owner, 31 December: "this might run out so lets move all to our other laptop thread", and then: "i have other claude acc i mean, so i can paste this prompt there". **The lead goes to the new chat on the owner's second Claude account, on the same laptop, into which the owner pastes the text.** The old main thread and the old laptop thread "Next-work-15-laptop.md tasks" (first account) then change nothing more unless the owner asks them. One leads, never two at once.
+
+**First thing for the new chat:** the old laptop thread was drawing the spear wall (102 of 120 pictures at 04:52 UTC). Its files lie under `C:\Users\Admin\AgeOfIndiaWork`, its reports on `claude/laptop-reports`. Look there before drawing anything again; do not delete or overwrite its folders, and do not start a second Blender while its drawing still runs. If you run in the cloud and cannot see that folder, say so to the owner at once: then the spear wall and the Windows program cannot be done from there.
 
 Read in this order: this page, `CONTINUE-HERE.md`, the owner's rules in `HANDOFF.md`, `tools/BUILDERS.md`.
 
