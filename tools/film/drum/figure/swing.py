@@ -23,6 +23,12 @@ _S=[(-9,H1,H1,_sp(IN1)),(H1,2.88,H1,_sp(OUT1)),(2.88,H2,H2,_sp(IN2)),(H2,99,H2,_
 def right(t):
     for a,b,h,f in _S:
         if t<=b: r=f.x[0],f.x[-1]; q=f(min(r[1],max(r[0],t-h))); return q[:3],float(q[3])
+AHEAD,BEHIND=.030,.032      # the second, great blow: his right lands three quarters of a picture before the beat, his left as much after it
+HIT={'R':(H1,H2-AHEAD),'L':(H1,H2+BEHIND)}
+def second(t): return soft(t,[(-1,0),(2.62,0),(3.45,1),(4.35,1),(5.0,0),(6,0)])
+def higher(o,ph,t,k):
+    """the second time he reaches higher and farther back"""
+    w=second(t)*max(0,min(1,(o[2]-.30)/.55)); return o*np.array([1,1+.10*w,1+k*w]),ph+7*w
 def soft(t,K): a=np.array(K,float); return float(PI(a[:,0],a[:,1])(min(a[-1,0],max(a[0,0],t))))
 LATE=0.      # at the blow his left hand comes a hair later; on the way up it is a good picture behind: a man, not a machine
 def left(t):
@@ -32,7 +38,7 @@ _f=lambda k,d: float(os.environ.get(k,d))
 SIDE=dict(R=_f('SR',0.02),L=_f('SL',0.04)); ROLL=_f('RR',50.5); TOP=_f('TOP',17); OPEN=_f('OPEN',0.4); ELX=_f('EX',0.88); ELY=_f('EY',-0.14); UX=_f('UX',1.6); UY=_f('UY',0.6); INW=_f('INW',-0.08)
 def live(t,s): return np.array([.004*math.sin(t*2.1+s),.005*math.sin(t*1.7+2*s),.007*math.sin(t*2.9+1.3*s)+.004*math.sin(t*4.3+s)])      # he waits, but he lives
 def arm(t,S):
-    s=1 if S=='L' else -1; f=right if S=='R' else left; o,ph=f(t); q=max(0,min(1,(ph+17)/150)); w=max(0,min(1,(o[2]-.02)/.05)); o=o+live(t,s)*w; ph=ph+(2.2*math.sin(t*2.3+s))*w; d=way(ph,S,SIDE[S]-OPEN*q); g=hitp(S)-way(-17,S,SIDE[S])*LEN+o*np.array([s,1,1])+np.array([-s*INW*max(0,min(1,o[2]/.95)),0,0])
+    s=1 if S=='L' else -1; t0=t; t=t+(AHEAD if S=='R' else -BEHIND)*second(t); f=right if S=='R' else left; o,ph=f(t); o,ph=higher(o,ph,t0,.055 if S=='R' else .035); q=max(0,min(1,(ph+17)/150)); w=max(0,min(1,(o[2]-.02)/.05)); o=o+live(t,s)*w; ph=ph+(2.2*math.sin(t*2.3+s))*w; d=way(ph,S,SIDE[S]-OPEN*q); g=hitp(S)-way(-17,S,SIDE[S])*LEN+o*np.array([s,1,1])+np.array([-s*INW*max(0,min(1,o[2]/.95)),0,0])
     lead=f(t+.045)[0]; up=max(0,min(1,lead[2]/.96)); up=up*up*(3-2*up)*.6+up*.4      # shoulder and elbow are a little ahead of the hand
     a=np.array([-s*1.,0.,-.10]);      # like a hammer: the thumb on top, the palms look at each other (the owner's picture)
     e=np.array([s*ELX,ELY,-1.])*(1-up)+np.array([s*UX,UY,-.12])*up; a=Vector(a); dv=Vector(d); a=a-dv*a.dot(dv); a.rotate(Quaternion(dv,math.radians(-s*(ROLL+(TOP-ROLL)*q))))
@@ -43,14 +49,20 @@ def loose(t):
 def body(t,idle,top,hit,after,rest):
     """one line of the body through both blows: idle, gathered at the top, at the blow, just after, at rest"""
     return soft(t,[(-1,idle),(.85,idle),(1.10,idle),(1.62,top),(1.80,top),(2.03,hit),(2.28,after),(2.75,idle),(3.02,idle),(3.60,top*1.06),(3.80,top*1.06),(4.035,hit*1.06),(4.30,after),(4.95,rest),(6,rest)])
+def great(t,top,hit,after):
+    """what the second blow has more than the first: gathered, at the blow (the weight drops into the knees), just after"""
+    return soft(t,[(-1,0),(2.95,0),(3.58,top),(3.80,top),(4.045,hit),(4.30,after),(4.95,0),(6,0)])
+def flesh(t):
+    """belly and chest follow the second blow a picture later and swing out; metres up"""
+    q=t-H2-.030; return 0. if q<=0 else -math.exp(-q/.17)*math.sin(2*math.pi*q/.27)*min(1,q/.02)
 def stance(t):
     br=math.sin(2*math.pi*(t+.55)/3.3)
     return dict(R=arm(t,'R'),L=arm(t,'L'),
-        lean=body(t,10,-11,24,17,5)+(.6+.7*math.exp(-((t-2.68)/.35)**2))*br,
-        turn=body(t,-1,-3.5,1.6,.3,-1)+.8*math.sin(t*1.5),
-        tilt=body(t,0,-1.8,1.4,0,-.6)+.7*math.sin(t*1.25+1),
+        lean=body(t,10,-11,24,17,5)+great(t,-2.0,3.5,1.5)+(.6+.7*math.exp(-((t-2.68)/.35)**2))*br,
+        turn=body(t,-1,-3.5,1.6,.3,-1)+great(t,-5.5,6.0,3.2)+.8*math.sin(t*1.5),
+        tilt=body(t,0,-1.8,1.4,0,-.6)+great(t,-2.4,2.2,.8)+.7*math.sin(t*1.25+1),
         nod=soft(t,[(-1,14),(1.10,14),(1.62,17),(1.80,17),(2.02,6),(2.10,13),(2.45,12),(3.0,13),(3.60,17),(3.80,17),(4.0,4),(4.09,12),(4.32,7),(4.85,-4),(6,-5.5)])-.5*br,
-        sway=(.006*math.sin(t*1.25),body(t,0,.040,-.050,-.028,0)+.003*math.sin(t*1.7),body(t,0,.024,-.060,-.030,0)),      # hips: back and up on the toes while he gathers; forward and down, the knees give, into the blow
+        sway=(.006*math.sin(t*1.25),body(t,0,.040,-.050,-.028,0)+.003*math.sin(t*1.7),body(t,0,.024,-.060,-.030,0)+great(t,.008,-.038,-.016)),      # hips: back and up on the toes while he gathers; forward and down, the knees give, into the blow
         look=soft(t,[(-1,-5),(3,-6),(4.1,-6),(4.8,-8.5),(6,-8.5)]))
 def tip(t,S='R'): return np.array(arm(t,S)['tip'])
 def press(t,S='R'): return max(0.,(RB-.006)-float((tip(t,S)-np.array(d_pose.skinpt(S)))@NR))      # how deep the stick's head stands in the skin

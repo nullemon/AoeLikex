@@ -60,9 +60,9 @@ def face_hair(D,info,M,cfg,seed=1):
     # --- moustache
     m=cfg.get('moustache')
     if m:
-        top=np.interp(ax,[0,.008,.016,.026,.034],[.0135,.0145,.0135,.006,-.004]); bot=np.interp(ax,[0,.012,.024,.034],[.0055,.0058,.0025,-.007]); mk=near*(dy<.04)*sm(top-dz,-.0015,.003)*sm(dz-bot,-.0015,.002)*sm(.036-ax,0,.004)
+        top=np.interp(ax,[0,.008,.016,.026,.034],[.0135,.0145,.0135,.006,-.004]); bot=np.interp(ax,[0,.012,.024,.034],[.0055,.0058,.0025,-.007])-m.get('drop',0)*.35; top=top-m.get('drop',0); mk=near*(dy<.04)*sm(top-dz,-.0015,.003)*sm(dz-bot,-.0015,.002)*sm(.036-ax,0,.004)
         r,n,q=sample(D,mk,m.get('n',3800),rng); a=np.abs(q[:,0]); s=np.where(np.abs(q[:,0])<.0012,rng.choice([-1,1],len(q)),np.sign(q[:,0])); o=sm(a,.0,.03)
-        comb=norm(np.c_[s*(.62+.5*o),-.18+.62*o,-.70+m.get('up',.45)*o])@H.T; ln=np.interp(a,[0,.012,.03],[.015,.022,m.get('len',.034)])*rng.uniform(.65,1.12,len(q))
+        comb=norm(np.c_[s*(.62+.5*o),-.18+m.get('back',.62)*o,-.70+m.get('up',.45)*o])@H.T; ln=np.interp(a,[0,.012,.03],[.015,.022,m.get('len',.034)])*rng.uniform(.65,1.12,len(q))
         Q=grow(r,n,comb,ln,rng,14,.50,.030,.08,clump=22,clumpk=.75,settle=.9,gravity=.10)
         # the twisted ends rise
         t=np.linspace(0,1,14); rise=(t**2.2)[None,:]*(o*ln*m.get('twist',.55))[:,None]; Q=Q+rise[...,None]*(np.array([0,0,1.])@H.T); lay('moust',Q,rng.uniform(.00004,.000062,len(q)),r,grey*(.35+.5*rng.random(len(q))))
