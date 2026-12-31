@@ -1,5 +1,7 @@
 # The Windows program, Version 116 (laptop, 31 December 2026, 01:35 UTC)
 
+**Replaced: the folder below now holds Version 117, see `WINDOWS-117.md`.** The tests on this page were made with 116.
+
 **It works, and it is ready to upload.** The finished folder on the laptop:
 
 `C:\Users\Admin\AgeOfIndiaWork\order28\src\dist\LegendsOfIndia-win`
