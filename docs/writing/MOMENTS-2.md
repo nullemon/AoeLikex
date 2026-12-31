@@ -103,7 +103,7 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 **Weak:** `pattabaz` is unchanged: his shirt was coloured by hand after rendering, and the new pictures would not have matched. Javelin throwers, axemen, robbers and heroes on foot are unchanged. The trodden ground and the giving way are small and hard to see at ordinary size. The glint has one place per man, so with the second kind of blow it can lie beside the blade. In a dense line the men still cover one another.
 
 ## E. The heroes (all heroes and named riders on horse or elephant, 109 sheets)
-*State of 30 December, 18:00 UTC: the best known are finished; the others are added one after the other. A hero without the new pictures moves as before.*
+*State of 31 December, 10:05 UTC: all are finished; the list is in `docs/moments/noflags.md`.*
 
 **The three moments.** *Before (`lift`):* the horse gathers itself on its hind legs, the lance comes down or the sword is raised; the elephant lifts its trunk. *The charge (`rush`):* stretched gallop, lance level; the elephant strides out. *After (`wind`):* the horse stops with its head up, the rider raises the lance again and comes back to his seat; the elephant lowers its trunk. Riders with a bow (Samrat Prithviraj Chauhan; `babur`, `bangash`, `dilerkhan`, `muhammadshah`) do not charge: they have only `wind`, rise in the stirrups and look after the arrow.
 
@@ -111,9 +111,9 @@ The new marks and movements themselves take about 0.4 ms per picture. The slowes
 
 **Files.** The sheets and their entries in `manifest.json`; `tools/blender/moment_pics.py`, `moves_horse.py`, `moves_elephant.py`; scene `tools/blender/moments/heroes.js`; how to make the pictures: `docs/continue/tools/heroes/README.md`. Film: `docs/moments/heroes.mp4` (Maharana Pratap and Chhatrapati Shivaji Maharaj; Rani Naiki Devi and Rani Durgavati; Samrat Ashoka, Samrat Prithviraj Chauhan and Alexander; today, new, new slowly).
 
-**Numbers.** Sheets ×0.99 to ×1.35. The limit of one third is passed by a little in two: `hambirrao` ×1.35, `akbar` ×1.34. `balance.mjs standard ordinary`, seeds 1 and 2: the same matches in every figure of the game. `saves`, `tallgrass`, `bigsiege`, `holes_saved`: all well.
+**Numbers.** Sheets ×0.99 to ×1.36. The limit of one third is passed by a little in 11: `hambirrao` ×1.35, `akbar` ×1.34, `bhamashah` ×1.35, `kelhana` ×1.36, `mangalesha` ×1.34, `shivsingh` ×1.36, `ugrasena` ×1.34, `sangascars` ×1.35, `ajja` ×1.35, `ibrahimlodi` ×1.37, `husainmirza` ×1.35. `balance.mjs standard ordinary`, seeds 1 and 2: the same matches in every figure of the game. `saves`, `tallgrass`, `bigsiege`, `holes_saved`: all well.
 
-**Not tested yet:** the speed of a fight of 200 with the heroes' larger sheets and `greatsheets` (both when the rendering is finished and the machine is quiet); a real phone; a match played by hand. In the running game seven heroes were looked at, in one direction; Alexander also in pictures in two directions.
+**Not tested yet:** the speed of a fight of 200 with the heroes' larger sheets and `greatsheets` (neither has been run since the last heroes were added); a real phone; a match played by hand. In the running game seven heroes were looked at, in one direction; Alexander also in pictures in two directions.
 
 **Weak.** So that the sheets do not grow more, heroes with a sword and heroes on elephants show some old pictures of walking and guard in place of new in-between ones: their beginning and end are less rich than those of the lancers. The elephants' heroes throw and shoot from a distance: the charge is short and ends before they reach the enemy. Heroes on foot, `tiredrider` and `scout` are unchanged. The models of eleven riders are only in the branch `claude/figures-1`; their pictures cannot be made again from this branch alone.
 
