@@ -5,7 +5,7 @@ From far, no blood, no faces, no horse. Same men, coats, sun and smoke as in sce
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, math, time, numpy as np
 from mathutils import Vector, Matrix
-import common, world
+import common, world, meadow
 import scene6a as A
 from scene6a import env, ease, STEP, COL, SUN
 os.environ.setdefault('FADE','1.9'); os.environ.setdefault('SMOKE','60'); N2=11; ORDER=[4,1,6,2,8,3,5,0,9,7,10]; FIRE=[0]+[26.5+.050*ORDER.index(i)+.011*((i*5)%3) for i in range(N2)]
@@ -29,6 +29,10 @@ def shield(m):
     F=[(i*24+j,i*24+(j+1)%24,(i+1)*24+(j+1)%24,(i+1)*24+j) for i in range(4) for j in range(24)]; me.from_pydata(V,[],F); me.materials.append(m); me.shade_smooth(); return me
 def camera(t):
     g=(t-26)/3; return np.array([env('BX',1.30)+.10*g,env('BY',1.75)-.10*g,env('BZ',1.86)+.10*g]),np.array([env('TX',7.0),env('TY',-10.0),env('TZ',1.15)-.45*g]),env('LENS',38)
+def trod(x,y):
+    """trodden where the row stands and where the others came: there the grass is short, else they would not be seen"""
+    if y>-1.0: return .16
+    f=-17.5-.10*x+1.5*math.sin(x*.4); u=min(1.,.16+(-1.0-y)*.45); return u if y>f+3 else max(.24,u*(y-f)/3) if y>f else .24 if y>f-25 else .7
 def draw(t,w,spp,out):
     common.reset(); sc=bpy.context.scene; M=[A.load(k) for k in A.WHO]; muz=[];pans=[]
     def inst(c,X,ci,col=COL): o=bpy.data.objects.new('m',None); o.instance_type='COLLECTION'; o.instance_collection=c; o.matrix_world=X; o['dyek']=1.; o['dye_c'],o['dye_t']=[list(x) for x in col[ci%len(col)]]; common.link(o); return np.array(o.matrix_world)
@@ -50,7 +54,7 @@ def draw(t,w,spp,out):
             thing(sp,Matrix.Translation((x+q1,y+q2,.03))@Matrix.Rotation(a2,4,'Z')@Matrix.Rotation(math.radians(89.3),4,'X'))
             if j%3==0: thing(sh,Matrix.Translation((x+1.1*q2,y+.9*q3,.03))@Matrix.Rotation(.10*q1,4,'X')@Matrix.Rotation(a2,4,'Z'))
     loc,at,lens=camera(t); g=ease((t-27.3)/1.0); fo=np.array([3.0,-1.7,1.5])*(1-g)+np.array([9.,-20,.3])*g; common.camera(tuple(loc),tuple(at),lens,fstop=env('F',4.),focus=tuple(fo)); LC=dict(haze=(.86,.50,.24),top=(.30,.33,.42),sky=env('SKY',.66),dist=env('DIST',75),tufts=46); LC['from']=3.2
-    mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); world.ground(SUN,LC); world.trees(SUN,LC); world.sun(SUN,env('KEY',6.),(1,.60,.29)); common.light('AREA',env('FILL',90),(.86,.88,1),(-1.5,4.2,3.6),(2.5,0,1.3),3.)
+    mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); meadow.meadow(SUN,LC,t,*camera(27.5),trod,nearest=62.); world.sun(SUN,env('KEY',6.),(1,.60,.29)); common.light('AREA',env('FILL',90),(.86,.88,1),(-1.5,4.2,3.6),(2.5,0,1.3),3.)
     old=[(np.array([STEP*i,-1.75,1.5]),23.0+.058*i) for i in range(9)] if t<27.2 else []      # what is left of the first volley
     n=0 if os.environ.get('LITE') else A.smoke(t,old+muz,pans); sc=common.setup((w,round(w*9/16/2)*2),spp,.015); c=sc.cycles; c.max_bounces=7; c.volume_bounces=2; c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return n
 if __name__=='__main__':

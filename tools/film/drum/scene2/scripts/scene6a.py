@@ -6,7 +6,7 @@ MEN=gunner,scarred,... which blends of HERO_TMP; LITE=1 without smoke."""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, json, math, time, numpy as np
 from mathutils import Vector, Matrix
-import common, world, skin
+import common, world, skin, meadow
 from skin import NT
 env=lambda k,d: float(os.environ.get(k,d)); WHO=os.environ.get('MEN','gunner,scarred,elder,youth').split(',')
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(min(1,max(0,x)))
@@ -49,6 +49,7 @@ def flame(p,d,ln,w,e,seed,name):
     l=bpy.data.lights.new(name,'POINT'); l.energy=e*w*w*env('FLASH',9000); l.color=(1,.60,.27); l.shadow_soft_size=.08; q=common.link(bpy.data.objects.new(name,l)); q.location=tuple(np.array(p)+np.array(d)*ln*.4)
 def camera(t):
     g=(t-22)/4; return np.array([env('CX',-1.75)+.42*g,env('CY',-1.30)+.05*g,env('CZ',1.52)]),np.array([env('AX',2.6)+.42*g,env('AY',-.80),env('AZ',1.74)]),env('LENS',40)
+def fixed(): a,b,l=camera(24.); return a,b,l
 def draw(t,w,spp,out):
     common.reset(); sc=bpy.context.scene; M=[load(k) for k in WHO]; muz=[];pans=[]
     def man(k,loc,rz,sz,ci,rec=0.,bob=(0,0)):
@@ -61,7 +62,7 @@ def draw(t,w,spp,out):
     for i in range(1,ROW+1):      # the second row comes up between them: three slow steps, seen above the hips only
         r=np.random.default_rng(90+i); t0=24.15+r.uniform(0,.35); T=1.55; g=min(1,max(0,(t-t0)/T)); s=ease(g)*.35+g*.65; ph=g*3*math.pi; y=2.15-2.10*s+r.uniform(-.1,.1); amp=math.sin(math.pi*min(1,g)) if 0<g<1 else 0; man(i+1,(STEP*(i-.5)+r.uniform(-.08,.08),y,0),r.uniform(-.06,.06),r.uniform(.965,1.035),i+3,0,(.018*math.sin(ph)*amp,-.022*abs(math.sin(ph))*amp))
     loc,at,lens=camera(t); common.camera(tuple(loc),tuple(at),lens,fstop=env('F',3.2),focus=(STEP*1.0,-.1,1.55)); LC=dict(haze=(.86,.50,.24),top=(.30,.33,.42),sky=env('SKY',.66),dist=env('DIST',30),tufts=46); LC['from']=3.2
-    mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); world.ground(SUN,LC); world.trees(SUN,LC); world.sun(SUN,env('KEY',6.),(1,.60,.29)); common.light('AREA',env('FILL',120),(.86,.88,1),(-2.5,-3.2,3.4),(2,0,1.3),3.)
+    mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); meadow.meadow(SUN,LC,t,*fixed(),lambda x,y: .16 if -1.0<y<3.2 and x>-3 else min(1.,.16+(abs(y+1.0) if y<0 else y-3.2)*.55)); world.sun(SUN,env('KEY',6.),(1,.60,.29)); common.light('AREA',env('FILL',120),(.86,.88,1),(-2.5,-3.2,3.4),(2,0,1.3),3.)
     n=0 if os.environ.get('LITE') else smoke(t,muz,pans); sc=common.setup((w,round(w*9/16/2)*2),spp,.015); c=sc.cycles; c.max_bounces=7; c.volume_bounces=int(env('VB',2)); c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.volume_step_rate=env('VS',1.) if hasattr(c,'volume_step_rate') else 1; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return n
 if __name__=='__main__':
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True)
