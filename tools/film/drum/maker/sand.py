@@ -8,7 +8,7 @@ Lengths: the radius of the drum is 1.
 THE END IS EASY TO CHANGE: END is the last camera (el: angle above the skin, d: distance, yaw/pit/rol: turned aside, up, tilted). Only pictures 95 to 143 depend on it. With a picture of scene 1 for `join` the film melts into it; END must then be fitted to the rim of the drum in that picture. With - in its place it ends on our one drum before the night."""
 import sys,os,math,time,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); FPS=24; NAME=(('KANG',.205,.150),('WAY',.205,-.115),('GAMES',.115,-.315)); BLOW=(.2,2.,4.); G=5.; RG=.0027; N=140000
-END=dict(el=.395057,d=3.043278,yaw=-.055061,pit=.139697,rol=.017255,lens=29.); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.,lens=42.)
+END=dict(el=0.137812,d=3.618410,yaw=-0.053284,pit=0.252198,rol=-0.015782,lens=27.5); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.,lens=42.)
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(np.clip(x,0,1))
 # ---- the camera: one move, it creeps nearer and then sinks
 def cam(t):
@@ -163,7 +163,7 @@ def join(src,still,out):
         I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.10)/.55)); J=I
         if S0 is None:
             y=-(np.arange(h)+.5-h/2)/(w*F); up=f[2]+y*u[2]; g=np.interp(up/np.hypot(1,y),[-.02,.03,.12,.35],[0,.35,1,.75])*float(ease((i/FPS-4.5)/.9)); bg=np.repeat((g[:,None]*np.array([.060,.074,.108]))[:,None],w,1); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/500)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m)); Image.fromarray((np.clip(J+(np.random.default_rng(i).random(J.shape)-.5)/255,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i)); continue
-        if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.03,-.01),True).filter(ImageFilter.GaussianBlur(w/320)),float)/255; edge=np.clip(np.minimum(np.arange(w),np.arange(w)[::-1])/(.10*w),0,1); B=S*(1-own[...,None])*edge[None,:,None]      # without its own near drum
+        if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.03,-.01),True).filter(ImageFilter.GaussianBlur(w/320)),float)/255; edge=np.clip(np.minimum(np.arange(w),np.arange(w)[::-1])/(.012*w),0,1); B=S*(1-own[...,None])*edge[None,:,None]      # without its own near drum
         if a>0:
             x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*FE+w/2-.5; py=-(X@uE)/D*w*FE+h/2-.5
             bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='constant') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
