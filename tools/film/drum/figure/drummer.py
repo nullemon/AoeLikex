@@ -37,8 +37,7 @@ def build(C,pose_,gaze=(-.55,-3.,1.50),strands=1.,hit=None):
     # bangle on his right wrist
     br=gun.brass('bangle',True); w0,e0=B['wrist.R'],B['lowerarm02.R']; u=(e0-w0)/np.linalg.norm(e0-w0); p=w0+u*.045; near=X[np.abs((X-p)@u)<.006]; near=near[np.linalg.norm(near-p,axis=1)<.06]; ce=near.mean(0); ax=np.cross(u,[.1,.3,.9]); ax/=np.linalg.norm(ax); ay=np.cross(u,ax); q1=(near-ce)@np.c_[ax,ay]; rr=cloth.ring(cloth.hull(q1),90)*1.10; pts=ce+rr[:,:1]*ax+rr[:,1:]*ay; gun.tube('bangle',np.vstack([pts,pts[:1]]),.0042,br,16)
     wd=gun.wood(); le=gun.leather('griplea',(.09,.035,.018)); [drums.stick(G[S][0],G[S][1],d_pose.LEN,wd,le) for S in 'LR']
-    ms=(drums.copper(),drums.hide(d_pose.DR['r']),gun.cord('drcord',(.44,.34,.22)),le); rot=d_pose.DR['n'].to_track_quat('Z','Y')
-    for i,S in enumerate('LR'): e=drums.drum('drum'+S,d_pose.DR['r'],ms,i+3,dent=hit.get(S,0.) if isinstance(hit,dict) else .010 if hit==S else 0.); e.location=d_pose.skinpt(S)-d_pose.DR['n']*(d_pose.DR['r']*0); e.rotation_mode='QUATERNION'; e.rotation_quaternion=rot
+    import greatdrum; e=greatdrum.great(hit if isinstance(hit,dict) else None,d_pose.DR['r']); e.location=d_pose.skinpt('R'); e.rotation_mode='QUATERNION'; e.rotation_quaternion=Vector((0,0,1)).rotation_difference(d_pose.DR['n'])      # one great drum
     return dict(M=M,B=B,G=G,eye=(at(L['leye'])+at(L['reye']))/2)
 def dustcloud(c,n,rng,r=.30,up=.34):
     """what lay on the skin is thrown up by the blow: specks, dense and low at the edge of the ring, thin above"""

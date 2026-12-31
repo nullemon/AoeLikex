@@ -16,6 +16,10 @@ def fist(P,S,g,s,n,el,lo=0.):
     o=z['g']; w=g-d*float(o[0])-n*float(o[1])-ax*float(o[2]); miss=P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n)
     for f in (2,3,4,5): P.curl(S,f,z['c%d'%f]*(1-lo*{2:0.,3:.02,4:.05,5:.09}[f]),float(z['s%d'%f])*(1 if S=='R' else -1) if 's%d'%f in z else 0)      # lo: how loose the last fingers are
     k=lambda i: P.head(f'finger1-{i}.{S}')
+    if 't' in z:      # the thumb goes round the wood and closes over the first finger (thumb_solve.py)
+        M=np.array([d,n,ax]); dt=float(np.linalg.det(M)); W=lambda q: Vector(M.T@np.asarray(q,float)*dt); r=W(z['t']); q1=Quaternion(r.normalized(),r.length); P.rot('finger1-1.'+S,q1); a=W(z['ta']); a.rotate(q1)
+        for i,bd in ((2,z['tb'][0]),(3,z['tb'][1])): P.rot('finger1-%d.%s'%(i,S),Quaternion(a.normalized(),float(bd)))
+        return w,d,n,miss
     # the thumb lies along the wood towards the stick's head, on the side facing the fingertips; never through between the fingers
     x=s.cross(n)*(1 if S=='R' else -1); at=lambda a,b,c: g+s*a+n*b+x*c
     P.limb('finger1-1.'+S,'finger1-2.'+S,'finger1-3.'+S,at(.062,.010,.022),at(.045,0,.16)); v=P.tail('finger1-3.'+S)-k(3); P.rot('finger1-3.'+S,v.rotation_difference(s*.92+n*.20-x*.30)); return w,d,n,miss
