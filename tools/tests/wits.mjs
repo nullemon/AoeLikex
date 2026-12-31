@@ -6,7 +6,7 @@ function scene(difficulty = 'standard') { // an empty field between the two town
   let at = null, most = 0; for (let y = 14; y < g.map.size - 14; y += 3) for (let x = 14; x < g.map.size - 14; x += 3) { if (far({ x, y }, o) < 45 || far({ x, y }, s) < 25) continue; let n = 0; for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) if (g.map.passable(x + i, y + j)) n++; if (n > most) { most = n; at = { x, y }; } }
   a.lastAttack = 1; a.phase = 'assault'; g.time = 900;
   const men = (type, n, owner, dx, dy) => Array.from({ length: n }, (_, k) => { const u = g.addUnit(type, owner, at.x + dx + k % 4, at.y + dy + (k >> 2)); if (owner) a.attackers.add(u.id); return u; });
-  const army = () => g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && e.type !== 'villager'), think = () => { g.tick(1 / 30); g.time = Math.max(g.time, 900); wits(a, army(), army(), o, s); };
+  const army = () => g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && e.type !== 'villager'), think = () => { g.tick(1 / 30); g.time = Math.max(g.time, 900); a.look(army()); wits(a, army(), army(), o, s); };
   return { g, a, s, o, at, men, army, think, grid: () => g.tick(1 / 30) };
 }
 { const q = scene(), d = { x: Math.sign(q.o.x - q.at.x), y: Math.sign(q.o.y - q.at.y) }, front = q.men('horseman', 3, 1, d.x * 9, d.y * 9), rear = [...q.men('swordsman', 5, 1, -d.x * 2, -d.y * 2), ...q.men('cannon', 1, 1, -d.x * 4, -d.y * 4)]; q.g.cmdMove([...front, ...rear], q.o.x, q.o.y, true); q.think();

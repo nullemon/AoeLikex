@@ -38,3 +38,35 @@ function next(g, u) {
   }
   if (best) u.aim = best.at; return best;
 }
+
+// ------------------------------------------------------------ the computer's scout, open matches
+// Soon after the start somebody of the rival goes to look: first his one spearman, and as soon as a stable stands a scout on his horse. He goes round the other town at a safe distance and wherever people work outside it. What he sees his kingdom knows (look in js/ai.js),
+// and that is where its riders and armies go. He strikes nobody, keeps away from soldiers and towers, and rides home and rests when he has seen all. Asked in every turn of its thinking.
+const ROUND = 9, NEAR = 21, WIDE = 32; // places on one ride round; tiles from the hall, on the first ride and on the second
+export function spy(ai, army, blds, war) {
+  const g = ai.g, me = ai.owner, s = g.map.starts[me], o = g.map.starts[ai.foe]; if (g.time < ai.cfg.spyAt || ai.noSpy || ai.tired) return;
+  let u = g.byId.get(ai.spy); if (u && u.dead) u = null;
+  if (ai.spy && !u) { ai.spy = 0; ai.spyT = g.time + ai.cfg.spyRest * (1 + (ai.fell = (ai.fell || 0) + 1) / 2); } // the longer the more seldom
+  if (!u || !u.def.scouts) { const v = army.find((a) => a.def.scouts); if (v && !(g.time < ai.spyT)) { if (u) g.cmdMove([u], s.x, s.y + 6, false); u = v; ai.spy = u.id; ai.leg = 0; }
+    else if (!v && !war && !(g.time < ai.spyT)) { const b = blds.find((e) => e.built && !e.queue?.length && e.def.trains && g.trains(e).includes('scout')); if (b && g.players[me].res.food > 160) g.cmdTrain(b, 'scout'); } }
+  if (!u && !ai.sent0 && army.length) { ai.sent0 = 1; u = army.find((a) => !a.def.walls && a.def.cls !== 'gun' && a.def.cls !== 'elephant'); if (u) { ai.spy = u.id; ai.leg = 0; } }
+  if (!u) return; const q = u.order;
+  // who could strike him: soldiers he sees, and towers and halls that shoot
+  const foes = []; g.forUnitsNear(u.x, u.y, u.def.los, (v) => { if (g.foe(v.owner, me) && !v.dead && !v.fled && v.def.atk > 0 && v.type !== 'villager' && Math.hypot(v.x - u.x, v.y - u.y) < Math.max(5, v.def.range + 3)) foes.push(v); });
+  for (const b of g.active) if (b.kind === 'building' && b.def.atk && b.built && !b.dead && ai.mem[b.id] && g.foe(b.owner, me) && Math.hypot(b.x - u.x, b.y - u.y) < b.def.range + (b.size || 2) / 2 + 2) foes.push(b);
+  const hit = g.time - (u.lastHit ?? -99) < 1.5; if (q && q.flight && !hit) return;
+  if (foes.length || hit) {
+    const x = foes.length ? foes.reduce((n, e) => n + e.x, 0) / foes.length : o.x, y = foes.length ? foes.reduce((n, e) => n + e.y, 0) / foes.length : o.y, d = Math.hypot(u.x - x, u.y - y) || 1;
+    if (hit || !q || q.auto || Math.hypot(q.x - x, q.y - y) < d + 2) { const p = g.map.nearestPassable(Math.floor(u.x + (u.x - x) / d * 11), Math.floor(u.y + (u.y - y) / d * 11), 8); ai.shy = 7; if (hit && (!u.def.scouts || u.hp < u.maxHp * 0.6)) ai.leg = 99; /* chased on foot, or badly hurt: home */ if (p) { send(g, u, p[0] + 0.5, p[1] + 0.5); if (u.order) u.order.flight = 1; return; } }
+  }
+  if (q && !q.auto && q.t === 'move') return; if (g.time < (ai.spyRest || 0)) return;
+  const leg = ai.leg || 0, foot = !u.def.scouts, dx = u.x - o.x, dy = u.y - o.y, r0 = leg < ROUND ? NEAR : WIDE;
+  if (leg >= (foot ? ROUND : 2 * ROUND)) {
+    const ill = u.hp < u.maxHp * 0.6; ai.leg = 0; if (foot) { ai.spy = 0; g.cmdMove([u], s.x, s.y + 6, false); return; }
+    ai.spyRest = g.time + (ill ? 120 : 60); const k = ill ? 0.06 : 0.2; send(g, u, s.x + (o.x - s.x) * k, s.y + (o.y - s.y) * k); return; // a rest before his own town; hurt, he heals at home
+  }
+  // From where he is one step further round the town, never across it. After a flight in a wider bow.
+  const far = Math.hypot(dx, dy) > r0 + 14, a = Math.atan2(dy, dx) + (far ? 0 : 2 * Math.PI / ROUND), r = r0 + (ai.shy || 0), N = g.map.size, at = (v) => Math.max(3, Math.min(N - 4, Math.floor(v))), p = g.map.nearestPassable(at(o.x + Math.cos(a) * r), at(o.y + Math.sin(a) * r), 6); ai.leg = leg + 1; ai.shy = Math.max(0, (ai.shy || 0) - 3);
+  if (!p) return; if (!leg) { g.map.findPath(u.x, u.y, { x: p[0] + 0.5, y: p[1] + 0.5 }, me); if (!g.map.reached && (ai.lost0 = (ai.lost0 || 0) + 1) > 3) { ai.noSpy = 1; ai.spy = 0; return; } } // water all round: nobody can go there
+  send(g, u, p[0] + 0.5, p[1] + 0.5);
+}

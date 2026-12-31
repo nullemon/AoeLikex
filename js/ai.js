@@ -14,6 +14,7 @@ import { helm, raiseYard, wantsYard } from './dock.js';
 import { manner } from './rivals.js';
 import { sideOf } from './tidings.js';
 import { wits, hopeless } from './wits.js';
+import { spy } from './scout.js';
 
 // spare: soldiers it keeps beyond the size of its next wave.
 // rest: seconds between two waves (60 where nothing is said).
@@ -30,10 +31,11 @@ import { wits, hopeless } from './wits.js';
 // pack (Standard): from the third age on, in an open match, it does not set out with fewer than so many, so that armies meet and not one small party after another; its wall then gets fewer hands, only while a dozen soldiers stand, no villagers of its own for stone, and no more than wallMost pieces, and wood that lies unused becomes more fields and food.
 // soft (Standard): the beginning of an open match, until `until`. It pays only the visits listed: from when, and with how many at least and at most. Such a troop goes home when half of it is lost,
 // or when it has done what a mild rival comes for (enough below). No riders hunt villagers yet, and no more than `army` soldiers are raised.
+// spyAt: from when somebody goes to look at the other town (spy in js/scout.js), spyRest: seconds until another follows one who has fallen.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, steps: 2400, stepRest: 500, ramAt: 2700, careAt: 2400, learnAt: 1320, studies: 1, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, richer: { waveGrow: 2, waveMax: 22, waveLate: 36 }, steps: 2100, stepRest: 400, ramAt: 1800, careAt: 1500, learnAt: 560, studies: 2, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
-  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, learnAt: 420, studies: 4, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
+  easy: { think: 2.2, spyAt: 240, spyRest: 300, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, steps: 2400, stepRest: 500, ramAt: 2700, careAt: 2400, learnAt: 1320, studies: 1, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
+  standard: { think: 1.2, spyAt: 20, spyRest: 180, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, richer: { waveGrow: 2, waveMax: 22, waveLate: 36 }, steps: 2100, stepRest: 400, ramAt: 1800, careAt: 1500, learnAt: 560, studies: 2, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
+  hard: { think: 0.7, spyAt: 10, spyRest: 100, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, learnAt: 420, studies: 4, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
 };
 // what an army is made of when nothing is known about the enemy
 const MIX = { ram: 0.3, scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, javelin: 0.05, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
@@ -54,6 +56,7 @@ export class AI {
     this.attackers = new Set();
     this.raiders = new Set();
     this.known = {}; // enemy units it has seen: id -> kind
+    this.mem = {}; // where it has seen what stands or walks there, open matches: id -> [x, y, when]
     this.phase = null; // of the wave under way: 'gather' then 'assault'
     this.phaseT = 0; this.since = 0; this.razed = 0; this.sent = 0; this.full = {}; // full: when it last found no room for a building
     this.lastAttack = 0; this.lastRaid = 0; this.rebalanceT = 0;
@@ -126,14 +129,14 @@ export class AI {
     const mine = g.active.filter((e) => e.owner === me && !e.dead);
     const units = mine.filter((e) => e.kind === 'unit');
     const vills = units.filter((u) => u.type === 'villager');
-    const healers = units.filter((u) => u.def.heals), army = units.filter((u) => u.type !== 'villager' && !u.def.boat && !u.def.heals && !u.def.caravan); // its boats go their own way: js/dock.js
+    const healers = units.filter((u) => u.def.heals), army = units.filter((u) => u.type !== 'villager' && u.id !== this.spy && !u.def.boat && !u.def.heals && !u.def.caravan); // its boats go their own way: js/dock.js
     const blds = mine.filter((e) => e.kind === 'building');
     const town = blds.find((b) => b.type === 'town' && b.built) || blds.find((b) => b.built && !b.def.passive);
     if (!town) return;
     if (blds.some((b) => b.type === 'town' && b.built)) this.hall = this.hall || 1; else if (this.hall) this.hall = 2;
     const inside = blds.reduce((n, b) => n + (b.guests ? b.guests.filter((u) => u.type === 'villager').length : 0), 0); this.callOut(blds);
     const pending = blds.filter((b) => !b.built && (!b.def.passive || b.def.sacred)); // the rampart has its own crew
-    this.look(mine);
+    this.look(mine); if (!g.mission && this.cfg.spyAt) spy(this, army, blds, !!this.threat(blds, vills));
     if (!g.mission) for (const b of pending) if (b.lastHit !== undefined && g.time - b.lastHit < 3 && b.hp < b.maxHp * Math.max(0.1, b.progress) * 0.35 && !army.some((u) => Math.hypot(u.x - b.x, u.y - b.y) < 9)) g.cmdGiveUp(b); // a site that is about to fall and that nobody defends: at least what is not built yet comes back
 
     // --- one thing to save for at a time; soldiers are paid from what is left over
@@ -224,7 +227,19 @@ export class AI {
     for (const id in this.known) if (!g.byId.has(+id)) delete this.known[id];
     for (const e of mine) {
       const r = e.def.los;
-      g.forUnitsNear(e.x, e.y, r, (v) => { if (g.foe(v.owner, this.owner) && !v.dead && Math.hypot(v.x - e.x, v.y - e.y) <= r) this.known[v.id] = v.type; });
+      g.forUnitsNear(e.x, e.y, r, (v) => { if (g.foe(v.owner, this.owner) && !v.dead && Math.hypot(v.x - e.x, v.y - e.y) <= r) { this.known[v.id] = v.type; if (!g.mission) this.mem[v.id] = [v.x, v.y, g.time]; } });
+    }
+    if (g.mission) return; this.eyes = g.time;
+    // An honest rival, open matches: where something is it knows only from its own people (and its friends'). Houses stay where they were seen; of people it remembers the place for a while.
+    const us = g.sides > 2 ? g.active.filter((e) => e.owner >= 0 && g.team[e.owner] === g.team[this.owner] && !e.dead) : mine;
+    for (const id in this.mem) if (!g.byId.has(+id)) delete this.mem[id];
+    for (const b of g.active) {
+      if (b.kind !== 'building' || b.dead || this.mem[b.id] || b.owner < 0 || !g.foe(b.owner, this.owner)) continue; const h = (b.size || 2) / 2;
+      if (us.some((u) => { const d = Math.hypot(u.x - b.x, u.y - b.y) - h; return d <= u.def.los || (b.def.atk && d <= b.def.range && u.lastHit !== undefined && g.time - u.lastHit < 2); })) this.mem[b.id] = [b.x, b.y, g.time]; // whoever is shot at knows from where
+    }
+    if (!(g.time < (this.told || 0))) { // the hall has fallen and few houses are left: country people tell where they stand, as they tell the player (showLast in js/game.js)
+      this.told = g.time + 5; const own = g.active.filter((e) => e.kind === 'building' && e.owner === this.foe && !e.dead), last = own.filter((e) => e.type !== 'farm' && !e.def.passive && !e.def.lowly);
+      if (last.length <= 6 && !own.some((e) => e.type === 'town' && e.built)) for (const b of last) this.mem[b.id] ||= [b.x, b.y, g.time];
     }
   }
 
@@ -457,7 +472,9 @@ export class AI {
       else if (free.length) {
         const prey = this.nearest(free[0], (e) => e.type === 'villager', (e) => -0.7 * Math.hypot(e.x - o.x, e.y - o.y)); // best those far from their hall
         if (prey) g.map.findPath(free[0].x, free[0].y, prey, me);
-        if (prey && g.map.reached) g.cmdAttack(free, prey); else { g.cmdMove(raid, s.x, s.y, false); this.raiders.clear(); } // nobody to be had, or all behind walls
+        if (prey && g.map.reached) { if (prey.gone) g.cmdMove(free, prey.x, prey.y, true); else g.cmdAttack(free, prey); } // gone: seen there a while ago
+        else if (!prey && !g.mission && (this.hunts = this.rideOf === this.lastRaid ? this.hunts + 1 : 0) < 5) { this.rideOf = this.lastRaid; const a = Math.atan2(s.y - o.y, s.x - o.x) + [0, 0.8, -0.8, 1.6, -1.6][this.hunts], at = g.map.nearestPassable(Math.floor(o.x + Math.cos(a) * 20), Math.floor(o.y + Math.sin(a) * 20), 6) || [s.x, s.y]; g.cmdMove(free, at[0] + 0.5, at[1] + 0.5, true); } // nobody has seen a villager yet: they look round the edge of the town
+        else { g.cmdMove(raid, s.x, s.y, false); this.raiders.clear(); } // nobody to be had, or all behind walls
       }
     }
 
@@ -484,21 +501,29 @@ export class AI {
     if (go.length) this.g.cmdMove(go, w.x + 3.5, w.y + 3.5, true);
     return wave.filter((u) => !u.order && !guard.includes(u));
   }
+  // The nearest of the enemy's people or houses that it knows of. Somebody who is out of sight now is looked for where he was seen last (gone), a villager for a minute and a half, a soldier for half a minute.
   nearest(from, test, extra = () => 0) {
-    let best = null, bd = 1e9;
-    for (const e of this.g.ents) {
-      if (e.dead || e.owner !== this.foe || !test(e)) continue;
-      const d = Math.hypot(e.x - from.x, e.y - from.y) + extra(e);
-      if (d < bd) { bd = d; best = e; }
+    const g = this.g; let best = null, bd = 1e9, at = null;
+    for (const e of g.mission ? g.ents : Object.keys(this.mem).map((id) => g.byId.get(+id))) {
+      if (!e || e.dead || e.housed || e.owner !== this.foe || !test(e)) continue; let p = e;
+      if (!g.mission && e.kind === 'unit') { const [x, y, t] = this.mem[e.id]; if (t < this.eyes) { if (g.time - t > (e.type === 'villager' ? 90 : 30) || Math.hypot(from.x - x, from.y - y) < 3) continue; p = { x, y }; } }
+      const d = Math.hypot(p.x - from.x, p.y - from.y) + extra(e);
+      if (d < bd) { bd = d; best = e; at = p; }
     }
-    return best;
+    return best && at !== best ? { id: best.id, type: best.type, kind: 'unit', def: best.def, x: at.x, y: at.y, gone: true } : best;
+  }
+  // It knows of nothing there: to the place of the other town, which everybody knows, and then round it, wider and wider.
+  seek(idle) {
+    const g = this.g, o = g.map.starts[this.foe], c = idle[0]; if (this.soughtOf !== this.foe + ':' + this.lastAttack) { this.soughtOf = this.foe + ':' + this.lastAttack; this.sought = 0; }
+    let to = o; if (this.sought || Math.hypot(c.x - o.x, c.y - o.y) < 9) { const k = ++this.sought, a = k * 1.1 + this.lastAttack, r = 8 + (k * 1.6) % (g.map.size * 0.7), N = g.map.size, p = g.map.nearestPassable(Math.max(3, Math.min(N - 4, Math.floor(o.x + Math.cos(a) * r))), Math.max(3, Math.min(N - 4, Math.floor(o.y + Math.sin(a) * r))), 6); if (p) to = { x: p[0] + 0.5, y: p[1] + 0.5 }; }
+    g.cmdMove(idle, to.x, to.y, true);
   }
   // Elephants and swordsmen break buildings; the others go for people first.
   press(idle) {
     if (!idle.length) return;
     const g = this.g, rams = idle.filter((u) => u.def.bonus?.building), rest = idle.filter((u) => !u.def.bonus?.building);
-    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm' && !e.def.passive, (e) => (this.final && e.def.trains && e.built ? -9 : e.def.lowly ? 30 : 0)); if (b) g.cmdAttack(rams, b); }
-    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive && !e.def.boat, (e) => (e.kind === 'unit' ? 0 : e.def.lowly ? 30 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
+    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm' && !e.def.passive, (e) => (this.final && e.def.trains && e.built ? -9 : e.def.lowly ? 30 : 0)); if (b) g.cmdAttack(rams, b); else if (!g.mission && !rest.length) this.seek(rams); else if (!g.mission) rest.push(...rams); }
+    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive && !e.def.boat, (e) => (e.kind === 'unit' ? 0 : e.def.lowly ? 30 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); else if (!g.mission) this.seek(rest); }
   }
 
   threat(blds, vills) {
