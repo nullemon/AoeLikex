@@ -23,8 +23,21 @@ MEAN = float(np.mean([(horse(q / 24)['loin'] @ np.array((0, 0, TOP, 1)))[2] - TO
 def g0(crotch): return move((-.02, 0, TOP)) @ rot('y', LEAN) @ rot('z', 90) @ move(-np.asarray(crotch, float))
 def sword(t):
     """0: he carries the blade upright at his shoulder; 1: raised, pointing forward (on the stroke at 19.0 s)"""
-    return ease(t, 1.52, 2.0) + .045 * math.exp(-max(0, t - 2.0) * 6) * math.sin(max(0, t - 2.0) * 17) * (t > 2.0)
+    return ease(t, 1.24, 2.02) + .045 * math.exp(-max(0, t - 2.0) * 6) * math.sin(max(0, t - 2.0) * 17) * (t > 2.0)
 def right(t):
     """place of the sword's grip and the way of its blade, before the seat moves"""
-    q = sword(t); p = lambda f: math.cos(2 * math.pi * (t / .5 - f)); a, b = V3(.17, -.40, 1.76), V3(.27, -.40, 2.47); m = V3(.12, -.55, 2.08); g = a * (1 - q) ** 2 + 2 * m * q * (1 - q) + b * q * q if q <= 1 else b + (b - m) * 2 * (q - 1); d = V3(-.20, -.10, 1) * (1 - q) + V3(1.05, -.10, .42) * q
+    q = sword(t); p = lambda f: math.cos(2 * math.pi * (t / .5 - f)); a, b = V3(.17, -.40, 1.76), V3(.27, -.40, 2.47); m = V3(.10, -.74, 2.02); g = a * (1 - q) ** 2 + 2 * m * q * (1 - q) + b * q * q if q <= 1 else b + (b - m) * 2 * (q - 1); d = V3(-.20, -.10, 1) * (1 - q) + V3(1.05, -.10, .42) * q
     return g + V3(.008 * p(.3), 0, .014 * p(.55)), d / np.linalg.norm(d) + V3(.035 * p(.6), 0, 0)
+
+
+class Keys:
+    """Bones keyed picture by picture, each quaternion on the same side as the one before: else Blender turns the bone the long way round between two pictures and the arm tears its sleeve."""
+    def __init__(s): s.q = {}; s.big = {}
+    def __call__(s, arm, f):
+        for b in arm.pose.bones:
+            q = b.rotation_quaternion.copy(); p = s.q.get(b.name)
+            if p is not None:
+                q.make_compatible(p); a = 2 * math.degrees(math.acos(min(1, abs(q.dot(p)))))
+                if f > 25 and a > s.big.get(b.name, (0, 0))[0]: s.big[b.name] = (round(a, 1), f)
+            s.q[b.name] = q; b.rotation_quaternion = q; b.keyframe_insert('rotation_quaternion', frame=f); b.keyframe_insert('location', frame=f)
+    def most(s): return sorted(((v, k) for k, v in s.big.items()), reverse=True)[:6]

@@ -4,9 +4,9 @@ Pictures 396..539 of the film (12 more before and after 408..527). File number =
 rider out, ARMY=0 the others; STRANDS thins hair; BLUR=0 no shutter; HERO_GPU=0 the processor only. What must be made once before: scene45/HOW.md."""
 import sys, os, math, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene45'))
-ENV = lambda k, d: float(os.environ.get(k, d)); K0 = 396; N = 152
+os.environ.setdefault('WARM', '9200'); ENV = lambda k, d: float(os.environ.get(k, d)); K0 = 396; N = 152
 import crowd as C, seat as ST; from seat import *; from crowd import OF, OA, LA, OD, OC; sys.path.insert(0, ST.S2)
-SUN = (ENV('SUNB', 186.), ENV('SUNH', 9.))
+SUN = (ENV('SUNB', 186.), ENV('SUNH', 7.))
 # the others: coat, place beside the hero in the middle of the scene, stride, speed, phase, leading leg, the horse's way, the man's way, dress
 RIDERS = [(0, -3.4, 1.5, .489, 8.10, .35, 'L', dict(nod=1.2, high=-3, rock=1.1), dict(lean=6, twist=-7, fore=.30, side=.18), 0), (1, -.8, 4.1, .512, 7.92, .72, 'R', dict(nod=.8, high=5), dict(lean=-5, twist=5, fore=-.15, side=.10), 1), (2, -4.4, 4.7, .474, 8.05, .10, 'L', dict(nod=1.1), dict(lean=3, twist=9, fore=.32, side=.12), 2),
           (3, -1.7, 7.4, .505, 8.12, .55, 'R', dict(nod=1.3, high=-5), dict(lean=9, twist=-4, rise=1.4, fore=-.2), 3), (4, -7.4, 3.2, .496, 7.95, .86, 'R', dict(high=4), dict(lean=2, twist=-10, fore=.15, side=.2), 4), (5, -5.4, 8.5, .520, 8.00, .22, 'L', dict(nod=.9, high=7), dict(lean=5, twist=3, fore=.28), 5), (6, -9.4, 6.8, .483, 8.10, .47, 'L', dict(nod=1.2), dict(lean=-2, twist=8, fore=-.2), 6), (7, -3.6, 11.6, .508, 7.90, .05, 'R', dict(), dict(lean=4, fore=.2), 7)]
@@ -42,6 +42,8 @@ def eye(t):
     """one sure movement: he slowly draws level with us"""
     q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .6 + q * .4; at = V3(3.05 - .95 * q, -3.05 + .10 * q, .92 + .16 * q); to = V3(.42 - .12 * q, 0, 1.66 + .06 * q); return at, to
 
+def view(t): return [V3(*map(float, q.split(','))) for q in os.environ['EYE'].split(':')] if 'EYE' in os.environ else eye(t)      # EYE=x,y,z:x,y,z beside the horse, for a close look
+
 
 class Runner:
     """one spearman at the run, kept as a member of the crowd"""
@@ -71,10 +73,10 @@ class Scene:
         if os.environ.get('HERO', '1') == '1':
             import horse5, hero
             r = hero_rider()
-            old = set(bpy.data.objects); s.h = horse5.Horse(r, M, OF, ENV('STRANDS', 1)); s.man = hero.Man(OF); s.hero = s.man.e; s.things()
+            old = set(bpy.data.objects); s.h = horse5.Horse(r, M, OF, ENV('STRANDS', 1)); s.man = hero.Man(OF) if os.environ.get('MAN', '1') == '1' else None; s.hero = bpy.data.objects.new('hero', None); s.s.collection.objects.link(s.hero); s.things()
             for o in set(bpy.data.objects) - old:
                 if o is not s.hero and o.parent is None: o.parent = s.hero
-            face = bpy.data.lights.new('face', 'AREA'); face.energy = ENV('FILL', 26.); face.color = (1, .80, .60); face.size = 1.6; face.cycles.cast_shadow = True; q = bpy.data.objects.new('face', face); s.s.collection.objects.link(q); q.parent = s.hero; q.matrix_basis = Matrix(OF.look((2.7, -1.5, 1.35), (.2, 0, 2.05)).tolist()); q.visible_glossy = False; q.visible_camera = False      # what the bright land before him throws back into his face
+            face = bpy.data.lights.new('face', 'AREA'); face.energy = ENV('FILL', 26.); face.color = (1, .80, .60); face.size = 1.6; q = bpy.data.objects.new('face', face); s.s.collection.objects.link(q); q.parent = s.hero; q.matrix_basis = Matrix(OF.look((2.7, -1.5, 1.35), (.2, 0, 2.05)).tolist()); q.visible_glossy = False; q.visible_camera = False      # what the bright land before him throws back into his face
         print('built', round(time.time() - t0), 's', flush=True)
 
     def land(s):
@@ -111,7 +113,7 @@ class Scene:
             for o, x, y in s.inst: o.location = (x - 4 + 3.5 * k / 24, y, 0); OF.rail(o, [move((x - 4 + 3.5 * (k + i) / 24, y, 0)) for i in (0, 1)])
         s.gr.go(k / 24, [(X[0], 0.)] + [(r.gait.x0 + r.gait.v * (k / 24 - r.gait.t0), r.gait.y0) for _, r in s.R])
         if s.hero:
-            A = s.h.to(t, k); s.man.to(pic); c = [s.cords(B, Cn, t + i * dt) for i, (B, Cn) in enumerate(zip(A, s.h.C))]
+            A = s.h.to(t, k); s.man and s.man.to(pic); c = [s.cords(B, Cn, t + i * dt) for i, (B, Cn) in enumerate(zip(A, s.h.C))]
             for j in (0, 1): s.rn[j].to(c[0][0][j], c[1][0][j]); s.sl[j].to(c[0][1][j], c[1][1][j])
             for sd, m in s.h.iron: q = [B['loin'] @ move((.10, .300 * sd, .853)) @ rot('z', 10 * sd) @ rot('y', -9) for B in A]; r = [v.co[:] for v in m.o.data.vertices] if not hasattr(m, 'r') else m.r; m.r = np.asarray(r, float); m.to(*(m.r @ M_[:3, :3].T + M_[:3, 3] for M_ in q))
             W = []
@@ -119,8 +121,8 @@ class Scene:
             for o in s.sw: OF.rail(o, W)
             OF.rail(s.hero, [move((x, 0, 0)) for x in X])
         e = []
-        for q, x in zip((t, t + dt), X): a, b = eye(q); a, b = a + [x, 0, 0], b + [x, 0, 0]; e.append(OF.look(a + OF.by_hand(q, 13, .012), b + OF.by_hand(q, 14, .016)))
-        OF.rail(s.cam, e); a, b = eye(t); f = (b - a) / np.linalg.norm(b - a); s.cam.data.dof.focus_distance = float((V3(.35, -.05, 2.05) - a) @ f)
+        for q, x in zip((t, t + dt), X): a, b = view(q); a, b = a + [x, 0, 0], b + [x, 0, 0]; e.append(OF.look(a + OF.by_hand(q, 13, .012), b + OF.by_hand(q, 14, .016)))
+        OF.rail(s.cam, e); a, b = view(t); f = (b - a) / np.linalg.norm(b - a); s.cam.data.dof.focus_distance = float((V3(.35, -.05, 2.05) - a) @ f)
 
     def draw(s, pic, out):
         bpy = s.bpy; t0 = time.time(); s.to(pic); t1 = time.time(); r = s.s.render

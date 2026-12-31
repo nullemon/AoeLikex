@@ -45,7 +45,7 @@ def hide():
     """scene 2's hide, laid on the skin at rest so that nothing swims when he gallops"""
     import bpy; from skin import NT
     N = NT(bpy.data.materials.new('hide5')); g = N.attr('tone').outputs['Fac']; w = N.attr('white').outputs['Fac']; P = N.attr('rest').outputs['Vector']; n = N.noise(P, 5, 6, .6); n2 = N.noise(P, 620, 3, .6); n3 = N.noise(P, 180, 5, .65); wet = N.attr('wet').outputs['Fac']
-    c = N.mix(N.rng(n, .35, .65), (.170, .060, .022), (.265, .102, .038)); c = N.mix(g, c, (.017, .013, .012)); c = N.mix(w, c, (.55, .50, .44)); c = N.mix(N.math('MULTIPLY', N.rng(n3, .45, .7), .3), c, N.mix(.5, c, (.24, .17, .11))); c = N.mix(N.math('MULTIPLY', wet, .45), c, (.035, .014, .007))
+    c = N.mix(N.rng(n, .35, .65), (.088, .029, .011), (.150, .052, .019)); c = N.mix(g, c, (.017, .013, .012)); c = N.mix(w, c, (.55, .50, .44)); c = N.mix(N.math('MULTIPLY', N.rng(n3, .45, .7), .3), c, N.mix(.5, c, (.24, .17, .11))); c = N.mix(N.math('MULTIPLY', wet, .45), c, (.035, .014, .007))
     N.out(N.add('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': N.math('SUBTRACT', N.math('ADD', .40, N.math('MULTIPLY', n3, .25)), N.math('MULTIPLY', wet, .16)), 'Normal': N.bump(N.math('ADD', N.math('MULTIPLY', n3, .7), N.math('MULTIPLY', n2, .3)), .0005, .5), 'Sheen Weight': .12, 'Specular IOR Level': .45})); return N.m
 
 

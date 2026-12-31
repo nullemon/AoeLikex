@@ -4,8 +4,19 @@ import seat as ST; from seat import *
 sys.path.insert(0, ST.S2)
 import scipy.spatial as sp, common
 unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
+EX = 'expression/units/caucasian/'
+LOOK = dict(ride5={'eyebrows-left-down': .62, 'eyebrows-right-down': .55, 'eye-left-slit': .16, 'eye-right-slit': .16, 'mouth-compression': .35, 'nose-left-dilatation': .5, 'nose-right-dilatation': .5}, cmd4={'eyebrows-left-down': .55, 'eyebrows-right-down': .60, 'eye-left-slit': .26, 'eye-right-slit': .22})      # resolve; the mouth stays shut
+BLINK = dict(ride5=(422, 487, 531), cmd4=(349, 398))      # pictures in which the lids are down
+def lids(x):
+    """0 open, 1 shut; x: pictures since the lid is down: quickly shut, slower open"""
+    return max(0., 1 - abs(x) / (2.2 if x < 0 else 4.)) ** .8 if -2.2 < x < 4 else 0.
 def finish(who='ride5'):
-    import runpy; __import__('ride1' if who == 'ride5' else 'cmd1'); sys.argv = ['stage2.py', who]; os.environ['OUTB'] = common.TMP + who + '.blend'; runpy.run_path(os.path.join(ST.S2, 'stage2.py'), run_name='__main__')
+    import runpy, bpy; from mathutils import Matrix
+    f = common.TMP + who + '_1.blend'; D = np.load(common.TMP + who + '.npz'); bpy.ops.wm.open_mainfile(filepath=f); a = bpy.data.objects['rig']; a.hide_viewport = False; a.animation_data_clear(); B = dict(zip([str(q) for q in D['names']], D['bones'][0].astype(float)))      # the bones stand as in the first picture kept, like the clothes
+    P = {b.name: Matrix(B[b.name].tolist()) @ b.bone.matrix_local for b in a.pose.bones}
+    for b in a.pose.bones: p = b.parent; b.matrix_basis = (b.bone.convert_local_to_pose(P[b.name], b.bone.matrix_local, parent_matrix=P[p.name], parent_matrix_local=p.bone.matrix_local, invert=True) if p else b.bone.convert_local_to_pose(P[b.name], b.bone.matrix_local, invert=True))
+    bpy.context.view_layer.update(); print('bones set back, off by', max((b.matrix.translation - P[b.name].translation).length for b in a.pose.bones), flush=True); a.hide_viewport = True; bpy.ops.wm.save_as_mainfile(filepath=f, compress=False)
+    import men; __import__('ride1' if who == 'ride5' else 'cmd1'); T = men.MEN[who]['shape'] = dict(men.MEN[who]['shape']); T['targets'] = {**T['targets'], **{EX + k: v for k, v in LOOK[who].items()}}; sys.argv = ['stage2.py', who]; os.environ['OUTB'] = common.TMP + who + '.blend'; runpy.run_path(os.path.join(ST.S2, 'stage2.py'), run_name='__main__')
 
 
 class Wrap:
@@ -24,7 +35,9 @@ class Wrap:
 class Man:
     def __init__(s, OF, who='ride5'):
         import bpy; from mathutils import Matrix
-        s.OF = OF; D = np.load(common.TMP + who + '.npz'); s.D = {k: D[k] for k in D.files}; s.first = int(D['first']); s.G = D['G'].astype(float); s.names = [str(q) for q in D['names']]; s.objs = []; ref = {k: s.D[k][0].astype(float) for k in ('body', 'coat', 'skirt', 'trousers')}
+        s.OF = OF; s.who = who; import mh; d = np.zeros((13380, 3)); s.lid_i = None
+        for sd in ('left', 'right'): i, x = mh.target(EX + 'eye-%s-closure' % sd); m = i < 13380; d[i[m]] += x[m]
+        s.lid_i = np.flatnonzero(np.abs(d).sum(1) > 0); s.lid_d = d[s.lid_i]; D = np.load(common.TMP + who + '.npz'); s.D = {k: D[k] for k in D.files}; s.first = int(D['first']); s.G = D['G'].astype(float); s.names = [str(q) for q in D['names']]; s.objs = []; ref = {k: s.D[k][0].astype(float) for k in ('body', 'coat', 'skirt', 'trousers')}
         with bpy.data.libraries.load(common.TMP + who + '.blend') as (a, b): b.objects = [n for n in a.objects]
         O = [o for o in b.objects if o and o.type in ('MESH', 'CURVES')]; [bpy.context.scene.collection.objects.link(o) for o in O]; bpy.context.view_layer.update()
         tri = {}
@@ -40,13 +53,17 @@ class Man:
             elif nm.startswith(('fin_body', 'arm', 'nail')) or nm in ('fur', 'hands'): how = Wrap(ref['body'], tri['body'], P); src = 'body'
             else:
                 q = (P - hb[:3, 3]) @ hb[:3, :3]; high = q[:, 2].min() > np.median(s.D['body'][0][:, 2]) * 0 + 1.46
-                if (nm.startswith(('turban', 'eye', 'beard', 'moust', 'brow', 'lash', 'nape', 'sweat', 'side', 'down')) and nm != 'tail') or cur or high: how = 'head'
+                if (nm.startswith(('turban', 'eye', 'beard', 'moust', 'brow', 'lash', 'nape', 'sweat', 'side', 'down')) and nm != 'tail') or cur or (high and nm not in ('collar', 'Sphere', 'baldric', 'baldric_a', 'baldric_b')): how = 'head'
                 else: how = Wrap(ref['dress'], tri['dress'], P); src = 'dress'
             rep.setdefault(how if isinstance(how, str) else src, []).append(nm)
             if isinstance(how, str): A = np.array(W); s.objs.append((o, how, A))
             else:
                 me.vertices.foreach_set('co', P.astype('f').ravel()) if not cur else None; s.objs.append((o, how, (src, s.OF.Mover(o)) if not cur else (src, None)))
-        print('hero parts', {k: sorted(set(v)) for k, v in rep.items()}, flush=True); s.e = bpy.data.objects.new('hero', None); bpy.context.scene.collection.objects.link(s.e)
+        for m in bpy.data.materials:      # the bright sky in the wet eye lies on it like milk (figure/day.py)
+            if m.name.startswith('cornea'):
+                for n in m.node_tree.nodes:
+                    if n.type == 'MATH' and n.operation == 'MULTIPLY' and n.inputs[0].is_linked and n.inputs[0].links[0].from_node.type == 'FRESNEL': n.inputs[1].default_value = .05
+        print('hero parts', {k: sorted(set(v)) for k, v in rep.items()}, flush=True)
     def open_hem(s, o, P):
         """where the coat is slit, border and stitches are open as well"""
         import bmesh
@@ -58,6 +75,9 @@ class Man:
         """place: where he stands in this picture and in the next (4x4); else in the saddle"""
         from mathutils import Matrix
         G = place or (s.G, s.G); k = pic - s.first; q = [{x: s.D[x][k + i].astype(float) for x in ('body', 'coat', 'skirt', 'trousers')} for i in (0, 1)]
+        for i, a in enumerate(q):
+            w = max(lids(pic + i - b) for b in BLINK[s.who]); j = s.names.index('head')
+            if w: a['body'][s.lid_i] += w * s.lid_d @ s.D['bones'][k + i][j][:3, :3].T.astype(float)
         for a in q: a['dress'] = np.concatenate([a['coat'], a['skirt'], a['trousers']])
         s.now = q; B = [s.D['bones'][k + i].astype(float) for i in (0, 1)]; B0 = s.D['bones'][0].astype(float)
         for o, how, x in s.objs:
