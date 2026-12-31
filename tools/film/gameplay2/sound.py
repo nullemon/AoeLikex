@@ -8,7 +8,7 @@ import os,sys,json,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly,fftconvolve
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../../..'); FS=48000; END=63.; N=int(END*FS); R=11.8; rng=np.random.default_rng(11)
 # What is seen, read off the finished films picture by picture (the game calls a wall fallen when it only begins to crack): seconds within the shot. Look again when a shot is filmed anew.
-SEEN=dict(gate_cracks=1.633,gate_falls=2.25,hull=2.033,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.92,6.26))
+SEEN=dict(gate_cracks=1.633,gate_falls=2.25,ship=1.183,hull=1.600,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.92,6.26))
 SHOT={1:R,2:18.3,3:22.3,4:27.8,6:31.8,5:37.3,7:41.3,8:47.3}      # where the first picture of a shot stands in the film (cut.py); shot 1 begins behind the tearing cloth
 CARD={1:16.8,2:26.3,3:35.8,4:45.8}; NAME=54.8
 # ---------------------------------------------------------------- the music
@@ -32,7 +32,7 @@ for k,t in enumerate(np.arange(.95,2.35,.25)): s.put(s.hand('t' if k%2 else 'G')
 s.harp('0 . 2 3 4 . . . . .',b(2.65),.40,dur=3.2); s.harp('0 . . . 4 .',b(2.65),.22,base=SA/2,dur=4)
 s.beats('G.t.N.t. D.t.N.tT',b(5.),b(8.4),.42,.5); ost(b(5.),b(8.4),'0 . 0 2 . 0 3 2',.22,.62); s.follow(LINE[:7],b(5.),.34,busy=False); s.sing(LINE[:7],b(5.),.32,.15)
 s.harp('0+4+7',b(8.82),.6,dur=4.5); s.harp('0 . 2 3 4',b(9.3),.44,dur=3); s.sing([(4,1.6,'shake'),(3,.5),(2,.8)],b(9.55),.26,.2)
-roll(10.55,11.55,.10,.52); bed(b(10.2),b(11.55),SA/4,.5,1.4,.1)
+roll(10.8,11.5,.12,.42); bed(b(10.2),b(11.6),SA/4,.5,1.4,.1)
 # the game, behind the cloth
 bed(b(11.9),b(27.8),SA/4,.55,.6,3); bed(b(26),b(48.9),SA/4,.55,2,.5); bed(b(27.8),b(35.8),SA/2,.30,2,3); bed(b(36),b(46),SA*.75/2,.20,2,3); bed(b(48.4),b(51.2),SA/4,.34,.5,.5); bed(b(50.9),b(54.7),SA/4,.62,.5,.3); bed(b(55.02),b(62.6),SA/4,.66,.1,3); bed(b(55.02),b(61.6),SA/2,.36,.6,3)
 ride(12.3,16.8,.92,.5); s.blow(LINE[:7],b(12.8),.26); s.follow(LINE[:7],b(12.8),.28,busy=False)
@@ -184,9 +184,8 @@ for T,ph,g in ((1.42,.0,1.),(2.52,.42,.96)):
 for t,q in feet('elephant',.2,.065,1.04):
     if 0<t<3.4: lay(DET,elefoot(.7),5+t,.30,-.6)
 air,hit=panel(1.12,1.1); lay(FX,air,8.62,.8); blow('the name falls',8.82,hit,.82,0,'the leather panel is caught by its cords'); lay(DET,anklet(.3,14),8.95,.10)
-k=0
-for t,q in sorted(feet('elephant',.3,.624,1.10)):
-    if .12<t<.74: k+=1; blow(f'he comes, foot {k}',10.8+t,elefoot(1.),.34+.62*(t/.75)**1.5,-.3+.3*t,'the shadow grows, a foot comes down')
+lay(FX,mix((rd('elephant_rumble_1',.8),0,.8),(rumble(.75,38,210,7,1.2),0,.6)),10.80,.34,.1)      # out of the lamp: first a huge soft shadow
+for k,(a,v) in enumerate(((.445,.62),(.600,.86),(.702,1.15))): blow(f'he comes, foot {k+1}',10.8+a,elefoot(1.),v,-.25+.1*k,'a foot comes down, the shadow grows')      # comes() in opening.py: where xe crosses the pictures in which a foot lands
 blow('THE CLOTH TEARS',R,tear(),1.32,0,'first picture with a hole in the cloth (354)',1)
 # the cards and the name
 for n,t in CARD.items(): air,hit=panel((1.0,1.05,1.1,1.18)[n-1],(.8,.9,1.,1.1)[n-1]); lay(FX,air,t+.0,.8); blow(f'card {n}',t+.20,hit,(.86,.90,.94,1.0)[n-1],0,'the panel is caught by its cords')
@@ -208,7 +207,7 @@ AGE=SHOT[2]+.35; blow('the new age',AGE,mix((drum(.8,1.),0,.7),(bell(784,2.6),0,
 c=[e for e in ev(3,'snd:ram')][0][0]; blow('the ram strikes',SHOT[3]+c,ram(),1.02,.15,'the head meets the gate'); blow('the gate cracks',SHOT[3]+SEEN['gate_cracks'],mix((snapstone(),0,1.),(stones(.8,60),.02,.6),(warm(drop(210,95,.4,9,18),1.8),0,.8)),1.6,.2,'the tower beside the gate breaks'); blow('the gate falls',SHOT[3]+SEEN['gate_falls'],fall(1.0,1.),1.15,.2,'the gate bursts')
 lead=[e for e in EV[4]['events'] if e[1]=='kill:spearman']
 for k,e in enumerate(lead[:8]): blow(f'horse against man {k+1}',SHOT[4]+e[0],mix((drum(.55),0,.7),(warm(drop(170,72,.4,10,24),1.9),0,.85),(unit(bp(nz(.16),260,1900)*np.exp(-T_(.16)*30)),0,.6),(rd(f'shield_{k%3+1}'),.0,.5),(rd(f'horsefall_{k%3+1}'),.05,.35)),.95 if k else 1.25,float((e[2]-.5)*1.2),'a man is thrown down')
-C=EV[6]['contact']; blow('ship rams ship',SHOT[6]+C,shipram(),1.14,.25,'the bow goes into the side'); blow('she breaks in two',SHOT[6]+SEEN['hull'],shipbreak(),1.15,.3,'the hull parts')
+blow('ship rams ship',SHOT[6]+SEEN['ship'],shipram(),1.14,.25,'the bow strikes her side, first spray'); blow('she breaks in two',SHOT[6]+SEEN['hull'],shipbreak(),1.15,.3,'second burst, wood flies, the mast goes')
 for t,p,v in ((.35,-.2,.5),(.8,.8,.35),(2.5,-.5,.80)): lay(FX,gun(int(p*10)%3+1),SHOT[6]+t,v,p); BLOWS.append(dict(name=f'boat gun {t}',t=SHOT[6]+t,v=v,great=0,picture='smoke at the bow',x=gun()*v))
 e=ev(5,'kill:spearman')[0]; blow('Bajiprabhu strikes',SHOT[5]+e[0],mix((drum(.8),0,.7),(rd('sword_1'),0,.6),(rd('cut_1'),.01,.6),(warm(drop(160,70,.4,10,22),1.8),0,.8),(modes(((168,1,15),(262,.7,22),(420,.5,30)),.4),.16,.5)),1.35,-.05,'the spearman falls')
 blow('a tent pole breaks',SHOT[7]+SEEN['pole'],pole(),1.0,.25,'the tent sags'); blow('the tent falls',SHOT[7]+SEEN['tent'],tentfall(),1.20,.2,'the canvas comes down')
@@ -285,7 +284,7 @@ for q in BLOWS:
     need=np.minimum(need,np.where(T<q['t']-.012,1,np.where(T<q['t'],1-(1-g)*(T-q['t']+.012)/.012,np.where(T<q['t']+hold,g,g+(1-g)*np.clip((T-q['t']-hold)/back,0,1)))))
 need=np.convolve(np.pad(need,2,mode='edge'),np.ones(5)/5,'valid'); DUCK=np.interp(np.arange(N),np.arange(K)*step,need)
 # the three breaths
-BREATH=[(11.50,11.62,R),(SHOT[8]+2.47,SHOT[8]+2.52,SHOT[8]+W),(54.42,54.66,NAME+.22)]; gate=np.ones(N); tt=np.arange(N)/FS
+BREATH=[(11.57,11.67,R),(SHOT[8]+2.47,SHOT[8]+2.52,SHOT[8]+W),(54.42,54.66,NAME+.22)]; gate=np.ones(N); tt=np.arange(N)/FS
 for a,m,e in BREATH: gate=np.where((tt>a)&(tt<e-.0015),np.maximum(D_(-38),1-np.clip((tt-a)/(m-a),0,1)*(1-D_(-38))),gate)
 # in the breath the blow itself is not held back: all that belongs to it begins at its own picture
 MUS_=MUS*DUCK*gate; FX_=FX*gate; DET_=DET*gate; AMB_=AMB*gate
