@@ -32,6 +32,7 @@ Memory: Cycles says that it holds 3.2 GB (scene 5) and 1.7 GB (scene 4); on a ca
 | `ride1.py`, `cmd1.py` | poses for every picture and the cloth simulated through all of them |
 | `hero.py` | finishes the men with stage 2 of scene 2; in the scene every seam, belt, stitch and hair is carried by the simulated cloth, the body or the head bone; blinking |
 | `horse5.py` | body of `opening_horse.py` and head of scene 2 melted in one distance field; hide, coat of hairs, mane and tail from the flying locks |
+| `meadow.py` | the land: relief (level where hooves and feet of the near ones must meet it), turf, tufts with golden tips, rocks, bushes, groups of neem, khejri and date palms; `GRASS=n` tufts |
 | `crowd.py` | riders, elephants with crew, spearmen of `opening_*.py` in our colours, without flags and dust; the faster walk of the elephants |
 
 ## Learned
@@ -42,3 +43,4 @@ Memory: Cycles says that it holds 3.2 GB (scene 5) and 1.7 GB (scene 4); on a ca
 
 ## Sheets of the test clips
 `docs/trailers/drum/sheets/scene5_440-463.jpg` (every picture, cut to the rider) and `scene4_376-406.jpg` (every second picture). They show the movement; both were drawn before the last changes (camera, tail, blade; in scene 4 also the new driver). The look is that of the stills.
+`scene5_418-429_ground.jpg`: twelve pictures in a row with the new land and the final camera. With it a picture 1920 wide, 80 samples, took 371 s (scene 5) and 258 s (scene 4) here; Cycles holds 3.3 and 1.8 GB, Blender 12.6 GB with scene 5.
