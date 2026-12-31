@@ -3,13 +3,13 @@
 Bodies are no longer built from simple shapes. A true human base (MakeHuman, CC0) gives body, face, hands and bones; everything he wears and all his hair is ours, made by these scripts.
 
 ## Files
-- `face.png`, `full.png`, `side.jpg`: the pictures. `other_faces.png`: three other men from the same scripts (heads only).
+- `face.png`, `full.png`, `side.jpg`: the pictures. `other_faces.png`: three other men from the same scripts (heads only). `other_man_elder.png`: one of them dressed and aiming, a quick draft (12 samples) made with exactly these delivered scripts.
 - `gunner.blend`: the finished man with all gear, skin pictures packed. No light or camera inside: `render.py` adds sun, haze, ground, row of comrades and camera.
 - `gunner_rig_and_cloth.blend`: the same man with bones and the live cloth simulation, before hair and gear.
 - `scripts/`, `base/` (only the base files that are used), `licences/`.
 
 ## Run it
-Needs `bpy` (5.x; made and tested with 5.3.1 on Linux) with `scipy` and `pillow`:  `pip install bpy scipy pillow`. Inside a normal Blender: install scipy and pillow into Blender's own Python, then `blender -b -P scripts/stage1.py -- gunner`.
+Needs `bpy` (5.x; made and tested with 5.3.1 on Linux) with `scipy` and `pillow`:  `pip install bpy scipy pillow`. Inside a normal Blender: install scipy and pillow into Blender's own Python, then `blender -b -P scripts/stage1.py -- gunner` (this way, Windows and the NVIDIA card are written for but not tested).
 
     cd scripts
     python stage1.py gunner                    # body, pose, cloth simulation   (4 to 5 min on 3 slow cores; the processor does it, not the card)
@@ -47,11 +47,18 @@ New pose functions next to `aim()`/`hold()` using the same tools (`limb`, `hand`
 
 ## Moving him (honest state: he has only been made as a still)
 - The simulation already runs over a movement (the legs step out, frames 1 to 26, then it settles). For film: put keys on the bones in `gunner_rig_and_cloth.blend` or in stage1.py (`pose.key`), let the cloth start about 30 frames earlier, then simulate the whole shot.
-- Turban, eyes and hair move with the head: parent them to the bone `head` (they are built in its place, so that works; the jaw must stay still). Gun and rest: key them.
+- Turban, eyes and hair move with the head: parent them to the bone `head` (they are built in its place; not tried yet; the jaw must stay still). Gun and rest: key them.
 - Belt, sash, strap, borders and stitches are laid on the finished cloth of one frame. For small movements (aiming, recoil) bind them with a Surface Deform modifier to coat or skirt. For walking they must be made again for each frame (stage2 is fast) or simulated. **This is not tested.**
 
 ## Times (this machine: 3 processor threads, no card)
-stage1 4 to 5 min, stage2 10 s, face.png 1920x1080 with 96 samples: not measured alone, full.png with 56 samples. Memory about 3.5 GB. Not measured on the laptop's card.
+stage1 4 to 5 min, stage2 10 s. face.png 1920x1080: the delivered picture (72 samples) took 42 min while others used the machine heavily; an earlier one with 96 samples took 25 min. full.png with 36 samples 11 min. Memory about 3.5 GB. Not measured on the laptop's card.
+
+## Weak points to mend next
+- Shoes: made from the foot's surface, so toes show through, and too shiny. Need a real shoe shape.
+- Right elbow: the sleeve crumples into a hard-edged patch. Trouser legs show ring-like bulges. Upper sleeve too smooth.
+- The tucked turban end on the side looks stuck on.
+- Left hand of the elder: check the grip near the camera, his arms are shorter (`python look_pose.py`, or view `hands`).
+- The row is one man in other colours. Simulate 4 to 6 men before filming it.
 
 ## Licences
 | what | from | author | licence |
