@@ -1,0 +1,82 @@
+LEGENDS OF INDIA - Steam, step by step
+======================================
+Everything that has to be uploaded or pasted lies in this folder.
+Never give your Steam login, bank or tax details to anybody in a chat, not to me either.
+
+
+PART A   Sign up (you, about one hour; then Valve checks it)
+ A1  Open  https://partner.steamgames.com  and sign in with your Steam account.
+ A2  Fill in the papers: name, address, bank account, tax questions.
+     IMPORTANT, the name: Steam wants exactly the name that stands on your bank account and tax papers.
+       - You have a registered company: its registered name.
+       - You have none: choose "Sole Proprietorship" and enter YOUR OWN first and last name.
+         Do not write "Kang Way Games" there; Valve asks for no "friendly name" in this place.
+     "Kang Way Games" comes later, on the shop page, as developer and publisher.
+     The tax questions can take 2 to 7 working days to be checked.
+ A3  Pay the fee of 100 US dollars for one game.
+ A4  Valve checks your papers.
+ GOOD TO KNOW: after the payment there is a waiting time before a game may be released
+     (Valve's page says 21 days, an older copy of it says 30). So do part A first.
+     You can prepare everything else while you wait.
+
+PART B   The shop page   (Steamworks > your game > Edit Store Page)
+ B1  Name: Legends of India.   Developer and publisher: Kang Way Games.
+ B2  Texts: open  text/steam-page.md .  Copy the short description and "About this game".
+     The marks like [h2] and [list] are right: Steam turns them into headings and lists.
+ B3  Genres, tags, features, languages, computer needed: all in the same file, in this order.
+ B4  Tab "Graphical Assets":
+        Header capsule      pictures/header_capsule_920x430.png
+        Small capsule       pictures/small_capsule_462x174.png
+        Main capsule        pictures/main_capsule_1232x706.png
+        Vertical capsule    pictures/vertical_capsule_748x896.png
+        Page background     pictures/page_background_1438x810.png     (may be left out)
+        Screenshots         screenshots/   all of them, in the order of the numbers
+        Library capsule     pictures/library_capsule_600x900.png
+        Library header      pictures/library_header_920x430.png
+        Library hero        pictures/library_hero_3840x1240.png
+        Library logo        pictures/library_logo_1280x608.png
+ B5  Trailers, in this order:
+        1  trailers/1_trailer_45s.mp4       the big trailer: always first
+        2  trailers/3_gameplay_96s.mp4      so the game looks when you play it
+        3  trailers/2_features_77s.mp4      what is in the game
+        4  trailers/4_rain_75s.mp4          the monsoon, calm
+     All four: 1920x1080, as Steam wants them. If Steam asks for the kind of film: number 1 cinematic, number 2 gameplay.
+     NOT for Steam:  5_rain_10_minutes_youtube.mp4  is for YouTube.
+     It came as a file of its own, because it is large.
+ B6  Icons, in the settings of the app (not of the shop page):
+        App icon            pictures/app_icon_184x184.jpg
+        Shortcut icon       pictures/shortcut_icon.ico
+ B7  Content survey: the answers are in  text/steam-page.md , "Content questions" and "AI statement".
+     READ THE AI STATEMENT YOURSELF. You confirm it with your name.
+ B8  Price: my suggestion is 9.99 US dollars, and 10 % off in the first week. Your decision.
+ B9  Press "Mark as ready for review". Valve looks at it in about 3 to 5 working days.
+ B10 When it is approved, publish it as "Coming soon".
+     It must stand there for at least two weeks before the game can come out.
+     This is the time in which people put it on their wishlist.
+
+PART C   The game itself   (on the laptop)
+ C1  The finished program lies on the laptop:
+        C:\Users\Admin\AgeOfIndiaWork\order28\src\dist\LegendsOfIndia-win
+     The whole folder (about 1.1 GB) is what goes to Steam.
+ C2  Start LegendsOfIndia.exe there and play for ten minutes, with sound.
+     Below the menu it must say "Version 119" or higher. Also try: F11 twice, and Alt+F4 in a battle, then "Back".
+ C3  Upload it: the exact steps are in  text/upload-the-game.md , "Each time: upload a version".
+ C4  Install it through Steam on a second computer and play five minutes. Then "Mark as ready for review".
+
+PART D   Release
+ D1  When shop page, game and price are approved and two weeks are over, you press "Release App".
+     It never comes out by itself. After release, trailers and pictures can still be exchanged.
+
+BEFORE YOU PAY OR SIGN ANYTHING
+  - Let somebody who knows trademarks check the name. An older puzzle game for Android is also called
+    "Legends of India". That need not be a problem, but only a lawyer can say so.
+  - Let two or three friends play for an hour.
+
+Where these rules stand (read on 31 December 2026):
+  https://partner.steamgames.com/doc/gettingstarted/onboarding
+  https://partner.steamgames.com/doc/gettingstarted/faq
+  https://partner.steamgames.com/doc/store/releasing
+  https://partner.steamgames.com/doc/store/trailer
+  https://partner.steamgames.com/doc/store/review_process
+  https://partner.steamgames.com/doc/store/assets/standard
+  https://partner.steamgames.com/doc/store/assets/libraryassets

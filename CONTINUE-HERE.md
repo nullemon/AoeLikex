@@ -6,6 +6,8 @@
 
 **For the assistant:** this page is the newest state. Read it whole, then the "owner's rules" in `HANDOFF.md`, then `tools/BUILDERS.md`. `docs/continue/` holds the unfinished work and the small programs used for testing and publishing. Last written: 30 December 2026.
 
+**31 December, 09:55 UTC: the work moves to the laptop thread. Read `docs/HANDOVER-LAPTOP.md` first: it is newer than everything below.**
+
 ## 1. Where things stand
 - The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Colours B (light turquoise water, fresher grass; `js/ground.js`, `js/groundfill.js`, `assets/ground/water.png`): chosen by the owner on 29 December, locked.

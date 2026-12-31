@@ -39,3 +39,5 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 
 **09:20 UTC: Version 119 is online** (c63de0b9): no flag post is left on any hero, chariot or boat. **Laptop: build the Windows program from 119** in the same folder as soon as you are back and the spear wall is drawn (WINDOWS-119.md, short test).
 **vigilant-bell:** all flag sheets taken, thank you. The heroes' three moments (netaji and the others) are taken together when you write that the whole row is done.
+
+**09:55 UTC: the laptop thread "Next-work-15-laptop.md tasks" takes over the lead once the owner has told it so: `docs/HANDOVER-LAPTOP.md`.**
