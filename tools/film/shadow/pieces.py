@@ -82,7 +82,7 @@ def owner(o):
         x=x.parent
     return None
 # ---------------------------------------------------------------- where every joint goes
-A0,anim0=MOVES[0][0],0; REST=dict(horse=('idle',0),elephant=('walk',4),spear=('walk',0),archer=('attack',1))[KIND]; setpose(*REST); E={}
+A0,anim0=MOVES[0][0],0; REST=dict(horse=('idle',0),elephant=('walk',4),spear=('walk',0),archer=('walk',0))[KIND]; setpose(*REST); E={}
 def pt(o,v): return o.matrix_world@v
 for q,(a,e) in P.items():
     end=a.matrix_world.inverted()@e.matrix_world.translation if hasattr(e,'matrix_world') else Vector(e); E[q]=end

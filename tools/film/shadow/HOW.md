@@ -13,8 +13,14 @@ The end, 240 pictures: `opening.py 0 239 1920 64 <pictures>/end 1 end`: the name
 The whole trailer in one command: `tools/film/gameplay2/cut.py`.
 Music: `tools/film/drum/gameplay_score.py out.wav` (63 s, the cloth tears at 11.8 s).
 
-**Making the leather anew:** `figures.py` (a unit from the side) > `leather.py` (dyes, lines, holes) > `joints.py` (loose legs, rivets); `props.py` (tree, fort, name, cards). Then saved as webp.
+**The puppets** have true joints: every leg from two to four pieces of its own, arms, head, neck, tail, trunk in four pieces. `walk.py` plays their ways (gallop, trot, walk, shot, thrust);
+`stage.py` lays a puppet together to one picture (`figure`), `opening.py` leads them: `goes(...)` works the step out from the place, so a foot on the ground stays where it is. Never set step and place apart.
+Check a gait with a strip, 24 pictures of one round with a mark under every standing foot: `python walk.py leather horse_red,elephant_red,spear_red strip.jpg` (or `... trot`).
 
-    W=3200 H=3000 python figures.py F warelephant walk:00/24 840 ; leather.py F/warelephant_walk_00.npz F/elephant_red.png red 1.8
-    W=2600 H=2000 python figures.py F horseman attack:3 840      ; leather.py F/horseman_attack_3.npz F/horse_red.png red 1.5
-    W=2100 H=2700 python figures.py F spearman guard:0 1260      ; leather.py F/spearman_guard_0.npz F/spear_red.png red 1.7
+**Making the leather anew** (needs bpy, OpenEXR, scipy, shapely):
+
+    python pieces.py F horse red blue ; pieces.py F elephant red ; pieces.py F spear red blue ; pieces.py F archer red      # every limb whole, cut from the 3D figure of the game, with the way of each joint
+    python pack.py F leather horse elephant spear archer                                                                  # smaller, as webp
+    python props.py F                                                                                                     # trees, reeds, fort, name, cards
+
+A picture takes 26 to 30 seconds at 1920 wide with 28 samples on four processor cores.

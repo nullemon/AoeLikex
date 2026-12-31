@@ -65,5 +65,11 @@ def moon():
     c=Cut(700,700); c.dot(350,350,335,OCH,8); c.dot(350,350,268,(248,206,120,255),6); [c.dot(350+300*math.cos(a),350+300*math.sin(a),9) for a in np.arange(36)*math.pi/18]; [leaf(c,350+90*math.cos(a),350+90*math.sin(a),a,160,34,OCH) for a in np.arange(12)*math.pi/6]; c.dot(350,350,74,RED,6); c.flower(350,350,58,12); c.save('moon')
 def bird(): c=Cut(300,190); c.poly([(10,96),(90,84),(150,70),(118,14),(196,66),(240,60),(292,74),(246,92),(200,116),(130,122),(88,112),(20,124)],DG,4); c.poly([(150,72),(96,22),(82,2),(140,26),(192,68)],RED,4); c.dot(252,72,4); c.row((104,98),(214,92),14,3); c.save('bird')
 arrow(); moon(); bird()
+def reeds(name,seed):
+    """river grass with plumes; stands near the lamp, so its shadow is great and soft"""
+    r=np.random.default_rng(seed); c=Cut(900,1000)
+    for i in range(26): x=450+r.normal(0,150); a=-math.pi/2+(x-450)/520+r.normal(0,.10); L=r.uniform(420,900); f=lambda t:(x+L*t*math.cos(a+.5*(a+math.pi/2)*t),990+L*t*math.sin(a+.5*(a+math.pi/2)*t)); T=np.linspace(0,1,14); w=r.uniform(7,13); c.poly([(f(t)[0]-w*(1-t)**.7,f(t)[1]) for t in T]+[(f(t)[0]+w*(1-t)**.7,f(t)[1]) for t in T[::-1]],(DG,GRN,BRN)[i%3],3); (i%4==0) and [leaf(c,*f(.70+.03*j),a+(-1)**j*.55,70-j*4,8,OCH) for j in range(10)]
+    c.save(name)
+reeds('reeds1',3); reeds('reeds2',8)
 def card(file,a,b): name(((a,470,395,24),(b,700,810,26)),file,600)
 for q in sys.argv[2:]: f,a,b=q.split('|'); card(f,a,b)      # python props.py <folder> 'card1|BUILD|YOUR KINGDOM'
