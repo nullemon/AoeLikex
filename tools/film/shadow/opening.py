@@ -11,23 +11,23 @@ def picture(k,w,spp,path):
     ele=lambda x,y,ph,size=1.,flip=False,am=.17: puppet('elephant_red',x,G,y,flip,size,walk=t*.62+ph,amp=am,rock=.020*math.sin(4*math.pi*(t*.62+ph)),bob=.008*abs(math.sin(2*math.pi*(t*.62+ph))))
     man=lambda x,y,ph,c='red',flip=False,size=1.: puppet('spear_'+c,x,G,y,flip,size,walk=t*1.25+ph,amp=.30,rock=.035*math.sin(2*math.pi*(t*1.25+ph)),bob=.010*abs(math.sin(2*math.pi*(t*1.25+ph))))
     hrs=lambda x,y,ph,c='blue',flip=True,size=1.: puppet('horse_'+c,x,G+.018,y,flip,size,walk=t*1.7+ph,amp=.26,rock=.085*math.sin(2*math.pi*(t*1.7+ph)),bob=.028*math.sin(2*math.pi*(t*1.7+ph)+1.2))
-    prop('ground',0,G-.045,.012,3.9)
+    prop('ground',0,G-.150,.012,3.9)
     if t<CUT['B']:         # the lamp is lit; a tree, a waiting horse
         u=t/CUT['B']; on=kf(t,[(.20,0.),(.50,.05),(.62,1.),(.80,.30),(1.1,.8),(2.4,1.)]); lamp(.16,.62,.80+.004*math.sin(t*9),15*on*flick(t)); prop('tree1',-.52,G,.03,.88,tilt=wob(.006,.4)); prop('tree2',1.02,G,.05,.80,tilt=wob(.006,.4,1)); [hrs(-.62-.80*i+.62*t,.02+.006*i,.3*i,'red',False,1.) for i in range(3)]
-        camera((.02+.16*u,-1.62+.12*u,.60),(.06+.10*u,0,.62),40)
+        camera((.02+.16*u,-1.62+.12*u,.50),(.06+.10*u,0,.515),40)
     elif t<CUT['C']:       # close: feet, bells, painted hide
         a=t-CUT['B']; u=a/2.6; x=-.62+.40*a; lamp(.25,.85,.72,24*flick(t)); ele(x,.02,.1,1.25,am=.20); ele(x-1.35,.05,.45,1.2); man(x+.95,.03,.2,size=1.25); man(x+1.25,.035,.7,size=1.25)
         camera((-.25+.36*u,-1.0,.40+.10*u),(-.18+.40*u,0,.46+.16*u),42)
     elif t<CUT['D']:       # two armies, a fort
         a=t-CUT['C']; u=a/3.4; m=2.3*(1-math.exp(-a/1.9))/(1-math.exp(-2.3/1.9))*.84; st=ease((a-1.9)/.5); lamp(-.05+.12*u,.80,.86,34*flick(t))      # m: they run at each other and hold where they meet
-        prop('fort',1.44,G,.09,1.75); prop('tree1',-1.12,G,.08,.92,tilt=wob(.006,.4)); prop('moon',.30,.985,.06,.24,tilt=.12*t); [prop('bird',-.75+.30*i+.12*a+.05*(i%2),1.10+.05*math.sin(i*2.2)-.05*i,.03,.085,tilt=.10*math.sin(t*9+i)) for i in range(3)]
+        prop('fort',1.44,G,.09,1.75); prop('tree1',-1.12,G,.08,.92,tilt=wob(.006,.4)); prop('moon',.30,.90,.06,.24,tilt=.12*t); [prop('bird',-.75+.30*i+.12*a+.05*(i%2),1.03+.05*math.sin(i*2.2)-.05*i,.03,.085,tilt=.10*math.sin(t*9+i)) for i in range(3)]
         ele(-.66+.10*a,.025,0.,1.06); ele(-1.52+.10*a,.035,.37,1.02)
         for i in range(3): x=-.24+.255*i+.08*m; puppet('spear_red',x+st*.012*math.sin(t*15+i*2),G,.018+.004*i,False,1.12,walk=t*1.25*(1-.75*st)+i*.29,amp=.30,rock=.045*math.sin(2*math.pi*t*1.25+i*1.8)+.05*st*math.sin(t*15+i*2),bob=.010*abs(math.sin(2*math.pi*(t*1.25+i*.29))))
         for i in range(5): x=1.04+.36*i-.17*m; e=puppet('horse_blue',x,G+.018,.020+.005*i,True,1.0,walk=t*1.7+i*.31,amp=.26,rock=.085*math.sin(2*math.pi*(t*1.7+i*.31))-(.42*st*(.75+.25*math.sin(t*6)) if i==0 else 0),bob=.028*math.sin(2*math.pi*(t*1.7+i*.31)+1.2)+(.05*st if i==0 else 0))
         for i in range(22):      # two volleys of arrows
             q=(a-.35-(i%11)*.035-(1.25 if i>10 else 0))/1.05
-            if 0<q<1: X=-.62-.03*(i%4)+(1.62+.10*(i%5))*q; h=.62+.035*(i%6); prop('arrow',X,.66+4*h*q*(1-q)*.62-.36*q,.022+.002*(i%5),.13,tilt=-math.atan2(4*h*.62*(1-2*q)-.36,1.62+.10*(i%5)))
-        camera((-.06+.10*u,-2.16-.10*u,.72),(-.06+.10*u,0,.735),41)
+            if 0<q<1: X=-.62-.03*(i%4)+(1.62+.10*(i%5))*q; h=.62+.035*(i%6); prop('arrow',X,.66+4*h*q*(1-q)*.62-.12*q,.022+.002*(i%5),.13,tilt=-math.atan2(4*h*.62*(1-2*q)-.12,1.62+.10*(i%5)))
+        camera((-.06+.10*u,-2.16-.10*u,.65),(-.06+.10*u,0,.655),41)
     elif t<CUT['E']:       # the name
         a=t-CUT['D']; z=kf(a,[(0,2.75),(.42,1.60),(.55,1.635),(.70,1.60)]); lamp(.05*math.sin(a),.95,.95,kf(a,[(0,42),(.42,46),(.62,90),(1.2,62),(2.4,66)])*flick(t)); prop('name',0,z,.02,2.14,tilt=.010*math.sin(a*5)*math.exp(-a*1.2),hang=True)
         camera((0,-2.72+.12*a,.98),(0,0,1.04),40)
@@ -45,8 +45,8 @@ def picture(k,w,spp,path):
     sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',k,round(time.time()-T,1),flush=True)
 def card(name,k,w,spp,path):
     """a word card, 45 pictures: the panel falls into the light, puppets of the game run past below it"""
-    t=k/FPS; n=int(name[4:]); bpy.ops.wm.read_factory_settings(use_empty=True); import stage as S; S._mats.clear(); sc=setup(w,spp,k); stage(n+t*1.3); d=1 if n%2 else -1; z=kf(t,[(0,2.35),(.20,1.50),(.29,1.53),(.40,1.50)]); G=.17
-    lamp(.25*d*(t-.7),.95,.88,kf(t,[(0,40),(.2,50),(.3,92),(.8,64)])*flick(t+n)); prop(name,0,z,.02,1.78,tilt=.012*d*math.sin(t*6)*math.exp(-t*1.5),hang=True); prop('ground',0,G-.045,.012,3.9); u=['horse_red','elephant_red','spear_red','horse_blue'][n-1]; sp=(.75,.20,.42,.75)[n-1]; gap=(.62,.98,.30,.62)[n-1]
+    t=k/FPS; n=int(name[4:]); bpy.ops.wm.read_factory_settings(use_empty=True); import stage as S; S._mats.clear(); sc=setup(w,spp,k); stage(n+t*1.3); d=1 if n%2 else -1; z=kf(t,[(0,2.35),(.20,1.50),(.29,1.53),(.40,1.50)]); G=.28
+    lamp(.25*d*(t-.7),.95,.88,kf(t,[(0,40),(.2,50),(.3,92),(.8,64)])*flick(t+n)); prop(name,0,z,.02,1.78,tilt=.012*d*math.sin(t*6)*math.exp(-t*1.5),hang=True); prop('ground',0,G-.150,.012,3.9); u=['horse_red','elephant_red','spear_red','horse_blue'][n-1]; sp=(.75,.20,.42,.75)[n-1]; gap=(.62,.98,.30,.62)[n-1]
     for i in range(9): x=-1.75+gap*i+sp*(t-.4); ph=t*(1.7,.62,1.25,1.7)[n-1]+i*.31; puppet(u,x*d,G+(.018 if 'horse' in u else 0),.03+.004*(i%3),d<0,(.62,.50,.80,.62)[n-1],walk=ph,amp=.26,rock=.06*math.sin(2*math.pi*ph),bob=.012*math.sin(2*math.pi*ph+1.2))
     camera((0,-2.62+.10*t,.90),(0,0,.89),40); sc.render.image_settings.file_format='PNG'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',name,k,round(time.time()-T,1),flush=True)
 if __name__=='__main__':
