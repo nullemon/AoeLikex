@@ -1,7 +1,7 @@
-// Do the sounds and the music really start? Needs Playwright and the game on http://localhost:8123.   node tools/tests/sound.cjs [phone]
+// Do the sounds and the music really start? Needs Playwright and the game on http://localhost:8123.   node tools/tests/sound.cjs [phone] [new]
 // Counts what is started, which files are missing, what a battle of a hundred plays, how much unpacked sound is held (what the game counts and what the browser really has), and that nothing comes late.
 // That music in bodies is the same as in one piece: tune.cjs.
-const { chromium, devices } = require('playwright'), phone = process.argv[2] === 'phone';
+const { chromium, devices } = require('playwright'), phone = process.argv.includes('phone'), set = process.argv.includes('new') ? '&sound=new' : ''; // new: the second set of sounds (js/weight.js)
 let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(is ? 'ok   ' : 'WRONG', what, more); };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required', '--js-flags=--expose-gc'] }), c = await b.newContext(phone ? devices['Pixel 7'] : { viewport: { width: 900, height: 560 } }), p = await c.newPage();
@@ -12,7 +12,7 @@ let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(i
   });
   await p.addInitScript(() => { window.N = { all: 0, live: 0, most: 0, late: 0, made: [], top: 0, real: 0 }; { const P = BaseAudioContext.prototype, d = P.decodeAudioData, m = P.createBuffer, note = (b) => { N.made.push(new WeakRef(b)); return b; }; P.decodeAudioData = function (a, ok, no) { return d.call(this, a, (b) => ok && ok(note(b)), no); }; P.createBuffer = function (...a) { return note(m.apply(this, a)); }; }
     window.weigh = () => { gc(); N.made = N.made.filter((r) => r.deref()); let n = 0; for (const r of N.made) { const b = r.deref(); if (b) n += b.length * b.numberOfChannels * 4; } n /= 2 ** 20; N.real = Math.max(N.real, n); return n; }; setInterval(() => { if (window.app && app.audio && app.audio.ctx) N.top = Math.max(N.top, app.audio.held() / 2 ** 20); }, 100); const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { if (a[0] === 0 && a[1] > 0) N.late++; N.all++; if (this.loop || !this.buffer || this.buffer.duration < 5) { const now = this.context.currentTime, at = Math.max(now, a[0] || 0), end = { at, to: this.loop ? 1e9 : at + (this.buffer ? this.buffer.duration : 0) / this.playbackRate.value }; this.addEventListener('ended', () => { end.to = 0; }); N.on = (N.on || []).filter((o) => o.to > now); N.on.push(end); N.most = Math.max(N.most, N.on.filter((o) => o.at <= at && o.to > at).length); } /* the bodies of the music are laid down ahead and not counted */ return s.apply(this, a); }; });
-  await p.goto('http://localhost:8123/?seed=7'); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 170000 });
+  await p.goto('http://localhost:8123/?seed=7' + set); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 170000 });
   const early = [...got], before = await p.evaluate(() => app.audio.ctx && app.audio.ctx.state);
   ok(!early.some((f) => /sound\//.test(f)) && early.filter((f) => /mp3/.test(f)).length <= 1, 'the start screen fetches one piece of music at most', early.join(' ')); ok(before !== 'running', 'no sound before the first touch', before);
   if (phone) await p.touchscreen.tap(200, 30); else await p.mouse.click(450, 20);
@@ -33,7 +33,7 @@ let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(i
   await weigh('in the battle');
   // the worst: full rain with every place that is heard in it (village, crickets and the forest at night fall silent then: js/around.js, js/life.js), thunder, every animal, every signal, every word of every tongue, and the music going from piece to piece
   const w = await p.evaluate(async () => {
-    const a = app.audio, wait = (ms) => new Promise((r) => setTimeout(r, ms)), { TAKES } = await import('/js/takes.js'), words = (await (await fetch('/assets/voice/')).text()).match(/[a-z_0-9]+\.mp3(?=<)/g).map((f) => f.slice(0, -4)), slow = [0, 0], late = N.late, frames = [], beds = ['wind', 'river', 'crickets', 'village', 'market', 'fire', 'rain_hush', 'rain_patter', 'rain_drops', 'rain_gust', 'night_forest'];
+    const a = app.audio, wait = (ms) => new Promise((r) => setTimeout(r, ms)), { TAKES } = await import('/js/takes.js'), words = (await (await fetch('/assets/voice/')).text()).match(/[a-z_0-9]+\.mp3(?=<)/g).map((f) => f.slice(0, -4)), slow = [0, 0], late = N.late, frames = [], beds = ['wind', 'river', 'crickets', 'village', 'market', 'fire', 'rain_hush', 'rain_patter', 'rain_drops', 'rain_gust', 'night_forest', ...(TAKES.battle ? ['battle'] : [])];
     const much = Object.fromEntries(beds.map((k) => [k, ['village', 'crickets', 'night_forest'].includes(k) ? 0 : 1])), t = setInterval(() => a.place(much), 200); for (const k in TAKES) if (!beds.includes(k)) a.want(k);
     const music = (async () => { for (const m of ['calm', 'battle', 'last', 'calm', 'battle']) { app.music.play(m); await wait(5000); } })();
     for (let i = 0; i < words.length; i += 12) await Promise.all(words.slice(i, i + 12).map((x) => app.cries.load(x)));

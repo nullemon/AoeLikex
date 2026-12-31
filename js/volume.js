@@ -13,7 +13,7 @@ export const keep = (vol) => { try { localStorage.setItem(KEY, JSON.stringify(vo
 // A bar of ten steps goes evenly for the ear.
 export const strength = (v) => v * v;
 // Which bar a sound of the game belongs to.
-export const partOf = (name, kind) => (name === 'alarm' ? 'alarm' : name === 'death' ? 'cries' : /^(thunder|rain)/.test(name) ? 'sky' : kind === 'wild' ? 'wild' : kind === 'fight' || kind === 'big' || kind === 'beast' ? 'fight' : 'work');
+export const partOf = (name, kind) => (name === 'alarm' ? 'alarm' : name === 'death' ? 'cries' : /^(thunder|rain)/.test(name) ? 'sky' : kind === 'wild' ? 'wild' : kind === 'fight' || kind === 'feet' || name === 'battle' || kind === 'big' || kind === 'beast' ? 'fight' : 'work');
 
 import { PIECES } from './music.js';
 export function volumePanel(app, box) {

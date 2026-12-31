@@ -1,11 +1,12 @@
 // What is heard around the things in view: the murmur of a village and a market, fire, rain and thunder, a horse that snorts, an elephant that trumpets, the leaves of a gate.
 // The weather is made by js/weather.js; here it is only heard: rain, wind and pool (0 to 1) are read from app.weather, and its onThunder brings the thunder.
 // Only for the ear, like js/life.js (wind, river, crickets and the wild animals are there). Nothing here writes to the game. Sounds and how loud they are: js/audio.js.
+import { NEW, Tramp } from './weight.js';
 const any = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export class Around {
   constructor(app) { this.app = app; this.begin(); }
-  begin() { this.next = 0; this.t = 0; this.voice = any(4, 9); this.gates = new Map(); this.war = 0; this.claps = []; this.croak = 3; this.known = new WeakSet(); }
+  begin() { this.next = 0; this.t = 0; this.voice = any(4, 9); this.gates = new Map(); this.war = 0; this.claps = []; this.croak = 3; this.known = new WeakSet(); this.tramp = NEW ? new Tramp() : null; }
   // Lightning has struck; far: 0 overhead, 1 at the edge of the sky; the thunder comes delay seconds later.
   thunder(far = 0.6, delay = 1 + far * 4) { this.app.audio.want('thunder'); this.app.audio.want('thunder_near'); if (this.claps.length < 3) this.claps.push({ t: this.t + delay, far: Math.min(1, far) }); }
   update(dt, g) {
@@ -13,6 +14,7 @@ export class Around {
     if ((this.next -= dt) > 0) return; const step = 0.4 - this.next; this.next = 0.4;
     const { audio: a, renderer: R, life } = this.app; if (!a.ctx || a.muted || !a.ear) return;
     const near = Math.min(1, 0.35 + 0.65 * R.cam.zoom), seen = (e) => { const [h, v] = a.ear(e.x, e.y); return Math.abs(h) < 1.15 && Math.abs(v) < 1.15 && g.visibleAt(e.x, e.y); };
+    if (this.tramp) this.tramp.update(a, g, step, seen, near);
     let houses = 0, folk = 0, market = 0, fire = 0; const horses = [], elephants = [], gates = new Map();
     for (const e of g.ents) {
       if (e.dead || (e.kind !== 'building' && e.kind !== 'unit') || !seen(e)) continue;

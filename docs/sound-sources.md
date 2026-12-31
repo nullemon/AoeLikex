@@ -304,3 +304,6 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 On 29 December 2026 the owner listened to the calculated animals and chose one take of each: horse 1, langur 1, dog 1, chital 2 (now take 1), bulbul 1. The other takes are no longer in the game.
 
 Since 29 December 2026 none of the 38 recordings that could not be checked is left in `assets/sound`: all 28 sounds that used them were made anew (table above, `tools/sound/clean/more_sounds.py`).
+
+## The second set (31 December 2026)
+The files in `assets/sound/new` are made by `tools/sound/forge.py`: calculated (struck wood, steel, stone, skins, plucked strings, powder, soil, grit), with takes of the same name from `assets/sound` laid under them where there is one. So they rest on the same recordings as those rows above and on no others. Nothing was downloaded.

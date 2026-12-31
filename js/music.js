@@ -5,6 +5,7 @@
 import { stamped } from './fresh.js';
 import { find } from './campaigns.js';
 import { Tune, Line, sizeOf, unpack } from './tune.js';
+import { NEW } from './weight.js';
 
 const DIR = 'assets/music/';
 const OPENINGS = ['banners', 'tuskers', 'court', 'ganga', 'evening', 'ages']; // the owner's favourite first
@@ -143,9 +144,15 @@ export class Music {
   async film(name, then = null) { if (!name) { this.play('title'); return null; } this.audio.start(); return this.play(name, then); }
 
   // All pieces run through one tap, so that they can step back while somebody tells a story: under(0.3, 1) turns them down to 0.3 within a second, under(1) up again.
-  bus() { const c = this.ctx; if (!this.tap || this.tap.context !== c) { this.tap = c.createGain(); this.tap.connect((this.audio.parts && this.audio.parts.music) || this.audio.roof || c.destination); } return this.tap; }
+  bus() { const c = this.ctx; if (!this.tap || this.tap.context !== c) { this.tap = c.createGain(); let to = this.tap; if (NEW) { to = this.breath = c.createGain(); this.tap.connect(to); } to.connect((this.audio.parts && this.audio.parts.music) || this.audio.roof || c.destination); } return this.tap; }
   under(k = 1, s = 1) { if (this.ctx) this.bus().gain.setTargetAtTime(k, this.ctx.currentTime, s / 3); }
 
+  // With the new sounds (js/weight.js) the music breathes with the fight: a little back while blows are few, forward while they are many, and a step aside for the greatest blows.
+  breathe() {
+    if (!this.breath) return; const c = this.ctx, war = this.now && WAR.has(this.now.name), v = war ? 0.74 + 0.42 * Math.min(1, this.heat / 16) : 1; if (c.currentTime < (this.aside || 0) || Math.abs(v - (this.held2 ?? 1)) < 0.03) return;
+    this.held2 = v; this.breath.gain.cancelScheduledValues(c.currentTime); this.breath.gain.setTargetAtTime(v, c.currentTime, 1.1);
+    this.audio.shaken ||= (k, late) => { const t = this.ctx.currentTime + late, g = this.breath.gain; if (t < (this.aside || 0) || !this.now) return; this.aside = t + 1.2; g.setTargetAtTime((this.held2 ?? 1) * (0.45 + 0.5 * k), t, 0.02); g.setTargetAtTime(this.held2 ?? 1, t + 0.22, 0.3); };
+  }
   // A match begins.
   begin(g) {
     this.heat = 0; this.alarm = -99; this.peak = [0, 0]; this.want = this.then = null; this.look = 0; this.lands = null;
@@ -168,7 +175,7 @@ export class Music {
   update(dt, g, paused) {
     this.t += dt; this.queue(); this.ahead();
     if (!g || g.over || paused) return;
-    this.heat *= Math.pow(0.5, dt / 3.5);
+    this.heat *= Math.pow(0.5, dt / 3.5); if (NEW) this.breathe();
     if (this.t < (this.look || 0)) return;
     this.look = this.t + 1; this.ageOf(g);
     const own = this.mood(g), mood = this.pick ? 'chosen' : own, p = this.now; this.asked = own;
@@ -178,7 +185,9 @@ export class Music {
     }
     const calmer = p && !(WAR.has(mood) && !WAR.has(p.name)); // into a battle at once, out of it slowly
     if (calmer && this.t - p.since < (STAY[p.name] || 0)) return;
+    if (NEW && this.t < (this.still || 0) && !WAR.has(mood)) return; // after a battle some breaths of silence, in which one hears the field
     if (p && p.name !== 'title' && this.list(p.name)) this.turn[p.name]++; // when this mood returns, it is with another piece
+    if (NEW && p && WAR.has(p.name) && !WAR.has(mood)) { this.stop(5); this.want = null; this.still = this.t + 11; return; }
     this.play(mood);
   }
   mood(g) {

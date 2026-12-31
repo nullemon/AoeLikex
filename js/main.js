@@ -18,6 +18,7 @@ import { Renderer, toScreen } from './render.js';
 import { Input, MOST } from './input.js';
 import { UI, savesPanel, titleOf, roomText } from './ui.js';
 import { Audio } from './audio.js';
+import { NEW } from './weight.js';
 import { Music } from './music.js';
 import { Cries } from './cries.js';
 import { Life } from './life.js';
@@ -289,7 +290,7 @@ const app = {
         case 'found': case 'fell': if (seen) this.life.voice(ev); break;
         case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' || ev.cls === 'boat' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'carried': { // somebody with a name: badly wounded, and brought away. Many battles say so in their own words, and then it is not said twice
-          if (seen) a.play('error', ev.x, ev.y); const own = ev.owner === 0, last = ev.name.split(' ').filter((w) => !/^(of|the|and|child|king)$/i.test(w)); if (!own && !seen) break;
+          if (NEW) { if (seen || ev.owner === 0) a.play('wounded'); } else if (seen) a.play('error', ev.x, ev.y); const own = ev.owner === 0, last = ev.name.split(' ').filter((w) => !/^(of|the|and|child|king)$/i.test(w)); if (!own && !seen) break;
           setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and ${ev.rides ? 'leaves the field' : 'carried away'}`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
         }
         case 'collapse':
@@ -324,7 +325,7 @@ const app = {
         case 'age': {
           const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
           this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the ${AGES[ev.age].name}.`, ev.owner === 0 || !g.foe(0, ev.owner) ? '' : 'bad', 7000);
-          if (ev.owner === 0) { this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); if (!R.town.cells) for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
+          if (ev.owner === 0) { if (NEW) a.play('ageup'); this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); if (!R.town.cells) for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
           break;
         }
         case 'learned': if (ev.owner === 0) { const m = IMPROVEMENTS[ev.what] || STUDIES[ev.what]; this.ui.toast(`${m.name}: ${m.does.toLowerCase()} from now on.`, '', 6000); a.play('trained'); } break;
@@ -378,6 +379,7 @@ const app = {
     tale.onclick = () => { page.hidden = true; this.story.play([g.mission.id], { head: `This is what truly happened${year ? `: ${year}` : ''}` }).then(() => sheet()); };
     sheet(true);
     this.audio.hush();
+    if (NEW && won) this.audio.play('triumph');
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();
   },
