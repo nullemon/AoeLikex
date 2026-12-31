@@ -21,13 +21,13 @@ const ROCK = { 1: 'cane', 2: 'brick', 3: 'gran', 4: 'red', 5: 'dark' };
 export class Marks {
   constructor(R) {
     this.R = R; this.cells = null; this.made = new Map(); this.puffs = {}; this.lamps = {}; this.clear();
-    owe(Promise.all([[freshJson, 'marks.json'], [freshImage, 'marks.png'], [freshImage, 'smoke.png'], [freshImage, 'pool.png'], [freshImage, 'round.png']].map(([get, f]) => later(4, (more) => get(BASE + f, more))))
-      .then(([cells, img, smoke, pool, round]) => { this.img = img; this.smokes = smoke; this.pool = pool; this.round = round; this.cells = cells; this.ready = this.prepare(); }, () => { /* the game plays on without them */ }));
+    owe(Promise.all([[freshJson, 'marks.json'], [freshImage, 'marks.png'], [freshImage, 'smoke.png'], [freshImage, 'pool.png'], [freshImage, 'round.png'], [freshImage, 'billow.png']].map(([get, f]) => later(4, (more) => get(BASE + f, more))))
+      .then(([cells, img, smoke, pool, round, billow]) => { this.loose = billow; this.img = img; this.smokes = smoke; this.pool = pool; this.round = round; this.cells = cells; this.ready = this.prepare(); }, () => { /* the game plays on without them */ }));
   }
   // Everything that is made from these pictures is made beforehand, one piece in each picture of a quiet moment (update), and never in the middle of a fight.
   * prepare() {
     const c = document.createElement('canvas'), x = c.getContext('2d'), use = (img) => x.drawImage(img, 0, 0, 8, 8, 0, 0, 8, 8); c.width = c.height = 8;
-    for (const img of [this.img, this.smokes, this.pool, this.round]) { use(img); yield; }
+    for (const img of [this.img, this.smokes, this.loose, this.pool, this.round]) { use(img); yield; }
     for (const name in TONES) { use(this.tone(name)); yield; }
     for (const name of ['burn', 'soot', 'recoil', 'ember0', 'ember1']) for (const d of [2, 6, 7]) if (this.cells[name]) { use(this.facing(name, d).img); yield; }
     for (const S of [140, 240, 400]) { this.lamp(S); yield; }
@@ -67,12 +67,15 @@ export class Marks {
   shot(game, u, x, y, up, a, size = 1) {
     if (!this.cells || !this.R.game) return; const cx = Math.cos(a), cy = Math.sin(a), d = (Math.round(a / (Math.PI / 4)) + 8) % 8, map = game.map, i = Math.floor(x), j = Math.floor(y), ground = map.inside(i, j) ? map.floor(map.idx(i, j)) : T_WATER, dry = ground < T_WATER && up < 1.5;
     if (!(this.clock - this.lit0.get(u) < 0.3)) this.light(x + cx * 0.35, y + cy * 0.35, up, 1, size);
-    const n = Math.round(Math.max(6, 34 - this.smoke.length / 2.5) * (0.7 + 0.3 * size)); // many guns share one cloud
+    const n = Math.round(Math.max(4, 13 - this.smoke.length / 7) * (0.7 + 0.3 * size)); // many guns share one cloud
     let room = 9; for (let q = 0.2; q < 3.6 && room === 9; q += 0.2) { const a1 = Math.floor(x + cx * q), b1 = Math.floor(y + cy * q), b = up < 1.5 && map.inside(a1, b1) && game.byId.get(map.occ[map.idx(a1, b1)]); if (b && b !== u && b.kind === 'building' && !b.dead && !b.def.walkable && b.type !== 'farm') room = Math.max(0.15, q - 0.45); } // a wall before the gun: the smoke stays on this side of it
-    for (let k = 0; k < n; k++) { // the first of it is driven far, the last hangs before the mouth; there it rolls and thins
-      const s = (k + Math.random()) / n, v = Math.min(room * 3 * rand(0.7, 1), 0.4 + 8.2 * s ** 1.4 * rand(0.55, 1)), w = rand(-1, 1) * (2.3 - 0.9 * s);
-      this.puff(x + cx * 0.3 * s, y + cy * 0.3 * s, { z: up + rand(-0.06, 0.06), vx: cx * v - cy * w, vy: cy * v + cx * w, vz: rand(-0.6, 2.1), at: this.clock + rand(0, 0.05), life: rand(2.6, 6) * (0.8 + 0.2 * size), size: rand(0.85, 1.6) * size, alpha: rand(0.7, 1), front: room < 9 ? 15 : 0 });
+    const near = Math.min(1, room / 2.4), front = room < 9 ? 15 : 0, at = this.clock; // soft: the loose clouds (tools/smoke.py, billow), which thin by themselves: hold, then fade
+    for (let k = 0; k < 6; k++) { const v = (4 + 9 * k / 5) * near, w = rand(-0.5, 0.5); this.puff(x + cx * 0.1 * k * near, y + cy * 0.1 * k * near, { z: up + rand(-0.03, 0.03), vx: cx * v - cy * w, vy: cy * v + cx * w, vz: rand(-0.2, 0.5), at: at + rand(0, 0.03), drag: 5, life: rand(0.8, 1.2), size: rand(0.5, 0.8) * size, alpha: 1, soft: 1, hold: 0.12, fade: 0.32, front }); } // the jet: narrow, fast and dense
+    for (let k = 0; k < n; k++) { // then it rolls out into billows, a few great ones and small ones between them; the wind takes them and tears them
+      const s = (k + Math.random()) / n, v = Math.min(room * 3 * rand(0.7, 1), 0.5 + 9.5 * s ** 1.3 * rand(0.6, 1)), w = rand(-1, 1) * (2.3 - 0.9 * s);
+      this.puff(x + cx * 0.3 * s, y + cy * 0.3 * s, { z: up + rand(-0.05, 0.05), vx: cx * v - cy * w, vy: cy * v + cx * w, vz: rand(-0.5, 1.7), at: at + rand(0, 0.05), life: rand(3, 4), size: (0.6 + 1.25 * Math.random() ** 2) * size, alpha: rand(0.75, 1), soft: 1, hold: 0.3, fade: rand(1.1, 1.6), front });
     }
+    for (let k = 0; k < 4; k++) { const v = rand(1, 4.5) * near, w = rand(-1.6, 1.6); this.puff(x + cx * 0.4 * near, y + cy * 0.4 * near, { z: up < 1.5 ? 0.12 : up - 0.4, vx: cx * v - cy * w, vy: cy * v + cx * w, vz: 0, at: at + 0.12, life: rand(3.4, 4), size: rand(1.2, 1.8) * size, alpha: 0.26, soft: 1, flat: 0.5, hold: 0.8, fade: 1.8, front }); } // a thin veil stays low
     if (!dry) return;
     for (let k = 0; k < 7; k++) { const q = a + rand(-1.1, 1.1); this.puff(x + Math.cos(q) * 0.4, y + Math.sin(q) * 0.4, { z: 0.06, vx: Math.cos(q) * 2.4, vy: Math.sin(q) * 2.4, vz: 0.12, life: rand(0.7, 1.2), size: rand(0.5, 0.8), alpha: 0.34, tone: 'earth' }); } // dust pressed out along the ground
     const bx = x + cx * 0.02, by = y + cy * 0.02, p = this.print(ground === T_DIRT ? 'soot' : 'burn', bx, by, d, 100); p.hot = this.clock; p.game = map;
@@ -301,10 +304,10 @@ export class Marks {
   sights(game, out) {
     if (!this.cells) return; if (!this.view) this.view = this.R.bits.view(); const v = this.R.bits.view(), at = this.clock;
     for (const s of this.smoke) {
-      const t = at - s.at; if (t < 0 || t >= s.life || s.alpha * (1 - t / s.life) * 1.8 < 0.05) continue; const go = (1 - Math.exp(-s.drag * t)) / s.drag, x = s.x + s.vx * go + t * 0.10, y = s.y + s.vy * go - t * 0.10, z = Math.max(0.03, s.z + s.vz * go + t * (s.vz < -0.2 ? 0 : 0.10)), sx = (x - y) * HW, sy = (x + y) * HH;
+      const t = at - s.at; if (t < 0 || t >= s.life || s.alpha * (1 - t / s.life) * 1.8 < 0.05) continue; const go = (1 - Math.exp(-s.drag * t)) / s.drag, wind = s.soft ? t * (0.08 + 0.10 * t / (t + 1.2)) : t * 0.10, x = s.x + s.vx * go + wind, y = s.y + s.vy * go - wind, z = Math.max(0.03, s.z + s.vz * go + t * (s.vz < -0.2 ? 0 : 0.10)), sx = (x - y) * HW, sy = (x + y) * HH;
       if (sx < v.left - 40 || sx > v.right + 40 || sy < v.top - 40 || sy > v.bottom + 90 || !game.visibleAt(x, y)) continue;
-      out.push({ sx, sy: sy + 5 + (s.front || 0) /* before the next piece of the wall too */, paint: (ctx) => { const u = t / s.life, V = s.k % 3, C = this.cells['smoke' + V], n = C.length, i = Math.min(n - 1, Math.floor(u ** 0.8 * n)), c = C[i], k = s.size / (this.cells.smokePixel || 2), q = s.k > 2 ? -1 : 1, py = sy - z * UP; ctx.globalAlpha = s.alpha * Math.min(1, t / 0.04) * Math.min(1, (1 - u) * 1.8); const img = this.tone(s.tone);
-        if (q > 0) ctx.drawImage(img, c[0], c[1], c[2], c[3], sx - c[4] * k, py - c[5] * k, c[2] * k, c[3] * k); else { ctx.save(); ctx.translate(sx, py); ctx.scale(-1, 1); ctx.drawImage(img, c[0], c[1], c[2], c[3], -c[4] * k, -c[5] * k, c[2] * k, c[3] * k); ctx.restore(); } ctx.globalAlpha = 1; } });
+      out.push({ sx, sy: sy + 5 + (s.front || 0) /* before the next piece of the wall too */, paint: (ctx) => { const u = t / s.life, V = s.k % 3, C = this.cells[(s.soft ? 'billow' : 'smoke') + V], n = C.length, i = Math.min(n - 1, Math.floor((s.soft ? 0.24 + 0.76 * u ** 0.9 : u ** 0.8) * n)), c = C[i], k = s.size * (s.soft ? 0.5 + 0.5 * Math.min(1, t / 0.55) ** 0.7 : 1) / (s.soft ? this.cells.billowPixel : this.cells.smokePixel || 2), h = k * (s.flat || 1), q = s.k > 2 ? -1 : 1, py = sy - z * UP; ctx.globalAlpha = s.alpha * Math.min(1, t / 0.04) * Math.min(1, (1 - u) * 1.8) * (s.soft && t > s.hold ? Math.exp((s.hold - t) / s.fade) : 1); const img = s.soft ? this.loose : this.tone(s.tone);
+        if (q > 0) ctx.drawImage(img, c[0], c[1], c[2], c[3], sx - c[4] * k, py - c[5] * h, c[2] * k, c[3] * h); else { ctx.save(); ctx.translate(sx, py); ctx.scale(-1, 1); ctx.drawImage(img, c[0], c[1], c[2], c[3], -c[4] * k, -c[5] * h, c[2] * k, c[3] * h); ctx.restore(); } ctx.globalAlpha = 1; } });
     }
     for (const r of this.rocks) if (!r.rest) { const sx = (r.x - r.y) * HW, sy = (r.x + r.y) * HH; if (sx < v.left || sx > v.right || sy < v.top - 60 || sy > v.bottom + 60 || !game.visibleAt(r.x, r.y)) continue; out.push({ sx, sy, paint: (ctx) => this.R.blit(ctx, this.cell('fly_' + r.kind, (r.k % 2) * 6 + ((Math.floor(r.r) % 6) + 6) % 6), sx, sy - r.z * UP) }); }
   }
