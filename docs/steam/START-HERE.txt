@@ -6,14 +6,18 @@ Never give your Steam login, bank or tax details to anybody in a chat, not to me
 
 PART A   Sign up (you, about one hour; then Valve checks it)
  A1  Open  https://partner.steamgames.com  and sign in with your Steam account.
- A2  Fill in the papers: name, address, bank account, tax questions.
+ A2  Sign the digital papers: name and address.
      IMPORTANT, the name: Steam wants exactly the name that stands on your bank account and tax papers.
        - You have a registered company: its registered name.
        - You have none: choose "Sole Proprietorship" and enter YOUR OWN first and last name.
          Do not write "Kang Way Games" there; Valve asks for no "friendly name" in this place.
      "Kang Way Games" comes later, on the shop page, as developer and publisher.
-     The tax questions can take 2 to 7 working days to be checked.
- A3  Pay the fee of 100 US dollars for one game.
+     STOP before you sign or pay, until the name of the game is checked (see "BEFORE YOU PAY" below).
+ A3  Pay the fee of 100 US dollars for one game. It comes BEFORE the bank and tax pages.
+     Any way of paying that Steam knows, but not money from the Steam wallet.
+     Stay signed in with the same Steam account: the paid fee belongs to it.
+ A3b Then bank account, tax questions and proof of who you are.
+     The bank account must carry the same name as in A2. The tax check may take up to 30 days.
  A4  Valve checks your papers.
  GOOD TO KNOW: after the payment there is a waiting time before a game may be released
      (Valve's page says 21 days, an older copy of it says 30). So do part A first.
