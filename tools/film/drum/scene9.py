@@ -1,0 +1,113 @@
+"""Scene 9 of "The Drum": 0:35.833 to 0:40. Through the gap in the wall: the young rider first, spearmen beside him; shield against shield; the others give way, throw down their arms and run.
+    python scene9.py first last width samples folder [step]          pictures 848..971 of the film (12 more before and after 860..959), file number = picture + 1000
+    python scene9.py cast [name ...] | clay file.jpg [first last step]          once before: the clothes of all men; a quick look at the movement
+Nobody is struck: the shields press, no point and no edge comes near anybody. Environment: BLUR=0, PART=x0,x1,y0,y1, STRANDS=0. See wall/HOW.md"""
+import sys, os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(_h,'wall'))
+import base, bpy, math, time, numpy as np
+from mathutils import Vector
+import move, people, common, soldier
+from move import Keys, ease
+from soldier import Soldier
+T0,T1=848/24,971/24
+U=np.array([.6,-.8]); V=np.array([.8,.6]); ON=36.87; OFF=ON-180      # ours go along U, the line of shields lies along V; degrees of 'looks along U' and 'looks against U'
+def way(b,*k): return [(t,*(U*a+V*(b+(c[0] if c else 0)))) for t,a,*c in k]      # (time, metres along U, metres aside)
+TC=37.0      # the shields of the young rider and his man meet (picture 888)
+def pt(a,b,z=1.6): p=U*a+V*b; return np.array([p[0],p[1],z])
+RUN_SH=(.17,-.36,1.13); HIT_SH=(.10,-.43,1.20)
+def ours(name,b,tc,end,**k):
+    """runs through the gap, meets his man at tc, presses, goes on when the other gives way"""
+    A=k.pop('a',-.50); g=k.pop('give',38.0); s=dict(shield=[(34,*RUN_SH),(tc-.35,*RUN_SH),(tc-.03,*HIT_SH),(g,.10,-.40,1.20),(g+.7,.16,-.33,1.12),(42,.16,-.30,1.08)],turn=[(34,.30,-1,.08),(tc-.3,.25,-1,.05),(tc,0,-1,.03),(g,0,-1,.03),(g+.8,.35,-1,.10),(42,.45,-1,.10)],hand=[(34,-.36,-.10,1.16),(tc,-.38,-.06,1.25),(g,-.38,-.04,1.25),(g+.7,-.36,-.08,1.16),(42,-.36,-.10,1.14)],way=[(34,-.05,-.26,1),(tc,-.02,-.34,1),(g,-.02,-.30,1),(42,-.03,-.12,1)],crouch=[(34,.03),(tc-.2,.03),(tc+.08,.10),(g,.12),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.25,.05),(tc+.02,.40),(g,.42),(g+.5,.12),(42,.16)],lean=[(34,12),(tc-.1,9),(tc+.12,17),(g,19),(g+.6,5),(42,2)]); s.update(k)
+    return Soldier(name,way(b,(34.0,-9.1),(34.25,-9.0),(34.7,-7.75),(tc-.5,A-1.62),(tc-.2,A-.60),(tc,A-.02),(tc+.12,A+.06),(tc+.55,A+.30),(g,A+.34),(g+.45,A+.34+.42*(end-A-.34)),(g+1.0,end-.12*(end-A-.34)),(g+1.5,end),(42.6,end)),[(34,ON),(43,ON)],**s)
+def theirs(name,b,tc,drop,out,**k):
+    """waits behind his shield, is pressed back, lets go, turns and runs"""
+    A=k.pop('a',.50); tn=k.pop('about',1); push=k.pop('push',.32); run=k.pop('run',0.); e=drop+.02; s=dict(shield=[(34,.10,-.40,1.20),(tc-.05,*HIT_SH),(drop-.12,.10,-.38,1.16),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(drop-.1,0,-1,.03),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)],hand=[(34,-.36,-.10,1.22),(drop,-.38,-.05,1.24),(drop+.2,-.46,-.12,1.16),(43,-.46,-.12,1.16)],way=[(34,-.04,-.22,1),(tc,-.02,-.30,1),(drop-.1,-.02,-.22,1),(drop+.1,-.16,-.12,1),(43,-.16,-.12,1)],crouch=[(34,.07),(tc-.2,.09),(tc+.1,.12),(drop,.10),(drop+.35,.03),(43,.02)],stance=[(34,.36),(drop-.1,.34),(drop+.3,.0),(43,0)],lean=[(34,8),(tc-.05,11),(tc+.12,2),(tc+.5,9),(drop,3),(drop+.35,2),(drop+.8,12),(43,12)]); s.update(k)
+    return Soldier(name,way(b,(34.0,A),(tc-.02,A),(tc+.12,A+.07),(tc+.55,A+push),(drop,A+push+.04),(drop+.25,A+push+.22,.02*run),(drop+.6,A+push+.95,.10*run),(drop+1.0,A+push+2.35,.35*run),(drop+1.6,A+push+4.75,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
+_L={}
+def men_():
+    if _L: return _L
+    fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); look1=lambda t: pt(1.05,.0,1.58)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
+    away=lambda a,b,d,q=9.: (lambda t: pt(a,b,1.55)*(1-ease((t-d-.12)/.40))+pt(q+6,b,1.4)*ease((t-d-.12)/.40))
+    grim=lambda t: dict(frown=.75,slit=.10,press=.45*ease((t-36.8)/.2)*(1-ease((t-38.1)/.3)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(frown=.5*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.55*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
+    L=_L; L['rider9']=ours('rider9',0.,TC,1.55,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.0,-.44,.02,1.34),(38.6,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.0,-.30,.42,1),(38.6,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
+    L['A1']=ours('A1',-1.22,37.75,.05,a=-1.35,give=38.42,look=lambda t: pt(2.2,-.6,1.5),face_=grim,shift=.45,stance=[(34,0),(37.5,.05),(37.8,.30),(38.3,.30),(38.8,.1),(42,.15)],lean=[(34,11),(37.7,8),(38.0,9),(38.4,8),(38.9,4),(42,2)])
+    L['A2']=ours('A2',1.27,37.25,.16,give=38.34,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
+    L['A3']=ours('A3',2.45,37.45,.12,give=38.24,look=lambda t: pt(1.4,2.45,1.55)*(1-ease((t-38.7)/.5))+pt(9,2.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.7)
+    L['E1']=theirs('E1',.05,TC,37.92,0,look=away(-1.,.0,37.92),face_=fear(37.92,36.5),fall=U,throw=-V*.72,about=1,run=.0)
+    L['E2']=theirs('E2',1.20,37.25,38.12,0,look=away(-1.,1.2,38.12),face_=fear(38.12,37.6),fall=U,throw=-V*.72,about=-1,run=-.25)
+    L['E3']=theirs('E3',2.50,37.45,38.02,0,look=away(-1.,2.4,38.02),face_=fear(38.02,37.1),fall=U,throw=-V*.72,about=1,run=-.2)
+    L['E4']=theirs('E4',1.95,36.3,37.62,0,a=2.05,push=.10,look=away(-1.,1.2,37.62),face_=fear(37.62,37.2),fall=U,throw=-V*.72,about=1,run=-.2)
+    L['E5']=theirs('E5',-1.05,36.3,37.72,0,a=1.68,push=.12,look=away(-1.,-.4,37.72),face_=fear(37.72,37.),fall=U-V*.45,throw=-V*.25+U*.45,about=-1,run=-.4)
+    return L
+def camera(t):
+    """goes with them: from the gap to the shields, then stands nearly still"""
+    q=ease((t-35.45)/1.75); r=ease((t-37.2)/3.2); a=np.array([-1.95,-3.95,1.40])*(1-q)+np.array([-1.05,-3.20,1.45])*q+np.array([.12,-.30,.03])*r; b=np.array([-1.75,1.6,1.36])*(1-q)+np.array([.25,.0,1.20])*q+np.array([.45,.0,.0])*r; return a,b,30.
+def clay_film(out,first=848,last=971,step=5):
+    import clay, kit; common.reset(); L=men_(); c=dict(rider9=(.62,.58,.5),A1=(.45,.08,.05),A2=(.5,.3,.09),A3=(.6,.5,.36)); poses={}; th=[]
+    for n,s in L.items():
+        def f(t,s=s): P=s.motion(t); return P.G,P.t
+        poses[n]=(s.rig,c.get(n,(.10,.16,.32)),f); bpy.ops.mesh.primitive_cylinder_add(radius=.285,depth=.05,vertices=32); a=bpy.context.object; a.data.materials.append(common.plain('s',(.08,.04,.03))); bpy.ops.mesh.primitive_cylinder_add(radius=.013,depth=1,vertices=10); b=bpy.context.object; b.data.materials.append(common.plain('w',(.3,.16,.07) if not s.sword else (.6,.6,.6))); th.append((s,a,b))
+    lo,hi=lambda s:-.06 if s.sword else -1.08,lambda s:.80 if s.sword else 1.67
+    def things(t):
+        O=[]
+        for s,a,b in th:
+            M=s.shield_at(t); O.append((a,M)); W=s.spear(t); K=np.eye(4); K[2,2]=hi(s)-lo(s); K[2,3]=(hi(s)+lo(s))/2; O.append((b,W@K))
+        return O
+    for x,y in ((-1,-1),(1,1)): pass
+    clay.film(poses,[i/24 for i in range(first,last+1,step)],camera,out,(480,270),5,things); [print(n,'hands miss mm',np.round(np.max(s.miss,0)*1000,1)) for n,s in L.items()]
+SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.80,.58),top=(.62,.58,.52),sky=1.0,fill=.62,dist=15,**{'from':5.0}); EXPO=.18; FSTOP=3.2
+WALL=5.3      # how far behind the shields the near face of the wall stands
+def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
+def gap(z): r=.32*math.sin(z*2.7+1)+.22*math.sin(z*6.1); return -2.35+r-.10*z,2.75+.30*math.sin(z*3.3)+.2*math.sin(z*7.7+2)+.16*z
+BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,2.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
+def wallmat():
+    M=np.eye(4); M[:2,0]=V; M[:2,1]=-U; M[:2,3]=-U*WALL; return M      # x along the wall, its near face looks to where ours go
+def props(s,wood):
+    """his own shield and weapon"""
+    import kit; O=kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9')); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
+def build(strands=1.):
+    import ruin, shoot, actor, day, world, kit
+    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-9.5,13.,7.6,gap,st,slits=[(-5.2,3.6),(5.6,3.5),(8.,3.6)])
+    # behind the gap the dust hangs in the sun: from there the light comes towards us
+    back=-U*(WALL+7.); a=common.light('AREA',2600,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
+    bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); x=np.linspace(-26,26,140); r=np.random.default_rng(1); G=np.array([(p,q,.035*math.sin(p*.9+q*.4)*math.sin(q*.7+1)*min(1,max(0,(abs(p)+abs(q)-5)/4))-.004) for q in x for p in x]); n=140; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
+    R=[]; W=lambda a,b: U*a+V*b
+    for i in range(70):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
+        s=1 if r.random()<.5 else -1; a=-WALL+r.uniform(-1.6,2.6); b=(3.3+abs(r.normal(0,1.5))) if s>0 else -(2.55+abs(r.normal(0,1.5))); z=.42+.75*r.random()**1.6; p=W(a,b); d=p-np.array([-1.95,-3.95])
+        if np.hypot(*d)<2.3 or (s<0 and a>-3.0): continue
+        R.append((*p,z,max(0,(1.1-abs(a+WALL)*.4)*r.uniform(0,.8)-(.3 if i%2 else .9))))
+    ruin.rubble(R,st); ruin.rubble([(*W(-WALL+r.uniform(-1,3.2),(1 if r.random()<.55 else -1)*r.uniform(2.3,4.4)),r.uniform(.10,.28)) for _ in range(60)],st,'chunks',31)
+    lanes=[0,-1.22,1.22,2.45]; free=lambda x,y: min(abs(np.array([x,y])@V-l) for l in lanes)<.33 and abs(np.array([x,y])@U)<9; ruin.pebbles(1500,(-6,7,-3.4,7),st,free)
+    ups=[]; L=men_()
+    for n,s in L.items():
+        A=actor.Actor(n,s.mimic,s.look); O,Wp=props(s,None); near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+        def up(t,blur,A=A,s=s,near=near,ww=ww):
+            A.put(t,blur); h=.25/24; S=[s.shield_at(t+k) for k in (-h,0,h)]; Q=[s.spear(t+k) for k in (-h,0,h)]
+            for o,m in near: shoot.key(o,*[x@m for x in S],blur)
+            for o,m in ww: shoot.key(o,*[x@m for x in Q],blur)
+        ups.append(up)
+    for i,(n,a,b,lag,dye) in enumerate(BEHIND): ups.append(second(n,a,b,lag,dye,L[n]))
+    def up(t,blur): [u(t,blur) for u in ups]
+    return up
+def second(n,a,b,lag,dye,s):
+    """the same man once more, 'lag' seconds later, farther back and to the side; dye: another coat"""
+    import actor, shoot; A=actor.Actor(n); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+    if dye:
+        for o,_ in A.cl:
+            for m in (o.data.materials if o else []):
+                if m and m.name.startswith('coat_cloth'):
+                    N=m.node_tree
+                    for q in N.nodes:
+                        if q.type=='BSDF_PRINCIPLED': l=q.inputs['Base Color'].links[0].from_socket; h=N.nodes.new('ShaderNodeMix'); h.data_type='RGBA'; h.inputs[0].default_value=.85; N.links.new(l,h.inputs[6]); h.inputs[7].default_value=(*dye,1); N.links.new(h.outputs[2],q.inputs['Base Color'])
+    def up(t,blur):
+        t=t-lag; A.put(t,blur); h=.25/24
+        for o,m in near: shoot.key(o,*[E@s.shield_at(t+k)@m for k in (-h,0,h)],blur)
+        for o,m in ww: shoot.key(o,*[E@s.spear(t+k)@m for k in (-h,0,h)],blur)
+    return up
+if __name__=='__main__':
+    k=sys.argv[1]
+    if k=='clay': clay_film(sys.argv[2],*(int(x) for x in sys.argv[3:]))
+    elif k=='cast':
+        import cast
+        for n in sys.argv[2:] or list(men_()):
+            if not os.path.exists(common.TMP+f'act_{n}.npz'): cast.cast(n,people.MEN[n],men_()[n].motion,T0-1/24,T1+1/24,near=n in ('rider9','A1','E1','E5'))
+    else: import shoot; shoot.film(9)
