@@ -22,7 +22,15 @@ half=between(R['wait'],R['up'],.62); reb=between(R['hit'],R['wait'],.55); reb2=b
 KR=[(-.6,low,''),(.7,R['wait'],'s'),(1.05,R['wait'],'s'),(1.72,half,'s'),(2.0,R['hit'],'h'),(2.14,reb,'r'),(2.7,reb2,'s'),(3.62,R['up'],'s'),(4.0,R['hit'],'h'),(4.15,reb,'r'),(5.6,R['wait'],'s')]
 KL=[(-.6,L['wait'],''),(6,between(L['wait'],L['hit'],.25),'s')]
 kf=lambda t,k: (lambda i: k[i][1]+(k[i+1][1]-k[i][1])*ease((t-k[i][0])/(k[i+1][0]-k[i][0])))(max(0,min(len(k)-2,sum(t>=q[0] for q in k)-1)))
+_E=os.path.join(_h,'elbow_r.npz')
 def stance(t):
+    """the elbow of the right arm is led by elbow.py between 2.55 and 4.6 s, or it would flip over"""
+    c=stance0(t)
+    if os.path.exists(_E):
+        z=np.load(_E); T,p=z['t'],z['p']
+        if T[0]<=t<=T[-1]: c['R']={**c['R'],'elbow':Vector([float(np.interp(t,T,p[:,k])) for k in range(3)])}
+    return c
+def stance0(t):
     br=.55*math.sin(2*math.pi*(t+.4)/3.4)
     return dict(R=track(t,KR),L=track(t,KL),lean=kf(t,[(-1,8),(1.05,7),(1.75,3),(2.02,10),(2.7,7.5),(3.62,-1),(4.02,8),(4.8,5),(6,4)])+br,nod=kf(t,[(-1,15),(2.0,14),(2.3,17),(3.62,10),(4.02,12),(4.75,-4),(6,-5)])-br*.6,look=kf(t,[(-1,-5),(3,-6),(4.8,-8.5),(6,-8.5)]))
 def ring(t,t0,a): d=t-t0; return a*math.exp(-6.5*d)*math.cos(2*math.pi*7.3*d) if d>=0 else 0.
