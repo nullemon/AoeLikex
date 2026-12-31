@@ -20,7 +20,7 @@ def home(kind):
     here = os.path.dirname(os.path.abspath(__file__))
     for f in ('people', 'maratha', 'soldiers', 'newfolk', 'footheroes'):
         if re.search(r"GEAR\['%s'\]|GEAR\.update\([^\n]*\b%s=" % (kind, kind), open(os.path.join(here, f + '.py'), encoding='utf-8').read()): return f
-    return 'people'
+    return {'robber': 'footheroes'}.get(kind, 'people')
 
 
 sys.argv[2] = KIND + ':0'; HOME = home(KIND); HOME == 'people' or importlib.import_module(HOME)
