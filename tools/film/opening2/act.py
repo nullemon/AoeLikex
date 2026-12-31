@@ -35,7 +35,7 @@ def herald():
         def trunk_goal(s, H, t):
             P0 = S4.EL.Bull.trunk_goal(s, H, t); q = ease(t, 15.90, 16.75) - .10 * ease(t, 15.70, 15.95) * (1 - ease(t, 15.95, 16.15)); c = ease(t, 16.15, 16.95)
             if abs(q) < 1e-3: return P0
-            d = np.diff(P0, axis=0); L = np.linalg.norm(d, axis=1); F = H[:3, 0]; Zu = V3(0, 0, 1); A0 = np.degrees(np.unwrap(np.arctan2(d @ F, -(d @ Zu)))); u = (np.arange(len(L)) + .5) / len(L); k = [0, .16, .34, .54, .72, .86, 1.]; goal = np.interp(u, k, [66, 98, 138, 168, 178, 182, 186]) * (1 - c) + np.interp(u, k, [64, 96, 140, 172, 160, 118, 66]) * c + (3 * math.sin(2.3 * t) + 1.6 * math.sin(17 * t) * c) * u; A = np.radians(A0 * (1 - q) + goal * q); side = (d @ H[:3, 1]) * (1 - .8 * max(q, 0)); f = np.sqrt(np.maximum(L ** 2 - side ** 2, 0)); st = np.outer(np.sin(A) * f, F) - np.outer(np.cos(A) * f, Zu) + np.outer(side, H[:3, 1]); return np.r_[P0[:1], P0[0] + np.cumsum(st, 0)]
+            d = np.diff(P0, axis=0); L = np.linalg.norm(d, axis=1); F = H[:3, 0]; Zu = V3(0, 0, 1); A0 = np.degrees(np.unwrap(np.arctan2(d @ F, -(d @ Zu)))); u = (np.arange(len(L)) + .5) / len(L); k = [0, .16, .34, .54, .72, .86, 1.]; goal = np.interp(u, k, [76, 112, 146, 168, 180, 186, 190]) * (1 - c) + np.interp(u, k, [78, 116, 152, 174, 176, 150, 96]) * c + (3 * math.sin(2.3 * t) + 1.6 * math.sin(17 * t) * c) * u; A = np.radians(A0 * (1 - q) + goal * q); side = (d @ H[:3, 1]) * (1 - .8 * max(q, 0)); f = np.sqrt(np.maximum(L ** 2 - side ** 2, 0)); st = np.outer(np.sin(A) * f, F) - np.outer(np.cos(A) * f, Zu) + np.outer(side, H[:3, 1]); return np.r_[P0[:1], P0[0] + np.cumsum(st, 0)]
     S4.Herald = Call; return S4
 if __name__ == '__main__':
     w = sys.argv[1]

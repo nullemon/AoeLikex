@@ -1,16 +1,16 @@
 """New cut of the opening film: near the commander on his elephant. On the stroke he throws his arm at the enemy with the whole body behind it, then the elephant calls.
     python act.py ... first (five short jobs, see there), then    python shot5.py first last width samples folder [step]
 Pictures as in scene4.py of The Drum (336..407, stroke 384). EYE=x,y,z:x,y,z  LENS"""
-import sys, os; _h = os.path.dirname(os.path.abspath(__file__)); [os.environ.setdefault(k, v) for k, v in dict(LENS='46', SUNB='222', SUNH='13', POWER='30', FACE='70', FILL='110', EXPO='-1.25', GRASS='1500').items()]; sys.path.insert(0, _h)
+import sys, os; _h = os.path.dirname(os.path.abspath(__file__)); [os.environ.setdefault(k, v) for k, v in dict(LENS='45', STEP='.34', SUNB='222', SUNH='13', POWER='30', FACE='70', FILL='110', EXPO='-1.25', GRASS='1500').items()]; sys.path.insert(0, _h)
 import act; S4 = act.herald()
 sys.path.insert(0, os.path.join(_h, '..', 'drum', 'scene45')); import meadow, numpy as np      # this meadow, not the one of scene 2, which has the same name
 OF, V3, C, ease = S4.OF, S4.V3, S4.C, S4.ease; ENV = S4.ENV
 def eye(t):
     if 'EYE' in os.environ: return [V3(*map(float, q.split(','))) for q in os.environ['EYE'].split(':')]
-    q = min(1, max(0, (t - 13.8) / 3.4)); q = q * q * (3 - 2 * q); return V3(4.75 - .35 * q, -2.75 + .10 * q, 3.30 + .06 * q), V3(.62 - .04 * q, .10, 4.33)
+    q = min(1, max(0, (t - 13.8) / 3.4)); q = q * q * (3 - 2 * q); return V3(4.95 - .30 * q, -2.62 + .12 * q, 3.12 + .05 * q), V3(.98 - .04 * q, .10, 4.12)
 class Scene(S4.Scene):
     def __init__(s, w, spp):
-        super().__init__(w, spp); bpy = s.bpy; old = set(bpy.data.objects); s.b2 = C.bull('bull4b', S4.Stand(period=5.1, stride=1e-6, t0=0., seed=9, heavy=.8), S4.N, 9, (-1.1, .3, 0), S4.K0 / 24, warm=4.); s.e2 = C.Shown(s.b2, s.e.crew.M if hasattr(s.e.crew, 'M') else S4.OD.stuffs(S4.LA.stuffs()), 1, fine=.010, near=False); s.e2.e.location = (ENV('BX', -5.2), ENV('BY', 5.4), 0); s.e2.e.rotation_euler = (0, 0, np.radians(ENV('BR', 7)))
+        super().__init__(w, spp); bpy = s.bpy; old = set(bpy.data.objects); s.b2 = C.bull('bull4b', S4.Stand(period=5.1, stride=1e-6, t0=0., seed=9, heavy=.8), S4.N, 9, (-1.1, .3, 0), S4.K0 / 24, warm=4.); s.e2 = C.Shown(s.b2, s.e.crew.M if hasattr(s.e.crew, 'M') else S4.OD.stuffs(S4.LA.stuffs()), 1, fine=.010, near=False); s.e2.e.location = (ENV('BX', -4.6), ENV('BY', 5.2), 0); s.e2.e.rotation_euler = (0, 0, np.radians(ENV('BR', 7)))
         s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = ENV('STOP', 2.2)
     def drive(s): super().drive(); S4.HOOK = act.HOOK
     def to(s, pic):
