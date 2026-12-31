@@ -24,7 +24,7 @@ KL=[(-.6,L['wait'],''),(6,between(L['wait'],L['hit'],.25),'s')]
 kf=lambda t,k: (lambda i: k[i][1]+(k[i+1][1]-k[i][1])*ease((t-k[i][0])/(k[i+1][0]-k[i][0])))(max(0,min(len(k)-2,sum(t>=q[0] for q in k)-1)))
 def stance(t):
     br=.55*math.sin(2*math.pi*(t+.4)/3.4)
-    return dict(R=track(t,KR),L=track(t,KL),lean=kf(t,[(-1,8),(1.05,7),(1.75,3),(2.02,10),(2.7,7.5),(3.62,-1),(4.02,8),(4.8,5),(6,4)])+br,nod=kf(t,[(-1,15),(2.0,14),(2.3,17),(3.62,10),(4.02,12),(4.75,-4),(6,-5)])-br*.6,look=kf(t,[(-1,-5),(3,-4),(4.8,2),(6,2)]))
+    return dict(R=track(t,KR),L=track(t,KL),lean=kf(t,[(-1,8),(1.05,7),(1.75,3),(2.02,10),(2.7,7.5),(3.62,-1),(4.02,8),(4.8,5),(6,4)])+br,nod=kf(t,[(-1,15),(2.0,14),(2.3,17),(3.62,10),(4.02,12),(4.75,-4),(6,-5)])-br*.6,look=kf(t,[(-1,-5),(3,-6),(4.8,-8.5),(6,-8.5)]))
 def ring(t,t0,a): d=t-t0; return a*math.exp(-6.5*d)*math.cos(2*math.pi*7.3*d) if d>=0 else 0.
 def dust(t,t0,c,n,seed):
     d=t-t0
@@ -36,13 +36,18 @@ def camera(t):
     a=E0+np.array([-1.22,-1.02,-.44])*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array([-.30,-.44,-.60])*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.16*math.sin(math.pi*q)
     f=np.array(d_pose.skinpt('R',.05,.06)+Vector((0,.10,.03)))*(1-q)+(E0+np.array([0,.02,0]))*q; return a,b,50+18*q,f,2.2+2.0*q
 def draw(t,w,spp,out,seed,strands=1.):
-    common.reset(); C={**men.MEN['drummer'],'waist':os.path.join(common.TMP,'waist1.npz')}; g=ease((t-4.12)/.42); far=np.array([-.66,-3.,1.66]); down=np.array(d_pose.skinpt('R'))+np.array([0,.02,0])
+    common.reset(); C={**men.MEN['drummer'],'hair':{**men.MEN['drummer']['hair'],'lash':.000012},'waist':os.path.join(common.TMP,'waist1.npz')}; g=ease((t-4.12)/.42); far=camera(6)[0]+np.array([0,0,-.20]); down=np.array(d_pose.skinpt('R'))+np.array([0,.02,0])
     # his eyes: on the skin of the drum, then up and past the camera
     I=drummer.build(C,stance(t),gaze=down*.45*(1-g)+far*(.55+.45*g),strands=strands,hit=dict(R=ring(t,2.,.011)+ring(t,4.,.012),L=(ring(t,2.02,.0012)+ring(t,4.02,.0013))))
     fl=sum(math.sin(t*k+p)*a for k,p,a in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2))); jolt=sum(math.exp(-4*(t-h))*math.sin(26*(t-h)) for h in (2.,4.) if t>=h); drummer.FL=(.10*fl+.30*jolt,.07*fl-.12*jolt); os.environ['LAMP']=str(105*(1+.045*fl-.12*jolt)); drummer.light(E0,E0+[-.86,-.10,-.60])
     for h,n,s in ((2.,3200,1),(4.,3200,2)): dust(t,h,d_pose.skinpt('R',.05,.06),n,s)
-    a,b,ln,f,fs=camera(t); qf=ease((t-2.15)/1.75); f=f*(1-qf)+(np.array(I['eye'])+[-.01,-.012,-.005])*qf; common.light('AREA',3.2*qf,(1,.74,.50),tuple(E0+[-.62,-1.25,.16]),tuple(I['eye']),.16);      # a little light for his eyes
+    for o in bpy.context.scene.objects:      # no big white cards mirrored in his eyes
+        if o.type=='LIGHT' and o.location.y<E0[1]-.5: o.visible_glossy=False
+    a,b,ln,f,fs=camera(t); qf=ease((t-2.15)/1.75); f=f*(1-qf)+(np.array(I['eye'])+[-.01,-.012,-.005])*qf; common.light('AREA',4.*qf,(1,.74,.50),tuple(E0+[-.60,-1.25,.07]),tuple(I['eye']),.07);      # a little light for his eyes
     common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(f)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
+    if os.environ.get('PART'): sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['PART'].split(','))      # only a part, to look at closely
+    if qf>0:      # the glint of the lamp in his eyes: seen by mirrors only
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.085,location=tuple(a+np.array([-.42,.05,.34]))); o=bpy.context.object; m=bpy.data.materials.new('glint'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); e=n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(1,.72,.42,1); e.inputs[1].default_value=30*qf; n.links.new(e.outputs[0],n.nodes.new('ShaderNodeOutputMaterial').inputs[0]); o.data.materials.append(m); o.visible_camera=o.visible_diffuse=o.visible_shadow=o.visible_transmission=False
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.3-.95*(1-ease((t-2.15)/1.75)); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True); return I
 def tip(t): return np.array(track(t,KR)['tip'])
 if __name__=='__main__':
