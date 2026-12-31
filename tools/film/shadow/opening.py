@@ -43,8 +43,14 @@ def picture(k,w,spp,path):
         camera((shake*math.sin(t*71),-2.43+1.55*ease((t-CUT['RIP']-.10)/1.0),.98+shake*math.sin(t*57)-.06*ease(rip)),(0,.3,1.02-.10*ease(rip)),40)
     if t<CUT['RIP']: pass
     sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',k,round(time.time()-T,1),flush=True)
+def card(name,k,w,spp,path):
+    """a word card, 45 pictures: the panel falls into the light, puppets of the game run past below it"""
+    t=k/FPS; n=int(name[4:]); bpy.ops.wm.read_factory_settings(use_empty=True); import stage as S; S._mats.clear(); sc=setup(w,spp,k); stage(n+t*1.3); d=1 if n%2 else -1; z=kf(t,[(0,2.35),(.20,1.50),(.29,1.53),(.40,1.50)]); G=.17
+    lamp(.25*d*(t-.7),.95,.88,kf(t,[(0,40),(.2,50),(.3,92),(.8,64)])*flick(t+n)); prop(name,0,z,.02,1.78,tilt=.012*d*math.sin(t*6)*math.exp(-t*1.5),hang=True); prop('ground',0,G-.045,.012,3.9); u=['horse_red','elephant_red','spear_red','horse_blue'][n-1]; sp=(.75,.20,.42,.75)[n-1]; gap=(.62,.98,.24,.62)[n-1]
+    for i in range(9): x=-1.75+gap*i+sp*(t-.4); ph=t*(1.7,.62,1.25,1.7)[n-1]+i*.31; puppet(u,x*d,G+(.018 if 'horse' in u else 0),.03+.004*(i%3),d<0,(.62,.50,.80,.62)[n-1],walk=ph,amp=.26,rock=.06*math.sin(2*math.pi*ph),bob=.012*math.sin(2*math.pi*ph+1.2))
+    camera((0,-2.62+.10*t,.90),(0,0,.89),40); sc.render.image_settings.file_format='PNG'; sc.render.filepath=path; T=time.time(); bpy.ops.render.render(write_still=True); print('PIC',name,k,round(time.time()-T,1),flush=True)
 if __name__=='__main__':
     a,b,w,spp=map(int,sys.argv[1:5]); out=os.path.abspath(sys.argv[5]); st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(out,exist_ok=True)
     for k in range(a,b+1,st):
         p=os.path.join(out,'%04d.png'%k)
-        if not os.path.exists(p): picture(k,w,spp,p)
+        if not os.path.exists(p): card(sys.argv[7],k,w,spp,p) if len(sys.argv)>7 else picture(k,w,spp,p)      # ... 0 44 1920 64 folder 1 card1

@@ -8,6 +8,7 @@ Leather puppets as in India's old lamp theatre, cut from the game's own figures.
     python tools/film/shadow/join.py <pictures> opening.mp4 shot1.mp4 score.wav                       # light, dark corners, the game behind the torn cloth
 
 A picture that exists is left out, so it can be stopped and started again. Pictures 354 to 390 are see-through where the cloth is torn.
+The four word cards, 45 pictures each: `opening.py 0 44 1920 64 <pictures>/card1 1 card1` (to card4). Numbers counted in the game on 31 December (`count.mjs`): 69 battles, 16 legends.
 Music: `tools/film/drum/gameplay_score.py out.wav` (62 s, the cloth tears at 11.8 s).
 
 **Making the leather anew:** `figures.py` (a unit from the side) > `leather.py` (dyes, lines, holes) > `joints.py` (loose legs, rivets); `props.py` (tree, fort, name, cards). Then saved as webp.
