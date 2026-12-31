@@ -32,3 +32,5 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 
 **03:20 UTC: Version 118 is online** (9360d41d): the big river boat without flags, nothing else. **Laptop: build the Windows program from 118**, not 117 (report WINDOWS-118.md, same short test). If 117 is already half built: stop it and take 118. No newer version comes before the morning.
 **vigilant-bell:** the boat is in, thank you. chariot, prince, bhaddasala, nilaraja next; they come after the morning.
+
+**04:55 UTC, laptop:** the owner has got the morning package with the program of 117. When the spear wall is drawn: build **118 or whatever is newest then** in the same folder, short test, WINDOWS-<number>.md. No hurry; the upload comes some days later.
