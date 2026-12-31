@@ -45,7 +45,7 @@ def quads(a,b): i=np.arange(a*b).reshape(a,b); return np.stack([i[:-1,:-1],i[1:,
 # ---- the host
 def hostmat(air):
     N=NT(bpy.data.materials.new('host')); c=N.attr('c').outputs[0]; g=N.attr('g').outputs['Fac']; r=N.add('ShaderNodeObjectInfo').outputs['Random']; r2=N.math('FRACT',N.math('MULTIPLY',r,17.31)); P=N.add('ShaderNodeTexCoord').outputs[3]; k=N.rng(N.noise(P,38,4,.6),.3,.7,.72,1.22); cloth=N.math('MULTIPLY',N.math('LESS_THAN',g,.1),1.); h=N.add('ShaderNodeHueSaturation',{'Hue':N.rng(r,0,1,.478,.522),'Saturation':N.rng(r2,0,1,.55,1.05),'Value':N.math('MULTIPLY',k,N.rng(r2,0,1,.70,1.20)),'Color':c}).outputs[0]
-    iron=N.math('MULTIPLY',N.math('GREATER_THAN',g,.1),N.math('LESS_THAN',g,.5)); iron=N.math('MULTIPLY',iron,N.rng(N.add('ShaderNodeCameraData').outputs[2],30,130,1,.12)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.mix(cloth,N.mix(1,c,k,'MULTIPLY'),h),'Roughness':N.math('SUBTRACT',.82,N.math('MULTIPLY',iron,.34)),'Metallic':N.math('MULTIPLY',iron,.9),'Sheen Weight':.10}); N.out(b); air.veil([N.m]); return N.m
+    iron=N.math('MULTIPLY',N.math('GREATER_THAN',g,.1),N.math('LESS_THAN',g,.5)); iron=N.math('MULTIPLY',iron,N.rng(N.add('ShaderNodeCameraData').outputs[2],30,130,1,.12)); hide=N.math('MULTIPLY',N.math('GREATER_THAN',g,.75),N.math('LESS_THAN',g,.9)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.mix(cloth,N.mix(1,c,k,'MULTIPLY'),h),'Roughness':N.math('SUBTRACT',.82,N.math('MULTIPLY',iron,.34)),'Metallic':N.math('MULTIPLY',iron,.9),'Sheen Weight':.10,'Normal':N.mix(hide,N.bump(N.noise(N.scale(P,(1.,1.,.28)),19,4,.6),.030,.8),N.bump(N.math('ADD',N.noise(N.scale(P,(1.,1.,2.6)),7,6,.7),N.math('MULTIPLY',N.noise(P,38,4,.7),.35)),.055,1.))}); N.out(b); air.veil([N.m]); return N.m
 class Host:
     def __init__(s,air,t):
         f=os.path.join(TMP,'host.npz')
@@ -117,7 +117,9 @@ def grass(air,P,length,seed,t,col=((.14,.13,.050),(.34,.27,.12)),wind=1.,rad=.00
 def finish(a,b,ln,fs,focus,w,spp,out,seed,expo,look='AgX - Medium High Contrast',noise=.015,part=True,clamp=0.):
     common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(focus)); sc=common.setup((w,round(w*9/16/2)*2),spp,noise)
     if part and os.environ.get('PART'): sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['PART'].split(','))
-    c=sc.cycles; c.seed=seed; c.max_bounces=6; c.transparent_max_bounces=24; c.sample_clamp_indirect=4; c.sample_clamp_direct=clamp; c.denoising_prefilter='ACCURATE'; sc.view_settings.look=look; sc.view_settings.exposure=expo; sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True)
+    c=sc.cycles; c.seed=seed; c.max_bounces=6; c.transparent_max_bounces=24; c.sample_clamp_indirect=4; c.sample_clamp_direct=clamp; c.denoising_prefilter='ACCURATE'; sc.view_settings.look=look; sc.view_settings.exposure=expo; sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out)
+    if os.environ.get('STATS'): bpy.app.handlers.render_stats.append(lambda *a: print('STATS',a[0] if isinstance(a[0],str) else a,flush=True))
+    bpy.ops.render.render(write_still=True)
 def peak():
     try: import resource; return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1048576,1)
     except ImportError: return '?'      # Windows

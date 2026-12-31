@@ -137,7 +137,7 @@ def open_(x,y): return (np.abs(x-1)<(54-y)*.76+4)&((y<-3.6)|((y>.35)&(y<24)))&(n
 def plants(air,t,H):
     from scipy.spatial import cKDTree
     q=cKDTree(np.array(H.spots) if H else np.array([[999.,999.]])); GR.feet=q; GR.mesh(air,(2,62),-.92,.92,near=135,nr=900,na=900); eye=(3.,14.); GR.grass(air,t,eye,open_,much=float(os.environ.get('GRASS',1))); GR.reeds(air,t); GR.stones(air,eye,open_); far=lambda x,y,g: q.query((x,y))[0]<.30*g+.8 or abs(x-float(way(y)))<4+.35*g or float(GR.bed(x,y))<1.25
-    r=np.random.default_rng(23); grove=[(66,-52,7,3,dict(mango=2,neem=1),.95),(27,-37,5,3,dict(babul=2,date=1),.9),(-26,-38,6,4,dict(date=2,babul=1),1.),(-56,-52,9,4,dict(neem=2,palash=1),1.),(84,-90,14,6,dict(mango=3,neem=2,palash=1),1.),(-88,-104,14,5,dict(banyan=1,neem=2),1.),(49,-108,9,4,dict(palash=1,babul=2),1.),(-44,-82,6,3,dict(palmyra=3),.95),(24,-146,8,3,dict(banyan=1,palmyra=1),.85),(104,-140,18,7,dict(mango=2,banyan=1,neem=2),1.05)]
+    r=np.random.default_rng(23); grove=[(66,-52,7,3,dict(mango=2,neem=1),.95),(49,-38,5,3,dict(babul=2,date=1),.9),(-26,-38,6,4,dict(date=2,babul=1),1.),(-56,-52,9,4,dict(neem=2,palash=1),1.),(84,-90,14,6,dict(mango=3,neem=2,palash=1),1.),(-88,-104,14,5,dict(banyan=1,neem=2),1.),(49,-108,9,4,dict(palash=1,babul=2),1.),(-44,-82,6,3,dict(palmyra=3),.95),(24,-146,8,3,dict(banyan=1,palmyra=1),.85),(104,-140,18,7,dict(mango=2,banyan=1,neem=2),1.05)]
     kinds=[dict(mango=4,neem=2),dict(neem=3,palash=1),dict(palmyra=4,date=1),dict(babul=4,scrub=2),dict(banyan=1,neem=2),dict(palash=2,babul=2),dict(mango=3,palmyra=1)]
     for _ in range(46): y=-r.uniform(140,640)**1.; x=r.uniform(-1,1)*(34+.74*-y); (math.hypot(x-FORT[0],y-FORT[1])>185) and grove.append((x,y,r.uniform(6,20)*(1+-y/500),int(r.integers(3,13)),kinds[int(r.integers(0,7))],r.uniform(.8,1.15)))
     for _ in range(70): y=-22-560*r.random()**1.7; x=r.uniform(-1,1)*(38+.74*-y); grove.append((x,y,r.uniform(2,7),int(r.integers(2,9)),dict(scrub=1),r.uniform(.7,1.4)))
@@ -221,5 +221,5 @@ def draw(t,w,spp,out,seed,strands=1.):
     global GR; GR=earth.Ground(bare,seed=3,path=road,stream=STREAM); hills(air); field.fort(air,FORT,200.,1.15); H=host(air,t) if has('host') else None; plants(air,t,H)
     field.wisps(air,[(-20,-260,-4.5,460,9,.30),(10,-380,-5,700,15,.45),(-60,-500,-4,950,28,.55)],t); earth.rays(air,SUN,[(0,-95,-6,260,46),(10,-190,-8,460,80),(-10,-360,-10,820,130)],t,.13)
     common.light('SUN',8.6,(1,.70,.40),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
-    dist=np.linalg.norm(a-np.array([POLE[0]-1.5,POLE[1],TOPZ+HIGH-1.3])); D=3.0; focus=a+d*max(3.,dist); field.finish(a,a+d*10,ln,11. if t<44.2 else 0,focus,w,spp,out,seed,float(os.environ.get('EXPO',-.05)),'AgX - High Contrast',clamp=12.)
+    dist=np.linalg.norm(a-np.array([POLE[0]-1.5,POLE[1],TOPZ+HIGH-1.3])); D=3.0; focus=a+d*max(3.,dist); field.finish(a,a+d*10,ln,11. if t<44.2 else 0,focus,w,spp,out,seed,float(os.environ.get('EXPO',.05)),'AgX - High Contrast',clamp=12.)
 if __name__=='__main__': make() if sys.argv[1:]==['make'] else field.film(draw)
