@@ -59,3 +59,6 @@ Same faces, clothes and colours in every scene. The others wear blue and grey, s
 4. Order: 8 (is nearly there), 1, 2, 6a, 6b, 4, 5, 3, 7, 10, 9, 11.
 5. Push after every step to the laptop's branch: `docs/trailers/drum/stills/`, `docs/trailers/drum/grey/`, `docs/trailers/drum/hd/` (each film below 60 MB). A few lines of report each time in `docs/trailers/drum/REPORT.md`: what is done, what is still weak.
 6. Work in a new folder `C:\Users\Admin\AgeOfIndiaWork\order30`. Delete and overwrite nothing of what is there. One Blender at a time. At least 20 GB stay free.
+
+## The beginning (31 December 2026)
+The owner chose the maker's sign in dancing sand ("1 sand is good"): `docs/trailers/drum/maker-sand.mp4`, script `tools/film/drum/maker/sand.py`. The Drum begins with it (6 s), then scene 1. Its last picture must become picture 0 of the finished scene 1 (the one great drum, same place, same light), and for the film it is drawn at 1920x1080. The styles bronze, embers and sun stay in the folder, unused.
