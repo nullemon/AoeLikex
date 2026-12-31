@@ -50,6 +50,7 @@ export class Game {
   static roomOf(def) { return def.space * (def.space > 0.9 ? 1.1 : def.space > 0.55 ? 1.1 : Game.room); } // horses and elephants need the room their picture takes
   constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1, size = MAP_SIZE, herds = true, rules = (saved && saved.rules) || null, place = (saved && saved.place) || null, ownMap = (saved && saved.own) || null } = {}) { // rules: what was chosen in Single Player (js/single.js deal), or null // // place: the region of an open match (js/regions.js); null: the invented land
     this.beset = new Map(); // how many are upon each man, sword in hand (open matches only)
+    this.volley = new Map(); // what one volley of all who aim at him would cost each man (open matches only)
     if (mission && !MISSIONS[mission]) throw new Error(`the battle ${mission} has not been fetched: await summon('${mission}') first`);
     this.mission = mission ? villageOf(MISSIONS[mission]) : null; // null: an open match. settle: a battle that opens with a village (js/missions/village.js)
     this.missionId = mission;
@@ -691,8 +692,8 @@ export class Game {
     if (u.def.walls) return this.wallNear(u);
     if (u.vyuha && orders.lying(u)) return null; // he lies in wait
     if (this.tied(u) && u.stay && !u.order) { const t = this.findEnemyNear(u, Math.min(sight(this.players[u.owner], u.def), this.leash(u) + 2)); return t && this.within(u, t) && (!u.firm || this.steps(u) || this.dist(u, t) <= range(this.players[u.owner], u.def) + 0.05) ? t : null; }
-    if (!u.firm) return this.mission || u.def.projectile || u.def.cls === 'villager' ? this.findEnemyNear(u, sight(this.players[u.owner], u.def)) : this.freeFoe(u, u.def.los);
-    const far = range(this.players[u.owner], u.def), t = this.findEnemyNear(u, far + 1.5); return t && this.dist(u, t) <= far + 0.05 ? t : null;
+    if (!u.firm) return this.mission || u.def.cls === 'villager' ? this.findEnemyNear(u, sight(this.players[u.owner], u.def)) : u.def.projectile ? this.shotFoe(u, sight(this.players[u.owner], u.def)) : this.freeFoe(u, u.def.los);
+    const far = range(this.players[u.owner], u.def), t = !this.mission && u.def.projectile ? this.shotFoe(u, far + 1.5, far + 0.05) : this.findEnemyNear(u, far + 1.5); return t && this.dist(u, t) <= far + 0.05 ? t : null;
   }
   cmdStop(units) { for (const u of units) { u.order = null; delete u.todo; u.stay = null; u.path = null; if (u.vyuha) delete u.vyuha.rank; } }
   cmdTrain(b, type) {
@@ -723,10 +724,33 @@ export class Game {
     this.forUnitsNear(u.x, u.y, far + 1, (v) => {
       if (!this.foe(v.owner, u.owner) || v.dead || v.fled || v.def.caravan) return;
       const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > far) return;
-      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.great ? 9 : v.def.radius > 0.5 ? 5 : 3)) * 1.1 - (mine ? 0.8 : 0);
+      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.great ? 9 : v.def.radius > 0.5 ? 5 : 3)) * 1.1 - (mine ? 0.8 : 0) - this.liking(u, v);
       if (s < low) { low = s; best = v; }
     });
     return best || this.findEnemyNear(u, far);
+  }
+  // Among enemies who stand about equally near: whom his weapon is made for (spears against riders, riders against archers), and whoever strikes at him. In tiles, so that nobody runs past one enemy to get at a better one far behind.
+  liking(u, v) { return (this.suits(u, v) > 1.15 ? 1.6 : 0) + (v.order && v.order.t === 'attack' && v.order.id === u.id && this.dist(v, u) <= v.def.range + 0.5 ? 1 : 0); }
+  suits(u, v) { return (u.def.bonus && u.def.bonus[v.def.cls]) || (u.def.open && u.def.open[v.def.cls]) || 1; }
+  hurts(u, v) { return Math.max(1, u.def.atk * force(this.players[u.owner], u.def) * this.suits(u, v) - (v.def.armor || 0) - plate(this.players[v.owner], v.def)); } // what one shot costs him, about
+  aimAt(u, v) { this.volley.set(v.id, (this.volley.get(v.id) || 0) + this.hurts(u, v)); }
+  // Archers and guns: the same, and not twenty of them at one man. Once those who aim at him already have enough to bring him down, the next takes his neighbour. reach: only whom he can hit from here.
+  shotFoe(u, far, reach = 0) {
+    const old = u.order && u.order.t === 'attack' ? u.order.id : 0, least = this.shortest(u), arrows = u.def.projectile !== 'ball'; let best = null, low = 1e9;
+    this.forUnitsNear(u.x, u.y, far + 1, (v) => {
+      if (!this.foe(v.owner, u.owner) || v.dead || v.fled || v.def.caravan || (v.behind && u.owner === 0) || ((v.def.boat || v.swim || u.def.boat) && !reaches(u, v, u.def.range))) return;
+      const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > far || (least && this.dist(u, v) < least) || (reach && this.dist(u, v) > reach)) return;
+      const more = (this.volley.get(v.id) || 0) - (old === v.id ? this.hurts(u, v) : 0), s = d + Math.min(5, Math.max(0, more / v.hp - 0.8) * 3) + (v.def.sheds && arrows ? 5 : 0) - this.liking(u, v);
+      if (s < low) { low = s; best = v; }
+    });
+    if (!best) return this.findEnemyNear(u, far);
+    if (old !== best.id) this.aimAt(u, best); return best; // those who choose in the same moment see it already
+  }
+  // Is he as good as dead by the arrows that are in the air? Then the next one is meant for somebody else in reach. Never when the player has pointed at this very man.
+  spare(u, o, t, far) {
+    if (this.mission || !u.def.projectile || t.kind !== 'unit' || u.def.cls === 'villager' || (!o.auto && !(o.resume && o.resume.t !== 'attack'))) return t;
+    let sure = 0; for (const p of this.projectiles) if (p.id === t.id && !p.done) { const by = this.byId.get(p.srcId); if (by && by.kind === 'unit') sure += this.hurts(by, t); }
+    if (sure < t.hp) return t; const v = this.shotFoe(u, far + 1.5, far + 0.05); if (!v || v.kind !== 'unit' || v === t) return t; o.id = v.id; return v;
   }
   // Places in a fight. Everybody keeps so much room to his comrades, in parts of the sum of their `space` (a rider has nearly half as much again as a man on foot),
   // so that a big fight spreads into a loose line and nobody has to be pushed. Whose place is taken: he who stands, and he who is on his way to one (berth).
@@ -819,13 +843,13 @@ export class Game {
     this.time += dt; this.map.now = this.time; this.map.work = 0;
     for (const p of this.players) settle(p, dt);
     for (const c of this.grid) c.length = 0;
-    this.beset.clear();
+    this.beset.clear(); this.volley.clear();
     for (const e of this.active) {
       if (e.kind !== 'unit' || e.dead || e.housed) continue;
       const gx = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.x / CELL)));
       const gy = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.y / CELL)));
       this.grid[gy * this.gridW + gx].push(e);
-      if (!this.mission && e.order && e.order.t === 'attack' && !e.def.projectile) this.beset.set(e.order.id, (this.beset.get(e.order.id) || 0) + 1);
+      if (!this.mission && e.order && e.order.t === 'attack') { if (!e.def.projectile) this.beset.set(e.order.id, (this.beset.get(e.order.id) || 0) + 1); else { const v = this.byId.get(e.order.id); if (v && v.kind === 'unit' && !v.dead) this.aimAt(e, v); } }
     }
     if (this.vyuhas) orders.stepBodies(this, dt);
     const list = this.active;
@@ -1096,6 +1120,7 @@ export class Game {
       u.path = null;
       this.face(u, t.x - u.x, t.y - u.y);
       if (u.cooldown <= 0 && giant.looks(u)) {
+        const v = this.spare(u, o, t, far); if (v !== t) { t = v; this.face(u, t.x - u.x, t.y - u.y); }
         u.cooldown = u.def.cooldown * reload(this.players[u.owner], u.def);
         u.anim = 'attack'; u.animT = 0; u.blow = (u.blow || 0) + 1;
         u.swing = { id: t.id, t: 0.32 };
@@ -1566,6 +1591,8 @@ export class Game {
       }
     };
     if (t.kind === 'unit') respond(t);
+    // On his way to somebody farther off by his own choice, and another strikes him here: he turns on that one. Whoever the player has pointed at comes first, as ever.
+    if (!this.mission && t.kind === 'unit' && src.kind === 'unit' && src.def.atk > 0 && !t.def.heals && !t.def.walls && t.def.cls !== 'villager' && t.order && t.order.t === 'attack' && t.order.id !== src.id && (t.order.auto || (t.order.resume && t.order.resume.t === 'amove'))) { const q = this.byId.get(t.order.id), far = range(this.players[t.owner], t.def); if (q && q.kind === 'unit' && this.dist(t, q) > far + 0.4 && this.dist(t, src) <= far + 0.4 && this.dist(t, src) >= this.shortest(t)) { t.order.id = src.id; t.path = null; } }
     // Sent at a building, and somebody who stands near strikes one of them: he and those beside him answer first, and then go on with the building. Elephants and engines are not put off their work. Open matches, and the war for the camps after a battle: there nobody stands at a tent and lets himself be struck down (Umberkhind, 29:38).
     const answer = (v) => {
       const o = v.order; if (!o || o.t !== 'attack' || o.auto || o.resume || v.dead || v.owner !== t.owner || !['inf', 'archer', 'cav', 'chariot'].includes(v.def.cls) || this.byId.get(o.id)?.kind !== 'building' || this.dist(v, src) > Math.max(4, range(this.players[v.owner], v.def))) return;
