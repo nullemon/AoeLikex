@@ -6,7 +6,8 @@ import bpy, math, copy, numpy as np
 from mathutils import Vector
 import common, men, d_pose, drummer
 d_pose.DR['n']=Vector((0,-.004,1)).normalized()       # here the drums stand level: so the low camera sees the skin jump
-import day
+import day, grip
+d_pose.take=grip.take
 from scene1 import ease, kf, ring
 from day import NRM
 T0=30.; E0=np.array([0.,-.10,1.60]); RB=.0215       # RB: thickness of the stick's head
@@ -36,13 +37,14 @@ def dent(t,S):
 def camera(t):
     q=(t-28.5)/2.8; a=np.array([-.44+.08*q,-1.83+.24*q,1.075+.008*q]); b=np.array([-.012,-.10,1.375+.012*q]); return a,b,28.5
 def draw(t,w,spp,out,seed,strands=1.):
-    common.reset(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); C['hair']['lash']=.000012; C['waist']=os.path.join(common.TMP,'waist1.npz'); C['sweat']=520; C['iris']=(.026,.011,.0045); a,b,ln=camera(t)
+    common.reset(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['hair']['lash']=.000012; C['waist']=os.path.join(common.TMP,'waist1.npz'); C['sweat']=520; C['iris']=(.026,.011,.0045); a,b,ln=camera(t)
     for k,v in (('left',.55),('right',.55)): C['shape']['targets']['expression/units/caucasian/eyebrows-%s-down'%k]=v      # his brows are drawn down with the strain
-    I=drummer.build(C,stance(t),gaze=(-.30,-3.4,1.36),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))
+    st=stance(t); g=math.radians(max(0,st['lean']+st['nod']+6)); gz=E0+3.3*np.array([-.10,-math.cos(g),-math.sin(g)])      # the eyes stay in the middle of the lids: ahead, at the blow on the drums, then to us
+    I=drummer.build(C,st,gaze=tuple(gz),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))
     day.open_bowl(); day.wet(1.,.20); day.eyes(); 
     if strands: day.drops(2600)
     day.morning(t,SUN,CFG,16.5,(1,.74,.45)); [day.leap(t,T0-.005,S,9000,s,1.15) for S,s in (('R',1),('L',2))]
-    day.glint(a+np.array([-.75,.15,.75]),35,.09); e=np.array(I['eye']); common.light('AREA',14,(1,.86,.70),tuple(E0+[1.5,-1.7,-.25]),tuple(E0),1.2).visible_glossy=False
-    day.finish(a,b,ln,2.0,e+[-.02,-.03,0],w,spp,out,seed,-.22,'AgX - High Contrast'); return I
+    day.glint(a+np.array([-.42,.05,.34]),170,.055); e=np.array(I['eye']); common.light('AREA',14,(1,.86,.70),tuple(E0+[1.5,-1.7,-.25]),tuple(E0),1.2).visible_glossy=False
+    day.finish(a,b,ln,2.5,e+[-.02,-.03,0],w,spp,out,seed,-.22,'AgX - High Contrast'); return I
 def speed(t): return float(np.linalg.norm(head(t+.25/24,'R')-head(t-.25/24,'R'))/(.5/24))
 if __name__=='__main__': day.film(draw,speed)

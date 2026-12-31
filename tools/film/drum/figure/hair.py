@@ -55,7 +55,7 @@ def face_hair(D,info,M,cfg,seed=1):
         pat=np.sin(R[:,0]*230+2*np.sin(R[:,2]*170))*np.sin(R[:,2]*260+2*np.sin(R[:,1]*190)); pat=np.clip(.72+.45*pat+.55*sm(-dz,.0,.03),.12,1); r,n,q=sample(D,bm*pat*(.45+.55*sm(-dz,-.01,.03)),b.get('n',15000),rng); a=np.abs(q[:,0]); s=np.sign(q[:,0]); dq=q[:,2]-mz; dyq=q[:,1]-nose[1]
         comb=norm(np.c_[(s if b.get('part',True) else np.clip(q[:,0]/.016,-1,1))*.18-q[:,0]*6*sm(-dq,.02,.06),-.30-.55*sm(dyq,.03,.09)+.35*sm(-dq,.05,.08),-1.0*np.ones(len(q))])@H.T
         chin=np.exp(-((q[:,0]/.024)**2+((dyq-.025)/.035)**2+((dq+.040)/.028)**2)); ln=(b.get('side',.012)+(b.get('chin',.045)-b.get('side',.012))*chin)*rng.uniform(.38,1.12,len(q))*(1-.55*np.exp(-((a/.016)**2+((dq+.020)/.010)**2)))*np.clip(sm(np.interp(dyq,[.0,.030,.045,.060,.080,.095,.105],[-.020,-.012,-.002,.008,.024,.050,.075])-dq,-.004,.016)+.25,.25,1)
-        Q=grow(r,n,comb,ln,rng,14,b.get('lift',.62),.055,b.get('curl',.50),clump=16,clumpk=.62,settle=.8,gravity=.35); lay('beard',Q,rng.uniform(.000035,.000058,len(q)),r,grey*(.25+1.6*chin+.5*np.exp(-((a-.018)/.008)**2)*np.exp(-((dq+.03)/.02)**2)))
+        Q=grow(r,n,comb,ln,rng,14,b.get('lift',.62),.055,b.get('curl',.50),clump=16,clumpk=.62,settle=.8,gravity=.35); old=grey*(.25+1.6*chin+.5*np.exp(-((a-.018)/.008)**2)*np.exp(-((dq+.03)/.02)**2)); soft=grey*(.30+.85*np.exp(-(a/.040)**4)*sm(-dq,-.002,.030)); lay('beard',Q,rng.uniform(.000035,.000058,len(q)),r,soft if b.get('soft') else old)      # soft: the grey runs out into the dark beard, no edge
         # stubble at the edges and under the lip
         r,n,q=sample(D,near*np.clip(sm(up+.006-dz,-.004,.012)*side*(ax<.09)*sm(dz-low+.014,-.004,.01)*(1-np.clip(mouth*1.7,0,1)),0,1),7000,rng); Q=grow(r,n,norm(np.tile([0,-.3,-1.],(len(q),1)))@H.T,rng.uniform(.0015,.0045,len(q)),rng,5,.6,.05); lay('stub',Q,.00004,r,np.full(len(q),grey*.8))
     # --- moustache
@@ -69,8 +69,8 @@ def face_hair(D,info,M,cfg,seed=1):
             fr=np.array(fr); w=~np.isnan(fr); fr=np.interp(gx,gx[w],fr[w]); RN=N@H
             top=np.interp(ax,[0,.008,.016,.026,.034],[.0085,.0095,.0105,.006,-.003]); bot=np.interp(ax,[0,.012,.024,.034],[-.0015,-.0015,-.003,-.009]); mk=near*(dy<.042)*sm(top-dz,-.001,.002)*sm(dz-bot,-.0015,.002)*sm(.036-ax,0,.004)*sm(dy-np.interp(ax,gx,fr),-.0022,-.0004)*sm(RN[:,2],-.50,-.25); lie=.95
         r,n,q=sample(D,mk,m.get('n',3800),rng); a=np.abs(q[:,0]); s=np.where(np.abs(q[:,0])<.0012,rng.choice([-1,1],len(q)),np.sign(q[:,0])); o=sm(a,.0,.03)
-        comb=norm(np.c_[s*(lie+.5*o),-.18+.62*o,-.70+m.get('up',.45)*o])@H.T; ln=np.interp(a,[0,.012,.03],[.015 if lie<.7 else .0105,.022 if lie<.7 else .018,m.get('len',.034)])*rng.uniform(.65,1.12,len(q))
-        Q=grow(r,n,comb,ln,rng,14,.50,.030,.08,clump=22,clumpk=.75,settle=.9,gravity=.10)
+        cl=m.get('close',0.); comb=norm(np.c_[s*(lie+(.5-.45*cl)*o),-.18+(.62+.75*cl)*o,-.70+m.get('up',.45)*o])@H.T; ln=np.interp(a,[0,.012,.03],[.015 if lie<.7 else .0105,.022 if lie<.7 else .018,m.get('len',.034)])*rng.uniform(.65,1.12,len(q))
+        Q=grow(r,n,comb,ln,rng,14,.50-.22*cl,.030,.08,clump=22,clumpk=.75,settle=.9,gravity=.10)
         # the twisted ends rise
         t=np.linspace(0,1,14); rise=(t**2.2)[None,:]*(o*ln*m.get('twist',.55))[:,None]; Q=Q+rise[...,None]*(np.array([0,0,1.])@H.T); lay('moust',Q,rng.uniform(.00004,.000062,len(q)),r,grey*(.35+.5*rng.random(len(q))))
     # --- eyebrows

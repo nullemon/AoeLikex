@@ -5,6 +5,9 @@ from mathutils import Vector
 import common, skin, hair, world, d_pose
 from skin import NT
 NRM=np.array(d_pose.DR['n'])
+def beard(C):
+    """by day one sees it: the grey runs softly into the dark of the beard, and the moustache lies close to the cheek"""
+    C['hair']['beard']={**C['hair']['beard'],'soft':True}; C['hair']['moustache']={**C['hair']['moustache'],'close':1.,'len':.035,'up':.10,'twist':.22}
 def flanks(k=.90):
     """with the arms high the skin of his sides hung on the upper arms and stood out like wings: below the armpit it follows the chest"""
     import body
@@ -26,7 +29,7 @@ def flanks(k=.90):
             W[a]=list(d.items())
         return o,W
     body.armature=armature
-def spears(t,sun,cfg,seed=5,n=1500,wind=1.,sink=-1.0):
+def spears(t,sun,cfg,seed=5,n=1950,wind=1.,sink=-1.0):
     """the army stands far behind him: only shoulders, turbans and a wood of spears in the haze, beyond the edge of the rise he stands on. No flags."""
     r=np.random.default_rng(seed); V=[];F=[];M=[]; cnt=0
     def ring(c,rad,k=8,sq=1.): a=np.arange(k)*2*np.pi/k; return np.c_[c[0]+rad*np.cos(a),c[1]+rad*sq*np.sin(a),np.full(k,c[2])]
@@ -34,12 +37,12 @@ def spears(t,sun,cfg,seed=5,n=1500,wind=1.,sink=-1.0):
         nonlocal cnt
         k=len(S[0]); [V.append(s) for s in S]; F.extend((cnt+i*k+j,cnt+i*k+(j+1)%k,cnt+(i+1)*k+(j+1)%k,cnt+(i+1)*k+j) for i in range(len(S)-1) for j in range(k)); M.extend([m]*((len(S)-1)*k)); cnt+=k*len(S)
     for i in range(n):
-        y=21+75*r.random()**1.15; x=r.uniform(-.95,.95)*y; x+=1.1*math.sin(x*.55+y*.2); h=r.uniform(.93,1.06); o=np.array([x,y,sink+r.uniform(-.06,.12)]); m=int(r.integers(0,4)); w=r.uniform(.9,1.1)
+        y=21+75*r.random()**1.15; x=r.uniform(-1.0,1.45)*y; x+=1.1*math.sin(x*.55+y*.2); h=r.uniform(.93,1.06); o=np.array([x,y,sink+r.uniform(-.06,.12)]); m=int(r.integers(0,4)); w=r.uniform(.9,1.1)
         loft([ring(o+[0,0,z*h],q*w,8,.62) for z,q in ((.0,.20),(.55,.25),(.95,.20),(1.25,.24),(1.42,.215),(1.49,.07),(1.56,.065))],m); loft([ring(o+[0,0,z*h],q,8) for z,q in ((1.53,.05),(1.58,.085),(1.66,.10),(1.70,.10))],4); loft([ring(o+[0,0,z*h],q,8) for z,q in ((1.665,.11),(1.70,.145),(1.77,.15),(1.83,.10),(1.85,.01))],5+int(r.integers(0,3)))
         if r.random()<.82:
-            L=r.uniform(3.0,4.6); a=r.normal(0,.055)+.006*wind*math.sin(t*1.7+x*.3+r.uniform(0,1)); b=r.normal(0,.05); u=np.array([a,b,1.]); p=o+[.30*w,-.10,0]; loft([ring(p+u*z,q,5) for z,q in ((0,.026),(L,.020))],8); loft([ring(p+u*(L+z),q,6,.35) for z,q in ((0,.018),(.05,.045),(.16,.055),(.40,.002))],9)
-    me=bpy.data.meshes.new('army'); me.from_pydata(np.vstack(V).tolist(),[],F); C=[(.030,.050,.11),(.070,.080,.095),(.045,.058,.085),(.15,.135,.11),(.15,.085,.05),(.24,.22,.18),(.045,.065,.13),(.10,.10,.10),(.060,.034,.020),(.45,.45,.45)]
-    for i,c in enumerate(C): N=NT(bpy.data.materials.new('army%d'%i)); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.35 if i==9 else .85,'Metallic':1. if i==9 else 0.}),sun,cfg,cfg['dist'])); me.materials.append(N.m)
+            L=r.uniform(3.0,4.6); a=r.normal(0,.055)+.006*wind*math.sin(t*1.7+x*.3+r.uniform(0,1)); b=r.normal(0,.05); u=np.array([a,b,1.]); p=o+[.30*w,-.10,0]; loft([ring(p+u*z,q,5) for z,q in ((0,.027),(L,.022))],8); loft([ring(p+u*(L+z),q,6,.35) for z,q in ((0,.022),(.03,.050),(.12,.070),(.30,.034),(.52,.002))],9)
+    me=bpy.data.meshes.new('army'); me.from_pydata(np.vstack(V).tolist(),[],F); C=[(.030,.050,.11),(.070,.080,.095),(.045,.058,.085),(.15,.135,.11),(.15,.085,.05),(.24,.22,.18),(.045,.065,.13),(.10,.10,.10),(.030,.018,.011),(.055,.056,.062)]
+    for i,c in enumerate(C): N=NT(bpy.data.materials.new('army%d'%i)); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.42 if i==9 else .85}),sun,cfg,cfg['dist']*(2.6 if i>7 else 1))); me.materials.append(N.m)
     me.polygons.foreach_set('material_index',M); me.shade_smooth(); return common.link(bpy.data.objects.new('army',me))
 def land(sun,cfg):
     N=NT(bpy.data.materials.new('land')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.6,6,.6); b=N.noise(P,11,6,.7); c=N.mix(N.rng(a,.3,.7),(.115,.088,.046),(.20,.145,.080)); c=N.mix(N.rng(b,.45,.7,0,.6),c,(.075,.066,.030)); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.95,'Normal':N.bump(b,.03,.8),'Specular IOR Level':.2}),sun,cfg,cfg['dist'])); x=np.linspace(-160,160,161); Y=np.array([-60,-20,-6,0,4,7,9,10.5,12,14,17,30,90,400,2500.]); Z=np.array([0,0,0,0,.03,.20,.45,.60,.50,.10,-1.,-1.,-1.,-1.,-1.]); r=np.random.default_rng(2); w=.5*np.sin(x*.21+1)+.3*np.sin(x*.53)+.2*np.sin(x*1.1+2); V=[(a*max(1,abs(y)/60),y,z+(.10*w[i] if 4<y<16 else 0)) for y,z in zip(Y,Z) for i,a in enumerate(x)]; F=[(i*161+j,i*161+j+1,(i+1)*161+j+1,(i+1)*161+j) for i in range(len(Y)-1) for j in range(160)]; me=bpy.data.meshes.new('land'); me.from_pydata(V,[],F); me.shade_smooth(); me.materials.append(N.m); common.link(bpy.data.objects.new('land',me))
@@ -81,7 +84,7 @@ def leap(t,t0,S,n,seed,power=1.,at=(.05,.06)):
     d=t-t0
     if d<=0 or d>3: return
     r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,n); q=np.minimum(.31,np.abs(r.normal(0,.16,n))+.02*r.random(n)); near=np.exp(-(q/.17)**2); v=power*(.35+2.1*near)*r.uniform(.15,1.,n)**1.5; dr=r.uniform(3.5,7,n); up=v/dr*(1-np.exp(-dr*d)); fall=r.uniform(.03,.16,n)*d*d; out=(.10+.45*r.random(n))*v/dr*(1-np.exp(-dr*d)); z=up-fall
-    x=np.cos(a)*(q+out)+at[0]*near+.05*d*d+.010*np.sin(d*3+a*3)*d; y=np.sin(a)*(q+out)+at[1]*near+.012*np.cos(d*2.6+a*5)*d; k=(z>.001)&(r.random(n)>(d-1.2)/1.8); s=r.lognormal(math.log(.00055),.5,n); specks(onskin(S,x[k],y[k],z[k]),s[k])
+    x=np.cos(a)*(q+out)+at[0]*near+.05*d*d+.010*np.sin(d*3+a*3)*d; y=np.sin(a)*(q+out)+at[1]*near+.012*np.cos(d*2.6+a*5)*d; k=(z>.001)&(r.random(n)>(d-1.2)/1.8); s=r.lognormal(math.log(.00044),.5,n); specks(onskin(S,x[k],y[k],z[k]),s[k])
 def finish(a,b,ln,fs,focus,w,spp,out,seed,expo,look='AgX - Medium High Contrast'):
     common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(focus)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
     if os.environ.get('PART'): sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['PART'].split(','))

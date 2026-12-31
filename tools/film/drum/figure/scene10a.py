@@ -6,7 +6,7 @@ import bpy, math, copy, numpy as np
 from mathutils import Vector, Quaternion
 import common, men, d_pose, drummer, pose
 d_pose.DR['n']=Vector((0,-.004,1)).normalized()       # level, as in scene 7
-import day
+import day, grip
 from scene1 import ease, kf
 from day import NRM
 SUN=np.array([-.86,-.30,.52]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(.95,.82,.66),top=(.30,.42,.62),sky=.85,fill=.7,dist=60,**{'from':8})
@@ -14,7 +14,7 @@ LEN=d_pose.LEN; RB=.0215
 def on(S,u,v,h=0.): s=1 if S=='L' else -1; return np.array(d_pose.skinpt(S))+np.array([s*u,0,0])+np.array([0,1,0])*v+NRM*h      # u outward from his middle, v towards him, h above the skin
 def unit(a): a=np.asarray(a,float); return a/np.linalg.norm(a)
 # the stick at rest: head on the skin, shaft on the rim, the grip stands over the edge
-LIE={S:(on(S,.040,.398,.0068),on(S,.085,0.,RB)) for S in 'LR'}      # grip, middle of its head
+LIE={S:(on(S,.040,.428,.0060),on(S,.085,.030,RB)) for S in 'LR'}      # grip, middle of its head
 PAL=np.array([0,.10,-1.]); 
 def stick(t,S):
     off=0. if S=='R' else -.42; h=kf(t-off,[(39.3,.150),(39.55,.135),(40.31,0.),(41,0.)]); g,p=LIE[S]; s=unit(p-g); r=kf(t-off,[(39.3,.10),(40.12,.05),(40.31,0.),(41,0)])      # the head comes down first, then the shaft
@@ -38,12 +38,8 @@ def take(arm,C):
         def clear():
             for b in P.p:
                 if b.name.endswith('.'+S) and (b.name.split('.')[0] in chain or b.name in fin or b.name.startswith('metacarpal')): b.matrix_basis.identity()
-        n=Vector(PAL*np.array([sg*-1.,1,1])); n=(n-s*n.dot(s)).normalized(); d=s.copy(); d.rotate(Quaternion(n,math.radians(-46*sg)))
-        for f,a in ((2,(56,82,48)),(3,(58,80,44)),(4,(64,82,44)),(5,(68,82,42))): P.curl(S,f,a)
-        w=g0-d*.085
-        for i in range(5):
-            m1=P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n); kn=sum((k(f'finger{f}-1') for f in (2,3,4,5)),Vector())/4; mid=sum((k(f'finger{f}-2') for f in (2,3,4,5)),Vector())/4; w+=g0-(kn*.45+mid*.55+n*.012-d*.014)
-        t3=g0+s*.046+n*.021-d*.010; P.limb('finger1-1.'+S,'finger1-2.'+S,'finger1-3.'+S,t3,g0+s*.16-d*.06); a=P.tail('finger1-3.'+S)-P.head('finger1-3.'+S); P.rot('finger1-3.'+S,a.rotation_difference((g0+s*.040+n*.019+d*.022)-P.head('finger1-3.'+S)))
+        n=Vector(PAL*np.array([sg*-1.,1,1])); n=(n-s*n.dot(s)).normalized()
+        w,d,n,m1=grip.fist(P,S,g0,s,n,el)
         o,go,up,st=when(t,S); G[S]=(g0,s,g0+s*LEN); C.setdefault('miss',{})[S]=[m1]
         if o>0 or go>0:
             FG={b:P.p[b].matrix_basis.to_quaternion() for b in fin}; clear(); R=REST; dn=Vector((-sg*R['d'][0],R['d'][1],R['d'][2])).normalized(); nn=Vector(-NRM); loose=1-st
@@ -68,7 +64,7 @@ def grains(t,S,n=900,seed=3):
 def camera(t):
     q=ease((t-39.3)/2.9); a=np.array([-.98+.07*q,-1.36+.10*q,1.215-.01*q]); b=np.array([-.322+.016*q,-.42,1.000-.014*q]); return a,b,57.
 def draw(t,w,spp,out,seed,strands=1.):
-    common.reset(); C=copy.deepcopy(men.MEN['drummer']); C['hair']['lash']=.000012; C['waist']=os.path.join(common.TMP,'waist1.npz'); a,b,ln=camera(t)
+    common.reset(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['hair']['lash']=.000012; C['waist']=os.path.join(common.TMP,'waist1.npz'); a,b,ln=camera(t)
     I=drummer.build(C,stance(t),gaze=np.array(on('R',-.03,.0)),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))
     day.wet(.75,.24); day.eyes()
     if strands: day.drops(1600)
