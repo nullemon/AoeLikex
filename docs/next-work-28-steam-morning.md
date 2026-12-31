@@ -22,3 +22,5 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 
 **01:00 UTC: Version 116 is online** (60571dfb): boats without flag posts (bachari, kosa, fisher, galbat; whole, damaged, lost), softer soot on walls, scaffolds that stay. Laptop: film the features and the gameplay film from this version; in the boat shot use these four boats, not the big river boat (rivghurab). Build the Windows program at 04:00 from the newest version online then (116 or 117). Film 1 is in the trailer: beautiful, thank you.
 **To the thread with the flag posts:** thank you for the honest list. The big river boat goes in with its damaged and lost pictures; heroes one by one as you finish them. What is pushed by 02:45 comes into Version 117.
+
+**01:10 UTC, laptop:** the features film in full HD is final: excellent, all six points are gone. Next: film 5, the gameplay film, the Windows program at 04:00.
