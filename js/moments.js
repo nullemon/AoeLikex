@@ -79,11 +79,11 @@ export class Moments {
   // ---------------------------------------------------------------- matchlock men
   matchlock(e) { return e.kind === 'unit' && e.type === 'matchlockman'; }
   // The gun goes off (js/bits.js, fired): a thin tongue of smoke, a wisp from the pan, and a bank that hangs before the line. More guns at once share it.
-  musket(game, u, x, y, up, a) {
+  musket(game, u, x, y, up, a, size = 1) { // size: the gun on a camel is a little greater
     if (!this.cells || !this.M.cells) return false; const M = this.M, cx = Math.cos(a), cy = Math.sin(a), n = M.smoke.length < 30 ? 6 : M.smoke.length < 48 ? 4 : 2, at = M.clock;
-    for (let k = 0; k < n; k++) { const s = (k + Math.random()) / n, v = 1.0 + 6.2 * s ** 1.3, w = rand(-0.45, 0.45); M.puff(x + cx * 0.15 * s, y + cy * 0.15 * s, { z: up + rand(-0.03, 0.03), vx: cx * v - cy * w, vy: cy * v + cx * w, vz: rand(-0.1, 0.5), at: at + rand(0, 0.04), life: rand(1.3, 2.6), size: rand(0.30, 0.55), alpha: rand(0.5, 0.75) }); }
-    M.puff(u.x + cx * 0.16, u.y + cy * 0.16, { z: 0.78, vz: 0.8, vx: -cx * 0.2, vy: -cy * 0.2, life: rand(0.9, 1.3), size: 0.26, alpha: 0.6 });
-    if (M.smoke.length < 60) M.puff(x + cx * 0.5, y + cy * 0.5, { z: up, vx: cx * 1.1, vy: cy * 1.1, vz: 0.15, life: rand(3.4, 4.8), size: rand(0.95, 1.3), alpha: 0.42 });
+    for (let k = 0; k < n; k++) { const s = (k + Math.random()) / n, v = 1.0 + 6.2 * s ** 1.3, w = rand(-0.45, 0.45); M.puff(x + cx * 0.15 * s, y + cy * 0.15 * s, { z: up + rand(-0.03, 0.03), vx: cx * v - cy * w, vy: cy * v + cx * w, vz: rand(-0.1, 0.5), at: at + rand(0, 0.04), life: rand(1.3, 2.6), size: rand(0.30, 0.55) * size, alpha: rand(0.5, 0.75) }); }
+    M.puff(u.x + cx * 0.16, u.y + cy * 0.16, { z: up + 0.08, vz: 0.8, vx: -cx * 0.2, vy: -cy * 0.2, life: rand(0.9, 1.3), size: 0.26, alpha: 0.6 });
+    if (M.smoke.length < 60) M.puff(x + cx * 0.5, y + cy * 0.5, { z: up, vx: cx * 1.1, vy: cy * 1.1, vz: 0.15, life: rand(3.4, 4.8), size: rand(0.95, 1.3) * size, alpha: 0.42 });
     const i = Math.floor(x), j = Math.floor(y), map = game.map; if (map.inside(i, j) && map.floor(map.idx(i, j)) < 2) { const px = x + cx * 0.35, py = y + cy * 0.35, old = this.singes.find((s) => Math.abs(s.x - px) + Math.abs(s.y - py) < 0.4); if (old) old.at = at; else { if (this.singes.length >= MAX.singes) this.singes.shift(); this.singes.push({ x: px, y: py, at, born: at, k: Math.floor(Math.random() * 3) }); } }
     return true;
   }

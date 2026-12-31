@@ -29,6 +29,7 @@ const HOW = { powder: [1.5, 1.62, 1.75], soot: [1.12, 1.2, 1.28], water: [1.05, 
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 // Guns: how far ahead of the man and how high the muzzle is, how long after the shot the rammer is heard, how many clouds of smoke.
 const GUNS = { siegegun: { far: 1.75, up: 1.04, ram: 3.4, sound: 'ramming', smoke: 16, big: true }, bachari: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, kosa: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, galbat: { far: 2.6, up: 0.75, ram: 1.6, sound: 'ramming', smoke: 7, big: true }, rivghurab: { far: 1.1, up: 0.9, ram: 1.8, sound: 'ramming', smoke: 12, big: true }, matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, owncamelgun: { far: 0.9, up: 1.05, ram: 1.5, sound: 'ramrod', smoke: 5 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
+GUNS.camelgun = GUNS.owncamelgun; GUNS.figueiredo = GUNS.matchlockman; GUNS.gunghurab = GUNS.rivghurab; // these fired without any smoke: the camel guns at Salher, the master gunner of Raichur, the Ghurab of the open match
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
@@ -253,15 +254,16 @@ export class Bits {
   // Powder smoke rolls from the muzzle, lies there and thins out; flame lights the ground before a cannon and the shot shakes it.
   fired(game, p, u, g) {
     if (u.def.turns) { if (this.feats.cells) { const [x, y, z] = muzzle(u); this.feats.shot(game, u, x, y, z, (u.dir ?? 1) * Math.PI / 4, 1.7); } blast(this, u, !!this.feats.cells); this.soon.push({ t: g.ram, u, sound: g.sound }); return; } // the great gun
-    const a = u.def.arc === 4 ? Math.atan2(p.ty - u.y, p.tx - u.x) : u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
+    let a = u.dir * Math.PI / 4; if (u.def.arc === 4) { const t = Math.atan2(p.ty - u.y, p.tx - u.x) - a, q = Math.atan2(Math.sin(t), Math.cos(t)); a += (q < 0 ? -1 : 1) * Math.max(1.1, Math.min(2.04, Math.abs(q))); } // guns along the sides: the smoke leaves over the side, never over the deck, even when the enemy lies ahead
+    const cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
     const great = g.big && this.feats.cells; if (great) this.feats.shot(game, u, x, y, g.up, a, u.type === 'cannon' ? 0.85 : 1);
     if (u.def.boat) { this.more.rock(u, a); this.more.glint(x, y, g.up, u.def.long > 6.5 ? 1.5 : 1.2); }
-    const thin = this.more.matchlock(u) && this.more.musket(game, u, x, y, g.up, a);
+    const thin = !g.big && this.more.musket(game, u, x, y, g.up, a, u.def.camel ? 1.35 : 1);
     if (!great && !thin) for (let k = 0; k < g.smoke; k++) {
       const v = rand(0.3, 1) * (g.big ? 2.6 : 1.5), s = rand(-0.45, 0.45) * (g.big ? 1.3 : 0.8);
       this.puff(x + cx * rand(0, 0.25), y + cy * rand(0, 0.25), g.big ? 0.92 : 0.85, k % 3 ? 'powder' : 'soot', g.big || k === 0, { z: g.up - 0.12, vz: rand(0.05, 0.22), vx: cx * v - cy * s, vy: cy * v + cx * s, life: rand(1.3, g.big ? 2.8 : 2.0) });
     }
-    if (!thin) this.puff(u.x - cx * 0.1, u.y - cy * 0.1, 0.7, 'powder', false, { z: g.up + 0.1, vz: 0.35 }); // from the pan
+    if (great) this.feats.puff(u.x - cx * 0.1, u.y - cy * 0.1, { z: g.up + 0.1, vz: 0.8, life: rand(0.9, 1.3), size: 0.34, alpha: 0.7 }); else if (!thin) this.puff(u.x - cx * 0.1, u.y - cy * 0.1, 0.7, 'powder', false, { z: g.up + 0.1, vz: 0.35 }); // from the pan
     if (g.big) { if (!great) this.puff(x + cx * 0.4, y + cy * 0.4, 0.8, null, true); this.shakes.push({ x: u.x, y: u.y, t: 0, life: 0.24 }); }
     this.soon.push({ t: g.ram, u, sound: g.sound });
   }
