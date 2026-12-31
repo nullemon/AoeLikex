@@ -24,6 +24,10 @@ class Memory:
     def __call__(s, k):
         if k not in s.k: s.k = {q: v for q, v in s.k.items() if q == k - 1}; s.k[k] = s.f(k)
         return s.k[k]
+def ahead(troupes, k):
+    """all of them at once, each on its own core: the points of this picture and of the next"""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(min(len(troupes) or 1, os.cpu_count() or 4)) as p: list(p.map(lambda T: (T.e.at(k), T.e.at(k + 1)), troupes))
 _troupe = LA.Troupe.__init__
 def _init(s, member, M, name='man'): _troupe(s, member, M, name); member.at = Memory(member.at)
 LA.Troupe.__init__ = _init

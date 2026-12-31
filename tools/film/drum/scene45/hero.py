@@ -57,8 +57,7 @@ class Man:
             if nm.startswith(('shoe', 'sole')): how = 'foot.' + ('L' if P[:, 0].mean() > 0 else 'R')
             elif nm.startswith(('fin_body', 'arm', 'nail')) or nm in ('fur', 'hands'): how = Wrap(ref['body'], tri['body'], P); src = 'body'
             else:
-                q = (P - hb[:3, 3]) @ hb[:3, :3]; high = q[:, 2].min() > np.median(s.D['body'][0][:, 2]) * 0 + 1.46
-                if (nm.startswith(('turban', 'eye', 'beard', 'moust', 'brow', 'lash', 'nape', 'sweat', 'side', 'down')) and nm != 'tail') or cur or (high and nm not in ('collar', 'Sphere', 'baldric', 'baldric_a', 'baldric_b')): how = 'head'
+                if cur or nm.startswith(('turban', 'eye', 'crown', 'wind', 'drops', 'sweat')): how = 'head'
                 else: how = Wrap(ref['dress'], tri['dress'], P); src = 'dress'
             rep.setdefault(how if isinstance(how, str) else src, []).append(nm)
             if isinstance(how, str): A = np.array(W); s.objs.append((o, how, A))

@@ -68,9 +68,9 @@ class Horse:
         to = tone(rx, ry, rz, rs, rf, rh); wh = white(rx, ry, rz, rs, rf, rh) > rng.uniform(.3, .8, n); dk = ~wh & (rng.random(n) < to); mid = ~wh & ~dk & (rng.random(n) < .30); rad = rng.uniform(.000055, .000095, n) / np.sqrt(max(strands, .05)); s.fur = []
         for nm, sel, a in (('b', ~(wh | dk | mid), (.74, .70, .34, .12)), ('m', mid, (.86, .66, .34, .12)), ('d', dk, (.975, .4, .34, .05)), ('w', wh, (.05, .2, .35, .1))): j = np.flatnonzero(sel); len(j) and s.fur.append((j, Strands('fur_' + nm, P[j], rad[j], hair.hairmat('coat5_' + nm, *a), .2)))
         # ---- mane, forelock and tail: many hairs to every lock that has flown
-        s.lk = []; g = np.random.RandomState(31); mt = hair.hairmat('mane5', .985, .35, .30, .05); k0 = 14; nh = 0
+        s.lk = []; g = np.random.RandomState(31); mt = hair.hairmat('mane5', .99, .3, .46, .04); k0 = 14; nh = 0
         for (r0, d0, L, bone, m_, hs, w) in R.locks:
-            h = max(6, int((380 if bone == 'pelvis' else 330 if bone != 'head' else 420) * strands ** .7)); nh += h; s.lk.append((bone, m_, h, g.uniform(0, 6.28, h), w * 1.15 * g.uniform(.03, 1, h) ** .7, g.uniform(.62, 1.08, h), g.uniform(-.5, .5, h), g.uniform(0, 6.28, h), g.uniform(.0, .055, h)))
+            h = max(6, int((380 if bone == 'pelvis' else 330 if bone != 'head' else 420) * strands ** .7)); nh += h; s.lk.append((bone, m_, h, g.uniform(0, 6.28, h), w * (3.0 if bone == 'pelvis' else 1.15) * g.uniform(.03, 1, h) ** .7, g.uniform(.62, 1.08, h), g.uniform(-.5, .5, h), g.uniform(0, 6.28, h), g.uniform(.0, .055, h)))
         s.k0 = k0; s.mane = Strands('mane5', np.zeros((nh, k0, 3)), g.uniform(.00010, .00017, nh) / strands ** .35, mt, .35); s.neck = np.flatnonzero((R.S['V'][:, 0] > .25) & (R.S['V'][:, 0] < 1.2) & (R.S['V'][:, 2] > 1.0)); s.lift = np.concatenate([np.repeat((g.uniform(.002, .030, l[2]) if l[0] != 'pelvis' else np.full(l[2], -9.))[:, None], k0, 1) for l in s.lk]) * np.linspace(.2, 1, k0) ** .6
         # ---- head: ears, eyes, bridle of scene 2
         from mathutils import Matrix
@@ -80,6 +80,8 @@ class Horse:
             nm = o.name.split('.')[0]
             if nm == 'horse' or nm.startswith(('mane', 'rein', 'fur_', 'feelers')): bpy.data.objects.remove(o); continue
             bpy.context.scene.collection.objects.link(o); s.head.append((o, HM @ np.array(o.matrix_basis), (1 if nm in ('ear1', 'earfur0') else -1) if nm.startswith('ear') else 0))
+        for m in bpy.data.materials:
+            if m.name.startswith('horse_eye'): b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Coat Weight'].default_value = .12; b.inputs['Specular IOR Level'].default_value = .12; b.inputs['Roughness'].default_value = .3      # else the sky lies white on it
         s.ring = [HM @ np.append(H2.hp(.340, -.024, sd * .0) + np.array([sd * .062, 0, 0]), 1) for sd in (1, -1)]
         # ---- saddle, cloth, girths, breast strap: parts that hang on the skin
         s.tack = []
@@ -96,7 +98,7 @@ class Horse:
     def locks(s, k, B, C, x):
         out = []; q = np.linspace(0, 1, s.k0); H = s.R.hair[k]; ex, ey = B['loin'][:3, 0], B['loin'][:3, 1]
         for c, (bone, m_, h, a, w, ln, tw, ph, fr) in zip(H, s.lk):
-            c = np.asarray(c, float) - [x, 0, 0]; e = w * (.30 + 1.3 * np.sin(np.minimum(q[:, None] * 2., 1.9)) * (1 + .5 * tw * q[:, None])) * (1 - .35 * q[:, None] ** 3); u = q[:, None] * ln; g = np.linspace(0, 1, m_); P = np.stack([np.interp(u, g, c[:, i]) for i in range(3)], -1); an = a + 2.2 * tw * q[:, None]; P = P + (np.cos(an) * e)[..., None] * ex + (np.sin(an) * e)[..., None] * ey + (fr * w * np.sin(q[:, None] * 9 + ph))[..., None] * V3(.4, .6, .7) * 8 * .5; out.append(P.transpose(1, 0, 2))
+            c = np.asarray(c, float) - [x, 0, 0]; e = w * (.30 + 1.3 * np.sin(np.minimum(q[:, None] * 2., 1.9)) * (1 + .5 * tw * q[:, None])) * (1 - .35 * q[:, None] ** 3); u = q[:, None] * ln; g = np.linspace(0, 1, m_); P = np.stack([np.interp(u, g, c[:, i]) for i in range(3)], -1); an = a + 2.2 * tw * q[:, None]; P = P + (np.cos(an) * e)[..., None] * ex - (q[:, None, None] ** 2 * V3(0, 0, .16) if bone == 'pelvis' else 0) + (np.sin(an) * e)[..., None] * ey + (fr * w * np.sin(q[:, None] * 9 + ph))[..., None] * V3(.4, .6, .7) * 8 * .5; out.append(P.transpose(1, 0, 2))
         P = np.concatenate(out); up = np.flatnonzero(s.lift[:, -1] > -1); Vn = C[s.neck]; Nn = normals(C, s.R.S['faces'])[s.neck]; W = P[up].reshape(-1, 3); d, i = sp.cKDTree(Vn).query(W, k=4, workers=-1); w = 1 / (d + .004); w /= w.sum(1, keepdims=True); n = unit((Nn[i] * w[..., None]).sum(1)); h = (((W[:, None] - Vn[i]) * n[:, None]).sum(2) * w).sum(1); W = W + (np.clip(s.lift[up].ravel() - h, 0, .2) * (d[:, 0] < .12))[:, None] * n; P[up] = W.reshape(len(up), s.k0, 3); return P
 
     def to(s, t, k, dt=1 / 24):

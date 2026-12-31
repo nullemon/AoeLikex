@@ -40,7 +40,7 @@ class Field(OF.Grass):
 
 def eye(t):
     """one sure movement: he slowly draws level with us"""
-    q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .6 + q * .4; at = V3(2.95 - .95 * q, -2.85 + .10 * q, .88 + .14 * q); to = V3(.42 - .12 * q, 0, 1.70 + .13 * ease(t, 1.1, 2.1) + .04 * q); return at, to
+    q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .6 + q * .4; at = V3(2.95 - .95 * q, -2.85 + .10 * q, .88 + .14 * q); to = V3(.42 - .12 * q, 0, 1.70 + .20 * ease(t, 1.1, 2.1) + .04 * q); return at, to
 
 def view(t): return [V3(*map(float, q.split(','))) for q in os.environ['EYE'].split(':')] if 'EYE' in os.environ else eye(t)      # EYE=x,y,z:x,y,z beside the horse, for a close look
 
@@ -56,7 +56,7 @@ class Scene:
     def __init__(s, w, spp):
         import bpy; from mathutils import Matrix
         OF.W, OF.H, OF.SAMPLES, OF.BLUR = w, round(w * 9 / 32) * 2, spp, ENV('BLUR', 1) == 1; s.bpy = bpy; t0 = time.time(); s.s, s.cam = OF.scene(sun=SUN, exposure=ENV('EXPO', -.35), clouds=.8, cloudseed=5., power=ENV('POWER', 24.)); c = s.s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces, c.volume_biased, c.volume_step_rate = 5, 2, 14, True, 1.6; s.s.render.motion_blur_shutter = .36; s.s.cycles_curves.shape = 'RIBBONS'; s.s.cycles_curves.subdivisions = 2
-        C.warm(bpy, ((1.45, .92, .52), (1.10, .93, .80))); import common; c.device = 'GPU' if common.GPU and common.gpu() else 'CPU'; s.cam.data.lens = ENV('LENS', 31.); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = 3.6; M = s.M = OD.stuffs(LA.stuffs()); s.on = os.environ.get('ARMY', '1') == '1'; 
+        C.warm(bpy, ((1.45, .92, .52), (1.10, .93, .80))); import common; c.device = 'GPU' if common.GPU and common.gpu() else 'CPU'; s.cam.data.lens = ENV('LENS', 28.5); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = 3.6; M = s.M = OD.stuffs(LA.stuffs()); s.on = os.environ.get('ARMY', '1') == '1'; 
         s.R = []; s.inst = []
         if s.on:
             for q in range(len(RIDERS)): r = crowd_rider(q); s.R.append((LA.Troupe(r, M, 'rider%d' % q), r))
@@ -82,6 +82,7 @@ class Scene:
     def land(s):
         bpy = s.bpy; m = OF.earth_mat(); q = np.sign(np.linspace(-1, 1, 161)) * np.abs(np.linspace(-1, 1, 161)) ** 3 * 4200; X, Y = np.meshgrid(q + 20, q + 8, indexing='ij'); d = np.hypot(X - 20, Y - 8); p = np.stack([X, Y, 0 * X], -1); OF.flat_mesh('plain', np.stack([X, Y, 14 * np.clip((d - 300) / 1200, 0, 1) * (OF.speck(p, .004) - .6)], -1), OC.grid_faces(161, 161), m); OF.height = lambda x, y: 0 * np.asarray(x, float); g = np.random.RandomState(6); sp_ = []
         n = int(ENV('GRASS', 15000)); x, y = g.uniform(-34, 52, n * 3), -3.4 + 34 * g.rand(n * 3) ** 1.9; near = OF.speck(np.stack([x, y, 0 * x + 3], -1), .45) > .40; x, y = x[near][:n], y[near][:n]; s.gr = Field([(a, b, .95 if b < 2 else 1.1) for a, b in zip(x, y)], OC.Wind((-2.4, .8, 0), .42, 2), tall=.42, blades=40); OF.stones(700, -30, 50, -3.4, 9); old = set(bpy.data.objects); OF.country(LA, SUN, np.array((13., -9.5)), clear=30., palms=5, wide=30.)
+        far = sorted((o for o in set(bpy.data.objects) - old if o.name.startswith('hill')), key=lambda o: max(o.dimensions)); [bpy.data.objects.remove(o) for o in far[1:]]      # the farthest ranges shine pale blue before this warm sky
         e = bpy.data.objects.new('land', None); s.s.collection.objects.link(e); e.location = (12, 0, 0); e.rotation_euler = (0, 0, R(ENV('TURN', 20)))
         for o in set(bpy.data.objects) - old - {e}:
             big = max(o.dimensions) if o.type == 'MESH' else 0
@@ -89,7 +90,7 @@ class Scene:
 
     def things(s):
         """reins, stirrup leathers and the blade"""
-        import gun, fabric; bpy = s.bpy; old = set(bpy.data.objects); st = gun.iron('blade5', .12, (.46, .46, .47)); br = gun.brass('hilt5', False); u = np.linspace(0, 1, 60); L = .74; c = np.stack([.085 * u ** 1.7 * L * 1.6, 0 * u, .055 + L * u], 1); c[:, 0] -= .02 * np.sin(np.pi * u); wd = np.interp(u, [0, .1, .75, .92, 1], [.016, .0155, .0150, .0105, .0006]); th = np.interp(u, [0, .8, 1], [.0030, .0021, .0005]); tg = unit_(np.gradient(c, axis=0)); sd = np.cross(tg, [0, 1., 0]); sd = unit_(sd); sec = [q + sd_ * w * a[:, None] + np.array([0, 1., 0]) * t * b_[:, None] for q, sd_, w, t in zip(c, sd, wd, th) for a, b_ in [(np.array([-1, -.55, .1, 1, .1, -.55]), np.array([.75, 1, .8, 0, -.8, -1]))]]
+        import gun, fabric; bpy = s.bpy; old = set(bpy.data.objects); k_ = OF.Mat('blade5'); r_ = k_.node('TexCoord', out=3); st = k_.set(Base_Color=k_.mix(k_.map(k_.noise(k_.v('MULTIPLY', r_, (60., 60., 9.)), 1., 5, .7), .35, .7), (.60, .60, .61), (.40, .39, .38)), Metallic=1., Roughness=k_.map(k_.noise(r_, 25., 4), .3, .7, .16, .32)); br = gun.brass('hilt5', False); u = np.linspace(0, 1, 60); L = .74; c = np.stack([.085 * u ** 1.7 * L * 1.6, 0 * u, .055 + L * u], 1); c[:, 0] -= .02 * np.sin(np.pi * u); wd = np.interp(u, [0, .1, .75, .92, 1], [.016, .0155, .0150, .0105, .0006]); th = np.interp(u, [0, .8, 1], [.0030, .0021, .0005]); tg = unit_(np.gradient(c, axis=0)); sd = np.cross(tg, [0, 1., 0]); sd = unit_(sd); sec = [q + sd_ * w * a[:, None] + np.array([0, 1., 0]) * t * b_[:, None] for q, sd_, w, t in zip(c, sd, wd, th) for a, b_ in [(np.array([-1, -.55, .1, 1, .1, -.55]), np.array([.75, 1, .8, 0, -.8, -1]))]]
         s.sw = [gun.loft('blade', sec, st)]; pr = lambda pts, m: [np.c_[r * np.cos(np.linspace(0, 6.283, 40, endpoint=False)), r * .82 * np.sin(np.linspace(0, 6.283, 40, endpoint=False)), np.full(40, z)] for r, z in pts]; s.sw += [gun.loft('grip', pr([(.010, -.062), (.0125, -.045), (.0165, -.005), (.0135, .03), (.011, .05)], 0), br), gun.loft('disc', pr([(.004, -.074), (.030, -.073), (.036, -.069), (.030, -.064), (.010, -.060)], 0), br), gun.tube('guard', [(-.050, 0, .050), (-.03, 0, .053), (0, 0, .054), (.03, 0, .053), (.052, 0, .050)], [.0085, .0062, .0075, .0062, .0085], br, 16), gun.tube('langet', [(0, 0, .03), (0, 0, .092)], [.0065, .0030], br, 12)]
         le = s.h.le; n = 90; f = OF.pipe(np.c_[np.arange(n) * .01, np.zeros(n), np.zeros(n)], np.full(n, .005), 8); s.rn = [OF.Mover(OF.flat_mesh('rein5', f[0], f[1], le)) for _ in (0, 1)]; f = OF.pipe(np.c_[np.arange(12) * .01, np.zeros(12), np.zeros(12)], np.full(12, .009), 8); s.sl = [OF.Mover(OF.flat_mesh('leather5', f[0], f[1], le)) for _ in (0, 1)]
 
@@ -109,7 +110,7 @@ class Scene:
     def to(s, pic):
         k = pic - K0; t = k / 24 - .5; dt = 1 / 24; X = [GAIT.v * q for q in (t, t + dt)]
         if s.on:
-            [q.to(k) for q, _ in s.R]; [q.to(k) for q in s.B]; [q.to(k) for q, _ in s.run]
+            C.ahead([q for q, _ in s.R] + [q.crew for q in s.B] + [q for q, _ in s.run], k); [q.to(k) for q, _ in s.R]; [q.to(k) for q in s.B]; [q.to(k) for q, _ in s.run]
             for o, x, y in s.inst: o.location = (x - 4 + 3.5 * k / 24, y, 0); OF.rail(o, [move((x - 4 + 3.5 * (k + i) / 24, y, 0)) for i in (0, 1)])
         s.gr.go(k / 24, [(X[0], 0.)] + [(r.gait.x0 + r.gait.v * (k / 24 - r.gait.t0), r.gait.y0) for _, r in s.R])
         if s.hero:
