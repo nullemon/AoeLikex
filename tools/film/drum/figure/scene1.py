@@ -69,11 +69,12 @@ if __name__=='__main__':
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=np.linalg.norm(tip(t+.25/24)-tip(t-.25/24))/(.5/24); n=int(min(blur,max(5,math.ceil(v*.5/24/.013)))) if v>1.1 and blur>1 else 1      # where the stick is fast, several moments become one picture: real blur
+        v=np.linalg.norm(tip(t+.25/24)-tip(t-.25/24))/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.026)))) if v>1.1 and blur>1 else 1      # where the stick is fast, several moments become one picture: real blur
         if n==1: draw(t,w,spp,o+'.part.png',i+500,str_); os.replace(o+'.part.png',o)
         else:
-            from PIL import Image
-            S=0
-            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*.5/24,w,max(12,spp*2//n),p,i*10+k,str_,.5/n); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
-            Image.fromarray((np.clip(S,0,1)**(1/2.2)*255+.5).astype('u1')).save(o)
+            import moments; md=os.path.join(d,'moments','%04d'%(i+1000)); os.makedirs(md,exist_ok=True)      # each moment is kept; moments.py joins them without steps
+            for k in range(n):
+                p=os.path.join(md,'%03d.png'%k)
+                if not os.path.exists(p): draw(t+(k/(n-1)-.5)*.8*.5/24,w,max(24,spp*2//n),p+'.part.png',i*10+k,str_,.4/n); os.replace(p+'.part.png',p)
+            moments.join(md,o)
         print('PICTURE',i,'speed',round(v,1),'camera mm',round(cammove(t),1),'moments',n,'seconds',round(time.time()-t0),flush=True)

@@ -3,7 +3,7 @@ import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[_h,o
 import bpy, math, numpy as np
 from mathutils import Vector, Quaternion
 import pose, d_pose
-FILE=os.path.join(_h,'grip.npz'); LEN=d_pose.LEN; STICK=.0125
+FILE=os.environ.get('GRIP') or os.path.join(_h,'grip.npz'); LEN=d_pose.LEN; STICK=.0125
 RF={2:(.0098,.0088,.0076),3:(.0100,.0088,.0076),4:(.0094,.0083,.0072),5:(.0084,.0073,.0064)}       # half thickness of the parts of the fingers
 _z={}
 def _load():
@@ -14,7 +14,7 @@ def fist(P,S,g,s,n,el,lo=0.):
     z=_load(); sg=1 if S=='L' else -1; g,s=Vector(g),Vector(s).normalized(); n=Vector(n); n=(n-s*n.dot(s)).normalized(); d=s.copy(); d.rotate(Quaternion(n,-sg*float(z['th']))); ax=d.cross(n)*sg       # ax: across the palm, from the little finger to the first
     if ax.dot(s)<0: ax=-ax
     o=z['g']; w=g-d*float(o[0])-n*float(o[1])-ax*float(o[2]); miss=P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n)
-    for f in (2,3,4,5): P.curl(S,f,z['c%d'%f]*(1-lo*{2:0.,3:.03,4:.10,5:.17}[f]))      # lo: how loose the last fingers are
+    for f in (2,3,4,5): P.curl(S,f,z['c%d'%f]*(1-lo*{2:0.,3:.02,4:.05,5:.09}[f]),float(z['s%d'%f])*(1 if S=='R' else -1) if 's%d'%f in z else 0)      # lo: how loose the last fingers are
     k=lambda i: P.head(f'finger1-{i}.{S}')
     # the thumb lies along the wood towards the stick's head, on the side facing the fingertips; never through between the fingers
     x=s.cross(n)*(1 if S=='R' else -1); at=lambda a,b,c: g+s*a+n*b+x*c
