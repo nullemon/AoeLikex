@@ -367,11 +367,12 @@ export class Sprites {
   // Frame of a unit animation. t is seconds since the animation started. u: the unit itself, for what differs from one to the next.
   // Besides idle, walk, attack, die and rot a sheet can have: guard (between blows), attack2 (every other blow), hurt (struck while on guard),
   // several idle frames, and for villagers hoe and fight. "times" in the manifest gives an animation's length in seconds.
+  steps = new WeakMap(); // unit -> { at, run }: how far he is through a round of steps
   unitFrame(type, owner, dir, anim, t, speed = 2.3, u = null, now = 0) {
     let m = this.man.units[type];
     const bow = u && u.type === 'villager' && u.order && u.order.bow && anim !== 'die'; // out hunting with his bow
     if (bow && !m.anims.shoot) m = this.man.units.archer; // until the villagers' own pictures of it are there
-    if ((m.files || [m.file]).some((f) => (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
+    if ((m.files || [m.file]).some((f) => !/_gait\./.test(f) && (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
     let flip = false, d = dir;
     if (u && anim === 'idle' && t > 1.5 && u.def && !u.def.hero && !u.machine) { // a troop that waits is no parade: some stand turned a little, and a man on foot looks round now and then (only the picture)
       const foot = u.def.cls === 'inf' || u.def.cls === 'archer', k = (u.id * 31 + (foot ? Math.floor(now / (8 + (u.id % 6)) + u.id * 0.37) * 17 : 0)) % 11;
@@ -399,6 +400,8 @@ export class Sprites {
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
+    const foot = name === 'walk' && m.anims.run && m.pace && !(this.sheets.get(m.files[m.files.length - 1]) || {}).bad, step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js
+    if (foot) name = (step ? step.run : speed > 1.25) ? 'run' : 'march';
     const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
     const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;
@@ -409,6 +412,7 @@ export class Sprites {
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (name === 'land') f = Math.min(count - 1, Math.floor(t * count)); // a swimmer finds ground and wades out: t from 0 to 1 (js/boatview.js)
+    else if (foot) f = step ? Math.floor(step.at * count) % count : Math.floor(t * speed * m.pace[name] + ((id * 0.618) % 1) * count) % count;
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));

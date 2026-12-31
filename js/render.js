@@ -52,6 +52,7 @@ import { slits } from './vidya.js';
 import { keeps, clear } from './yardlife.js';
 const LAMP = { x: 1.42, y: 2.55, z: 36 }; // the braziers at the gate of a royal tent court: tiles from its middle, and map pixels up (tools/blender/tents.py)
 
+const RUNS = 1.25; // tiles a second: whoever is faster runs, whoever is slower walks (stride)
 export class Renderer {
   constructor(canvas, minimap, sprites) {
     this.canvas = canvas;
@@ -229,7 +230,7 @@ export class Renderer {
   gait(game, e) {
     const now = game.time, x = e.sx, y = e.sy; let q = this.gaits.get(e);
     if (!q || now < q.at || now - q.at > 1) this.gaits.set(e, (q = { x, y, d: 0, dir: e.dir, want: e.dir, since: now, turned: now, moved: now }));
-    const l = Math.hypot((x - q.x) / TILE_W, (y - q.y) / TILE_H) * 1.4142; if (l < 1.2) q.d += l; q.x = x; q.y = y; q.at = now; // on the screen a tile is TILE_W wide and TILE_H high
+    const l = Math.hypot((x - q.x) / TILE_W, (y - q.y) / TILE_H) * 1.4142, past = now - q.at; if (l < 1.2) { q.d += l; this.stride(e, q, l, past); } q.x = x; q.y = y; q.at = now; // on the screen a tile is TILE_W wide and TILE_H high
     if (Math.hypot(e.x - e.px, e.y - e.py) * 30 > game.speedOf(e) * 0.2) q.moved = now;
     if (e.dir !== q.dir) {
       if (e.anim === 'attack' || e.swing) q.dir = q.want = e.dir; // a blow goes where it is aimed
@@ -240,6 +241,16 @@ export class Renderer {
       }
     } else q.want = e.dir;
     return q;
+  }
+
+  // A man on foot with a true walk and a true run (`march` and `run` in his sheet, tools/blender/gaits.py) goes by his real speed: from about 60 in a hundred of a soldier's full speed he runs. Both rounds begin as the
+  // left foot comes down, and he changes from one to the other only as a foot comes down: so no leg jumps. at: how far through the round, 0 to 1.
+  stride(e, q, l, past) {
+    const m = this.sprites.man.units[faceOf(e)], pace = m && m.anims.run && m.pace, S = this.sprites.steps; if (!pace) { S.delete(e); return; }
+    let s = S.get(e); const v = Math.hypot(e.x - e.px, e.y - e.py) * 30; if (!s) S.set(e, (s = { at: (e.id * 0.618) % 1, run: v > RUNS, v, still: true }));
+    s.v += (v - s.v) * Math.min(1, past / 0.15); const run = s.v > (s.run ? RUNS - 0.12 : RUNS + 0.12); if (e.anim !== 'walk') { s.still = true; return; }
+    if (s.still) { s.run = v > RUNS; s.v = v; s.still = false; }
+    const was = Math.floor(s.at * 2); s.at += l * pace[s.run ? 'run' : 'march'] / m.anims.run[1]; if (Math.floor(s.at * 2) !== was) s.run = run; s.at %= 1;
   }
 
   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
@@ -436,7 +447,7 @@ export class Renderer {
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
         const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
-        const eyes = this.town.looks(e); if (eyes) { e.sx += eyes.sx; e.sy += eyes.sy; } // he stops and looks: js/town.js
+        const eyes = this.town.looks(e); if (eyes) { e.sx += eyes.sx; e.sy += eyes.sy; this.sprites.steps.delete(e); } // he stops and looks: js/town.js
         const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
         const f = q.f = (eyes && eyes.on && this.sprites.unitFrame(faceOf(e), e.owner, eyes.dir, eyes.steps ? 'walk' : 'idle', eyes.steps ? eyes.d : game.time - eyes.from, 1, e, game.time)) || this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
