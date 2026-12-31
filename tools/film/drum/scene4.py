@@ -1,0 +1,69 @@
+"""Scene 4 of "The Drum", 0:14 to 0:17: the commander on his elephant, from the side against the low sun. His arm comes down on the stroke at 16.0 s; then the elephant lifts its trunk.
+    python scene4.py first last width samples folder [step]
+Pictures 324..419 of the film (12 more before and after 336..407). File number = picture + 1000; a picture that exists is not drawn again. PART=x0,x1,y0,y1 a part only; HERO=0 without the commander,
+ARMY=0 without the army; BLUR=0 no shutter; HERO_GPU=0 the processor only. What must be made once before: scene45/HOW.md."""
+import sys, os, math, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scene45'))
+ENV = lambda k, d: float(os.environ.get(k, d)); K0 = 323; N = 100
+import crowd as C, seat as ST; from seat import *; from crowd import OF, OA, LA, OD, OC, EL; sys.path.insert(0, ST.S2)
+SUN = (ENV('SUNB', 108.), ENV('SUNH', 9.))
+
+
+class Stand(EL.Walk):
+    """The elephant waits: all feet stay where they are, the weight goes slowly from side to side, the breath lifts the back."""
+    def foot(s, leg, t):
+        rest = (EL.FORE if leg[0] == 'F' else EL.HIND)[3]; sd = 1 if leg[1] == 'L' else -1; ahead = {'HL': .16, 'FL': -.05, 'HR': -.10, 'FR': .12}[leg]; return V3(rest[0] + ahead, sd * (rest[1] - .02), 0), 0., .9, -1
+class Herald(EL.Bull):
+    """and lifts its trunk when the arm has come down"""
+    def trunk_goal(s, H, t):
+        P0 = super().trunk_goal(H, t); q = ease(t, 15.98, 16.95); a = -.12 * ease(t, 15.75, 16.02) * (1 - ease(t, 16.02, 16.2)); q = q + a
+        if abs(q) < 1e-3: return P0
+        d = np.diff(P0, axis=0); L = np.linalg.norm(d, axis=1); F = H[:3, 0]; Zu = V3(0, 0, 1); A0 = np.degrees(np.unwrap(np.arctan2(d @ F, -(d @ Zu)))); u = (np.arange(len(L)) + .5) / len(L); goal = np.interp(u, [0, .18, .45, .72, 1.], [50, 84, 128, 158, 196]) + 5 * math.sin(2.3 * t) * u; A = np.radians(A0 * (1 - q) + goal * q); side = (d @ H[:3, 1]) * (1 - .8 * max(q, 0)); f = np.sqrt(np.maximum(L ** 2 - side ** 2, 0)); st = np.outer(np.sin(A) * f, F) - np.outer(np.cos(A) * f, Zu) + np.outer(side, H[:3, 1]); return np.r_[P0[:1], P0[0] + np.cumsum(st, 0)]
+def make_bull():
+    w = Stand(period=4.6, stride=1e-6, t0=0., seed=3, heavy=.8); b = C.bull('bull4', w, N, 3, (-1.1, .3, 0), K0 / 24, Herald, 4.); return b
+
+
+class Seat(OA.Howdah):
+    """the seat without drummer and guard: only the mahout, and room for the commander"""
+    OUT = ('bowl', 'skin', 'lace', 'stick', 'spear')
+    def static(s): a = super().static(); n = sum(len(m.parts) for m in s.men); s.keep = [i for i, p in enumerate(a) if i >= n and not p['name'].startswith(s.OUT)]; return [a[i] for i in s.keep]
+    def at(s, k): a = super().at(k); return [a[i] for i in s.keep]
+
+
+class Waiter:
+    """a spearman who stands in his row; only his weight moves"""
+    def __init__(s, i): s.f = OA.Foot(i + 20, 0., 0., 1e-4); s.f.T_ = 3.1 + .23 * i
+    def static(s): return s.f.static()
+    def at(s, k): return s.f.at(k)
+
+
+class Scene:
+    def __init__(s, w, spp):
+        import bpy; s.bpy = bpy; t0 = time.time(); OF.W, OF.H, OF.SAMPLES, OF.BLUR = w, round(w * 9 / 32) * 2, spp, ENV('BLUR', 1) == 1; s.s, s.cam = OF.scene(sun=SUN, exposure=ENV('EXPO', -.55), clouds=.9, cloudseed=11., power=ENV('POWER', 24.)); import common; c = s.s.cycles; c.device = 'GPU' if common.GPU and common.gpu() else 'CPU'; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces, c.volume_biased, c.volume_step_rate = 5, 2, 14, True, 1.6; s.s.render.motion_blur_shutter = .4; s.s.cycles_curves.shape = 'RIBBONS'; s.s.cycles_curves.subdivisions = 2; s.cam.data.lens = ENV('LENS', 47.); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = 3.2; M = OD.stuffs(LA.stuffs())
+        s.b = make_bull(); old = OA.Howdah; OA.Howdah = Seat; s.e = C.Shown(s.b, M, 0, fine=.0065); OA.Howdah = old; s.seat = s.e.crew.e; s.man = None; s.inst = []; s.kinds = []; g = np.random.RandomState(8)
+        if os.environ.get('HERO', '1') == '1': import hero; s.man = hero.Man(OF, 'cmd4')
+        if os.environ.get('ARMY', '1') == '1':
+            for i in range(9):
+                old = set(bpy.data.objects); T_ = LA.Troupe(Waiter(i), M, 'wait%d' % i); q = bpy.data.collections.new('wait%d' % i); [(q.objects.link(o), s.s.collection.objects.unlink(o)) for o in set(bpy.data.objects) - old]; s.kinds.append((T_, q))
+            for y in np.r_[np.arange(9, 24, 1.5), np.arange(27, 60, 2.2)]:
+                for x in np.arange(-10 - .45 * y, 12 + .35 * y, 1.15):
+                    o = bpy.data.objects.new('man', None); o.instance_type = 'COLLECTION'; o.instance_collection = s.kinds[g.randint(9)][1]; s.s.collection.objects.link(o); o.location = (x + g.normal() * .14, y + g.normal() * .18, 0); o.rotation_euler = (0, 0, g.normal() * .06); k = g.uniform(.96, 1.05); o.scale = (k, k, k)
+        q = np.sign(np.linspace(-1, 1, 161)) * np.abs(np.linspace(-1, 1, 161)) ** 3 * 4200; X, Y = np.meshgrid(q, q, indexing='ij'); d = np.hypot(X, Y); p = np.stack([X, Y, 0 * X], -1); OF.flat_mesh('plain', np.stack([X, Y, 14 * np.clip((d - 300) / 1200, 0, 1) * (OF.speck(p, .004) - .6)], -1), OC.grid_faces(161, 161), OF.earth_mat()); OF.country(LA, SUN, np.array((1.5, -7.)), clear=9., palms=6, wide=10.)
+        print('built', round(time.time() - t0), 's', flush=True)
+    def to(s, pic):
+        k = pic - K0; t = pic / 24; s.e.to(k); [T.to(k) for T, _ in s.kinds]; P = move((-.10, -.06, .150)) @ rot('z', 82)
+        if s.man: s.man.to(pic, [s.seat.M[k + i] @ P for i in (0, 1)])
+        def eye(t): q = (t - 13.5) / 4; q = q * q * (3 - 2 * q); return V3(1.70 + .10 * q, -8.6 + 1.35 * q, 2.35 + .12 * q), V3(.95 + .10 * q, 0, 3.62 + .03 * q)
+        OF.rail(s.cam, [OF.look(*eye(t + i / 24)) for i in (0, 1)]); a, b = eye(t); f = (b - a) / np.linalg.norm(b - a); s.cam.data.dof.focus_distance = float((V3(-.05, -.15, 4.5) - a) @ f)
+    def draw(s, pic, out):
+        bpy = s.bpy; t0 = time.time(); s.to(pic); t1 = time.time(); r = s.s.render
+        if os.environ.get('PART'): r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = map(float, os.environ['PART'].split(','))
+        s.s.frame_set(1); s.s.cycles.seed = pic; r.filepath = out + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(out + '.part.png', out); print('PICTURE', pic, 'moved', round(t1 - t0, 1), 'drawn', round(time.time() - t1, 1), 's', flush=True)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 6: sys.exit(__doc__)
+    a, b, w, spp, d = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; st = int(sys.argv[6]) if len(sys.argv) > 6 else 1; os.makedirs(d, exist_ok=True); L = [i for i in range(a, b + 1, st) if not os.path.exists(os.path.join(d, '%04d.png' % (i + 1000)))]
+    if L:
+        S = Scene(w, spp)
+        for i in L: S.draw(i, os.path.join(d, '%04d.png' % (i + 1000)))

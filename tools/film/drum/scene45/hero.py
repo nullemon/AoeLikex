@@ -1,0 +1,67 @@
+"""The young rider finished (stage 2) and moved. `python hero.py ride5` once after ride1.py, `python hero.py cmd4` after cmd1.py: HERO_TMP/<name>.blend. In the scene everything he wears is carried by the cloth that was simulated."""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import seat as ST; from seat import *
+sys.path.insert(0, ST.S2)
+import scipy.spatial as sp, common
+unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
+def finish(who='ride5'):
+    import runpy; __import__('ride1' if who == 'ride5' else 'cmd1'); sys.argv = ['stage2.py', who]; os.environ['OUTB'] = common.TMP + who + '.blend'; runpy.run_path(os.path.join(ST.S2, 'stage2.py'), run_name='__main__')
+
+
+class Wrap:
+    """points that keep their place beside the nearest triangle of a moving surface; a few triangles share each point, so that nothing tears"""
+    def __init__(s, V, T, P, n=3):
+        c = V[T].mean(1); d, i = sp.cKDTree(c).query(P, k=12); best = np.zeros(d.shape)
+        A, B, C = V[T[i, 0]], V[T[i, 1]], V[T[i, 2]]; b = s.bary(A, B, C, P[:, None]); q = np.clip(b, 0, None); q /= q.sum(-1, keepdims=True); foot = A * q[..., :1] + B * q[..., 1:2] + C * q[..., 2:]; dd = np.linalg.norm(P[:, None] - foot, axis=-1); o = np.argsort(dd, 1)[:, :n]; s.T = T[np.take_along_axis(i, o, 1)]; dd = np.take_along_axis(dd, o, 1); w = np.exp(-((dd - dd[:, :1]) / .002)) + 1e-9; s.w = (w / w.sum(1, keepdims=True)).astype('f'); s.b = np.take_along_axis(q, o[..., None], 1).astype('f'); F, f = s.fr(V); s.o = np.einsum('nkji,nkj->nki', F, P[:, None] - f).astype('f')
+    @staticmethod
+    def bary(A, B, C, P):
+        a, b, p = B - A, C - A, P - A; d00, d01, d11 = (a * a).sum(-1), (a * b).sum(-1), (b * b).sum(-1); d20, d21 = (p * a).sum(-1), (p * b).sum(-1); m = d00 * d11 - d01 * d01 + 1e-18; v, w = (d11 * d20 - d01 * d21) / m, (d00 * d21 - d01 * d20) / m; return np.stack([1 - v - w, v, w], -1)
+    def fr(s, V):
+        A, B, C = V[s.T[..., 0]], V[s.T[..., 1]], V[s.T[..., 2]]; n = unit(np.cross(B - A, C - A)); x = unit(B - A); return np.stack([x, np.cross(n, x), n], -1), A * s.b[..., :1] + B * s.b[..., 1:2] + C * s.b[..., 2:]
+    def __call__(s, V): F, f = s.fr(V); return ((f + np.einsum('nkij,nkj->nki', F, s.o)) * s.w[..., None]).sum(1)
+
+
+class Man:
+    def __init__(s, OF, who='ride5'):
+        import bpy; from mathutils import Matrix
+        s.OF = OF; D = np.load(common.TMP + who + '.npz'); s.D = {k: D[k] for k in D.files}; s.first = int(D['first']); s.G = D['G'].astype(float); s.names = [str(q) for q in D['names']]; s.objs = []; ref = {k: s.D[k][0].astype(float) for k in ('body', 'coat', 'skirt', 'trousers')}
+        with bpy.data.libraries.load(common.TMP + who + '.blend') as (a, b): b.objects = [n for n in a.objects]
+        O = [o for o in b.objects if o and o.type in ('MESH', 'CURVES')]; [bpy.context.scene.collection.objects.link(o) for o in O]; bpy.context.view_layer.update()
+        tri = {}
+        for k in ('coat', 'skirt', 'trousers'): f = np.array([list(p.vertices) for p in bpy.data.objects['fin_' + k].data.polygons]); tri[k] = np.r_[f[:, [0, 1, 2]], f[:, [0, 2, 3]]] if f.ndim == 2 else None
+        f = s.D['faces_body']; tri['body'] = np.r_[f[:, [0, 1, 2]], f[:, [0, 2, 3]]]; s.src = {}; off = 0; al = []
+        for k in ('coat', 'skirt', 'trousers'): al.append(tri[k] + off); off += len(ref[k])
+        tri['dress'] = np.concatenate(al); ref['dress'] = np.concatenate([ref[k] for k in ('coat', 'skirt', 'trousers')]); s.tri = tri; hb = s.D['bones'][0][s.names.index('head')].astype(float); rep = {}
+        for o in O:
+            nm = o.name.split('.')[0]; me = o.data; W = np.array(o.matrix_basis); cur = o.type == 'CURVES'; n = len(me.points) if cur else len(me.vertices)
+            P = np.zeros(n * 3, 'f'); (me.attributes['position'].data.foreach_get('vector', P) if cur else me.vertices.foreach_get('co', P)); P = P.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; o.matrix_world = Matrix(np.eye(4).tolist()); how = None
+            if who == 'ride5' and nm.startswith(('hem', 'hs')): me.vertices.foreach_set('co', P.astype('f').ravel()); s.open_hem(o, P)
+            if nm.startswith(('shoe', 'sole')): how = 'foot.' + ('L' if P[:, 0].mean() > 0 else 'R')
+            elif nm.startswith(('fin_body', 'arm', 'nail')) or nm in ('fur', 'hands'): how = Wrap(ref['body'], tri['body'], P); src = 'body'
+            else:
+                q = (P - hb[:3, 3]) @ hb[:3, :3]; high = q[:, 2].min() > np.median(s.D['body'][0][:, 2]) * 0 + 1.46
+                if (nm.startswith(('turban', 'eye', 'beard', 'moust', 'brow', 'lash', 'nape', 'sweat', 'side', 'down')) and nm != 'tail') or cur or high: how = 'head'
+                else: how = Wrap(ref['dress'], tri['dress'], P); src = 'dress'
+            rep.setdefault(how if isinstance(how, str) else src, []).append(nm)
+            if isinstance(how, str): A = np.array(W); s.objs.append((o, how, A))
+            else:
+                me.vertices.foreach_set('co', P.astype('f').ravel()) if not cur else None; s.objs.append((o, how, (src, s.OF.Mover(o)) if not cur else (src, None)))
+        print('hero parts', {k: sorted(set(v)) for k, v in rep.items()}, flush=True); s.e = bpy.data.objects.new('hero', None); bpy.context.scene.collection.objects.link(s.e)
+    def open_hem(s, o, P):
+        """where the coat is slit, border and stitches are open as well"""
+        import bmesh
+        V = s.D['skirt'][0]; n = 360; last = V[-n:]; gaps = [(last[i], last[i + 1]) for i in (0, 180)]; bm = bmesh.new(); bm.from_mesh(o.data); bad = []
+        for a, b in gaps:
+            m, r = (a + b) / 2, np.linalg.norm(a - b) / 2; u = (b - a) / (2 * r + 1e-9); bad += [f for f in bm.faces if abs((np.array(f.calc_center_median()) - m) @ u) < r * .97 and np.linalg.norm(np.array(f.calc_center_median()) - m) < r + .05]
+        bmesh.ops.delete(bm, geom=list(set(bad)), context='FACES'); bm.to_mesh(o.data); bm.free()
+    def to(s, pic, place=None):
+        """place: where he stands in this picture and in the next (4x4); else in the saddle"""
+        from mathutils import Matrix
+        G = place or (s.G, s.G); k = pic - s.first; q = [{x: s.D[x][k + i].astype(float) for x in ('body', 'coat', 'skirt', 'trousers')} for i in (0, 1)]
+        for a in q: a['dress'] = np.concatenate([a['coat'], a['skirt'], a['trousers']])
+        s.now = q; B = [s.D['bones'][k + i].astype(float) for i in (0, 1)]; B0 = s.D['bones'][0].astype(float)
+        for o, how, x in s.objs:
+            if isinstance(how, str): j = s.names.index(how); r0 = np.eye(4) if how.startswith('foot') else np.linalg.inv(B0[j]); s.OF.rail(o, [g @ b[j] @ r0 @ x for g, b in zip(G, B)])
+            else:
+                src, mv = x; a, b = (how(z[src]) @ g[:3, :3].T + g[:3, 3] for g, z in zip(G, q)); mv.to(a, b)
+if __name__ == '__main__': finish(*sys.argv[1:2])
