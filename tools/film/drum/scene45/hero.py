@@ -5,8 +5,8 @@ sys.path.insert(0, ST.S2)
 import scipy.spatial as sp, common
 unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
 EX = 'expression/units/caucasian/'
-LOOK = dict(ride5={'eyebrows-left-down': .62, 'eyebrows-right-down': .55, 'eye-left-slit': .16, 'eye-right-slit': .16, 'mouth-compression': .35, 'nose-left-dilatation': .5, 'nose-right-dilatation': .5}, cmd4={'eyebrows-left-down': .55, 'eyebrows-right-down': .60, 'eye-left-slit': .26, 'eye-right-slit': .22})      # resolve; the mouth stays shut
-BLINK = dict(ride5=(422, 487, 531), cmd4=(349, 398))      # pictures in which the lids are down
+LOOK = dict(ride5={'eyebrows-left-down': .62, 'eyebrows-right-down': .55, 'eye-left-slit': .16, 'eye-right-slit': .16, 'mouth-compression': .35, 'nose-left-dilatation': .5, 'nose-right-dilatation': .5}, mah4={'eyebrows-left-down': .25, 'eyebrows-right-down': .25, 'eye-left-slit': .2, 'eye-right-slit': .2}, cmd4={'eyebrows-left-down': .55, 'eyebrows-right-down': .60, 'eye-left-slit': .26, 'eye-right-slit': .22})      # resolve; the mouth stays shut
+BLINK = dict(ride5=(422, 487, 531), cmd4=(349, 398), mah4=(341, 377, 415))      # pictures in which the lids are down
 def lids(x):
     """0 open, 1 shut; x: pictures since the lid is down: quickly shut, slower open"""
     return max(0., 1 - abs(x) / (2.2 if x < 0 else 4.)) ** .8 if -2.2 < x < 4 else 0.
@@ -44,7 +44,11 @@ class Man:
         for sd in ('left', 'right'): i, x = mh.target(EX + 'eye-%s-closure' % sd); m = i < 13380; d[i[m]] += x[m]
         s.lid_i = np.flatnonzero(np.abs(d).sum(1) > 0); s.lid_d = d[s.lid_i]; D = np.load(common.TMP + who + '.npz'); s.D = {k: D[k] for k in D.files}; s.first = int(D['first']); s.G = D['G'].astype(float); s.names = [str(q) for q in D['names']]; s.objs = []; ref = {k: s.D[k][0].astype(float) for k in ('body', 'coat', 'skirt', 'trousers')}
         with bpy.data.libraries.load(common.TMP + who + '.blend') as (a, b): b.objects = [n for n in a.objects]
-        O = [o for o in b.objects if o and o.type in ('MESH', 'CURVES')]; [bpy.context.scene.collection.objects.link(o) for o in O]; bpy.context.view_layer.update()
+        O = [o for o in b.objects if o and o.type in ('MESH', 'CURVES')]
+        if who == 'mah4':      # his legs are behind the ears; what would stick out of the elephant's neck stays away
+            for o in O[:]:
+                if o.name.startswith(('shoe', 'sole', 'hem', 'hs', 'fin_trousers', 'tail', 'pouch', 'flap')): O.remove(o)
+        [bpy.context.scene.collection.objects.link(o) for o in O]; bpy.context.view_layer.update()
         tri = {}
         for k in ('coat', 'skirt', 'trousers'): f = np.array([list(p.vertices) for p in bpy.data.objects['fin_' + k].data.polygons]); tri[k] = np.r_[f[:, [0, 1, 2]], f[:, [0, 2, 3]]] if f.ndim == 2 else None
         f = s.D['faces_body']; tri['body'] = np.r_[f[:, [0, 1, 2]], f[:, [0, 2, 3]]]; s.src = {}; off = 0; al = []
@@ -78,7 +82,7 @@ class Man:
     def to(s, pic, place=None):
         """place: where he stands in this picture and in the next (4x4); else in the saddle"""
         from mathutils import Matrix
-        G = place or (s.G, s.G); k = pic - s.first; q = [{x: s.D[x][k + i].astype(float) for x in ('body', 'coat', 'skirt', 'trousers')} for i in (0, 1)]
+        G = place or (s.G, s.G); k = min(pic - s.first, len(s.D['body']) - 2); q = [{x: s.D[x][k + i].astype(float) for x in ('body', 'coat', 'skirt', 'trousers')} for i in (0, 1)]
         for i, a in enumerate(q):
             w = max(lids(pic + i - b) for b in BLINK[s.who]); j = s.names.index('head')
             if w: a['body'][s.lid_i] += w * s.lid_d @ s.D['bones'][k + i][j][:3, :3].T.astype(float)

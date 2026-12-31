@@ -12,12 +12,18 @@ Python 3.13 with `bpy==5.3.1 numpy pillow scipy`. Seconds measured on four slow 
     python scene45/prep5.py                    # manes and tails of nine horses, three walking elephants   about 500 s
     python scene45/cmd1.py                     # the commander's coat through the fall of his arm          490 s
     python scene45/hero.py cmd4                #                                                            10 s
-    python scene45/prep4.py                    # the standing elephant that lifts its trunk                about 180 s
+    python scene45/cmd1.py mah4                # the driver behind the ears                                325 s
+    python scene45/hero.py mah4                #                                                            10 s
+    python scene45/prep4.py                    # the standing elephant that lifts its trunk                115 s
 
 ## The pictures
     python scene5.py 396 539 1920 128 <folder>     120 of the film, 408..527, and 12 more before and after; file number = picture + 1000
     python scene4.py 324 419 1920 128 <folder>      72 of the film, 336..407, and 12 more before and after
-Switches: `STEP` as sixth word, `PART=x0,x1,y0,y1`, `HERO=0`, `ARMY=0`, `STRANDS=.3` (fewer hairs), `BLUR=0`, `EXPO`, `EYE=x,y,z:x,y,z` with `LENS` (scene 5: a close look, beside the horse), `HERO_GPU=0`.
+Switches: a step as sixth word, `PART=x0,x1,y0,y1`, `HERO=0`, `ARMY=0`, `STRANDS=.3` (fewer hairs), `BLUR=0`, `EXPO`, `EYE=x,y,z:x,y,z` with `LENS` (scene 5: a close look, beside the horse), `HERO_GPU=0`.
+
+Measured here (four cores, no card), one picture 1920 wide with 80 samples: scene 5 338 s to draw and 13 to 20 s to move, scene 4 243 s and 5 s; to build the scene 100 to 120 s and 50 s, once for each start.
+Memory: Cycles says that it holds 3.2 GB (scene 5) and 1.7 GB (scene 4); on a card the search tree of the rays comes on top. Blender with scene 5 takes 12 GB of the main memory: close other programs. If it is too much: `FUR=150000 STRANDS=.6 GRASS=9000`.
+**Not tested: any graphics card.** Draw one picture first and compare it with `docs/trailers/drum/stills/scene5.jpg` and `scene4.jpg` (pictures 459 and 402).
 
 ## How it is made
 | file | part |

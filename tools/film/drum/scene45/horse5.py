@@ -62,10 +62,10 @@ class Horse:
         wet = np.exp(-((z - 1.10) / .16) ** 2) * sm(x, .30, .55) * (1 - sm(x, .75, .95)) * .8 + np.exp(-((x - .72) / .10) ** 2) * sm(z, 1.2, 1.35) * .5; hoof = z < .078; me_attr = dict(rest=V, tone=np.maximum(tone(x, y, z, sn, f, D['hd']), hoof), white=white(x, y, z, sn, f, D['hd']) * ~hoof, wet=wet)
         s.o = OF.flat_mesh('horse5', V, Q, hide(), me_attr); s.m = OF.Mover(s.o)
         # ---- coat
-        n = int(float(os.environ.get('FUR', 900000)) * strands); T = np.r_[Q[:, :3], Q[:, [0, 2, 3]]]; er = np.hypot(sn - H2.EYE['s'], f - H2.EYE['f']); mask = np.where(D['hd'] > .5, (er > .0125) * np.where(sn > .35, .35, 1.) * 1.5, 1.) * (z > .085) * np.where(z < .5, .7, 1.) * np.where((x > -.24) & (x < .27) & (z > 1.06), .05, 1.) * np.where(y < 0, 1.5, .5)
+        n = int(float(os.environ.get('FUR', 420000)) * strands); T = np.r_[Q[:, :3], Q[:, [0, 2, 3]]]; er = np.hypot(sn - H2.EYE['s'], f - H2.EYE['f']); mask = np.where(D['hd'] > .5, (er > .0125) * np.where(sn > .35, .35, 1.) * 1.5, 1.) * (z > .085) * np.where(z < .5, .7, 1.) * np.where((x > -.24) & (x < .27) & (z > 1.06), .05, 1.) * np.where(y < 0, 1.5, .5)
         ar = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1) * mask[T].mean(1); i = rng.choice(len(T), n, p=ar / ar.sum()); u = rng.random((n, 2)); q = u.sum(1) > 1; u[q] = 1 - u[q]; b = np.c_[1 - u.sum(1), u].astype('f'); s.t, s.b = T[i], b; g = lambda A: (A[s.t] * (b if A.ndim == 1 else b[..., None])).sum(1); r = g(V); nn = unit(g(N)); rx, ry, rz = r.T; rs, rf, rh = g(sn), g(f), g(D['hd'])
         leg = 1 - sm(rz, .75, 1.05); body = np.tile(V3(-.80, 0, -.60), (n, 1)); body[rx > .55] = V3(-.62, 0, -.78); fl = body * (1 - leg)[:, None] + V3(-.12, 0, -1) * leg[:, None]; k = (rh > .5)[:, None]; fl = np.where(k, V3(.6, 0, -.8) + np.c_[0 * rs, np.sign(ry) * .35 * sm(rs, .0, .10) * (1 - sm(rs, .16, .30)), 0 * rs], fl); fl = fl + .20 * np.c_[np.sin(ry * 21 + rz * 9), np.sin(rz * 13 + rx * 17), np.cos(rx * 15)]; fl = unit(fl - nn * (fl * nn).sum(1)[:, None]); ln = np.where(rh > .5, np.interp(rs, [-.05, .05, .25, .36, .40], [.0095, .0075, .0055, .0028, .0018]), .0092) * rng.uniform(.65, 1.25, n); P = hair.grow(r, nn, fl, ln, rng, 4, .22, .05); s.F0 = s.frame(V); s.off = np.einsum('nji,nkj->nki', s.F0, P - r[:, None]).astype('f')
-        to = tone(rx, ry, rz, rs, rf, rh); wh = white(rx, ry, rz, rs, rf, rh) > rng.uniform(.3, .8, n); dk = ~wh & (rng.random(n) < to); mid = ~wh & ~dk & (rng.random(n) < .30); rad = rng.uniform(.000055, .000095, n) / np.sqrt(max(strands, .05)); s.fur = []
+        to = tone(rx, ry, rz, rs, rf, rh); wh = white(rx, ry, rz, rs, rf, rh) > rng.uniform(.3, .8, n); dk = ~wh & (rng.random(n) < to); mid = ~wh & ~dk & (rng.random(n) < .30); rad = rng.uniform(.000055, .000095, n) * np.sqrt(9e5 / max(n, 4e4)); s.fur = []
         for nm, sel, a in (('b', ~(wh | dk | mid), (.74, .70, .34, .12)), ('m', mid, (.86, .66, .34, .12)), ('d', dk, (.975, .4, .34, .05)), ('w', wh, (.05, .2, .35, .1))): j = np.flatnonzero(sel); len(j) and s.fur.append((j, Strands('fur_' + nm, P[j], rad[j], hair.hairmat('coat5_' + nm, *a), .2)))
         # ---- mane, forelock and tail: many hairs to every lock that has flown
         s.lk = []; g = np.random.RandomState(31); mt = hair.hairmat('mane5', .99, .3, .46, .04); k0 = 14; nh = 0
@@ -78,7 +78,7 @@ class Horse:
         s.head = []; s.ears = []
         for o in list(b_.collections[0].objects):
             nm = o.name.split('.')[0]
-            if nm == 'horse' or nm.startswith(('mane', 'rein', 'fur_', 'feelers')): bpy.data.objects.remove(o); continue
+            if nm == 'horse' or nm.startswith(('mane', 'rein', 'fur_', 'feelers', 'throat')): bpy.data.objects.remove(o); continue
             bpy.context.scene.collection.objects.link(o); s.head.append((o, HM @ np.array(o.matrix_basis), (1 if nm in ('ear1', 'earfur0') else -1) if nm.startswith('ear') else 0))
         for m in bpy.data.materials:
             if m.name.startswith('horse_eye'): b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Coat Weight'].default_value = .12; b.inputs['Specular IOR Level'].default_value = .12; b.inputs['Roughness'].default_value = .3      # else the sky lies white on it

@@ -13,7 +13,7 @@ RIDERS = [(0, -3.4, 1.5, .489, 8.10, .35, 'L', dict(nod=1.2, high=-3, rock=1.1),
 BULLS = [(2.6, 10.2, .76, 2.30), (9.5, 13.4, .80, 2.36), (19., 17.5, .72, 2.22)]      # place beside the hero at the start, stride
 
 
-def crowd_rider(i, dressed=True): sd, x, y, T, v, ph, lead, way, man, dr = RIDERS[i]; mid = 3.; return C.rider(sd, 8. * (mid - .5) + x - v * mid, y, T, v, ph, lead, way, man, dr, N + 4, fine=.009 if dressed else None)
+def crowd_rider(i, dressed=True): sd, x, y, T, v, ph, lead, way, man, dr = RIDERS[i]; mid = 3.; return C.rider(sd, 8. * (mid - .5) + x - v * mid, y, T, v, ph, lead, way, man, dr, N + 4, fine=(.009 if y < 4 else .012) if dressed else None)
 def crowd_bull(i): x, y, T, L = BULLS[i]; return C.bull('bull5_%d' % i, C.Fast(period=T, stride=L, t0=-.31 * i, seed=i + 1, heavy=1.), 156, i + 1, (-2.6, .5, 0))
 def hero_rider():
     """the horse of the young rider with its flying hair, moved by the very same gallop as his body"""

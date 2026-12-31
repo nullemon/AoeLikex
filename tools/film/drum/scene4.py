@@ -26,8 +26,8 @@ def make_bull():
 
 
 class Seat(OA.Howdah):
-    """the seat without drummer and guard: only the mahout, and room for the commander"""
-    def static(s): a = super().static(); n = sum(len(m.parts) for m in s.men); t = len(a) - len(s.T.p); s.keep = [i for i in range(n, len(a)) if i < t or not (s.T.p[i - t][2] in ('spear', 'st1', 'st-1') or s.T.p[i - t][0]['name'] in ('bowl', 'skin', 'lace'))]; return [a[i] for i in s.keep]
+    """the seat without its old crew: room for the commander; the driver is a man of the same making (cmd1.py mah4)"""
+    def static(s): a = super().static(); n = sum(len(m.parts) for m in s.men); t = len(a) - len(s.T.p); s.keep = [i for i in range(n, len(a)) if i >= t and not (s.T.p[i - t][2] in ('spear', 'st1', 'st-1', 'ankus') or s.T.p[i - t][0]['name'] in ('bowl', 'skin', 'lace'))]; return [a[i] for i in s.keep]
     def at(s, k): a = super().at(k); return [a[i] for i in s.keep]
 
 
@@ -42,7 +42,7 @@ class Scene:
     def __init__(s, w, spp):
         import bpy; os.environ.setdefault('WARM', '9200'); s.bpy = bpy; t0 = time.time(); OF.W, OF.H, OF.SAMPLES, OF.BLUR = w, round(w * 9 / 32) * 2, spp, ENV('BLUR', 1) == 1; s.s, s.cam = OF.scene(sun=SUN, exposure=ENV('EXPO', -1.15), clouds=.9, cloudseed=11., power=ENV('POWER', 24.)); C.warm(bpy, ((1.50, .87, .45), (1.12, .92, .77))); import common; c = s.s.cycles; c.device = 'GPU' if common.GPU and common.gpu() else 'CPU'; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces, c.volume_biased, c.volume_step_rate = 5, 2, 14, True, 1.6; s.s.render.motion_blur_shutter = .4; s.s.cycles_curves.shape = 'RIBBONS'; s.s.cycles_curves.subdivisions = 2; s.cam.data.lens = ENV('LENS', 43.); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = 3.2; M = OD.stuffs(LA.stuffs())
         s.b = make_bull(); old = OA.Howdah; OA.Howdah = Seat; s.e = C.Shown(s.b, M, 0, fine=.0065); OA.Howdah = old; s.seat = s.e.crew.e; s.man = None; s.inst = []; s.kinds = []; g = np.random.RandomState(8)
-        if os.environ.get('HERO', '1') == '1': import hero; s.man = hero.Man(OF, 'cmd4')
+        if os.environ.get('HERO', '1') == '1': import hero; s.man = hero.Man(OF, 'cmd4'); s.drv = hero.Man(OF, 'mah4'); s.drive()
         if os.environ.get('ARMY', '1') == '1':
             for i in range(9):
                 old = set(bpy.data.objects); T_ = LA.Troupe(Waiter(i), M, 'wait%d' % i); q = bpy.data.collections.new('wait%d' % i); [(q.objects.link(o), s.s.collection.objects.unlink(o)) for o in set(bpy.data.objects) - old]; s.kinds.append((T_, q))
@@ -56,10 +56,15 @@ class Scene:
         for nm, w_, col, size, at, to in (('fill', ENV('FILL', 170.), (1, .80, .60), 3.2, (4.2, -5.2, 3.4), (.3, 0, 4.2)), ('face', ENV('FACE', 120.), (1, .82, .62), .9, (2.6, -1.9, 4.9), (-.05, -.1, 4.72))):      # what the bright land in front of them throws back
             l = bpy.data.lights.new(nm, 'AREA'); l.energy, l.color, l.size = w_, col, size; o = bpy.data.objects.new(nm, l); s.s.collection.objects.link(o); from mathutils import Matrix; o.matrix_world = Matrix(OF.look(at, to).tolist()); o.visible_glossy = o.visible_camera = False
         print('built', round(time.time() - t0), 's', flush=True)
+    def drive(s):
+        """the goad for the driver's fist; the skirt of his coat is cut short, he sits on it"""
+        import bmesh, gun, common; bpy = s.bpy; global HOOK; HOOK = ((-.13, -.36, 1.20), (-.12, -.30, 1)); ir, wo = gun.iron('goad', .3, (.22, .21, .20)), common.plain('goadwood', (.10, .045, .02), .5); s.goad = [gun.tube('shaft4', [(0, 0, -.20), (0, 0, .30)], [.0125, .0115], wo, 16), gun.tube('point4', [(0, 0, .29), (0, 0, .32), (0, 0, .36), (0, 0, .44)], [.0135, .0135, .012, .0008], ir, 16), gun.tube('hook4', [(0, 0, .335), (.025, 0, .350), (.055, 0, .345), (.072, 0, .318), (.070, 0, .285)], [.0075, .0075, .0068, .005, .0008], ir, 12)]
     def to(s, pic):
         k = pic - K0; t = pic / 24; C.ahead([s.e.crew] + [T for T, _ in s.kinds], k); s.e.to(k); [T.to(k) for T, _ in s.kinds]; P = move((-.10, -.06, .150)) @ rot('z', float(os.environ.get('FACING', 114)))
         if s.man: s.man.to(pic, [s.seat.M[k + i] @ P for i in (0, 1)])
-        def eye(t): q = (t - 13.5) / 4; q = q * q * (3 - 2 * q); return V3(4.75 - .65 * q, -6.55 + 1.05 * q, 2.35 + .10 * q), V3(.98 + .12 * q, 0, 3.74 - .06 * q)
+        if s.man:
+            Q = [s.b.rec[k + i]['B'][s.b.J.index('neck')] @ move((1.10, 0, 2.69 - .90)) @ rot('z', 90) @ move((0, .02, 0)) for i in (0, 1)]; s.drv.to(pic, Q); g, d = np.array(HOOK[0]), np.array(HOOK[1]); d = d / np.linalg.norm(d); x = np.cross((1., 0, 0), d); x /= np.linalg.norm(x); G = np.eye(4); G[:3, 0], G[:3, 1], G[:3, 2], G[:3, 3] = x, np.cross(d, x), d, g; [OF.rail(o, [q @ G for q in Q]) for o in s.goad]
+        def eye(t): q = min(1, max(0, (t - 13.2) / 4.8)); q = q ** 2.2 * (1.9 - .9 * q); return V3(4.75 - 1.10 * q, -6.55 + 1.75 * q, 2.35 + .14 * q), V3(.98 + .12 * q, 0, 3.74 - .06 * q)
         OF.rail(s.cam, [OF.look(*eye(t + i / 24)) for i in (0, 1)]); a, b = eye(t); f = (b - a) / np.linalg.norm(b - a); s.cam.data.dof.focus_distance = float((V3(.0, -.15, 4.6) - a) @ f)
     def draw(s, pic, out):
         bpy = s.bpy; t0 = time.time(); s.to(pic); t1 = time.time(); r = s.s.render
