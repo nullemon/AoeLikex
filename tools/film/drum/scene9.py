@@ -54,22 +54,29 @@ def clay_film(out,first=848,last=971,step=5):
         return O
     for x,y in ((-1,-1),(1,1)): pass
     clay.film(poses,[i/24 for i in range(first,last+1,step)],camera,out,(480,270),5,things); [print(n,'hands miss mm',np.round(np.max(s.miss,0)*1000,1)) for n,s in L.items()]
-SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.70,.38),top=(.95,.74,.50),sky=1.9,fill=.42,dist=21,**{'from':5.5}); EXPO=.10; FSTOP=3.2
+SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.66,.32),top=(.95,.74,.50),sky=1.25,fill=.50,dist=34,**{'from':5.5}); EXPO=-.12; FSTOP=3.2
 WALL=5.3      # how far behind the shields the near face of the wall stands
 def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
 def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3+1)
 BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,2.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
 def wallmat():
     M=np.eye(4); M[:2,0]=V; M[:2,1]=-U; M[:2,3]=-U*WALL; return M      # x along the wall, its near face looks to where ours go
+def straps(s,O):
+    """the second strap goes round HIS forearm, where it lies when the shields press"""
+    import gun; t=37.4; P,_,M,_=s.arms(t); q=[(np.array(P.head(b+'.L'))-M[:3,3])@M[:3,:3] for b in ('lowerarm01','wrist')]; k=np.clip((q[1][1]-.085-q[0][1])/max(1e-3,q[1][1]-q[0][1]),.25,.95); c=q[0]*(1-k)+q[1]*k; x,y,z=c; print(s.name,'forearm in the shield',np.round(c,3)); out=[]
+    for o in O:
+        if o.name.split('.')[0]!='armstrap': out.append(o); continue
+        m=o.data.materials[0]; bpy.data.objects.remove(o); out.append(gun.tube('armstrap',gun.spline([(x*.75-.05,y,.045),(x-.052,y,z*.55),(x-.050,y,z-.012),(x-.028,y,z-.050),(x+.028,y,z-.050),(x+.050,y,z-.012),(x+.052,y,z*.55),(x*.75+.05,y,.045)],44),.0070,m,12))
+    return out
 def props(s,wood):
     """his own shield and weapon"""
-    import kit; O=kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9')); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
+    import kit; O=straps(s,kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9'))); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
 def build(strands=1.):
     import ruin, shoot, actor, day, world, kit
     cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-10.,30.,8.6,gap,st,slits=[(-5.2,3.6),(5.6,3.5),(8.,3.6)])
     # behind the gap the dust hangs in the sun: from there the light comes towards us
-    back=-U*(WALL+7.); a=common.light('AREA',2600,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
-    b_=common.light('AREA',260,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
+    back=-U*(WALL+7.); a=common.light('AREA',1900,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
+    b_=common.light('AREA',120,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
     bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); x=np.linspace(-26,26,140); r=np.random.default_rng(1); G=np.array([(p,q,.035*math.sin(p*.9+q*.4)*math.sin(q*.7+1)*min(1,max(0,(abs(p)+abs(q)-5)/4))-.004) for q in x for p in x]); n=140; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
     R=[]; W=lambda a,b: U*a+V*b
     for i in range(70):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
@@ -83,7 +90,7 @@ def build(strands=1.):
     if not all(there(n) for n in L): print('NOT ALL MEN ARE THERE, first: python scene9.py cast   missing:',[n for n in L if not there(n)],flush=True)
     for n,s in L.items():
         if not there(n): continue
-        A=actor.Actor(n,s.mimic,s.look); O,Wp=props(s,None); near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+        A=actor.Actor(n,s.mimic,s.look,far=0 if n in ('rider9','A1','E1','E5') else 1); O,Wp=props(s,None); near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         def up(t,blur,A=A,s=s,near=near,ww=ww):
             A.put(t,blur); h=.25/24; S=[s.shield_at(t+k) for k in (-h,0,h)]; Q=[s.spear(t+k) for k in (-h,0,h)]
             for o,m in near: shoot.key(o,*[x@m for x in S],blur)
@@ -95,7 +102,7 @@ def build(strands=1.):
     return up
 def second(n,a,b,lag,dye,s):
     """the same man once more, 'lag' seconds later, farther back and to the side; dye: another coat"""
-    import actor, shoot; A=actor.Actor(n); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+    import actor, shoot; A=actor.Actor(n,far=2); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
     if dye:
         for o,_ in A.cl:
             for m in (o.data.materials if o else []):

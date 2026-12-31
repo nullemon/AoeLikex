@@ -66,7 +66,7 @@ def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=12):
     r=np.random.default_rng(seed+100); H=Heap()
     for i,(u,z,l,h) in enumerate(courses(u0,u1,z1,gap,seed,deep)):
         if any(abs(u-a)<l/2 and abs(z-b)<h/2+.45 for a,b in slits): continue
-        torn=min(abs(u-e) for e in gap(z))<l*1.1; X,F=block((l-.012,deep*(r.uniform(.8,1.1) if torn else 1),h-.012),1000*seed+i,.62,int(torn)*2,n,.011,.035); T=np.eye(4); a=r.normal(0,.004+.05*torn*0); T[:3,3]=[u,deep/2+r.normal(0,.007),z]; H.add(X,F,np.asarray(M)@T,r.random(),i)
+        torn=min(abs(u-e) for e in gap(z))<l*1.1; X,F=block((l-.012,deep*(r.uniform(.8,1.1) if torn else 1),h-.012),1000*seed+i,.62,int(torn),n,.011,.035); T=np.eye(4); a=r.normal(0,.004+.05*torn*0); T[:3,3]=[u,deep/2+r.normal(0,.007),z]; H.add(X,F,np.asarray(M)@T,r.random(),i)
     return H.make('wall',mat)
 def rubble(places,mat,name='rubble',seed=9,n=14):
     """[(x,y,size,(turn))]: fallen blocks; they rest a little in the ground"""

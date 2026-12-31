@@ -39,7 +39,7 @@ def motion(t):
 def face(t): b=lambda c: math.exp(-((t-c)/.045)**2); return dict(blink=.92*max(b(42.36),b(43.62)),slit=.22*ease((t-42.5)/.3),press=.35*float(np.interp(t,[41.3,41.7,42.1],[.2,1,0])),frown=.4*float(np.interp(t,[41.3,41.7,42.2],[.3,1,0])))
 def camera(t):
     """one calm move: from his hands and face back and up until the whole flag stands in the sky"""
-    q=.95*ease((t-41.10)/2.75)+.05*(t-41)/3; a=np.array([-1.25,-3.05,1.10])*(1-q)+np.array([-1.40,-7.5,1.04])*q; b=np.array([.10,0,1.38])*(1-q)+np.array([.55,0,1.80])*q; return a,b,36.
+    q=.95*ease((t-41.15)/2.05)+.05*(t-41)/3; a=np.array([-1.25,-3.05,1.10])*(1-q)+np.array([-1.40,-7.5,1.04])*q; b=np.array([.10,0,1.38])*(1-q)+np.array([.55,0,1.80])*q; return a,b,36.
 def clay_film(out):
     import clay; common.reset(); r=rig(); m=common.plain('pole',(.25,.13,.06)); bpy.ops.mesh.primitive_cylinder_add(radius=.0135,depth=1,vertices=16); o=bpy.context.object; o.data.materials.append(m); miss=[]
     def f(t): P=motion(t); miss.append(P.miss); return P.G,P.t
@@ -50,7 +50,7 @@ def thicket(z):
     import world; had=set(bpy.data.objects); world.trees(tuple(SUN),{**CFG,'dist':70},40); [setattr(o,'location',(-20,30,z)) for o in bpy.data.objects if o not in had]
 def pole_mesh():
     import gun; z=np.linspace(0,LEN+.05,60); W=gun.wood(); o=gun.tube('pole',np.c_[.004*np.sin(z*2.3),.003*np.sin(z*3.1+1),z],np.interp(z,[0,LEN],[.0158,.0125]),W,20); b=gun.tube('poleknob',[(0,0,LEN+.03),(0,0,LEN+.045),(0,0,LEN+.065),(0,0,LEN+.095),(0,0,LEN+.12),(0,0,LEN+.127)],[.014,.0185,.0165,.026,.016,.002],gun.brass('knobbrass',False),24); return [o,b]
-EXPO=.30; FSTOP=4.
+EXPO=.12; FSTOP=4.
 def focus(t): r=rig(); q=ease((t-41.15)/2.4); return np.array([-.18,.0,1.62])*(1-q)+np.array([.0,-.03,1.9])*q
 def build(strands=1.):
     import ruin, shoot, actor, flag, day
@@ -76,10 +76,10 @@ def build(strands=1.):
     far=ruin.stone('farstone',SUN,{**CFG,'dist':CFG['dist']*1.5}); F_=ruin.Heap(); r=np.random.default_rng(21); way_=[np.array([13.,1.5]),np.array([26.,16.]),np.array([30.,44.]),np.array([12.,84.]),np.array([-30.,120.])]
     for i in range(4):
         a,b=way_[i],way_[i+1]; n=int(np.linalg.norm(b-a)/2.1); d=(b-a)/np.linalg.norm(b-a); q=math.atan2(d[1],d[0]); Rz=np.array([[math.cos(q),-math.sin(q),0],[math.sin(q),math.cos(q),0],[0,0,1]])
-        for m_,(u_,z_,l_,h_) in enumerate(ruin.courses(0,np.linalg.norm(b-a),13.2,lambda z:(9e9,9e9),70+i)):
+        for m_,(u_,z_,l_,h_) in enumerate(ruin.courses(0,np.linalg.norm(b-a),13.5,lambda z:(9e9,9e9),70+i)):
             f_=1.0; X,Fc=ruin.block((l_-.02,1.6,h_-.02),9000+i*4000+m_,1.,0,4,.03,.04); p=a+d*u_; F_.add(X@Rz.T+[p[0],p[1],z_-11],Fc,None,r.random(),i*9999+m_)
         for j in range(n):
-            p=a+d*2.1*(j+.5); top_=2.35
+            p=a+d*2.1*(j+.5); top_=2.62; X,Fc=ruin.block((2.09,1.8,.62),52000+i*400+j,1.,0,5,.05,.05); F_.add(X@Rz.T+[p[0],p[1],2.86],Fc,None,r.random(),i*77+j)
             for m in (-.52,.52): X,Fc=ruin.block((.72,.5,1.0),19000+i*400+j*9,1.,0,5,.12,.05); F_.add(X@Rz.T+[*(p+d*m),top_+.95],Fc,None,r.random(),j)
         for z in np.arange(-11,3.6,.9):      # a round tower at each bend
             for w_ in np.linspace(0,2*np.pi,15)[:-1]: X,Fc=ruin.block((1.75,1.2,.89),29000+int(z*10)+int(w_*10)+i,1.,0,5,.03,.05); c_,s_=math.cos(w_),math.sin(w_); T_=np.array([[-s_,-c_,0],[c_,-s_,0],[0,0,1]]); F_.add(X@T_.T+[b[0]+3.7*c_,b[1]+3.7*s_,z+.4],Fc,None,r.random(),i)
