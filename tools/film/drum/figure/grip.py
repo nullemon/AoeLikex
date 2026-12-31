@@ -16,8 +16,9 @@ def fist(P,S,g,s,n,el,lo=0.):
     o=z['g']; w=g-d*float(o[0])-n*float(o[1])-ax*float(o[2]); miss=P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n)
     for f in (2,3,4,5): P.curl(S,f,z['c%d'%f]*(1-lo*{2:0.,3:.03,4:.10,5:.17}[f]))      # lo: how loose the last fingers are
     k=lambda i: P.head(f'finger1-{i}.{S}')
-    # the thumb: over the wood from the other side, its last part on the first finger's middle part
-    a,b,c,q=z['thumb']; t3=g+s*float(a)+n*float(b)-d*float(c); P.limb('finger1-1.'+S,'finger1-2.'+S,'finger1-3.'+S,t3,t3-d*.1+s*.16); v=P.tail('finger1-3.'+S)-k(3); P.rot('finger1-3.'+S,v.rotation_difference(d*.9+n*float(q)+s*.45)); return w,d,n,miss
+    # the thumb lies along the wood towards the stick's head, on the side facing the fingertips; never through between the fingers
+    x=s.cross(n)*(1 if S=='R' else -1); at=lambda a,b,c: g+s*a+n*b+x*c
+    P.limb('finger1-1.'+S,'finger1-2.'+S,'finger1-3.'+S,at(.062,.010,.022),at(.045,0,.16)); v=P.tail('finger1-3.'+S)-k(3); P.rot('finger1-3.'+S,v.rotation_difference(s*.92+n*.20-x*.30)); return w,d,n,miss
 def take(arm,C):
     P=pose.Poser(arm); X,Y,Z=(1,0,0),(0,1,0),(0,0,1)
     for b in P.p: b.matrix_basis.identity()

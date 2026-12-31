@@ -27,10 +27,11 @@ def left(t):
     z=soft(t,[(-1,.150),(.6,.118),(1.05,.112),(1.62,.092),(1.86,.100),(2.05,.128),(2.22,.122),(2.52,.108),(2.66,.121),(2.82,.112),(3.0,.108),(3.62,.078),(3.84,.092),(4.05,.142),(4.25,.132),(4.8,.085),(5.6,.060)])
     f=lambda u: soft(u,[(-1,9),(.6,3),(1.05,2),(1.66,-5),(1.92,-1),(2.09,11),(2.27,5),(2.52,0),(2.70,7),(2.88,-1),(3.0,1),(3.68,-9),(3.90,-2),(4.10,15),(4.31,6),(4.6,1),(5.6,-6)])
     return np.array([.006*math.sin(t*1.9+1),.020+.005*math.sin(t*1.3),z+.003*math.sin(t*2.7)]),f(t)+1.1*math.sin(t*3.1+.6)
+SIDE=dict(R=float(os.environ.get('SR',.42)),L=.45); ROLL=float(os.environ.get('RR',0)); ELX=float(os.environ.get('EX',.2))      # stick turned inwards: then the wrist stays nearly straight
 def arm(t,S):
-    s=1 if S=='L' else -1; o,ph=(right if S=='R' else left)(t); d=way(ph,S,.17+.05*max(0,min(1,(ph+17)/150))); g=hitp(S)-way(-17,S)*LEN+o
+    s=1 if S=='L' else -1; o,ph=(right if S=='R' else left)(t); d=way(ph,S,SIDE[S]+(-.16 if S=='R' else 0)*max(0,min(1,(ph+17)/150))); g=hitp(S)-way(-17,S,SIDE[S])*LEN+o+(np.array([0,.08,0]) if S=='L' else np.array([.095*max(0,min(1,o[2]/.76)),0,0]))
     q=max(0,min(1,(ph+17)/158)); lead=(right if S=='R' else left)(t+.045)[0]; up=max(0,min(1,lead[2]/.80)); up=up*up*(3-2*up)*.6+up*.4      # shoulder and elbow are a little ahead of the hand
-    a=np.array([s*.12,-.25,-1.])*(1-q)+np.array([s*-.25,-1.,.15])*q; e=np.array([s*.35,.25,-1.])*(1-up)+np.array([s*1.,-.42,-.12])*up; a=Vector(a); dv=Vector(d); a=a-dv*a.dot(dv); a.rotate(Quaternion(dv,math.radians((10+30*q) if S=='R' else -(12+30*q))))
+    a=np.array([s*.12,-.25,-1.])*(1-q)+np.array([s*-.25,-1.,.15])*q; e=np.array([s*(ELX if S=='R' else .30),.25 if S=='R' else .20,-1.])*(1-up)+np.array([s*1.,-.42,-.12])*up; a=Vector(a); dv=Vector(d); a=a-dv*a.dot(dv); a.rotate(Quaternion(dv,math.radians((ROLL+(40-ROLL)*q) if S=='R' else 10)))
     return dict(tip=Vector(g+d*LEN),dir=dv,palm=a,elbow=Vector(np.array([s*.2,-.05,1.42])+10*e),loose=loose(t) if S=='R' else .35,**{'raise':up})
 def loose(t):
     """the last fingers hold only at the blow; before and after they let the stick play"""
