@@ -1,6 +1,6 @@
-// The second set of sounds and how it is played: weight, distance, room for the few nearest blows, feet and hooves (31 December 2026). Off until the owner has heard it: docs/sound-table.md.
-// To hear it: open the game with ?sound=new (or ?sound=old). For everybody: write 'new' in the next line. Going back is the same line.
-const USUAL = 'old';
+// The second set of sounds and how it is played: weight, distance, room for the few nearest blows, feet and hooves (31 December 2026). The owner heard both that day: "new is better". What was measured: docs/sound-table.md.
+// The old set is still there: open the game with ?sound=old. For everybody: write 'old' in the next line.
+const USUAL = 'new';
 const asked = (() => { try { return new URLSearchParams(location.search).get('sound') || localStorage.getItem('aoi-sounds'); } catch (e) { return null; } })();
 export const NEW = (asked === 'new' || asked === 'old' ? asked : USUAL) === 'new';
 import { strength, partOf } from './volume.js';
@@ -13,6 +13,7 @@ export const LEVEL2 = {
   place: { db: -25, gap: 60, kind: 'sign' }, bringwood: { db: -33, gap: 200, kind: 'work', same: 2 }, bringstone: { db: -33, gap: 200, kind: 'work', same: 2 }, bringfood: { db: -34, gap: 200, kind: 'work', same: 2 }, bringiron: { db: -34, gap: 200, kind: 'work', same: 2 },
   ageup: { db: -18, gap: 3000, kind: 'sign', same: 1 }, triumph: { db: -17, gap: 3000, kind: 'sign', same: 1 }, wounded: { db: -19, gap: 1500, kind: 'sign', same: 1 },
   cannon: { db: -11.5, same: 3 }, greatgun: { db: -10.5, gap: 300, kind: 'big', same: 2, of: 'cannon', deep: 0.7 }, collapse: { db: -13.5, same: 2 }, elephantfall: { db: -14.5, same: 2 }, ram: { db: -18.5 }, ballstone: { db: -16 }, tusk: { db: -19 }, stab: { db: -24 }, chop: { db: -28 }, built: { db: -20, same: 1 },
+  gate_open: { db: -27.5, gap: 700, kind: 'sign', same: 2 }, gate_close: { db: -25.5, gap: 700, kind: 'sign', same: 2 },
   sword: { db: -20.5, same: 4 }, arrowhit: { db: -26, same: 4 }, shoot: { db: -27, gap: 45, same: 4 }, cut: { db: -24, same: 4 },
 };
 export const BEDS2 = { battle: { db: -41, slow: 1.4, wide: 0.012 } }; // iron, wood and hooves of a great fight, dull and far; it swells with the blows that find no room of their own
@@ -61,7 +62,7 @@ export function sound(a, name, x, y, soft, take, S, LEVELS) {
   }
   const k2 = take ?? choose(a, n); let t = a.pick(name, k2); const real = !!t; if (real && TAKES2[n] && TAKES2[n][k2]) t.gain = db(L.db - TAKES2[n][k2][0]); // as loud as it is meant to be: the desk has room above its files
   if (!t) { if (!s.make || (wild && a.countOf(name) && a.asked[name] !== 2)) return; const m = a.tape(name); t = { b: m[Math.floor(Math.random() * m.length)], gain: s.vol }; }
-  if (kind === 'fight') a.heard2 += 0.5; vol /= Math.sqrt(1 + (kind === 'fight' ? Math.max(0, on.length - 2) * 0.35 : on.length * 0.4) + (kind === 'work' || wild ? live('fight').length * 0.8 : 0)); a.last[name] = now; vol *= mine;
+  if (kind === 'fight') a.heard2 += 0.5; vol /= Math.sqrt(1 + (kind === 'fight' ? Math.max(0, on.length - 2) * 0.35 : on.length * 0.4) + (kind === 'work' || wild ? live('fight').length * 0.8 : 0)); a.last[name] = now; let many = 0; if (HEAVY[name] < 0.7) { const B = a.battery ||= { n: 0, t: now }; B.n *= Math.exp(-(now - B.t) / 3.5); B.t = now; many = B.n; B.n += 1; vol /= 1 + 0.3 * Math.min(4, many); } /* a battery: the first shot in full, those that follow a step back, until it has been quiet for some seconds */ vol *= mine;
   const wide = kind === 'sign' ? 0.01 : kind === 'big' ? 0.05 : wild || kind === 'beast' ? 0.04 : 0.06, rate = () => (L.deep || 1) * (name === 'alarm' || name === 'ageup' || name === 'triumph' || name === 'built' ? 1 : 1 - wide + Math.random() * 2 * wide);
   const to = wild ? a.wild : name === 'alarm' ? a.out : kind === 'sign' ? a.front : kind === 'big' || kind === 'beast' || name === 'matchlock' || name === 'volley' ? a.great : a.crowd; let out = to;
   if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } // as the owner chose it
@@ -75,7 +76,7 @@ export function sound(a, name, x, y, soft, take, S, LEVELS) {
     if (i) { t = a.pick(name); at += L.more[2] * (0.9 + Math.random() * 0.25); }
     const b = c.createBufferSource(), g = c.createGain(), r = i ? tone * (0.99 + Math.random() * 0.02) : tone; b.buffer = t.b; b.playbackRate.value = r; g.gain.value = t.gain * vol * (i ? 0.9 : 1); b.connect(g); g.connect(own); b.start(at); end = at + t.b.duration / r;
   }
-  if (HEAVY[name] && off < 1) { const k = 1 - (1 - HEAVY[name]) * Math.min(1, vol / mine); if (now > a.told) dip(a.crowd.gain, k, now + late, 0.10, 0.16); if (a.shaken) a.shaken(k, late); }
+  if (HEAVY[name] && off < 1) { const k = 1 - (1 - HEAVY[name]) * Math.min(1, vol / mine) / (1 + 0.6 * many); if (now > a.told) dip(a.crowd.gain, k, now + late, 0.10, 0.16); if (a.shaken) a.shaken(k, late); }
   if (FRONT[name]) { a.told = now + FRONT[name]; dip(a.crowd.gain, 0.32, now, FRONT[name], 0.35); dip(a.great.gain, 0.4, now, FRONT[name], 0.35, 0.42); }
   if (kind === 'fight') a.voices2.push({ end: now + Math.min(t.b.duration, 0.5), loud, g: own });
   on.push(wild ? end : now + Math.min(t.b.duration, 0.45)); same.push(kind === 'fight' ? Math.min(end, now + 0.5) : end); all.push(end); if (real) a.spare(n); if (a.heard) a.heard(name, vol, pan, real);
@@ -83,19 +84,21 @@ export function sound(a, name, x, y, soft, take, S, LEVELS) {
 
 // Two or three times a second (js/around.js): feet, hooves, what is brought home, and the bed of the battle. seen: is it in view; near: how close the view is.
 export class Tramp {
-  constructor() { this.was = new Map(); this.t = 0; this.horses = this.men = 0; this.bed = 0; }
+  constructor() { this.was = new Map(); this.t = 0; this.horses = this.men = 0; this.bed = 0; this.long = 0; }
   update(a, g, step, seen, near) {
-    this.t += step; const now = new Map(), run = [], walk = [], say = (name, x, y, soft, wait = 0) => (wait ? setTimeout(() => a.play(name, x, y, soft), wait * 1000) : a.play(name, x, y, soft));
+    this.t += step; let herd = 0; const now = new Map(), run = [], walk = [], say = (name, x, y, soft, wait = 0) => (wait ? setTimeout(() => a.play(name, x, y, soft), wait * 1000) : a.play(name, x, y, soft));
     for (const e of g.ents) {
       if (e.dead || e.kind !== 'unit' || e.def.boat) continue; const own = e.owner === 0 && e.type === 'villager', cls = e.def.cls, foot = cls === 'elephant' || cls === 'cav' || cls === 'chariot' || cls === 'inf' || cls === 'archer'; if (!own && !foot) continue;
       const p = this.was.get(e.id), q = { x: e.x, y: e.y, way: p ? p.way : Math.random(), load: e.carry && e.carry.n ? e.carry.res : null }; now.set(e.id, q); if (!p) continue;
       if (own) { if (p.load && !q.load && seen(e) && g.ents.some((b) => b.kind === 'building' && b.owner === 0 && b.built && b.def.dropsite && Math.hypot(b.x - e.x, b.y - e.y) < (b.size || 3) * 0.75 + 1.4)) say({ wood: 'bringwood', stone: 'bringstone', iron: 'bringiron', gold: 'bringiron' }[p.load] || 'bringfood', e.x, e.y, 1); continue; }
       const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < 0.05 || d > 6 || !seen(e)) continue;
-      if (cls === 'elephant') { q.way += d / 0.75; if (q.way >= 1) { q.way %= 1; say('tread', e.x, e.y, 1, Math.random() * step * 0.9); } } else if (cls === 'cav' || cls === 'chariot') run.push(e); else walk.push(e);
+      if (cls === 'elephant') { herd++; q.way += d / 0.75; if (q.way >= 1) { q.way %= 1; say('tread', e.x, e.y, this.worn ?? 1, Math.random() * step * 0.9); } } else if (cls === 'cav' || cls === 'chariot') run.push(e); else walk.push(e);
     }
     this.was = now; const mid = (L) => [L.reduce((s, e) => s + e.x, 0) / L.length, L.reduce((s, e) => s + e.y, 0) / L.length];
-    if (run.length && this.t > this.horses) { say('gallop', ...mid(run), Math.min(1, 0.4 + run.length * 0.07)); if (run.length > 7) { const e = run[Math.floor(Math.random() * run.length)]; say('gallop', e.x, e.y, 0.7, 0.7); } this.horses = this.t + 1.5 + Math.random() * 0.2; }
-    if (walk.length > 6 && this.t > this.men) { say('march', ...mid(walk), Math.min(1, 0.35 + walk.length / 60)); this.men = this.t + 1.7 + Math.random() * 0.2; }
+    // A long ride must not tire the ear: the first strides are heard in full, then hooves and feet sink within half a minute to a quarter and come at longer intervals; a fight or a rest of some seconds brings them back.
+    const moves = run.length || walk.length > 6 || herd; this.long = moves && (a.heard2 || 0) < 4 ? Math.min(40, this.long + step) : Math.max(0, this.long - step * 4); const worn = 0.25 + 0.75 * Math.exp(-Math.max(0, this.long - 5) / 9), rest = 2.2 * (1 - worn); this.worn = worn;
+    if (run.length && this.t > this.horses) { say('gallop', ...mid(run), Math.min(1, 0.4 + run.length * 0.07) * worn); if (run.length > 7 && worn > 0.7) { const e = run[Math.floor(Math.random() * run.length)]; say('gallop', e.x, e.y, 0.7, 0.7); } this.horses = this.t + 1.5 + Math.random() * 0.2 + rest; }
+    if (walk.length > 6 && this.t > this.men) { say('march', ...mid(walk), Math.min(1, 0.35 + walk.length / 60) * worn); this.men = this.t + 1.7 + Math.random() * 0.2 + rest; }
     a.heard2 = (a.heard2 || 0) * Math.exp(-step / 1.6); this.bed = Math.min(1, Math.max(0, a.heard2 - 3) / 16); a.place({ battle: this.bed < 0.04 ? 0 : near * this.bed });
   }
 }

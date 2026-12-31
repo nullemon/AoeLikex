@@ -191,12 +191,34 @@ def battle(k, secs=17.):  # what is left of a great fight for the ear when singl
     for t in U(0, secs + lap - 1, int(secs * 15)): put(y, kit[int(G[0].integers(len(kit)))], t, U(-16, 0))
     for t in U(0, secs + lap - .3, int(secs * 26)): put(y, hoof(130), t, U(-14, -3))
     y = lp(lp(y, 2400), 3400); m = int(1.1 * SR); u = np.arange(m) / SR; h = bp(G[0].standard_normal(m), 120, 2600, 1) * np.exp(-u / .22) * np.minimum(1, u / .02); y = .55 * y + fftconvolve(y, h / np.sqrt((h ** 2).sum()))[:len(y)] * .9; n = int(secs * SR); q = np.arange(int(lap * SR)) / (lap * SR); o = y[:n].copy(); o[:len(q)] = o[:len(q)] * np.sqrt(q) + y[n:n + len(q)] * np.sqrt(1 - q); return o
+def leaf(secs, f, slips, loud=0):  # a heavy gate leaf turns: wood that sticks and slips in its stone socket
+    y = Z(secs); t = .03
+    while t < secs - .25: put(y, wood(f * U(.9, 1.15) * (1 + .35 * t / secs), .16, .02, 1.1), t, loud - 10 + U(-4, 2)); t += slips * U(.75, 1.3) * (1.15 - .5 * t / secs)
+    return y
+def gate_open(k): y = Z(1.5); put(y, steel((410, 460, 370, 430)[k], .4, .07), 0, -9); put(y, wood(150, .35, .05), .004, -4); put(y, thump(130, 60, .25, .05), .004, -3); put(y, leaf(1.3, (190, 215, 170, 200)[k], .035), .12, -3); put(y, old('gate_open', k % 3 + 1, (.86, 1.0, .92, 1.1)[k], start=False), .1, -4); return ground(y, -20, .2, 120, 2600)
+def gate_close(k): y = Z(1.7); put(y, leaf(.7, (200, 180, 220, 190)[k], .03), 0, -7); t = .62 + .04 * k; put(y, wood((68, 76, 62, 72)[k], .9, .15, .8), t, 0); put(y, thump(115, 42, .6, .11), t, 0); put(y, old('gate_close', k % 3 + 1, (.84, 1.0, .92, 1.08)[k]), t - .01, -5); put(y, steel(390 + 30 * k, .5, .09), t + .2, -9); put(y, thump(170, 90, .12, .025), t + .2, -9); return ground(y, -18, .22, 90, 2400)
+def ramming(k): y = Z(.7); put(y, thump((150, 168, 138, 160)[k], 68, .3, .06), 0, 0); put(y, wood(210 + 12 * k, .25, .04), 0, -4); put(y, old('ramming', k % 3 + 1, (.88, 1.06, .96, 1.16)[k]), 0, -2); put(y, steel(560 + 40 * k, .3, .06), 0, -17); return ground(y, -23)
+def ramrod(k): y = Z(1.1); put(y, old('ramrod', k % 3 + 1, (.9, 1.08, 1.0, 1.18)[k], start=False), 0, 0); e = np.convolve(np.abs(y), np.ones(441) / 441, 'same'); t = float(np.argmax(e) / SR); put(y, wood(320 + 25 * k, .12, .02), t, -7); put(y, thump(210, 120, .08, .018), t, -7); return y
+def ricochet(k): y = Z(1.1); put(y, stone(900 + 120 * k, .1), 0, 0); put(y, thump(240, 130, .08, .016), 0, -6); put(y, old('ricochet', k % 3 + 1, (.86, 1.0, 1.14, .93)[k]), 0, -2); return ground(y, -22)
+def coins(k):  # a handful on a wooden board
+    y = Z(.95); put(y, wood(300, .15, .025), .005, -10); put(y, old('coins', k % 3 + 1, (.88, 1.0, 1.12, .94, 1.06)[k], start=False), 0, -3)
+    for t in np.cumsum(U(.02, .09, 7)): put(y, steel(lu(2300, 3900), .3, .06), t, U(-15, -7)); put(y, wood(420, .06, .01), t, -18)
+    return ground(y, -24)
+def trained(k):  # he stands ready: the heel of a spear on the ground, a small drum answers
+    y = Z(1.5); put(y, wood((230, 250, 215)[k], .3, .045), 0, -1); put(y, thump(150, 70, .25, .05), 0, -2); put(y, steel(1500, .3, .06), .003, -18); put(y, skin(98, .9, .2, 1.1), .20, -4); put(y, skin((147, 165, 131)[k], .8, .16, 1.), .33, -5); return ground(y, -20, .16, 150, 2600)
+def creak(k): y = Z(2.2); put(y, old('creak', k % 2 + 1, (.88, .96, 1.1, 1.04)[k], start=False), 0, 0); put(y, leaf(1.9, (120, 135, 110, 128)[k], .06), .1, -7); return ground(y, -26, .15)
+def clothfall(k):  # a tent: a pole cracks, the cloth flaps and sighs, it lands soft
+    y = Z(2.); put(y, wood(260 + 30 * k, .25, .04, 1.4), 0, -2); put(y, wood(190, .3, .05), .09 + .03 * k, -4)
+    for t in np.cumsum(U(.09, .2, 5)): put(y, rush(.22, 260, 2600, .02, .04), t, U(-9, -4))
+    put(y, rush(1.2, 120, 1300, .12, .2), .55, -3); put(y, thump(105, 46, .5, .09, 1.1), .62 + .05 * k, 0); put(y, grains(1.8, when(60, .5, 1.3), 300, 2400, .001, .006), 0, -17); return ground(y, -24)
+def horse_neigh(k): return old('horse_neigh', 1, (1., .9, 1.08, .95)[k], start=False)
+def elephant_trumpet(k): y = Z(2.3); put(y, old('elephant_trumpet', k % 3 + 1, (1., 1., 1., .9, 1.09)[k], start=False), 0, 0); return ground(y, -19, .3, 200, 3000)
 MANY = dict(sword=6, sabre=5, spear=5, shield=5, cut=5, stab=5, shoot=6, arrowhit=5, arrowshield=5, arrowwall=5, arrowground=5, matchlock=5, cannon=4, ballstone=4, ballearth=4, ram=4, tusk=4, ballhit=5, horsefall=3, elephantfall=3, collapse=4, treefall=3, gunfall=3, charge=4, gallop=5, tread=5, march=4, volley=4,
-            chop=6, pick=6, pickiron=4, hammer=5, hoe=5, pluck=5, place=4, built=4, bringwood=4, bringstone=4, bringfood=4, bringiron=4, ageup=2, triumph=2, wounded=2, battle=2)
+            chop=6, pick=6, pickiron=4, hammer=5, hoe=5, pluck=5, place=4, built=4, bringwood=4, bringstone=4, bringfood=4, bringiron=4, ageup=2, triumph=2, wounded=2, gate_open=4, gate_close=4, ramming=4, ramrod=4, ricochet=4, coins=5, trained=3, creak=4, clothfall=3, horse_neigh=4, elephant_trumpet=5, battle=2)
 LOOP = {'battle'}
 # How much of a sound may lie under 150 Hz (dB of the whole): enough to be felt, and the rest where a telephone still gives it. Blows and tools; great things; what is nearly all ground.
-DEEP = dict.fromkeys('cannon collapse ballstone ballearth elephantfall ram treefall gunfall ageup triumph wounded'.split(), -3.2) | dict.fromkeys('tread gallop charge'.split(), -3.0) | dict(sword=-13, sabre=-13, spear=-11, pluck=-18, arrowwall=-14, bringiron=-10, march=-6, place=-4.5, built=-4.5, volley=-7)
-SOFT = {'charge', 'gallop', 'march', 'battle', 'built', 'ageup', 'triumph', 'wounded', 'treefall', 'elephantfall', 'horsefall', 'bringwood', 'bringstone', 'bringfood', 'bringiron'}  # no single blow at their beginning
+DEEP = dict.fromkeys('cannon collapse ballstone ballearth elephantfall ram treefall gunfall ageup triumph wounded'.split(), -3.2) | dict.fromkeys('tread gallop charge'.split(), -3.0) | dict(sword=-13, sabre=-13, spear=-11, pluck=-18, arrowwall=-14, bringiron=-10, march=-6, place=-4.5, built=-4.5, volley=-7, gate_close=-4.5, clothfall=-5, creak=-9, ricochet=-16, ramrod=-16, coins=-20, trained=-7, horse_neigh=-30, elephant_trumpet=-25)
+SOFT = {'gate_open', 'gate_close', 'ramrod', 'coins', 'trained', 'creak', 'clothfall', 'horse_neigh', 'elephant_trumpet', 'charge', 'gallop', 'march', 'battle', 'built', 'ageup', 'triumph', 'wounded', 'treefall', 'elephantfall', 'horsefall', 'bringwood', 'bringstone', 'bringfood', 'bringiron'}  # no single blow at their beginning
 def finish(name, x):
     if name in LOOP: x = x * db(-24) / np.sqrt((x ** 2).mean()); return limit(x, .5)
     x = sosfilt(hz(28, 'high', 2), x); n = len(x) + 4096; f = np.maximum(np.fft.rfftfreq(n, 1 / SR), 20); X = np.fft.rfft(x, n)

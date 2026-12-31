@@ -1,7 +1,7 @@
-// Do the sounds and the music really start? Needs Playwright and the game on http://localhost:8123.   node tools/tests/sound.cjs [phone] [new]
+// Do the sounds and the music really start? Needs Playwright and the game on http://localhost:8123.   node tools/tests/sound.cjs [phone] [old]
 // Counts what is started, which files are missing, what a battle of a hundred plays, how much unpacked sound is held (what the game counts and what the browser really has), and that nothing comes late.
 // That music in bodies is the same as in one piece: tune.cjs.
-const { chromium, devices } = require('playwright'), phone = process.argv.includes('phone'), set = process.argv.includes('new') ? '&sound=new' : ''; // new: the second set of sounds (js/weight.js)
+const { chromium, devices } = require('playwright'), phone = process.argv.includes('phone'), set = process.argv.includes('old') ? '&sound=old' : ''; // old: the first set of sounds (js/weight.js)
 let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(is ? 'ok   ' : 'WRONG', what, more); };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required', '--js-flags=--expose-gc'] }), c = await b.newContext(phone ? devices['Pixel 7'] : { viewport: { width: 900, height: 560 } }), p = await c.newPage();
