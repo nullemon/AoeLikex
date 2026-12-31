@@ -13,8 +13,8 @@ import common, skin
 from skin import NT
 from scene3 import wave
 ease=lambda x:(lambda q:q*q*(3-2*q))(min(1,max(0,x))); sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
-TOPZ=9.; DEEP=3.; POLE=np.array([11.2,-1.0]); GAP=(3.6,5.0); HIGH=8.6; FORT=(-190.,-700.,-20.); AIR=dict(far=2600.,mist=.0030,high=6.,foot=0.,low=(.90,.74,.55),mid=(.38,.53,.72),top=(.055,.14,.38),glow=.45,disc=0,cloud=.75,start=6.,mistcol=(1.,.95,.88))
-SUN=np.array([.80,.42,.42]); SUN/=np.linalg.norm(SUN)
+TOPZ=9.; DEEP=3.; POLE=np.array([11.2,-1.0]); GAP=(3.6,5.0); HIGH=8.6; FORT=(-190.,-700.,-20.); AIR=dict(far=2600.,mist=.0030,high=6.,foot=0.,low=(1.,.70,.42),mid=(.50,.52,.60),top=(.055,.14,.38),glow=.8,disc=0,cloud=.75,start=6.,mistcol=(1.,.93,.82))
+SUN=np.array([.84,.40,.285]); SUN/=np.linalg.norm(SUN)
 RIDER11=lambda: os.path.join(common.TMP,'rider11.blend')
 def make():
     """the young rider as in scene 2, standing, his right hand closed round the pole (ranks.py of the drummer's scene made the grip)"""
@@ -25,13 +25,21 @@ def camera(t):
     """one long move back from the flag, soon quick, then slower and slower until it rests"""
     g=float(betainc(1.6,3.2,min(1.,max(0.,(t-42.35)/7.5)))); d=4.6*(50/4.6)**g; flag=np.array([POLE[0]-1.9,POLE[1],TOPZ+HIGH-1.35]); q=max(0.,(d-4.6)/45.4); a=np.array([flag[0]-9.6*q**.85-.2,flag[1]+d,flag[2]+7.0*q**.9-.5*(1-q)]); p=math.radians(1.5*(1-q)-3.4*q**.5*(1)); w=math.radians(1.2*q); return a,np.array([-math.sin(w)*math.cos(p),-math.cos(w)*math.cos(p),math.sin(p)]),26.
 # ---- stone
-def stone(air,name,a,b,moss=.5):
-    N=NT(bpy.data.materials.new(name)); P=N.add('ShaderNodeNewGeometry').outputs[0]; c=N.attr('c').outputs[0]; n=N.noise(P,1.1,7,.65,.4); n2=N.noise(P,14,6,.7); run=N.noise(N.scale(P,(1.6,1.6,.14)),1.,5,.6); q=N.mix(N.rng(n,.3,.7),a,b); q=N.mix(1,q,c,'MULTIPLY'); q=N.mix(N.rng(n2,.48,.72,0,.55),q,(.12,.080,.050)); q=N.mix(N.math('MULTIPLY',N.rng(run,.50,.70),moss),q,(.10,.075,.055)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':q,'Roughness':.92,'Specular IOR Level':.25,'Normal':N.bump(N.math('ADD',n,N.math('MULTIPLY',n2,.45)),.06,1.)})); air.veil([N.m]); return N.m
-def blocks(name,C,S,Rz,col,m,rng,cut=.045):
+def stone(air,name):
+    """weathered basalt and laterite with remains of old lime: c = the colour of each stone, w = what the rain has done (1 below the edge of the wall and at its foot)"""
+    N=NT(bpy.data.materials.new(name)); P=N.add('ShaderNodeNewGeometry').outputs[0]; c=N.attr('c').outputs[0]; z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; n=N.noise(P,.9,8,.68,.6); n2=N.noise(P,7,7,.72); n3=N.noise(P,34,5,.7); big=N.noise(P,.16,5,.6); run=N.noise(N.scale(P,(1.1,1.1,.085)),1.,7,.66)
+    q=N.mix(1,c,N.mix(N.rng(big,.35,.65),(.78,.80,.84),(1.18,1.06,.92)),'MULTIPLY'); q=N.mix(1,q,N.mix(N.rng(n2,.32,.68),(.62,.60,.58),(1.28,1.24,1.18)),'MULTIPLY')
+    lime=N.math('MULTIPLY',N.rng(N.math('ADD',n,N.math('MULTIPLY',N.math('SUBTRACT',n2,.5),.35)),.535,.600,0,1,True),N.rng(big,.42,.56,0,1,True)); q=N.mix(N.math('MULTIPLY',lime,.80),q,(.58,.49,.36))
+    high=N.rng(z,TOPZ-5.5,TOPZ+.2,0,1,True); dark=N.math('MULTIPLY',N.rng(run,.45,.60,0,1,True),N.math('ADD',.22,N.math('MULTIPLY',high,.62))); q=N.mix(dark,q,(.040,.033,.026)); moss=N.math('MULTIPLY',N.rng(N.math('ADD',n,N.math('MULTIPLY',n2,.3)),.62,.76,0,1,True),N.math('ADD',.25,N.rng(z,.2,2.6,.6,0,True))); q=N.mix(moss,q,(.070,.078,.026)); q=N.mix(N.rng(n3,.60,.78,0,.6),q,(.045,.034,.025))
+    N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':q,'Roughness':.93,'Specular IOR Level':.2,'Normal':N.bump(N.math('ADD',N.math('MULTIPLY',n,1.2),N.math('ADD',N.math('MULTIPLY',n2,.75),N.math('MULTIPLY',n3,.22))),.16,1.)})); air.veil([N.m]); return N.m
+def tint(r,n):
+    """brown-grey basalt, some red laterite, some pale stones, no two alike"""
+    k=r.random(n); c=np.where((k<.62)[:,None],(.285,.205,.135),np.where((k<.82)[:,None],(.315,.200,.122),(.36,.275,.185))); return c*np.clip(r.normal(1.,.14,(n,1)),.62,1.4)*r.normal(1,.035,(n,3))
+def blocks(name,C,S,Rz,col,m,rng,cut=.045,rough=.03):
     """many squared stones in one mesh: C middles, S half sizes, Rz (n,3,3) turns or None; every edge is worn off"""
     s=np.array([(x,y,z) for x in (-1,1) for y in (-1,1) for z in (-1,1)],float); n=len(C); V=[]
-    for ax in range(3): e=np.ones(3); e[ax]=0; V.append(s[None]*(S[:,None]-cut*e))      # three points at each corner
-    V=np.stack(V,2).reshape(n,24,3); V=V+rng.normal(0,.012,V.shape); V=np.einsum('nij,nkj->nki',Rz,V) if Rz is not None else V; V=V+C[:,None]; ix=lambda x,y,z,a: ((x*2+y)*2+z)*3+a; F=[]
+    for ax in range(3): e=np.ones(3); e[ax]=0; V.append(s[None]*(S[:,None]-np.minimum(cut*rng.uniform(.5,2.2,(n,8,1)),S.min(1)[:,None,None]*.45)*e))      # three points at each corner
+    V=np.stack(V,2).reshape(n,24,3); V=V+np.repeat(rng.normal(0,rough,(n,8,3)),3,1)+rng.normal(0,rough*.25,V.shape); V=np.einsum('nij,nkj->nki',Rz,V) if Rz is not None else V; V=V+C[:,None]; ix=lambda x,y,z,a: ((x*2+y)*2+z)*3+a; F=[]
     f4=lambda q: F.append(q)
     for ax in range(3):
         u,v=[k for k in range(3) if k!=ax]
@@ -49,37 +57,75 @@ def blocks(name,C,S,Rz,col,m,rng,cut=.045):
 def gone(x,z,r=0.):
     """where the wall has fallen: a ragged funnel, wider above"""
     c=GAP[0]+.5*np.sin(z*1.1); w=GAP[1]*(.62+.50*(z/TOPZ)**1.4)+.55*np.sin(z*2.3+1)+.35*np.sin(z*5.1); return np.abs(x-c)<w+r
+def courses(r,z,H):
+    """heights of the rows: great stones below, all unequal, now and then a thin levelling row"""
+    out=[]
+    while z<H-.02:
+        h=r.uniform(.20,.32) if r.random()<.16 else r.uniform(.50,.98)*(1.12 if z<3 else .92); h=h if H-z-h>.30 else H-z; out.append((z,h)); z+=h
+    return out
+def merlons(r,m):
+    """eight battlement teeth, each worn in its own way, some broken off"""
+    k=[(-.5,0),(-.5,.26),(-.5,.52),(-.485,.62),(-.43,.71),(-.33,.785),(-.215,.84),(-.12,.895),(-.05,.95),(0,1.)]; p0=np.array(k+[(-x,y) for x,y in k[-2::-1]]); out=[]; import bmesh
+    for i in range(8):
+        p=p0*[.96,1.27]+r.normal(0,.020,p0.shape)*(p0[:,1:]>.05); lost=[9,9,9,.80,9,.98,.62,9][i]; w=p[:,1]>lost; p[w,1]=lost+.13*np.sin(p[w,0]*7+i)+r.normal(0,.035,w.sum()); n=len(p); Z=np.linspace(-.25,.25,4); V=np.concatenate([np.c_[p[:,0]*(1-.03*abs(y)/.25)+r.normal(0,.010,n),np.full(n,y)+r.normal(0,.014,n),p[:,1]] for y in Z]); F=[list(range(n)),list(range(4*n-1,3*n-1,-1))]+[[a*n+q,a*n+(q+1)%n,(a+1)*n+(q+1)%n,(a+1)*n+q] for a in range(3) for q in range(n)]; me=bpy.data.meshes.new('merlon'); me.from_pydata(V.tolist(),[],F); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bmesh.ops.bevel(bm,geom=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>.9],offset=.045,segments=2,affect='EDGES'); bm.to_mesh(me); bm.free(); c=tint(r,1)[0]*.35+np.array([.30,.215,.145])*.65; me.attributes.new('c','FLOAT_COLOR','POINT').data.foreach_set('color',np.tile(np.r_[c,1],len(me.vertices)).astype('f')); me.materials.append(m); out.append(me)
+    return out
+def edge(z,side,r=0.):
+    """where the wall ends at the gap, at height z; side -1 or 1"""
+    c=GAP[0]+.5*np.sin(z*1.1); return c+side*(GAP[1]*(.62+.50*(np.maximum(z,0)/TOPZ)**1.4)+.55*np.sin(z*2.3+1+side)+.45*np.sin(z*4.7+2*side)+r)
 def wall(air):
-    r=np.random.default_rng(6); a=stone(air,'wall',(.36,.245,.140),(.56,.41,.255)); C=[];S=[]; z=-.6; row=0
-    while z<TOPZ-.02:
-        h=min(r.uniform(.42,.62),TOPZ-z) if TOPZ-z>.75 else TOPZ-z
-        for k,y in enumerate(np.linspace(-DEEP+.3,-.3,5)):
-            x=-75.+r.uniform(0,1)
+    r=np.random.default_rng(6); a=stone(air,'wall'); C=[];S=[]
+    for k,y in enumerate((-DEEP+.35,-.35)):
+        for z,h in courses(np.random.default_rng(60+k),-.8,TOPZ):
+            x=-75.+r.uniform(0,1); lo,hi=(edge(z+h/2,q,r.uniform(-.55,.75)) for q in (-1,1))
             while x<66:
-                w=r.uniform(.65,1.45); near=abs(x-GAP[0])<13
-                if (k in (0,4) or near) and not gone(x+w/2,z+h/2,r.uniform(-.25,.45)): C.append((x+w/2,y,z+h/2)); S.append((w/2-.004,.30-.004 if near else .30,h/2-.004))
+                w=r.uniform(.45,.9) if h<.35 or r.random()<.25 else r.uniform(.85,1.95)
+                if not lo<x+w/2<hi and r.random()>.006:
+                    if r.random()<.10 and h>.55: g=h*r.uniform(.4,.6); C+=[(x+w/2,y,z+g/2),(x+w/2,y,z+g+(h-g)/2)]; S+=[(w/2-.012,.35,g/2-.010),(w/2-.012,.35,(h-g)/2-.010)]      # two thin stones in place of one
+                    else: C.append((x+w/2,y,z+h/2)); S.append((w/2-.012,.35,h/2-.010))
                 x+=w
-        z+=h; row+=1
-    C,S=np.array(C),np.array(S); out=C[:,1]>-.6; C[out,1]+=r.normal(0,.018,out.sum()); col=np.clip(r.normal(1.,.13,(len(C),1)),.6,1.35)*np.c_[np.ones(len(C)),r.normal(1,.03,len(C)),r.normal(.98,.06,len(C))]; blocks('wall',C,S,None,col,a,r)
-    core=[(x0,x1) for x0,x1 in ((-75,GAP[0]-13),(GAP[0]+13,66))]
-    for x0,x1 in core: bpy.ops.mesh.primitive_cube_add(size=1,location=((x0+x1)/2,-DEEP/2,TOPZ/2-.05),scale=(x1-x0,DEEP-1.0,TOPZ-.1)); bpy.context.object.data.materials.append(a)
-    # battlements on both edges; at the gap some are gone
-    k=[(-.5,0),(-.5,.52),(-.485,.62),(-.43,.71),(-.33,.785),(-.215,.84),(-.12,.895),(-.05,.95),(0,1.)]; p=np.array(k+[(-x,y) for x,y in k[-2::-1]]); n=len(p); V=np.r_[np.c_[p[:,0]*.92,np.full(n,-.21),p[:,1]*1.25],np.c_[p[:,0]*.92,np.full(n,.21),p[:,1]*1.25]]; me=bpy.data.meshes.new('merlon'); me.from_pydata(V.tolist(),[],[list(range(n)),list(range(2*n-1,n-1,-1))]+[[i,(i+1)%n,(i+1)%n+n,i+n][::-1] for i in range(n)]); me.attributes.new('c','FLOAT_COLOR','POINT').data.foreach_set('color',np.ones(8*n,'f')); me.materials.append(a); me.update()
-    for x in np.arange(-74,65,1.12):
+    C,S=np.array(C),np.array(S); C[:,1]+=r.normal(0,.040,len(C)); blocks('wall',C,S,None,tint(r,len(C)),a,r,.055,.030)
+    # the paving on top, broken towards the gap
+    C=[];S=[]
+    for y in np.arange(-DEEP+.95,-.5,.62):
+        x=-75.
+        while x<66:
+            w=r.uniform(.6,1.4)
+            if not gone(x+w/2,TOPZ,r.uniform(.2,1.3)): C.append((x+w/2,y+.02,TOPZ-.10+r.normal(0,.018))); S.append((w/2-.02,.30,.12))
+            x+=w
+    blocks('paving',np.array(C),np.array(S),None,tint(r,len(C)),a,r,.03,.022)
+    # the core: lime, earth and rubble between the two faces; at the gap it lies open and bulges
+    for q,x1 in ((-1,-75.),(1,66.)):
+        u=np.linspace(-.6,TOPZ-.18,64); v=np.linspace(-DEEP+.45,-.45,22); U,W=np.meshgrid(u,v,indexing='ij'); X=edge(U,q)+q*(.35+.55*np.abs((W+DEEP/2)/1.0)**2)+.20*np.sin(U*5.3+W*3.1)+.13*np.sin(U*11+W*8.7+q)+r.normal(0,.05,U.shape); V=np.stack([X,W,U],-1).reshape(-1,3); m=field.mesh('core',V,field.quads(64,22),[a],c=np.tile((.33,.255,.175),(len(V),1))*r.uniform(.7,1.25,(len(V),1))); common.link(bpy.data.objects.new('core',m)); xe=np.sort([x1,GAP[0]+q*9.2]); bpy.ops.mesh.primitive_cube_add(size=1,location=(xe.mean(),-DEEP/2,TOPZ/2-.12),scale=(xe[1]-xe[0],DEEP-1.0,TOPZ-.16)); o=bpy.context.object; o.data.attributes.new('c','FLOAT_COLOR','POINT').data.foreach_set('color',np.tile((.10,.075,.055,1),8).astype('f')); o.data.materials.append(a)
+        n=620; z=r.uniform(-.2,TOPZ-.25,n); y=r.uniform(-DEEP+.35,-.35,n); s=np.clip(r.lognormal(-1.75,.42,n),.07,.42); x=edge(z,q)+q*(.32+.55*np.abs((y+DEEP/2))**2)+r.normal(0,.12,n); Q=np.array([np.array(Matrix.Rotation(t_,3,'Z')@Matrix.Rotation(b_,3,'X')) for t_,b_ in zip(r.uniform(0,6.28,n),r.normal(0,.5,n))]); blocks('fill',np.c_[x,y,z],np.c_[s*r.uniform(.9,1.6,n),s,s*r.uniform(.5,.9,n)],Q,tint(r,n)*.95,a,r,.03,.03)
+    M=merlons(r,a)
+    for x in np.arange(-74,65,1.16):
         if gone(x,TOPZ,.75) or abs(x-POLE[0])<1.7: continue
-        if abs(x-GAP[0])<11 and r.random()<.22: continue
-        o=common.link(bpy.data.objects.new('merlon',me)); o.location=(x,-.24,TOPZ-.02); o.rotation_euler=(r.normal(0,.012),0,r.normal(0,.02)); o.scale=(1,1,r.uniform(.96,1.03)); q=o.modifiers.new('b','BEVEL'); q.width=.03; q.segments=2
+        d=abs(x-GAP[0]); pick=[0,1,2,4,7,0,3,5] if d>16 else [3,5,6,1,6,2]
+        if r.random()<(.30 if d<12 else .035): continue
+        o=common.link(bpy.data.objects.new('merlon',M[pick[int(r.integers(0,len(pick)))]])); o.location=(x+r.normal(0,.02),-.27,TOPZ-.03); o.rotation_euler=(r.normal(0,.022),r.normal(0,.014),r.normal(0,.03)+(math.pi if r.random()<.5 else 0)); o.scale=(1,1,r.uniform(.94,1.05))
     # round towers
     for cx,R,H in ((-31,6.0,12.6),(38,6.4,12.8)):
-        C=[];S=[];Q=[]; z=-.6
-        while z<H:
-            h=r.uniform(.45,.62); m=int(2*math.pi*R/1.0); f=r.uniform(0,6.28)
-            for i in range(m): an=f+i*2*math.pi/m; rr=R+.10*max(0,(H-z))/2; C.append((cx+rr*math.cos(an),-1.2+rr*math.sin(an),z+h/2)); S.append((.28,math.pi*rr/m-.004,h/2-.004)); Q.append([[math.cos(an),-math.sin(an),0],[math.sin(an),math.cos(an),0],[0,0,1]])
-            z+=h
-        blocks('tower',np.array(C),np.array(S),np.array(Q),np.clip(r.normal(1,.13,(len(C),1)),.6,1.35)*np.ones(3),a,r); bpy.ops.mesh.primitive_cylinder_add(radius=R-.1,depth=H,vertices=64,location=(cx,-1.2,H/2-.1)); bpy.context.object.data.materials.append(a)
-        for i in range(30): an=i*2*math.pi/30; o=common.link(bpy.data.objects.new('merlon',me)); o.location=(cx+(R-.1)*math.cos(an),-1.2+(R-.1)*math.sin(an),z-.05); o.rotation_euler=(0,0,an+math.pi/2)
+        C=[];S=[];Q=[]
+        for z,h in courses(r,-.8,H):
+            f=r.uniform(0,6.28); an=0.; rr=R+.10*max(0,(H-z))/2
+            while an<2*math.pi-.05:
+                w=min(r.uniform(.6,1.55)/rr,2*math.pi-an); b=f+an+w/2; C.append((cx+(rr-.05)*math.cos(b)+r.normal(0,.02),-1.2+(rr-.05)*math.sin(b)+r.normal(0,.02),z+h/2)); S.append((.33,w*rr/2-.010,h/2-.010)); Q.append([[math.cos(b),-math.sin(b),0],[math.sin(b),math.cos(b),0],[0,0,1]]); an+=w
+        blocks('tower',np.array(C),np.array(S),np.array(Q),tint(r,len(C)),a,r,.055,.030); bpy.ops.mesh.primitive_cylinder_add(radius=R-.12,depth=H,vertices=64,location=(cx,-1.2,H/2-.1)); o=bpy.context.object; o.data.attributes.new('c','FLOAT_COLOR','POINT').data.foreach_set('color',np.tile((.13,.10,.07,1),128).astype('f')); o.data.materials.append(a)
+        for i in range(32):
+            if r.random()<.05: continue
+            an=i*2*math.pi/32; o=common.link(bpy.data.objects.new('merlon',M[[0,1,2,3,4,5,7][int(r.integers(0,7))]])); o.location=(cx+(R-.1)*math.cos(an),-1.2+(R-.1)*math.sin(an),H-.05); o.rotation_euler=(r.normal(0,.02),0,an+math.pi/2+r.normal(0,.03))
     # what fell: a slope of stones on both sides of the gap
-    n=1500; u=r.normal(0,1,(n,2)); x=GAP[0]+u[:,0]*3.4; y=-1.5+u[:,1]*3.3; h=heap(x,y); s=np.clip(r.lognormal(-1.15,.45,n),.09,.62); s=np.where(np.abs(x-GAP[0]+.4)<1.9,np.minimum(s,.20),s); S=np.c_[s*r.uniform(.9,1.6,n),s*r.uniform(.7,1.1,n),s*r.uniform(.55,.85,n)]; ax=r.normal(0,1,(n,4)); ax[:,1:]*=.55; ax[:,0]=np.abs(ax[:,0])+.6; ax/=np.linalg.norm(ax,axis=1)[:,None]; th=r.uniform(0,6.28,n); Q=np.array([np.array((Matrix.Rotation(t_,3,'Z')@Quat(q)).to_3x3()) for q,t_ in zip(ax,th)]); blocks('rubble',np.c_[x,y,h-s*.30],S,Q,np.clip(r.normal(1.,.16,(n,1)),.6,1.4)*np.ones(3),a,r,.03); return a
+    n=1700; u=r.normal(0,1,(n,2)); x=GAP[0]+u[:,0]*3.4; y=-1.5+u[:,1]*3.3; h=heap(x,y); s=np.clip(r.lognormal(-1.15,.50,n),.07,.72); s=np.where(np.abs(x-GAP[0]+.4)<1.9,np.minimum(s,.20),s); S=np.c_[s*r.uniform(.9,1.6,n),s*r.uniform(.7,1.1,n),s*r.uniform(.55,.85,n)]; ax=r.normal(0,1,(n,4)); ax[:,1:]*=.55; ax[:,0]=np.abs(ax[:,0])+.6; ax/=np.linalg.norm(ax,axis=1)[:,None]; th=r.uniform(0,6.28,n); Q=np.array([np.array((Matrix.Rotation(t_,3,'Z')@Quat(q)).to_3x3()) for q,t_ in zip(ax,th)]); blocks('rubble',np.c_[x,y,h-s*.30],S,Q,tint(r,n),a,r,.05,.035)
+    # what grows in the joints: tufts, and small bushes hanging from the cracks
+    P=[]
+    for _ in range(150): x=r.uniform(-40,36); (not gone(x,TOPZ,.2)) and P.append(np.c_[r.normal(x,.16,26),r.normal(-.55 if r.random()<.6 else -DEEP+.5,.10,26),np.full(26,TOPZ+.02)])
+    for q in (-1,1):
+        for _ in range(26): z=r.uniform(1,TOPZ); P.append(np.c_[r.normal(edge(z,q)+q*.35,.14,30),r.normal(r.uniform(-1.2,-.2),.12,30),r.normal(z,.05,30)])
+    for _ in range(170): P.append(np.c_[r.normal(r.uniform(-32,33),.22,34),r.normal(.30,.14,34),np.full(34,0.)])
+    field.grass(air,np.concatenate(P),.42,8,air.t,((.085,.10,.030),(.27,.22,.085)),1.,.0042); L=field.leafmat(air); B=[]
+    for i in range(3): v,f,c=field.treemesh(70+i); B.append(field.mesh('bush',v*[.8,.8,.55],f,[L],False,c=c*1.25))
+    for x,z,s in [(-7.6,6.9,.17),(-14.2,5.2,.13),(-20.5,7.6,.20),(-3.6,8.2,.12),(13.6,6.1,.15),(18.8,7.7,.19),(24.5,4.6,.13),(28.5,8.0,.16),(10.4,4.1,.12)]+[(float(edge(z_,q_))+q_*.4,z_,.13) for z_,q_ in ((7.1,1),(5.2,-1),(3.3,1))]: o=common.link(bpy.data.objects.new('bush',B[int(r.integers(0,3))])); o.location=(x,-.12,z); o.rotation_euler=(r.uniform(-.9,-.5),r.normal(0,.2),r.uniform(0,.8)); o.scale=(s,s,s)
+    return a
 def Quat(q):
     from mathutils import Quaternion
     return Quaternion(q).to_matrix()
@@ -87,7 +133,7 @@ def heap(x,y): return 2.1*np.exp(-((np.asarray(x)-GAP[0])/4.4)**2-((np.asarray(y
 def land(x,y):
     x,y=np.asarray(x,float),np.asarray(y,float); u,v=x-FORT[0],y-FORT[1]; q=np.hypot(u/1.12,v/.95)/175.; return heap(x,y)-.25*sm(0,3,np.abs(y+1.5))*0+.5*wave(x,y,70,2)*sm(15,60,-y)-5*sm(60,300,-y)+sm(1.35,.52,q)**1.15*(39+4*wave(u,v,48,3))+(14*sm(700,1700,-y)*(1+wave(x,y,300,4)))
 def ground(air):
-    r=np.r_[np.linspace(.3,70,260),np.geomspace(70.5,3600,300)]; a=np.linspace(-.92,.92,520); R,A=np.meshgrid(r,a,indexing='ij'); X,Y=2+R*np.sin(A),62-R*np.cos(A); V=np.stack([X,Y,land(X,Y)],-1).reshape(-1,3); N=NT(bpy.data.materials.new('earth')); P=N.add('ShaderNodeNewGeometry').outputs[0]; n=N.noise(P,.022,6,.6); n2=N.noise(P,.5,7,.65); n3=N.noise(P,9,5,.7); c=N.mix(N.rng(n,.38,.62),(.33,.215,.105),(.125,.155,.045)); c=N.mix(N.rng(n2,.40,.68,0,.65),c,(.36,.265,.155)); c=N.mix(N.rng(n3,.5,.75,0,.5),c,(.13,.095,.050)); road=N.attr('road').outputs['Fac']; c=N.mix(N.math('MULTIPLY',road,N.rng(n2,.2,.7,1,.6)),c,(.42,.31,.19)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.95,'Specular IOR Level':.15,'Normal':N.bump(N.math('ADD',n3,N.math('MULTIPLY',n2,2.)),.05,.7)})); air.veil([N.m]); rd=np.exp(-((V[:,0]-way(V[:,1]))/4.5)**2); common.link(bpy.data.objects.new('earth',field.mesh('earth',V,field.quads(*R.shape)[:,::-1],[N.m],road=rd)))
+    r=np.r_[np.linspace(.3,70,260),np.geomspace(70.5,3600,300)]; a=np.linspace(-.92,.92,520); R,A=np.meshgrid(r,a,indexing='ij'); X,Y=2+R*np.sin(A),62-R*np.cos(A); V=np.stack([X,Y,land(X,Y)],-1).reshape(-1,3); N=NT(bpy.data.materials.new('earth')); P=N.add('ShaderNodeNewGeometry').outputs[0]; n=N.noise(P,.022,6,.6); n2=N.noise(P,.5,7,.65); n3=N.noise(P,9,5,.7); c=N.mix(N.rng(n,.38,.62),(.205,.135,.062),(.075,.098,.026)); c=N.mix(N.rng(n2,.40,.68,0,.65),c,(.235,.165,.085)); c=N.mix(N.rng(n3,.5,.75,0,.5),c,(.080,.060,.030)); road=N.attr('road').outputs['Fac']; c=N.mix(N.math('MULTIPLY',road,N.rng(n2,.2,.7,1,.6)),c,(.30,.21,.115)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.95,'Specular IOR Level':.15,'Normal':N.bump(N.math('ADD',n3,N.math('MULTIPLY',n2,2.)),.05,.7)})); air.veil([N.m]); rd=np.exp(-((V[:,0]-way(V[:,1]))/4.5)**2); common.link(bpy.data.objects.new('earth',field.mesh('earth',V,field.quads(*R.shape)[:,::-1],[N.m],road=rd)))
     for d,h,s in ((1900,120,5),(2700,240,8),(3500,400,11)): x=np.linspace(-3000,3000,900); z=h*(.42+.45*wave(x,0*x,620,s)+.10*wave(x,0*x,120,s)); common.link(bpy.data.objects.new('hills',field.mesh('hills',np.r_[np.c_[x,0*x-d,z-8],np.c_[x,0*x-d,0*x-60]],field.quads(2,900),[N.m],road=np.zeros(1800))))
 def way(y):
     """the road from the gap to the fort"""
@@ -136,18 +182,18 @@ def title(a,d,ln,t):
     """the letters stand before the camera, metal, lit by the same morning; they come out of the light one after the other"""
     if os.environ.get('TITLE')=='0' or t<44.2: return
     z=np.load(os.path.join(_h,'title_letters.npz')); f=Vector(d).normalized(); rt=f.cross(Vector((0,0,1))).normalized(); up=rt.cross(f); D=3.0; px=36/ln*D        # px: width of the picture at that depth
-    B=Matrix((rt,up,-f)).transposed().to_4x4(); wide=dict(name=.72,by=.34); at=dict(name=.200,by=.140)
+    B=Matrix((rt,up,-f)).transposed().to_4x4(); wide=dict(name=.72,by=.30); at=dict(name=.200,by=.143)
     lamp=bpy.data.collections.new('letters')
     for k in ('name','by'):
-        V=z[k+'_v']/8000.; F=z[k+'_f']; S=z[k+'_s']/8000.; E=z[k+'_e']; w=np.ptp(V[:,0]); s=wide[k]*px/w; h=np.minimum(V[:,2],.075)*.95+.012*np.minimum(1,V[:,2]/.004); x=V[:,0]/w+.5
-        deep=.10; n=len(S); P=np.r_[np.c_[V[:,0],V[:,1]-.5,h],np.c_[S[:,0],S[:,1]-.5,0*S[:,0]],np.c_[S[:,0],S[:,1]-.5,0*S[:,0]-deep]]; m=len(V); Q=np.r_[np.c_[F,F[:,2]],np.c_[E[:,0]+m,E[:,0]+m+n,E[:,1]+m+n,E[:,1]+m]]; Q=[list(dict.fromkeys(q)) for q in Q.tolist()]
+        V=z[k+'_v']/8000.; F=z[k+'_f']; w=np.ptp(V[:,0]); s=wide[k]*px/w; h=V[:,2]*(1.25 if k=='name' else .30); x=V[:,0]/w+.5
+        P=np.c_[V[:,0],V[:,1]-.5,h]; m=len(V); Q=np.c_[F,F[:,2]]; Q=[list(dict.fromkeys(q)) for q in Q.tolist()]
         N=NT(bpy.data.materials.new('letter_'+k)); X=N.attr('x').outputs['Fac']; o_=N.add('ShaderNodeTexCoord').outputs[3]; nz=N.noise(o_,2.2,6,.65); nf=N.noise(o_,26,5,.7); g0=(t-(44.3 if k=='name' else 45.5))/(1.5 if k=='name' else 1.0); on=N.math('SUBTRACT',N.math('MULTIPLY',g0*1.35,1.),N.math('ADD',X,N.math('MULTIPLY',nz,.10))); show=N.rng(on,-.06,.16,0,1,True); flash=N.math('MULTIPLY',N.rng(on,-.04,.05,0,1,True),N.rng(on,.05,.42,1,0,True))
-        c=N.mix(N.rng(nf,.42,.72,0,.55 if k=='name' else .15),(.92,.60,.24) if k=='name' else (1.,.80,.50),(.42,.20,.065)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':1.,'Roughness':N.rng(nf,.3,.7,.24,.42),'Normal':N.bump(N.math('ADD',nz,N.math('MULTIPLY',nf,.35)),.05,.35),'Emission Color':(1.,.66,.28),'Emission Strength':N.math('MULTIPLY',flash,1.5)}); N.out(N.add('ShaderNodeMixShader',{0:show,1:N.add('ShaderNodeBsdfTransparent'),2:b}))
-        me=bpy.data.meshes.new(k); me.from_pydata(P.tolist(),[],Q); me.materials.append(N.m); me.attributes.new('x','FLOAT','POINT').data.foreach_set('value',np.r_[x,S[:,0]/w+.5,S[:,0]/w+.5].astype('f')); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(28)); o=common.link(bpy.data.objects.new(k,me)); o.matrix_world=Matrix.Translation(Vector(a)+f*D+up*(at[k]*px))@B@Matrix.Scale(s,4); lamp.objects.link(o); o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
+        c=N.mix(N.rng(nz,.35,.70,0,.30),(.92,.60,.18),(.74,.42,.10)) if k=='name' else (.95,.66,.31); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':1. if k=='name' else .55,'Roughness':N.rng(nz,.3,.7,.27,.34) if k=='name' else .45,'Emission Color':(1.,.60,.20),'Emission Strength':N.math('ADD',.05 if k=='name' else .12,N.math('MULTIPLY',flash,1.5))}); N.out(N.add('ShaderNodeMixShader',{0:show,1:N.add('ShaderNodeBsdfTransparent'),2:b}))
+        me=bpy.data.meshes.new(k); me.from_pydata(P.tolist(),[],Q); me.materials.append(N.m); me.attributes.new('x','FLOAT','POINT').data.foreach_set('value',x.astype('f')); me.shade_smooth(); nn=z[k+'_n']/30000.; nn=nn*[1,1,1/(1.25 if k=='name' else .30)]; nn[:,2]=np.maximum(nn[:,2],.62*np.hypot(nn[:,0],nn[:,1])/.785); nn/=np.linalg.norm(nn,axis=1)[:,None]; vi=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',vi); ls=np.empty(len(me.polygons),int); me.polygons.foreach_get('loop_start',ls); fl=np.empty(len(me.polygons)*3,'f'); me.polygons.foreach_get('normal',fl); lt=np.empty(len(me.polygons),int); me.polygons.foreach_get('loop_total',lt); L=np.repeat(fl.reshape(-1,3),lt,0); front=np.repeat(np.arange(len(lt))<len(F),lt); L[front]=nn[vi[front]]; me.normals_split_custom_set(L.tolist()); o=common.link(bpy.data.objects.new(k,me)); o.matrix_world=Matrix.Translation(Vector(a)+f*D+up*(at[k]*px))@B@Matrix.Scale(s,4); lamp.objects.link(o); o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
         # a dark edge behind each letter, so that the name reads before a bright sky
-        PV=z[k+'_p']/8000.; K=NT(bpy.data.materials.new('edge_'+k)); K.out(K.add('ShaderNodeMixShader',{0:N_show(K,g0),1:K.add('ShaderNodeBsdfTransparent'),2:K.add('ShaderNodeBsdfPrincipled',{'Base Color':(.030,.010,.007),'Roughness':.6})})); pm=field.mesh('edge',np.c_[PV[:,0],PV[:,1]-.5,0*PV[:,0]-.10],z[k+'_t'],[K.m],False,x=PV[:,0]/w+.5); q=common.link(bpy.data.objects.new('edge',pm)); q.matrix_world=o.matrix_world.copy(); q.visible_shadow=q.visible_diffuse=q.visible_glossy=False; lamp.objects.link(q)
+        PV=z[k+'_p']/8000.; K=NT(bpy.data.materials.new('edge_'+k)); K.out(K.add('ShaderNodeMixShader',{0:N_show(K,g0),1:K.add('ShaderNodeBsdfTransparent'),2:K.add('ShaderNodeEmission',{0:(.022,.010,.006,1),1:1.})})); pm=field.mesh('edge',np.c_[PV[:,0],PV[:,1]-.5,0*PV[:,0]-.012],z[k+'_t'],[K.m],False,x=PV[:,0]/w+.5); q=common.link(bpy.data.objects.new('edge',pm)); q.matrix_world=o.matrix_world.copy(); q.visible_shadow=q.visible_diffuse=q.visible_glossy=False; lamp.objects.link(q)
     def light(e,c,off,size): l=common.light('AREA',e,c,tuple(Vector(a)+f*D+rt*off[0]+up*off[1]-f*off[2]),tuple(Vector(a)+f*D+up*.5),size); l.light_linking.receiver_collection=lamp; return l
-    light(60,(1,.84,.60),(-2.6,1.6,1.4),.8); light(26,(1,.93,.82),(1.2,2.6,2.2),1.8); light(14,(.62,.76,1.),(2.8,-.6,1.2),1.2)
+    light(78,(1,.86,.62),(-2.6,1.6,1.4),.6); light(26,(1,.93,.82),(1.2,2.6,2.2),1.8); light(11,(1.,.66,.34),(2.8,-.4,1.0),1.6)
 def N_show(K,g0):
     X=K.attr('x').outputs['Fac']; nz=K.noise(K.add('ShaderNodeTexCoord').outputs[3],2.2,6,.65); return K.rng(K.math('SUBTRACT',g0*1.35,K.math('ADD',X,K.math('MULTIPLY',nz,.10))),-.06,.16,0,1,True)
 def draw(t,w,spp,out,seed,strands=1.):
@@ -155,6 +201,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     if has('rider'): rider(air,t); air.veil(list(bpy.data.materials))
     air.world(); flag(air,t)
     if has('wall'): wall(air)
+    p=np.array([POLE[0],POLE[1],TOPZ+1.15]); l=common.light('AREA',210,(1,.84,.62),tuple(p+[2.2,3.4,1.9]),tuple(p),.7); l.data.spread=math.radians(38); l.visible_glossy=False      # a little more morning on him alone
     ground(air); field.fort(air,FORT,200.,1.15)
     busy=host(air,t) if has('host') else []
     r=np.random.default_rng(9); P=[]
@@ -163,6 +210,6 @@ def draw(t,w,spp,out,seed,strands=1.):
         if abs(x-float(way(y)))>12+.03*-y and (y<-105 or abs(x)>52+.2*-y) and math.hypot(x-FORT[0],y-FORT[1])>150 and all(math.hypot(x-q[0],y-q[1])>5+q[2] for q in busy): P.append((x,y,float(land(x,y)),r.choice([.8,1.,1.3,1.6,2.])*r.uniform(.85,1.15)))
     field.trees(air,P)
     field.wisps(air,[(-20,-210,-4.5,420,12,.45),(10,-330,-5,620,18,.6),(-60,-470,-4,900,30,.65)],t)
-    common.light('SUN',5.6,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
+    common.light('SUN',7.6,(1,.69,.38),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
     dist=np.linalg.norm(a-np.array([POLE[0]-1.5,POLE[1],TOPZ+HIGH-1.3])); D=3.0; focus=a+d*max(3.,dist); field.finish(a,a+d*10,ln,11. if t<44.2 else 0,focus,w,spp,out,seed,float(os.environ.get('EXPO',-.05)),'AgX - High Contrast',clamp=12.)
 if __name__=='__main__': make() if sys.argv[1:]==['make'] else field.film(draw)
