@@ -1,5 +1,7 @@
 # Steam: how to help the owner (31 December 2026)
 
+**31 December 2026: THE OWNER REFUSED trailer-45s.mp4. Do not upload it. The new plan is docs/next-work-29-trailer.md.**
+
 The thread "Heroes, film, and report" on the second account leads this too. The owner: "including readying STEAM acc n files n all now in other acc". Go through `START-HERE.txt` with the owner, **one step at a time, in plain words**, and wait until each is done.
 
 ## Where every file is (each one checked, the same as in the ZIP the owner has)

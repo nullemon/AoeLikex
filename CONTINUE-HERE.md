@@ -1,5 +1,7 @@
 # CONTINUE HERE
 
+**31 December 2026: THE OWNER REFUSED trailer-45s.mp4. Do not upload it. The new plan is docs/next-work-29-trailer.md.**
+
 **For the owner:** when this chat stops or the credits run out, open a new chat with this repository and write:
 
 > Read CONTINUE-HERE.md on branch claude/wizardly-curie-rkbddg and go on exactly where it stopped.
