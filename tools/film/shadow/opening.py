@@ -33,17 +33,16 @@ def picture(k,w,spp,path):
     elif t<CUT['D']:       # the riders charge at spears and elephants before the fort
         a=t-CUT['C']; u=a/3.4; fl(-.05+.12*u,.80,.86,34,t)
         prop('fort',1.66,G,.12,1.70); prop('tree1',-1.22,G,.10,.92,tilt=wob(.006,.4)); prop('moon',.30,.93,.07,.24,tilt=.12*t); [prop('bird',-.75+.30*i+.12*a+.05*(i%2),1.06+.05*math.sin(i*2.2)-.05*i,.03,.085,tilt=.10*math.sin(t*9+i)) for i in range(3)]
-        rel=(.80,2.40); near=lambda q:min(rel,key=lambda r:abs(q-r-.15)); xe=lambda q:-1.02+.075*q; sh=lambda q:shot(q-near(q))
+        rel=(.60,2.20); near=lambda q:min(rel,key=lambda r:abs(q-r-.15)); xe=lambda q:-1.10+.065*q; sh=lambda q:shot(q-near(q))
         goes('elephant_red',xe(a),K,.040,ph=.2,size=1.04,shoot=sh(a))
-        men=[(-.31,.026,.10)]
-        for i,(x,y,d) in enumerate(men): figure('archer_red',x,K,y,'attack',min(6.,shot(a-near(a-d)-d)),1.10)
-        for i in range(2):      # the spears: they stand, and thrust when the riders are there
-            x=-.05+.21*i; q=(a-2.25-.15*(1-i))/.95; figure('spear_red',x,K,.018+.004*i,'attack',7*min(1,max(0.,q)),1.10)
-        for r_ in rel:
-            flies(bow_at('elephant_red',xe(r_),K,'walk',.2+xe(r_)/round_('elephant_red','walk',1.04),1.04,'a_'),a-r_,1.75)
-            for x,y,d in men: flies(bow_at('archer_red',x,K,'attack',2.,1.10),a-r_-d,1.55+.1*d,up=.20)
-        v=.66
-        for i,(x,y,p) in enumerate(((2.52,.022,.0),(3.24,.034,.42))): goes('horse_blue',x-v*a,K,y,ph=p,size=1.0,flip=True)
+        figure('archer_red',-.44,K,.026,'attack',kf(a,[(0,.6),(.75,2.),(2.5,2.),(3.2,.0)]),1.10)      # he draws, holds, and sinks the bow when the riders turn away
+        for i in range(2): figure('spear_red',-.20+.21*i,K,.018+.004*i,'attack',.35*(1-math.cos(5.2*a+i*1.3)),1.10)      # the spears stand levelled
+        for r_ in rel:      # the arrows go high over all heads, out of the picture
+            u_=a-r_
+            if 0<u_<.8: x0,z0,_=bow_at('elephant_red',xe(r_),K,'walk',.2+xe(r_)/round_('elephant_red','walk',1.04),1.04,'a_'); q=u_/.95; prop('arrow',x0+2.6*q,z0+.90*q-.50*q*q,.020,.17,tilt=-math.atan2(.90-q,2.6))
+        v=.62; h=.22         # the riders gallop up, turn on their sticks before the spears, as puppets do, and gallop away; nobody is touched
+        for y,X0,T,p,g in ((.022,.64,1.42,.0,1.0),(.036,.74,2.52,.42,.96)):
+            c=a-T; far=abs(c)-h/2 if abs(c)>h else c*c/(2*h); e=figure('horse_blue',X0+v*far,K,y,'walk',p+math.copysign(v*far,c)/round_('horse_blue','walk',g),g); f=math.sin(math.pi/2*max(-1,min(1,c/h))); e.scale.x=f if abs(f)>.07 else math.copysign(.07,f or 1)
         prop('reeds1',-.74,.36,.30,.28,tilt=wob(.03,.5)); prop('reeds2',.76,.36,.30,.26,tilt=wob(.03,.45,2))
         camera((-.02+.06*u,-2.36-.06*u,.70),(-.02+.06*u,0,.715),41)
     elif t<CUT['E']:       # the name
