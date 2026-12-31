@@ -38,4 +38,4 @@ All are 1920x1080, 24 pictures a second, with the camera, light and seed of the 
 | 2, the stone elephant | `2_stone_elephant.mp4` | 168 | 44 MB | 0.995 / 0.998 | done; no picture fits a neighbour better |
 | 4, the arrow | `4_arrow.mp4` | 144 (the last 20 black, as in the small film) | 32 MB | 0.993 / 1.000 | done; no picture fits a neighbour better |
 | 5, riders out of the mist | | | | | being drawn; the small calm film is on the branch now, so it will be compared too |
-| 1, the elephant's foot | | | | | script and small film found; follows after film 5, only the part the trailer uses |
+| 1, the elephant's foot | `1_foot.mp4` | 144; drawn are 26 to 142, before and after them the nearest picture is held, so the times stay those of the small film | 9 MB | 0.822 / 0.989 | done. **The low number is the dust you wanted gone:** before and just after the foot lands the small film is veiled, the new one is clear (skin, bells, water, reflections). From picture 80 on, where both have the same dust, likeness is 0.98 to 0.99. Walk, foot, camera and light are the same; some flags fold a little differently. Use it only from 1.1 to 5.9 s |
