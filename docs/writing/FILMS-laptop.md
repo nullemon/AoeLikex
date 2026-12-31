@@ -4,9 +4,43 @@ Made after `docs/next-work-20-films.md` and `docs/film-direction.md`. The first 
 
 I cannot hear: loudness, the order of the sounds and the beat are measured, not listened to. Please listen once to each film.
 
-## Film 2: features, second version, ROUGH CUT, corrected, 1 minute 15 seconds (`docs/trailers/features-rough.mp4`, 960x540)
+## Film 2: features, FULL HD, 1 minute 17 seconds (`docs/trailers/features.mp4`, 1920x1080, 60 pictures a second, 77 MB)
 
-**This waits for the owner's word. The first version (`features.mp4`) stays where it is until then.** Filmed in Version 115. Only the story page and the map builder are the old takes from Version 112; nothing on them has been filmed again.
+**Ready for Steam.** It takes the place of the first features film. Filmed in Version 115 plus the pictures already taken in for Version 116 (boats without flags, softer soot on hit walls). The story page and the map builder are the takes from Version 112.
+
+| Time | Shot | Words |
+|---|---|---|
+| 0:00 | War elephants meet a loose crowd | War elephants |
+| 0:03.6 | The campaign map, then Maharana Pratap, Shivaji Maharaj, Peshwa Bajirao | 69 battles, 16 legends |
+| 0:09.6 | One town through four ages | Four ages |
+| 0:17 | The guns open the wall, the men storm the gap | Cannon that break walls |
+| 0:25 | Wedge to ring, the horsemen come | From wedge to ring |
+| 0:32.5 | Storm over the town | Monsoon |
+| 0:37.5 | The story page | Then the true story |
+| 0:43 | The map builder | Draw your own maps |
+| 0:47.5 | The drawn land becomes a living town | And play them |
+| 0:54.7 | The enemy marches out of its gate | The enemy builds too |
+| 0:59 | Boats; one breaks | War on the rivers |
+| 1:04.8 | The hall burns and falls | Fire and ruins |
+| 1:12 | The name | |
+
+### The six points of the main thread
+1. **"Coming soon": gone.** The eight legends that cannot be played yet are left out of the picture of the map; the sixteen that can be played stand where they stand in the game.
+2. **Charge: loosened.** 150 men instead of about 260, in companies with gaps, sword and spear, one in four falls back or turns. **The elephants have the game's own speed, blow and pause now.** The enemies are weak (4 life). About 30 fall.
+3. **Hall:** elephants and men draw back two seconds before it falls. Nobody stands in fire.
+4. **Storm:** heavier rain that is seen, two strong flashes (light only, stronger than in the game), fewer people. They move two and a half times as fast as they walk; the game has no running figure for villagers, so close up it is still a quick walk.
+5. **Drawn map to town:** a soft change of two seconds over the same river and hill.
+6. **Boats:** filmed with the new pictures, no flag anywhere. The rivghurab still has its post and is left out.
+
+### The twelve questions
+Measured: 76.6 s, -16.9 LUFS, peak -3.2 dB, sides -6 dB, no standstill, no black, nowhere nearly silent. All 16 sheets looked at.
+1 yes. 2 none near a fight. 3 no flags on boats, no rings; pointer and panel only in the map builder. 4 fire only on the fallen hall with its wooden floors. 5 the charge and the ring about 1/7; wall, hall and storm 1/8 to 1/10. 6 nobody goes through walls, houses, guns or boats; at the gap the men stand close, as in a storm. 7 sounds ring on over the cuts (measured, not heard). 8 yes, `banners`. 9 yes. 10 see above. 11 the story page, five seconds of small letters: the quiet place of the film. 12 charge, wall, ring and hall yes; map and story page less.
+
+---
+
+## Before that: features, second version, ROUGH CUT (`docs/trailers/features-rough.mp4`, 960x540)
+
+Filmed in Version 115. Only the story page and the map builder are the old takes from Version 112; nothing on them has been filmed again.
 
 ### Corrected after the owner's first look
 The owner saw people and elephants coming out of the wall beside the gate, asked for other faults of the same kind, and thought that the age change looked old. All shots were looked at again at full size.
