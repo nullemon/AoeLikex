@@ -58,7 +58,7 @@ SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.66,
 WALL=5.3      # how far behind the shields the near face of the wall stands
 def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
 def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3+1)
-BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,2.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
+BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,1.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
 def wallmat():
     M=np.eye(4); M[:2,0]=V; M[:2,1]=-U; M[:2,3]=-U*WALL; return M      # x along the wall, its near face looks to where ours go
 def calm(P):
@@ -71,9 +71,10 @@ def plants(cfg):
     import green; G=green.Plants(tuple(SUN),cfg,cfg['dist']); r=np.random.default_rng(14); cam=np.array([-1.2,-3.6]); on=lambda P: np.c_[P,relief(P)]
     def pts(n,rad,mid=(1.,1.5)): a=r.uniform(0,6.283,n); d=rad*np.sqrt(r.random(n)); return np.c_[mid[0]+d*np.cos(a),mid[1]+d*np.sin(a)]
     wall=lambda P: np.abs(P@U+WALL+.55)<.75      # not through the standing wall
+    lie=np.array([s.shield_at(40.)[:2,3] for s in men_().values() if s.drop]); off_=lambda P: np.linalg.norm(P[:,None]-lie[None],axis=2).min(1)>.36      # no grass grows through a fallen shield
     P=pts(26000,17); a,b=P@U,P@V; gp=(b>-2.6)&(b<3.0); k=(calm(P)>.35)&~(wall(P)&~gp)&(np.linalg.norm(P-cam,axis=1)>1.5)&(green.patch(P,3,.55)+r.uniform(-.15,.15,len(P))>.50); green.scatter(G.tall,on(P[k]),r.uniform(.55,1.25,k.sum()),1)
     P=pts(30000,46); k=(np.hypot(P[:,0]-1,P[:,1]-1.5)>16)&(green.patch(P,4,.35)>.40); green.scatter(G.tall,on(P[k]),r.uniform(1.2,2.1,k.sum()),2)
-    P=pts(30000,10,(0.,.5)); q=green.patch(P,6,.7)+.35*calm(P); k=(q+r.uniform(-.25,.25,len(P))>.40)&~wall(P)&(np.linalg.norm(P-cam,axis=1)>1.2); green.scatter(G.trod+G.trod+G.short[:1],on(P[k]),r.uniform(.65,1.45,k.sum())*(.75+.5*q[k]),3,.2); P=pts(15000,13); k=(calm(P)>.08)&(green.patch(P,7,.8)>.42)&~wall(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
+    P=pts(30000,10,(0.,.5)); q=green.patch(P,6,.7)+.35*calm(P); k=(q+r.uniform(-.25,.25,len(P))>.40)&~wall(P)&off_(P)&(np.linalg.norm(P-cam,axis=1)>1.2); green.scatter(G.trod+G.trod+G.short[:1],on(P[k]),r.uniform(.65,1.45,k.sum())*(.75+.5*q[k]),3,.2); P=pts(15000,13); k=(calm(P)>.08)&(green.patch(P,7,.8)>.42)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
     P=np.array([U*q+V*w for q,w in ((-4.0,4.6),(-3.6,6.3),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
     T=lambda L: on(np.array([U*q+V*w for q,w in L],float)); green.scatter(G.neem,T([(1.,19.),(3.5,24.),(-27,-7),(-34,5),(11.,27.)]),[.85,1.05,1.,1.15,1.1],6,.03); green.scatter(G.babul,T([(-2.8,16.),(6.,18.),(-22,2.5),(-30,-14),(9,34),(-26,9)]),[.8,.9,.95,1.1,1.2,1.],7,.04); green.scatter(G.palm,T([(5.,30.),(6.6,31.5),(3.6,33.),(-40,-2),(-41.5,.5)]),[1.,1.12,.9,1.05,1.2],8,.03)
 def straps(s,O):
@@ -88,7 +89,7 @@ def props(s,wood):
     import kit; O=straps(s,kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9'))); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
 def build(strands=1.):
     import ruin, shoot, actor, day, world, kit
-    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-10.,30.,8.6,gap,st,slits=[(-5.2,3.6),(5.6,3.5),(8.,3.6)])
+    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-10.,30.,8.6,gap,st)
     # behind the gap the dust hangs in the sun: from there the light comes towards us
     back=-U*(WALL+7.); a=common.light('AREA',1900,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
     b_=common.light('AREA',120,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
