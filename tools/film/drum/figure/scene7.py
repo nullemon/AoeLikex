@@ -19,8 +19,8 @@ def q_(t,keys):
     return keys[-1][1]
 # q: 1 = arms high, 0 = on the skin. His right arm goes higher and farther back and leads; the left follows and is lower
 def lift(t,S):
-    if S=='R': return q_(t,[(28.4,.80,''),(29.58,1.,'s'),(29.63,1.,'s'),(T0,0.,'h'),(T0+.17,.135,'r'),(T0+.62,.10,'s'),(T0+1.5,.20,'s')])
-    return q_(t,[(28.4,.62,''),(29.64,.93,'s'),(29.665,.93,'s'),(T0,0.,'h'),(T0+.15,.095,'r'),(T0+.62,.065,'s'),(T0+1.5,.13,'s')])
+    if S=='R': return q_(t,[(28.4,.80,''),(29.58,1.,'s'),(29.63,1.,'s'),(T0,0.,'h'),(T0+.028,0.,''),(T0+.17,.135,'r'),(T0+.62,.10,'s'),(T0+1.5,.20,'s')])
+    return q_(t,[(28.4,.62,''),(29.64,.93,'s'),(29.665,.93,'s'),(T0,0.,'h'),(T0+.028,0.,''),(T0+.15,.095,'r'),(T0+.62,.065,'s'),(T0+1.5,.13,'s')])
 def hand(q,S):
     """where fist and stick are: the fist runs on a wide bow before him; the stick hangs behind and whips over at the end"""
     s=1 if S=='L' else -1; th=math.radians(-17+q**.80*(158 if S=='R' else 138)); d=np.array([-s*(.17+(.22 if S=='R' else .02)*q),-math.cos(th),math.sin(th)]); d/=np.linalg.norm(d); hit=np.array(d_pose.skinpt(S,-s*.05,.06))+NRM*(RB-DEEP*FAC)
@@ -40,7 +40,7 @@ def dent(t,S):
     return max(0,RB-h)/FAC if t<=T0 else (max(ring(t,T0,DEEP),(RB-h)/FAC) if h<RB+.02 else ring(t,T0,DEEP))
 def camera(t):
     """low over the rim, near; slowly in; it gives a little with the blow"""
-    q=(t-28.5)/2.8; f=ease((t-29.75)/.42); a=np.array([-.30+.05*q,-1.50+.12*q,1.010+.004*q]); b=np.array([.015,-.10,1.322+.010*q-.034*f]); return a,b,29.
+    q=(t-28.5)/2.8; f=ease((t-29.75)/.42); a=np.array([-.30+.05*q,-1.50+.12*q,1.010+.004*q]); b=np.array([.015,-.10,1.296+.010*q-.030*f]); return a,b,27.5
 def draw(t,w,spp,out,seed,strands=1.):
     common.reset(); strong.on(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['hair']['lash']=.000012; C['waist']=os.path.join(_h,'waist7.npz'); C['sweat']=520; C['iris']=(.026,.011,.0045); a,b,ln=camera(t)
     for k,v in (('left',.55),('right',.55)): C['shape']['targets']['expression/units/caucasian/eyebrows-%s-down'%k]=v      # his brows are drawn down with the strain
@@ -48,8 +48,8 @@ def draw(t,w,spp,out,seed,strands=1.):
     I=drummer.build(C,st,gaze=tuple(gz),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))
     day.open_bowl(); day.wet(1.,.20); day.eyes(); 
     if strands: day.drops(2600)
-    day.morning(t,SUN,CFG,16.5,(1,.74,.45),False); ranks.place(t); [day.leap(t,T0-.005,S,9000,s,1.15) for S,s in (('R',1),('L',2))]
+    day.morning(t,SUN,CFG,16.5,(1,.74,.45),False); ranks.place(t); [day.leap(t,T0-.005,S,17000,s,1.35) for S,s in (('R',1),('L',2))]
     day.glint(a+np.array([-.42,.05,.34]),170,.055); e=np.array(I['eye']); common.light('AREA',14,(1,.86,.70),tuple(E0+[1.5,-1.7,-.25]),tuple(E0),1.2).visible_glossy=False
     day.finish(a,b,ln,1.5,e+[-.02,-.03,0],w,spp,out,seed,-.22,'AgX - High Contrast'); return I
 def speed(t): return float(np.linalg.norm(head(t+.25/24,'R')-head(t-.25/24,'R'))/(.5/24))
-if __name__=='__main__': day.film(draw,speed,14,.7)
+if __name__=='__main__': day.film(draw,speed,14,.7,.1)      # the shutter opens just before the moment of the picture: so 720 shows the sticks on the skin
