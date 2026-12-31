@@ -1,16 +1,17 @@
 """The maker's sign, style "dancing sand": sand on the skin of a war drum. 6 seconds, 144 pictures, 24 a second; every place of every grain is a formula of time, so any picture can be drawn alone.
   python sand.py draw <first> <last> <folder> [width 1280] [samples 24] [step]    the pictures in Cycles; a picture that exists is kept
-  python sand.py join <folder> <picture 0 of scene 1> <out folder>                 behind the drum comes the still of scene 1, over which the camera sinks; the last picture is that still
+  python sand.py join <folder> <picture of scene 1, or -> <out folder>             what stands behind the drum: that picture, into which the film melts, or the night
   python sand.py sound <the wav of sound.py> <out.wav>                              adds the soft tap and the patter of the grains
 0.2 s a soft tap: the grains hop to the nearest still line of the skin (rings). 2.0 s a blow: they leap and land as a sixteenfold sound figure (Bessel functions, a round skin) with the name in it. 4.0 s the great blow: all fly up, the camera sinks to the side.
-Lengths: the radius of the drum is 1. FIT is the camera of scene 1 seen from this drum, fitted to the rim in its picture -12 (mean error 5 pixels of 1920)."""
+Lengths: the radius of the drum is 1.
+THE END IS EASY TO CHANGE: END is the last camera (el: angle above the skin, d: distance, yaw/pit/rol: turned aside, up, tilted). Only pictures 95 to 143 depend on it. With a picture of scene 1 for `join` the film melts into it; END must then be fitted to the rim of the drum in that picture. With - in its place it ends on our one drum before the night."""
 import sys,os,math,time,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); FPS=24; NAME=(('KANG',.205,.150),('WAY',.205,-.115),('GAMES',.115,-.315)); BLOW=(.2,2.,4.); G=5.; RG=.0027; N=140000
-FIT=dict(el=.16405653,d=2.6549155,yaw=-.001566,pit=.0980263,rol=-.1359143); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.); LENS=42
+END=dict(el=.205,d=2.86,yaw=0.,pit=.092,rol=0.); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.); LENS=42
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(np.clip(x,0,1))
 # ---- the camera: one move, it creeps nearer and then sinks
 def cam(t):
-    a=ease((t-3.95)/1.85); p={k:TOP[k]*(1-a)+FIT[k]*a for k in TOP}; p['d']-=.30*min(1,t/4.4)*(1-a); el,d=p['el'],p['d']
+    a=ease((t-3.95)/1.85); p={k:TOP[k]*(1-a)+END[k]*a for k in TOP}; p['d']-=.30*min(1,t/4.4)*(1-a); el,d=p['el'],p['d']
     C=np.array([0,-math.cos(el)*d,math.sin(el)*d]); f=-C/d; r=np.array([1.,0,0]); u=np.cross(r,f); y,q,o=p['yaw'],p['pit'],p['rol']
     f1=f*math.cos(y)+r*math.sin(y); r1=np.cross(f1,u); f2=f1*math.cos(q)+u*math.sin(q); u2=np.cross(r1,f2); r3=r1*math.cos(o)+u2*math.sin(o); return C,r3,np.cross(r3,f2),f2
 # ---- the skin
@@ -60,7 +61,7 @@ class Sand:
         s.T1=.35+.75*g.random(n); s.n1=g.integers(2,5,n); s.h1=.010+.045*g.random(n)**2.2; s.d1=.035*r1+.03*g.random(n)          # the tap runs outwards
         s.h2=.05+.42*g.random(n)**2.1; s.T2=2*np.sqrt(2*s.h2/G)*.80+.10; s.d2=.02*g.random(n); s.j2=g.normal(size=(n,2))*.05*(s.h2/.2)[:,None]
         a=np.arctan2(s.C[:,1],s.C[:,0]); r=np.hypot(*s.C[:,:2].T); up=np.exp(g.normal(.35,.75,n))*1.25; o=(.25+.8*r)*(.5+g.random(n))*.95; s.w3=.55+.95*g.random(n)**2; s.v3=np.c_[np.cos(a)*o+g.normal(size=n)*s.w3,np.sin(a)*o+g.normal(size=n)*s.w3,np.clip(up,.3,9.5)]; s.k3=.9+1.4*g.random(n); s.d3=.05*r*g.random(n)
-        s.life=.32+1.55*g.random(n)**2.6; s.size=RG*np.exp(g.normal(0,.20,n)); s.tone=g.random(n); s.ph=g.random(n)*6.28
+        s.life=.32+2.0*g.random(n)**2.6; s.size=RG*np.exp(g.normal(0,.20,n)); s.tone=g.random(n); s.ph=g.random(n)*6.28
     def at(s,t):
         """places at the time t, and how much each grain glows"""
         P=s.A.copy(); hot=np.zeros(N); d=t-BLOW[0]-s.d1
@@ -98,8 +99,8 @@ def draw(a,b,out,W=1280,spp=24,step=1):
     # hide: cloudy, with stretched fibres, small pores and a few veins; darker where the sticks fall
     h=NT('hide'); big=h.noise(2.3,9,.60,(1,1.35,1)); fine=h.noise(15,9,.74,(1,1.5,1)); pore=h.noise(170,3,.6); mixf=h.math('ADD',h.math('MULTIPLY',big,.62),h.math('MULTIPLY',fine,.38)); c=h.ramp(mixf,[(.36,(.060,.021,.010)),(.66,(.30,.130,.058)),(.46,(.125,.049,.022)),(.56,(.205,.085,.037))])
     ge=h.add('ShaderNodeTexGradient',{'Vector':h.add('ShaderNodeTexCoord').outputs[3]},gradient_type='SPHERICAL').outputs[1]; worn=h.ramp(h.math('ADD',ge,h.math('MULTIPLY',big,.35)),[(.72,(1,1,1)),(1.,(.62,.55,.52))]); c=h.add('ShaderNodeMixRGB',{0:1.,1:c,2:worn},blend_type='MULTIPLY').outputs[0]
-    ve=h.add('ShaderNodeTexVoronoi',{'Vector':h.add('ShaderNodeMixRGB',{0:.16,1:h.add('ShaderNodeTexCoord').outputs[3],2:h.add('ShaderNodeTexNoise',{'Scale':4.}).outputs[1]}).outputs[0],'Scale':2.3},feature='DISTANCE_TO_EDGE').outputs[0]; c=h.add('ShaderNodeMixRGB',{0:.45,1:c,2:h.ramp(ve,[(0,(.45,.38,.36)),(.012,(1,1,1))])},blend_type='MULTIPLY').outputs[0]
-    pale=h.add('ShaderNodeValue'); lit=h.add('ShaderNodeMixRGB',{0:pale.outputs[0],1:c,2:h.ramp(mixf,[(.34,(.36,.205,.105)),(.68,(.74,.50,.28))])}).outputs[0]
+    ve=h.add('ShaderNodeTexVoronoi',{'Vector':h.add('ShaderNodeMixRGB',{0:.16,1:h.add('ShaderNodeTexCoord').outputs[3],2:h.add('ShaderNodeTexNoise',{'Scale':4.}).outputs[1]}).outputs[0],'Scale':2.3},feature='DISTANCE_TO_EDGE').outputs[0]; veins=h.ramp(ve,[(0,(.45,.38,.36)),(.012,(1,1,1))]); marks=lambda x,k: h.add('ShaderNodeMixRGB',{0:k,1:h.add('ShaderNodeMixRGB',{0:1.,1:x,2:worn},blend_type='MULTIPLY').outputs[0],2:veins},blend_type='MULTIPLY').outputs[0]; c=h.add('ShaderNodeMixRGB',{0:.45,1:c,2:veins},blend_type='MULTIPLY').outputs[0]
+    pale=h.add('ShaderNodeValue'); lit=h.add('ShaderNodeMixRGB',{0:pale.outputs[0],1:c,2:marks(h.ramp(mixf,[(.34,(.27,.145,.072)),(.66,(.72,.48,.27))]),.6)}).outputs[0]
     bu=h.add('ShaderNodeBump',{'Height':h.math('ADD',h.math('MULTIPLY',fine,1.),h.math('MULTIPLY',pore,.22)),'Strength':.5,'Distance':.010}).outputs[0]; h.to(Base_Color=lit,Roughness=.56,Normal=bu)
     ro=NT('rope'); rc=ro.noise(26,5,.7); ro.to(Base_Color=ro.ramp(rc,[(.3,(.20,.115,.05)),(.7,(.50,.34,.17))]),Roughness=.85,Normal=ro.add('ShaderNodeBump',{'Height':ro.noise(120,3),'Strength':.5,'Distance':.006}).outputs[0])
     wo=NT('wood'); wo.to(Base_Color=wo.ramp(wo.noise(6,7,.65,(6,6,.5)),[(.3,(.020,.008,.005)),(.7,(.11,.036,.016))]),Roughness=.5)
@@ -146,7 +147,7 @@ def draw(a,b,out,W=1280,spp=24,step=1):
         c.dof.aperture_fstop=.55*(1-q)+.42*q; sc.frame_set(i); sc.render.filepath=o+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',i,round(time.time()-t0,1),flush=True)
 def join(src,still,out):
     from PIL import Image,ImageDraw,ImageFilter; from scipy.ndimage import map_coordinates; from scipy.spatial import ConvexHull
-    os.makedirs(out,exist_ok=True); S0=Image.open(still).convert('RGB'); CE,rE,uE,fE=cam(143/FPS); F=LENS/36; D=6.5      # the still stands as a wide picture behind the drum, square to the last camera
+    os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE=cam(143/FPS); F=LENS/36; D=6.5      # the still stands as a wide picture behind the drum, square to the last camera
     A=np.linspace(0,2*math.pi,240,endpoint=False); ring=lambda R,z: np.c_[R*np.cos(A),R*np.sin(A),0*A+z]
     def shape(c,w,h,X,low=False):      # where the drum stands in the picture
         C,r,u,f=c; q=X-C; z=q@f; q=q[z>.05]; z=z[z>.05]; p=np.c_[w/2+w*F*(q@r)/z,h/2-w*F*(q@u)/z]; p=p[ConvexHull(p).vertices]; p=np.r_[p,p+[0,2*h]] if low else p; p=p[ConvexHull(p).vertices]*4; m=Image.new('L',(w*4,h*4),0); ImageDraw.Draw(m).polygon([tuple(x) for x in p],fill=255); return m.resize((w,h),Image.LANCZOS)
@@ -155,6 +156,8 @@ def join(src,still,out):
         p=os.path.join(src,'%04d.png'%i)
         if not os.path.exists(p): continue
         I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f=c; a=float(ease((i/FPS-5.10)/.55)); J=I
+        if S0 is None:
+            y=-(np.arange(h)+.5-h/2)/(w*F); up=f[2]+y*u[2]; g=np.interp(up/np.hypot(1,y),[-.02,.03,.12,.35],[0,.35,1,.75])*float(ease((i/FPS-4.5)/.9)); bg=np.repeat((g[:,None]*np.array([.060,.074,.108]))[:,None],w,1); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/500)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m)); Image.fromarray((np.clip(J+(np.random.default_rng(i).random(J.shape)-.5)/255,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i)); continue
         if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.03,-.01),True).filter(ImageFilter.GaussianBlur(w/320)),float)/255; edge=np.clip(np.minimum(np.arange(w),np.arange(w)[::-1])/(.10*w),0,1); B=S*(1-own[...,None])*edge[None,:,None]      # without its own near drum
         if a>0:
             x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*F+w/2-.5; py=-(X@uE)/D*w*F+h/2-.5
