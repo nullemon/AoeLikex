@@ -382,8 +382,9 @@ export class UI {
   // On a computer the goals are short by themselves: the title, the first line and whatever is in danger. All of them stand there for a moment when the battle begins and when one of them is new, while the mouse rests on them, and for as long as the player has opened them with the arrow.
   openGoals(g) {
     const now = performance.now(), words = (g.mission ? g.mission.tasks(g).map((t) => (t.count ? '' : t.text || t)) : this.app.tidings.goal(g).lines).map((t) => String(t).replace(/[\d:%]+/g, '')).join('|');
-    if (this.asked?.g !== g) this.asked = { g, words, till: now + 14000, next: 0 };
-    else if (this.asked.words !== words && now > this.asked.next) { this.asked.words = words; this.asked.till = now + 7000; this.asked.next = now + 25000; }
+    if (this.asked?.g !== g) this.asked = { g, words, till: now + 40000, soon: now + 14000, next: 0 }; // open for 40 seconds, or until the first deed: something is chosen
+    else if (this.asked.words !== words && now > this.asked.next) { this.asked.words = words; this.asked.till = Math.max(this.asked.till, now + 7000); this.asked.next = now + 25000; }
+    if (this.asked.soon && this.app.view.selected.size) { this.asked.till = Math.max(now, this.asked.soon); this.asked.soon = 0; }
     return this.pinned || this.over || now < this.asked.till;
   }
   foldGoals(on = !this.brief) { this.brief = on; if (!small()) { this.pinned = !on; this.over = false; if (this.asked) this.asked.till = 0; } this.dirty = true; if (!small()) try { localStorage.setItem(GOALS, on ? 'hidden' : 'shown'); } catch (e) { /* storage unavailable */ } }
