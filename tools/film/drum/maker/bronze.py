@@ -2,7 +2,9 @@
 at the blow of 4.0 s it shivers, the camera tilts down over its rim, and there is the drum of scene 1.      6 seconds, 24 pictures a second. Needs bpy numpy scipy pillow shapely.
     python bronze.py relief <work>                                          once: the relief (heights, depths) and the letters, about a minute
     python bronze.py draw <work> <first> <last> <width> <samples> [step]    the shield on clear film; GREY=1: only movement
-    python bronze.py join <work> <picture -12 of scene 1> <width>           shield + night + the drum -> <work>/film/0000.png ... 0143.png"""
+    python bronze.py drum <work> <width> <samples>                          our own single great drum -> <work>/drum.png, the end picture until scene 1 has its new one
+    python bronze.py join <work> <end picture> <width>                      shield + night + end picture -> <work>/film/0000.png ... 0143.png
+THE END IS EASY TO CHANGE: give `join` any other picture (picture 0 of scene 1); nothing else is drawn again, it takes two minutes."""
 import sys,os,math,time
 import numpy as np
 _h=os.path.dirname(os.path.abspath(__file__)); TAU=2*math.pi; SPAN=2.1; FPS=24
@@ -97,22 +99,22 @@ def build(work,grey=False):
     m,n,b=material('bronze'); nd=n.nodes; lk=n.links.new
     tc=nd.new('ShaderNodeTexCoord'); mp=nd.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(.5,.5,0); mp.inputs['Scale'].default_value=(1/SPAN,1/SPAN,1); lk(tc.outputs['Object'],mp.inputs[0])
     def img(f):
-        i=nd.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(work+'/'+f); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; i.extension='EXTEND'; lk(mp.outputs[0],i.inputs[0]); return i
-    def noise(s,d=6,r=.6): x=nd.new('ShaderNodeTexNoise'); x.inputs['Scale'].default_value=s; x.inputs['Detail'].default_value=d; x.inputs['Roughness'].default_value=r; lk(tc.outputs['Object'],x.inputs['Vector']); return x.outputs[0]
+        i=nd.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(work+'/'+f); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Linear'; i.extension='EXTEND'; lk(mp.outputs[0],i.inputs[0]); return i
+    def noise(s,d=3,r=.6): x=nd.new('ShaderNodeTexNoise'); x.inputs['Scale'].default_value=s; x.inputs['Detail'].default_value=d; x.inputs['Roughness'].default_value=r; lk(tc.outputs['Object'],x.inputs['Vector']); return x.outputs[0]
     def ramp(src,*st):
         x=nd.new('ShaderNodeValToRGB'); e=x.color_ramp.elements
         while len(e)<len(st): e.new(.5)
         for q,(p,c) in zip(e,st): q.position=p; q.color=(*c,1) if len(c)==3 else c
         lk(src,x.inputs[0]); return x.outputs[0]
     def math_(op,a,b_): x=nd.new('ShaderNodeMath'); x.operation=op; [lk(v,x.inputs[i]) if hasattr(v,'links') else setattr(x.inputs[i],'default_value',v) for i,v in enumerate((a,b_))]; return x.outputs[0]
-    dep=img('m.png').outputs[0]; worn=math_('ADD',dep,math_('MULTIPLY',math_('SUBTRACT',noise(9),.5),.42)); worn=math_('ADD',worn,math_('MULTIPLY',math_('SUBTRACT',noise(70,4),.5),.16))
+    dep=img('m.png').outputs[0]; worn=math_('ADD',dep,math_('MULTIPLY',math_('SUBTRACT',noise(9),.5),.42)); worn=math_('ADD',worn,math_('MULTIPLY',math_('SUBTRACT',noise(70,2),.5),.16))
     rad=nd.new('ShaderNodeVectorMath'); rad.operation='LENGTH'; lk(tc.outputs['Object'],rad.inputs[0]); field=ramp(rad.outputs['Value'],(.0,(.30,)*3),(.52,(.36,)*3),(.60,(1,)*3)); worn=math_('SUBTRACT',worn,math_('MULTIPLY',math_('SUBTRACT',1.,field),.17))
     lk(ramp(worn,(.30,(.012,.022,.018)),(.42,(.050,.040,.022)),(.54,(.25,.125,.050)),(.72,(.60,.34,.145)),(.92,(.92,.64,.33))),b.inputs['Base Color'])
     lk(ramp(worn,(.32,(.25,)*3),(.50,(1,)*3)),b.inputs['Metallic']); lk(math_('ADD',ramp(worn,(.32,(.78,)*3),(.55,(.43,)*3),(.9,(.21,)*3)),math_('MULTIPLY',math_('SUBTRACT',noise(34),.5),.22)),b.inputs['Roughness'])
-    bp=nd.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.0011; bp.inputs['Strength'].default_value=.55; lk(noise(260,5,.65),bp.inputs['Height']); lk(bp.outputs[0],b.inputs['Normal'])
+    bp=nd.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.0011; bp.inputs['Strength'].default_value=.55; lk(noise(260,2,.65),bp.inputs['Height']); lk(bp.outputs[0],b.inputs['Normal'])
     nr,na=(240,900) if grey else (1000,3000); r=np.r_[np.linspace(.0008,.6,int(nr*.4),endpoint=False),np.linspace(.6,1.0035,nr-int(nr*.4))]; a=np.arange(na)/na*TAU; RR,AA=np.meshgrid(r,a,indexing='ij'); x,y=RR*np.cos(AA),RR*np.sin(AA); z=map_coordinates(H,[(y/SPAN+.5)*N-.5,(x/SPAN+.5)*N-.5],order=1)+dome(RR); V=np.stack([x,y,z],-1).reshape(-1,3)
     back=np.stack([1.0*np.cos(a),1.0*np.sin(a),np.full(na,-.06)],1); V=np.r_[V,back]; i,j=np.meshgrid(np.arange(nr),np.arange(na),indexing='ij'); k=(j+1)%na; F=np.stack([i*na+j,(i+1)*na+j,(i+1)*na+k,i*na+k],-1).reshape(-1,4); disc=mesh('shield',V,F,m); disc.parent=hold
-    g,n,b=material('gold'); nd=n.nodes; lk=n.links.new; b.inputs['Base Color'].default_value=(1.,.64,.19,1); b.inputs['Metallic'].default_value=1; tc=nd.new('ShaderNodeTexCoord'); lk(math_('ADD',.15,math_('MULTIPLY',noise(26,5),.12)),b.inputs['Roughness']); bp=nd.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.0009; bp.inputs['Strength'].default_value=.35; lk(noise(120,3),bp.inputs['Height']); lk(bp.outputs[0],b.inputs['Normal'])
+    g,n,b=material('gold'); nd=n.nodes; lk=n.links.new; b.inputs['Base Color'].default_value=(1.,.64,.19,1); b.inputs['Metallic'].default_value=1; tc=nd.new('ShaderNodeTexCoord'); lk(math_('ADD',.15,math_('MULTIPLY',noise(26,2),.12)),b.inputs['Roughness']); bp=nd.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.0009; bp.inputs['Strength'].default_value=.35; lk(noise(120,3),bp.inputs['Height']); lk(bp.outputs[0],b.inputs['Normal'])
     Z=np.load(work+'/letters.npz'); letters=[]
     for key,wide,yy,up in (('kw',1.12,-.105,.032),('g',.56,-.315,.021)):
         V=Z[key+'_v'].astype(float); s=wide/np.ptp(V[:,0]); f=lambda P,h:(lambda X_,Y_:np.stack([X_,Y_,dome(np.hypot(X_,Y_))+h],1))(P[:,0]*s,P[:,1]*s+yy)
@@ -161,12 +163,45 @@ def pose(I,t,blur=True):
     sc.render.use_motion_blur=blur; sc.render.motion_blur_shutter=1.; sc.frame_set(1); _,_,fo,fs,_=camera(t); cam.data.dof.focus_distance=fo; cam.data.dof.aperture_fstop=fs; bits(I,t)
 def draw(work,a,b,w,spp,step=1):
     grey=bool(os.environ.get('GREY')); I=build(work,grey); sc=I['sc']; out=work+('/grey' if grey else '/raw'); os.makedirs(out,exist_ok=True); r=sc.render; r.resolution_x,r.resolution_y=w,round(w*9/16/2)*2; r.film_transparent=True; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'; r.image_settings.color_depth='16'; r.image_settings.compression=10
-    r.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=not grey; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter='FAST'; c.max_bounces=4; c.glossy_bounces=3; c.diffuse_bounces=2; c.sample_clamp_indirect=3; c.sample_clamp_direct=14; c.caustics_reflective=False; r.use_persistent_data=True; r.threads_mode='AUTO'
+    r.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=not grey; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter='FAST'; c.use_light_tree=False; c.max_bounces=4; c.glossy_bounces=3; c.diffuse_bounces=2; c.sample_clamp_indirect=3; c.sample_clamp_direct=14; c.caustics_reflective=False; r.use_persistent_data=True; r.threads_mode='AUTO'
     sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EXPO',.75))
     for i in range(a,b+1,step):
         o='%s/%04d.png'%(out,i)
         if os.path.exists(o) and not os.environ.get('AGAIN'): continue
         t0=time.time(); pose(I,i/FPS,not grey); c.seed=i; r.filepath=o+'.part.png'; import bpy; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',i,round(time.time()-t0,1),flush=True)
+def drum(work,w,spp):
+    """one great war drum, straight before us: skin drawn over a hoop, twisted rope round the rim, laced with cord"""
+    import bpy
+    from mathutils import Vector
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; col=sc.collection; rng=np.random.default_rng(2)
+    def obj(n,V,F,m):
+        me=bpy.data.meshes.new(n); me.from_pydata(np.asarray(V).tolist(),[],np.asarray(F).tolist()); me.polygons.foreach_set('use_smooth',np.ones(len(F),bool)); me.materials.append(m); o=bpy.data.objects.new(n,me); col.objects.link(o); return o
+    def grid(P,closed_u=False,closed_v=True): a,b=P.shape[:2]; i,j=np.meshgrid(np.arange(a if closed_u else a-1),np.arange(b if closed_v else b-1),indexing='ij'); q=lambda x,y:(x%a)*b+(y%b); return P.reshape(-1,3),np.stack([q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1)],-1).reshape(-1,4)
+    def mat(n,stops,rough,scale,bump,bs,stretch=(1,1,1),sub=0.):
+        m=bpy.data.materials.new(n); m.use_nodes=True; N=m.node_tree.nodes; k=m.node_tree.links.new; b=N['Principled BSDF']; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=stretch; k(tc.outputs['Object'],mp.inputs[0]); z=N.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=scale; z.inputs['Detail'].default_value=9; z.inputs['Roughness'].default_value=.62; k(mp.outputs[0],z.inputs['Vector']); c=N.new('ShaderNodeValToRGB'); e=c.color_ramp.elements
+        while len(e)<len(stops): e.new(.5)
+        for q,(p_,v) in zip(e,stops): q.position=p_; q.color=(*v,1)
+        k(z.outputs[0],c.inputs[0]); k(c.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough; b.inputs['Subsurface Weight'].default_value=sub; b.inputs['Subsurface Radius'].default_value=(.03,.012,.005); y=N.new('ShaderNodeTexNoise'); y.inputs['Scale'].default_value=bs; y.inputs['Detail'].default_value=7; k(mp.outputs[0],y.inputs['Vector']); u=N.new('ShaderNodeBump'); u.inputs['Distance'].default_value=bump; k(y.outputs[0],u.inputs['Height']); k(u.outputs[0],b.inputs['Normal']); return m,c,b
+    skin,c,b=mat('skin',((.30,(.30,.150,.065)),(.48,(.55,.33,.17)),(.66,(.72,.50,.30))),.46,2.6,.006,38,sub=.15); N=skin.node_tree.nodes; k=skin.node_tree.links.new      # darker where the sticks have struck for years
+    tc=N.new('ShaderNodeTexCoord'); L_=N.new('ShaderNodeVectorMath'); L_.operation='LENGTH'; k(tc.outputs['Object'],L_.inputs[0]); z=N.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=5; z.inputs['Detail'].default_value=8; ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; k(z.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.34; k(L_.outputs['Value'],ad.inputs[2]); w2=N.new('ShaderNodeValToRGB'); e=w2.color_ramp.elements; e[0].position=.22; e[0].color=(.42,.30,.24,1); e[1].position=.78; e[1].color=(1,1,1,1); k(ad.outputs[0],w2.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; k(c.outputs[0],mx.inputs[6]); k(w2.outputs[0],mx.inputs[7]); k(mx.outputs[2],b.inputs['Base Color'])
+    rope_,_,_=mat('rope',((.3,(.20,.115,.05)),(.7,(.58,.42,.23))),.85,30,.004,120); wood,_,_=mat('wood',((.30,(.050,.016,.008)),(.6,(.17,.060,.026)),(.75,(.26,.11,.05))),.38,3.2,.004,16,(1,1,.10))
+    a=np.linspace(0,TAU,720,endpoint=False); prof=[(r_,-.010*(1-r_**2)) for r_ in np.linspace(.001,.97,60)]+[(1.0+.035*math.sin(q),-.035+.035*math.cos(q)) for q in np.linspace(0,1.9,12)]+[(1.030,-.10),(1.022,-.17),(1.018,-.20)]
+    P=np.array([[(r_*math.cos(x),r_*math.sin(x),z_+(0 if r_<.97 else .0035*math.sin(x*61)*(z_<-.08))) for x in a] for r_,z_ in prof]); obj('skin',*grid(P),skin)
+    zz=np.linspace(-.08,-1.9,60); P=np.array([[((.985+.11*math.sin(math.pi*min(1,(-z_)/1.9)))*math.cos(x),(.985+.11*math.sin(math.pi*min(1,(-z_)/1.9)))*math.sin(x),z_) for x in a] for z_ in zz]); obj('body',*grid(P),wood)
+    def cord(path,rad,m,turns=0,strands=1,sides=9,closed=False):      # a rope: strands that wind round each other
+        path=np.asarray(path,float); d=np.roll(path,-1,0)-np.roll(path,1,0) if closed else np.gradient(path,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; up=np.array([0,0,1.]) if closed else path*[1,1,0]; n=np.cross(d,up); n/=np.linalg.norm(n,axis=1)[:,None]; bb=np.cross(d,n); f=np.linspace(0,TAU*turns,len(path),endpoint=not closed)
+        for s in range(strands):
+            g=f+TAU*s/strands; o=(rad*.52 if strands>1 else 0); c_=path+o*(np.cos(g)[:,None]*n+np.sin(g)[:,None]*bb); q=np.linspace(0,TAU,sides,endpoint=False); rr=rad*(.56 if strands>1 else 1); obj('cord',*grid(c_[:,None]+rr*(np.cos(q)[None,:,None]*n[:,None]+np.sin(q)[None,:,None]*bb[:,None]),closed),m)
+    A=np.linspace(0,TAU,2600,endpoint=False); ring=lambda R_,z_:np.c_[R_*np.cos(A),R_*np.sin(A),np.full(len(A),z_)]
+    cord(ring(1.058,-.112),.036,rope_,96,3,closed=True); cord(ring(1.045,-.186),.024,rope_,140,3,closed=True)
+    n=40
+    for i in range(n*2):
+        u=np.linspace(0,1,50); th=TAU*(i+(u if i%2 else -u)*1.+(i%2==0))/(n*2); z_=-.19-1.55*u; R_=1.03+.085*np.sin(math.pi*np.clip(-z_/1.9,0,1)); cord(np.c_[R_*np.cos(th),R_*np.sin(th),z_],.013,rope_,20,2,7)
+    W=bpy.data.worlds.new('w'); sc.world=W; W.use_nodes=True; W.node_tree.nodes['Background'].inputs[0].default_value=(.10,.16,.30,1); W.node_tree.nodes['Background'].inputs[1].default_value=.03
+    def lamp(co,at,c_,e_,sx,sy): d=bpy.data.lights.new('l','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=sx,sy; d.color=c_; d.energy=e_; o=bpy.data.objects.new('l',d); o.location=co; o.rotation_mode='QUATERNION'; o.rotation_quaternion=(Vector(at)-Vector(co)).to_track_quat('-Z','Y'); o.visible_camera=False; col.objects.link(o)
+    lamp((-3.0,-1.3,1.25),(-.1,0,0),(1,.58,.27),190,.7,1.1); lamp((2.6,1.9,.75),(.3,.2,0),(1,.42,.14),85,.6,1.0); lamp((.5,3.2,1.6),(0,0,0),(.40,.55,1),7,3,.8); lamp((-2.2,-3.2,-.4),(0,-.6,-.6),(1,.50,.20),75,.8,1.2)
+    c=bpy.data.cameras.new('c'); c.lens=LENS; c.sensor_width=36; el=math.radians(14.5); D=4.55; o=bpy.data.objects.new('c',c); o.location=(0,-D*math.cos(el),D*math.sin(el)); o.rotation_euler=(math.pi/2-el,0,0); c.shift_y=.105; c.dof.use_dof=True; c.dof.focus_distance=D-.85; c.dof.aperture_fstop=2.2; col.objects.link(o); sc.camera=o
+    r=sc.render; r.engine='CYCLES'; r.resolution_x,r.resolution_y=w,round(w*9/16/2)*2; q=sc.cycles; q.samples=spp; q.use_denoising=True; q.denoiser='OPENIMAGEDENOISE'; q.max_bounces=5; q.sample_clamp_indirect=3; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; r.filepath=os.path.abspath(work+'/drum.png'); bpy.ops.render.render(write_still=True)
 def join(work,plate,w,only=None):
     """shield over night; the first picture of scene 1 turns into view exactly as the camera turns (a pure turn), dark at first, and stands still as the last picture"""
     from PIL import Image
@@ -190,4 +225,5 @@ if __name__=='__main__':
     k,work=sys.argv[1:3]; os.makedirs(work,exist_ok=True)
     if k=='relief': relief(work)
     if k=='draw': draw(work,*map(int,sys.argv[3:]))
+    if k=='drum': drum(work,*map(int,sys.argv[3:]))
     if k=='join': join(work,sys.argv[3],int(sys.argv[4]),[int(q) for q in sys.argv[5:]])
