@@ -8,7 +8,7 @@ After every few pictures: play them as a clip, look at the face large, mend befo
     python ranks.py                                    once, before scene 7: six spearmen, ranks.blend (112 MB) in HERO_TMP
     python scene7.py   684 751  1920 128 <folder>      44 pictures of the film, 696..739, and 12 more before and after; stroke at 720
     python scene10a.py 948 1007 1920 128 <folder>      36 pictures of the film, 960..995, and 12 more before and after; hand touches at 984, is still at 989
-- File number = picture + 1000, same command line as scene 1; PART, BLUR (most moments in one picture; 1 = off) and STRANDS as there. The same `waist1.npz` in HERO_TMP as for scene 1; if there is none, draw picture 684 alone first.
+- File number = picture + 1000, same command line as scene 1; PART, BLUR (most moments in one picture; 1 = off) and STRANDS as there. The same `waist1.npz` in HERO_TMP as for scene 1; if there is none, draw picture 948 alone first.
 - `day.py`: sky, sun, the army's spears in the haze, sweat, dust on the skins, for both. `rest_hand.npz`: how the open hand lies on the skin, solved so that the finger tips touch and do not go through.
 - The drums stand level here (in scene 1 they lean a little towards him), so that the low camera sees the skin jump. `elbow_r.npz` is only for scene 1; here the elbow is led by a direction that never lies along the arm, and cannot flip.
 - Pictures with the fast stick (712..721) are made of up to 24 moments and take correspondingly longer.
