@@ -404,12 +404,13 @@ function arrive(g, b, march) {
   for (const u of march) { const a = aims.get(u); if (a) { a.t = 0; delete a.until; } }
 }
 // The man himself: called for everybody whose order is 'form'.
+const MATES = 12; // as in js/game.js
 export function marchStep(g, u, o, dt) {
   const b = g.vyuhas && g.vyuhas.list[o.band];
   if (!b) { u.order = null; u.path = null; return; }
   if (b.amove && (u.scanT -= dt) <= 0) { // they keep their ranks until the first of them touches the enemy, then they fight as ever
-    u.scanT = 0.5; const t = g.foeFor(u), far = range(g.players[u.owner], u.def);
-    if (t && ((b.fight !== undefined && g.time - b.fight < 2) || g.dist(u, t) <= (u.def.projectile ? far : far + 2.2))) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; b.fight = g.time; return; }
+    u.scanT = 0.5; const open = !g.mission && !u.def.boat, hot = b.fight !== undefined && g.time - b.fight < (open ? 3 : 2), t = g.foeFor(u) || (open && hot && !u.firm && u.def.atk > 0 && !u.def.walls && g.findEnemyNear(u, MATES, true)) || null, far = range(g.players[u.owner], u.def); // open matches: while one of them fights the others do not stand behind him and wait
+    if (t && (hot || g.dist(u, t) <= (u.def.projectile ? far : far + 2.2))) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; b.fight = g.time; return; }
   }
   const a = aims.get(u);
   if (!a || a.band !== b.id) { g.setAnim(u, 'idle'); return; }

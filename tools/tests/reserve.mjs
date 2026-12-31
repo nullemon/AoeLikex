@@ -1,0 +1,16 @@
+// node tools/tests/reserve.mjs: open matches. The comrades of a man who is struck come to help him (MATES in js/game.js) and go back to their places; who holds his ground, lies in wait or has an order does not.
+import { Game } from '../../js/game.js'; import { freeze, thaw } from '../../js/save.js';
+let bad = 0; const ok = (yes, what) => { console.log(yes ? 'ok  ' : 'BAD ', what); if (!yes) bad++; };
+const start = () => { const g = new Game({ seed: 7, size: 188, difficulty: 'standard', place: null, age: 3 }), N = g.map.size, R = 17; let p, low = 1e9;
+  for (let y = 30; y < N - 30; y += 3) for (let x = 30; x < N - 30; x += 3) { if (g.ents.some((e) => e.kind === 'building' && Math.hypot(e.x - x, e.y - y) < 52)) continue; let c = 0; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (!g.map.passable(x + i, y + j)) c += g.byId.get(g.map.occ[g.map.idx(x + i, y + j)])?.kind === 'node' ? 1 : 50; if (c < low) { low = c; p = [x, y - 2]; } }
+  for (const e of g.ents) if (e.kind === 'node' && Math.abs(e.x - p[0]) < R + 1 && Math.abs(e.y - p[1] - 2) < R + 1) g.kill(e); return [g, p]; };
+const run = (g, s, f) => { const end = g.time + s; while (g.time < end) { g.tick(1 / 30); if (f) f(); g.events.length = 0; } };
+const row = (g, type, o, n, x, y) => Array.from({ length: n }, (_, k) => g.addUnit(type, o, x + (k % 10) * 0.7 - 3.5, y + Math.floor(k / 10) * 0.7));
+for (const gap of [7, 10]) for (const how of ['free', 'hold', 'ordered']) { const [g, p] = start(), F = row(g, 'swordsman', 0, 5, ...p), R = row(g, 'swordsman', 0, 20, p[0], p[1] + gap), E = row(g, 'swordsman', 1, 10, p[0], p[1] - 6), at = R.map((u) => [u.x, u.y]);
+  if (how === 'hold') g.cmdStance(R, true); g.cmdMove(E, p[0], p[1], true); let first = 0, came = 0; run(g, 12, () => { if (!first && F.some((u) => u.lastHit)) first = g.time; if (how === 'ordered' && first && !R[0].order && g.time - first < 0.1) g.cmdMove(R, p[0], p[1] + gap + 5, false); if (!came && R.filter((u) => u.order?.t === 'attack').length >= 10) came = g.time - first; });
+  if (how === 'free') { ok(came > 0 && came < 3, `${gap} steps behind: half of them come after ${came.toFixed(1)} s`); run(g, 25); const men = R.filter((u) => !u.dead); ok(!E.some((u) => !u.dead) && men.every((u) => Math.hypot(u.x - at[R.indexOf(u)][0], u.y - at[R.indexOf(u)][1]) < 3), `the enemy is beaten, and the ${men.length} left stand at their places again`); }
+  else if (how === 'hold') ok(!came || E.some((u) => R.some((v) => !v.dead && g.dist(v, u) < 1.5)), 'who holds his ground stays'); 
+  else { run(g, 8); ok(R.filter((u) => !u.dead).every((u) => !u.watchAt || Math.hypot(u.watchAt.y - p[1] - gap - 5, 0) < 3), 'sent somewhere: that is their place now'); } }
+{ const [g, p] = start(), F = row(g, 'swordsman', 0, 5, ...p), R = row(g, 'spearman', 0, 10, p[0], p[1] + 10), E = row(g, 'horseman', 1, 1, p[0], p[1] - 3); E[0].hp = E[0].maxHp = 1e4; g.cmdAttack(E, F[0]); run(g, 2); ok(R.some((u) => u.order?.t === 'attack' && u.watchAt), 'a rider strikes one of them: the others set out'); g.cmdMove(E, p[0] - 60, p[1] - 60, false); run(g, 40); ok(R.every((u) => !u.dead && Math.hypot(u.x - p[0], u.y - p[1] - 10) < 7), 'he rides away: nobody runs after him across the land');
+  const s = thaw(freeze(g, null) || '{}')?.game; ok(!!s, 'and it can be saved'); }
+process.exit(bad ? 1 : 0);
