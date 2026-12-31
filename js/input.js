@@ -10,7 +10,7 @@ import { fishWord } from './dockview.js';
 import { enter } from './pause.js';
 import { BUILDINGS, takes, nameOf } from './data.js';
 import { FORMS, formOf, placesAt, fresh, storm } from './orders.js';
-import { beside } from './lanes.js';
+import { beside, fieldsRound, share } from './lanes.js';
 
 const ORDER_KEYS = { r: 'roam', g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
 
@@ -37,7 +37,7 @@ export class Input {
       app.renderer.zoomBy(e.clientX - r.left, e.clientY - r.top, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0015));
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
-    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') e.preventDefault(); this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') e.preventDefault(); this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; if (e.key === 'Shift') this.replan(); });
     window.addEventListener('blur', () => { this.keys.clear(); this.shift = this.ctrl = false; this.edge = null; });
     // the pointer at the edge of the window moves the view, as in every such game
     window.addEventListener('pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; });
@@ -350,9 +350,9 @@ export class Input {
         this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
         this.app.ui.toast(`No soldiers are chosen, only the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right-click again if you want that.`, 'bad', 6000); return;
       }
-      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.owner === 0 && (ent.kind === 'unit' || (ent.type === 'farm' && ent.built)))) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
+      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.owner === 0 && (ent.kind === 'unit' || (ent.type === 'farm' && ent.built)))) ? ent : null, this.shift); // Shift: a stage more // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
-      this.app.ui.toast(blds[0].type === 'town' && blds[0].rally?.res ? 'New villagers will go to work here' : `New people from the ${blds[0].def.name} will gather here`); // on a grove, a tree, a rock or a mine they begin by themselves
+      this.app.ui.toast(blds[0].rally?.via ? `New people from the ${blds[0].def.name} will go there in ${blds[0].rally.via.length + 1} stages` : blds[0].type === 'town' && blds[0].rally?.res ? 'New villagers will go to work here' : `New people from the ${blds[0].def.name} will gather here`); // on a grove, a tree, a rock or a mine they begin by themselves
       return;
     }
     if (this.shift && !front) { if (this.queue(units, ent, wx, wy, mark)) return; } else for (const u of units) delete u.todo; // Shift: after what they are doing now
@@ -433,6 +433,7 @@ export class Input {
     this.updateGhost(this.hoverX ?? R.vw / 2, this.hoverY ?? R.vh * 0.42);
     this.app.ui.dirty = true;
   }
+  replan() { const v = this.view; if (this.game && v.placing && v.placing.type === 'farm' && this.hoverX !== undefined && !this.pointers.size) this.updateGhost(this.hoverX, this.hoverY); } // Shift has been pressed or let go
   updateGhost(px, py) {
     const pl = this.view.placing, [wx, wy] = this.app.renderer.pick(px, py);
     if (pl.plan) { this.hoverTile = [Math.floor(wx), Math.floor(wy)]; if (pl.a) pl.b = this.hoverTile; this.planLine(); return; }
@@ -440,7 +441,9 @@ export class Input {
       const walls = (di, dj) => [-2, -1, 1, 2].filter((n) => this.game.wallAt(Math.floor(wx) + di * n, Math.floor(wy) + dj * n, 0)).length, x = walls(1, 0), y = walls(0, 1);
       if (x !== y) pl.type = pl.type.slice(0, -1) + (x > y ? 'x' : 'y');
     }
-    const def = BUILDINGS[pl.type];
+    const def = BUILDINGS[pl.type], mill = this.shift && pl.type === 'farm' && this.game.map.inside(Math.floor(wx), Math.floor(wy)) ? this.game.byId.get(this.game.map.occ[this.game.map.idx(Math.floor(wx), Math.floor(wy))]) : null;
+    pl.many = mill && mill.type === 'mill' && mill.owner === 0 && !mill.dead ? fieldsRound(this.game, mill, this.ownUnits().filter((u) => u.type === 'villager').length) : null; if (pl.many && !pl.many.length) pl.many = null;
+    if (pl.many) { [pl.tx, pl.ty] = pl.many[0]; pl.ok = true; return; } // Shift and a field over a mill: one for each chosen villager, round it
     [pl.tx, pl.ty] = beside(this.game, pl.type, wx - (def.w || def.size) / 2, wy - (def.h || def.size) / 2);
     pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
   }
@@ -497,6 +500,11 @@ export class Input {
       pl.a = pl.b = null; this.planLine(); this.app.ui.dirty = true; // ready for the next row
       return;
     }
+    if (pl.many) {
+      const crews = share(pl.many, builders); let n = 0, why = ''; pl.many.forEach(([tx, ty], k) => { const b = this.game.placeBuilding(0, pl.type, tx, ty, crews[k]); if (typeof b === 'string') why = b; else n++; });
+      if (n) { this.app.audio.play('place'); this.app.cries.answer(this.game, builders, 'work'); } else { this.app.ui.toast(why); this.app.audio.play('error'); }
+      pl.many = null; pl.ok = false; this.app.ui.dirty = true; return;
+    }
     const res = this.game.placeBuilding(0, pl.type, pl.tx, pl.ty, builders);
     if (typeof res === 'string') { if (!this.app.renderer.refusal(this.game, pl)) this.app.ui.toast(res); this.app.audio.play('error'); return; } // it stays in the hand for a better place; why not stands over it (js/render.js), and the way out in the advice below
     this.app.audio.play('place'); this.app.cries.answer(this.game, builders || [], 'work');
@@ -535,7 +543,7 @@ export class Input {
     const k = e.key.toLowerCase();
     this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey;
     this.keys.add(k);
-    const app = this.app, v = this.view;
+    const app = this.app, v = this.view; if (k === 'shift' && !e.repeat) this.replan();
     if (k === 'escape') {
       const page = app.paused && ['sound', 'saves', 'keys', 'quit'].find((n) => document.getElementById('menu-' + n)?.hidden === false); // a page of the menu: one step back
       if (page) document.getElementById(`btn-${page}-back`).click();

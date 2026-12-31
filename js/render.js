@@ -408,7 +408,7 @@ export class Renderer {
     if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
     if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) this.bits.goal(ctx, q.x, q.y, q.r, q.bad); // a circle a battle wants seen, such as how far the voice of the king carries
     // the way to the rally flags of selected buildings
-    for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.bits.trail(ctx, e.sx, e.sy, ...toScreen(e.rally.x, e.rally.y));
+    for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) { let [x, y] = [e.sx, e.sy]; for (const p of [...(e.rally.via || []), e.rally]) { const [a, b] = toScreen(p.x, p.y); this.bits.trail(ctx, x, y, a, b); if (p !== e.rally) this.bits.reach(ctx, p.x, p.y, 0.5, false); [x, y] = [a, b]; } }
 
     // ground under buildings and cast shadows, for the looks that use them
     if (LOOK.apron) for (const e of list) {
@@ -472,7 +472,8 @@ export class Renderer {
     this.bits.upTo(ctx, Infinity); this.tall.upTo(ctx, Infinity);
     this.behind.draw(ctx, map.deck ? list.filter((e) => e.kind !== 'rail') : list, view, game.time);
     while (burnt < heaps.length) this.drawEmbers(ctx, heaps[burnt++]);
-    if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size); // over trees and houses, so that one always sees what one is about to do
+    if (view.placing && view.placing.many) for (const [tx, ty] of view.placing.many) this.bits.ghost(ctx, game, { ...view.placing, tx, ty }, BUILDINGS[view.placing.type].size); // several fields round a mill
+    else if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size); // over trees and houses, so that one always sees what one is about to do
 
     this.feats.glow(ctx, game); this.bits.flying(ctx, game);
     if (this.life) this.life.flying(ctx, game);

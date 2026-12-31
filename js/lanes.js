@@ -30,3 +30,15 @@ export function aside(x, y, fits, near) {
   }
   return best || [tx, ty];
 }
+
+// Several Rice Fields round a mill at one stroke: up to n places [tx, ty], the nearest first, that touch neither each other nor anything else, and no more than there is wood for (one at the least).
+export function fieldsRound(game, mill, n, type = 'farm') {
+  const z = BUILDINGS[type].size, cost = game.costFor(0, type), rich = Math.min(...Object.keys(cost).map((k) => Math.floor(game.players[0].res[k] / cost[k]))), most = Math.max(1, Math.min(n, rich, 8)), at = [], out = [], mx = mill.tx + mill.size / 2, my = mill.ty + mill.size / 2;
+  for (let j = -z - 4; j <= mill.size + 4; j++) for (let i = -z - 4; i <= mill.size + 4; i++) { const x = mill.tx + i, y = mill.ty + j; at.push([Math.hypot(x + z / 2 - mx, y + z / 2 - my), x, y]); }
+  for (const [, x, y] of at.sort((a, b) => a[0] - b[0])) { if (out.length >= most) break; if (out.every(([a, b]) => Math.abs(a - x) >= z || Math.abs(b - y) >= z) && game.canPlace(0, type, x, y)) out.push([x, y]); }
+  return out;
+}
+// Who builds which: to each place the nearest who is still free; whoever is left over helps.
+export function share(places, crew) {
+  const left = [...crew], out = places.map(() => []); for (let k = 0; left.length; k = (k + 1) % places.length) { const [x, y] = places[k]; left.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)); out[k].push(left.shift()); } return out;
+}

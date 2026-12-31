@@ -17,7 +17,8 @@ The same list, shorter, is in the game under How to Play. This page also explain
 | Right click on a tree, grove, mine, field (villagers) | work there |
 | Right click on your hall or an archer tower | go inside (open matches) |
 | Right click on one of your own people (soldiers chosen) | follow and guard them |
-| Shift+right click | one more stop on the way |
+| Shift+right click | one more stop on the way; for a chosen building: one more stage on the way to its gathering point |
+| Shift with a Rice Field held over a Mill | one field round it for each chosen villager |
 | Right click on the small map | send the chosen there |
 | Ctrl+1 to 9, then 1 to 9 | save and recall a group; twice: go to it; with Shift: add to it |
 | comma, full stop, H, Tab | the soldiers (60 at a time: press again for the next), next idle villager, Royal Hall, next building that trains |

@@ -38,6 +38,7 @@ const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
 
 const CHASE = 13; // so many steps the guards of the town run after somebody who is going away
 const MATES = 12; // so far the comrades of a man who is struck come to help him (open matches)
+const STAGES = 8; // so many places on the way to a gathering point at most
 const HELP = 46; // the same for villagers at work in the woods and at the rocks round the town: whoever has nothing to do comes to help them
 const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
 const ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
@@ -227,7 +228,7 @@ export class Game {
   // The hall itself within its court: there people bring what they carry, and there they go in.
   core(e) { return e.plan ? { kind: e.kind, def: e.def, tx: e.tx + 1, ty: e.ty, size: 4 } : e; }
   // Where people come out when no place is named: before the gateway of the court, or at the front corner.
-  front(b) { return b.rally ? b.rally : b.plan ? { x: b.tx + 3, y: b.ty + 7 } : { x: b.x + b.size, y: b.y + b.size }; }
+  front(b) { return b.rally ? (b.rally.via ? b.rally.via[0] : b.rally) : b.plan ? { x: b.tx + 3, y: b.ty + 7 } : { x: b.x + b.size, y: b.y + b.size }; }
   rect(e) { return { tx: e.tx, ty: e.ty, size: e.size, w: e.w, h: e.h, walkable: e.kind === 'building' && e.def.walkable }; }
   dist(u, t) {
     if (t.kind === 'unit' && t.def.boat) return off(t, u.x, u.y) - (u.def.boat ? 0 : giant.hub(u.def));
@@ -834,7 +835,12 @@ export class Game {
   hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead && !e.fled); } // the market of a village of the country beside the field is nobody's
   // Sell or buy a lot of one resource. Returns what stands in the way, or null.
   cmdTrade(owner, way, res) { if (!this.hasMarket(owner)) return 'Build a market first'; const no = deal(this.players[owner], way, res); if (!no) traded(this, owner); return no; }
-  cmdRally(b, x, y, target) {
+  // add: one stage more (Shift). The places set before become the way there (via), the last one stays the gathering point itself.
+  cmdRally(b, x, y, target, add) {
+    const old = add && !b.def.wharf && b.rally && !b.rally.auto ? b.rally : null, via = old && [...(old.via || []), { x: old.x, y: old.y }].slice(-STAGES);
+    this.gatherAt(b, x, y, target); if (via) b.rally.via = via;
+  }
+  gatherAt(b, x, y, target) {
     if (!target && !b.owner && b.type === 'town') { const n = this.nearestAnyNode(x, y, 3); if (n && !n.def?.wet && (n.res !== 'wood' || Math.hypot(n.x - x, n.y - y) < 2)) { b.rally = { x, y, id: 0, res: n.res }; return; } } // the flag stands a little beside a grove or a rock: that is what is meant
     b.rally = { x, y, id: target ? target.id : 0, res: (target && (target.res || (target.kind === 'beast' && 'food'))) || null };
   }
@@ -1488,6 +1494,7 @@ export class Game {
       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
       if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
+      if (b.rally.via && u.order) { const calm = type === 'villager' || (b.owner === 0 && this.task?.village?.t0 === null); for (const p of [...b.rally.via].reverse()) u.order = { t: calm ? 'move' : 'amove', x: p.x, y: p.y, then: u.order }; u.path = null; } // in stages
     } else if (!b.owner && type !== 'villager') { // nobody has said where: beside the house, not before it, one next to the other (js/gathering.js)
       let y = groundOf(this, b), s = y && this.placeInRow(u, y.x, y.y, y, b); if (y && !s) { y = groundOf(this, b, true); s = y && this.placeInRow(u, y.x, y.y, y, b); } /* that ground is full: the next one */ if (s) { this.cmdMove([u], s.x, s.y, false); if (u.order) { u.order.look = 1; if (this.mission) u.order.own = 1; } }
     }
