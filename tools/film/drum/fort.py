@@ -1,4 +1,4 @@
-"""The great fort of "The Drum", grown out of its hill: broken cliffs with bays and spurs, scree, gullies, ledges with trees, outer walls that climb along the slope, a road in bends through gates, a small town with its tank.
+"""The great fort of "The Drum", grown out of its hill: broken cliffs with bays and spurs, scree, gullies, ledges with trees, outer walls that climb along the slope, a road in bends through gates, old groves and a small lake at its foot.
 The palace and the main walls are those of tools/film/greatfort.blend (same place, size and outline); rock, slope and all below are made here. No temples.
 
     import fort
@@ -20,6 +20,8 @@ D=np.pi/180
 LINE=np.array([(-180,82),(-170,87),(-160,87),(-150,83),(-140,82),(-130,76),(-120,78),(-110,78.5),(-100,78),(-90,76),(-80,72),(-70,72.5),(-60,75),(-50,75.5),(-40,81),(-30,80),(-20,96),(-10,96.5),(0,96),(10,88),(25,82),(90,76),(155,80),(180,82)],float)
 GATE=-108.                                                     # angle of the main gate
 WAY=[(-108,79,50.),(-107,88,47.5),(-99,99,44),(-86,108,40.5),(-73,116,37),(-66,124,35),(-70,133,33),(-84,139,30.5),(-99,144,28),(-113,151,25.5),(-119,161,24),(-112,171,22.5),(-101,180,20),(-90,190,17.5),(-81,203,15.5),(-82,220,13.8),(-90,238,13.),(-96,262,13.),(-100,300,13.)]
+LAKE=(-136.,-236.,84.,46.,-14.)                              # middle, half length, half width, turn: a small lake below the cliffs, it catches the light
+GROVES=[(-196,-186,17,7,(5,2,2)),(-214,-214,12,4,(5,4)),(-66,-262,15,6,(5,2,3)),(-40,-250,8,4,(4,4,2)),(-14,-243,12,5,(2,3,5)),(24,-226,10,5,(2,1)),(66,-205,16,7,(5,2,3)),(112,-166,13,6,(3,2,1)),(-205,-120,14,6,(2,3)),(-58,-196,8,4,(2,3)),(-150,-184,8,4,(4,4,1)),(-90,-262,7,3,(4,1))]      # x, y, half width, trees, kinds: at the shore, at the bends of the road, in the folds of the foot; nowhere evenly
 OUTER=[(-154,92),(-154,114),(-151,138),(-145,160),(-134,178),(-122,192),(-110,203),(-98,210),(-81,212),(-69,203),(-58,189),(-47,177),(-37,164),(-29,146),(-23,128),(-20,110),(-18,101)]
 pol=lambda a,r: np.stack([np.asarray(r)*np.cos(np.asarray(a)*D),np.asarray(r)*np.sin(np.asarray(a)*D)],-1)
 def ridged(x,y,s,k,n=5):
@@ -35,11 +37,15 @@ class Fort:
         """round the hill, for the angle a: radius of the rock's edge under the walls, its height, height of the cliff's foot, its radius, where the slope runs out"""
         c,q=np.cos(a*D),np.sin(a*D); n=lambda f,k,m=3: rough(c*f*10,q*f*10,10,s.seed*7+k,m); r=np.interp((a+180)%360-180,LINE[:,0],LINE[:,1]); da=np.abs((a-GATE+180)%360-180); g=np.exp(-(da/8.)**2)
         drop=np.clip((n(1.6,1)-.44)*24,0,6.5)-1.2; zt=50.4-drop*(1-g)-1.5*g; spur=sm(.50,.72,n(1.1,9))*11*(1-g); rt=r+3.0+spur+2.5*(n(4,14)-.4); h=(4+34*sm(.30,.72,n(.95,19)))*(1-.88*g); h=h*(1-.80*sm(.60,.70,n(2.1,27,2))); zf=np.maximum(zt-h,s.low+6+8*n(1.3,33)); rc=rt+2+.16*(zt-zf); rf=185+85*(n(.9,39)-.35)+35*(n(2.4,45)-.5); return rt,zt,zf,rc,rf
+    def shore(s,x,y):
+        """1 at the edge of the lake, less inside"""
+        x,y=np.asarray(x,float),np.asarray(y,float); a=LAKE[4]*D; u,v=x-LAKE[0],y-LAKE[1]; p,q=u*math.cos(a)+v*math.sin(a),-u*math.sin(a)+v*math.cos(a); return np.hypot(p/LAKE[2],q/LAKE[3])+.55*(rough(x,y,34,171,3)-.5)
     def hill(s,x,y,road=True):
         """height of the slope, in the fort's own measure"""
         x,y=np.asarray(x,float),np.asarray(y,float); r=np.hypot(x,y); a=np.degrees(np.arctan2(y,x)); rt,zt,zf,rc,rf=s.ring(a); t=np.clip((r-rc)/(rf-rc),0,1); c,q=x/np.maximum(r,1),y/np.maximum(r,1); w=.10*(noise(x,y,42,71)-.5); gul=ridged((c+w)*34,(q+w)*34,14,51,3)-.42; env=np.sin(np.pi*np.clip(t,0,1)**.62)
         z=s.low+(zf-s.low)*(1-t)**1.55+env*(14*gul+4.5*(rough(x,y,38,61,3)-.5)+1.6*(rough(x,y,9,65,3)-.5)); led=sm(.55,.66,rough(x,y,34,81,3)+.10*(noise(x,y,8,85)-.5))*env*sm(.92,.6,t); st=3.1; b=z/st+.35*noise(x,y,17,87); f=np.floor(b); z=z*(1-led)+led*((f+sm(.62,.98,b-f)-.35*noise(x,y,17,87))*st+.8)      # the same layers of rock come through the grass
         z=np.where(r<rc,np.maximum(zf-.5,s.low),z); sad=17*np.exp(-((x-25-.10*y)/(52+.16*np.maximum(y,0)))**2)*sm(30,110,y)*(1+.5*(ridged(x,y,120,91,3)-.45)); z=np.maximum(z,s.low+sad*sm(60,160,r)); z=np.maximum(z,s.low-1.*sm(.9,1,t))
+        k=s.shore(x,y); z=np.where(k<1.7,z*sm(1.0,1.6,k)+(s.low-.1)*(1-sm(1.0,1.6,k)),z)-2.2*sm(1.06,.80,k)
         if road: d,i=s.wt.query(np.c_[x.ravel(),y.ravel()]); d=d.reshape(x.shape); m=sm(8.5,2.7,d); z=z*(1-m)+s.way[i,2].reshape(x.shape)*m
         return z,t,led
     def out(s,P):
@@ -48,7 +54,7 @@ class Fort:
         """what hill and saddle add to the plain, in the world (only roughly: the fine slope lies on it)"""
         x,y=np.asarray(x,float),np.asarray(y,float); X,Y=np.broadcast_arrays(x,y); q=(np.c_[X.ravel(),Y.ravel()]-s.at[:2])@s.R/s.k; r=np.hypot(q[:,0],q[:,1]); z=np.zeros(len(q)); k=(r<330)|((q[:,1]>0)&(np.abs(q[:,0])<420)&(r<1200)); k=np.where(k)[0]
         if not len(k): return z.reshape(X.shape)
-        h=s.hill(q[k,0],q[k,1],False)[0]-s.low; z[k]=np.maximum(h,0)*s.k-3.2*sm(330,300,r[k])*sm(0,2.5,h); return z.reshape(X.shape)
+        h=s.hill(q[k,0],q[k,1],False)[0]-s.low; w=s.shore(q[k,0],q[k,1]); z[k]=np.where(w<1.12,(h-1.)*s.k,np.maximum(h,0)*s.k-3.2*sm(330,300,r[k])*sm(0,2.5,h)); return z.reshape(X.shape)
     # ---- stuff
     def rock(s,air):
         """layered rock and what grows on it: rock 0..1, grass 0..1, way 0..1 from the points"""
@@ -118,42 +124,44 @@ class Fort:
             if m.name.split('.')[0]=='mason':      # rain and age on the great walls
                 N=NT.__new__(NT); N.m=m; N.t=m.node_tree; N.n=m.node_tree.nodes; b=next((q for q in N.n if q.type=='BSDF_PRINCIPLED'),None); i=b.inputs['Base Color']; c=i.links[0].from_socket if i.links else tuple(i.default_value)[:3]; P=N.add('ShaderNodeTexCoord').outputs[3]; run=N.noise(N.scale(P,(.55,.55,.045)),1.,7,.68); n=N.noise(P,.16,7,.66); n2=N.noise(P,1.6,6,.7); c=N.mix(1,c,N.mix(N.rng(n,.33,.67),(.78,.92,.90),(1.06,1.10,1.0)),'MULTIPLY'); c=N.mix(1,c,N.mix(N.rng(n2,.35,.65),(.78,.76,.74),(1.10,1.10,1.08)),'MULTIPLY'); z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; c=N.mix(N.math('MULTIPLY',N.rng(run,.47,.64,0,1,True),N.rng(z,40,72,.45,.78)),c,(.070,.048,.036)); N.set(b,'Base Color',N.mix(N.math('MULTIPLY',N.rng(n,.60,.70,0,1,True),.55),c,(.46,.37,.26)))
         air.veil(list(me.materials))
-    # ---- the town at the foot
-    def town(s,air,n=150):
-        r=np.random.default_rng(12); N=NT(bpy.data.materials.new('town')); P=N.add('ShaderNodeTexCoord').outputs[3]; q=N.noise(P,1.2,6,.68); run=N.noise(N.scale(P,(1.3,1.3,.2)),1.,5,.6); c=N.mix(1,N.attr('c').outputs[0],N.mix(N.rng(q,.3,.7),(.72,.70,.68),(1.15,1.12,1.06)),'MULTIPLY'); c=N.mix(N.rng(run,.52,.72,0,.35),c,(.13,.095,.07)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.9,'Normal':N.bump(q,.12,.7)})); air.veil([N.m]); V=[];F=[];C=[]; cnt=0; at=[]
-        def add(v,f,c): nonlocal cnt; V.append(np.asarray(v,float)); F.extend([tuple(int(k)+cnt for k in q) for q in f]); C.append(np.tile(c,(len(v),1))); cnt+=len(v)
-        s.tank=pol(-73,255); tk=s.tank
-        for _ in range(n*14):
-            if len(at)>=n: break
-            a=r.normal(-91,13); R=r.normal(252,17); p=pol(a,R); w,d=r.uniform(4.5,9.5),r.uniform(4.5,8.5)
-            if R<222 or s.wt.query(p)[0]<max(w,d)*.62+2 or np.hypot(*(p-tk))<34 or any(np.hypot(*(p-b[0]))<(max(w,d)+b[1])*.66 for b in at): continue
-            at.append((p,max(w,d))); z=float(s.hill(p[0],p[1])[0]); j=s.wt.query(p)[1]; t=s.way[min(j+3,899),:2]-s.way[max(j-3,0),:2]; yaw=math.atan2(t[1],t[0])+r.normal(0,.13); ax=np.array([math.cos(yaw),math.sin(yaw),0]); ay=np.array([-ax[1],ax[0],0]); up=np.array([0,0,1.]); h=r.choice([3.2,3.6,6.2,6.8,9.2],p=[.32,.28,.20,.15,.05]); col=np.array([(.60,.53,.43),(.52,.38,.25),(.40,.28,.18),(.62,.46,.34),(.47,.42,.36)][int(r.integers(0,5))])*r.uniform(.85,1.12); o=np.array([p[0],p[1],z-1.]); B=lambda x,y,q: o+ax*x+ay*y+up*q
-            def box(x,y,w,d,z0,z1,c): add([B(x+i*w/2,y+j*d/2,q) for q in (z0,z1) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)],c)
-            box(0,0,w,d,0,h+1,col)
-            if r.random()<.36: e=.55; H=h+1; g=1.7+.10*d; add([B(i*(w/2+e),j*(d/2+e),H-.15) for i in (-1,1) for j in (-1,1)]+[B(-w/2-e,0,H+g),B(w/2+e,0,H+g)],[(0,2,5,4),(3,1,4,5),(1,0,4),(2,3,5)],np.array((.33,.135,.070))*r.uniform(.8,1.2))
-            else:
-                for x,y,w2,d2 in ((0,-d/2+.12,w,.24),(0,d/2-.12,w,.24),(-w/2+.12,0,.24,d),(w/2-.12,0,.24,d)): box(x,y,w2,d2,h+1,h+1.6,col*1.05)
-                if r.random()<.35: box(r.uniform(-.2,.2)*w,r.uniform(-.2,.2)*d,w*.4,d*.45,h+1,h+3.6,col*.95)
-            for fl in range(int(h//3)):
-                for sd in (-1,1):
-                    for x in np.arange(-w/2+1.2,w/2-.8,1.9): (r.random()<.72) and box(x,sd*(d/2+.01),.75,.10,1+fl*3+(0 if fl==0 and r.random()<.3 else 1.),1+fl*3+2.1,(.045,.032,.024))
-        me=bpy.data.meshes.new('town'); me.from_pydata(np.concatenate(V).tolist(),[],F); me.materials.append(N.m); C=np.concatenate(C); me.attributes.new('c','FLOAT_COLOR','POINT').data.foreach_set('color',np.c_[C,np.ones(len(C))].astype('f').ravel()); o=common.link(bpy.data.objects.new('town',me)); o.matrix_world=s.M; s.houses=at
-        # the tank: steps down to still water
-        z=s.low; L=[(23,16,1.3),(23,16,.5),(21.4,14.4,.5),(21.4,14.4,-.3),(19.8,12.8,-.3),(19.8,12.8,-1.1),(18.2,11.2,-1.1),(18.2,11.2,-3)]; L=[(26,19,-2.),(24.6,17.6,1.3)]+L; a=.35; ax=np.array([math.cos(a),math.sin(a)]); ay=np.array([-ax[1],ax[0]]); v=np.array([[*(tk+ax*i*w+ay*j*d),z+h] for w,d,h in L for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))]); f=np.array([(k*4+j,k*4+(j+1)%4,k*4+4+(j+1)%4,k*4+4+j) for k in range(len(L)-1) for j in range(4)]); s.put('tank',v,f,N.m,False,c=np.tile((.42,.32,.22),(len(v),1))); W=NT(bpy.data.materials.new('water')); W.out(W.add('ShaderNodeBsdfPrincipled',{'Base Color':(.022,.040,.034),'Roughness':.05,'IOR':1.33,'Normal':W.bump(W.noise(W.add('ShaderNodeTexCoord').outputs[3],1.6,4,.5),.02,.3)})); air.veil([W.m]); s.put('water',[[*(tk+ax*i*19+ay*j*12),z-.9] for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,2,3)],W.m)
-    def green(s,air,t=0.,n=2600):
+    def water(s,air):
+        """the lake: still, dark at the reeds, bright where the sky lies in it"""
+        a=np.linspace(0,2*np.pi,90,endpoint=False); t=LAKE[4]*D; p=np.stack([np.cos(a)*LAKE[2]*1.34,np.sin(a)*LAKE[3]*1.34],1); V=np.c_[LAKE[0]+p[:,0]*math.cos(t)-p[:,1]*math.sin(t),LAKE[1]+p[:,0]*math.sin(t)+p[:,1]*math.cos(t),np.full(90,s.low-.62)]; V=np.r_[V,[[LAKE[0],LAKE[1],s.low-.62]]]; W=NT(bpy.data.materials.new('water')); P=W.add('ShaderNodeTexCoord').outputs[3]; W.out(W.add('ShaderNodeBsdfPrincipled',{'Base Color':(.020,.036,.032),'Roughness':W.rng(W.noise(W.scale(P,(.05,.12,1)),1.,4,.6),.35,.65,.06,.20),'IOR':1.33,'Specular IOR Level':.8,'Normal':W.bump(W.noise(W.scale(P,(.7,1.6,1)),1.,4,.55),.55,.75)})); air.veil([W.m]); s.put('water',V,np.array([(i,(i+1)%90,90) for i in range(90)]),W.m)
+    def green(s,air,t=0.,n=4300):
         """scrub and trees: thick below and in the gullies, thin above, some on ledges and at the foot of the cliff"""
-        r=np.random.default_rng(31); W=ground.leafy('hillleaves',air,.38,.55); O=[]; ks=['scrub','babul','neem','mango','palmyra']
+        r=np.random.default_rng(31); W=ground.leafy('hillleaves',air,.38,.55); O=[]; ks=['scrub','babul','neem','mango','palmyra','banyan']
         for i,k in enumerate(ks):
             if (k,1) not in ground._KEPT: ground._KEPT[k,1]=ground.tree(k,2)
             V,F,C=ground._KEPT[k,1]; O.append(bpy.data.objects.new('ht',field.mesh('ht',V,F,[W],False,c=C)))
-        a=r.uniform(-205,25,n); rt,zt,zf,rc,rf=s.ring(a); u=r.random(n)**.75; R=rc+1+u*(rf*1.12-rc); x,y=np.cos(a*D)*R,np.sin(a*D)*R; c,q=np.cos(a*D),np.sin(a*D); w=.10*(noise(x,y,42,71)-.5); gul=ridged((c+w)*34,(q+w)*34,14,51,3); f=.16+.62*u+1.1*np.clip(.44-gul,0,.3)+.5*(noise(x,y,24,191)-.5)+.25*(u<.05); k=(r.random(n)<f)&(s.wt.query(np.c_[x,y])[0]>5.5); o=np.array(OUTER,float); k&=np.abs(R-np.interp(a,np.r_[o[:,0]],o[:,1],left=0,right=0))>4.; h=[b[0] for b in s.houses]; k&=cKDTree(np.array(h)).query(np.c_[x,y])[0]>6.5; k&=np.hypot(x-s.tank[0],y-s.tank[1])>30; x,y,u=x[k],y[k],u[k]; m=len(x); z=s.hill(x,y)[0]; e=r.random(m); i=np.where(e<.74-.28*u,0,np.where(e<.86-.15*u,1,np.where(e<.95-.05*u,2,3))); sc=np.where(i==0,r.uniform(.7,2.0,m),r.uniform(.38,.80,m)*(.72+.4*u)); P=[np.c_[x,y,z-.1]]; I=[i]; S=[sc]
+        a=r.uniform(-205,25,n); rt,zt,zf,rc,rf=s.ring(a); u=r.random(n)**.75; R=rc+1+u*(rf*1.12-rc); x,y=np.cos(a*D)*R,np.sin(a*D)*R; c,q=np.cos(a*D),np.sin(a*D); w=.10*(noise(x,y,42,71)-.5); gul=ridged((c+w)*34,(q+w)*34,14,51,3); f=.16+.62*u+1.1*np.clip(.44-gul,0,.3)+.5*(noise(x,y,24,191)-.5)+.25*(u<.05); k=(r.random(n)<f)&(s.wt.query(np.c_[x,y])[0]>5.5); o=np.array(OUTER,float); k&=np.abs(R-np.interp(a,np.r_[o[:,0]],o[:,1],left=0,right=0))>4.; k&=s.shore(x,y)>1.12; x,y,u=x[k],y[k],u[k]; m=len(x); z=s.hill(x,y)[0]; e=r.random(m); i=np.where(e<.74-.28*u,0,np.where(e<.86-.15*u,1,np.where(e<.95-.05*u,2,3))); sc=np.where(i==0,r.uniform(.7,2.0,m),r.uniform(.38,.80,m)*(.72+.4*u)); P=[np.c_[x,y,z-.1]]; I=[i]; S=[sc]
         # ledges of the cliff, and trees between the houses
-        j=170; a=r.uniform(-200,20,j); rt,zt,zf,rc,rf=s.ring(a); v=r.random(j); R=rt+(rc-rt)*v+1.2; P.append(np.c_[np.cos(a*D)*R,np.sin(a*D)*R,zt-(zt-zf)*v]); I.append(np.zeros(j,int)); S.append(r.uniform(.5,1.3,j)); j=150; a=r.normal(-90,17,j); R=r.normal(250,24,j); x,y=np.cos(a*D)*R,np.sin(a*D)*R; k=(cKDTree(np.array(h)).query(np.c_[x,y])[0]>5.2)&(s.wt.query(np.c_[x,y])[0]>4.5)&(np.hypot(x-s.tank[0],y-s.tank[1])>28)&(R>205); x,y=x[k],y[k]; P.append(np.c_[x,y,s.hill(x,y)[0]]); I.append(r.choice([2,3,4,1],len(x),p=[.4,.3,.15,.15])); S.append(r.uniform(.5,.9,len(x))); P=np.concatenate(P); m=len(P); scatter('hillgreen',O,s.out(P),np.concatenate(I),np.c_[r.normal(0,.05,(m,2)),r.uniform(0,6.28,m)],np.concatenate(S)*s.k); print('hill: plants',m)
-        G=ground.leafy('hillgrass',air); O=[bpy.data.objects.new('hg',(lambda q: field.mesh('hg',q[0],q[1],[G],False,c=q[2]))(ground.tuft(kk,300+i,t,1.3*i,2 if kk!='gold' else 1))) for i,kk in enumerate(('turf','mid','gold','tall'))]; j=16000; a=r.uniform(-200,20,j); rt,zt,zf,rc,rf=s.ring(a); u=r.random(j)**.8; R=rc+u*(rf*1.15-rc); x,y=np.cos(a*D)*R,np.sin(a*D)*R; k=(r.random(j)<.25+.6*u)&(s.wt.query(np.c_[x,y])[0]>3.6); x,y=x[k],y[k]; z,tt,led=s.hill(x,y); k=led<.35; x,y,z=x[k],y[k],z[k]; j=len(x); scatter('hillgrass',O,s.out(np.c_[x,y,z-.05]),r.integers(0,4,j),np.c_[r.normal(0,.1,(j,2)),r.uniform(0,6.28,j)],r.uniform(.7,1.2,j)*s.k)
+        j=170; a=r.uniform(-200,20,j); rt,zt,zf,rc,rf=s.ring(a); v=r.random(j); R=rt+(rc-rt)*v+1.2; P.append(np.c_[np.cos(a*D)*R,np.sin(a*D)*R,zt-(zt-zf)*v]); I.append(np.zeros(j,int)); S.append(r.uniform(.5,1.3,j)); old=[]
+        for gx,gy,rad,num,kinds in GROVES:
+            for _ in range(num):
+                for _ in range(40):
+                    q,b=r.uniform(0,6.283),rad*math.sqrt(r.random()); k=int(r.choice(kinds)); p=(gx+math.cos(q)*b,gy+math.sin(q)*b*.7); gap={5:10.,2:5.,3:5.5,4:2.6,1:3.6}[k]
+                    if all(math.hypot(p[0]-o_[0],p[1]-o_[1])>.72*max(gap,o_[2]) for o_ in old) and s.wt.query(p)[0]>gap*.5+3 and s.shore(*p)>1.06: old.append((*p,gap,k,r.uniform(.75,1.15))); break
+        g=np.array(old); P.append(np.c_[g[:,0],g[:,1],np.maximum(s.hill(g[:,0],g[:,1])[0],s.low)-.1]); I.append(g[:,3].astype(int)); S.append(g[:,4])
+        j=900; a=r.uniform(0,6.283,j); t_=LAKE[4]*D; f=1+r.normal(.05,.10,j); px,py=np.cos(a)*LAKE[2]*f,np.sin(a)*LAKE[3]*f; x,y=LAKE[0]+px*math.cos(t_)-py*math.sin(t_),LAKE[1]+px*math.sin(t_)+py*math.cos(t_); w=s.shore(x,y); k=(w>.94)&(w<1.16)&(noise(x,y,13,195)>.47); s.rd=np.c_[x,y][k]
+        P=np.concatenate(P); m=len(P); scatter('hillgreen',O,s.out(P),np.concatenate(I),np.c_[r.normal(0,.05,(m,2)),r.uniform(0,6.28,m)],np.concatenate(S)*s.k); print('hill: plants',m)
+        R_=ground.leafy('lakereeds',air); O2=[bpy.data.objects.new('lr',(lambda q: field.mesh('lr',q[0],q[1],[R_],False,c=q[2]))(ground.tuft('reed',400+i,t,1.7*i,1))) for i in range(4)]; j=len(s.rd); scatter('lakereeds',O2,s.out(np.c_[s.rd,np.full(j,s.low-.8)]),r.integers(0,4,j),np.c_[r.normal(0,.05,(j,2)),r.uniform(0,6.28,j)],r.uniform(.8,1.3,j)*s.k)
+        G=ground.leafy('hillgrass',air); O=[bpy.data.objects.new('hg',(lambda q: field.mesh('hg',q[0],q[1],[G],False,c=q[2]))(ground.tuft(kk,300+i,t,1.3*i,2 if kk!='gold' else 1))) for i,kk in enumerate(('turf','mid','gold','tall'))]; j=24000; a=r.uniform(-200,20,j); rt,zt,zf,rc,rf=s.ring(a); u=r.random(j)**.8; R=rc+u*(rf*1.15-rc); x,y=np.cos(a*D)*R,np.sin(a*D)*R; k=(r.random(j)<.45+.5*u)&(s.shore(x,y)>1.08)&(s.wt.query(np.c_[x,y])[0]>3.6); x,y=x[k],y[k]; z,tt,led=s.hill(x,y); k=led<.35; x,y,z=x[k],y[k],z[k]; j=len(x); scatter('hillgrass',O,s.out(np.c_[x,y,z-.05]),r.integers(0,4,j),np.c_[r.normal(0,.1,(j,2)),r.uniform(0,6.28,j)],r.uniform(.7,1.2,j)*s.k)
     def build(s,air,t=0.):
-        m=s.rock(air); s.palace(air); s.cliffs(m); s.slope(m); b=s.scree(m,air); s.walls(air); s.town(air); s.green(air,t); print('fort: blocks',b,'houses',len(s.houses))
+        m=s.rock(air); s.palace(air); s.cliffs(m); s.slope(m); b=s.scree(m,air); s.walls(air); s.water(air); s.green(air,t); print('fort: blocks',b)
     def ranges(s,air,rows=((1500,95,5),(2300,215,8),(3300,390,11)),half=3100,middle=0.):
         """the hills behind: broken crests with side ridges, rock on the steep places; heights as before"""
         m=s.rock(air); base=s.low*s.k+s.at[2]
         for d,h,k in rows:
             nx,ny=1500,130; x=np.linspace(-half*d/2600-600,half*d/2600+600,nx)+middle; v=np.linspace(0,1,ny); X,U=np.meshgrid(x,v,indexing='ij'); Y=-(d-260-.28*d*(1-U)*0)-U*(420+.10*d); crest=.30+.62*rough(X,0*X+k*77,.36*d,200+k,2)+.30*(ridged(X,0*X+k*31,.15*d,210+k,4)-.45); rib=ridged(X+.35*U*d*.3,U*d*.22,.085*d,220+k,4)-.42; p=np.minimum(U/.62,1)**1.25; Z=base-6+h*crest*p*(1+.10*rib)+h*.42*rib*np.sin(np.pi*np.clip(U/.70,0,1))**.8+h*.05*(rough(X,Y,.012*d,230+k,3)-.5)*p; Z=np.where(U>.66,Z-h*.9*(U-.66)/.34,Z); f=np.ones(X.size); common.link(bpy.data.objects.new('range',field.mesh('range',np.stack([X,Y,Z],-1).reshape(-1,3),field.quads(nx,ny),[m],True,rock=np.clip(.30+.9*rib,0,.9).ravel(),grass=(.62*f),way=0*f)))
+def birds(air,t,at,to,n=9,seed=2,span=2.3):
+    """a few cranes on their way: a loose bent line, each with its own beat of the wings.  at: where the first is at t=0, to: metres a second"""
+    r=np.random.default_rng(seed); N=NT(bpy.data.materials.new('crane')); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.attr('c').outputs[0],'Roughness':.8})); air.veil([N.m]); f=np.array(to,float); f/=np.linalg.norm(f); s=np.cross(f,[0,0,1.]); s/=np.linalg.norm(s); u=np.cross(s,f)
+    for i in range(n):
+        side=-1 if i%3==0 else 1; k=(i+1)//2 if side>0 else i//2; p=np.array(at,float)+np.array(to,float)*t-f*(3.4*k+r.normal(0,.7))+s*side*(2.3*k+r.normal(0,.5))+u*(r.normal(0,.6)+.5*math.sin(.8*t+i)); b=math.sin(2*math.pi*(1.55+.08*r.normal())*t+i*1.7)*(.62+.38*math.sin(.7*t+i)); V=[];F=[];C=[]
+        for g in (-1,1):
+            w=[(0,0),(.42*span/2,.34*b+.05),(span/2,.60*b*1.15)]; L=[p+s*g*x+u*z*span/2.2 for x,z in w]; c=(.30,.22,.13); m=len(V)
+            for q,(a_,h) in zip(L,zip((0,-.03,-.16),c)): V+=[q+f*(a_+h*.45),q+f*(a_-h*.55)]
+            F+=[(m,m+1,m+3,m+2),(m+2,m+3,m+5,m+4)]; C+=[(.62,.60,.56)]*4+[(.06,.05,.05)]*2
+        m=len(V); B=[(.95,.012,.02),(.45,.03,.04),(.12,.085,.0),(-.28,.07,.0),(-.95,.012,-.03)]; 
+        for x,q,z in B: V+=[p+f*x+u*(z+q),p+f*x+s*q+u*z,p+f*x+u*(z-q),p+f*x-s*q+u*z]; C+=[(.55,.52,.48)]*4
+        F+=[(m+4*a_+c_,m+4*a_+(c_+1)%4,m+4*a_+4+(c_+1)%4,m+4*a_+4+c_) for a_ in range(4) for c_ in range(4)]; common.link(bpy.data.objects.new('crane',field.mesh('crane',np.array(V),np.array(F),[N.m],True,c=np.array(C))))

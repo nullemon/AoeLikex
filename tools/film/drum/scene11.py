@@ -133,12 +133,12 @@ def bare(x,y):
 STREAM=[(150,-72),(100,-62),(72,-49),(56,-42.5),(30,-41),(12,-38.5),(2,-37.5),(-8,-40),(-20,-41),(-38,-41.5),(-56,-70),(-90,-68),(-150,-84)]
 def road(x,y):
     """trodden by the columns: the road through the gap, and narrow trails beside it"""
-    x,y=np.asarray(x,float),np.asarray(y,float); f=np.maximum(0,-y); w=way(y); n=earth.noise(x,y,3.5,77)-.5; a=np.exp(-(np.abs(x-w+1.6*n)/(2.5+.012*f))**2.6); b=.75*np.exp(-((x-w-9-.18*f-3*np.sin(f/23)+n)/.75)**2)*sm(8,20,f)+.75*np.exp(-((x-w+8+.22*f-2.5*np.sin(f/19+1)+n)/.7)**2)*sm(8,20,f); return np.clip(np.maximum(a,b),0,1)*sm(420,330,f)
+    x,y=np.asarray(x,float),np.asarray(y,float); f=np.maximum(0,-y); w=way(y); n=earth.noise(x,y,3.5,77)-.5; a=np.exp(-(np.abs(x-w+1.6*n)/(2.5+.012*f+4.*sm(215,280,f)))**2.6); b=.75*np.exp(-((x-w-9-.18*f-3*np.sin(f/23)+n)/.75)**2)*sm(8,20,f)+.75*np.exp(-((x-w+8+.22*f-2.5*np.sin(f/19+1)+n)/.7)**2)*sm(8,20,f); return np.clip(np.maximum(a,b),0,1)*sm(390,372,f)
 def open_(x,y): return (np.abs(x-1)<(54-y)*.76+4)&((y<-3.6)|((y>.35)&(y<24)))&(np.hypot(x-FORT[0],y-FORT[1])>325)&(np.hypot(x-38,y+1.2)>6.8)&(np.hypot(x+31,y+1.2)>6.4)
 def plants(air,t,H):
     from scipy.spatial import cKDTree
     q=cKDTree(np.array(H.spots) if H else np.array([[999.,999.]])); GR.feet=q; GR.mesh(air,(2,62),-.92,.92,near=135,nr=900,na=900); eye=(3.,14.); GR.grass(air,t,eye,open_,much=float(os.environ.get('GRASS',1))); GR.reeds(air,t); GR.stones(air,eye,open_); far=lambda x,y,g: q.query((x,y))[0]<.30*g+.8 or abs(x-float(way(y)))<4+.35*g or float(GR.bed(x,y))<1.25
-    r=np.random.default_rng(23); grove=[(66,-52,7,3,dict(mango=2,neem=1),.95),(49,-38,5,3,dict(babul=2,date=1),.9),(-26,-38,6,4,dict(date=2,babul=1),1.),(-56,-52,9,4,dict(neem=2,palash=1),1.),(84,-90,14,6,dict(mango=3,neem=2,palash=1),1.),(-88,-104,14,5,dict(banyan=1,neem=2),1.),(49,-108,9,4,dict(palash=1,babul=2),1.),(-44,-82,6,3,dict(palmyra=3),.95),(24,-146,8,3,dict(banyan=1,palmyra=1),.85),(104,-140,18,7,dict(mango=2,banyan=1,neem=2),1.05)]
+    r=np.random.default_rng(23); grove=[(66,-52,7,3,dict(mango=2,neem=1),.95),(49,-38,5,3,dict(babul=2,date=1),.9),(-26,-38,6,4,dict(date=2,babul=1),1.),(-56,-52,9,4,dict(neem=2,palash=1),1.),(84,-90,14,6,dict(mango=3,neem=2,palash=1),1.),(-92,-112,12,4,dict(neem=2,palash=1),.85),(49,-108,9,4,dict(palash=1,babul=2),1.),(-44,-82,6,3,dict(palmyra=3),.95),(24,-146,8,3,dict(banyan=1,palmyra=1),.85),(104,-140,18,7,dict(mango=2,banyan=1,neem=2),1.05)]
     kinds=[dict(mango=4,neem=2),dict(neem=3,palash=1),dict(palmyra=4,date=1),dict(babul=4,scrub=2),dict(banyan=1,neem=2),dict(palash=2,babul=2),dict(mango=3,palmyra=1)]
     for _ in range(46): y=-r.uniform(140,640)**1.; x=r.uniform(-1,1)*(34+.74*-y); (math.hypot(x-FORT[0],y-FORT[1])>345) and grove.append((x,y,r.uniform(6,20)*(1+-y/500),int(r.integers(3,13)),kinds[int(r.integers(0,7))],r.uniform(.8,1.15)))
     for _ in range(70): y=-22-560*r.random()**1.7; x=r.uniform(-1,1)*(38+.74*-y); (math.hypot(x-FORT[0],y-FORT[1])>320) and grove.append((x,y,r.uniform(2,7),int(r.integers(2,9)),dict(scrub=1),r.uniform(.7,1.4)))
@@ -150,28 +150,38 @@ def plants(air,t,H):
         for _ in range(70): z=r.uniform(.6,TOPZ-.1); P.append((float(edge(z,q_))+q_*r.uniform(-.1,.7),r.uniform(-2.4,-.3),z))
     top=np.array(P); GR.strip(air,t,top,('mid','gold','flower'),size=.72); n=900; x=r.uniform(-34,33,n); y=np.where(r.random(n)<.5,r.uniform(.35,2.2,n),r.uniform(-6.5,-DEEP-.3,n)); k=np.abs(x-GAP[0])>4.4; GR.strip(air,t,np.c_[x,y,GR.height(x,y)-.03][k],('tall','flower','gold','mid'),size=1.,seed=9)
 def way(y):
-    """the road from the gap to the fort"""
-    f=np.maximum(0,-np.asarray(y,float)); return GAP[0]-FORT[0]*0-.16*np.maximum(0,f-25)+9*np.sin(f/75.)*sm(20,90,f)
+    """the road from the gap over the plain; far out it bends to the foot of the castle's own road, which climbs to the gate"""
+    f=np.maximum(0,-np.asarray(y,float)); return GAP[0]-.16*np.maximum(0,f-25)+9*np.sin(f/75.)*sm(20,90,f)-190*sm(205,372,f)**1.25
+_Y=np.linspace(60,-372,4000); _S=np.r_[0,np.cumsum(np.hypot(np.diff(way(_Y)),np.diff(_Y)))]
+def ahead(y,m): return np.interp(np.interp(-np.asarray(y,float),-_Y,_S)+m,_S,_Y)      # m metres farther along the road
+CASTLE=np.array([-222.,-585.])
+COLUMNS=[(-64,-92,9,44),(-101,-126,11,58),(-31,-108,8,40),(36,-98,10,44),(72,-116,11,52),(112,-158,11,62),(24,-164,9,60),(60,-190,11,72),(-70,-178,10,66),(-131,-196,11,70),(-12,-214,9,50),(104,-244,12,84),(44,-268,11,70),(150,-226,11,60),(-172,-236,11,60)]      # middle, width, length: they march towards the castle
 def host(air,t):
     H=field.Host(air,t); r=np.random.default_rng(17); k=t*24; n=0; busy=[]
     free=lambda x,y,d: all((x-a)**2+(y-b)**2>(d+c)**2 for a,b,c in busy)
     # those who go in: a loose stream over the fallen stones and up the road; each has his own pace, feet do not slide (1.28 m in 24 pictures)
     lanes=[]
-    for i in range(420):
-        y0=r.uniform(-250,46); off=r.normal(0,1.9 if y0<15 else 4.)*(1+min(1.5,max(0,-y0-20)/60)); lanes.append((y0,off,int(r.integers(0,7)),4*int(r.integers(0,6)),r.uniform(.95,1.06)))
+    for i in range(760):
+        y0=r.uniform(-330,46) if i>=420 else r.uniform(-250,46); off=r.normal(0,1.9 if y0<15 else 4.)*(1+min(1.5,max(0,-y0-20)/60)); lanes.append((y0,off,int(r.integers(0,7)),4*int(r.integers(0,6)),r.uniform(.95,1.06)))
     kept=[]
     for y0,off,q,ph,s in lanes:
         if any(abs(y0-a)<1.25 and abs(off-b)<.75 for a,b in kept): continue
-        kept.append((y0,off)); v=1.28*s/24; y=y0-v*(k-1020); narrow=1-.55*math.exp(-((y+1.5)/9)**2); X=lambda y_: float(way(y_))+off*(1-.55*math.exp(-((y_+1.5)/9)**2)); x=X(y); yaw=math.degrees(math.atan2(X(y-.6)-x,.6)); H.put('walk%d'%q,(int(k)+ph)%24,x,y,float(land(x,y))+.10*math.exp(-((y+1.5)/4)**2)-.015,yaw,s); n+=1
+        kept.append((y0,off)); v=1.28*s/24; y=float(ahead(y0,v*(k-1020))); narrow=1-.55*math.exp(-((y+1.5)/9)**2); X=lambda y_: float(way(y_))+off*(1-.55*math.exp(-((y_+1.5)/9)**2)); x=X(y); yaw=math.degrees(math.atan2(X(y-.6)-x,.6)); H.put('walk%d'%q,(int(k)+ph)%24,x,y,float(land(x,y))+.10*math.exp(-((y+1.5)/4)**2)-.015,yaw,s); n+=1
     # waiting and gathered: outside before the wall, inside on both sides of the road
     big=[(-17,-34,-35),(23,-46,25),(-34,-78,-20),(41,-96,15),(-6,-150,-30),(30,-170,10),(-70,-140,-40),(18,17,20)]
     for i,(x,y,w) in enumerate(big): x=x if abs(x-float(way(y)))>7 else x+12; H.put('bull%d'%(i%2),int(k)%240+37*(i%4),x,y,float(land(x,y))-.03,w,(1.,1.08,.95)[i%3]); busy.append((x,y,3.))
     for x0,x1,a,b in ((-40,-20,18,30),(30,46,44,60),(-56,-34,92,108),(48,78,70,86),(20,44,120,134),(-30,-8,-22,-13),(14,34,186,204),(-110,-80,170,190)):
         for x,y in field.crowd(r,x0,x1,a,b,(2.0,3.2),3.5,.5,.12):
             if abs(x-float(way(-y)))>6 and free(x,-y,1.4): q=int(r.integers(0,6)); H.put('horse%d'%q,int(k)%240+11*q+66*int(r.integers(0,2)),x,-y,float(land(x,-y))-.02,r.normal(0,14),r.uniform(.95,1.05)); busy.append((x,-y,1.4)); n+=1
-    for x0,x1,a,b in ((-20,-7,8,24),(13,32,10,24),(12,30,54,72),(-34,-12,48,66),(36,62,22,40),(-70,-44,40,62),(-84,-56,72,90),(-30,-6,92,116),(10,40,92,112),(52,84,100,124),(-8,-2,-40,-6),(13,40,-30,-7),(-60,-40,-20,-5),(-80,-40,122,150),(-22,14,140,170),(40,80,150,176),(-130,-90,110,140),(-60,-20,186,220),(20,70,214,240),(-140,-80,210,250),(-30,20,250,290),(80,140,190,230),(-110,-50,280,320)):
-        for x,y in field.crowd(r,x0,x1,a,b,(1.0,1.5) if a<100 else (1.25,1.9),1.55 if a<100 else 2.1,.24,.10):
-            if abs(x-float(way(-y)))>4.2+.02*y and free(x,-y,.7) and not (-4.3<-y<1.2): H.put('foot%d'%r.integers(0,12),0,x,-y,float(land(x,-y))-.02,r.normal(0,16)+(r.uniform(-150,150) if r.random()<.12 else 0),r.uniform(.95,1.05),(.012*math.sin(t*1.3+x*1.7),.010*math.sin(t*1.1+y*2.3))); n+=1
+    for x0,x1,a,b in ((-20,-7,8,24),(13,32,10,24),(12,30,54,72),(-34,-12,48,66),(36,62,22,40),(-70,-44,40,62),(-8,-2,-40,-6),(13,40,-30,-7),(-60,-40,-20,-5)):
+        for x,y in field.crowd(r,x0,x1,a,b,(.85,1.75),1.55,.38,.15):
+            if abs(x-float(way(-y)))>4.2+.02*y and free(x,-y,.7) and not (-4.3<-y<1.2): H.put('foot%d'%r.integers(0,12),0,x,-y,float(land(x,-y))-.02,r.normal(0,20)+(r.uniform(-150,150) if r.random()<.12 else 0),r.uniform(.95,1.05),(.012*math.sin(t*1.3+x*1.7),.010*math.sin(t*1.1+y*2.3))); n+=1
+    for cx,cy,wide,long in COLUMNS:      # far companies on the march, in long loose columns; every man takes his own steps
+        d=CASTLE-(cx,cy); d/=np.linalg.norm(d); q_=np.array([-d[1],d[0]]); yaw=math.degrees(math.atan2(d[0],-d[1])); go=1.28*(k-1020)/24
+        for u,v in field.crowd(r,-wide/2,wide/2,-long/2,long/2,(1.05,1.9),1.75,.30,.12):
+            sz=r.uniform(.96,1.05); bend=2.2*math.sin(v/13+cx); p=np.array([cx,cy])+q_*(u+bend)+d*(v+go*sz); w_=int(r.integers(0,7)); ph=4*int(r.integers(0,6)); p0=np.array([cx,cy])+q_*(u+bend)+d*(v+5)
+            if abs(p0[0]-float(way(p0[1])))<5.5+.01*-p0[1] or not free(p0[0],p0[1],1.) or float(GR.bed(*p0))<1.1: continue
+            H.put('walk%d'%w_,(int(k)+ph)%24,p[0],p[1],float(land(*p))-.015,yaw+r.normal(0,4),sz); H.spots.append(tuple(p0)); n+=1
     for x in list(r.uniform(-24,-3,12))+list(r.uniform(-60,-38,6))+list(r.uniform(16,32,7)):       # on the wall
         if not gone(x,TOPZ,1.2): H.put('foot%d'%r.integers(0,12),0,x,-1.3+r.uniform(-.7,.3),TOPZ,r.uniform(-50,50),r.uniform(.96,1.04))
     print('figures',n,'shapes',len(H.have)); return H
@@ -217,7 +227,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     if has('wall'): wall(air)
     p=np.array([POLE[0],POLE[1],TOPZ+1.15]); l=common.light('AREA',210,(1,.84,.62),tuple(p+[2.2,3.4,1.9]),tuple(p),.7); l.data.spread=math.radians(38); l.visible_glossy=False      # a little more morning on him alone
     global GR,HILL; HILL=HILL or fort.Fort(FORT,200.,1.15,-5.); GR=earth.Ground(bare,seed=3,path=road,stream=STREAM); HILL.build(air,t); HILL.ranges(air); H=host(air,t) if has('host') else None; plants(air,t,H)
-    field.wisps(air,[(-20,-260,-4.5,460,9,.30),(60,-380,-5,560,12,.34),(-60,-900,-2,1500,45,.60)],t); earth.rays(air,SUN,[(0,-95,-6,260,46),(10,-190,-8,460,80),(-10,-360,-10,820,130)],t,.13)
+    field.wisps(air,[(-20,-260,-4.5,460,9,.30),(150,-400,-5,420,12,.34),(-60,-900,-2,1500,45,.60)],t); earth.rays(air,SUN,[(0,-95,-6,260,46),(10,-190,-8,460,80),(60,-360,-10,560,130)],t,.13); field.wisps(air,[(-150,-500,-4.5,330,9,.34)],t,7); fort.birds(air,t-43,(66,-262,47),(-9.4,-2.2,.25))
     common.light('SUN',8.6,(1,.70,.40),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
     dist=np.linalg.norm(a-np.array([POLE[0]-1.5,POLE[1],TOPZ+HIGH-1.3])); D=3.0; focus=a+d*max(3.,dist); field.finish(a,a+d*10,ln,11. if t<44.2 else 0,focus,w,spp,out,seed,float(os.environ.get('EXPO',.05)),'AgX - High Contrast',clamp=12.)
 if __name__=='__main__': make() if sys.argv[1:]==['make'] else field.film(draw)
