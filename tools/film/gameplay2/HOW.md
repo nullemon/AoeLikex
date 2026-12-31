@@ -49,4 +49,6 @@ Shot 1 (4 s) was 125 MB at crf 8: reckon with about 1.2 GB for all.
 ## The cut
 `python tools/film/gameplay2/cut.py <theatre> <shots> out.mp4 [width]` joins everything: 63.0 s, 60 pictures a second, one music, the game's sounds far below it. It names what is missing before it begins. Tried on 31 December with still pictures in place of the shots, 480 wide; nobody has heard the sound yet.
 
-**One scene at a time on one machine.** Two at once can give another land (shot 5: the count must say 159 v 159; 131 v 72 is the wrong one).
+**One scene at a time on one machine.** Two at once can give another land (shot 5: the count at the start must say 18 v 19).
+
+Shot 5 brings changes of its own to the copy of the game that the browser gets (`film` in `shot5.js`: brown water, wet planks, riders who sink into the river). They hold for that shot alone.
