@@ -39,6 +39,10 @@ def main(h):
     for q,sel in (('w',w2),('d',dk),('m',mid),('b',~(w2|dk|mid))): hair.curves('fur_'+q,Q[sel],rad[sel],M[q],.2)
     for i,e in enumerate(ears):
         p,m_,t_=arr(e); r,nn,_=hair.sample((p,m_,p,t_),np.ones(len(p)),16000,rng); up=np.tile(F*.6-U*.8,(len(r),1)); up=hair.norm(up-nn*(up*nn).sum(1)[:,None]); hair.curves('earfur%d'%i,hair.grow(r,nn,up,rng.uniform(.004,.009,len(r)),rng,5,.25,.06),.00007,M['m'],.2)
+    rn2=np.random.default_rng(77)
+    for i,(sg,e) in enumerate(zip((1,-1),ears)):      # soft hair closes the root of the ear, on the head and on the ear itself
+        b0=np.array(hp(.012,.052,sg*.030)); eu=F*.55-U*.83; eu=eu/np.linalg.norm(eu); w_=np.exp(-((np.linalg.norm(D[0]-b0,axis=1)-.022)/.010)**2)+1e-9; r,nn,_=hair.sample(D,w_,6500,rn2); dd=hair.norm(eu*.9+nn*.5+rn2.normal(0,.13,(len(r),3))); hair.curves('rootfur%d'%i,hair.grow(r,nn,dd,rn2.uniform(.012,.026,len(r)),rn2,7,.35,.06),.00007,M['b' if i else 'b'],.2)
+        p,m_,t_=arr(e); h=(p-p.min(0))@eu*0+(p-b0)@eu; w_=np.exp(-(np.maximum(0,h)/.016)**2)+1e-9; r,nn,_=hair.sample((p,m_,p,t_),w_,5000,rn2); dd=hair.norm(-eu*.85+nn*.55+rn2.normal(0,.13,(len(r),3))); hair.curves('earfur%d'%i,hair.grow(r,nn,dd,rn2.uniform(.010,.022,len(r)),rn2,7,.35,.06),.00007,M['m'],.2)
     print('coat',round(time.time()-t0),flush=True)
     # ---- mane: locks that fall over the crest to his left side
     a=np.array([(c[0],c[1],w,d) for c,w,d in NK]); cs=CubicSpline(np.linspace(0,1,len(NK)),a); tt=np.linspace(0,1,1200); G=cs(tt); C=np.c_[0*tt,-G[:,0],G[:,1]]*K; dv=np.gradient(C,axis=0); dv/=np.linalg.norm(dv,axis=1)[:,None]; cr=np.cross(dv,X); cr*=np.sign(cr[:,2:3]); kd=cKDTree(C[:,1:]); m,k=26000,22; lock=rng.integers(0,330,m); lt=np.sort(rng.uniform(.035,.74,330)); tr=np.clip(lt[lock]+rng.normal(0,.0045,m),.02,.8); i=(tr*1199).astype(int); L=rng.uniform(.17,.30,330)[lock]*rng.uniform(.72,1.06,m); ph=rng.uniform(0,6.28,330)[lock]; am=rng.uniform(.003,.013,330)[lock]; sw=rng.normal(0,.055,330)[lock]; th=rng.uniform(.002,.022,m); base=C[i]+cr[i]*(G[i,3]*K-.004)[:,None]; base[:,0]+=rng.normal(0,.006,m); R=np.zeros((m,k,3)); u=np.linspace(0,1,k)
@@ -77,7 +81,7 @@ def main(h):
     def sidepath(pts,sg,n=90):
         c_=CubicSpline(np.linspace(0,1,len(pts)),np.array(pts))(np.linspace(0,1,n)); return [x for x in (ray(hp(a_,b_,sg*.25),-X*sg) for a_,b_ in c_) if x]
     strap('noseband',ringpath(lambda c_:.232+.012*(1-c_)/2,.000),.024,True)
-    top=ringpath(lambda c_:.030+(1-c_)*.024,.000); A=[q for q in top if (q[0]@F)/K>.012]; j=int(np.argmax([np.linalg.norm(A[(i_+1)%len(A)][0]-A[i_][0]) for i_ in range(len(A))])); A=A[j+1:]+A[:j+1]; strap('browband',A,.022); ends=[]
+    A=[ray(hp(.030+(1-math.cos(a_))*.022,.0,0)+(F*math.cos(a_)+X*math.sin(a_))*.4,-(F*math.cos(a_)+X*math.sin(a_))) for a_ in np.linspace(-1.60,1.60,130)]; strap('browband',[q for q in A if q],.022); ends=[]      # from rosette to rosette; ends=[]
     for sg in (1,-1):
         q=sidepath([(.234,-.010),(.17,-.020),(.10,-.018),(.045,.004),(.004,.012),(-.020,.030)],sg); Aq,Bq=strap('cheek',q,.020); ends.append((Aq,Bq))
         q=sidepath([(-.012,.024),(.020,-.035),(.040,-.085),(.050,-.118)],sg); strap('throat',q,.015)

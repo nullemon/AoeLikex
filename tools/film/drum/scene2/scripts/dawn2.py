@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 import common, world, stand
 t0=time.time(); view,w,spp,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; env=lambda k,d: float(os.environ.get(k,d))
 bpy.ops.wm.open_mainfile(filepath=os.environ.get('INB') or common.TMP+'rider.blend',use_scripts=False); sc=bpy.context.scene; e=np.array(sc['eye']); G=json.loads(sc['G'])
-with bpy.data.libraries.load(common.TMP+'horse.blend') as (a,b): b.collections=['horse']
+with bpy.data.libraries.load(os.environ.get('HORSE') or common.TMP+'horse.blend') as (a,b): b.collections=['horse']
 hc=b.collections[0]; sc.collection.children.link(hc); W=Matrix.Translation(stand.HORSE['at'])@Matrix.Rotation(math.radians(stand.HORSE['yaw']),4,'Z'); bpy.context.view_layer.update()
 TM=os.environ.get('T'); SM=None
 if TM: import anim; SM=anim.state('rider',float(TM)); e=np.array(G['eye'])
@@ -27,4 +27,6 @@ bpy.ops.mesh.primitive_uv_sphere_add(radius=env('GLR',.150),location=tuple(e+np.
 l_=bpy.data.lights.new('eyeglint','AREA'); l_.energy=env('GLINT',85); l_.color=(1,.72,.42); l_.size=.27; l_.diffuse_factor=0; o_=common.link(bpy.data.objects.new('eyeglint',l_)); o_.location=tuple(e+np.array([env('GX',.32),env('GY',-.92),env('GZ',.05)])); o_.rotation_euler=(Vector(tuple(e))-o_.location).to_track_quat('-Z','Y').to_euler(); o_.light_linking.receiver_collection=ec; o_.visible_camera=False      # the full glint only on the wet front of his eyes
 fc=bpy.data.collections.new('face_only'); [fc.objects.link(o_) for o_ in sc.objects if o_.name in ('fin_body','down')]; print('face light on',[o_.name for o_ in fc.objects])
 l_=bpy.data.lights.new('dawnface','AREA'); l_.energy=env('FACE',21); l_.color=(1,.70,.42); l_.size=.7; o_=common.link(bpy.data.objects.new('dawnface',l_)); o_.location=tuple(e+[-.95,-1.45,.30]); o_.rotation_euler=(Vector(tuple(e))-o_.location).to_track_quat('-Z','Y').to_euler(); o_.light_linking.receiver_collection=fc; o_.visible_glossy=False      # the first warm light of the morning, on his face only
-sc=common.setup((w,round(w/V['asp']/2)*2),spp,.012); sc.cycles.max_bounces=7; sc.cycles.transparent_max_bounces=16; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.25); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); print('built',round(time.time()-t0),flush=True); bpy.ops.render.render(write_still=True); print('done',round(time.time()-t0))
+sc=common.setup((w,round(w/V['asp']/2)*2),spp,.012); sc.cycles.max_bounces=7; sc.cycles.transparent_max_bounces=16; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.25); sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); q_=os.environ.get('PART')
+if q_: sc.render.use_border=True; sc.render.use_crop_to_border=False; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,q_.split(','))
+print('built',round(time.time()-t0),flush=True); bpy.ops.render.render(write_still=True); print('done',round(time.time()-t0))
