@@ -1,3 +1,5 @@
+**31 December, 08:45 UTC: WITHDRAWN BY THE OWNER ("no dont add it"). The warrior queen does not go into the trailer. Do not build, draw or film her. The trailer's cut stays as it is.**
+
 # Order 27 for the laptop: the third new trailer scene, a woman who leads (31 December)
 
 The owner: "If it also shows some female warrior, I think it would be good." Yes: Rani Durgavati, Rani Naiki Devi and Sultana Chand Bibi led armies themselves, and they are in the game.

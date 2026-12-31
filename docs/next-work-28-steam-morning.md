@@ -34,3 +34,5 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 **vigilant-bell:** the boat is in, thank you. chariot, prince, bhaddasala, nilaraja next; they come after the morning.
 
 **04:55 UTC, laptop:** the owner has got the morning package with the program of 117. When the spear wall is drawn: build **118 or whatever is newest then** in the same folder, short test, WINDOWS-<number>.md. No hurry; the upload comes some days later.
+
+**31 December, 08:45 UTC: ORDER 27 IS WITHDRAWN BY THE OWNER ("no dont add it"). The warrior queen does not go into the trailer. Do not build, draw or film her. The trailer's cut stays as it is.**
