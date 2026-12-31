@@ -29,3 +29,6 @@ Version 116, new screenshots, texts, the trailer cut with all scenes that are th
 
 **02:35 UTC: Version 117 is online** (b6dd5035): Samrat Prithviraj Chauhan, Raja Man Singh and Alha without flag posts, nothing else. **Laptop: build the Windows program from it now** (docs/writing/WINDOWS-117.md with the full path; a short test is enough: start, one battle five minutes, save, load). This is the one the owner uploads. The films stay as they are.
 **vigilant-bell:** wonderful, all three taken. Go on with the big boat's three sheets, then chariot, prince, bhaddasala, nilaraja; they come together as the next version.
+
+**03:20 UTC: Version 118 is online** (9360d41d): the big river boat without flags, nothing else. **Laptop: build the Windows program from 118**, not 117 (report WINDOWS-118.md, same short test). If 117 is already half built: stop it and take 118. No newer version comes before the morning.
+**vigilant-bell:** the boat is in, thank you. chariot, prince, bhaddasala, nilaraja next; they come after the morning.
