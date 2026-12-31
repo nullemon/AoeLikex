@@ -32,16 +32,17 @@ MEN['youth']=like('gunner',shape=dict(age=.05,muscle=.60,weight=.34,height=.35,r
     'nose/nose-scale-vert-incr':.15,'nose/nose-width1-incr':.3,'nose/nose-point-up':.15,'nose/nose-curve-concave':.2,'*eyes/eye-scale-incr':.35,'*cheek/cheek-bones-incr':.45,'head/head-oval':.5,'mouth/mouth-lowerlip-volume-incr':.5,'mouth/mouth-upperlip-volume-incr':.35,'chin/chin-prominent-incr':.3,'asym/asym-eye-2-r':.5,'asym/asym-mouth-2-l':.4,'eyebrows/eyebrows-trans-forward':.25}),
   hair=dict(grey=0,beard=None,moustache=dict(n=2300,len=.024,up=.30,twist=.25),brows=dict(n=1300)),turban=dict(seed=23,thick=.8,n=11),turban_col=(.50,.27,.035),
   coat_col=(.085,.135,.085),pattern=('flowers',{}),trim_col=(.45,.26,.06),sash_col=(.45,.20,.04),skin=dict(tone=(.56,.42,.30),dark=.62,oil=.7,lines=.15,dust=.5),skirt=dict(hem=.36,seed=14,flutes=30),pose=dict(yaw=-52,tilt=13))
-MEN['scarred']=like('gunner',shape=dict(age=.55,muscle=.85,weight=.60,height=.10,race=(.30,.45,.25),targets={**AIM,
+MEN['scarred']=like('gunner',shape=dict(age=.55,muscle=.85,weight=.70,height=.10,race=(.30,.45,.25),targets={**AIM,
     'nose/nose-scale-horiz-incr':.4,'nose/nose-width2-incr':.6,'nose/nose-hump-incr':.9,'head/head-square':.6,'*cheek/cheek-bones-incr':1.0,'*cheek/cheek-inner-decr':.6,'forehead/forehead-trans-backward':.4,'eyebrows/eyebrows-trans-forward':.8,'chin/chin-prominent-incr':.5,'chin/chin-width-incr':.7,'mouth/mouth-scale-horiz-incr':.4,'asym/asym-nose-3-l':1.0,'asym/asym-cheek-1-r':.6,'head/head-age-incr':.4}),
   hair=dict(grey=.08,beard=dict(n=11000,chin=.016,side=.008,cheekline=.004,curl=.7),moustache=dict(n=5600,len=.050,up=.75,twist=1.0),brows=dict(n=1700)),turban=dict(seed=31,thick=1.0,n=12),turban_col=(.045,.06,.12),
   coat_col=(.34,.055,.035),pattern=('dots',dict(col=(.70,.60,.44),period=.024,r=.0034)),trim_col=(.55,.38,.12),sash_col=(.55,.47,.34),skin=dict(tone=(.50,.40,.31),dark=.78,oil=.8,lines=1.,dust=.7),skirt=dict(hem=.42,seed=21,flutes=25),pose=dict(yaw=-46,tilt=10))
 # the old drummer of the film "The Drum": bare arms and chest, sinewy, grey
-MEN['drummer']=like('gunner',shape=dict(age=.72,muscle=1.,weight=.68,height=-.05,race=(.42,.33,.25),targets={
+MEN['drummer']=like('gunner',shape=dict(age=.72,muscle=1.,weight=.70,height=-.05,race=(.42,.33,.25),targets={
     'nose/nose-scale-horiz-incr':.35,'nose/nose-hump-incr':.65,'nose/nose-point-down':.55,'nose/nose-scale-vert-incr':.3,'nose/nose-width3-incr':.4,'eyebrows/eyebrows-trans-forward':.75,'eyebrows/eyebrows-trans-down':.25,'forehead/forehead-trans-backward':.25,'*eyes/eye-bag-incr':.75,'*eyes/eye-bag-out':.35,
     '*cheek/cheek-bones-incr':1.0,'*cheek/cheek-inner-decr':.65,'*cheek/cheek-volume-decr':.35,'head/head-age-incr':.65,'head/head-rectangular':.3,'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-angles-down':.2,'chin/chin-width-incr':.35,
-    'asym/asym-nose-2-r':.7,'asym/asym-jaw-2-r':.5,'asym/asym-eye-3-l':.6,'asym/asym-mouth-1-r':.4}),
-  hair=dict(grey=.93,beard=dict(n=19000,chin=.062,side=.020,curl=.55),moustache=dict(n=5000,len=.040,up=.22,twist=.30),brows=dict(n=1500)),turban=dict(seed=17,thick=1.05,n=15),turban_col=(.155,.016,.013),
+    'asym/asym-nose-2-r':.7,'asym/asym-jaw-2-r':.5,'asym/asym-eye-3-l':.6,'asym/asym-mouth-1-r':.4,
+    '*arms/upperarm-muscle-incr':.8,'*arms/upperarm-shoulder-muscle-incr':.7,'*arms/lowerarm-muscle-incr':.9,'torso/torso-muscle-pectoral-incr':.5}),      # thirty years at this drum
+  hair=dict(grey=.93,beard=dict(n=24000,chin=.070,side=.020,curl=.55),moustache=dict(n=5000,len=.040,up=.22,twist=.30),brows=dict(n=1500)),turban=dict(seed=17,thick=1.05,n=15),turban_col=(.155,.016,.013),
   skin=dict(tone=(.56,.44,.335),dark=.72,oil=.85,lines=1.5,dust=.25))
 
 MEN['commander']=like('gunner',shape=dict(age=.62,muscle=.70,weight=.66,height=.15,race=(.60,.10,.30),targets={

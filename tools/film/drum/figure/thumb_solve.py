@@ -13,7 +13,7 @@ def fk(f,p):
     for i in range(3): t+=math.radians(p[1+i]); q.append(q[-1]+R(AX,t)@S@(J[f][i+1]-J[f][i]))
     return np.array(q)
 def seg(q): return np.concatenate([q[j]+(q[j+1]-q[j])*np.linspace(0,1,9)[:,None] for j in range(3)])
-WR=.0136; T=np.repeat([0,1,2],9); done={}
+WR=float(os.environ.get('WR',.0136)); T=np.repeat([0,1,2],9); done={}
 def dist(f,q): S=seg(q); r=S-g; return np.linalg.norm(np.cross(r,s),axis=1)-WR-np.array(grip.RF[f])[T],S
 def cost(p,f,near):
     q=fk(f,p); D,S=dist(f,q); m=T>0; c=9000*(np.minimum(D[3:],0)**2).sum()+ 60*(np.maximum(D[m],0)**2).sum()+25*(np.maximum(D[4:9],0)**2).sum()+4e-6*(p[3]-.62*p[2])**2+3e-6*p[0]**2
@@ -30,6 +30,9 @@ def gaps(q):
     S=seg(q); r=S-g; D=np.linalg.norm(np.cross(r,s),axis=1)-WR-TR[T]; E=np.stack([(np.linalg.norm(S[:,None]-FS[f][None],axis=2)-TR[T][:,None]-FR[f][None]).min(1) for f in (2,3,4,5)]); return S,D,E
 WO=float(os.environ.get('OVER',0)); dd=FI[2][3]-FI[2][2]; dd/=np.linalg.norm(dd); rad=(FI[2][2]+FI[2][3])/2-g; rad=rad-s*(rad@s); rad/=np.linalg.norm(rad); goal=(FI[2][2]*.45+FI[2][3]*.55)+rad*.0185*WO; print('from the thumb root to the goal (mm)',round(float(np.linalg.norm(goal-B[0]))*1000),'reach',round(float(ln.sum())*1000))
 def cost(p):
-    q,a=chain(p); S,D,E=gaps(q); m=T>0; mid=(q[2]+q[3])/2; pen=9000*((np.minimum(D[12:],0)**2).sum()+(np.minimum(E[:,12:],0)**2).sum()); touch=np.minimum(D,E.min(0)); return pen+60*(np.maximum(touch[18:],0)**2).sum()+(60*np.linalg.norm(q[3]-goal)**2 if WO else 14*np.linalg.norm(mid-goal)**2)+7e-7*(p[:3]**2).sum()+2e-6*(max(0,p[3]-35)**2+max(0,p[4]-45)**2)
+    q,a=chain(p); S,D,E=gaps(q); m=T>0; mid=(q[2]+q[3])/2;
+    if os.environ.get('HUG'):      # the thumb lies round the wood, no light between them, its tip on or beside the first finger
+        c=9000*((np.minimum(D[10:],0)**2).sum()+(np.minimum(E[:,10:],0)**2).sum())+90*(np.maximum(D[13:],0)**2).sum()+30*np.maximum(E[0,20:].min()-.001,0)**2*9+7e-7*(p[:3]**2).sum()+2e-6*(max(0,p[3]-45)**2+max(0,p[4]-60)**2)+2e-6*(min(0,p[3]-8)**2+min(0,p[4]-8)**2); return c
+    pen=9000*((np.minimum(D[12:],0)**2).sum()+(np.minimum(E[:,12:],0)**2).sum()); touch=np.minimum(D,E.min(0)); return pen+60*(np.maximum(touch[18:],0)**2).sum()+(60*np.linalg.norm(q[3]-goal)**2 if WO else 14*np.linalg.norm(mid-goal)**2)+7e-7*(p[:3]**2).sum()+2e-6*(max(0,p[3]-35)**2+max(0,p[4]-45)**2)
 r=differential_evolution(cost,[(-70,70)]*3+[(-10,60),(-10,75)],maxiter=260,popsize=18,seed=3,tol=1e-10); q,a=chain(r.x); S,D,E=gaps(q); print('turn',r.x[:3].round(),'size',round(float(np.linalg.norm(r.x[:3]))),'bends',r.x[3:].round(),'cost',r.fun); print('free of the wood (mm)',[round(D[T==i].min()*1000,1) for i in (0,1,2)],'of the fingers',{f:round(E[j,9:].min()*1000,1) for j,f in enumerate((2,3,4,5))},'middle of the end part from the goal',round(np.linalg.norm((q[2]+q[3])/2-goal)*1000,1))
 print('hand',hand); z['t']=np.radians(r.x[:3]); z['ta']=ax0; z['tb']=np.radians(r.x[3:]); np.savez(os.path.join(_h,os.environ.get('OUT','grip_new.npz')),**z)

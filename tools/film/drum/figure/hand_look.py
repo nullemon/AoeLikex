@@ -4,9 +4,9 @@ import bpy, math, numpy as np
 from mathutils import Vector
 from PIL import Image
 import common, mh, men, body, d_pose, grip, swing
-common.TMP=''; out,t=sys.argv[1],float(sys.argv[2]); common.reset(); v=mh.shape(**men.MEN['drummer']['shape']); bo,L=body.make(v,common.plain('clay',(.45,.3,.22))); arm,W=body.armature(v); body.bind(bo,arm,W); common.testlight(); P,G=grip.take(arm,swing.stance(t)); m2=common.plain('st',(.10,.05,.03)); I=[]
+common.TMP=''; out,t=sys.argv[1],float(sys.argv[2]); common.reset(); import strong; strong.on(); v=mh.shape(**men.MEN['drummer']['shape']); bo,L=body.make(v,common.plain('clay',(.45,.3,.22))); arm,W=body.armature(v); body.bind(bo,arm,W); common.testlight(); P,G=grip.take(arm,swing.stance(t)); m2=common.plain('st',(.10,.05,.03)); I=[]
 for S in 'RL':
-    g,s,_=G[S]; common.stick(g-s*.09,g+s*d_pose.LEN,.0125,m2); g=np.array(g); sg=-1 if S=='R' else 1
+    g,s,_=G[S]; common.stick(g-s*.062,g+s*d_pose.LEN,.0165,m2); g=np.array(g); sg=-1 if S=='R' else 1
     import scene1
     cam=np.array(scene1.camera(t)[0]); u=(cam-g)/np.linalg.norm(cam-g)
     for i,at in enumerate((u*.62,np.array([sg*.35,-.35,-.38]),np.array([-sg*.42,-.35,.25]))):

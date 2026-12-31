@@ -7,7 +7,7 @@ from scipy.interpolate import PchipInterpolator as PI
 from mathutils import Vector, Quaternion
 import d_pose, greatdrum
 TILT=float(os.environ.get('TILT',9))      # the drum leans towards him, as great drums stand (the owner's pictures)
-d_pose.DR.update(x=0.,y=float(os.environ.get('DRUMY',-.81)),z=float(os.environ.get('DRUMZ',.95)),r=greatdrum.R0,n=Vector((0,math.sin(math.radians(TILT)),math.cos(math.radians(TILT)))))      # one great drum straight before him (the owner, 1 January 2027); both sticks fall on it
+d_pose.DR.update(x=0.,y=float(os.environ.get('DRUMY',-.81)),z=float(os.environ.get('DRUMZ',.86)),r=greatdrum.R0,n=Vector((0,math.sin(math.radians(TILT)),math.cos(math.radians(TILT)))))      # one great drum straight before him (the owner, 1 January 2027); both sticks fall on it
 LEN=d_pose.LEN; NR=np.array(d_pose.DR['n']); RB=.0275; H1,H2=2.,4.
 def hitp(S): return np.array(d_pose.skinpt(S,*greatdrum.SPOT[S]))+NR*(RB-.006)
 def way(ph,S,side=.17):
@@ -29,7 +29,7 @@ def left(t):
     """the left hand does the same great stroke in its own way"""
     lag=.050*max(0,min(1,soft(t,[(-1,1),(1.70,1),(1.93,0),(2.02,0),(2.3,1),(3.70,1),(3.93,0),(4.02,0),(4.3,1),(6,1)]))); o,ph=right(t-LATE-lag); z=max(0,min(1,o[2]/.6)); return np.array([o[0]*1.08+.012*z,o[1]*.94,o[2]*(1-.030*z)]),ph-6*z*max(0,(ph+17)/150)
 _f=lambda k,d: float(os.environ.get(k,d))
-SIDE=dict(R=_f('SR',0.22),L=_f('SL',0.24)); ROLL=_f('RR',40); TOP=_f('TOP',-2); OPEN=_f('OPEN',-0.11); ELX=_f('EX',.80); ELY=_f('EY',-0.4); UX=_f('UX',1.48); UY=_f('UY',0.6); INW=_f('INW',-0.04)
+SIDE=dict(R=_f('SR',0.02),L=_f('SL',0.04)); ROLL=_f('RR',50.5); TOP=_f('TOP',17); OPEN=_f('OPEN',0.4); ELX=_f('EX',0.88); ELY=_f('EY',-0.14); UX=_f('UX',1.6); UY=_f('UY',0.6); INW=_f('INW',-0.08)
 def live(t,s): return np.array([.004*math.sin(t*2.1+s),.005*math.sin(t*1.7+2*s),.007*math.sin(t*2.9+1.3*s)+.004*math.sin(t*4.3+s)])      # he waits, but he lives
 def arm(t,S):
     s=1 if S=='L' else -1; f=right if S=='R' else left; o,ph=f(t); q=max(0,min(1,(ph+17)/150)); w=max(0,min(1,(o[2]-.02)/.05)); o=o+live(t,s)*w; ph=ph+(2.2*math.sin(t*2.3+s))*w; d=way(ph,S,SIDE[S]-OPEN*q); g=hitp(S)-way(-17,S,SIDE[S])*LEN+o*np.array([s,1,1])+np.array([-s*INW*max(0,min(1,o[2]/.95)),0,0])
