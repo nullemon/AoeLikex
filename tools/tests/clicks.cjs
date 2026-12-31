@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), path = require('path');
   const ok = (what, yes, more = '') => { console.log((yes ? 'ok   ' : 'BAD  ') + what + (more ? `  (${more})` : '')); if (!yes) bad++; };
   p.on('pageerror', (e) => ok('no fault on the page', false, e.stack ? e.stack.slice(0, 300) : String(e)));
   await p.addInitScript(() => { try { localStorage.setItem('aoi-muted', '1'); } catch (e) { /* no storage */ } });
-  await p.goto(`http://localhost:${process.env.PORT || 8123}/?seed=3&land=narmada`); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled); await p.waitForTimeout(900);
+  await p.goto(`http://localhost:${process.env.PORT || 8123}/?seed=3&land=narmada&fullboard`); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled); await p.waitForTimeout(900);
   await p.locator('button:visible', { hasText: 'Single Player' }).first().click(); await p.waitForTimeout(900); await p.click('[data-size="219"]'); await p.click('#btn-start'); await p.waitForFunction(() => app.game && !app.hold && !app.laying); await p.waitForTimeout(2500);
   await p.evaluate(() => {
     const raf = window.requestAnimationFrame, frame = app.frame, draw = app.renderer.draw; app.frame = () => {}; if (app.greet) { app.renderer.draw(app.game, app.view, 1, 0); app.greet(); app.greet = null; app.cover(false); } app.speed = 1; app.ai = null; window.said = [];

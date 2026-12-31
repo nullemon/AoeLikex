@@ -36,11 +36,16 @@
 .row.pick button:disabled { color: #a99f86; filter: grayscale(1) brightness(.75); cursor: default; }
 #rules p.warn { color: #ffe2a8; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .view:has([data-play=""][aria-pressed="true"]) .lands button:disabled { filter: grayscale(1) brightness(.6); cursor: default; }
-/* the simple board, a proposal behind a switch (js/singleview.js, simple()): the words, the strength of the enemy, Begin; everything else under one button */
+/* the simple board (js/singleview.js, simple()): the words, the strength of the enemy, Begin, and one large button that opens every setting and closes it again */
 .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court.plain-board { & #rivals > :not(#first-offer), & #where, & .ages, & .lay, & #rules { display: none; } }
-:not(.view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court) > .order > #btn-more { display: none; }
+:not(.view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court) > .order > :is(#btn-more, #chosen) { display: none; } .court:not(.plain-board) > .order > #chosen { display: none; }
+#btn-more { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 58px; width: 100%; margin-top: 8px; padding: 0 6px; color: var(--amber); & span { display: grid; } & b { font: 400 22px/25px var(--display); } & small { font: 600 14px/17px var(--text, inherit); color: var(--light); } & small:empty { display: none; }
+  & .arrow { flex: none; width: 34px; height: 34px; rotate: 90deg; pointer-events: none; } &[aria-expanded="true"] .arrow { rotate: -90deg; } }
+#chosen { margin: 8px 2px 0; padding: 0 6px; font-size: 16px; line-height: 21px; font-weight: 600; text-align: center; color: #3a1c10; & span { font-weight: 400; } }
 @media (min-width: 901px) and (min-height: 521px) {
-  .court:not(.plain-board) > .order:has(#btn-more) { position: static; } .court:not(.plain-board):has(#btn-more) { position: relative; } .court:not(.plain-board) > .order > #btn-more { position: absolute; left: 12px; bottom: 12px; width: 380px; min-height: 40px; margin: 0; }
+  .court:not(.plain-board) > .order:has(#btn-more) { position: static; } .court:not(.plain-board):has(#btn-more) { position: relative; } .court:not(.plain-board) > .order > #btn-more { position: absolute; left: 12px; bottom: 12px; width: 416px; min-height: 48px; margin: 0; }
   .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court.plain-board { width: 520px; height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 10px;
-    & #rivals:not(:has(#first-offer)) { display: none; } & .order .tale { min-height: 0; font-size: 18px; line-height: 25px; } & .foes button { min-height: 62px; } & #btn-start { min-height: 72px; font-size: 32px; } & #btn-more { margin-top: 8px; min-height: 40px; width: 100%; } & #first-offer { margin: 0; } }
+    & #rivals:not(:has(#first-offer)) { display: none; } & .order .tale { min-height: 0; font-size: 18px; line-height: 25px; } & .foes button { min-height: 62px; } & #btn-start { min-height: 72px; font-size: 32px; } & #first-offer { margin: 0; } }
 }
+@media (min-width: 901px) and (min-height: 900px) { .court:not(.plain-board) > .order > #btn-more { bottom: 180px; } } /* above the carved row */
+@media (max-width: 560px) { #first-offer button { font-size: 18px; line-height: 21px; padding: 0 8px; } }

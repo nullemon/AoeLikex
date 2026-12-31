@@ -7,7 +7,7 @@ import { RIVALS, WAYS } from './rivals.js';
 import { portrait } from './flags.js';
 import { clothsOf } from './data.js';
 
-const $ = (id) => document.getElementById(id), KEPT = 'age-of-india-single';
+const $ = (id) => document.getElementById(id), KEPT = 'age-of-india-single', BOARD = 'age-of-india-board';
 const make = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
 const LAND = { ganges: 'The Ganges', mewar: 'Mewar', kaveri: 'The Kaveri', punjab: 'The Punjab', narmada: 'The Narmada', godavari: 'The Godavari', odisha: 'The eastern coast', tungabhadra: 'The Tungabhadra' };
 // Views of the eight lands, taken from the game itself: tools/tests/lands.cjs.
@@ -30,13 +30,24 @@ export class SingleView {
     this.land = make('div', { id: 'where' }); order.insertBefore(this.land, order.querySelector('.ages'));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !this.list.hidden && !app.game) { e.stopImmediatePropagation(); this.shut(); } }, true);
     import('./ownmap.js').then((m) => { this.maps = m; }, () => { /* the map builder is not there yet */ });
-    if (window.SIMPLE || new URLSearchParams(location.search).has('simple')) this.simple(court, order);
+    this.simple(court, order);
     this.draw();
   }
-  // A PROPOSAL, not switched on (?simple in the address, or window.SIMPLE = true): the board shows what one must know to begin, and keeps the rest under one button. Nothing is lost: what was chosen there counts also while it is closed.
+  // The board first shows what one must know to begin; one large button opens every setting, and closes them again. The game remembers which of the two was used last (?fullboard: all settings at once).
+  // What is chosen counts also while it is out of sight, and one line then says what it is.
   simple(court, order) {
-    const say = () => { const on = court.classList.contains('plain-board'); more.textContent = on ? 'More choices: kingdoms, land, age, size' : 'Fewer choices'; more.setAttribute('aria-expanded', String(!on)); };
-    const more = make('button', { type: 'button', className: 'plain', id: 'btn-more', onclick: () => { court.classList.toggle('plain-board'); say(); } }); court.classList.add('plain-board'); order.append(more); say();
+    let full = new URLSearchParams(location.search).has('fullboard'); try { full ||= localStorage.getItem(BOARD) === 'full'; } catch (e) { /* storage unavailable */ }
+    const word = make('b'), under = make('small'), arrow = () => { const i = make('i', { className: 'arrow' }); i.setAttribute('aria-hidden', 'true'); return i; };
+    const show = () => { court.classList.toggle('plain-board', !full); word.textContent = full ? 'Fewer choices' : 'More choices'; under.textContent = full ? '' : 'Kingdoms, land, age, size, colour, people'; more.setAttribute('aria-expanded', String(full)); };
+    const more = make('button', { type: 'button', className: 'plain', id: 'btn-more', onclick: () => { full = !full; try { localStorage.setItem(BOARD, full ? 'full' : 'simple'); } catch (e) { /* storage unavailable */ } show(); this.draw(); more.scrollIntoView({ block: 'nearest' }); } }, arrow(), make('span', {}, word, under), arrow());
+    this.said = make('p', { id: 'chosen', hidden: true }); order.append(this.said, more); show();
+  }
+  // What was chosen, in one line; empty while everything is as it comes.
+  chosen() {
+    const a = this.ask, own = a.own && this.maps && this.maps.ownMaps().find((m) => m.id === a.own), out = [], foes = a.foes.filter((f) => f.name && !(a.teams && f.ally)).map((f) => full(f.name)), n = a.foes.length;
+    if (a.mine) out.push(a.mine); if (foes.length) out.push('against ' + (foes.length > 1 ? foes.slice(0, -1).join(', ') + ' and ' + foes.at(-1) : foes[0])); if (n > 1) out.push(`${['two', 'three'][n - 2] || n} other kingdoms`); if (n > 1 && a.teams) out.push('two teams'); else if (n === 1 && a.foes[0].way) out.push(RIVALS[a.foes[0].way].name.toLowerCase() + ' opponent');
+    if (own) out.push(own.name); else if (a.land) out.push((LAND[a.land] || 'The old plain').replace(/^The /, 'the ')); if (!own && this.size.textContent !== 'Medium') out.push(`${this.size.textContent.toLowerCase()} land`); if (this.age > 1) out.push(['Nagar', 'Kila', 'Shahi'][this.age - 2] + ' age'); if (a.limit !== ASK().limit) out.push(`${a.limit} people`); if (a.stores !== ASK().stores) out.push(`${a.stores} stores`);
+    const s = out.join(', '); return s && s[0].toUpperCase() + s.slice(1);
   }
   get age() { return this.app.startAge; }
   keep() { if (!this.asked) try { localStorage.setItem(KEPT, JSON.stringify(this.ask)); } catch (e) { /* storage unavailable */ } }
@@ -61,7 +72,7 @@ export class SingleView {
   }
   kingdom(name) { return (this.ask.own || !this.ask.land ? kingdomsOf(null, this.age) : kingdomsOf(this.ask.land, this.age)).find((k) => k.name === name); }
   draw() {
-    this.sized();
+    this.sized(); const say = this.chosen(); this.said.hidden = !say; this.said.replaceChildren(make('span', { textContent: 'Chosen: ' }), say);
     const a = this.ask, cloth = clothsOf(this.app.cloth), face = (name, n) => { const k = name && this.kingdom(name); return k && k.flag ? 'flag:' + k.flag : dye(cloth[n]); };
     const king = (name, n, say, set) => { const k = name && this.kingdom(name); return this.plate(face(name, n), name || 'Random', k ? `${say}, ${k.seat}` : say, () => this.choose(say, this.kings(name, set), name), say); };
     const foes = a.foes.map((f, n) => {
