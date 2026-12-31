@@ -8,6 +8,30 @@ import numpy as np
 import opening_film as OF, opening_army as OA, opening_land as LA, opening_dress as OD, opening_cloth as OC, opening_horse as HO, opening_elephant as EL
 sys.argv = _a; os.makedirs(OF.CAST, exist_ok=True); V3, R = EL.V3, EL.R
 flat = lambda x, y: 0.
+PEAK = [0]
+def stats(bpy):
+    """what Cycles itself says that it holds: this must fit on the card"""
+    if bpy.app.handlers.render_stats: return
+    import re
+    def on(*a):
+        for q in a:
+            m = re.search(r'Mem: *([\d.,]+) ?([MG])', q) if isinstance(q, str) else None
+            if m: PEAK[0] = max(PEAK[0], round(float(m[1].replace(',', '')) * (1024 if m[2] == 'G' else 1)))
+    bpy.app.handlers.render_stats.append(on)
+class Memory:
+    """The points of the next picture are needed again when that picture is drawn: kept, so that a film takes half the time."""
+    def __init__(s, f): s.f, s.k = f, {}
+    def __call__(s, k):
+        if k not in s.k: s.k = {q: v for q, v in s.k.items() if q == k - 1}; s.k[k] = s.f(k)
+        return s.k[k]
+_troupe = LA.Troupe.__init__
+def _init(s, member, M, name='man'): _troupe(s, member, M, name); member.at = Memory(member.at)
+LA.Troupe.__init__ = _init
+
+
+def warm(bpy, tint):
+    """the morning's own colour laid over the clear sky"""
+    t = bpy.context.scene.world.node_tree; b = next(n for n in t.nodes if n.type == 'BACKGROUND'); l = b.inputs[0].links[0].from_socket; m = t.nodes.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = 'MULTIPLY'; m.inputs[0].default_value = 1; g = t.nodes.new('ShaderNodeTexCoord'); x = t.nodes.new('ShaderNodeSeparateXYZ'); r = t.nodes.new('ShaderNodeValToRGB'); t.links.new(g.outputs[0], x.inputs[0]); t.links.new(x.outputs[2], r.inputs[0]); e = r.color_ramp.elements; e[0].position, e[1].position = 0., .75; e[0].color, e[1].color = (*tint[0], 1), (*tint[1], 1); t.links.new(l, m.inputs[6]); t.links.new(r.outputs[0], m.inputs[7]); t.links.new(m.outputs[2], b.inputs[0])
 
 
 class Fast(EL.Walk):
@@ -35,14 +59,16 @@ def bull(name, walk, n, seed, wind, t0=0., kind=EL.Bull, warm=3.):
 
 class Shown:
     """One elephant with its crew in the scene: at(k, place) sets picture k; all of it hangs on one empty, so that several elephants can stand anywhere."""
-    def __init__(s, b, M, seed, crew=True, fine=.0085):
+    def __init__(s, b, M, seed, crew=True, fine=.0085, near=True):
         import bpy
         rug, art = os.path.join(OF.CAST, 'rug.png'), os.path.join(OF.CAST, 'brow.png')
         if not os.path.exists(rug): OF.rug_art(rug)
         if not os.path.exists(art): OF.brow_art(art)
         d = b.dress; d.c = None; d.state = lambda: b.rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, d.nu), np.linspace(0, 1, d.nv), indexing='ij'); d.uv = np.stack([u.ravel(), w.ravel()], 1); old = set(bpy.data.objects); s.b = b; s.T = OF.Tusker(b, rug, art); s.crew = LA.Troupe(OA.Howdah([r['B'] for r in b.rec], b.J, seed, dress=fine), M, 'crew%d' % seed) if crew else None
         s.e = bpy.data.objects.new('elephant%d' % seed, None); bpy.context.scene.collection.objects.link(s.e); s.ob = [o for o in bpy.data.objects if o not in old and o is not s.e]
-        for o in s.ob: o.parent = s.e
+        for o in s.ob:
+            o.parent = s.e
+            if not near: [o.modifiers.remove(m) for m in list(o.modifiers) if m.type == 'SUBSURF']      # each hide drawn twice as fine costs 2 GB on the card
     def to(s, k): s.T.to(s.b.rec[k], s.b.rec[k + 1]); s.crew and s.crew.to(k)
 
 

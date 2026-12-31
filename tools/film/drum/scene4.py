@@ -58,7 +58,7 @@ class Scene:
     def draw(s, pic, out):
         bpy = s.bpy; t0 = time.time(); s.to(pic); t1 = time.time(); r = s.s.render
         if os.environ.get('PART'): r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = map(float, os.environ['PART'].split(','))
-        s.s.frame_set(1); s.s.cycles.seed = pic; r.filepath = out + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(out + '.part.png', out); print('PICTURE', pic, 'moved', round(t1 - t0, 1), 'drawn', round(time.time() - t1, 1), 's', flush=True)
+        C.stats(bpy); s.s.frame_set(1); s.s.cycles.seed = pic; r.filepath = out + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(out + '.part.png', out); print('PICTURE', pic, 'moved', round(t1 - t0, 1), 'drawn', round(time.time() - t1, 1), 's; Cycles holds', C.PEAK[0], 'MB', flush=True)
 
 
 if __name__ == '__main__':

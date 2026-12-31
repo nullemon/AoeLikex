@@ -32,6 +32,11 @@ class Wrap:
     def __call__(s, V): F, f = s.fr(V); return ((f + np.einsum('nkij,nkj->nki', F, s.o)) * s.w[..., None]).sum(1)
 
 
+def calm(P0, P, m, w=5.):
+    """a hanging band of m rows: every row keeps its own form and only turns and shifts, softly from row to row"""
+    A, B = P0.reshape(m, -1, 3), P.reshape(m, -1, 3); a, b = A.mean(1), B.mean(1); u, _, v = np.linalg.svd(np.einsum('mki,mkj->mij', A - a[:, None], B - b[:, None])); d = np.sign(np.linalg.det(u @ v)); u[:, :, 2] *= d[:, None]; Rm = u @ v; i = np.arange(m); K = np.exp(-((i[:, None] - i[None]) / w) ** 2); K /= K.sum(1, keepdims=True); sh = b - a; sh = K @ sh; u, _, v = np.linalg.svd(np.einsum('mn,nij->mij', K, Rm)); return ((A - a[:, None]) @ (u @ v) + (a + sh)[:, None]).reshape(-1, 3)
+
+
 class Man:
     def __init__(s, OF, who='ride5'):
         import bpy; from mathutils import Matrix
@@ -58,7 +63,7 @@ class Man:
             rep.setdefault(how if isinstance(how, str) else src, []).append(nm)
             if isinstance(how, str): A = np.array(W); s.objs.append((o, how, A))
             else:
-                me.vertices.foreach_set('co', P.astype('f').ravel()) if not cur else None; s.objs.append((o, how, (src, s.OF.Mover(o)) if not cur else (src, None)))
+                me.vertices.foreach_set('co', P.astype('f').ravel()); s.objs.append((o, how, (src, s.OF.Mover(o), (P.copy(), next((m for m in (70, 60, 50, 46, 40) if n % m == 0), 1)) if nm in ('tail3', 'tail4') else None)))
         for m in bpy.data.materials:      # the bright sky in the wet eye lies on it like milk (figure/day.py)
             if m.name.startswith('cornea'):
                 for n in m.node_tree.nodes:
@@ -83,5 +88,5 @@ class Man:
         for o, how, x in s.objs:
             if isinstance(how, str): j = s.names.index(how); r0 = np.eye(4) if how.startswith('foot') else np.linalg.inv(B0[j]); s.OF.rail(o, [g @ b[j] @ r0 @ x for g, b in zip(G, B)])
             else:
-                src, mv = x; a, b = (how(z[src]) @ g[:3, :3].T + g[:3, 3] for g, z in zip(G, q)); mv.to(a, b)
+                src, mv, band = x; w = [how(z[src]) for z in q]; w = [calm(band[0], v, band[1]) for v in w] if band else w; a, b = (v @ g[:3, :3].T + g[:3, 3] for g, v in zip(G, w)); mv.to(a, b)
 if __name__ == '__main__': finish(*sys.argv[1:2])

@@ -8,7 +8,7 @@ os.environ.setdefault('WARM', '9200'); ENV = lambda k, d: float(os.environ.get(k
 import crowd as C, seat as ST; from seat import *; from crowd import OF, OA, LA, OD, OC; sys.path.insert(0, ST.S2)
 SUN = (ENV('SUNB', 186.), ENV('SUNH', 7.))
 # the others: coat, place beside the hero in the middle of the scene, stride, speed, phase, leading leg, the horse's way, the man's way, dress
-RIDERS = [(0, -3.4, 1.5, .489, 8.10, .35, 'L', dict(nod=1.2, high=-3, rock=1.1), dict(lean=6, twist=-7, fore=.30, side=.18), 0), (1, -.8, 4.1, .512, 7.92, .72, 'R', dict(nod=.8, high=5), dict(lean=-5, twist=5, fore=-.15, side=.10), 1), (2, -4.4, 4.7, .474, 8.05, .10, 'L', dict(nod=1.1), dict(lean=3, twist=9, fore=.32, side=.12), 2),
+RIDERS = [(0, -3.4, 1.5, .489, 8.10, .35, 'L', dict(nod=1.2, high=-3, rock=1.1), dict(lean=6, twist=-7, fore=-.52, side=.22), 0), (1, -.8, 4.1, .512, 7.92, .72, 'R', dict(nod=.8, high=5), dict(lean=-5, twist=5, fore=-.15, side=.10), 1), (2, -4.4, 4.7, .474, 8.05, .10, 'L', dict(nod=1.1), dict(lean=3, twist=9, fore=.32, side=.12), 2),
           (3, -1.7, 7.4, .505, 8.12, .55, 'R', dict(nod=1.3, high=-5), dict(lean=9, twist=-4, rise=1.4, fore=-.2), 3), (4, -7.4, 3.2, .496, 7.95, .86, 'R', dict(high=4), dict(lean=2, twist=-10, fore=.15, side=.2), 4), (5, -5.4, 8.5, .520, 8.00, .22, 'L', dict(nod=.9, high=7), dict(lean=5, twist=3, fore=.28), 5), (6, -9.4, 6.8, .483, 8.10, .47, 'L', dict(nod=1.2), dict(lean=-2, twist=8, fore=-.2), 6), (7, -3.6, 11.6, .508, 7.90, .05, 'R', dict(), dict(lean=4, fore=.2), 7)]
 BULLS = [(2.6, 10.2, .76, 2.30), (9.5, 13.4, .80, 2.36), (19., 17.5, .72, 2.22)]      # place beside the hero at the start, stride
 
@@ -40,7 +40,7 @@ class Field(OF.Grass):
 
 def eye(t):
     """one sure movement: he slowly draws level with us"""
-    q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .6 + q * .4; at = V3(3.05 - .95 * q, -3.05 + .10 * q, .92 + .16 * q); to = V3(.42 - .12 * q, 0, 1.66 + .06 * q); return at, to
+    q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .6 + q * .4; at = V3(2.95 - .95 * q, -2.85 + .10 * q, .88 + .14 * q); to = V3(.42 - .12 * q, 0, 1.70 + .13 * ease(t, 1.1, 2.1) + .04 * q); return at, to
 
 def view(t): return [V3(*map(float, q.split(','))) for q in os.environ['EYE'].split(':')] if 'EYE' in os.environ else eye(t)      # EYE=x,y,z:x,y,z beside the horse, for a close look
 
@@ -56,12 +56,12 @@ class Scene:
     def __init__(s, w, spp):
         import bpy; from mathutils import Matrix
         OF.W, OF.H, OF.SAMPLES, OF.BLUR = w, round(w * 9 / 32) * 2, spp, ENV('BLUR', 1) == 1; s.bpy = bpy; t0 = time.time(); s.s, s.cam = OF.scene(sun=SUN, exposure=ENV('EXPO', -.35), clouds=.8, cloudseed=5., power=ENV('POWER', 24.)); c = s.s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces, c.volume_biased, c.volume_step_rate = 5, 2, 14, True, 1.6; s.s.render.motion_blur_shutter = .36; s.s.cycles_curves.shape = 'RIBBONS'; s.s.cycles_curves.subdivisions = 2
-        import common; c.device = 'GPU' if common.GPU and common.gpu() else 'CPU'; s.cam.data.lens = ENV('LENS', 33.); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = 3.6; M = s.M = OD.stuffs(LA.stuffs()); s.on = os.environ.get('ARMY', '1') == '1'; 
+        C.warm(bpy, ((1.45, .92, .52), (1.10, .93, .80))); import common; c.device = 'GPU' if common.GPU and common.gpu() else 'CPU'; s.cam.data.lens = ENV('LENS', 31.); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = 3.6; M = s.M = OD.stuffs(LA.stuffs()); s.on = os.environ.get('ARMY', '1') == '1'; 
         s.R = []; s.inst = []
         if s.on:
             for q in range(len(RIDERS)): r = crowd_rider(q); s.R.append((LA.Troupe(r, M, 'rider%d' % q), r))
             s.B = []
-            for i, (x, y, T, L) in enumerate(BULLS): b = crowd_bull(i); q = C.Shown(b, M, i); q.e.location = (x - 4., y, 0); s.B.append(q)
+            for i, (x, y, T, L) in enumerate(BULLS): b = crowd_bull(i); q = C.Shown(b, M, i, fine=.011, near=False); q.e.location = (x - 4., y, 0); s.B.append(q)
             col = bpy.data.collections.new('runners'); g = np.random.RandomState(4); kinds = []
             for i in range(9):
                 old = set(bpy.data.objects); T_ = LA.Troupe(Runner(i), M, 'run%d' % i); q = bpy.data.collections.new('run%d' % i); [(q.objects.link(o), s.s.collection.objects.unlink(o)) for o in set(bpy.data.objects) - old]; kinds.append((T_, q))
@@ -127,7 +127,7 @@ class Scene:
     def draw(s, pic, out):
         bpy = s.bpy; t0 = time.time(); s.to(pic); t1 = time.time(); r = s.s.render
         if os.environ.get('PART'): r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = map(float, os.environ['PART'].split(','))
-        s.s.frame_set(1); s.s.cycles.seed = pic; r.filepath = out + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(out + '.part.png', out); print('PICTURE', pic, 'moved', round(t1 - t0, 1), 'drawn', round(time.time() - t1, 1), 's', flush=True)
+        C.stats(bpy); s.s.frame_set(1); s.s.cycles.seed = pic; r.filepath = out + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(out + '.part.png', out); print('PICTURE', pic, 'moved', round(t1 - t0, 1), 'drawn', round(time.time() - t1, 1), 's; Cycles holds', C.PEAK[0], 'MB', flush=True)
 unit_ = lambda a: a / np.linalg.norm(a, axis=-1, keepdims=True)
 
 

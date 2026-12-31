@@ -32,7 +32,7 @@ def build(cell):
     for _ in range(2): V = V + .5 * (M @ V - V)
     N = normals(V, Q); S = HO.shape(.010, CAST); d, i = sp.cKDTree(S['V'] + S['N'] * .02).query(V + N * .02, k=4); w = 1 / (d + 1e-3); w /= w.sum(1, keepdims=True); W = np.zeros((k, S['W'].shape[1]), np.float32)
     for j in range(4): W += w[:, j, None].astype(np.float32) * S['W'][i[:, j]]
-    s = ((V[:, 0] - 1.004) * .6 - (V[:, 2] - 1.861) * .8) / KH; f = ((V[:, 0] - 1.004) * .8 + (V[:, 2] - 1.861) * .6) / KH; hd = sm(s, .0, .05) * (f > -.14) * (V[:, 0] > .95); jh = HO.J.index('head'); W *= (1 - hd)[:, None]; W[:, jh] += hd      # the whole face hangs on one bone
+    s = ((V[:, 0] - 1.004) * .6 - (V[:, 2] - 1.861) * .8) / KH; f = ((V[:, 0] - 1.004) * .8 + (V[:, 2] - 1.861) * .6) / KH; hd = sm(s, .0, .07) * sm(f, -.175, -.105) * sm(V[:, 0], .93, 1.01); jh = HO.J.index('head'); W *= (1 - hd)[:, None]; W[:, jh] += hd      # the whole face hangs on one bone
     np.savez(common.TMP + 'horse5.npz', V=V.astype('f'), Q=Q.astype('i'), N=N.astype('f'), W=W.astype('f'), near=i[:, :3].astype('i'), nw=(w[:, :3] / w[:, :3].sum(1, keepdims=True)).astype('f'), s=s.astype('f'), f=f.astype('f'), hd=hd.astype('f')); print('kept', round(time.time() - t0))
 
 
@@ -45,8 +45,9 @@ def hide():
     """scene 2's hide, laid on the skin at rest so that nothing swims when he gallops"""
     import bpy; from skin import NT
     N = NT(bpy.data.materials.new('hide5')); g = N.attr('tone').outputs['Fac']; w = N.attr('white').outputs['Fac']; P = N.attr('rest').outputs['Vector']; n = N.noise(P, 5, 6, .6); n2 = N.noise(P, 620, 3, .6); n3 = N.noise(P, 180, 5, .65); wet = N.attr('wet').outputs['Fac']
-    c = N.mix(N.rng(n, .35, .65), (.088, .029, .011), (.150, .052, .019)); c = N.mix(g, c, (.017, .013, .012)); c = N.mix(w, c, (.55, .50, .44)); c = N.mix(N.math('MULTIPLY', N.rng(n3, .45, .7), .3), c, N.mix(.5, c, (.24, .17, .11))); c = N.mix(N.math('MULTIPLY', wet, .45), c, (.035, .014, .007))
-    N.out(N.add('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': N.math('SUBTRACT', N.math('ADD', .40, N.math('MULTIPLY', n3, .25)), N.math('MULTIPLY', wet, .16)), 'Normal': N.bump(N.math('ADD', N.math('MULTIPLY', n3, .7), N.math('MULTIPLY', n2, .3)), .0005, .5), 'Sheen Weight': .12, 'Specular IOR Level': .45})); return N.m
+    st = N.noise(N.add('ShaderNodeVectorMath', {0: P, 1: N.scale(N.add('ShaderNodeTexNoise', {'Vector': P, 'Scale': 4., 'Detail': 2}).outputs[1], (.05, .05, .05))}, operation='ADD').outputs[0], 1, 2); s2 = N.noise(N.scale(P, (55, 420, 190)), 1, 4, .7); s3 = N.noise(N.scale(P, (16, 95, 48)), 1, 3, .6)      # the lie of the hair: long streaks
+    c = N.mix(N.rng(n, .35, .65), (.062, .024, .011), (.118, .047, .020)); c = N.mix(N.rng(s3, .40, .66, 0, .55), c, (.165, .072, .032)); c = N.mix(N.rng(s2, .46, .70, 0, .55), c, (.030, .012, .007)); c = N.mix(g, c, (.014, .011, .010)); c = N.mix(w, c, (.55, .50, .44)); c = N.mix(N.math('MULTIPLY', N.rng(n3, .45, .7), .25), c, N.mix(.5, c, (.20, .15, .10))); c = N.mix(N.math('MULTIPLY', wet, .5), c, (.022, .010, .006))
+    h = N.math('ADD', N.math('MULTIPLY', s2, .75), N.math('MULTIPLY', n3, .35)); N.out(N.add('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': N.math('SUBTRACT', N.math('ADD', .50, N.math('MULTIPLY', s2, .22)), N.math('MULTIPLY', wet, .17)), 'Normal': N.bump(h, .0016, .8), 'Sheen Weight': .10, 'Specular IOR Level': .38})); return N.m
 
 
 class Horse:
@@ -65,11 +66,11 @@ class Horse:
         ar = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1) * mask[T].mean(1); i = rng.choice(len(T), n, p=ar / ar.sum()); u = rng.random((n, 2)); q = u.sum(1) > 1; u[q] = 1 - u[q]; b = np.c_[1 - u.sum(1), u].astype('f'); s.t, s.b = T[i], b; g = lambda A: (A[s.t] * (b if A.ndim == 1 else b[..., None])).sum(1); r = g(V); nn = unit(g(N)); rx, ry, rz = r.T; rs, rf, rh = g(sn), g(f), g(D['hd'])
         leg = 1 - sm(rz, .75, 1.05); body = np.tile(V3(-.80, 0, -.60), (n, 1)); body[rx > .55] = V3(-.62, 0, -.78); fl = body * (1 - leg)[:, None] + V3(-.12, 0, -1) * leg[:, None]; k = (rh > .5)[:, None]; fl = np.where(k, V3(.6, 0, -.8) + np.c_[0 * rs, np.sign(ry) * .35 * sm(rs, .0, .10) * (1 - sm(rs, .16, .30)), 0 * rs], fl); fl = fl + .20 * np.c_[np.sin(ry * 21 + rz * 9), np.sin(rz * 13 + rx * 17), np.cos(rx * 15)]; fl = unit(fl - nn * (fl * nn).sum(1)[:, None]); ln = np.where(rh > .5, np.interp(rs, [-.05, .05, .25, .36, .40], [.0095, .0075, .0055, .0028, .0018]), .0092) * rng.uniform(.65, 1.25, n); P = hair.grow(r, nn, fl, ln, rng, 4, .22, .05); s.F0 = s.frame(V); s.off = np.einsum('nji,nkj->nki', s.F0, P - r[:, None]).astype('f')
         to = tone(rx, ry, rz, rs, rf, rh); wh = white(rx, ry, rz, rs, rf, rh) > rng.uniform(.3, .8, n); dk = ~wh & (rng.random(n) < to); mid = ~wh & ~dk & (rng.random(n) < .30); rad = rng.uniform(.000055, .000095, n) / np.sqrt(max(strands, .05)); s.fur = []
-        for nm, sel, a in (('b', ~(wh | dk | mid), (.58, .80, .30, .10)), ('m', mid, (.76, .74, .32, .10)), ('d', dk, (.975, .4, .34, .05)), ('w', wh, (.05, .2, .35, .1))): j = np.flatnonzero(sel); len(j) and s.fur.append((j, Strands('fur_' + nm, P[j], rad[j], hair.hairmat('coat5_' + nm, *a), .2)))
+        for nm, sel, a in (('b', ~(wh | dk | mid), (.74, .70, .34, .12)), ('m', mid, (.86, .66, .34, .12)), ('d', dk, (.975, .4, .34, .05)), ('w', wh, (.05, .2, .35, .1))): j = np.flatnonzero(sel); len(j) and s.fur.append((j, Strands('fur_' + nm, P[j], rad[j], hair.hairmat('coat5_' + nm, *a), .2)))
         # ---- mane, forelock and tail: many hairs to every lock that has flown
         s.lk = []; g = np.random.RandomState(31); mt = hair.hairmat('mane5', .985, .35, .30, .05); k0 = 14; nh = 0
         for (r0, d0, L, bone, m_, hs, w) in R.locks:
-            h = max(6, int((150 if bone == 'pelvis' else 330 if bone != 'head' else 420) * strands ** .7)); nh += h; s.lk.append((bone, m_, h, g.uniform(0, 6.28, h), w * 1.15 * g.uniform(.03, 1, h) ** .7, g.uniform(.62, 1.08, h), g.uniform(-.5, .5, h), g.uniform(0, 6.28, h), g.uniform(.0, .055, h)))
+            h = max(6, int((380 if bone == 'pelvis' else 330 if bone != 'head' else 420) * strands ** .7)); nh += h; s.lk.append((bone, m_, h, g.uniform(0, 6.28, h), w * 1.15 * g.uniform(.03, 1, h) ** .7, g.uniform(.62, 1.08, h), g.uniform(-.5, .5, h), g.uniform(0, 6.28, h), g.uniform(.0, .055, h)))
         s.k0 = k0; s.mane = Strands('mane5', np.zeros((nh, k0, 3)), g.uniform(.00010, .00017, nh) / strands ** .35, mt, .35); s.neck = np.flatnonzero((R.S['V'][:, 0] > .25) & (R.S['V'][:, 0] < 1.2) & (R.S['V'][:, 2] > 1.0)); s.lift = np.concatenate([np.repeat((g.uniform(.002, .030, l[2]) if l[0] != 'pelvis' else np.full(l[2], -9.))[:, None], k0, 1) for l in s.lk]) * np.linspace(.2, 1, k0) ** .6
         # ---- head: ears, eyes, bridle of scene 2
         from mathutils import Matrix
