@@ -35,3 +35,8 @@ The idea, the light and the camera of your six stills are right: keep them. **Bu
 He is right. **So do not mend the old procedural men any further. New way:** a true human base with a free licence (CC0: MakeHuman/MPFB2 with its skins, eyes and rigs, or Blender Studio's Human Base Meshes; check the licence at the source and write it down), and on it our own: Indian faces of nobody in particular, skin with pores and subsurface, real strands for beard and brows, wound turbans, coats by real cloth simulation, leather, metal, wear, dust.
 - A helper of the main thread is building the first one now (a gunman, with scripts and a recipe). **Until its recipe is on this branch (`tools/film/men/`), finish films 2, 4, 5 and 1, then the features film.** If the card is idle before that, begin the same way with one **spearman/shield man** (quilted coat, mail, helmet or turban), one still from the chest up and one whole.
 - The walls, the light, the elephant and the camera of your two scenes stay as they are, with the corrections above.
+
+## Films 2 and 4 in full HD: both taken into the trailer, thank you. One more place for the new men
+In film 4 (arrow) the front row of the enemy stands near and plain from about 4.0 s on (pictures 96 to 124), and the archer's sleeve at the start is a smooth tube. When the recipe for the new men is here: put new men into that front row (about ten, each different; those behind may stay) and give the sleeve real folds; draw only those pictures again, same camera, same moments, same light. After the volley and the wall.
+
+**After this order: order 27 (a woman who leads the army), `docs/next-work-27-warrior-queen.md`.**

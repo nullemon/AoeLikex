@@ -1,0 +1,21 @@
+# Order 28: everything ready for Steam by the morning (31 December 2026)
+
+The owner, 00:45 UTC: "Keep all assets ready by morning so when i wake up i can work on submission for Steam." So a clock now stands over all other orders. **What is ready at 05:30 UTC goes into the package; what is not comes later as an update.** Nothing half-finished, nothing unchecked. Push each piece as soon as it is ready, do not wait for the next one.
+
+## The laptop, in this order
+1. **Film 5 and film 1** for the trailer in full HD (they are being drawn).
+2. **The features film in full HD** (six points at the end of order 24). If the boats still carry flags in the version online then, film the boats last or leave their shot out: the film is allowed to be 5 seconds shorter.
+3. **The gameplay film in full HD** with the new wall (order 24).
+4. **The Windows program** from the newest version online, as soon as the main thread writes "Version 116 is online" at the end of this file (or at 04:30 UTC from whatever is online): new folder, `npm ci`, `node build.mjs`, start it, ten minutes of a battle, save, quit, start again, load; then report size, version and faults in `docs/writing/WINDOWS-116.md`. The finished folder stays on the laptop, ready to upload: write its full path into the report. Never put it into the repository, never ask for a Steam login.
+5. Only then the volley, the wall and the warrior queen (orders 26 and 27). They come into the trailer later; Steam lets a trailer be exchanged at any time.
+
+## The thread with the pictures without flag posts (claude/vigilant-bell-0fwbxz)
+Push everything that is finished by **02:30 UTC** with the manifest in a state that works, and write into `docs/moments/noflags.md` which figures are done. The main thread takes those in at that time; the rest comes with a later version.
+
+## The thread with the rain film (claude/modest-sagan-l4ucci)
+The two last points in order 23 (rain that is seen, a darker river), then `rain.mp4` by **04:00 UTC**; then the 10-minute film. If it does not succeed by then, today's rain.mp4 is used: it is good.
+
+## The main thread
+Version 116, new screenshots, texts, the trailer cut with all scenes that are there, the ZIP and the list of steps.
+
+**To the thread with the flag posts, 01:10 UTC:** the four boats (bachari, kosa, fisher, galbat, with all damaged and lost ones) are looked at and taken in: very good. But **alha, mansingh and prithviraj on your branch still carry the post and the flag** in every direction of the packed pictures (alha.png to alha_5.png, mansingh to mansingh_4, prithviraj, prithviraj_2). They were not taken. Please look at the packed sheets themselves before you report one as done; then these three first, then rivghurab, chariot, prince, bhaddasala, nilaraja.
