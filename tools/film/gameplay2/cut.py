@@ -26,6 +26,6 @@ for n,s,q,o in LIST:
         run('ffmpeg','-v','error','-y','-i',src,'-vf',f'trim=start={o},setpts=PTS-STARTPTS,fps={FPS},scale={W}:{HH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration=1','-frames:v',round(s*FPS),*enc,p)
     print(f'{at:6.2f}  {n}',flush=True); at+=s
 open(P+'/list.txt','w').write(''.join(f"file '{n}.mp4'\n" for n,*_ in LIST)); m=P+'/sound.wav'
-if not os.path.exists(m): run(sys.executable,os.path.join(H,'sound.py'),m)
 run('ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',P+'/list.txt','-c','copy',P+'/pictures.mp4')
+if not os.path.exists(m): run(sys.executable,os.path.join(H,'sound.py'),P+'/pictures.mp4',S,m)
 run('ffmpeg','-v','error','-y','-i',P+'/pictures.mp4','-i',m,'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','320k','-t',at,'-movflags','+faststart',OUT); print(OUT,at,'seconds')

@@ -1,5 +1,6 @@
 """The sound of the gameplay trailer: one designed track, 63 seconds, 48000 stereo. No voices, no shouts, nothing downloaded.
     python sound.py out.wav [report folder]
+    python sound.py pictures.mp4 <folder with shot1.mp4 ... shot8.mp4> out.wav [report folder]      the same, and first looks whether this film is cut where the sound expects it, and whether a shot was filmed anew
 Three layers. BLOWS: every picture that hits, built of a crack, a body for small speakers and a weight under it, at the very picture. DETAIL: feet, hooves, arrows, blades, rain, where the game itself says
 they happen (heard/shotN.json, written by `node film.cjs shotN --events heard/shotN.json`; make them anew when a shot is filmed anew). MUSIC: one line, LINE, that comes small in the theatre, grows by a voice at
 every word card and returns whole at the name. The music is never cut: it steps back under every blow (at least 8 dB) and comes back. Three breaths of near silence: before the tear, the wall and the name.
@@ -11,6 +12,21 @@ HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../
 SEEN=dict(gate_cracks=1.633,gate_falls=2.25,ship=1.183,hull=1.600,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.92,6.26))
 SHOT={1:R,2:18.3,3:22.3,4:27.8,6:31.8,5:37.3,7:41.3,8:47.3}      # where the first picture of a shot stands in the film (cut.py); shot 1 begins behind the tearing cloth
 CARD={1:16.8,2:26.3,3:35.8,4:45.8}; NAME=54.8
+def look(film,shots):                              # does the sound fit this film? Says what does not, and goes on
+    import hashlib; ok=True; d=float(subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',film],capture_output=True,text=True,check=True).stdout.strip().strip(','))
+    if abs(d-END)>.05: ok=False; print(f'CAREFUL: the film is {d:.2f} s long, the sound {END:.0f} s')
+    raw=subprocess.run(['ffmpeg','-v','error','-i',film,'-vf','fps=60,scale=64:36','-f','rawvideo','-pix_fmt','gray','-'],capture_output=True,check=True).stdout; F=np.frombuffer(raw,np.uint8).reshape(-1,36*64).astype(float); J=np.abs(np.diff(F,axis=0)).mean(1)      # J[k]: from picture k to k+1
+    for t in sorted([v for n,v in SHOT.items() if n>1]+list(CARD.values())+[NAME,SHOT[8]+1.18,SHOT[8]+3.5]):
+        if t*60>len(J)-1: break
+        k=int(round(t*60))-1; w=J[max(0,k-20):k+21]; j=max(0,k-20)+int(w.argmax())
+        if abs(j-k)>1: ok=False; print(f'CAREFUL: a cut is expected at {t:.2f} s, the film has one at {(j+1)/60:.2f} s')
+    known=json.load(open(os.path.join(HERE,'heard','films.json')))
+    for n in range(1,9):
+        f=os.path.join(shots,f'shot{n}.mp4')
+        if not os.path.exists(f): ok=False; print('CAREFUL: not there:',f)
+        elif hashlib.sha1(open(f,'rb').read()).hexdigest()!=known[f'shot{n}']: ok=False; print(f'CAREFUL: shot {n} is another film than the one the sound was made for (HOW.md, The sound)')
+    print('the film and its sound fit together' if ok else 'the sound is made all the same; see above',flush=True)
+if len(sys.argv)>3 and sys.argv[1].lower().endswith(('.mp4','.mkv','.mov')): look(sys.argv[1],sys.argv[2]); del sys.argv[1:3]
 # ---------------------------------------------------------------- the music
 src=open(os.path.join(HERE,'..','drum','score.py')).read(); __file__=os.path.join(HERE,'..','drum','score.py')
 exec(compile(src[:src.index('T1 = [')].replace('END = 50.0','END_ = 63.0').replace('100, 30, .40','126, 30, .40'),'score.py','exec')); HERE=os.path.join(ROOT,'tools/film/gameplay2')      # its instruments: s, nagara, stroke, bed, ost
