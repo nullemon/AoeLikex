@@ -198,6 +198,9 @@ def sabre(ha):
     mesh(v, [(4 * r + i, 4 * r + (i + 1) % 4, 4 * r + 4 + (i + 1) % 4, 4 * r + 4 + i) for r in range(12) for i in range(4)], st, g, smooth=False); return g
 
 
+PLAIN = set()      # who carries his lance without the pennon (heroes.py names them)
+
+
 def lance(ha):
     """A bamboo lance with a square steel head and a pennon in the owner's colour."""
     g = joint(ha, (0, 0, -.018)); bam = mat('#c98a3a', .6); rod((-.62, 0, 0), (1.04, 0, 0), .0150, bam, g, seg=8); rod((-.70, 0, 0), (-.60, 0, 0), .006, mat('#8d9ba0', .4, .3), g, .018)
@@ -205,6 +208,7 @@ def lance(ha):
     for x in (-.08, -.03, .02, .07): rod((x, 0, 0), (x + .03, 0, 0), .0180, mat(MAD if x in (-.08, .02) else GLD, .7), g, seg=8)
     rod((1.00, 0, 0), (1.07, 0, 0), .021, mat('#f0b030', .3, .6), g, .014, seg=8); v = [(1.06, 0, .012), (1.06, .012, 0), (1.06, 0, -.012), (1.06, -.012, 0), (1.12, 0, .028), (1.12, .018, 0), (1.12, 0, -.028), (1.12, -.018, 0), (1.31, 0, 0)]
     mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], mat('#d2dfe2', .4, .2), g, smooth=False); v, c = [], []
+    if PLAIN: return g
     for i in range(17):
         u = i / 16
         for j in range(9): w = j / 8 - .5; L = .34 * (1 - 2 * abs(w) * .02); v.append((.93 + w * .20 * (1 - .80 * u) - .06 * u, .030 * math.sin(u * 7) * u, -.010 - L * u)); c.append(C(GLD) if abs(w) > .38 or u > .92 else C(CRM) if abs(w) < .10 else C(TEAM))

@@ -20,6 +20,12 @@ State 31 December, 04:20 UTC, on the branch `claude/vigilant-bell-0fwbxz`. All s
 
 **To take in together with them:** `guardsman` and `cholaguard` (their blow was three hundredths too small) and `prithviraj` once more (his fallen horse was a little too light in Version 117).
 
+# The pennon on the lance (Version 120)
+
+The owner saw a small red pennon on a spear at Haldighati, about 5:01 of play. Two people of Mewar carry one there: `hakimkhan` (Hakim Khan Sur) and `pratap` (Maharana Pratap). Both are drawn anew without it, every picture, in the colours of their old sheets; lance, dress and faces are the same.
+
+The same pennon is still on these 45 (looked at from the side, all units of the game): `abdulaziz`, `aliquli`, `amarsingh`, `anandrao`, `asafkhan`, `azizkoka`, `bahlolkhan`, `bajirao`, `bazbahadur`, `dewaircommander`, `farmuli`, `fazlkhan`, `ghuridlancer`, `humayun`, `husain`, `ikhlaskhan`, `jagannath`, `kartalabkhan`, `mahdi`, `mahmudbahmani`, `mahmudkhalji`, `makhan`, `malharrao`, `marathahorse`, `maruf`, `mirhasankhan`, `muizz`, `mujahidbeg`, `murad`, `nagasena`, `netaji`, `nusratkhan`, `prataprao`, `qaimkhan`, `rahim`, `ranmastkhan`, `ranojishinde`, `rustamzaman`, `savar`, `seleucus`, `shadikhan`, `suhail`, `tiredrider`, `ulughkhan`, `yusufadil`. To take it off: name them in the line `gu.PLAIN` in `tools/blender/heroes.py` (soldiers and Maratha riders have the same `gu.lance`; `ghuridlancer` has a lance of his own in `gunpowder.py` or `mounted.py`; the riders marked `figures-1` need the folder named in `docs/continue/tools/heroes/README.md`), then `moment_pics.py whole <unit>`, render the numbers in the eight directions, `WHOLE=1 ... pack <unit>`. About 400 pictures for each, 6 seconds a picture on one core: 40 minutes a unit.
+
 # The heroes' three moments: which are finished
 
 State 31 December, 10:05 UTC, on the branch `claude/vigilant-bell-0fwbxz`: **the whole row is done**, 108 heroes and named riders on horse or elephant. Finished means: rendered, packed, every old picture unchanged, the side and front views looked at in the packed PNG files, and pushed. The rider `lodihorse`, a soldier, has them too.

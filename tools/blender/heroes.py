@@ -39,6 +39,7 @@ if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
 JOB = sys.argv[2].split(':'); LOOK, SHEET, CHECK = (JOB[0] == q for q in ('look', 'sheet', 'check')); WHO_ = JOB[1].split(',')[0] if LOOK or SHEET or CHECK else JOB[0]
 import maratha as ma      # it readies the picture for a rider; from it: look()
 import pixel_art as X, people as pe, mounted as mo, gunpowder as gu, moves_horse as mh, moves_elephant as me, horse, elephant, bury as bu
+if WHO_ in ('pratap', 'hakimkhan'): gu.PLAIN.add(WHO_)      # the owner's order: nobody carries a flag; seen on these two at Haldighati
 from core import *
 from people import edged, on, beads, dyed, ringpts, weave, C, CRM, GLD, MAD, SAF
 import vijaya as vi      # what the people of Emperor Krishnadevaraya's campaign wear
