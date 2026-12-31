@@ -10,7 +10,7 @@ def stone(name='sandstone',sun=None,cfg=None):
     a=N.noise(P,1.6,7,.62,.5); b=N.noise(P,9,7,.68); f=N.noise(P,70,5,.7); g=N.noise(N.scale(P,(1,1,5)),6,5,.6)
     c=N.ramp(tint,[(0,SAND[1]),(.35,SAND[3]),(.65,SAND[0]),(1,SAND[2])]); c=N.mix(N.rng(a,.35,.7,0,.75),c,N.mix(1,c,(1.28,1.20,1.10),'MULTIPLY')); c=N.mix(N.rng(b,.50,.72,0,.55),c,N.mix(1,c,(.62,.55,.50),'MULTIPLY')); c=N.mix(N.rng(f,.52,.74,0,.5),c,N.mix(1,c,(.60,.54,.50),'MULTIPLY')); c=N.mix(N.rng(g,.45,.7,0,.25),c,(.55,.40,.25))
     w=N.rng(G[7],.52,.60,0,.55); c=N.mix(w,c,N.mix(1,c,(1.40,1.34,1.26),'MULTIPLY'))
-    pit=N.rng(N.noise(P,34,3,.5),.60,.72,0,1); h=N.math('SUBTRACT',N.math('ADD',N.math('MULTIPLY',b,1.),N.math('MULTIPLY',f,.35)),N.math('MULTIPLY',pit,.5)); n=N.bump(a,.05,.5); n=N.bump(h,.016,.9,n); n=N.bump(N.noise(P,260,3,.6),.0016,.7,n)
+    pit=N.rng(N.noise(P,34,3,.5),.60,.72,0,1); h=N.math('SUBTRACT',N.math('ADD',N.math('MULTIPLY',b,1.),N.math('MULTIPLY',f,.35)),N.math('MULTIPLY',pit,.5)); ck=N.add('ShaderNodeTexVoronoi',{'Vector':N.add('ShaderNodeVectorMath',{0:P,1:N.scale(N.add('ShaderNodeTexNoise',{'Vector':P,'Scale':4,'Detail':5}).outputs[1],(.35,)*3)},operation='ADD').outputs[0],'Scale':1.7},feature='DISTANCE_TO_EDGE').outputs[0]; ck=N.math('MULTIPLY',N.rng(ck,0,.022,1,0,True),N.rng(N.noise(P,.9,3),.48,.60)); c=N.mix(ck,c,N.mix(1,c,(.22,.17,.13),'MULTIPLY')); h=N.math('SUBTRACT',h,N.math('MULTIPLY',ck,1.2)); n=N.bump(a,.05,.7); n=N.bump(h,.024,1.,n); n=N.bump(N.noise(P,260,3,.6),.0016,.7,n)
     s=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.92,'Normal':n,'Specular IOR Level':.25}); N.out(world.haze(N,s,sun,cfg,cfg['dist']) if cfg else s); return N.m
 def earth(sun=None,cfg=None):
     N=NT(bpy.data.materials.new('earth')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.55,6,.6); b=N.noise(P,5,8,.68); f=N.noise(P,60,5,.7); c=N.mix(N.rng(a,.3,.7),(.33,.185,.085),(.45,.275,.135)); c=N.mix(N.rng(b,.42,.70,0,.6),c,(.24,.135,.065)); c=N.mix(N.rng(f,.5,.72,0,.5),c,(.54,.38,.22)); v=N.add('ShaderNodeTexVoronoi',{'Vector':P,'Scale':34}).outputs[0]; grit=N.rng(v,.05,.22,1,0); h=N.math('ADD',N.math('MULTIPLY',b,1.),N.math('ADD',N.math('MULTIPLY',f,.25),N.math('MULTIPLY',grit,.16))); n=N.bump(h,.045,.8); n=N.bump(N.noise(P,320,3,.6),.002,.7,n); s=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.95,'Normal':n,'Specular IOR Level':.2}); N.out(world.haze(N,s,sun,cfg,cfg['dist']) if cfg else s); return N.m
@@ -20,6 +20,36 @@ def noise3(P,seed,f,o=3):
         for _ in range(4): k=r.normal(0,1,3); k/=np.linalg.norm(k); a+=np.sin(P@k*f*2**i*r.uniform(.7,1.4)+r.uniform(0,6.28)+1.3*np.sin(P@r.normal(0,1,3)*f*.7*2**i))/(4*1.7**i)
     return a
 _c={}
+def city(places,sun,cfg,seed=8):
+    """the town inside: flat houses with dark windows and doors, small domes on pillars"""
+    r=np.random.default_rng(seed); cols=[(.52,.36,.21),(.60,.48,.34),(.46,.25,.15),(.62,.55,.44),(.03,.022,.018)]; V=[];F=[];M=[]
+    def box(c,s,m,a):
+        k=len(V); ca,sa=math.cos(a),math.sin(a)
+        for z in (0,1):
+            for x,y in ((-1,-1),(1,-1),(1,1),(-1,1)): X,Y=x*s[0]/2,y*s[1]/2; V.append((c[0]+X*ca-Y*sa,c[1]+X*sa+Y*ca,c[2]+z*s[2]))
+        F.extend([(k,k+1,k+5,k+4),(k+1,k+2,k+6,k+5),(k+2,k+3,k+7,k+6),(k+3,k,k+4,k+7),(k+4,k+5,k+6,k+7)]); M.extend([m]*5)
+    def dome(c,R,m):
+        k=len(V); n=14; P=[(1.,0),(1.06,.18),(.98,.45),(.74,.78),(.40,1.02),(.12,1.18),(.03,1.45)]
+        for q,z in P: V.extend((c[0]+R*q*math.cos(i*6.2832/n),c[1]+R*q*math.sin(i*6.2832/n),c[2]+R*z) for i in range(n))
+        for j in range(len(P)-1): F.extend((k+j*n+i,k+j*n+(i+1)%n,k+(j+1)*n+(i+1)%n,k+(j+1)*n+i) for i in range(n)); M.extend([m]*n)
+    for x,y,z in places:
+        a=r.normal(.35,.12); w,d=r.uniform(4,8,2); h=r.choice([3.2,3.4,6.2,6.6,9.2],p=[.25,.25,.22,.18,.10]); m=int(r.integers(0,4)); box((x,y,z),(w,d,h),m,a); ca,sa=math.cos(a),math.sin(a); at=lambda X,Y:(x+X*ca-Y*sa,y+X*sa+Y*ca)
+        for q in (-1,1): box((*at(0,q*(d/2-.12)),z+h),(w,.24,.55),m,a); box((*at(q*(w/2-.12),0),z+h),(.24,d,.55),m,a)
+        for f in range(int(h//3)):
+            for u in np.arange(-w/2+1,w/2-.6,1.7): box((*at(u,-d/2),z+f*3.1+1.1),(.62,.10,1.05),4,a)
+            for u in np.arange(-d/2+1,d/2-.6,1.8): box((*at(-w/2,u),z+f*3.1+1.1),(.10,.62,1.05),4,a)
+        if h>6 and r.random()<.5: box((*at(w*.2,d*.1),z+h),(w*.4,d*.4,2.4),int(r.integers(0,4)),a)
+        if r.random()<.16:
+            for qx in (-1,1):
+                for qy in (-1,1): box((*at(qx*1.1,qy*1.1),z+h),(.28,.28,2.2),2,a)
+            box((*at(0,0),z+h+2.2),(3.,3.,.3),2,a); dome((*at(0,0),z+h+2.5),1.3,3)
+    me=bpy.data.meshes.new('city'); me.from_pydata(V,[],F)
+    for i,c in enumerate(cols): N=NT(bpy.data.materials.new('house%d'%i)); P=N.add('ShaderNodeNewGeometry').outputs[0]; q=N.noise(P,.8,6,.65); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.mix(N.rng(q,.35,.7),tuple(x*.72 for x in c),c),'Roughness':.9}),sun,cfg,cfg['dist'])); me.materials.append(N.m)
+    me.polygons.foreach_set('material_index',M); return common.link(bpy.data.objects.new('city',me))
+def river(L,w,z,sun,cfg):
+    """a river along the points L"""
+    from scipy.interpolate import CubicSpline
+    L=np.array(L,float); u=np.linspace(0,len(L)-1,160); P=CubicSpline(np.arange(len(L)),L)(u); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; S=np.c_[-T[:,1],T[:,0]]; wv=w*(1+.22*np.sin(u*3.1)+.1*np.sin(u*7+1)); V=np.concatenate([np.c_[P+S*wv[:,None],np.full(160,z)],np.c_[P-S*wv[:,None],np.full(160,z)]]); F=[(i,i+1,161+i,160+i) for i in range(159)]; me=bpy.data.meshes.new('river'); me.from_pydata(V.tolist(),[],F); N=NT(bpy.data.materials.new('water')); Q=N.add('ShaderNodeNewGeometry').outputs[0]; N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.045,.060,.050),'Roughness':.07,'IOR':1.33,'Normal':N.bump(N.noise(N.scale(Q,(1,2.5,1)),1.6,4,.6),.05,.35)}),sun,cfg,cfg['dist']*1.6)); me.materials.append(N.m); return common.link(bpy.data.objects.new('river',me))
 def cube(n):
     """a cube cut fine, corners -.5 to .5"""
     if n not in _c:
@@ -72,7 +102,7 @@ def rubble(places,mat,name='rubble',seed=9,n=14):
     """[(x,y,size,(turn))]: fallen blocks; they rest a little in the ground"""
     r=np.random.default_rng(seed); H=Heap()
     for i,p in enumerate(places):
-        x,y,s=p[:3]; z=p[3] if len(p)>3 else None; e=np.array([1.35,1.,.8])*s*r.uniform(.8,1.2,3); X,F=block(e,seed*991+i,1.2,int(r.integers(1,4)),n if s>.25 else 5,.012+.02*s,.06*s**.5); q=Matrix.Rotation(r.uniform(0,6.28),3,'Z')@Matrix.Rotation(r.normal(0,.42),3,'X')@Matrix.Rotation(r.normal(0,.42),3,'Y'); X2=X@np.array(q).T; T=np.eye(4); T[:3,:3]=np.array(q); T[:3,3]=[x,y,(z if z is not None else 0)-X2[:,2].min()-.10*s]; H.add(X,F,T,r.uniform(.2,1),i+77)
+        x,y,s=p[:3]; z=p[3] if len(p)>3 else None; e=np.array([1.35,1.,.8])*s*r.uniform(.8,1.2,3); X,F=block(e,seed*991+i,1.2,int(r.integers(1,4)),n if s>.25 else 6,.004+.006*s,.10*s**.5); q=Matrix.Rotation(r.uniform(0,6.28),3,'Z')@Matrix.Rotation(r.normal(0,.42),3,'X')@Matrix.Rotation(r.normal(0,.42),3,'Y'); X2=X@np.array(q).T; T=np.eye(4); T[:3,:3]=np.array(q); T[:3,3]=[x,y,(z if z is not None else 0)-X2[:,2].min()-.10*s]; H.add(X,F,T,r.uniform(.2,1),i+77)
     return H.make(name,mat)
 def pebbles(n,area,mat,free,seed=4,size=(.008,.05)):
     r=np.random.default_rng(seed); H=Heap(); i=0
@@ -84,7 +114,7 @@ def pebbles(n,area,mat,free,seed=4,size=(.008,.05)):
     return H.make('pebbles',mat)
 def land(sun,cfg,z,far=2500,y0=-60):
     """the field far below in the haze, with low hills at its edge"""
-    N=NT(bpy.data.materials.new('field')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.035,6,.6); b=N.noise(P,.4,6,.7); c=N.mix(N.rng(a,.35,.65),(.21,.150,.080),(.135,.125,.055)); c=N.mix(N.rng(b,.5,.7,0,.6),c,(.075,.080,.035)); N.out(world.haze(N,N.add('ShaderNodeBsdfDiffuse',{'Color':c}),sun,cfg,cfg['dist']*2.6))
+    N=NT(bpy.data.materials.new('field')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.035,6,.6); b=N.noise(P,.4,6,.7); c=N.mix(N.rng(a,.35,.65),(.115,.125,.036),(.065,.090,.024)); c=N.mix(N.rng(b,.5,.7,0,.6),c,(.20,.155,.060)); N.out(world.haze(N,N.add('ShaderNodeBsdfDiffuse',{'Color':c}),sun,cfg,cfg['dist']*2.6))
     x=np.linspace(-1,1,121); Y=np.array([y0,-20,0,20,50,110,240,480,800,1100,1400,far]); V=[]
     r=np.random.default_rng(5); k=[(r.uniform(2,14),r.uniform(0,6.28),r.uniform(.3,1)) for _ in range(9)]; h=sum(a*np.sin(x*f+p) for f,p,a in k)
     for y in Y:

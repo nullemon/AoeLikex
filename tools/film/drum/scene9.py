@@ -16,31 +16,38 @@ def pt(a,b,z=1.6): p=U*a+V*b; return np.array([p[0],p[1],z])
 RUN_SH=(.17,-.36,1.13); HIT_SH=(.10,-.43,1.20)
 def ours(name,b,tc,end,**k):
     """runs through the gap, meets his man at tc, presses, goes on when the other gives way"""
-    A=k.pop('a',-.50); g=k.pop('give',38.0); s=dict(shield=[(34,*RUN_SH),(tc-.35,*RUN_SH),(tc-.03,*HIT_SH),(g,.10,-.40,1.20),(g+.7,.16,-.33,1.12),(42,.16,-.30,1.08)],turn=[(34,.30,-1,.08),(tc-.3,.25,-1,.05),(tc,0,-1,.03),(g,0,-1,.03),(g+.8,.35,-1,.10),(42,.45,-1,.10)],hand=[(34,-.36,-.10,1.16),(tc,-.38,-.06,1.25),(g,-.38,-.04,1.25),(g+.7,-.36,-.08,1.16),(42,-.36,-.10,1.14)],way=[(34,-.05,-.26,1),(tc,-.02,-.34,1),(g,-.02,-.30,1),(42,-.03,-.12,1)],crouch=[(34,.03),(tc-.2,.03),(tc+.08,.10),(g,.12),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.25,.05),(tc+.02,.40),(g,.42),(g+.5,.12),(42,.16)],lean=[(34,12),(tc-.1,9),(tc+.12,17),(g,19),(g+.6,5),(42,2)]); s.update(k)
+    A=k.pop('a',-.50); g=k.pop('give',38.0); ram=k.pop('ram',False); s=dict(shield=[(34,*RUN_SH),(tc-.35,*RUN_SH),(tc-.03,*HIT_SH),(g,.10,-.40,1.20),(g+.7,.16,-.33,1.12),(42,.16,-.30,1.08)],turn=[(34,.30,-1,.08),(tc-.3,.25,-1,.05),(tc,0,-1,.03),(g,0,-1,.03),(g+.8,.35,-1,.10),(42,.45,-1,.10)],hand=[(34,-.36,-.10,1.16),(tc,-.38,-.06,1.25),(g,-.38,-.04,1.25),(g+.7,-.36,-.08,1.16),(42,-.36,-.10,1.14)],way=[(34,-.05,-.26,1),(tc,-.02,-.34,1),(g,-.02,-.30,1),(42,-.03,-.12,1)],crouch=[(34,.03),(tc-.2,.03),(tc+.08,.10),(g,.12),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.25,.05),(tc+.02,.40),(g,.42),(g+.5,.12),(42,.16)],lean=[(34,12),(tc-.1,9),(tc+.12,17),(g,19),(g+.6,5),(42,2)]); s.update(k)
+    if ram:
+        s.update(lean=[(34,13),(tc-.25,17),(tc-.02,15),(tc+.12,28),(tc+.5,25),(g,25),(g+.6,6),(42,3)],crouch=[(34,.03),(tc-.15,.05),(tc+.10,.15),(g,.16),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.2,.05),(tc+.04,.46),(g,.50),(g+.5,.14),(42,.16)]); e_=end-A-.50
+        return Soldier(name,way(b,(34.0,-9.6),(34.25,-9.5),(34.7,-8.0),(tc-.5,A-2.0),(tc-.18,A-.72),(tc,A-.02),(tc+.16,A+.29),(tc+.55,A+.45),(g,A+.50),(g+.45,A+.50+.42*e_),(g+1.0,end-.12*e_),(g+1.5,end),(42.6,end)),[(34,ON),(43,ON)],**s)
     return Soldier(name,way(b,(34.0,-9.1),(34.25,-9.0),(34.7,-7.75),(tc-.5,A-1.62),(tc-.2,A-.60),(tc,A-.02),(tc+.12,A+.06),(tc+.55,A+.30),(g,A+.34),(g+.45,A+.34+.42*(end-A-.34)),(g+1.0,end-.12*(end-A-.34)),(g+1.5,end),(42.6,end)),[(34,ON),(43,ON)],**s)
 def theirs(name,b,tc,drop,out,**k):
     """waits behind his shield, is pressed back, lets go, turns and runs"""
-    A=k.pop('a',.50); tn=k.pop('about',1); push=k.pop('push',.32); run=k.pop('run',0.); e=drop+.02; s=dict(shield=[(34,.10,-.40,1.20),(tc-.05,*HIT_SH),(drop-.12,.10,-.38,1.16),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(drop-.1,0,-1,.03),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)],hand=[(34,-.36,-.10,1.22),(drop,-.38,-.05,1.24),(drop+.2,-.46,-.12,1.16),(43,-.46,-.12,1.16)],way=[(34,-.04,-.22,1),(tc,-.02,-.30,1),(drop-.1,-.02,-.22,1),(drop+.1,-.16,-.12,1),(43,-.16,-.12,1)],crouch=[(34,.07),(tc-.2,.09),(tc+.1,.12),(drop,.10),(drop+.35,.03),(43,.02)],stance=[(34,.36),(drop-.1,.34),(drop+.3,.0),(43,0)],lean=[(34,8),(tc-.05,11),(tc+.12,2),(tc+.5,9),(drop,3),(drop+.35,2),(drop+.8,12),(43,12)]); s.update(k)
+    A=k.pop('a',.50); tn=k.pop('about',1); push=k.pop('push',.32); run=k.pop('run',0.); hit=k.pop('hit',0); e=drop+.02; s=dict(shield=[(34,.10,-.40,1.20),(tc-.05,*HIT_SH),(drop-.12,.10,-.38,1.16),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(drop-.1,0,-1,.03),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)],hand=[(34,-.36,-.10,1.22),(drop,-.38,-.05,1.24),(drop+.2,-.46,-.12,1.16),(43,-.46,-.12,1.16)],way=[(34,-.04,-.22,1),(tc,-.02,-.30,1),(drop-.1,-.02,-.22,1),(drop+.1,-.16,-.12,1),(43,-.16,-.12,1)],crouch=[(34,.07),(tc-.2,.09),(tc+.1,.12),(drop,.10),(drop+.35,.03),(43,.02)],stance=[(34,.36),(drop-.1,.34),(drop+.3,.0),(43,0)],lean=[(34,8),(tc-.05,11),(tc+.12,2),(tc+.5,9),(drop,3),(drop+.35,2),(drop+.8,12),(43,12)]); s.update(k)
+    if hit:      # thrown back by the blow; hit=2: down on his knee under his shield
+        push=.50; s.update(lean=[(34,9),(tc-.03,13),(tc+.09,-13),(tc+.30,-3),(tc+.55,8),(drop,6),(drop+.35,2),(drop+.8,12),(43,12)],twist=[(34,0),(tc,0),(tc+.10,15),(tc+.45,4),(drop,0),(43,0)],crouch=[(34,.07),(tc,.10),(tc+.12,.14),(tc+.50,(.14,.41)[hit-1]),(drop-.08,(.14,.40)[hit-1]),(drop+.40,.03),(43,.02)],stance=[(34,.36),(tc,.36),(tc+.25,(.45,.60)[hit-1]),(drop-.05,(.40,.60)[hit-1]),(drop+.35,.0),(43,0)],kneel=[(34,0),(tc+.22,0),(tc+.48,hit-1.),(drop-.08,hit-1.),(drop+.16,0),(43,0)])
+        if hit==2: s.update(hand=[(34,-.36,-.10,1.22),(tc,-.38,-.05,1.26),(tc+.5,-.36,-.05,1.52),(drop-.05,-.36,-.05,1.52),(drop+.25,-.46,-.12,1.16),(43,-.46,-.12,1.16)],shield=[(34,.10,-.40,1.20),(tc-.02,*HIT_SH),(tc+.10,.12,-.34,1.24),(tc+.5,.06,-.38,1.36),(drop-.12,.06,-.36,1.34),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(tc,0,-1,.03),(tc+.5,0,-1,.32),(drop-.1,0,-1,.30),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)])
+        return Soldier(name,way(b,(34.0,A),(tc-.01,A),(tc+.16,A+.38),(tc+.50,A+.49),(drop,A+push),(drop+.25,A+push+.18,.02*run),(drop+.6,A+push+.90,.10*run),(drop+1.0,A+push+2.3,.35*run),(drop+1.6,A+push+4.7,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
     return Soldier(name,way(b,(34.0,A),(tc-.02,A),(tc+.12,A+.07),(tc+.55,A+push),(drop,A+push+.04),(drop+.25,A+push+.22,.02*run),(drop+.6,A+push+.95,.10*run),(drop+1.0,A+push+2.35,.35*run),(drop+1.6,A+push+4.75,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
 _L={}
 def men_():
     if _L: return _L
     fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); look1=lambda t: pt(1.05,.0,1.58)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
     away=lambda a,b,d,q=9.: (lambda t: pt(a,b,1.55)*(1-ease((t-d-.12)/.40))+pt(q+6,b,1.4)*ease((t-d-.12)/.40))
-    grim=lambda t: dict(frown=.75,slit=.10,press=.45*ease((t-36.8)/.2)*(1-ease((t-38.1)/.3)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(frown=.5*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
-    L=_L; L['rider9']=ours('rider9',0.,TC,1.55,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.0,-.44,.02,1.34),(38.6,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.0,-.30,.42,1),(38.6,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
+    grim=lambda t: dict(frown=1.0,slit=.30,down=.4,teeth=.5*ease((t-36.7)/.25)*(1-ease((t-37.9)/.4)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=.8,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
+    L=_L; L['rider9']=ours('rider9',0.,TC,1.55,ram=True,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.0,-.44,.02,1.34),(38.6,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.0,-.30,.42,1),(38.6,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
     L['A1']=ours('A1',-1.22,37.75,.05,a=-1.35,give=38.42,look=lambda t: pt(2.2,-.6,1.5),face_=grim,shift=.45,stance=[(34,0),(37.5,.05),(37.8,.30),(38.3,.30),(38.8,.1),(42,.15)],lean=[(34,11),(37.7,8),(38.0,9),(38.4,8),(38.9,4),(42,2)])
-    L['A2']=ours('A2',1.27,37.25,.16,give=38.34,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
+    L['A2']=ours('A2',1.27,37.25,.55,ram=True,give=38.34,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
     L['A3']=ours('A3',2.45,37.45,.12,give=38.24,look=lambda t: pt(1.4,2.45,1.55)*(1-ease((t-38.7)/.5))+pt(9,2.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.7)
-    L['E1']=theirs('E1',.05,TC,37.92,0,look=away(-1.,.0,37.92),face_=fear(37.92,36.5),fall=U,throw=-V*.72,about=1,run=.0)
-    L['E2']=theirs('E2',1.20,37.25,38.12,0,look=away(-1.,1.2,38.12),face_=fear(38.12,37.6),fall=U,throw=-V*.72,about=-1,run=-.25)
+    L['E1']=theirs('E1',.05,TC,37.98,0,hit=2,look=away(-1.,.0,37.98),face_=fear(37.98,36.5),fall=U,throw=-V*.72,about=1,run=.0)
+    L['E2']=theirs('E2',1.20,37.25,38.12,0,hit=1,look=away(-1.,1.2,38.12),face_=fear(38.12,37.6),fall=U,throw=-V*.72,about=-1,run=-.25)
     L['E3']=theirs('E3',2.50,37.45,38.02,0,look=away(-1.,2.4,38.02),face_=fear(38.02,37.1),fall=U,throw=-V*.72,about=1,run=-.2)
     L['E4']=theirs('E4',1.95,36.3,37.62,0,a=2.05,push=.10,look=away(-1.,1.2,37.62),face_=fear(37.62,37.2),fall=U,throw=-V*.72,about=1,run=-.2)
-    L['E5']=theirs('E5',-1.05,36.3,37.72,0,a=1.68,push=.12,look=away(-1.,-.4,37.72),face_=fear(37.72,37.),fall=U-V*.45,throw=-V*.25+U*.45,about=-1,run=-.4)
+    L['E5']=theirs('E5',-1.05,36.3,37.72,0,a=2.20,push=.12,look=away(-1.,-.4,37.72),face_=fear(37.72,37.),fall=U-V*.45,throw=-V*.25+U*.45,about=-1,run=-.4)
     return L
 def camera(t):
     """goes with them: from the gap to the shields, then stands nearly still"""
-    q=ease((t-35.45)/1.75); r=ease((t-37.2)/3.2); a=np.array([-1.95,-3.95,1.40])*(1-q)+np.array([-1.05,-3.20,1.45])*q+np.array([.12,-.30,.03])*r; b=np.array([-1.75,1.6,1.36])*(1-q)+np.array([.25,.0,1.20])*q+np.array([.45,.0,.0])*r; return a,b,30.
+    q=ease((t-35.45)/1.75); r=ease((t-37.2)/3.2); a=np.array([-1.95,-3.95,1.40])*(1-q)+np.array([-1.05,-3.20,1.45])*q+np.array([.12,-.30,.03])*r; b=np.array([-1.75,1.6,1.36])*(1-q)+np.array([.25,.0,1.20])*q+np.array([.45,.0,.0])*r; h=t-TC; f=b-a; a=a+f/np.linalg.norm(f)*(0 if h<0 else .30*ease(h/.13)-.13*ease((h-.13)/.6)); return a,b,30.      # a short push at the blow
 def clay_film(out,first=848,last=971,step=5):
     import clay, kit; common.reset(); L=men_(); c=dict(rider9=(.62,.58,.5),A1=(.45,.08,.05),A2=(.5,.3,.09),A3=(.6,.5,.36)); poses={}; th=[]
     for n,s in L.items():
@@ -54,11 +61,12 @@ def clay_film(out,first=848,last=971,step=5):
         return O
     for x,y in ((-1,-1),(1,1)): pass
     clay.film(poses,[i/24 for i in range(first,last+1,step)],camera,out,(480,270),5,things); [print(n,'hands miss mm',np.round(np.max(s.miss,0)*1000,1)) for n,s in L.items()]
-SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.66,.32),top=(.95,.74,.50),sky=1.25,fill=.50,dist=34,**{'from':5.5}); EXPO=-.12; FSTOP=3.2
+BEAR=(206.,13.); SUN=np.array([math.cos(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[1]))]); CFG=dict(sky=.55,dist=130,**{'from':16.}); EXPO=-.30; FSTOP=3.2
 WALL=5.3      # how far behind the shields the near face of the wall stands
 def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
 def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3+1)
-BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,1.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
+COL=[]
+BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,1.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None),('E3',3.4,4.6,.30,(.05,.09,.20)),('E2',2.3,6.0,.15,(.10,.12,.15)),('E4',4.6,3.4,.45,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
 def wallmat():
     M=np.eye(4); M[:2,0]=V; M[:2,1]=-U; M[:2,3]=-U*WALL; return M      # x along the wall, its near face looks to where ours go
 def calm(P):
@@ -76,38 +84,50 @@ def plants(cfg):
     P=pts(30000,46); k=(np.hypot(P[:,0]-1,P[:,1]-1.5)>16)&(green.patch(P,4,.35)>.40); green.scatter(G.tall,on(P[k]),r.uniform(1.2,2.1,k.sum()),2)
     P=pts(30000,10,(0.,.5)); q=green.patch(P,6,.7)+.35*calm(P); k=(q+r.uniform(-.25,.25,len(P))>.40)&~wall(P)&off_(P)&(np.linalg.norm(P-cam,axis=1)>1.2); green.scatter(G.trod+G.trod+G.short[:1],on(P[k]),r.uniform(.65,1.45,k.sum())*(.75+.5*q[k]),3,.2); P=pts(15000,13); k=(calm(P)>.08)&(green.patch(P,7,.8)>.42)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
     P=np.array([U*q+V*w for q,w in ((-4.0,4.6),(-3.6,6.3),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
+    nr=np.array([(-2.05,-2.35),(-1.75,-2.62),(-2.3,-2.05),(-2.55,-2.5),(-1.5,-2.85),(.05,-2.55),(.35,-2.4),(-.2,-2.75),(.6,-2.2),(-2.75,-1.7)]); nr=np.vstack([nr+r.normal(0,.09,nr.shape) for _ in range(4)]); green.scatter(G.tall,on(nr),r.uniform(.55,1.0,len(nr)),11,.16)      # close to the lens, below the picture's middle
     T=lambda L: on(np.array([U*q+V*w for q,w in L],float)); green.scatter(G.neem,T([(1.,19.),(3.5,24.),(-27,-7),(-34,5),(11.,27.)]),[.85,1.05,1.,1.15,1.1],6,.03); green.scatter(G.babul,T([(-2.8,16.),(6.,18.),(-22,2.5),(-30,-14),(9,34),(-26,9)]),[.8,.9,.95,1.1,1.2,1.],7,.04); green.scatter(G.palm,T([(5.,30.),(6.6,31.5),(3.6,33.),(-40,-2),(-41.5,.5)]),[1.,1.12,.9,1.05,1.2],8,.03)
+def band(name,P,w,m):
+    """a flat strap of leather, broad across the arm"""
+    P=np.array(P); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; Y=np.array([0,1.,0]); N=np.cross(T,Y); N/=np.linalg.norm(N,axis=1)[:,None]; import gun; a=np.linspace(0,2*np.pi,16,endpoint=False); c,q=np.cos(a),np.sin(a); S=[p+Y*(w/2*np.sign(c)*np.abs(c)**.35)[:,None]+n*(.0032*np.sign(q)*np.abs(q)**.7)[:,None] for p,n in zip(P,N)]; return gun.loft(name,S,m)
+class Grit:
+    """earth and old dust that the blow throws off the shields: small grains that fly and fall"""
+    def __init__(s,hits,sun,cfg):
+        from skin import NT; import world; r=np.random.default_rng(6); s.p=[];s.v=[];s.t=[];s.s=[]
+        for t0,p,n in hits: k=n; d=r.normal(0,1,(k,3)); d-=np.outer(d@np.r_[U,0],np.r_[U,0])*.75; d/=np.linalg.norm(d,axis=1)[:,None]; s.p.append(p+d*r.uniform(.02,.26,(k,1))); s.v.append(d*r.uniform(.4,3.6,(k,1))**1.+[0,0,.9]); s.t.append(np.full(k,t0)+r.uniform(0,.03,k)); s.s.append(r.lognormal(math.log(.0028),.55,k))
+        s.p,s.v=np.vstack(s.p),np.vstack(s.v); s.t,s.s=np.concatenate(s.t),np.concatenate(s.s); s.o4=np.array([[1,0,-.7],[-1,0,-.7],[0,1,.7],[0,-1,.7]]); n=len(s.p); F=(np.arange(n)[:,None,None]*4+np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])).reshape(-1,3); me=bpy.data.meshes.new('grit'); me.from_pydata(np.zeros((n*4,3)).tolist(),[],F.tolist()); N=NT(bpy.data.materials.new('grit')); N.out(N.add('ShaderNodeMixShader',{0:.35,1:N.add('ShaderNodeBsdfDiffuse',{0:(.55,.36,.19)}),2:N.add('ShaderNodeBsdfTranslucent',{0:(.75,.50,.27)})})); me.materials.append(N.m); s.ob=common.link(bpy.data.objects.new('grit',me)); s.vel=me.attributes.new('velocity','FLOAT_VECTOR','POINT')
+    def at(s,t): x=np.maximum(t-s.t,0); k=np.clip(.010/s.s,2,9); e=(1-np.exp(-k*x))/k; q=s.p+s.v*e[:,None]; q[:,2]-=np.where(x<.4,4.9*x*x*.8,.63+3.0*(x-.4)); return q,(t>s.t)&(q[:,2]>.01)
+    def put(s,t,blur): q,on=s.at(t); q2,_=s.at(t+1/96); q1,_=s.at(t-1/96); z=np.where(on,s.s,0.)[:,None,None]; s.ob.data.vertices.foreach_set('co',(q[:,None]+z*s.o4).astype('f').ravel()); s.vel.data.foreach_set('vector',(np.repeat((q2-q1)*2,4,0)*(1 if blur else 0)).astype('f').ravel()); s.ob.data.update()
 def straps(s,O):
     """the second strap goes round HIS forearm, where it lies when the shields press"""
     import gun; t=37.4; P,_,M,_=s.arms(t); q=[(np.array(P.head(b+'.L'))-M[:3,3])@M[:3,:3] for b in ('lowerarm01','wrist')]; k=np.clip((q[1][1]-.085-q[0][1])/max(1e-3,q[1][1]-q[0][1]),.25,.95); c=q[0]*(1-k)+q[1]*k; x,y,z=c; print(s.name,'forearm in the shield',np.round(c,3)); out=[]
     for o in O:
         if o.name.split('.')[0]!='armstrap': out.append(o); continue
-        m=o.data.materials[0]; bpy.data.objects.remove(o); out.append(gun.tube('armstrap',gun.spline([(x*.75-.05,y,.045),(x-.052,y,z*.55),(x-.050,y,z-.012),(x-.028,y,z-.050),(x+.028,y,z-.050),(x+.050,y,z-.012),(x+.052,y,z*.55),(x*.75+.05,y,.045)],44),.0070,m,12))
+        m=o.data.materials[0]; bpy.data.objects.remove(o); out.append(band('armstrap',gun.spline([(x*.75-.05,y,.045),(x-.052,y,z*.55),(x-.050,y,z-.012),(x-.028,y,z-.046),(x+.028,y,z-.046),(x+.050,y,z-.012),(x+.052,y,z*.55),(x*.75+.05,y,.045)],44),.046,m))
     return out
 def props(s,wood):
     """his own shield and weapon"""
     import kit; O=straps(s,kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9'))); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
 def build(strands=1.):
     import ruin, shoot, actor, day, world, kit
-    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-10.,30.,8.6,gap,st)
+    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.evening(BEAR,25.,.85,5.); M=wallmat(); ruin.wall(M,-8.6,30.,8.6,gap,st)
     # behind the gap the dust hangs in the sun: from there the light comes towards us
-    back=-U*(WALL+7.); a=common.light('AREA',1900,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
-    b_=common.light('AREA',120,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
+    back=-U*(WALL+7.); a=common.light('AREA',2300,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
+    b_=common.light('AREA',34,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
     bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); r=np.random.default_rng(1); x=np.linspace(-1,1,280); x=np.sign(x)*np.abs(x)**1.5*62; X_,Y_=np.meshgrid(x,x); G=np.c_[X_.ravel(),Y_.ravel(),np.zeros(X_.size)]; G[:,2]=relief(G[:,:2]); n=280; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
     R=[]; W=lambda a,b: U*a+V*b
-    for i in range(70):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
+    for i in range(120):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
         s=1 if r.random()<.5 else -1; a=-WALL+r.uniform(-1.6,2.6); b=(3.3+abs(r.normal(0,1.5))) if s>0 else -(2.55+abs(r.normal(0,1.5))); z=.42+.75*r.random()**1.6; p=W(a,b); d=p-np.array([-1.95,-3.95])
         if np.hypot(*d)<2.3 or (s<0 and a>-3.0): continue
         R.append((*p,z,max(0,(1.1-abs(a+WALL)*.4)*r.uniform(0,.8)-(.3 if i%2 else .9))))
-    ruin.rubble(R,st); ruin.rubble([(*W(-WALL+r.uniform(-1,3.2),(1 if r.random()<.55 else -1)*r.uniform(2.3,4.4)),r.uniform(.10,.28)) for _ in range(60)],st,'chunks',31)
+    ruin.rubble(R,st); ruin.rubble([(*W(-WALL+r.uniform(-1,3.2),(1 if r.random()<.55 else -1)*r.uniform(2.3,4.4)),r.uniform(.10,.28)) for _ in range(170)],st,'chunks',31)
     lanes=[0,-1.22,1.22,2.45]; free=lambda x,y: min(abs(np.array([x,y])@V-l) for l in lanes)<.33 and abs(np.array([x,y])@U)<9; ruin.pebbles(1500,(-6,7,-3.4,7),st,free)
     plants(cfg)
-    ups=[]; L=men_()
+    COL.clear(); ups=[]; L=men_()
     there=lambda n: os.path.exists(common.TMP+f'act_{n}.npz')
     if not all(there(n) for n in L): print('NOT ALL MEN ARE THERE, first: python scene9.py cast   missing:',[n for n in L if not there(n)],flush=True)
     for n,s in L.items():
         if not there(n): continue
-        A=actor.Actor(n,s.mimic,s.look,far=0 if n in ('rider9','A1','E1','E5') else 1); O,Wp=props(s,None); near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+        A=actor.Actor(n,s.mimic,s.look,far=0 if n in ('rider9','A1','E1','E5') else 1); A.shift=np.r_[(s.motion(A.t0).local()[0]-A.z['root'][0])[:2],0]; A.shift*=np.abs(A.shift)>.003; O,Wp=props(s,None); near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         def up(t,blur,A=A,s=s,near=near,ww=ww):
             A.put(t,blur); h=.25/24; S=[s.shield_at(t+k) for k in (-h,0,h)]; Q=[s.spear(t+k) for k in (-h,0,h)]
             for o,m in near: shoot.key(o,*[x@m for x in S],blur)
@@ -115,11 +135,16 @@ def build(strands=1.):
         ups.append(up)
     for i,(n,a,b,lag,dye) in enumerate(BEHIND):
         if there(n): ups.append(second(n,a,b,lag,dye,L[n]))
+    # the depth of the picture: the same far men once more, elsewhere (copies, no memory)
+    for k,(da,db) in ((0,(-6.,2.4)),(1,(-5.,-2.6)),(3,(-7.,1.2)),(4,(-4.5,3.0)),(5,(-6.5,-1.5)),(1,(-10.,3.)),(3,(-12.,-1.)),(0,(-9.,-1.2)),(6,(2.2,1.9)),(7,(1.2,3.6)),(8,(2.6,2.8)),(6,(.8,5.4)),(7,(3.6,1.4)),(8,(4.2,5.0)),(6,(4.8,3.6)),(1,(4.2,4.4)),(3,(4.6,3.2)),(0,(3.2,6.4))):
+        if k<len(COL): o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(*(U*da+V*db),0)
+    hit=lambda n,t0: L[n].shield_at(t0)[:3,3]+L[n].shield_at(t0)[:3,2]*.09
+    gr=Grit([(TC,hit('rider9',TC),1500),(37.25,hit('A2',37.25),900),(37.45,hit('A3',37.45),600)],SUN,cfg); ups.append(gr.put)
     def up(t,blur): [u(t,blur) for u in ups]
     return up
 def second(n,a,b,lag,dye,s):
     """the same man once more, 'lag' seconds later, farther back and to the side; dye: another coat"""
-    import actor, shoot; A=actor.Actor(n,far=2); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+    import actor, shoot; c=bpy.data.collections.new('far%d'%len(COL)); bpy.context.scene.collection.children.link(c); COL.append(c); A=actor.Actor(n,far=2,col=c); pa=lambda t: s.walk.path(t); mine=float(-U@pa(36.9)*-1); off=U*(a-(pa(39.6)@U))+V*(b-(pa(39.6)@V)); off=np.array([*off,0]); A.shift=off; O,Wp=props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
     if dye:
         for o,_ in A.cl:
             for m in (o.data.materials if o else []):

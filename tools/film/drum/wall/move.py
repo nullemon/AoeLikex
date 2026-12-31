@@ -70,8 +70,8 @@ def rz(a): return Quaternion((0,0,1),a)
 def rx(a): return Quaternion((1,0,0),a)
 class Walk:
     """path [(t,x,y)], face [(t,degrees)] (0 = looks to -Y, + = turns to his left), crouch, stance (left foot before the right, metres). Steps come from the speed; when he stops both feet are down."""
-    def __init__(s,rig,path,face,crouch=[(0,.02)],stance=[(0,0)],width=.085,ground=None,shift=0.,cad=1.):
-        s.r=rig; s.path=Keys(path); s.face=Keys(face); s.cr=Keys(crouch); s.st=Keys(stance); s.w=width; s.g=ground or (lambda x,y:0.); t0,t1=path[0][0],path[-1][0]; dt=1/120; T=s.T=np.arange(t0-.2,t1+.6,dt); X=np.array([s.path(t) for t in T]); V=np.gradient(X,dt,axis=0); v=np.convolve(np.pad(np.linalg.norm(V,axis=1),6,'edge'),np.ones(13)/13,'valid'); s.v=v
+    def __init__(s,rig,path,face,crouch=[(0,.02)],stance=[(0,0)],width=.085,ground=None,shift=0.,cad=1.,kneel=[(0,0.)]):
+        s.r=rig; s.path=Keys(path); s.face=Keys(face); s.cr=Keys(crouch); s.st=Keys(stance); s.kn=Keys(kneel); s.w=width; s.g=ground or (lambda x,y:0.); t0,t1=path[0][0],path[-1][0]; dt=1/120; T=s.T=np.arange(t0-.2,t1+.6,dt); X=np.array([s.path(t) for t in T]); V=np.gradient(X,dt,axis=0); v=np.convolve(np.pad(np.linalg.norm(V,axis=1),6,'edge'),np.ones(13)/13,'valid'); s.v=v
         c=np.interp(v,[.08,.3,1.3,2.5,4.5],[0,.62,.95,1.28,1.50])*cad*(v>.08); s.sf=np.interp(v,[.3,1.3,2.5,4.5],[.36,.40,.54,.66]); ph=np.zeros(len(T)); cur=shift; i=0
         while i<len(T):      # each stretch of walking ends with both feet on the ground
             j=i; go=c[i]>0
@@ -109,6 +109,7 @@ class Walk:
         if t<off:
             a=dn*(1-ease((t-on)/.09)) if i else 0.
             if off<1e8: g=off-on; a+=up*np.clip((t-(off-.42*g))/(.42*g),0,1)**1.7
+            if S=='R': a+=(math.radians(66)-a)*ease(s.kn(t))      # down on his right knee: that foot stands on its toes
             return s._down(S,st,a),st[2],a,True
         nx=O[i+1] if i+1<len(O) else O[i]; x=np.clip((t-off)/max(1e-6,nx[0]-off),0,1); a1=-math.radians(np.interp(nx[3],[.2,1.2,2.5,4],[2,17,14,3])); A=s._down(S,st,up); B=s._down(S,nx[2],a1); e=x*x*(3-2*x)*.55+x*.45; p=A*(1-e)+B*e; p[2]+=np.interp(v1,[0,1,2.5,4.5],[.05,.05,.13,.26])*math.sin(math.pi*x**.8)**1.3; a=up*(1-ease(x*1.35))*(1+.5*math.sin(math.pi*x))+a1*ease((x-.55)/.45); return p,st[2]+(nx[2][2]-st[2])*ease(x),a,False
     def hips(s,P,t,sway=1.):

@@ -10,6 +10,14 @@ def setup(w,spp,expo,look='AgX - Medium High Contrast',blur=True):
 def sky(sun,cfg,fill=None):
     """what the sky gives as light is less than what one sees of it; mirrors (eyes) see less still"""
     w=world.world(sun,cfg); N=NT.__new__(NT); N.t=w.node_tree; N.n=w.node_tree.nodes; b=next(n for n in N.n if n.type=='BACKGROUND'); lp=N.add('ShaderNodeLightPath').outputs; f=fill if fill is not None else cfg.get('fill',.7); N.set(b,1,N.math('MULTIPLY',N.rng(lp[0],0,1,cfg['sky']*f,cfg['sky']),N.rng(lp[3],0,1,1,.35)))
+def evening(sun,power=24.,clouds=.8,seed=5.,air=.32,fill=1.):
+    """the sky of scenes 4 and 5 (tools/blender/opening_film.py): a real low sun, blue above, thin combed clouds. sun: bearing (0 = +X, 90 = +Y) and height in degrees. Gives the way to the sun"""
+    sys.path.append(os.path.join(base.FILM,'..','blender')); [os.environ.pop(k,None) for k in ('W','H')]; import opening_film as OF; s=bpy.context.scene; w=bpy.data.worlds.new('sky'); s.world=w; w.use_nodes=True; t=w.node_tree; k=t.nodes.new('ShaderNodeTexSky'); OF.sky_like(k,sun,1.); bg=next(n for n in t.nodes if n.type=='BACKGROUND'); t.links.new(k.outputs[0],bg.inputs[0]); OF.thin_clouds(t,k,bg,clouds,seed); N=NT.__new__(NT); N.t=t; N.n=t.nodes; lp=N.add('ShaderNodeLightPath').outputs; N.set(bg,1,N.math('MULTIPLY',N.rng(lp[0],0,1,air*fill,air),N.rng(lp[3],0,1,1,.45)))
+    e=math.radians(sun[1]); a=math.radians(sun[0]); q=math.exp(-.22/(math.sin(e)+.05)); d=np.array([math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)]); common.light('SUN',power*q,(1,.50+.42*q,.20+.62*q),tuple(d*50),(0,0,0),math.radians(.9)); s.view_settings.use_white_balance=True; s.view_settings.white_balance_temperature=7600; return d
+def sky_nodes(N,d,sun,cfg):
+    """the colour of far air for the haze on things: warm towards the sun, blue away from it"""
+    dt=N.math('MAXIMUM',N.add('ShaderNodeVectorMath',{0:d,1:tuple(sun)},operation='DOT_PRODUCT').outputs[1],0); return N.mix(N.math('POWER',dt,1.6),cfg.get('cool',(.40,.47,.58)),cfg.get('warm',(1.25,.80,.46)))
+world.sky_nodes=sky_nodes
 def eyes(shine=.22):
     for m in bpy.data.materials:
         if m.name.startswith('cornea'):
