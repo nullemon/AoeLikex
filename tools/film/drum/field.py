@@ -45,7 +45,7 @@ def quads(a,b): i=np.arange(a*b).reshape(a,b); return np.stack([i[:-1,:-1],i[1:,
 # ---- the host
 def hostmat(air):
     N=NT(bpy.data.materials.new('host')); c=N.attr('c').outputs[0]; g=N.attr('g').outputs['Fac']; r=N.add('ShaderNodeObjectInfo').outputs['Random']; r2=N.math('FRACT',N.math('MULTIPLY',r,17.31)); P=N.add('ShaderNodeTexCoord').outputs[3]; k=N.rng(N.noise(P,38,4,.6),.3,.7,.72,1.22); cloth=N.math('MULTIPLY',N.math('LESS_THAN',g,.1),1.); h=N.add('ShaderNodeHueSaturation',{'Hue':N.rng(r,0,1,.478,.522),'Saturation':N.rng(r2,0,1,.55,1.05),'Value':N.math('MULTIPLY',k,N.rng(r2,0,1,.70,1.20)),'Color':c}).outputs[0]
-    iron=N.math('MULTIPLY',N.math('GREATER_THAN',g,.1),N.math('LESS_THAN',g,.5)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.mix(cloth,N.mix(1,c,k,'MULTIPLY'),h),'Roughness':N.math('SUBTRACT',.82,N.math('MULTIPLY',iron,.34)),'Metallic':N.math('MULTIPLY',iron,.9),'Sheen Weight':.10}); N.out(b); air.veil([N.m]); return N.m
+    iron=N.math('MULTIPLY',N.math('GREATER_THAN',g,.1),N.math('LESS_THAN',g,.5)); iron=N.math('MULTIPLY',iron,N.rng(N.add('ShaderNodeCameraData').outputs[2],30,130,1,.12)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.mix(cloth,N.mix(1,c,k,'MULTIPLY'),h),'Roughness':N.math('SUBTRACT',.82,N.math('MULTIPLY',iron,.34)),'Metallic':N.math('MULTIPLY',iron,.9),'Sheen Weight':.10}); N.out(b); air.veil([N.m]); return N.m
 class Host:
     def __init__(s,air,t):
         f=os.path.join(TMP,'host.npz')
@@ -59,6 +59,7 @@ class Host:
         if n==1: V=u(v[0])
         elif n==24: V=u(v[int(k)%24])
         else: q=abs((k/6)%(2*n-2)-(n-1)); q=n-1-q; a=min(int(q),n-2); w=q-a; w=w*w*(3-2*w) if False else w; V=u(v[a])*(1-w)+u(v[a+1])*w
+        if name[0] in 'fw': V[:,2]=np.maximum(V[:,2],.002)      # no spear goes into the ground
         s.have[name,k]=mesh(name,V,F,[s.m],c=c,g=g/6.); return s.have[name,k]
     def put(s,name,k,x,y,z,yaw,size=1.,lean=(0,0)):
         """yaw: degrees, 0 = towards -Y (into the picture)"""
@@ -67,7 +68,7 @@ def crowd(r,x0,x1,y0,y1,gap=(.95,1.30),deep=1.35,loose=.16,miss=.07):
     """places of a company: rows that bend a little, uneven gaps, some places empty, the edge frayed"""
     out=[]; y=y0; bend=r.uniform(-.0035,.0035); w=x1-x0; ph=r.uniform(0,6)
     while y<y1:
-        a,b=x0+r.uniform(-.8,.8)*1.3,x1+r.uniform(-.8,.8)*1.3; x=a+r.uniform(0,.8)
+        a,b=x0+r.uniform(-1.7,1.7),x1+r.uniform(-1.7,1.7); x=a+r.uniform(0,.8)
         while x<b:
             if r.random()>miss: out.append((x+r.normal(0,loose*.6),y+bend*(x-(x0+x1)/2)**2+.22*math.sin(x*.31+ph+y*.2)+r.normal(0,loose)))
             x+=r.uniform(*gap)*(1.9 if r.random()<.035 else 1)

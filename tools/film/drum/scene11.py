@@ -8,11 +8,12 @@ import field
 import bpy, math, numpy as np
 from mathutils import Vector, Matrix
 from scipy.interpolate import RectBivariateSpline
+from scipy.special import betainc
 import common, skin
 from skin import NT
 from scene3 import wave
 ease=lambda x:(lambda q:q*q*(3-2*q))(min(1,max(0,x))); sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
-TOPZ=9.; DEEP=3.; POLE=np.array([11.2,-1.0]); GAP=(3.6,5.0); HIGH=8.6; FORT=(-190.,-700.,-20.); AIR=dict(far=2600.,mist=.0030,high=6.,foot=0.,low=(.90,.74,.55),mid=(.38,.53,.72),top=(.075,.17,.42),glow=.45,disc=0,cloud=.75,start=6.,mistcol=(1.,.95,.88))
+TOPZ=9.; DEEP=3.; POLE=np.array([11.2,-1.0]); GAP=(3.6,5.0); HIGH=8.6; FORT=(-190.,-700.,-20.); AIR=dict(far=2600.,mist=.0030,high=6.,foot=0.,low=(.90,.74,.55),mid=(.38,.53,.72),top=(.055,.14,.38),glow=.45,disc=0,cloud=.75,start=6.,mistcol=(1.,.95,.88))
 SUN=np.array([.80,.42,.42]); SUN/=np.linalg.norm(SUN)
 RIDER11=lambda: os.path.join(common.TMP,'rider11.blend')
 def make():
@@ -21,8 +22,8 @@ def make():
     [sys.modules.pop(k,None) for k in ('men','hair','fabric','body','skin','mh','common','pose','gun')]; sys.path[:0]=[os.path.join(_h,'figure'),os.path.join(_h,'..','men','scripts')]
     import men, ranks, common as c2; men.MEN['rider']=m2.MEN['rider']; ranks.KIND.append(('rider',(.72,.69,.62),(.52,.235,.030),5)); c2.reset(); col=ranks.man(len(ranks.KIND)-1); bpy.data.libraries.write(RIDER11(),{col},fake_user=True,compress=True); print('written',RIDER11())
 def camera(t):
-    """one long move back from the flag, quick at first, then slower and slower"""
-    x=min(1.,max(-.05,(t-42.9)/6.9)); g=1-(1-max(0,x))**2.7; g=g+.10*min(0,x); d=4.6*(50/4.6)**g; s=1-(1-g)**1.0; flag=np.array([POLE[0]-1.9,POLE[1],TOPZ+HIGH-1.35]); q=(d-4.6)/45.4; a=np.array([flag[0]-9.6*q**.85-.2,flag[1]+d,flag[2]+7.0*q**.9-.5*(1-q)]); p=math.radians(1.5*(1-q)-3.4*q**.5*(1)); w=math.radians(1.2*q); return a,np.array([-math.sin(w)*math.cos(p),-math.cos(w)*math.cos(p),math.sin(p)]),26.
+    """one long move back from the flag, soon quick, then slower and slower until it rests"""
+    g=float(betainc(1.6,3.2,min(1.,max(0.,(t-42.35)/7.5)))); d=4.6*(50/4.6)**g; flag=np.array([POLE[0]-1.9,POLE[1],TOPZ+HIGH-1.35]); q=max(0.,(d-4.6)/45.4); a=np.array([flag[0]-9.6*q**.85-.2,flag[1]+d,flag[2]+7.0*q**.9-.5*(1-q)]); p=math.radians(1.5*(1-q)-3.4*q**.5*(1)); w=math.radians(1.2*q); return a,np.array([-math.sin(w)*math.cos(p),-math.cos(w)*math.cos(p),math.sin(p)]),26.
 # ---- stone
 def stone(air,name,a,b,moss=.5):
     N=NT(bpy.data.materials.new(name)); P=N.add('ShaderNodeNewGeometry').outputs[0]; c=N.attr('c').outputs[0]; n=N.noise(P,1.1,7,.65,.4); n2=N.noise(P,14,6,.7); run=N.noise(N.scale(P,(1.6,1.6,.14)),1.,5,.6); q=N.mix(N.rng(n,.3,.7),a,b); q=N.mix(1,q,c,'MULTIPLY'); q=N.mix(N.rng(n2,.48,.72,0,.55),q,(.12,.080,.050)); q=N.mix(N.math('MULTIPLY',N.rng(run,.50,.70),moss),q,(.10,.075,.055)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':q,'Roughness':.92,'Specular IOR Level':.25,'Normal':N.bump(N.math('ADD',n,N.math('MULTIPLY',n2,.45)),.06,1.)})); air.veil([N.m]); return N.m
@@ -135,18 +136,16 @@ def title(a,d,ln,t):
     """the letters stand before the camera, metal, lit by the same morning; they come out of the light one after the other"""
     if os.environ.get('TITLE')=='0' or t<44.2: return
     z=np.load(os.path.join(_h,'title_letters.npz')); f=Vector(d).normalized(); rt=f.cross(Vector((0,0,1))).normalized(); up=rt.cross(f); D=3.0; px=36/ln*D        # px: width of the picture at that depth
-    B=Matrix((rt,up,-f)).transposed().to_4x4(); wide=dict(name=.72,by=.30); at=dict(name=.200,by=.143)
+    B=Matrix((rt,up,-f)).transposed().to_4x4(); wide=dict(name=.72,by=.34); at=dict(name=.200,by=.140)
     lamp=bpy.data.collections.new('letters')
     for k in ('name','by'):
         V=z[k+'_v']/8000.; F=z[k+'_f']; S=z[k+'_s']/8000.; E=z[k+'_e']; w=np.ptp(V[:,0]); s=wide[k]*px/w; h=np.minimum(V[:,2],.075)*.95+.012*np.minimum(1,V[:,2]/.004); x=V[:,0]/w+.5
         deep=.10; n=len(S); P=np.r_[np.c_[V[:,0],V[:,1]-.5,h],np.c_[S[:,0],S[:,1]-.5,0*S[:,0]],np.c_[S[:,0],S[:,1]-.5,0*S[:,0]-deep]]; m=len(V); Q=np.r_[np.c_[F,F[:,2]],np.c_[E[:,0]+m,E[:,0]+m+n,E[:,1]+m+n,E[:,1]+m]]; Q=[list(dict.fromkeys(q)) for q in Q.tolist()]
         N=NT(bpy.data.materials.new('letter_'+k)); X=N.attr('x').outputs['Fac']; o_=N.add('ShaderNodeTexCoord').outputs[3]; nz=N.noise(o_,2.2,6,.65); nf=N.noise(o_,26,5,.7); g0=(t-(44.3 if k=='name' else 45.5))/(1.5 if k=='name' else 1.0); on=N.math('SUBTRACT',N.math('MULTIPLY',g0*1.35,1.),N.math('ADD',X,N.math('MULTIPLY',nz,.10))); show=N.rng(on,-.06,.16,0,1,True); flash=N.math('MULTIPLY',N.rng(on,-.04,.05,0,1,True),N.rng(on,.05,.42,1,0,True))
-        c=N.mix(N.rng(nf,.42,.72,0,.55),(.92,.60,.24),(.42,.20,.065)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':1.,'Roughness':N.rng(nf,.3,.7,.24,.42),'Normal':N.bump(N.math('ADD',nz,N.math('MULTIPLY',nf,.35)),.05,.35),'Emission Color':(1.,.66,.28),'Emission Strength':N.math('MULTIPLY',flash,1.5)}); N.out(N.add('ShaderNodeMixShader',{0:show,1:N.add('ShaderNodeBsdfTransparent'),2:b}))
+        c=N.mix(N.rng(nf,.42,.72,0,.55 if k=='name' else .15),(.92,.60,.24) if k=='name' else (1.,.80,.50),(.42,.20,.065)); b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':1.,'Roughness':N.rng(nf,.3,.7,.24,.42),'Normal':N.bump(N.math('ADD',nz,N.math('MULTIPLY',nf,.35)),.05,.35),'Emission Color':(1.,.66,.28),'Emission Strength':N.math('MULTIPLY',flash,1.5)}); N.out(N.add('ShaderNodeMixShader',{0:show,1:N.add('ShaderNodeBsdfTransparent'),2:b}))
         me=bpy.data.meshes.new(k); me.from_pydata(P.tolist(),[],Q); me.materials.append(N.m); me.attributes.new('x','FLOAT','POINT').data.foreach_set('value',np.r_[x,S[:,0]/w+.5,S[:,0]/w+.5].astype('f')); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(28)); o=common.link(bpy.data.objects.new(k,me)); o.matrix_world=Matrix.Translation(Vector(a)+f*D+up*(at[k]*px))@B@Matrix.Scale(s,4); lamp.objects.link(o); o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
         # a dark edge behind each letter, so that the name reads before a bright sky
-        q=o.copy(); q.data=me.copy(); K=NT(bpy.data.materials.new('edge_'+k)); K.out(K.add('ShaderNodeMixShader',{0:N_show(K,g0),1:K.add('ShaderNodeBsdfTransparent'),2:K.add('ShaderNodeBsdfPrincipled',{'Base Color':(.030,.010,.007),'Roughness':.6})})); q.data.materials.clear(); q.data.materials.append(K.m); v=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); T=np.zeros((len(v),2)); si=np.arange(n); nx=S[E[:,1]]-S[E[:,0]]; nn=np.zeros((n,2)); np.add.at(nn,E[:,0],np.c_[nx[:,1],-nx[:,0]]); np.add.at(nn,E[:,1],np.c_[nx[:,1],-nx[:,0]]); nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-9
-        from scipy.spatial import cKDTree
-        j=cKDTree(S).query(V[:,:2])[1]; T[:m]=nn[j]*(V[:,2]<.004)[:,None]; T[m:m+n]=T[m+n:]=nn; v[:,:2]+=T*(.020 if k=='name' else .032); v[:,2]=np.where(np.arange(len(v))<m,-.10,v[:,2]-.10); q.data.vertices.foreach_set('co',v.ravel()); q.data.update(); common.link(q); q.visible_shadow=q.visible_diffuse=q.visible_glossy=False; lamp.objects.link(q)
+        PV=z[k+'_p']/8000.; K=NT(bpy.data.materials.new('edge_'+k)); K.out(K.add('ShaderNodeMixShader',{0:N_show(K,g0),1:K.add('ShaderNodeBsdfTransparent'),2:K.add('ShaderNodeBsdfPrincipled',{'Base Color':(.030,.010,.007),'Roughness':.6})})); pm=field.mesh('edge',np.c_[PV[:,0],PV[:,1]-.5,0*PV[:,0]-.10],z[k+'_t'],[K.m],False,x=PV[:,0]/w+.5); q=common.link(bpy.data.objects.new('edge',pm)); q.matrix_world=o.matrix_world.copy(); q.visible_shadow=q.visible_diffuse=q.visible_glossy=False; lamp.objects.link(q)
     def light(e,c,off,size): l=common.light('AREA',e,c,tuple(Vector(a)+f*D+rt*off[0]+up*off[1]-f*off[2]),tuple(Vector(a)+f*D+up*.5),size); l.light_linking.receiver_collection=lamp; return l
     light(60,(1,.84,.60),(-2.6,1.6,1.4),.8); light(26,(1,.93,.82),(1.2,2.6,2.2),1.8); light(14,(.62,.76,1.),(2.8,-.6,1.2),1.2)
 def N_show(K,g0):
@@ -161,7 +160,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     r=np.random.default_rng(9); P=[]
     while len(P)<95:
         y=-r.uniform(22,560); x=r.uniform(-1,1)*(30+.75*-y); 
-        if abs(x-float(way(y)))>12+.03*-y and math.hypot(x-FORT[0],y-FORT[1])>150 and all(math.hypot(x-q[0],y-q[1])>5+q[2] for q in busy): P.append((x,y,float(land(x,y)),r.choice([.8,1.,1.3,1.6,2.])*r.uniform(.85,1.15)))
+        if abs(x-float(way(y)))>12+.03*-y and (y<-105 or abs(x)>52+.2*-y) and math.hypot(x-FORT[0],y-FORT[1])>150 and all(math.hypot(x-q[0],y-q[1])>5+q[2] for q in busy): P.append((x,y,float(land(x,y)),r.choice([.8,1.,1.3,1.6,2.])*r.uniform(.85,1.15)))
     field.trees(air,P)
     field.wisps(air,[(-20,-210,-4.5,420,12,.45),(10,-330,-5,620,18,.6),(-60,-470,-4,900,30,.65)],t)
     common.light('SUN',5.6,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(.6)); title(a,d,ln,t)
