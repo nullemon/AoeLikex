@@ -12,7 +12,7 @@ import { BUILDINGS, takes, nameOf } from './data.js';
 import { FORMS, formOf, placesAt, fresh, storm } from './orders.js';
 import { beside, fieldsRound, share } from './lanes.js';
 
-const ORDER_KEYS = { r: 'roam', g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
+const ORDER_KEYS = { e: 'stance:ward', r: 'roam', g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
 
 
 export const MOST = 200; // so many people can be chosen and sent at once
@@ -565,7 +565,7 @@ export class Input {
     else if (k === 'r' && v.placing) this.turnPlacing();
     else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
     else if (k === 'alt') e.preventDefault(); // Alt is held to draw a front: the browser's menu stays shut
-    else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().some((u) => u.type !== 'villager')) { app.ui.act(...ORDER_KEYS[k].split(':')); e.preventDefault(); } // the army's orders; when only villagers are chosen the letters build
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().some((u) => u.type !== 'villager')) { const [act, arg] = ORDER_KEYS[k].split(':'); app.ui.act(act, arg === 'ward' && this.ownUnits().every((u) => u.type === 'villager' || u.ward) ? 'free' : arg); app.ui.dirty = true; e.preventDefault(); } // the army's orders; when only villagers are chosen the letters build
     else if (k === 'delete') app.deleteSelected();
     else if (k === ' ') {
       const men = this.selectedEnts().filter((o) => !o.housed), n = this.space && performance.now() - this.space.t < 4000 && this.space.n + 1 < men.length ? this.space.n + 1 : 0, s = men[n]; this.space = { n, t: performance.now() }; // to one of them, and with each press to the next

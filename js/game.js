@@ -41,6 +41,7 @@ const MATES = 12; // so far the comrades of a man who is struck come to help him
 const STAGES = 8; // so many places on the way to a gathering point at most
 const HELP = 46; // the same for villagers at work in the woods and at the rocks round the town: whoever has nothing to do comes to help them
 const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
+const WARD = 7; // so many steps who is told to defend goes from his place to meet an enemy
 const ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
 export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
 export const PLENTY = 600; // so much of a good in store: whoever finds no more of it takes other work by himself; with less the player is called, for he has to decide where it shall come from
@@ -662,16 +663,17 @@ export class Game {
   }
   // Pursue (as everybody does from the start) or hold ground: strike what comes within reach, never run after it. An order to attack somebody is obeyed all the same.
   cmdLock(gates, on) { let n = 0; for (const e of gates) if (e.kind === 'building' && e.def.door && lock(this, e, on)) n++; return n; } // js/liftgate.js
-  cmdStance(units, firm) { for (const u of units) if (u.type !== 'villager') { if (firm) { u.firm = 1; u.holds = 1; } else { delete u.firm; delete u.holds; } } }
+  // how: 'ward' defend the place: they meet whoever comes near (WARD), and go back; this stays through later orders, for the place they were sent to. Anything else that is true: hold ground. Nothing: pursue.
+  cmdStance(units, how) { for (const u of units) if (u.type !== 'villager') { delete u.ward; delete u.firm; delete u.holds; if (how === 'ward') u.ward = 1; else if (how) { u.firm = 1; u.holds = 1; } } }
   // In a battle the player's archers who were told to hold their ground take the few steps they need to shoot back, at most STEP from their place, and then come back to it: one step behind the spears they would only watch.
   steps(u) { return !!u.holds && u.firm && !!u.def.projectile && !u.machine && u.def.cls === 'archer' && !!u.stay && this.tied(u); }
   // A leader fights like everybody else, and goes a little farther than the men for it: left without an order, whoever comes near their place (where they were put or last sent) is met, and then they go back to it. Nothing but the player's own order holds a leader back.
   tied(u) { return u.owner === 0 && (u.def.hero ? !this.mission || !!u.crown : !!this.mission && u.def.cls !== 'villager' && !u.fled && !u.def.boat); }
-  leash(u) { return range(this.players[u.owner], u.def) + (u.firm ? STEP : u.def.hero ? ROAM + 2 : ROAM); }
-  within(u, t) { const p = u.stay; return !p || !this.tied(u) || this.dist({ ...u, x: p.x, y: p.y }, t) <= this.leash(u); }
+  leash(u) { return range(this.players[u.owner], u.def) + (u.firm ? STEP : u.ward ? WARD : u.def.hero ? ROAM + 2 : ROAM); }
+  within(u, t) { const p = this.tied(u) ? u.stay : u.ward && (!u.order || u.order.auto) ? u.watchAt || u : null; return !p || this.dist({ ...u, x: p.x, y: p.y }, t) <= this.leash(u); }
   // Open match: who stood without an order, in the town or beside comrades in the country, comes back when the enemy is beaten or driven off. watchAt: where he stood.
-  posted(u) { if (this.mission || u.owner !== 0 || u.watchAt || u.def.cls === 'villager' || this.tied(u)) return; if (this.inTown(u, HELP)) u.watchAt = { x: u.x, y: u.y }; else if (u.owner === 0) u.watchAt = { x: u.x, y: u.y, field: 1 }; }
-  gone(u, t) { const p = u.watchAt; return p.field ? Math.hypot(t.x - p.x, t.y - p.y) > MATES + CHASE : !this.inTown(t, HELP + 4); } // field: he stood out in the country, with others
+  posted(u) { if ((this.mission && !u.ward) || u.owner !== 0 || u.watchAt || u.def.cls === 'villager' || this.tied(u)) return; if (!u.ward && this.inTown(u, HELP)) u.watchAt = { x: u.x, y: u.y }; else if (u.owner === 0) u.watchAt = { x: u.x, y: u.y, field: 1 }; }
+  gone(u, t) { const p = u.watchAt; return u.ward ? !this.within(u, t) : p.field ? Math.hypot(t.x - p.x, t.y - p.y) > MATES + CHASE : !this.inTown(t, HELP + 4); } // field: he stood out in the country, with others
   inTown(e, r) { return this.active.some((b) => b.type === 'town' && b.owner === 0 && !b.dead && Math.hypot(b.x - e.x, b.y - e.y) < r); }
   toPost(u) { const p = u.watchAt; delete u.watchAt; u.path = null; u.order = p && Math.hypot(u.x - p.x, u.y - p.y) > 2 ? { t: 'move', x: p.x, y: p.y, auto: true } : null; }
   homeward(u) { // true when he has set out for it
@@ -695,6 +697,7 @@ export class Game {
     if (u.def.walls) return this.wallNear(u);
     if (u.vyuha && orders.lying(u)) return null; // he lies in wait
     if (this.tied(u) && u.stay && !u.order) { const t = this.findEnemyNear(u, Math.min(sight(this.players[u.owner], u.def), this.leash(u) + 2)); return t && this.within(u, t) && (!u.firm || this.steps(u) || this.dist(u, t) <= range(this.players[u.owner], u.def) + 0.05) ? t : null; }
+    if (u.ward && !u.order) { const t = u.def.projectile && !this.mission ? this.shotFoe(u, Math.min(sight(this.players[u.owner], u.def), this.leash(u) + 2)) : this.findEnemyNear(u, Math.min(sight(this.players[u.owner], u.def), this.leash(u) + 2)); return t && this.within(u, t) ? t : null; }
     if (!u.firm) return this.mission || u.def.cls === 'villager' ? this.findEnemyNear(u, sight(this.players[u.owner], u.def)) : u.def.projectile ? this.shotFoe(u, sight(this.players[u.owner], u.def)) : this.freeFoe(u, u.def.los);
     const far = range(this.players[u.owner], u.def), t = !this.mission && u.def.projectile ? this.shotFoe(u, far + 1.5, far + 0.05) : this.findEnemyNear(u, far + 1.5); return t && this.dist(u, t) <= far + 0.05 ? t : null;
   }
@@ -1044,7 +1047,7 @@ export class Game {
           if (this.outside(u)) return; // he had stopped where something is being built
           const t = this.foeFor(u);
           if (!t && u.watchAt) { this.toPost(u); return; }
-          if (t) { this.posted(u); if (t.kind === 'building' && u.watchAt?.field) delete u.watchAt; /* in the enemy's town he goes on from house to house */ u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
+          if (t) { this.posted(u); if (t.kind === 'building' && u.watchAt?.field && !u.ward) delete u.watchAt; /* in the enemy's town he goes on from house to house */ u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
         }
       } else if (!u.fled && Math.floor((this.time + u.id * 0.13) * 2) !== Math.floor((this.time + u.id * 0.13 - dt) * 2) && this.outside(u)) return; // the same for a villager, twice a second (no clock of his own: scanT would shift what he does later)
       return;

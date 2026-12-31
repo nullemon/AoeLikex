@@ -37,6 +37,7 @@ The buttons are in the panel at the bottom when soldiers are chosen. When only v
 |---|---|---|
 | Attack | Q | Attack-move: then click a place: they march there and fight what they meet. |
 | Hold | | Hold ground: they stand and strike only what comes within reach. The button is lit while they do so; press again and they run after the enemy. |
+| Defend | E | They meet whoever comes near, at most seven tiles from their place, and then go back to it. They keep to this after later orders: the place you send them to is the place they defend. Press again and they run after the enemy. |
 | Guard | G | Then click one of your own people (a leader, a villager, a cart, a gun), one of your buildings, or a place. They go with it and stand round it, strike whoever strikes it or comes within four or five tiles, go no farther than about eight tiles from it, and come back. While the guards are chosen, a quiet golden ring shows whom they guard. A right click on one of your own people does the same. |
 | Patrol | T | Then click a place: they go to and fro between where they stand and that place and fight what they meet. Hold Shift and click more places for a longer round. Small flags show the round while they are chosen. |
 | Wait | Z | Lie in wait: they strike nobody until one of them is struck; then all who lie there rise. They are not hidden: the enemy sees them as ever. Press again and they fight as usual. |

@@ -253,7 +253,7 @@ export class UI {
     } else if (act === 'roam') { const men = inp.ownUnits(); roam(g, men, !roams(men)); app.audio.play('order'); app.view.mode = null; }
     else if (act === 'stop') { roam(g, inp.ownUnits(), false); g.cmdStop(inp.ownUnits()); app.view.mode = null; }
     else if (act === 'lock') { if (g.cmdLock(sel.filter((e) => e.owner === 0), !!+arg)) app.audio.play(+arg ? 'gate_close' : 'click'); this.dirty = true; }
-    else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
+    else if (act === 'stance') { g.cmdStance(inp.ownUnits(), arg === 'ward' || arg === 'free' ? arg === 'ward' && 'ward' : !+arg); app.audio.play('click'); }
     else if (act === 'inside') { if (inp.view.mode === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); inp.view.mode = null; if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } } else { inp.view.amove = false; inp.view.mode = 'inside'; app.audio.play('click'); } this.dirty = true; }
     else if (act === 'out') { this.called = performance.now(); /* Demolish comes where this button was */ for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
@@ -533,8 +533,9 @@ export class UI {
         btn('amove', '', ico('amove'), 'Attack', 'Attack-move: march to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
         const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
         btn('stance', firm ? 1 : 0, ico('hold'), 'Hold', firm ? 'Hold ground: they stand and strike what comes near. Press: they run after the enemy again.' : 'Hold ground: they stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
-        // the orders of js/orders.js
         const men = units.filter((u) => u.type !== 'villager'), order = (act, arg, icon, label, text, key, on) => { btn(act, arg, ico(icon), label, text, 'plate' + (on ? ' on' : '')); btns[btns.length - 1] = btns[btns.length - 1].replace('<button ', `<button data-key="${key}" `); };
+        const ward = men.every((u) => u.ward); order('stance', ward ? 'free' : 'ward', 'fort', 'Defend', ward ? 'Defend: they meet whoever comes near, and go back to their place. Press: they run after the enemy again.' : 'Defend: they meet whoever comes near, a few steps from their place, and then go back to it. They run after nobody.', 'e', ward);
+        // the orders of js/orders.js
         order('guard', '', 'guard', 'Guard', 'Guard: then click one of your own people, a building or a place. They go with it, strike whoever strikes it or comes near, and return to it. A right click on one of your own does the same.', 'g', v.mode === 'guard');
         order('patrol', '', 'patrol', 'Patrol', 'Patrol: then click a place. They go to and fro between here and there and fight what they meet. With Shift: more places.', 't', v.mode === 'patrol');
         if (men.every((u) => u.def.scouts)) order('roam', '', 'scout', 'Auto', roams(men) ? 'Auto: he rides about by himself and looks for dark country. Press: he stops.' : 'Auto: he rides about the whole land by himself, keeps away from arrows, and comes home when all has been seen.', 'r', roams(men));
