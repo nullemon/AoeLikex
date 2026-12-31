@@ -1,7 +1,7 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { kindOf } from './sprites.js';
-import { hoop, splash } from './boatview.js'; import { Moments } from './moments.js';
+import { hoop, flank, surges } from './boatview.js'; import { Moments } from './moments.js';
 import { Town } from './town.js';
 import { blast, struck, muzzle } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
@@ -204,9 +204,9 @@ export class Bits {
   // A boat is hit: splinters fly, never blood. Returns what is heard.
   timber(ev) {
     const a = ev.sx === undefined ? rand(0, TWO) : Math.atan2(ev.sy - ev.y, ev.sx - ev.x), b = this.R.game && this.R.game.byId.get(ev.id), l = b ? b.def.long * 0.3 * rand(-1, 1) : 0, c = b ? b.dir * Math.PI / 4 : 0, x = ev.x + Math.cos(c) * l, y = ev.y + Math.sin(c) * l;
-    this.spray(['splint', 'wood', 'splint'], ev.ball ? 12 : 2, x, y, 0.5, a, ev.ball ? 1.5 : 0.7, 1.2); if (!ev.ball) return 'arrowwall';
-    for (let k = 0; k < 3; k++) this.puff(x + rand(-0.4, 0.4), y + rand(-0.4, 0.4), 0.9, k ? 'saw' : 'water', !k);
-    if (b) this.more.rock(b, a + Math.PI, 0.55); if (b && this.R.game) { const side = b.def.beam / 2 + 0.5, w = Math.random() < 0.5 ? 1 : -1; const v = Math.cos(c) > Math.sin(c) ? 1 : -1 /* on the side one sees */, X = x - Math.sin(c) * side * v, Y = y + Math.cos(c) * side * v; if (!this.more.water(X, Y, 0.7)) splash(X, Y, this.R.game.time); } return 'ram';
+    this.spray(['splint', 'wood', 'splint'], ev.ball ? 7 : 2, x, y, 0.5, a, ev.ball ? 1.5 : 0.7, 1.2); if (!ev.ball) return 'arrowwall';
+    for (let k = 0; k < 2; k++) this.puff(x + rand(-0.4, 0.4), y + rand(-0.4, 0.4), 0.9, 'saw');
+    if (b) this.more.rock(b, a + Math.PI, 0.55); if (b && this.R.game) { if (surges()) flank(b, Math.cos(c) > Math.sin(c) ? 1 : -1 /* the side one sees */, (x - b.x) * Math.cos(c) + (y - b.y) * Math.sin(c), 1.5, this.R.game.time, 0.7); } return 'ram';
   }
   wreck(x, y) {
     this.R.addEffect({ type: 'cloud', x, y, life: 2, r: 34, tone: 'earth' }); if (!this.cells) return;

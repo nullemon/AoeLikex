@@ -12,7 +12,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { LiftGates } from './liftgate.js'; import { engines, doused, tremble, hangs } from './fortworks.js';
-import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js'; import { raise, rails, rail, decks } from './bridgeview.js'; import { lift } from './bridges.js';
+import { wakes, sheets, swimmer, goingDown, downFor, hull } from './boatview.js'; import { raise, rails, rail, decks } from './bridgeview.js'; import { lift } from './bridges.js';
 import { shoal } from './dockview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
@@ -605,7 +605,7 @@ export class Renderer {
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
       const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
     }
-    engines(this, game, list, out, CATCH); this.feats.sights(game, out); this.more.sights(game, out); this.town.sights(game, out);
+    engines(this, game, list, out, CATCH); this.feats.sights(game, out); this.more.sights(game, out); sheets(game, left, right, top, bottom, out); this.town.sights(game, out);
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     if (this.folk) this.folk.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);

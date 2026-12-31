@@ -3,6 +3,7 @@
 import { TILE_W, TILE_H, UNITS } from './data.js';
 import { freshJson, freshImage, later, owe } from './fresh.js';
 import { smoke, holeFire, sheetOf } from './fx.js';
+import { splash, broken, surges } from './boatview.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, BASE = 'assets/moments/', TWO = Math.PI * 2;
 const MAX = { walls: 4, fires: 8, near: 5, lit: 6, pools: 3, sparks: 40, flashes: 14, singes: 24, water: 14, glints: 6 }, NEAR = 2.3; // NEAR: how far from a burning house its light still falls on people, tiles
@@ -16,7 +17,7 @@ export class Moments {
     owe(Promise.all([later(4, (m) => freshJson(BASE + 'embers.json', m)), later(4, (m) => freshImage(BASE + 'embers.png', m))])
       .then(([cells, img]) => { this.img = img; this.cells = cells; }, () => { /* the game plays on without them */ }));
   }
-  clear() { this.house_ = new WeakMap(); this.glows = new Map(); this.fires = []; this.next = []; this.nearby = new Map(); this.looked = -9; this.flashes = []; this.singes = []; this.shot0 = new WeakMap(); this.swing = new WeakMap(); this.columns = []; this.rings = []; this.glints = []; this.sunk = new WeakMap(); this.built = this.sparks = this.lits = 0; }
+  clear() { this.house_ = new WeakMap(); this.glows = new Map(); this.fires = []; this.next = []; this.nearby = new Map(); this.looked = -9; this.flashes = []; this.singes = []; this.shot0 = new WeakMap(); this.swing = new WeakMap(); this.rings = []; this.glints = []; this.sunk = new WeakMap(); this.built = this.sparks = this.lits = 0; }
   cell(name, n) { const c = this.cells[name] && this.cells[name][n]; return c && { img: this.img, sx: c[0], sy: c[1], sw: c[2], sh: c[3], ax: c[4], ay: c[5], pixel: 2 }; }
   // Is it fire that may be shown here in full? Not on what is holy.
   may(e) { return !!this.cells && !(e.def && e.def.sacred); }
@@ -120,17 +121,16 @@ export class Moments {
   glint(x, y, z, size) { if (this.glints.length >= MAX.glints) this.glints.shift(); this.glints.push({ x, y, z, size, at: this.M.clock, k: Math.floor(Math.random() * 3) }); }
   ring(x, y, size, late = 0) { if (this.rings.length >= MAX.water) this.rings.shift(); this.rings.push({ x, y, size, at: this.M.clock + late }); }
   hull(x, y) { const g = this.R.game; if (!g) return false; for (const e of g.ents) if (e.def && e.def.boat && !e.dead && Math.abs(e.x - x) + Math.abs(e.y - y) < 9) { const h = e.dir * Math.PI / 4, c = Math.cos(h), s = Math.sin(h), X = e.x - x, Y = e.y - y; if (Math.abs(X * c + Y * s) < e.def.long / 2 && Math.abs(Y * c - X * s) < e.def.beam / 2 + 0.3) return true; } return false; } // is that place on board of a boat?
-  // A great ball falls into the water: a column, spray, rings.
+  // A great ball falls into the water: js/boatview.js.
   water(x, y, size = 1) {
-    if (!this.cells || !this.cells.column || this.hull(x, y)) return false; if (this.columns.length >= MAX.water) this.columns.shift(); this.columns.push({ x, y, size, at: this.M.clock }); this.ring(x, y, size, 0.08);
-    for (let k = 0; k < 5; k++) this.M.puff(x + rand(-0.1, 0.1), y + rand(-0.1, 0.1), { z: rand(0.1, 0.5) * size, vz: rand(1.2, 3) * size, vx: rand(-0.3, 0.3), vy: rand(-0.3, 0.3), drag: 2.6, at: this.M.clock + rand(0.04, 0.14), life: rand(0.7, 1.1), size: rand(0.35, 0.6) * size, alpha: 0.34 }); return true;
+    const g = this.R.game; if (!g || !surges() || this.hull(x, y)) return false; splash(x, y, g.time, size); return true;
   }
   // A boat is lost (js/boatview.js, goingDown): she leans, breaks amidships, and bow and stern go down. False: no pictures of it.
   // name: her pictures, furled: whether her sails were furled. A small boat (the Fishing Boat) does not break: she fills and tips over.
   lost(ctx, c, sx, sy, name, furled) {
     const S = this.R.sprites, long = UNITS[c.type].long, far = long < 4 ? 0.8 : long > 6.5 ? 2.5 : 1.7; if (!this.cells || !S.man.units[name]) return false; const there = S.there(name), t = c.t, lean = 0.75; if (!there && t < 0.1) return false;
     let q = this.sunk.get(c); if (!q) { this.sunk.set(c, (q = {})); if (t > 1) q.crack = q.end = 1; } const a = c.dir * Math.PI / 4;
-    if (t > lean && !q.crack) { q.crack = 1; if (long < 4) this.ring(c.x, c.y, 0.9, 0.2); else this.water(c.x - Math.cos(a) * 0.4, c.y - Math.sin(a) * 0.4, 0.75); if (long >= 4) this.ring(c.x, c.y, 1.5, 0.2); }
+    if (t > lean && !q.crack) { q.crack = 1; if (long < 4) this.ring(c.x, c.y, 0.9, 0.2); else broken(c, this.R.game.time, long > 6.5 ? 1.1 : 0.95); }
     if (t > SINKS - 0.5 && !q.end) { q.end = 1; for (const s of [1, -1]) this.ring(c.x + Math.cos(a) * far * s, c.y + Math.sin(a) * far * s, long < 4 ? 0.7 : 1.1, s > 0 ? 0 : 0.25); }
     if (t >= SINKS + 0.3) return true; const pic = (n, i, m) => S.unitFrame(n, c.owner, c.dir, 'die', ((i + 0.5) / m) * 0.5, undefined, c), put = (f, k = 1) => { if (f) { ctx.globalAlpha = k; this.R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1; } };
     if (t < lean) { const u = ease(t / lean), side = Math.cos(a) + Math.sin(a) > 0 ? 1 : -1; ctx.save(); ctx.transform(1, 0, -side * 0.10 * u, 1, side * 0.10 * u * sy, u * 3); put(furled ? S.unitFrame(c.type, c.owner, c.dir, 'idle', 0, undefined, c) : pic(c.type, 0, S.man.units[c.type].anims.die[1])); ctx.restore(); return true; }
@@ -142,7 +142,7 @@ export class Moments {
   update(game, list) {
     if (this.game !== game) { this.clear(); this.game = game; } const now = this.M.clock; this.fires = this.next; this.next = []; this.built = this.sparks = this.lits = 0; if (!this.cells) return;
     for (const [e, g] of this.glows) if (now - g.seen > 3 || now < g.seen) this.glows.delete(e);
-    for (const k of ['flashes', 'columns', 'rings', 'glints']) if (this[k].length) { const long = { flashes: 0.4, columns: 1.25, rings: 3, glints: 0.6 }[k]; this[k] = this[k].filter((l) => now - l.at < long); }
+    for (const k of ['flashes', 'rings', 'glints']) if (this[k].length) { const long = { flashes: 0.4, rings: 3, glints: 0.6 }[k]; this[k] = this[k].filter((l) => now - l.at < long); }
     if (this.singes.length && now - this.singes[0].at > 60) this.singes.shift();
     for (const e of list) if (this.matchlock(e) && e.anim === 'attack' && e.animT >= SHOT && e.animT < SHOT + 0.12 && !(now - this.shot0.get(e) < 1) && game.visibleAt(e.x, e.y)) { this.shot0.set(e, now); this.spark(e, list, now); }
     if (!this.fires.length) { if (this.nearby.size) this.nearby.clear(); return; }
@@ -170,7 +170,6 @@ export class Moments {
   }
   sights(game, out) {
     if (!this.cells) return; const now = this.M.clock;
-    for (const c of this.columns) { const i = Math.floor((now - c.at) * 11.5), f = i >= 0 && this.cell('column', i), sx = (c.x - c.y) * HW, sy = (c.x + c.y) * HH; if (f && this.M.seen(sx, sy) && game.visibleAt(c.x, c.y)) out.push({ sx, sy: sy + 2, paint: (ctx) => this.wide(ctx, f, sx, sy, c.size) }); }
     for (const l of this.flashes) { const k = this.bright(l); if (k < 0.12) continue; const sx = (l.x - l.y) * HW, sy = (l.x + l.y) * HH; out.push({ sx, sy: sy + 6, paint: (ctx) => { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k * 0.6; ctx.drawImage(this.M.round, sx - 30, sy - l.z * UP - 30, 60, 60); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } }); }
   }
 }
