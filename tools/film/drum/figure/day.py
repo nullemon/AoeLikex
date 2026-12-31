@@ -14,7 +14,7 @@ def flanks(k=.90):
     if hasattr(body,'_arm0'): return
     body._arm0=body.armature
     def armature(v,name='rig'):
-        o,W=body._arm0(v,name); x,z=np.abs(v[:,0]),v[:,2]; sm=lambda a,b,q: (lambda t:t*t*(3-2*t))(np.clip((q-a)/(b-a),0,1)); sh,el=(np.array(o.data.bones[b+'.L'].head_local) for b in ('upperarm01','lowerarm01')); u=(el-sh)[[0,2]]; u/=np.linalg.norm(u); less=k*sm(.040,.075,-(x-sh[0])*(-u[1])+(z-sh[2])*(-u[0]))*sm(1.02,1.12,z); W={a:list(w) for a,w in W.items()}; free={}
+        o,W=body._arm0(v,name); x,z=np.abs(v[:,0]),v[:,2]; sm=lambda a,b,q: (lambda t:t*t*(3-2*t))(np.clip((q-a)/(b-a),0,1)); sh,el=(np.array(o.data.bones[b+'.L'].head_local) for b in ('upperarm01','lowerarm01')); u=(el-sh)[[0,2]]; u/=np.linalg.norm(u); less=k*sm(.046,.082,-(x-sh[0])*(-u[1])+(z-sh[2])*(-u[0]))*sm(1.02,1.12,z)*(1-sm(.055,.130,(x-sh[0])*u[0]+(z-sh[2])*u[1])); W={a:list(w) for a,w in W.items()}; free={}
         for a in list(W):
             if a.startswith(('upperarm','lowerarm','shoulder','clavicle')):
                 q=[]
@@ -89,17 +89,17 @@ def finish(a,b,ln,fs,focus,w,spp,out,seed,expo,look='AgX - Medium High Contrast'
     common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(focus)); sc=common.setup((w,round(w*9/16/2)*2),spp,.015)
     if os.environ.get('PART'): sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['PART'].split(','))
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look=look; sc.view_settings.exposure=expo; sc.cycles_curves.shape='RIBBONS'; sc.cycles_curves.subdivisions=2; sc.render.filepath=os.path.abspath(out); bpy.ops.render.render(write_still=True)
-def film(draw,speed,most=12):
+def film(draw,speed,most=12,shut=.5):
     """command line of scene1.py. Where the stick is fast, several moments become one picture (real blur), so many that no ghosts are seen: one for each 2 cm"""
     from PIL import Image
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); most=int(os.environ.get('BLUR',most)); str_=float(os.environ.get('STRANDS',1))
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=speed(t); n=1 if most<2 or v<1.1 else int(min(most,max(5,math.ceil(v*.5/24/.02))))
+        v=speed(t); n=1 if most<2 or v<1.1 else int(min(most,max(5,math.ceil(v*shut/24/.02))))
         if n==1: draw(t,w,spp,o+'.part.png',i+500,str_); os.replace(o+'.part.png',o)
         else:
             S=0
-            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*.5/24,w,max(8,spp*2//n),p,i*20+k,str_); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
+            for k in range(n): p=o+'.%d.tmp.png'%k; draw(t+((k+.5)/n-.5)*shut/24,w,max(8,spp*2//n),p,i*20+k,str_); S=S+(np.asarray(Image.open(p).convert('RGB'),float)/255)**2.2/n; os.remove(p)
             Image.fromarray((np.clip(S,0,1)**(1/2.2)*255+.5).astype('u1')).save(o)
         print('PICTURE',i,'speed',round(v,1),'moments',n,'seconds',round(time.time()-t0),flush=True)

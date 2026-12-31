@@ -62,7 +62,7 @@ def grains(t,S,n=900,seed=3):
     """dust on the skin: it dances as long as the skin trembles, and lies still under his hand"""
     r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,n); q=.30*r.random(n)**.65; f=r.uniform(3.1,5.4,n); ph=r.random(n); e=tremble(t); hop=np.abs(np.sin(np.pi*(f*t+ph)))*r.uniform(0,.011,n)*(r.random(n)<.6)*e; j=.0012*np.floor(f*min(t,41.1)+ph)%.004; s=r.lognormal(math.log(.00034),.45,n); day.specks(day.onskin(S,np.cos(a)*q+j,np.sin(a)*q,.0006+hop),s)
 def camera(t):
-    q=ease((t-39.3)/2.9); a=np.array([-.98+.07*q,-1.36+.10*q,1.215-.01*q]); b=np.array([-.322+.016*q,-.42,1.000-.014*q]); return a,b,57.
+    q=ease((t-39.3)/2.9); a=np.array([-.98+.07*q,-1.36+.10*q,1.215-.01*q]); b=np.array([-.322+.016*q,-.42,0.968-.030*q]); return a,b,60.
 def draw(t,w,spp,out,seed,strands=1.):
     common.reset(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['hair']['lash']=.000012; C['waist']=os.path.join(common.TMP,'waist1.npz'); a,b,ln=camera(t)
     I=drummer.build(C,stance(t),gaze=np.array(on('R',-.03,.0)),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))

@@ -5,9 +5,13 @@ from mathutils import Vector, Quaternion
 import pose, d_pose
 FILE=os.path.join(_h,'grip.npz'); LEN=d_pose.LEN; STICK=.0125
 RF={2:(.0098,.0088,.0076),3:(.0100,.0088,.0076),4:(.0094,.0083,.0072),5:(.0084,.0073,.0064)}       # half thickness of the parts of the fingers
+_z={}
+def _load():
+    if not _z: _z.update(np.load(FILE))
+    return _z
 def fist(P,S,g,s,n,el):
     """right or left hand closed round the point g of the stick that points along s; n: way the palm looks; el: towards where the elbow points. Gives the wrist's place and the way of the hand"""
-    z=np.load(FILE); sg=1 if S=='L' else -1; g,s=Vector(g),Vector(s).normalized(); n=Vector(n); n=(n-s*n.dot(s)).normalized(); d=s.copy(); d.rotate(Quaternion(n,-sg*float(z['th']))); ax=d.cross(n)*sg       # ax: across the palm, from the little finger to the first
+    z=_load(); sg=1 if S=='L' else -1; g,s=Vector(g),Vector(s).normalized(); n=Vector(n); n=(n-s*n.dot(s)).normalized(); d=s.copy(); d.rotate(Quaternion(n,-sg*float(z['th']))); ax=d.cross(n)*sg       # ax: across the palm, from the little finger to the first
     if ax.dot(s)<0: ax=-ax
     o=z['g']; w=g-d*float(o[0])-n*float(o[1])-ax*float(o[2]); miss=P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n)
     for f in (2,3,4,5): P.curl(S,f,z['c%d'%f])
@@ -18,10 +22,14 @@ def take(arm,C):
     P=pose.Poser(arm); X,Y,Z=(1,0,0),(0,1,0),(0,0,1)
     for b in P.p: b.matrix_basis.identity()
     for b,k in (('spine05',.12),('spine04',.2),('spine03',.24),('spine02',.24),('spine01',.2)): P.axis(b,X,C['lean']*k); P.axis(b,Z,C['look']*.12)
-    for b,k in (('neck01',.25),('neck02',.25),('head',.5)): P.axis(b,X,C['nod']*k); P.axis(b,Z,C['look']*k)
+    turn=C.get('turn',0.); [P.axis(b,Z,turn*k) for b,k in (('spine04',.2),('spine03',.3),('spine02',.3),('spine01',.2))]
+    for b,k in (('neck01',.25),('neck02',.25),('head',.5)): P.axis(b,X,C['nod']*k); P.axis(b,Z,(C['look']-turn*.75)*k); P.axis(b,Y,C.get('tilt',0.)*k)
     G={}
     for S in 'LR':
-        c=C[S]; sg=1 if S=='L' else -1; s=Vector(c['dir']).normalized(); tip=Vector(c['tip']); P.axis('clavicle.'+S,Y,-22*max(0,tip.z-1.45)*sg); g=tip-s*LEN; C.setdefault('miss',{})[S]=fist(P,S,g,s,c['palm'],c['elbow'])[3]; G[S]=(g,s,tip)
+        c=C[S]; sg=1 if S=='L' else -1; s=Vector(c['dir']).normalized(); tip=Vector(c['tip']); r=c.get('raise',0.)      # the shoulder goes with the arm: collar bone and shoulder blade
+        P.axis('clavicle.'+S,Y,-(24*r-5)*sg if 'raise' in c else -22*max(0,tip.z-1.45)*sg); P.axis('shoulder01.'+S,Y,-(15*r)*sg)
+        if 'raise' in c: P.axis('clavicle.'+S,Z,-(9*(1-r))*sg)
+        g=tip-s*LEN; C.setdefault('miss',{})[S]=fist(P,S,g,s,c['palm'],c['elbow'])[3]; G[S]=(g,s,tip)
     pose.up(); return P,G
 def solve():
     import mh, men, body, common
