@@ -6,7 +6,7 @@ from move import Keys, ease, loc
 G=9.81
 class Soldier:
     """path/face/crouch/stance as in move.Walk; lean, twist [(t,deg)]; shield [(t,(x,y,z))], turn [(t,(nx,ny,nz))]; hand [(t,(x,y,z))], way [(t,(dx,dy,dz))] of the weapon; drop: time he lets spear and shield go (None: keeps them); look(t) -> place"""
-    def __init__(s,name,path,face,shield,turn,hand,way,look,crouch=[(0,.03)],stance=[(0,0)],lean=[(0,4)],twist=[(0,0)],drop=None,fall=(1.,0.),throw=(0.,0.),sword=False,shift=0.,cad=1.,palm=(.95,-.10,0),elbow=(-.75,.55,-.75),shield_lag=.10,wide=.085,face_=None,kneel=[(0,0.)]):
+    def __init__(s,name,path,face,shield,turn,hand,way,look,crouch=[(0,.03)],stance=[(0,0)],lean=[(0,4)],twist=[(0,0)],drop=None,fall=(1.,0.),throw=(0.,0.),sword=False,shift=0.,cad=1.,palm=(.87,-.50,0),elbow=(-.60,.80,-.40),shield_lag=.10,wide=.085,face_=None,kneel=[(0,0.)]):
         v=mh.shape(**people.MEN[name]['shape']); L=body.landmarks(v); s.name=name; r=s.rig=move.Rig(v); r.eye=(L['leye']+L['reye'])/2; s.walk=move.Walk(r,path,face,crouch,stance,wide,shift=shift,cad=cad,kneel=kneel); s.sh,s.tn,s.ha,s.wa,s.le,s.tw=(Keys(k) for k in (shield,turn,hand,way,lean,twist)); s.look=look; s.drop=drop; s.fall=np.array([*fall,0.])/np.hypot(*fall); s.throw=np.array([*throw,0.]); s.sword=sword; s.palm=palm; s.el=elbow; s.lag=shield_lag; s.mimic=face_ or (lambda t:{}); s.miss=[]
         hgt=np.linalg.norm(r.eye-[0,0,0])/1.66; s.k=r.eye[2]/1.66; m=lambda b: np.array([r.sub[r.i[b],j] for j in range(len(r.names))]); s.mR,s.mL=m('upperarm01.R'),m('upperarm01.L'); s.fing=np.array([n.startswith(('finger','metacarpal')) for n in r.names]); s._w=s._f=None
     def _body(s,t):

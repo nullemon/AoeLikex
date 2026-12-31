@@ -154,7 +154,7 @@ def build(strands=1.):
     hit=lambda n,t0: L[n].shield_at(t0)[:3,3]+L[n].shield_at(t0)[:3,2]*.09
     rim=lambda n,t0,q: (lambda M: M[:3,3]+M[:3,:3]@np.array([.27*math.cos(q),.27*math.sin(q),.02]))(L[n].shield_at(t0))
     sp=Grit([(TC,rim('rider9',TC,.6),26),(TC+.02,rim('rider9',TC,-.5),20),(37.25,rim('A2',37.25,.4),16),(TC+.42,rim('rider9',TC+.42,.9),12)],SUN,cfg,spark=True); ups.append(sp.put)
-    gr=Grit([(TC,hit('rider9',TC),5200),(37.25,hit('A2',37.25),2600),(37.45,hit('A3',37.45),1500)],SUN,cfg); ups.append(gr.put)
+    gr=Grit([(TC,hit('rider9',TC),2500),(37.25,hit('A2',37.25),1200),(37.45,hit('A3',37.45),700)],SUN,cfg); ups.append(gr.put)
     def up(t,blur): [u(t,blur) for u in ups]
     return up
 def second(n,a,b,lag,dye,s):

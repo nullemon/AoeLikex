@@ -156,12 +156,28 @@ def fit(rig,stick=.0142):
     for st in (.008,.003):
         R=[(*(lambda r:(r[0],r[1]))(cost(np.array([c0[0]+a*st,c0[1]+b*st,-.016*big]),1.20)),c0[0]+a*st,c0[1]+b*st) for a in range(-3,4) for b in range(-3,4)]; best=min(R,key=lambda r:r[0]); c0=best[2],best[3]
     z={'g':np.array([c0[0],c0[1],-.016*big]),'th':1.20,'thumb':np.array([.040,.021,.010,.35])*[big,1+(stick-.0125)*40,1,1]}; z.update({'c%d'%f:best[1][f] for f in J}); return z
+def truefist(P,S,g,s,n,el):
+    """the drummer's true fist (figure/grip.py and grip.npz of the laptop's branch, 1de401e4), made as large as THIS man's hand; the thumb closes over the first finger"""
+    import os; z=P.r.__dict__.get('_true')
+    if z is None: z=P.r.__dict__['_true']={k:v for k,v in np.load(os.path.join(base.HERE,'truefist.npz')).items()}; q=Poser(P.r); z['big']=np.linalg.norm((np.array(q.head('finger3-1.R'))+np.array(q.head('finger4-1.R')))/2-np.array(q.head('wrist.R')))/HAND0
+    sg=1 if S=='L' else -1; g,s=Vector(g),Vector(s).normalized(); n=Vector(n); n=(n-s*n.dot(s)).normalized(); d=s.copy(); d.rotate(Quaternion(n,-sg*float(z['th']))); ax=d.cross(n)*sg
+    if ax.dot(s)<0: ax=-ax
+    o=z['g']*z['big']; w=g-d*float(o[0])-n*float(o[1])-ax*float(o[2]); P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n); aim=Vector(w); miss=0.
+    for _ in range(6):
+        off=P.head('wrist.'+S)-w; miss=off.length
+        if miss<.0004: break
+        aim=aim-off; P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,aim,el); P.hand(S,d,n)
+    for f in (2,3,4,5): P.curl(S,f,z['c%d'%f],float(z['s%d'%f])*(1 if S=='R' else -1))
+    M=np.array([d,n,ax]); dt=float(np.linalg.det(M)); W=lambda q: Vector(M.T@np.asarray(q,float)*dt); r=W(z['t']); q1=Quaternion(r.normalized(),r.length); P.rot('finger1-1.'+S,q1); a=W(z['ta']); a.rotate(q1)
+    for i,bd in ((2,z['tb'][0]),(3,z['tb'][1])): P.rot('finger1-%d.%s'%(i,S),Quaternion(a.normalized(),float(bd)))
+    return w,d,n,miss
+HAND0=0.09850      # wrist to knuckles of the drummer
 def reach(P,S,g,most=20.):
     """the collar bone goes with a hand that reaches forward, across or up: else the shoulder is wrung"""
     c=np.array(P.head('clavicle.'+S)); h=np.array(P.head('upperarm01.'+S)); d=np.asarray(g,float)-h; sg=1 if S=='L' else -1; o=h-c; o[2]=0; o/=np.linalg.norm(o); q=d/np.linalg.norm(d); f=np.cross([0,0,1.],o)*-sg; fwd=max(0,q@f); acr=max(0,-(q@o)); P.axis('clavicle.'+S,(0,0,1),-sg*min(most,10*fwd+26*acr)); P.axis('clavicle.'+S,tuple(np.cross(o,[0,0,1.])),max(0,22*(q[2]+.05)))
 def fist(P,S,g,s,n,el):
     """hand S closed round the wood at g that points along s; n: way the palm looks; el: way the elbow goes, seen from the shoulder"""
-    P.free(S); h=np.array(P.head('upperarm01.'+S)); z=P.r.__dict__.get('_grip') or P.r.__dict__.setdefault('_grip',fit(P.r)); grip._z.clear(); grip._z.update(z); m=grip.fist(P,S,g,s,n,tuple(h+np.asarray(el,float)*3))[3]; return m
+    P.free(S); h=np.array(P.head('upperarm01.'+S)); m=truefist(P,S,g,s,n,tuple(h+np.asarray(el,float)*3))[3]; return m
 def shield(P,c,nz,el,up=None):
     """left arm through the straps of the shield (kit.shield: outward +Z, bar at y .188): c its middle, nz the way it looks. Gives its 4x4"""
     nz=np.asarray(nz,float)/np.linalg.norm(nz); Y=np.array(up if up is not None else [0,0,1.]); reach(P,'L',np.asarray(c,float)-nz*.07); keep=P.save()

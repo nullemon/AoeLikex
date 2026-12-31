@@ -19,7 +19,7 @@ Quick looks without cloth: `python scene9.py clay out.jpg [first last step]`, `p
 
 ## How it works
 - `base.py` finds the scripts of scene 2 and of the drummer and loads them.
-- `move.py`: bones in numpy; a walk made from a path and its speed. A foot that stands on the ground does not move until it is lifted; hips, knees and arms follow. `fit` solves for every man how his own hand closes round a pole.
+- `move.py`: bones in numpy; a walk made from a path and its speed. A foot that stands on the ground does not move until it is lifted; hips, knees and arms follow. `truefist` is the drummer's true fist of the laptop (grip.py, grip.npz, 1de401e4), copied as `truefist.npz` and made as large as each man's own hand.
 - `soldier.py`: a man with shield and spear or sword; when he lets go; how spear and shield fall (free fall, then tipping about the foot of the pole). The curved sword.
 - `cast.py`: coat, skirt and trousers are cut and dressed as in scene 2, then real cloth through the whole scene. Belt, sash, strap, seams go with the cloth; turban, beard and eyes with the head; shoes bend at the ball of the foot. Result: `act_<name>.blend` and `.npz`.
 - `actor.py` sets a man to any moment, with face (blink, brows, fear), eyes and true blur.

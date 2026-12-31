@@ -16,22 +16,22 @@ def pole(t):
     """foot, way up, how far to the top"""
     g=float(np.interp(t,[41.9,42.6],[0,1])); a=math.radians(_tilt(t)+g*.32*math.sin(t*6.1)); b=math.radians(_side(t)+g*.18*math.sin(t*4.3+1)); u=np.array([math.sin(a),math.sin(b),math.cos(a)*math.cos(b)]); u/=np.linalg.norm(u); return FOOT+u*_lift(t),u,LEN
 _R=[None]
-STONE=np.array([.145,.31,.20])      # the higher stone under his left foot: middle and height
+STONE=np.array([.150,.378,.20])      # the higher stone under his left foot: middle and height
 def step(x,y): return STONE[2] if math.hypot(x-STONE[0],y-STONE[1])<.22 else 0.
 def rig():
-    if _R[0] is None: v=mh.shape(**people.RIDER['shape']); L=body.landmarks(v); r=move.Rig(v); r.eye=(L['leye']+L['reye'])/2; r.L=L; _R[0]=r; r.walk=move.Walk(r,[(30,-.185,.325),(50,-.185,.325)],[(30,52),(50,52)],crouch=[(30,.035),(41.2,.05),(41.72,.12),(42.05,.07),(42.6,.045),(50,.04)],stance=[(30,.40),(50,.40)],width=.10,ground=step)
+    if _R[0] is None: v=mh.shape(**people.RIDER['shape']); L=body.landmarks(v); r=move.Rig(v); r.eye=(L['leye']+L['reye'])/2; r.L=L; _R[0]=r; r.walk=move.Walk(r,[(30,-.185,.325),(50,-.185,.325)],[(30,64),(50,64)],crouch=[(30,.035),(41.2,.05),(41.72,.12),(42.05,.07),(42.6,.045),(50,.04)],stance=[(30,.40),(50,.40)],width=.10,ground=step)
     return _R[0]
-FIELD=np.array([-3.6,-6.5,.9])
+FIELD=np.array([-1.9,-7.,.95])
 def gaze(t):
     f,u,_=pole(t); a=np.array(FOOT)+[0,0,.05]; b=f+u*2.75; c=FIELD+[.6*math.sin(t*.9),0,.15*math.sin(t*1.3)]; k1=ease((t-41.80)/.20); k2=ease((t-42.42)/.22); p=a*(1-k1)+b*k1; d=np.array([-.4,-.3,1.65]); q=c*k2+p*(1-k2); return q
 def motion(t):
     r=rig(); P=move.Poser(r); n=r.walk.hips(P,t); y=n['yaw']; br=math.sin(2*math.pi*(t+.3)/2.9); f,u,_=pole(t); down=float(Keys([(30,.5),(41.2,.6),(41.72,1),(42.1,.45),(42.6,0),(50,0)])(t))
-    move.spine(P,y,2+14*down-5*ease((t-42.35)/.6)+1.1*br,-4-11*ease((t-42.45)/.7),0); [P.axis('clavicle.'+S,(0,1,0),(-1 if S=='L' else 1)*(.8*br)) for S in 'LR']
+    move.spine(P,y,2+14*down-5*ease((t-42.35)/.6)+1.1*br,-4-2*ease((t-42.45)/.7),0); [P.axis('clavicle.'+S,(0,1,0),(-1 if S=='L' else 1)*(.8*br)) for S in 'LR']
     far=lambda t: gaze(t); g=.5*(gaze(t-.10)+gaze(t-.20)); move.look(P,g,.86,most=58)      # the eyes go first, the head comes after
     hold=lambda z: FOOT+u*_lift(t)+u*z
-    hi=1.57-.02*down; lo=1.24-.02*down; L=lambda *p: tuple(move.loc(y,p))
+    hi=1.62-.02*down; lo=1.27-.02*down; L=lambda *p: tuple(move.loc(y,p))
     move.reach(P,'R',hold(hi)); move.reach(P,'L',hold(lo))
-    P.miss=[move.fist(P,'R',hold(hi),tuple(u),L(.60,-.62,0),L(-.62,.12,-1.3)),move.fist(P,'L',hold(lo),tuple(u),L(-.60,-.62,0),L(.70,.10,-1.2))]
+    P.miss=[move.fist(P,'R',hold(hi),tuple(u),L(.77,.64,0),L(-1.0,.28,-.55)),move.fist(P,'L',hold(lo),tuple(u),L(-.70,.71,0),L(.85,.28,-1.1))]
     # both hands stay on the pole
     k=0.
     if k>0:
@@ -50,11 +50,12 @@ def clay_film(out):
 def thicket(z):
     """the plain under the wall: grass in patches, bushes at the wall's foot, neem, babul and palms in groups; dry tufts in the joints of the broken wall"""
     import green, ruin, day; G=green.Plants(tuple(SUN),CFG,CFG['dist']); r=np.random.default_rng(5); L_=[(-150,60),(-90,92),(-48,86),(-22,120),(-30,175),(6,230),(60,300)]; ruin.river(L_,8.5,z+.12,SUN,CFG); L=np.array(L_,float); f=np.concatenate([np.linspace(L[i],L[i+1],40) for i in range(len(L)-1)]); dry=lambda P,m=12.: np.array([np.hypot(*(f-p).T).min() for p in P])>m
-    wx=lambda y: np.interp(y,[1.5,22,58,110],[13,21,17,30]); out=lambda P: P[:,0]<wx(P[:,1])-4
-    n=70000; y=8+190*r.random(n)**1.5; P=np.c_[r.uniform(-1.05,.6,n)*(y*.9+14),y]; k=(green.patch(P,3,.14)+r.uniform(-.25,.25,n)>.36)&out(P); P=P[k]; P=P[dry(P)]; host=(np.abs(P[:,0]+9)<17)&(P[:,1]>30)&(P[:,1]<66); green.scatter(G.tall,np.c_[P,np.full(len(P),z)],r.uniform(1.1,2.4,len(P))*np.where(host,.45,1.),1); n=420; y=14+180*r.random(n); P=np.c_[r.uniform(-1,.5,n)*(y*.9+14),y]; P=P[out(P)]; P=P[dry(P)]; green.scatter(G.bush,np.c_[P,np.full(len(P),z)],r.uniform(1.,2.8,len(P)),2)
+    wx=lambda y: np.interp(y,[1.5,22,58,110],[13,21,17,30]); out=lambda P: P[:,0]<wx(P[:,1])-1.1
+    n=70000; y=8+190*r.random(n)**1.5; P=np.c_[r.uniform(-1.05,.6,n)*(y*.9+14),y]; k=(green.patch(P,3,.14)+r.uniform(-.25,.25,n)>.36)&out(P); P=P[k]; P=P[dry(P)]; host=(np.abs(P[:,0]+9)<17)&(P[:,1]>30)&(P[:,1]<66); green.scatter(G.tall,np.c_[P,np.full(len(P),z)],r.uniform(1.1,2.4,len(P))*np.where(host,.45,1.),1); n=9000; y=3+58*r.random(n)**1.2; q=wx(y)-1.2-r.random(n)**1.3*15; green.scatter(G.tall,np.c_[q,y,np.full(n,z)],r.uniform(1.0,2.5,n),21); n=90; y=6+52*r.random(n); green.scatter(G.bush,np.c_[wx(y)-1.6-r.random(n)**1.6*11,y,np.full(n,z)],r.uniform(1.1,2.9,n),22)      # no bare lawn at the wall's foot
+    n=420; y=14+180*r.random(n); P=np.c_[r.uniform(-1,.5,n)*(y*.9+14),y]; P=P[out(P)]; P=P[dry(P)]; green.scatter(G.bush,np.c_[P,np.full(len(P),z)],r.uniform(1.,2.8,len(P)),2)
     def grove(kind,L,seed,sp=6.): Q=np.array([(x+r.normal(0,sp),y+r.normal(0,sp),z) for x,y,m in L for _ in range(m)]); Q=Q[dry(Q[:,:2],10.)]; green.scatter(kind,Q,r.uniform(.8,1.3,len(Q)),seed,.04)
     grove(G.neem,[(-34,38,6),(-52,60,8),(-14,140,12),(-60,140,14),(-90,120,10),(8,150,9),(-110,200,16),(-50,230,18),(0,260,18),(24,66,5),(32,84,7),(40,130,9)],3); grove(G.babul,[(-24,72,4),(4,96,6),(-70,80,6),(-40,190,10),(30,44,3)],4); grove(G.palm,[(-44,98,6),(-10,112,5),(-30,128,5),(27,54,4),(38,72,5),(34,104,5)],5,4.)
-    Q=np.array([(-1.25,.55,-.02),(-1.18,-.30,-.06),(1.27,.75,-.03),(-1.32,.10,-.25),(.02,-.36,-.10),(-.45,-.36,-.10),(1.30,-.33,-.12),(.55,-.40,-.13),(2.28,-.18,-.05),(3.1,-.18,.44),(1.55,-.22,-.08),(-.95,.92,-.03),(.85,.94,-.03),(-1.7,-.62,-.28)]); green.scatter(G.short+G.tall[:1],Q,r.uniform(.45,.95,len(Q)),6,.25)
+    Q=np.array([(-1.25,.55,-.02),(-1.18,-.30,-.06),(1.27,.75,-.03),(-1.32,.10,-.25),(.62,-.34,-.10),(-.45,-.36,-.10),(1.30,-.33,-.12),(.55,-.40,-.13),(2.28,-.18,-.05),(3.1,-.18,.44),(1.55,-.22,-.08),(-.95,.92,-.03),(.85,.94,-.03),(-1.7,-.62,-.28)]); green.scatter(G.short+G.tall[:1],Q,r.uniform(.45,.95,len(Q)),6,.25)
 def pole_mesh():
     import gun; z=np.linspace(0,LEN+.05,60); W=gun.wood(); o=gun.tube('pole',np.c_[.004*np.sin(z*2.3),.003*np.sin(z*3.1+1),z],np.interp(z,[0,LEN],[.0158,.0125]),W,20); b=gun.tube('poleknob',[(0,0,LEN+.03),(0,0,LEN+.045),(0,0,LEN+.065),(0,0,LEN+.095),(0,0,LEN+.12),(0,0,LEN+.127)],[.014,.0185,.0165,.026,.016,.002],gun.brass('knobbrass',False),24); return [o,b]
 EXPO=-.12; FSTOP=4.
@@ -74,6 +75,7 @@ def build(strands=1.):
     x=1.32
     while x<13: l=r.uniform(.8,1.4); k+=1; add((x+l/2,.45,-.26),(l-.012,1.3,.47),0,k); x+=l
     add((STONE[0],STONE[1],STONE[2]-.16),(.56,.50,.32),2,77,.5)
+    for c_,s_,q_ in (((-.135,-.055,-.005),(.24,.30,.20),81),((.170,-.075,-.015),(.23,.26,.17),82),((.03,-.215,-.02),(.40,.19,.32),83),((.01,.12,-.02),(.22,.16,.15),84)): add(c_,s_,1,q_,.15*(q_-82),(0,0),.7)      # the cleft: the pole's foot stands wedged between four stones
     H.make('top',st); r=np.random.default_rng(3); G=ruin.Heap()
     for i in range(420):
         s=.010+.05*r.random()**3; x,y=r.uniform(-1.18,1.24),r.uniform(-.27,.85)
@@ -91,7 +93,7 @@ def build(strands=1.):
     def pm(t): p,u,_=pole(t); M=np.eye(4); M[:3,:3]=np.array(Vector(u).to_track_quat('Z','Y').to_matrix()); M[:3,3]=p; return M
     CL=[]
     import scene9
-    for n_,at_,t_ in (('A2',(-2.05,.45,-.24),0.),('A3',(-3.0,-.55,-.62),.35),('A1',(.95,1.75,-1.05),.6)):
+    for n_,at_,t_ in (('A2',(-2.05,.45,-.24),0.),('A3',(-3.0,-.55,-.62),.35)):
         if not os.path.exists(common.TMP+f'act_{n_}.npz'): continue
         S_=scene9.men_()[n_]; B_=actor.Actor(n_,far=1,look=None); O_,W_=scene9.props(S_,None); CL.append((S_,B_,[(o,np.array(o.matrix_basis)) for o in O_],[(o,np.array(o.matrix_basis)) for o in W_],np.array(at_),t_))
     # his host on the plain, spears up, turned to him: three men as copies

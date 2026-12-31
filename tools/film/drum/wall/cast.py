@@ -4,7 +4,7 @@ The cutting, sewing and hair are those of scene 2 (stage1/stage2 in scene2/scrip
 import base, bpy, json, math, os, sys, time, runpy, struct, numpy as np
 from mathutils import Matrix
 import mh, body, cloth, common, men, pose, move
-FPS=24; HOLDS=(.10,.58,.95)      # how firmly trunk, sleeve, shoulder of the coat keep to the body
+FPS=24; HOLDS=(.05,.34,.90)      # how firmly trunk, sleeve, shoulder of the coat keep to the body
 WARM,HOLD,GO=14,12,18      # pictures: from the cut of the cloth to standing, standing still, into the first pose
 def stand(P):
     """as he is dressed: arms down, a little out and bent"""
@@ -64,7 +64,7 @@ def cast(name,C,motion,t0,t1,near=True,quality=None):
     from scipy.sparse import csr_matrix, diags
     e=np.array([x_.vertices[:] for x_ in top.data.edges]); e=np.r_[e,e[:,::-1]]; Ad=csr_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(cw),)*2); Ad=diags(1/np.maximum(Ad.sum(1).A1,1))@Ad; edge_=np.ones(len(cw)); edge_[cloth.boundary(top)]=0
     for a in out[0]:
-        for it in range(14): lam=(np.where(it<3,.35,0)+.5*np.clip(near_*1.5,0,1)*(it>=3))*edge_; a+=((Ad@a-a)*lam[:,None]).astype('f')
+        for it in range(8): lam=(np.where(it<3,.35,0)+.5*np.clip(near_*1.5,0,1)*(it>=3))*edge_; a+=((Ad@a-a)*lam[:,None]).astype('f')
     X3=[np.stack(a) for a in out]+[KS]
     if os.environ.get('TRY'): np.savez(T+'try.npz',c=X3[0][N-1],s=X3[2][N-1],t=X3[1][N-1],b=BX[N-1],Fc=np.array([list(p.vertices) for p in top.data.polygons]),Fs=np.array([list(p.vertices) for p in sk.data.polygons]),Ft=np.array([list(p.vertices) for p in tr.data.polygons])); return
     # he stands still in picture REF: here he is dressed, in his own place and turned back to the front
@@ -86,7 +86,7 @@ def cast(name,C,motion,t0,t1,near=True,quality=None):
     v0=v[:13380]; kv=cKDTree(v0)
     for nme,o in list(O.items()):
         k=nme.split('.')[0]
-        if o.type not in ('MESH','CURVES') or k in ('necktail','fan') or (not near and k.startswith(FINE)): bpy.data.objects.remove(o); continue
+        if o.type not in ('MESH','CURVES') or k in ('necktail','fan') or k.startswith(('seam_','ss_')) or (not near and k.startswith(FINE)): bpy.data.objects.remove(o); continue
         Mw=np.array(o.matrix_world); 
         if o.type=='CURVES' or k.startswith(HEAD): o['part']='head'; continue
         o.matrix_world=Matrix(); n=len(o.data.vertices); V=np.zeros(n*3); o.data.vertices.foreach_get('co',V); V=V.reshape(-1,3)@Mw[:3,:3].T+Mw[:3,3]
