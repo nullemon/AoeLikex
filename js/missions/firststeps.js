@@ -52,9 +52,9 @@ const site = (type, ready) => ({
 });
 // text(g, touch), rings(g), press(g): the button that glows, done(g): asked once a second (without it the screen says so), need(g): goods that must be there, help(g): what Skip does for the player
 export const STEPS = [
-  { key: 'look', text: (g, t) => (t ? 'Look round the land: drag it with a finger.' : 'Look round the land: move the pointer to the edge of the screen, or press the arrow keys.') },
   { key: 'pick', text: (g, t) => `Choose a villager: ${t ? 'tap' : 'click'} one of the people in the ring.`, rings: (g) => group(folk(g)) },
   { key: 'fruit', text: (g, t) => (has(g, 'villager') ? `Now ${t ? 'tap' : 'right-click'} the fruit in the ring: the villager who is chosen gathers food.` : pickOne(t, 'To gather food')), rings: (g) => (has(g, 'villager') ? around(tree(g, 'berry'), 1.6) : group(folk(g))), done: (g) => folk(g).some((u) => u.order && u.order.t === 'gather' && u.order.res === 'food') },
+  { key: 'look', text: (g, t) => (t ? 'Look round the land: drag it with a finger.' : 'Look round the land: move the pointer to the edge of the screen, or press the arrow keys.') },
   { key: 'villager', text: (g, t) => (hall(g)?.queue.length ? 'A new villager is on the way. The bar shows how long it takes.' : g.hand && has(g, 'town') ? 'Press Villager: its button glows below.' : `${t ? 'Tap' : 'Click'} the ${nameOf('town', 1)}, then press Villager.`), rings: (g) => around(hall(g), 3.6), press: () => '#panel [data-act="train"][data-arg="villager"]', need: (g) => (hall(g)?.queue.length ? null : UNITS.villager.cost),
     bar: (g) => { const q = hall(g)?.queue[0]; return q ? Math.min(1, (q.t || 0) / (q.time || UNITS.villager.time)) : undefined; }, done: (g) => g.task.born > 0, help: (g) => { const h = hall(g); put(g, 'villager', 0, h.x + 1, h.y + 5); } },
   { key: 'house', ...site('house') },
