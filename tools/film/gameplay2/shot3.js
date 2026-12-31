@@ -27,7 +27,7 @@ module.exports = { battle: 'purandar1665', seconds: 4, before: 3, lay: async (K)
   g.climb = (u, dt) => { const [l, w, up, dir] = u.climb.f(window.now); [u.x, u.y] = K.T(l, w); u.rung = up; u.dir = dir; u.path = null; u.animT += dt; g.setAnim(u, 'walk'); };
   const ram = K.man('ram', 0, -7.75, -1.3, 6), crew = [[-7.2, 0.5], [-9.6, -0.2]].map(([l, w]) => K.man('mavala', 0, l, w));
   { const gait2 = R.gait; R.gait = (a, e) => { const q = gait2(a, e); if (e === ram) { q.dir = 6; } return q; }; } // it strikes the way it came, without a turn on the spot
-  crew.forEach((u, k) => { u.climb = { f: (s) => [-4.3 - k * 1.9 + Math.min(s, 2.5 + k * 0.3) * 1.27 + Math.max(0, s - 2.5 - k * 0.3) * 2.6, 0.35 - k * 0.5 + Math.max(0, s - 2.5 - k * 0.3) * 0.1, 0, 6] }; });
+  crew.forEach((u, k) => { u.climb = { f: (s) => [-4.3 - k * 1.9 + Math.min(s, 2.5 + k * 0.3) * 1.05 + Math.max(0, s - 2.5 - k * 0.3) * 2.6, 0.35 - k * 0.5 + Math.max(0, s - 2.5 - k * 0.3) * 0.1, 0, 6] }; });
   // Tanaji and four men overtake the ram and are through the gate as it falls: they run from the first picture to the last
   const rush = [[0, 0, 0.2], [1.0, 0.5, 1.5], [1.4, -0.5, -1.2], [2.5, 0.3, 0.9], [3.1, -0.4, -0.4]].map(([back, side, end], k) => { const u = K.man(k ? ['mavala', 'swordsman'][k % 2] : 'tanaji', 0, -14, -2); u.climb = { f: (s) => { const l = -1.1 + (s - 2.7) * 2.6 - back, v = Math.max(0, Math.min(1, (l + 2.5) / 2.6)), w = 2.35 + side + (end - 2.35 - side) * v * v * (3 - 2 * v); return [l, w, 0, 6]; } }; return u; }), hero = rush[0];
   // two ladders at the right wall, three men to each; every one runs in from the field and climbs without a halt
