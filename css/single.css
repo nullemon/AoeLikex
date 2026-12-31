@@ -49,3 +49,5 @@
 }
 @media (min-width: 901px) and (min-height: 900px) { .court:not(.plain-board) > .order > #btn-more { bottom: 180px; } } /* above the carved row */
 @media (max-width: 560px) { #first-offer button { font-size: 18px; line-height: 21px; padding: 0 8px; } }
+@media (min-width: 901px) and (min-height: 690px) and (max-height: 749px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court:not(.plain-board) { & .order .tale { flex: none; min-height: max-content; font-size: 15.5px; line-height: 19px; & .when { margin-bottom: 1px; } } & #start-lede { overflow: visible; } & .ages .cmd { height: 82px; } } } /* three kingdoms: the whole sentence is seen */
+@media (min-width: 901px) and (min-height: 521px) and (max-height: 689px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court:not(.plain-board) { overflow-y: auto; align-items: start; } } /* a low window: Begin can be reached */
