@@ -40,7 +40,7 @@ class NT:
         if disp is not None: s.set(o,2,disp)
 def img(name,cs='sRGB'):
     i=bpy.data.images.load(os.path.join(mh.SKIN,name),check_existing=True); i.colorspace_settings.name=cs; return i
-def skin(tone=(0.50,0.36,0.27),dark=0.5,oil=0.5,lines=.8,dust=.6,name='skin',tex=('skin_old_asian_male.jpg','skin_middleage_african_male.jpg')):
+def skin(tone=(0.50,0.36,0.27),dark=0.5,oil=0.5,lines=.8,dust=.6,name='skin',bcol=(.50,.52,.56),spots=.45,pdist=.00042,tex=('skin_old_asian_male.jpg','skin_middleage_african_male.jpg')):
     """tone multiplies; dark 0..1 mixes the lighter and darker CC0 skin photo"""
     N=NT(bpy.data.materials.new(name))
     uv=N.add('ShaderNodeUVMap',uv_map='UVMap').outputs[0]
@@ -58,10 +58,11 @@ def skin(tone=(0.50,0.36,0.27),dark=0.5,oil=0.5,lines=.8,dust=.6,name='skin',tex
     col=N.mix(N.rng(n3,.40,.68,0,.50),col,N.mix(1,col,(.80,.80,.84),'MULTIPLY'))
     col=N.mix(N.math('MULTIPLY',sep[0],.42),col,N.mix(1,col,(1.12,.82,.72),'MULTIPLY'))
     col=N.mix(N.math('MULTIPLY',sep[1],.75),col,N.mix(1,col,(.55,.47,.47),'MULTIPLY'))
-    col=N.mix(N.math('MULTIPLY',sep[2],.45),col,N.mix(1,col,(.50,.52,.56),'MULTIPLY'))
+    col=N.mix(N.math('MULTIPLY',sep[2],.45),col,N.mix(1,col,bcol,'MULTIPLY'))
+    scalp=N.attr('scalp').outputs['Fac']; col=N.mix(scalp,col,(.085,.074,.064))      # only where a head has this mask (else 0)
     fr=N.add('ShaderNodeTexVoronoi',{'Vector':P,'Scale':210,'Randomness':1}); 
     spot=N.math('MULTIPLY',N.math('LESS_THAN',fr.outputs[0],.17),N.math('GREATER_THAN',N.add('ShaderNodeSeparateColor',{0:fr.outputs[1]}).outputs[0],.90))
-    col=N.mix(N.math('MULTIPLY',spot,.45),col,N.mix(1,col,(.42,.34,.32),'MULTIPLY'))
+    col=N.mix(N.math('MULTIPLY',spot,spots),col,N.mix(1,col,(.42,.34,.32),'MULTIPLY'))
     # pores and fine creases, all in the unposed body's space so they move with him
     warp=N.add('ShaderNodeVectorMath',{0:P,1:N.scale(N.add('ShaderNodeTexNoise',{'Vector':P,'Scale':300}).outputs[1],(.0012,)*3)},operation='ADD').outputs[0]
     v1=N.add('ShaderNodeTexVoronoi',{'Vector':warp,'Scale':720}).outputs[0]
@@ -71,7 +72,7 @@ def skin(tone=(0.50,0.36,0.27),dark=0.5,oil=0.5,lines=.8,dust=.6,name='skin',tex
     fine=N.noise(P,1900,3,.6); mid=N.noise(N.scale(P,(1,1,2.2)),150,5,.6)
     porem=N.math('ADD',.35,N.math('MULTIPLY',sep[0],.8))
     h=N.math('ADD',N.math('MULTIPLY',pore,porem),N.math('MULTIPLY',cells,.38)); h=N.math('ADD',h,N.math('MULTIPLY',fine,.30))
-    nb=N.bump(mid,.0016,.7); nb=N.bump(h,.00042,1.0,nb)
+    nb=N.bump(mid,.0016,.7); nb=N.bump(h,pdist,1.0,nb)
     # lines that weather has cut: at the corners of the eyes, on the brow, under the lids
     pl=N.add('ShaderNodeSeparateXYZ',{0:N.attr('polar').outputs[1]}).outputs; li=N.add('ShaderNodeSeparateColor',{0:N.attr('lines').outputs[0]}).outputs; w1=N.noise(P,60,3,.5); w2=N.noise(P,25,3,.5)
     def cutl(x,lo): return N.rng(N.math('ABSOLUTE',N.math('SINE',x)),0,lo,1,0,True)
@@ -83,10 +84,10 @@ def skin(tone=(0.50,0.36,0.27),dark=0.5,oil=0.5,lines=.8,dust=.6,name='skin',tex
     r=N.math('ADD',N.math('ADD',r,N.math('MULTIPLY',N.math('SUBTRACT',1,pore),.14)),N.math('MULTIPLY',du,.5))
     sweat=N.math('MULTIPLY',N.rng(N.noise(P,75,4,.6),.45,.62,0,1,True),N.math('ADD',.25,sep[0]))
     bs=N.add('ShaderNodeBsdfPrincipled',{'Base Color':col,'Roughness':r,'Normal':nb,'IOR':1.42,'Specular IOR Level':.5,
-        'Subsurface Weight':.8,'Subsurface Scale':.0026,'Subsurface Radius':(.85,.42,.24),'Coat Weight':N.math('MULTIPLY',sweat,.36*oil),'Coat Roughness':.30,'Coat IOR':1.35},subsurface_method='RANDOM_WALK_SKIN')
+        'Subsurface Weight':N.rng(scalp,0,1,.8,.05),'Subsurface Scale':.0026,'Subsurface Radius':(.85,.42,.24),'Coat Weight':N.math('MULTIPLY',sweat,.36*oil),'Coat Roughness':.30,'Coat IOR':1.35},subsurface_method='RANDOM_WALK_SKIN')
     N.set(bs,'Coat Normal',N.bump(N.noise(P,520,3,.6),.0004,.6,nb))
     N.out(bs); return N.m
-def eye_material(iris=(.050,.021,.009)):
+def eye_material(iris=(.050,.021,.009),shine=1.,spec=.5,white=1.,wave=.0002):
     N=NT(bpy.data.materials.new('eyeball')); P=N.attr('eyeco').outputs[1]   # x,y across the pupil, unit = eye radius
     s=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs
     rad=N.add('ShaderNodeVectorMath',{0:N.scale(P,(1,1,0))},operation='LENGTH').outputs[1]
@@ -100,12 +101,12 @@ def eye_material(iris=(.050,.021,.009)):
     vein=N.add('ShaderNodeTexVoronoi',{'Vector':N.add('ShaderNodeVectorMath',{0:P,1:N.scale(N.add('ShaderNodeTexNoise',{'Vector':P,'Scale':5,'Detail':4}).outputs[1],.5)},operation='ADD').outputs[0],'Scale':4.5},feature='DISTANCE_TO_EDGE').outputs[0]
     v=N.math('MULTIPLY',N.rng(vein,.0,.035,1,0,True),N.rng(rad,.62,1.0,0,.55))
     scl=N.mix(N.rng(rad,.55,1.0),(.62,.55,.48),(.58,.38,.31)); scl=N.mix(v,scl,(.42,.07,.05)); scl=N.mix(N.rng(N.noise(P,3,3),.4,.7,0,.35),scl,(.55,.42,.27))
-    c=N.mix(N.rng(rad,.465,.53,0,1,True),ir,scl)
-    b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.28,'Subsurface Weight':N.rng(rad,.5,.55,0,.6),'Subsurface Scale':.0015,'Subsurface Radius':(1,.4,.25)}); N.out(b)
+    scl=N.mix(1,scl,(white,)*3,'MULTIPLY'); c=N.mix(N.rng(rad,.465,.53,0,1,True),ir,scl)
+    b=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.28,'Specular IOR Level':spec,'Subsurface Weight':N.rng(rad,.5,.55,0,.6),'Subsurface Scale':.0015,'Subsurface Radius':(1,.4,.25)}); N.out(b)
     C=NT(bpy.data.materials.new('cornea')); P=C.attr('eyeco').outputs[1]
-    g=C.add('ShaderNodeBsdfGlass',{'Roughness':.0,'IOR':1.336}); tr=C.add('ShaderNodeBsdfTransparent'); gl=C.add('ShaderNodeBsdfGlossy',{'Roughness':.03,'Normal':C.bump(C.noise(P,22,3),.0002,.35)})
+    g=C.add('ShaderNodeBsdfGlass',{'Roughness':.0,'IOR':1.336}); tr=C.add('ShaderNodeBsdfTransparent'); gl=C.add('ShaderNodeBsdfGlossy',{'Roughness':.03,'Normal':C.bump(C.noise(P,22,3),wave,.35)})
     fr=C.add('ShaderNodeFresnel',{'IOR':1.38}); lp=C.add('ShaderNodeLightPath')
-    m=C.add('ShaderNodeMixShader',{0:fr,1:tr,2:gl})
+    m=C.add('ShaderNodeMixShader',{0:C.math('MULTIPLY',fr,shine),1:tr,2:gl})
     C.out(m); return N.m,C.m
 def make_eye(name,c,R,fwd,mats):
     """two shells: the white with a flat iris a little sunk, and a clear wet front with the cornea's bulge"""

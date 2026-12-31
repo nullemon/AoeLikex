@@ -67,9 +67,10 @@ def face_hair(D,info,M,cfg,seed=1):
         # the twisted ends rise
         t=np.linspace(0,1,14); rise=(t**2.2)[None,:]*(o*ln*m.get('twist',.55))[:,None]; Q=Q+rise[...,None]*(np.array([0,0,1.])@H.T); lay('moust',Q,rng.uniform(.00004,.000062,len(q)),r,grey*(.35+.5*rng.random(len(q))))
     # --- eyebrows
-    e=cfg.get('brows',{}); ex,ez=ey[0],ey[2]; u=(ax-ex+.020)/.043; bz=ez+e.get('up',.0135)+.0065*np.sin(np.clip(u,0,1)*2.4)-.004*np.clip(u,0,1)**2; hw=np.interp(u,[-.12,0,.25,.65,1.05],[.0018,.0050,.0052,.0036,.0010])
-    gap=.45+.55*np.sin(R[:,0]*900+3*np.sin(R[:,0]*310))**2; mk=(dy<.075)*near*np.exp(-np.abs((z-bz)/(hw*(.8+.35*np.sin(R[:,0]*420+1))))**2.2)*((u>-.12)&(u<1.06))*gap; r,n,q=sample(D,mk,e.get('n',1150),rng); s=np.sign(q[:,0]); uq=np.clip((np.abs(q[:,0])-ex+.020)/.043,0,1); bq=ez+e.get('up',.0135)+.0065*np.sin(uq*2.4)-.004*uq**2; v=(q[:,2]-bq)/.004
+    e=cfg.get('brows',{}); ex,ez=ey[0],ey[2]; u=(ax-ex+.020)/.043; bz=ez+e.get('up',.0135)+e.get('arch',.0065)*np.sin(np.clip(u,0,1)*2.4)-.004*np.clip(u,0,1)**2+e.get('slope',0)*(np.clip(u,0,1)-.35); hw=e.get('w',1.)*np.interp(u,[-.12,0,.25,.65,1.05],e.get('hw',[.0018,.0050,.0052,.0036,.0010]))
+    gap=.45+.55*np.sin(R[:,0]*900+3*np.sin(R[:,0]*310))**2; mk=(dy<.075)*near*np.exp(-np.abs((z-bz)/(hw*(.8+.35*np.sin(R[:,0]*420+1))))**2.2)*((u>e.get('start',-.12))&(u<1.06))*gap; r,n,q=sample(D,mk,e.get('n',1150),rng); s=np.sign(q[:,0]); uq=np.clip((np.abs(q[:,0])-ex+.020)/.043,0,1); bq=ez+e.get('up',.0135)+e.get('arch',.0065)*np.sin(uq*2.4)-.004*uq**2+e.get('slope',0)*(uq-.35); v=(q[:,2]-bq)/.004
     comb=norm(np.c_[s*(.25+1.0*sm(uq,0,.35)),.25*uq-.1,.95-1.05*sm(uq,0,.45)-.45*v])@H.T; Q=grow(r,n,comb,np.interp(uq,[0,.4,1],[.0085,.0105,.0070])*rng.uniform(.4,1.25,len(q)),rng,8,.34,.05,.10,clump=7,clumpk=.3); lay('brow',Q,rng.uniform(.000035,.00005,len(q)),r,np.full(len(q),grey*.45))
+    LN=cfg.get('lashn',170)
     # --- lashes: along the rims of the lids
     for sx in (1,-1):
         c=np.array([sx*ex,ey[1],ez]); d=R-c; rad=np.linalg.norm(d,axis=1); Re=L['leyeR']; rim=(np.abs(rad-Re*1.05)<Re*.09)&(d[:,1]<-Re*.35)
@@ -81,9 +82,9 @@ def face_hair(D,info,M,cfg,seed=1):
                 w=cand[(an>=lo)&(an<hi)]
                 if len(w): pick.append(w[np.argmin(np.hypot(d[w,0],d[w,2]))])
             if len(pick)<6: continue
-            pk=np.array(pick); lnp=np.linspace(0,len(pk)-1,170 if upper else 80)+rng.normal(0,.25,170 if upper else 80); lnp=np.clip(lnp,0,len(pk)-1); i0=np.floor(lnp).astype(int); i1=np.minimum(i0+1,len(pk)-1); fr=(lnp-i0)[:,None]; rp=P[pk[i0]]*(1-fr)+P[pk[i1]]*fr; rd=d[pk[i0]]*(1-fr)+d[pk[i1]]*fr
+            pk=np.array(pick); lnp=np.linspace(0,len(pk)-1,LN if upper else 80)+rng.normal(0,.25,LN if upper else 80); lnp=np.clip(lnp,0,len(pk)-1); i0=np.floor(lnp).astype(int); i1=np.minimum(i0+1,len(pk)-1); fr=(lnp-i0)[:,None]; rp=P[pk[i0]]*(1-fr)+P[pk[i1]]*fr; rd=d[pk[i0]]*(1-fr)+d[pk[i1]]*fr
             h=rd[:,0]/Re; comb=norm(np.c_[h*.9,-np.ones(len(h)),np.full(len(h),.28 if upper else -.42)])@H.T; nn=norm(np.c_[h*.2,-np.ones(len(h)),np.full(len(h),-.25 if upper else -.1)])@H.T
-            Q=grow(rp,nn,comb,(rng.uniform(.0055,.0085,len(h)) if upper else rng.uniform(.0028,.0045,len(h))),rng,8,.75,.02,clump=5,clumpk=.5); Q=Q+(np.linspace(0,1,8)**2)[None,:,None]*(.0022 if upper else -.0006)*(np.array([0,0,1.])@H.T); out[f'lash{sx}{upper}']=curves(f'lash{sx}{upper}',Q,.00004,dark,.15)
+            Q=grow(rp,nn,comb,(rng.uniform(.0055,.0085,len(h)) if upper else rng.uniform(.0028,.0045,len(h))),rng,8,.75,.02,clump=5,clumpk=.5); Q=Q+(np.linspace(0,1,8)**2)[None,:,None]*(.0022 if upper else -.0006)*(np.array([0,0,1.])@H.T); out[f'lash{sx}{upper}']=curves(f'lash{sx}{upper}',Q,cfg.get('lash',.00004),dark,.15)
     # --- hair of the head showing under the turban: temples and nape
     nh=near&(ax<.1); hz=np.interp(dy,[.06,.085,.10,.13,.17,.22],[.075,.055,.045,-.005,-.035,-.04]); bk=(z>mz-.06)*(z<ez+.05)*sm(dy,.080,.094)*sm(dz-hz,-.008,.010); ear=(ax>.066)&(dy>.095)&(dy<.135)&(dz>-.01)&(dz<.075); r,n,q=sample(D,bk*(~ear),5200,rng); comb=norm(np.c_[0*q[:,0],.55+0*q[:,0],-1+0*q[:,0]])@H.T; Q=grow(r,n,comb,rng.uniform(.008,.022,len(q)),rng,10,.35,.03,.12,clump=14,clumpk=.5); lay('nape',Q,.000045,r,np.full(len(q),grey*.9))
     # --- down on cheeks, ears, brow: seen only against the light

@@ -53,7 +53,22 @@ New pose functions next to `aim()`/`hold()` using the same tools (`limb`, `hand`
 ## Times (this machine: 3 processor threads, no card)
 stage1 4 to 5 min, stage2 10 s. face.png 1920x1080: the delivered picture (72 samples) took 42 min while others used the machine heavily; an earlier one with 96 samples took 25 min. full.png with 36 samples 11 min. Memory about 3.5 GB. Not measured on the laptop's card.
 
-## Weak points to mend next
+## The woman commander (`queen/`, scripts `q_*.py`)
+`queen/queen_face.png` head to mid-chest, `queen/queen.png` from the belt up, `queen/queen_a.png` the earlier version, `queen/queen.blend` the finished figure (posed, skin pictures packed; no light, no bones).
+
+    python q_stage1.py                         # body, stance, falling of coat, mail skirt and the helmet's mail curtain (5 min)
+    python q_stage2.py                         # everything else (15 s)
+    python q_render.py close 1920 120 face.png # views: close, half, fc (face alone), hand, sleeve, neck, blade
+    python q_head.py fe 12                     # her bare head, a quick look
+- `q_who.py`: face, age, skin, brows, colours. A changed face, helmet edge or head pose needs q_stage1 again only if the head moves or changes size; small face changes need q_stage2 only.
+- `q_pose.py`: stance and hands; `q_helm.py`: seat of the helmet; `q_hair.py`: parting, combed hair, knot; `q_parts.py`: mail, steel, quilting (materials) and straps; `q_riders.py`: riders in the mist.
+- Mail is drawn in the material, no single rings: quick, but not for a picture nearer than her face picture.
+- `CROP=left,top,right,bottom` renders only a piece of the picture. Both final pictures were rendered whole.
+- The small light in her eyes is a tiny bright bead laid on each eye in `q_render.py` (`CATCH=0` takes it away); it is not in `queen.blend`.
+- Spearman: mail, helmet, curtain, arm guards and plates in `q_parts.py`/`q_stage2.py` can be used for him.
+- Not moved yet: she is a still. For film, plates, guards, helmet and sword can hang on bones; the mail curtain is already a cloth simulation; braid and straps need binding.
+
+## Weak points to mend next (gunman)
 - Shoes: made from the foot's surface, so toes show through, and too shiny. Need a real shoe shape.
 - Right elbow: the sleeve crumples into a hard-edged patch. Trouser legs show ring-like bulges. Upper sleeve too smooth.
 - The tucked turban end on the side looks stuck on.
@@ -64,7 +79,7 @@ stage1 4 to 5 min, stage2 10 s. face.png 1920x1080: the delivered picture (72 sa
 | what | from | author | licence |
 |---|---|---|---|
 | base mesh, shape targets, bones, weights (`base/mpfb_data`) | https://github.com/makehumancommunity/mpfb2 , commit 894957c40086d0751655c05fd75554014d186503, `src/mpfb/data` | MakeHuman team | CC0 1.0. LICENSE.md: "These assets have been released under CC0 1.0 Universal ... anyone can do whatever they want with it." The program code of MPFB is GPL and is **not** used here. |
-| skin pictures `skin_old_asian_male.jpg`, `skin_middleage_african_male.jpg` (others only for more men) | npm package `ara3d-data` 1.4.0, https://www.npmjs.com/package/ara3d-data , folder assets/textures | MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier) | CC0 1.0. The package says CC0-1.0, its LICENSE.txt names MakeHuman's CC0 release of September 2020, and the pictures themselves carry the public domain mark and "makehuman.org". MakeHuman's own download page was not reachable from here, so this copy was not compared with the original. |
+| skin pictures `skin_old_asian_male.jpg`, `skin_middleage_african_male.jpg` (others only for more men); for the woman `skin_middleage_asian_female.jpg`, `skin_middleage_african_female.jpg` | npm package `ara3d-data` 1.4.0, https://www.npmjs.com/package/ara3d-data , folder assets/textures | MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier) | CC0 1.0. The package says CC0-1.0, its LICENSE.txt names MakeHuman's CC0 release of September 2020, and the pictures themselves carry the public domain mark and "makehuman.org". MakeHuman's own download page was not reachable from here, so this copy was not compared with the original. |
 | everything else: scripts, cloth, hair, turban, gun, patterns, ground | made here | ours | ours |
 
 The same npm package also holds movement data with a different licence (CMU): **not used and not copied.** The faces are mixed from sliders and are nobody in particular. The full licence texts are in `licences/`.
