@@ -461,6 +461,7 @@ img[data-pic]:not([src]), img[data-pic][src=""] { visibility: hidden; } /* a fac
 .cmd.folk.none { border-image-source: var(--tile-x); } .cmd.folk.none > img { filter: grayscale(1) brightness(.42); } .cmd.folk.none .arm { opacity: .45; } .cmd.folk.none .hp { display: none; } .cmd.folk.none span { color: var(--pale); }
 /* Keys on the page of controls: small stones. */
 kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 4px; border: 6px solid transparent; border-image: var(--plate) 22 fill / 8px round; font: 700 13px/15px var(--body); text-align: center; color: var(--light); text-shadow: var(--cut); vertical-align: middle; white-space: nowrap; }
+kbd[data-ours][role] { cursor: pointer; } kbd[data-ours][role]:hover, kbd.asks { color: var(--amber); } .rekey { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; color: var(--pale); } .rekey p { margin: 0; } .rekey [hidden] { display: none; } @media (hover: none) { .rekey { display: none; } }
 .keys { display: grid; grid-template-columns: var(--k, 206px) 1fr; align-items: center; gap: 1px 10px; margin: 0 0 4px; line-height: 19px; } .keys .all { grid-column: 1 / -1; font-weight: 400; color: var(--pale); } .keys kbd { margin: 0 1px 0 0; } @media (min-width: 901px) { .keyring { grid-template-columns: 1fr 1fr; } }
 .dye-say { display: none; }
 @media (min-width: 561px) and (min-height: 521px) {

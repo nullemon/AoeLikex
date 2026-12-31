@@ -8,6 +8,7 @@ import { courtOf, yardAt } from './court.js';
 import { shoalAt } from './dock.js';
 import { fishWord } from './dockview.js';
 import { enter } from './pause.js';
+import { given } from './keys.js';
 import { BUILDINGS, takes, nameOf } from './data.js';
 import { FORMS, formOf, placesAt, fresh, storm } from './orders.js';
 import { beside, fieldsRound, share } from './lanes.js';
@@ -37,7 +38,7 @@ export class Input {
       app.renderer.zoomBy(e.clientX - r.left, e.clientY - r.top, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0015));
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
-    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') e.preventDefault(); this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; if (e.key === 'Shift') this.replan(); });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') e.preventDefault(); this.keys.delete(given(e)); this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; if (e.key === 'Shift') this.replan(); });
     window.addEventListener('blur', () => { this.keys.clear(); this.shift = this.ctrl = false; this.edge = null; });
     // the pointer at the edge of the window moves the view, as in every such game
     window.addEventListener('pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; });
@@ -540,7 +541,7 @@ export class Input {
   keydown(e) {
     if (!this.game || e.target.tagName === 'INPUT') return;
     if (e.key === 'Enter') { enter(this.app, e); return; }
-    const k = e.key.toLowerCase();
+    const k = given(e); // js/keys.js: the player may have chosen others
     this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey;
     this.keys.add(k);
     const app = this.app, v = this.view; if (k === 'shift' && !e.repeat) this.replan();
@@ -559,7 +560,7 @@ export class Input {
     else if (k === '+' || k === '=') app.renderer.zoomStep(1);
     else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
     else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
-    else if (k === '.' || (e.shiftKey && e.code === 'Period')) app.nextIdle(e.shiftKey);
+    else if (k === '.') app.nextIdle(e.shiftKey);
     else if (k === ',') document.getElementById('btn-army').click(); // like the button: a second press goes to where they are
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
     else if (k === 'r' && v.placing) this.turnPlacing();

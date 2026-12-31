@@ -1,4 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
+import { given, shown as keyFor, keyed, onKeys } from './keys.js';
 import { slow, read } from './access.js';
 import { kindOf, royalTent } from './sprites.js';
 import { firstLine } from './missions/first_line.js';
@@ -93,7 +94,7 @@ export class UI {
       const touch = matchMedia('(hover: none)').matches, menu = this.lettered, letter = touch ? '' : menu ? (b.dataset.act === 'build' && letterOf(b.dataset.arg)) : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
       this.tell(touch ? b.dataset.hint : brisk(b.dataset.hint), b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
       const key = letter || (touch ? '' : b.dataset.key) || '';
-      if (key) { const s = document.createElement('small'); s.textContent = `Key ${key.toUpperCase()}`; this.el.hint.append(' ', s); }
+      if (key) { const s = document.createElement('small'); s.textContent = `Key ${keyFor(key).toUpperCase()}`; this.el.hint.append(' ', s); }
       const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(), z = app.scale || 1; // over the button it speaks of; the bar may be enlarged (app.fit in js/main.js)
       h.style.left = Math.max(half + (this.el.toasts.children.length && innerWidth > 900 ? this.el.toasts.offsetWidth + 14 : 0), Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
     };
@@ -121,7 +122,8 @@ export class UI {
     // Only a second press directly after the first means "the others": whoever has done anything else in between begins again.
     const other = (army, idle) => { if (!army) app.round = null; if (!idle) app.idleAt = null; };
     addEventListener('pointerdown', (e) => { const on = (q) => !!(e.target.closest && e.target.closest(q)); other(on('#btn-army'), on('#btn-idle')); }, true);
-    addEventListener('keydown', (e) => { if (e.key !== 'Shift') other(e.key === ',', e.key === '.' || e.code === 'Period'); }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Shift') return; const k = given(e); other(k === ',', k === '.'); }, true);
+    const quick = ['btn-idle', 'btn-army', 'btn-home'].map((id) => [$(id), $(id).title]), titles = () => { for (const [b, t] of quick) b.title = keyed(t); this.dirty = true; }; onKeys(titles); titles();
     $('btn-box').addEventListener('click', () => { app.view.boxMode = !app.view.boxMode; this.dirty = true; });
     $('btn-home').addEventListener('click', () => app.goHome(true));
     $('btn-in').addEventListener('click', () => app.renderer.zoomStep(1));
@@ -161,7 +163,7 @@ export class UI {
   }
 
   untoast(end) { for (const c of [...this.el.toasts.children]) if (c.textContent.endsWith(end)) c.remove(); }
-  toast(text, kind = '', stay = 3200, at = null, told = false) { // told: it stands in the News already, or shall not
+  toast(text, kind = '', stay = 3200, at = null, told = false) { text = keyed(text); // told: it stands in the News already, or shall not
     stay = slow(stay);
     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
@@ -484,7 +486,7 @@ export class UI {
     const btns = [], vals = {};
     let menu = null; this.lettered = null;
     const who = sel.map((e) => e.id).join(); const other = who !== this.openFor; this.openFor = who; const barFor = `${who} ${innerWidth} ${innerHeight}`; if (this.menu?.of !== barFor) this.menu = { of: barFor, all: new Map(), shut: null }; // all: the buildings in the order of their places, and whether each is a wide button
-    const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') => { if (cost && !lock) hint = this.short(cost, hint);
+    const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') => { if (cost && !lock) hint = this.short(cost, hint); hint = keyed(hint);
       btns.push(`<button class="cmd ${cls}${cost && (AGES[arg.slice(3)] || cost.food > 999) ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}"${lock ? ' aria-disabled="true"' : ''} type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
         img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${needs(lock)}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`); };
     let hint = ''; const roomy = innerWidth > 900 && innerHeight > 520; // the kinds have their panel on the left
@@ -494,7 +496,7 @@ export class UI {
       if (pl.plan) {
         hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then press the hammer.` : `Tap where the ${name} begins.`)
           : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click or Escape when you are done.`;
-      } else hint = touch ? 'Choose where to build the ' + name + ': tap the map, then press the hammer.' : 'Click the ground for the ' + name + '. Right-click or Escape puts it away.' + (BUILDINGS[pl.type].door ? ' R turns it.' : '');
+      } else hint = touch ? 'Choose where to build the ' + name + ': tap the map, then press the hammer.' : 'Click the ground for the ' + name + '. Right-click or Escape puts it away.' + (BUILDINGS[pl.type].door ? ` ${keyFor('r').toUpperCase()} turns it.` : '');
       if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', pl.ok ? 'Build the ' + name + ' at the marked spot' : (!pl.plan && pl.tx !== undefined && g.whyNot(0, pl.type, pl.tx, pl.ty)) || 'It cannot stand here', pl.ok ? 'plate go' : 'plate poor');
       if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type.slice(0, -1) + (pl.type.endsWith('_x') ? 'y' : 'x')), 'Turn', 'Turn the gate the other way (R)', 'plate');
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');

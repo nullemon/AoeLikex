@@ -1,5 +1,7 @@
 # How to play: mouse and keys
 
+The letters below are ours. In the game, How to Play, All keys: click a letter there, then press the key you want for it. The two change places, so no order loses its key. *Back to ours* brings them all back. The digits, Space, Tab, Enter, Escape, Delete, + and − stay as they are, and so does the map maker.
+
 The same list, shorter, is in the game under How to Play. This page also explains the orders of an army.
 
 ## Choosing and sending

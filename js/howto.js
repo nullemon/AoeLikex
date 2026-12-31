@@ -1,6 +1,7 @@
 // How to Play: two pages, "Your first match" and "All keys". They are written once, in index.html (#help, the panel of the start screen); the menu of a match shows a copy of them.
 // A page that is longer than its place shows it: the text fades at the lower edge, and an arrow stands there that turns on.
 //   const how = howto();   how.show('first' or 'keys')   opens that page in both places, at its top
+import { keyPage } from './keys.js';
 const $ = (id) => document.getElementById(id);
 
 // One such place with its pages; also js/almanac.js. Returns show(key).
@@ -17,6 +18,6 @@ export function pages(how) {
     return show;
 }
 export function howto() {
-  const first = document.querySelector('#help .how'), copy = first.cloneNode(true); $('menu-keys').prepend(copy); const all = [first, copy].map(pages);
+  const first = document.querySelector('#help .how'), copy = first.cloneNode(true); $('menu-keys').prepend(copy); for (const at of [first, copy]) keyPage(at); const all = [first, copy].map(pages);
   return { show: (key) => { for (const show of all) show(key); } };
 }
