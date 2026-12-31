@@ -1,14 +1,16 @@
 """The maker's sign before The Drum, style "embers in the night": one ember flies past the lens, a swarm joins it, swings into a ring and settles into the name,
-glowing iron that cools to gold; at the great blow the name bursts into sparks that sink on the skin of the real drum.
-    python embers.py <first> <last> <folder> <first picture of The Drum>       24 pictures a second, 144 pictures, 1920x1080     (needs numpy scipy pillow numba shapely)
+glowing iron that cools to gold; at the great blow the name bursts into sparks that sink on the skin of the drum in the last picture.
+    python embers.py <first> <last> <folder> <last picture, 1920x1080>       24 pictures a second, 144 pictures, 1920x1080     (needs numpy scipy pillow numba shapely)
 Everything has a true place in space (x right, y up, z away from the lens): lens, focus, trails of light and the letters' thickness follow from it. Letters: our own, tools/blender/glyphs_title.py."""
-import math,sys,os
+import math,sys,os,json
 import numpy as np
 from numba import njit
 from scipy import ndimage as nd
 from PIL import Image
 H0=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(H0,'..','..','..','blender'))
 W,H,F=1920,1080,1900.
+# where the rim of the drum lies in the last picture, and its horizon: from the .json beside that picture (drum_end.py writes one; for a new picture write it by hand)
+_j=os.path.splitext(sys.argv[4])[0]+'.json' if len(sys.argv)>4 else ''; LAST=json.load(open(_j)) if os.path.exists(_j) else dict(rim=[1003,832,918,176,-7.3],sky=170)
 rng=np.random.default_rng(11)
 def ease(t,p,q): u=np.clip((np.asarray(t,float)-p)/(q-p),0,1); return u*u*u*(u*(6*u-15)+10)
 def lin(c): c=np.asarray(c,np.float32); return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4).astype(np.float32)
@@ -91,7 +93,7 @@ def sample(x,y): o=np.empty(x.shape,np.float32); tile(FOG,x.astype(np.float32),y
 def cam(t):
     s=ease(t,-.7,2.15); sink=ease(t,3.98,5.62); hold=np.clip(t,0,6)*(1-sink)+4.5*sink
     x=-13*(1-s)+.55*math.sin((hold-3.1)*.55); y=-2.28+.5*(1-s)-2.35*sink; z=-14.6+2.3*s+.13*hold-.75*sink
-    return np.array([x,y,z]),(1-s)*760,830+(1-s)*-90-660*sink          # place, turn to the side and height of the horizon in picture points
+    return np.array([x,y,z]),(1-s)*760,830+(1-s)*-90-(830-LAST['sky'])*sink          # place, turn to the side and height of the horizon in picture points
 def focus(t): return 2.9+(12.1-2.9)*float(ease(t,.75,1.95))-(3.1)*float(ease(t,4.2,5.4))
 def opening(t): return .075+.045*float(ease(t,.9,2.0))
 def project(p,t):
@@ -119,8 +121,8 @@ A_to,j,i=pick(NA); A_at=ARR[j,i]; A_d=.98*rng.random(NA)**.85; A_o=rng.normal(si
 B_d=1.5*rng.random(NB); B_o=rng.normal(size=(NB,3))*1.25; B_j=.28+rng.random(NB)*1.3; B_s=.0065+.013*rng.random(NB)**4; B_h=.42+.5*rng.random(NB); B_f=2.3+1.75*rng.random(NB)**2.6
 C_p=np.stack([rng.uniform(-15,11,NC),rng.uniform(-7,6,NC),rng.uniform(-12.5,9,NC)],1); C_s=.006+.010*rng.random(NC)**3; C_h=.35+.45*rng.random(NC); C_v=rng.uniform(.15,.6,NC); C_w=rng.uniform(0,6.28,NC)
 D_p,j,i=pick(ND); D_t=OFF[j,i]+rng.random(ND)*.05; g=rng.normal(size=(ND,3)); D_v=np.stack([D_p[:,0]*1.5,(D_p[:,1]+.2)*2.0+1.1,np.full(ND,-1.5)],1)+g*np.array([2.1,2.0,2.8])*(.35+1.25*rng.random((ND,1))**2.2); D_s=.0062+.012*rng.random(ND)**4; D_h=.6+.5*rng.random(ND); D_fall=rng.uniform(.9,2.0,ND)
-# the skin of the real drum: its rim in the still (see intro.py), set into space in front of the lens at rest
-END=(1003,832,918,176,math.radians(-7.3)); DZ=9.0; CE,PE,HE=cam(6.0)
+# the skin of the drum: its rim in the last picture, set into space in front of the lens at rest
+END=(*LAST['rim'][:4],math.radians(LAST['rim'][4])); DZ=9.0; CE,PE,HE=cam(6.0)
 def skin(r,a,up=0.):
     u=r*END[2]*np.cos(a); v=r*END[3]*np.sin(a); c,s=math.cos(END[4]),math.sin(END[4]); X=END[0]+u*c-v*s; Y=END[1]+u*s+v*c-up; z=DZ-2.6*r*np.sin(a); return np.stack([CE[0]+(X-960)*z/F,CE[1]-(Y-HE)*z/F,CE[2]+z],-1)
 D_l=np.sqrt(rng.random(ND))*.93; D_a=rng.uniform(0,6.283,ND); D_land=skin(D_l,D_a); D_when=np.clip(4.98+.62*rng.random(ND)**.9,0,5.62); D_far=rng.random(ND)>.50
@@ -153,7 +155,7 @@ gy,gx=np.mgrid[0:H,0:W].astype(np.float32)
 def tone(x): x=1-np.exp(-np.maximum(x,0)*1.05); return srgb(x*(x+.012)/(x+.030))           # deep shadows, soft lights
 def night(t):
     c,px,hy=cam(t); d=(hy-gy[:,:1])/1080; K=[-1.,0,.10,.26,.55,1.0]; col=np.array([[2,3,6],[4,5,9],[38,41,53],[29,37,52],[20,32,48],[10,20,34]])/255; e=.018; y=np.where(d<0,-(1-np.exp(d/e)),d); hill=np.interp(gx[0]+0,np.arange(W),np.zeros(W))
-    a=np.stack([np.interp(y[:,0],[-1,-.0001,.05,.26,.55,1.],lin(col)[:,k]) for k in range(3)],-1)*(1-float(ease(t,4.3,5.2))*np.array([.80,.76,.68])); a=nd.gaussian_filter1d(a,9,axis=0); im=np.repeat(a[:,None],W,1).astype(np.float32)
+    a=np.stack([np.interp(y[:,0],[-1,-.0001,.05,.26,.55,1.],lin(col)[:,k]) for k in range(3)],-1)*(1-float(ease(t,4.3,5.2))*np.array([.45,.42,.36])); a=nd.gaussian_filter1d(a,9,axis=0); im=np.repeat(a[:,None],W,1).astype(np.float32)
     f=1-float(ease(t,4.35,5.35)); Q=[project(T_p,t+q*SH) for q in TIMES]; x=np.stack([q[0] for q in Q],1); y=np.stack([q[1] for q in Q],1); r=np.full(TN,opening(t)*F*abs(1/75-1/focus(t))+2)
     r=np.minimum(r*(1+.0*T_b),62); fl=T_b*(1+.10*np.sin(9*t+T_w)+.06*np.sin(23*t+2*T_w))*f*(28/np.maximum(r,20))**.7; colr=np.repeat(np.array([[1.25,.36,.045]],np.float32),TN,0); strokes(im,x.astype(np.float32),y.astype(np.float32),r.astype(np.float32),(fl*.55).astype(np.float32),colr); return im
 KEY=np.array([-.45,.62,.64]); RIM=np.array([.55,.75,.35]); FIRE=np.array([.1,-.85,.5])
