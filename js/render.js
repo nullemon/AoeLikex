@@ -248,8 +248,8 @@ export class Renderer {
   stride(e, q, l, past) {
     const m = this.sprites.man.units[faceOf(e)], pace = m && m.anims.run && m.pace, S = this.sprites.steps; if (!pace) { S.delete(e); return; }
     let s = S.get(e); const v = Math.hypot(e.x - e.px, e.y - e.py) * 30; if (!s) S.set(e, (s = { at: (e.id * 0.618) % 1, run: v > RUNS, v, still: true }));
-    s.v += (v - s.v) * Math.min(1, past / 0.15); const run = s.v > (s.run ? RUNS - 0.12 : RUNS + 0.12); if (e.anim !== 'walk') { s.still = true; return; }
-    if (s.still) { s.run = v > RUNS; s.v = v; s.still = false; }
+    s.v += (v - s.v) * Math.min(1, past / 0.15); const load = m.anims.haulrun && !m.anims.haulmarch && e.carry && e.carry.n >= 1, run = load || s.v > (s.run ? RUNS - 0.12 : RUNS + 0.12); if (e.anim !== 'walk') { s.still = true; return; } // with a load on the head there is only the light trot
+    if (s.still) { s.run = load || v > RUNS; s.v = v; s.still = false; }
     const was = Math.floor(s.at * 2); s.at += l * pace[s.run ? 'run' : 'march'] / m.anims.run[1]; if (Math.floor(s.at * 2) !== was) s.run = run; s.at %= 1;
   }
 

@@ -401,7 +401,7 @@ export class Sprites {
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
     const base = name === 'walk' ? '' : name === 'haul' && anim === 'walk' ? 'haul' : null, foot = base !== null && m.anims[base + 'run'] && m.pace && !(this.sheets.get(m.files[m.files.length - 1]) || {}).bad, step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js
-    const way2 = (step ? step.run : speed > 1.25) ? 'run' : 'march'; if (foot) name = base + way2;
+    const way2 = (step ? step.run : speed > 1.25) || !m.anims[base + 'march'] ? 'run' : 'march'; if (foot) name = base + way2;
     const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
     const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;

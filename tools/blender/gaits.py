@@ -37,7 +37,8 @@ GAIT = {'march': dict(round=1.05, duty=.60, x0=.225, air=[(0, None, 0, 44), (.22
 FOLK = ('villager', 'villagerw')
 def moves(kind):
     """(name in the sheet, which of the gaits above, the old movement from which arms and load are taken)"""
-    return [('march', 'march', 'walk'), ('run', 'trot', 'walk'), ('haulmarch', 'march', 'haul'), ('haulrun', 'trot', 'haul')] if kind in FOLK else [('march', 'march', 'walk'), ('run', 'run', 'walk')]
+    # with a load they go at the light trot at every speed (js/render.js, stride()): a slow walk with a load would take 2 MB more of memory and is hardly ever seen
+    return [('march', 'march', 'walk'), ('run', 'trot', 'walk'), ('haulrun', 'trot', 'haul')] if kind in FOLK else [('march', 'march', 'walk'), ('run', 'run', 'walk')]
 
 
 def curve(u, pts, s0, s1):
