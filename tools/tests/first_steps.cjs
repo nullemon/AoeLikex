@@ -64,7 +64,7 @@ let bad = 0; const ok = (what, yes, more = '') => { console.log(`${yes ? '  ok  
       if (/on the way|is building|being trained|cuts wood|on their way|run away/.test(say)) return null; if (await where.isVisible()) return where.click().then(() => p.waitForTimeout(1500));
       if (/hoose a villager/.test(say)) return hit(await p.at('villager')); if (/^(Choose the spearmen|Hold the left|Now drag|Not all|Press Select)/.test(say)) { await glow(); return round(); }
       if (await glow()) return null; if (/^(Click|Tap) the Barracks/.test(say)) return hit(await p.at('barracks')); if (/^(Click|Tap) the .*then press Villager/.test(say)) return hit(await p.at('town'));
-      if (/a robber/.test(say)) return hit(await p.at('robber'), true); if (/tree|far away/.test(say)) return hit(await p.at('tree'), true); return hit(await p.at('ring'), /right click/i.test(say)); };
+      if (/a robber/.test(say)) return hit(await p.at('robber'), true); if (/tree|far away/.test(say)) return hit(await p.at('tree'), true); return hit(await p.at('ring'), /right.click/i.test(say)); };
     const lose = async () => { if (!touch) return hit(await free('open')); await p.evaluate(() => app.input.setSelection([])); }; // the choice is lost
     const errs = { // when that task is there; true: done, go on
       fruit: [lose], villager: [async () => { await hit(await p.at('town')); await hit(await free('open'), true); }], house: [lose, async (say) => { if (!/ground inside/.test(say)) return false; await hit(await free('bad')); await p.snap(name + 'bad'); const s = await p.says(); ok('a wrong place is explained', /cannot stand there/.test(s), s); }],
