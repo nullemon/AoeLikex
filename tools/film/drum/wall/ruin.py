@@ -98,6 +98,35 @@ def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=9):
         if any(abs(u-a)<l/2 and abs(z-b)<h/2+.45 for a,b in slits): continue
         torn=min(abs(u-e) for e in gap(z))<l*1.1; X,F=block((l-.012,deep*(r.uniform(.8,1.1) if torn else 1),h-.012),1000*seed+i,.62,int(torn),n,.011,.035); T=np.eye(4); a=r.normal(0,.004+.05*torn*0); T[:3,3]=[u,deep/2+r.normal(0,.007),z]; H.add(X,F,np.asarray(M)@T,r.random(),i)
     return H.make('wall',mat)
+def fine_wall(a,b,z0,z1,mat,seed,name='farwall',deep=1.6,battle=True):
+    """a standing wall seen from farther off: long level courses, flat faces, thin joints; the weather is in the stone's colour, not in its shape"""
+    r=np.random.default_rng(seed); a,b=np.array(a,float),np.array(b,float); L=np.linalg.norm(b-a); d=(b-a)/L; H=Heap(); R=np.array([[d[0],-d[1],0],[d[1],d[0],0],[0,0,1]]); z=z0; i=0
+    def put(u,z,l,h,dp,off=0.,cut=.006):
+        nonlocal i; i+=1; x,y,w=l/2,dp/2,h/2; c=cut; V=np.array([(sx*(x-c*(k!=0)),sy*(y-c*(k!=1)),sz*(w-c*(k!=2))) for sx in (-1,1) for sy in (-1,1) for sz in (-1,1) for k in range(3)]); ix=lambda p,q,t,k: ((p*2+q)*2+t)*3+k; F=[]
+        for k in range(3):
+            o=[j for j in range(3) if j!=k]
+            for e in (0,1):
+                q=[]
+                for m,n in ((0,0),(1,0),(1,1),(0,1)): t=[0,0,0]; t[k]=e; t[o[0]]=m; t[o[1]]=n; q.append(ix(*t,k))
+                F.append(q if (e==1)==(k!=1) else q[::-1])
+        H.add((V+[u,off+r.normal(0,.006),0])@R.T+[a[0],a[1],z],np.array(F),None,float(np.clip(r.normal(.5,.24),0,1)),i+seed*1000)
+    while z<z1-.1:
+        h=float(r.choice([.46,.50,.54])); u=-r.uniform(0,1.)
+        while u<L: l=r.uniform(.95,1.9); put(u+l/2,z+h/2,l-.010,h-.010,deep); u+=l
+        z+=h
+    if battle:
+        put(L/2,z+.13,L,.26,deep+.16)
+        for u in np.arange(.5,L,1.12): put(u,z+.26+.44,.74,.88,.5,-deep/2+.3,.03)
+    o=H.make(name,mat); o.data.polygons.foreach_set('use_smooth',[False]*len(o.data.polygons)); return z
+def ridges(z,sun,cfg,seed=5):
+    """hills one behind the other, each with its own broken line, woods on the near ones"""
+    r=np.random.default_rng(seed)
+    for k,(d,h,c,st) in enumerate(((330,20,(.075,.085,.032),1.),(560,46,(.080,.080,.040),1.6),(950,95,(.075,.075,.050),2.4),(1600,190,(.07,.07,.06),4.),(2600,330,(.07,.07,.07),6.))):
+        n=420; x=np.linspace(-1.5,1.5,n)*d; f=np.zeros(n); 
+        for j in range(1,9): f+=np.abs(np.sin(x/d*2.1*1.75**j*.55+r.uniform(0,6.28)))*(-1)**j*.62**j+np.sin(x/d*1.7*1.8**j*.5+r.uniform(0,6.28))*.55**j
+        f=(f-f.min())/np.ptp(f); top=z+h*(.18+.82*f)*(.75+.25*np.sin(x/d*1.3+k)); rows=[]
+        for q in np.linspace(0,1,14): zz=z-2+(top-z+2)*q**.85+h*.07*np.sin(x/d*31+q*9+k)*np.sin(q*np.pi); rows.append(np.c_[x+h*.10*np.sin(x/d*17+q*5),d+h*1.6*q+0*x,zz])
+        V=np.concatenate(rows); F=[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(13) for j in range(n-1)]; me=bpy.data.meshes.new('ridge'); me.from_pydata(V.tolist(),[],F); me.shade_smooth(); N=NT(bpy.data.materials.new('ridge')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a=N.noise(P,.045/st,7,.7); b=N.noise(P,.22/st,5,.7); col=N.mix(N.rng(a,.40,.60),c,tuple(v*.38 for v in (c[0],c[1]*1.15,c[2]))); N.out(world.haze(N,N.add('ShaderNodeBsdfDiffuse',{'Color':N.mix(N.rng(b,.45,.65,0,.7),col,(.030,.042,.016)),'Normal':N.bump(a,6*st,1.)}),sun,cfg,cfg['dist'])); me.materials.append(N.m); common.link(bpy.data.objects.new('ridge',me))
 def rubble(places,mat,name='rubble',seed=9,n=14):
     """[(x,y,size,(turn))]: fallen blocks; they rest a little in the ground"""
     r=np.random.default_rng(seed); H=Heap()
@@ -118,5 +147,5 @@ def land(sun,cfg,z,far=2500,y0=-60):
     x=np.linspace(-1,1,121); Y=np.array([y0,-20,0,20,50,110,240,480,800,1100,1400,far]); V=[]
     r=np.random.default_rng(5); k=[(r.uniform(2,14),r.uniform(0,6.28),r.uniform(.3,1)) for _ in range(9)]; h=sum(a*np.sin(x*f+p) for f,p,a in k)
     for y in Y:
-        hi=np.interp(y,[480,800,1100,1400],[0,14,46,60]); V+=[(a*(120+1.5*abs(y)),y,z+max(0,hi*(.45+.22*q))) for a,q in zip(x,h)]
+        hi=np.interp(y,[480,800,1100,1400],[0,0,0,0]); V+=[(a*(120+1.5*abs(y)),y,z+max(0,hi*(.45+.22*q))) for a,q in zip(x,h)]
     n=121; F=[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(len(Y)-1) for j in range(n-1)]; me=bpy.data.meshes.new('field'); me.from_pydata(V,[],F); me.shade_smooth(); me.materials.append(N.m); return common.link(bpy.data.objects.new('field',me))

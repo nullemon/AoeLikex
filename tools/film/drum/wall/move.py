@@ -64,7 +64,12 @@ def mixed(a,b,k,only=None):
 def ease(x): x=np.clip(x,0,1); return x*x*(3-2*x)
 class Keys:
     """values at times, a calm curve without overshoot between them"""
-    def __init__(s,k): t=[float(x[0]) for x in k]; v=np.array([np.atleast_1d(np.asarray(x[1] if len(x)==2 else x[1:],float)) for x in k]); s.a,s.b=t[0],t[-1]; s.f=PchipInterpolator(t,v,axis=0) if len(t)>1 else None; s.v=v[0]
+    def __init__(s,k):
+        q=[]
+        for x in k:      # where two keys fall on the same moment the later one counts
+            while q and q[-1][0]>=x[0]-.004: q.pop()
+            q.append(x)
+        k=q; t=[float(x[0]) for x in k]; v=np.array([np.atleast_1d(np.asarray(x[1] if len(x)==2 else x[1:],float)) for x in k]); s.a,s.b=t[0],t[-1]; s.f=PchipInterpolator(t,v,axis=0) if len(t)>1 else None; s.v=v[0]
     def __call__(s,t): r=s.v if s.f is None else s.f(np.clip(t,s.a,s.b)); return r if len(r)>1 else float(r[0])
 def rz(a): return Quaternion((0,0,1),a)
 def rx(a): return Quaternion((1,0,0),a)

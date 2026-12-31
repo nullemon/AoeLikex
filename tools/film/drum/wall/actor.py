@@ -38,8 +38,9 @@ class Actor:
         # trousers under the skirt are not seen and would look through its pleats
         import bmesh
         for o,j in s.cl:
-            if o.name.split('.')[0]=='fin_trousers':
-                n=len(o.data.vertices); r_=np.zeros(n*3,'f'); o.data.attributes['rest'].data.foreach_get('vector',r_); up=r_.reshape(-1,3)[:,2]>(.66 if s.name!='E1' else 1.2); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(up[x.index] for x in f.verts)],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+            if o.name.split('.')[0]=='fin_trousers':      # (and their last centimetres, which stood round the heel like a lump)
+                n=len(o.data.vertices); r_=np.zeros(n*3,'f'); o.data.attributes['rest'].data.foreach_get('vector',r_); up=r_.reshape(-1,3)[:,2]; up=(up>(.80 if s.name!='E1' else 1.2))|(up<.118); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(up[x.index] for x in f.verts)],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+        import wear; wear.dress(s,float(__import__('people').MEN.get(name if name!='rider10' else 'rider9',{}).get('skirt',{}).get('hem',.5)))
         s.Mh=s.z['Mh']; s.Mi=np.linalg.inv(s.Mh); v=s.z['v']; s.eye={k:np.array(s.L[k+'eye']) for k in 'lr'}; s.V0=v[:13380].copy(); s.shift=np.zeros(3)
         for im in list(bpy.data.images):      # the same skin picture once, not once a man
             r_=bpy.data.images.get(im.name.rsplit('.',1)[0]) if im.name.rsplit('.',1)[-1].isdigit() else None
@@ -68,7 +69,8 @@ class Actor:
         x=np.clip((t-s.t0)*24,0,s.n-1); i=min(int(x),s.n-2); k=x-i; r=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),k); return i,k,*s.rig.matrices(r[0]+s.shift,r[1])
     def shape(s,t):
         V=s.V0.copy()
-        for f,k in s.face(t).items():
+        F_={'blink':0.,'slit':0.,'frown':0.,**s.face(t)}; F_['blink']=max(F_['blink'],.17); F_['slit']=max(F_['slit'],.24); F_['frown']=max(F_['frown'],.45)      # nobody stares: lids lower, brows drawn
+        for f,k in F_.items():
             for n in FACE[f]:
                 a,d=mh.target('expression/units/caucasian/'+n); g=a<13380; V[a[g]]+=k*d[g]
         return V

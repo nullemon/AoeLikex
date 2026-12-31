@@ -17,37 +17,38 @@ RUN_SH=(.17,-.36,1.13); HIT_SH=(.10,-.43,1.20)
 def ours(name,b,tc,end,**k):
     """runs through the gap, meets his man at tc, presses, goes on when the other gives way"""
     A=k.pop('a',-.50); g=k.pop('give',38.0); ram=k.pop('ram',False); s=dict(shield=[(34,*RUN_SH),(tc-.35,*RUN_SH),(tc-.03,*HIT_SH),(g,.10,-.40,1.20),(g+.7,.16,-.33,1.12),(42,.16,-.30,1.08)],turn=[(34,.30,-1,.08),(tc-.3,.25,-1,.05),(tc,0,-1,.03),(g,0,-1,.03),(g+.8,.35,-1,.10),(42,.45,-1,.10)],hand=[(34,-.36,-.10,1.16),(tc,-.38,-.06,1.25),(g,-.38,-.04,1.25),(g+.7,-.36,-.08,1.16),(42,-.36,-.10,1.14)],way=[(34,-.05,-.26,1),(tc,-.02,-.34,1),(g,-.02,-.30,1),(42,-.03,-.12,1)],crouch=[(34,.03),(tc-.2,.03),(tc+.08,.10),(g,.12),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.25,.05),(tc+.02,.40),(g,.42),(g+.5,.12),(42,.16)],lean=[(34,12),(tc-.1,9),(tc+.12,17),(g,19),(g+.6,5),(42,2)]); s.update(k)
-    if ram:
-        s.update(lean=[(34,13),(tc-.25,17),(tc-.02,15),(tc+.12,28),(tc+.5,25),(g,25),(g+.6,6),(42,3)],crouch=[(34,.03),(tc-.15,.05),(tc+.10,.15),(g,.16),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.2,.05),(tc+.04,.46),(g,.50),(g+.5,.14),(42,.16)]); e_=end-A-.50
-        return Soldier(name,way(b,(34.0,-9.6),(34.25,-9.5),(34.7,-8.0),(tc-.5,A-2.0),(tc-.18,A-.72),(tc,A-.02),(tc+.16,A+.29),(tc+.55,A+.45),(g,A+.50),(g+.45,A+.50+.42*e_),(g+1.0,end-.12*e_),(g+1.5,end),(42.6,end)),[(34,ON),(43,ON)],**s)
+    if ram:      # full run into the blow, then his whole weight behind the shield
+        s.update(lean=[(34,13),(tc-.25,18),(tc-.02,17),(tc+.12,28),(tc+.4,29),(g-.1,28),(g+.5,8),(42,3)],crouch=[(34,.03),(tc-.15,.06),(tc+.10,.17),(tc+.45,.22),(g,.20),(g+.6,.03),(42,.025)],stance=[(34,0),(tc-.2,.05),(tc+.04,.50),(g,.58),(g+.5,.14),(42,.16)],shield=[(34,*RUN_SH),(tc-.35,*RUN_SH),(tc-.03,*HIT_SH),(tc+.12,.12,-.47,1.24),(tc+.4,.15,-.54,1.24),(g,.15,-.53,1.23),(g+.7,.16,-.33,1.12),(42,.16,-.30,1.08)]); e_=end-A-.62
+        return Soldier(name,way(b,(34.0,-9.6),(34.25,-9.5),(34.7,-8.0),(tc-.5,A-2.0),(tc-.18,A-.72),(tc,A-.02),(tc+.16,A+.27),(tc+.55,A+.42),(g,A+.62),(g+.45,A+.62+.42*e_),(g+1.0,end-.12*e_),(g+1.5,end),(42.6,end)),[(34,ON),(43,ON)],**s)
     return Soldier(name,way(b,(34.0,-9.1),(34.25,-9.0),(34.7,-7.75),(tc-.5,A-1.62),(tc-.2,A-.60),(tc,A-.02),(tc+.12,A+.06),(tc+.55,A+.30),(g,A+.34),(g+.45,A+.34+.42*(end-A-.34)),(g+1.0,end-.12*(end-A-.34)),(g+1.5,end),(42.6,end)),[(34,ON),(43,ON)],**s)
 def theirs(name,b,tc,drop,out,**k):
     """waits behind his shield, is pressed back, lets go, turns and runs"""
     A=k.pop('a',.50); tn=k.pop('about',1); push=k.pop('push',.32); run=k.pop('run',0.); hit=k.pop('hit',0); e=drop+.02; s=dict(shield=[(34,.10,-.40,1.20),(tc-.05,*HIT_SH),(drop-.12,.10,-.38,1.16),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(drop-.1,0,-1,.03),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)],hand=[(34,-.36,-.10,1.22),(drop,-.38,-.05,1.24),(drop+.2,-.46,-.12,1.16),(43,-.46,-.12,1.16)],way=[(34,-.04,-.22,1),(tc,-.02,-.30,1),(drop-.1,-.02,-.22,1),(drop+.1,-.16,-.12,1),(43,-.16,-.12,1)],crouch=[(34,.07),(tc-.2,.09),(tc+.1,.12),(drop,.10),(drop+.35,.03),(43,.02)],stance=[(34,.36),(drop-.1,.34),(drop+.3,.0),(43,0)],lean=[(34,8),(tc-.05,11),(tc+.12,2),(tc+.5,9),(drop,3),(drop+.35,2),(drop+.8,12),(43,12)]); s.update(k)
-    if hit:      # thrown back by the blow; hit=2: down on his knee under his shield
-        push=.50; s.update(lean=[(34,9),(tc-.03,13),(tc+.09,-13),(tc+.30,-3),(tc+.55,8),(drop,6),(drop+.35,2),(drop+.8,12),(43,12)],twist=[(34,0),(tc,0),(tc+.10,15),(tc+.45,4),(drop,0),(43,0)],crouch=[(34,.07),(tc,.10),(tc+.12,.14),(tc+.50,(.14,.41)[hit-1]),(drop-.08,(.14,.40)[hit-1]),(drop+.40,.03),(43,.02)],stance=[(34,.36),(tc,.36),(tc+.25,(.45,.60)[hit-1]),(drop-.05,(.40,.60)[hit-1]),(drop+.35,.0),(43,0)],kneel=[(34,0),(tc+.22,0),(tc+.48,hit-1.),(drop-.08,hit-1.),(drop+.16,0),(43,0)])
-        if hit==2: s.update(hand=[(34,-.36,-.10,1.22),(tc,-.38,-.05,1.26),(tc+.5,-.36,-.05,1.52),(drop-.05,-.36,-.05,1.52),(drop+.25,-.46,-.12,1.16),(43,-.46,-.12,1.16)],shield=[(34,.10,-.40,1.20),(tc-.02,*HIT_SH),(tc+.10,.12,-.34,1.24),(tc+.5,.06,-.38,1.36),(drop-.12,.06,-.36,1.34),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(tc,0,-1,.03),(tc+.5,0,-1,.32),(drop-.1,0,-1,.30),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)])
-        return Soldier(name,way(b,(34.0,A),(tc-.01,A),(tc+.16,A+.38),(tc+.50,A+.49),(drop,A+push),(drop+.25,A+push+.18,.02*run),(drop+.6,A+push+.90,.10*run),(drop+1.0,A+push+2.3,.35*run),(drop+1.6,A+push+4.7,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
+    if hit:      # thrown back by the blow, throws himself against it, bends; hit=2: is pressed down on his knee under his shield
+        push=.82; k0,k1=tc+.66,tc+.92; h=hit-1.
+        s.update(lean=[(34,9),(tc-.03,14),(tc+.09,-9),(tc+.28,14),(tc+.50,20),(k0,19),(k1,12-2*h),(drop,6),(drop+.35,2),(drop+.8,12),(43,12)],twist=[(34,0),(tc,0),(tc+.10,15),(tc+.40,2),(drop,0),(43,0)],crouch=[(34,.07),(tc,.10),(tc+.12,.13),(tc+.45,.20),(k0,.21),(k1,.16+.25*h),(drop-.08,.15+.25*h),(drop+.40,.03),(43,.02)],stance=[(34,.36),(tc,.36),(tc+.30,.54),(k1,.56),(drop-.05,.50),(drop+.35,.0),(43,0)],kneel=[(34,0),(k0,0),(k1,h),(drop-.08,h),(drop+.16,0),(43,0)],shield=[(34,.10,-.40,1.20),(tc-.02,*HIT_SH),(tc+.10,.12,-.35,1.22),(tc+.45,.13,-.50,1.22),(k1,.07,-.38,1.22+.13*h),(drop-.12,.07,-.36,1.20+.13*h),(drop+.25,.26,-.36,1.02),(43,.26,-.36,1.02)],turn=[(34,.05,-1,.06),(tc,0,-1,.03),(k0,0,-1,.03),(k1,0,-1,.03+.28*h),(drop-.1,0,-1,.03+.26*h),(drop+.2,.5,-1,-.1),(43,.5,-1,-.1)],hand=[(34,-.36,-.10,1.22),(tc,-.38,-.10,1.28),(k0,-.38,-.14,1.32),(k1,-.37,-.08,1.28+.24*h),(drop-.05,-.36,-.05,1.24+.26*h),(drop+.25,-.46,-.12,1.16),(43,-.46,-.12,1.16)],way=[(34,-.04,-.22,1),(tc,-.02,-.40,1),(k0,.02,-.46,1),(drop-.1,-.02,-.25,1),(drop+.1,-.16,-.12,1),(43,-.16,-.12,1)])
+        return Soldier(name,way(b,(34.0,A),(tc-.01,A),(tc+.16,A+.39),(tc+.55,A+.62),(drop,A+push),(drop+.25,A+push+.18,.02*run),(drop+.6,A+push+.90,.10*run),(drop+1.0,A+push+2.3,.35*run),(drop+1.6,A+push+4.7,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
+    return Soldier(name,way(b,(34.0,A),(tc-.01,A),(tc+.16,A+.38),(tc+.50,A+.49),(drop,A+push),(drop+.25,A+push+.18,.02*run),(drop+.6,A+push+.90,.10*run),(drop+1.0,A+push+2.3,.35*run),(drop+1.6,A+push+4.7,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
     return Soldier(name,way(b,(34.0,A),(tc-.02,A),(tc+.12,A+.07),(tc+.55,A+push),(drop,A+push+.04),(drop+.25,A+push+.22,.02*run),(drop+.6,A+push+.95,.10*run),(drop+1.0,A+push+2.35,.35*run),(drop+1.6,A+push+4.75,run),(drop+3.2,A+push+11.5,2.6*run)),[(34,OFF),(drop+.02,OFF),(drop+.22,OFF+tn*48),(drop+.55,OFF+tn*158),(drop+.8,OFF+tn*180),(43.5,OFF+tn*180)],drop=drop,**s)
 _L={}
 def men_():
     if _L: return _L
     fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); look1=lambda t: pt(1.05,.0,1.58)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
     away=lambda a,b,d,q=9.: (lambda t: pt(a,b,1.55)*(1-ease((t-d-.12)/.40))+pt(q+6,b,1.4)*ease((t-d-.12)/.40))
-    grim=lambda t: dict(frown=1.0,slit=.30,down=.4,teeth=.5*ease((t-36.7)/.25)*(1-ease((t-37.9)/.4)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.25,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
-    L=_L; L['rider9']=ours('rider9',0.,TC,1.55,ram=True,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.0,-.44,.02,1.34),(38.6,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.0,-.30,.42,1),(38.6,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
+    grim=lambda t: dict(frown=1.0,slit=.30,down=.4,teeth=.5*ease((t-36.7)/.25)*(1-ease((t-38.35)/.4)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.25,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
+    L=_L; L['rider9']=ours('rider9',0.,TC,1.55,ram=True,give=38.40,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.35,-.44,.02,1.34),(38.8,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.35,-.30,.42,1),(38.8,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
     L['A1']=ours('A1',-1.22,37.75,.05,a=-1.35,give=38.42,look=lambda t: pt(2.2,-.6,1.5),face_=grim,shift=.45,stance=[(34,0),(37.5,.05),(37.8,.30),(38.3,.30),(38.8,.1),(42,.15)],lean=[(34,11),(37.7,8),(38.0,9),(38.4,8),(38.9,4),(42,2)])
-    L['A2']=ours('A2',1.27,37.25,.55,ram=True,give=38.34,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
+    L['A2']=ours('A2',1.27,37.25,.55,ram=True,give=38.42,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
     L['A3']=ours('A3',2.45,37.45,.12,give=38.24,look=lambda t: pt(1.4,2.45,1.55)*(1-ease((t-38.7)/.5))+pt(9,2.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.7)
-    L['E1']=theirs('E1',.05,TC,37.98,0,hit=2,look=away(-1.,.0,37.98),face_=fear(37.98,36.5),fall=U,throw=-V*.72,about=1,run=.0)
-    L['E2']=theirs('E2',1.20,37.25,38.12,0,hit=1,look=away(-1.,1.2,38.12),face_=fear(38.12,37.6),fall=U,throw=-V*.72,about=-1,run=-.25)
+    L['E1']=theirs('E1',.05,TC,38.35,0,hit=2,look=away(-1.,.0,38.35),face_=fear(38.35,36.5),fall=U,throw=-V*.72,about=1,run=.0)
+    L['E2']=theirs('E2',1.20,37.25,38.27,0,hit=1,look=away(-1.,1.2,38.27),face_=fear(38.27,37.6),fall=U,throw=-V*.72,about=-1,run=-.25)
     L['E3']=theirs('E3',2.50,37.45,38.02,0,look=away(-1.,2.4,38.02),face_=fear(38.02,37.1),fall=U,throw=-V*.72,about=1,run=-.2)
     L['E4']=theirs('E4',1.95,36.3,37.62,0,a=2.05,push=.10,look=away(-1.,1.2,37.62),face_=fear(37.62,37.2),fall=U,throw=-V*.72,about=1,run=-.2)
     L['E5']=theirs('E5',-1.05,36.3,37.72,0,a=2.20,push=.12,look=away(-1.,-.4,37.72),face_=fear(37.72,37.),fall=U-V*.45,throw=-V*.25+U*.45,about=-1,run=-.4)
     return L
 def camera(t):
     """goes with them: from the gap to the shields, then stands nearly still"""
-    q=ease((t-35.45)/1.75); r=ease((t-37.2)/3.2); a=np.array([-1.95,-3.95,1.40])*(1-q)+np.array([-1.05,-3.20,1.45])*q+np.array([.12,-.30,.03])*r; b=np.array([-1.75,1.6,1.36])*(1-q)+np.array([.25,.0,1.20])*q+np.array([.45,.0,.0])*r; h=t-TC; f=b-a; a=a+f/np.linalg.norm(f)*(0 if h<0 else .30*ease(h/.13)-.13*ease((h-.13)/.6)); return a,b,30.      # a short push at the blow
+    q=ease((t-35.45)/1.75); r=ease((t-37.2)/3.2); a=np.array([-1.80,-3.55,1.08])*(1-q)+np.array([-.98,-2.62,1.00])*q+np.array([.12,-.30,.03])*r; b=np.array([-1.75,1.6,1.36])*(1-q)+np.array([.24,.0,1.09])*q+np.array([.45,.0,.0])*r; h=t-TC; f=b-a; a=a+f/np.linalg.norm(f)*(0 if h<0 else .30*ease(h/.13)-.13*ease((h-.13)/.6)); return a,b,30.      # a short push at the blow
 def clay_film(out,first=848,last=971,step=5):
     import clay, kit; common.reset(); L=men_(); c=dict(rider9=(.62,.58,.5),A1=(.45,.08,.05),A2=(.5,.3,.09),A3=(.6,.5,.36)); poses={}; th=[]
     for n,s in L.items():
@@ -61,7 +62,7 @@ def clay_film(out,first=848,last=971,step=5):
         return O
     for x,y in ((-1,-1),(1,1)): pass
     clay.film(poses,[i/24 for i in range(first,last+1,step)],camera,out,(480,270),5,things); [print(n,'hands miss mm',np.round(np.max(s.miss,0)*1000,1)) for n,s in L.items()]
-BEAR=(206.,13.); SUN=np.array([math.cos(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[1]))]); CFG=dict(sky=.55,dist=130,**{'from':16.}); EXPO=-.30; FSTOP=3.2
+BEAR=(147.,12.5); SUN=np.array([math.cos(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[0]))*math.cos(math.radians(BEAR[1])),math.sin(math.radians(BEAR[1]))]); CFG=dict(sky=.55,dist=62,warm=(1.35,.78,.40),cool=(.36,.43,.55),**{'from':7.5}); EXPO=-.18; FSTOP=3.2
 WALL=5.3      # how far behind the shields the near face of the wall stands
 def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
 def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3+1)
@@ -86,16 +87,24 @@ def plants(cfg):
     P=np.array([U*q+V*w for q,w in ((-4.0,4.6),(-3.6,6.3),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
     nr=np.array([(-2.05,-2.35),(-1.75,-2.62),(-2.3,-2.05),(-2.55,-2.5),(-1.5,-2.85),(.05,-2.55),(.35,-2.4),(-.2,-2.75),(.6,-2.2),(-2.75,-1.7)]); nr=np.vstack([nr+r.normal(0,.09,nr.shape) for _ in range(4)]); green.scatter(G.tall,on(nr),r.uniform(.55,1.0,len(nr)),11,.16)      # close to the lens, below the picture's middle
     T=lambda L: on(np.array([U*q+V*w for q,w in L],float)); green.scatter(G.neem,T([(1.,19.),(3.5,24.),(-27,-7),(-34,5),(11.,27.)]),[.85,1.05,1.,1.15,1.1],6,.03); green.scatter(G.babul,T([(-2.8,16.),(6.,18.),(-22,2.5),(-30,-14),(9,34),(-26,9)]),[.8,.9,.95,1.1,1.2,1.],7,.04); green.scatter(G.palm,T([(5.,30.),(6.6,31.5),(3.6,33.),(-40,-2),(-41.5,.5)]),[1.,1.12,.9,1.05,1.2],8,.03)
+def worn(O):
+    import wear; q=set()
+    for o in O:
+        for m in o.data.materials:
+            if m and m.name not in q: q.add(m.name); wear.shield(m) if m.name.startswith('hide') else None
+    return O
 def band(name,P,w,m):
     """a flat strap of leather, broad across the arm"""
     P=np.array(P); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; Y=np.array([0,1.,0]); N=np.cross(T,Y); N/=np.linalg.norm(N,axis=1)[:,None]; import gun; a=np.linspace(0,2*np.pi,16,endpoint=False); c,q=np.cos(a),np.sin(a); S=[p+Y*(w/2*np.sign(c)*np.abs(c)**.35)[:,None]+n*(.0032*np.sign(q)*np.abs(q)**.7)[:,None] for p,n in zip(P,N)]; return gun.loft(name,S,m)
 class Grit:
     """earth and old dust that the blow throws off the shields: small grains that fly and fall"""
-    def __init__(s,hits,sun,cfg):
+    def __init__(s,hits,sun,cfg,spark=False):
         from skin import NT; import world; r=np.random.default_rng(6); s.p=[];s.v=[];s.t=[];s.s=[]
-        for t0,p,n in hits: k=n; d=r.normal(0,1,(k,3)); d-=np.outer(d@np.r_[U,0],np.r_[U,0])*.75; d/=np.linalg.norm(d,axis=1)[:,None]; s.p.append(p+d*r.uniform(.14,.30,(k,1))); s.v.append(d*r.uniform(.4,3.6,(k,1))+[0,0,1.1]); s.t.append(np.full(k,t0)+r.uniform(0,.03,k)); s.s.append(np.minimum(.0036,r.lognormal(math.log(.0013),.55,k)))
-        s.p,s.v=np.vstack(s.p),np.vstack(s.v); s.t,s.s=np.concatenate(s.t),np.concatenate(s.s); s.o4=np.array([[1,0,-.7],[-1,0,-.7],[0,1,.7],[0,-1,.7]]); n=len(s.p); F=(np.arange(n)[:,None,None]*4+np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])).reshape(-1,3); me=bpy.data.meshes.new('grit'); me.from_pydata(np.zeros((n*4,3)).tolist(),[],F.tolist()); N=NT(bpy.data.materials.new('grit')); N.out(N.add('ShaderNodeMixShader',{0:.35,1:N.add('ShaderNodeBsdfDiffuse',{0:(.55,.36,.19)}),2:N.add('ShaderNodeBsdfTranslucent',{0:(.75,.50,.27)})})); me.materials.append(N.m); s.ob=common.link(bpy.data.objects.new('grit',me)); s.vel=me.attributes.new('velocity','FLOAT_VECTOR','POINT')
-    def at(s,t): x=np.maximum(t-s.t,0); k=np.clip(.010/s.s,2,9); e=(1-np.exp(-k*x))/k; q=s.p+s.v*e[:,None]; q[:,2]-=np.where(x<.4,4.9*x*x*.8,.63+3.0*(x-.4)); return q,(t>s.t)&(q[:,2]>.01)
+        for t0,p,n in hits: k=n; d=r.normal(0,1,(k,3)); d-=np.outer(d@np.r_[U,0],np.r_[U,0])*.75; d/=np.linalg.norm(d,axis=1)[:,None]; s.p.append(p+d*r.uniform(.0,.06,(k,1)) if spark else p+d*r.uniform(.14,.30,(k,1))); s.v.append(d*r.uniform(.4,3.6,(k,1))+[0,0,1.1]); s.t.append(np.full(k,t0)+r.uniform(0,.03,k)); s.s.append(np.full(k,.0011) if spark else np.minimum(.0036,r.lognormal(math.log(.0013),.55,k)))
+        s.p,s.v=np.vstack(s.p),np.vstack(s.v); s.t,s.s=np.concatenate(s.t),np.concatenate(s.s); s.o4=np.array([[1,0,-.7],[-1,0,-.7],[0,1,.7],[0,-1,.7]]); n=len(s.p); F=(np.arange(n)[:,None,None]*4+np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])).reshape(-1,3); me=bpy.data.meshes.new('grit'); me.from_pydata(np.zeros((n*4,3)).tolist(),[],F.tolist()); N=NT(bpy.data.materials.new('grit')); N.out(N.add('ShaderNodeMixShader',{0:.35,1:N.add('ShaderNodeBsdfDiffuse',{0:(.55,.36,.19)}),2:N.add('ShaderNodeBsdfTranslucent',{0:(.75,.50,.27)})})); 
+        if spark: N=NT(bpy.data.materials.new('spark')); N.out(N.add('ShaderNodeEmission',{0:(1.,.55,.18),1:42.})); s.v=s.v*1.9
+        s.life=.24 if spark else 9.; me.materials.append(N.m); s.ob=common.link(bpy.data.objects.new('grit',me)); s.vel=me.attributes.new('velocity','FLOAT_VECTOR','POINT')
+    def at(s,t): x=np.maximum(t-s.t,0); k=np.clip(.010/s.s,2,9); e=(1-np.exp(-k*x))/k; q=s.p+s.v*e[:,None]; q[:,2]-=np.where(x<.4,4.9*x*x*.8,.63+3.0*(x-.4)); return q,(t>s.t)&(q[:,2]>.01)&(t-s.t<s.life*(.5+(s.v[:,0]*97)%1.))
     def put(s,t,blur): q,on=s.at(t); q2,_=s.at(t+1/96); q1,_=s.at(t-1/96); z=np.where(on,s.s,0.)[:,None,None]; s.ob.data.vertices.foreach_set('co',(q[:,None]+z*s.o4).astype('f').ravel()); s.vel.data.foreach_set('vector',(np.repeat((q2-q1)*2,4,0)*(1 if blur else 0)).astype('f').ravel()); s.ob.data.update()
 def straps(s,O):
     """the second strap goes round HIS forearm, where it lies when the shields press"""
@@ -106,13 +115,13 @@ def straps(s,O):
     return out
 def props(s,wood):
     """his own shield and weapon"""
-    import kit; O=straps(s,kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9'))); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
+    import kit; O=worn(straps(s,kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9')))); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
 def build(strands=1.):
     import ruin, shoot, actor, day, world, kit
-    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.evening(BEAR,25.,.85,5.); M=wallmat(); ruin.wall(M,-8.6,30.,8.6,gap,st)
+    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.evening(BEAR,34.,1.,5.,fill=.80); M=wallmat(); ruin.wall(M,-8.6,30.,8.6,gap,st)
     # behind the gap the dust hangs in the sun: from there the light comes towards us
-    back=-U*(WALL+7.); a=common.light('AREA',2300,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
-    b_=common.light('AREA',34,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
+    back=-U*(WALL+7.); a=common.light('AREA',900,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
+    b_=common.light('AREA',62,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
     bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); r=np.random.default_rng(1); x=np.linspace(-1,1,280); x=np.sign(x)*np.abs(x)**1.5*62; X_,Y_=np.meshgrid(x,x); G=np.c_[X_.ravel(),Y_.ravel(),np.zeros(X_.size)]; G[:,2]=relief(G[:,:2]); n=280; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
     R=[]; W=lambda a,b: U*a+V*b
     for i in range(120):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
@@ -136,11 +145,13 @@ def build(strands=1.):
     for i,(n,a,b,lag,dye) in enumerate(BEHIND):
         if there(n): ups.append(second(n,a,b,lag,dye,L[n]))
     # the depth of the picture: the same far men once more, elsewhere (copies, no memory)
-    for k,(da,db) in ((0,(-6.,2.4)),(1,(-5.,-2.6)),(3,(-7.,1.2)),(4,(-4.5,3.0)),(5,(-6.5,-1.5)),(1,(-10.,3.)),(3,(-12.,-1.)),(0,(-9.,-1.2)),(6,(2.2,1.9)),(7,(1.2,3.6)),(8,(2.6,2.8)),(6,(.8,5.4)),(7,(3.6,1.4)),(8,(4.2,5.0)),(6,(4.8,3.6)),(1,(4.2,4.4)),(3,(4.6,3.2)),(0,(3.2,6.4))):
+    for k,(da,db) in ((3,(-7.,1.2)),(5,(-6.5,-1.5)),(6,(2.2,1.9)),(7,(1.2,3.6)),(8,(2.6,2.8))):
         if k<len(COL): o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(*(U*da+V*db),0)
-    for k,x,y in ((3,-1.55,2.15),(1,-.95,3.15),(5,-2.05,3.05),(0,-.25,3.95),(4,-1.65,4.05),(2,-2.7,4.0)):      # those who are just coming through the gap when the shields meet
+    for k,x,y in ((3,-1.75,2.35),(5,-.75,3.6),(0,-2.6,3.7)):      # those who are just coming through the gap when the shields meet
         n_,a_,b_,lag_,_d=BEHIND[k]; s_=L[n_]; pa=s_.walk.path; q=pa(37.1-lag_)+U*(a_-(pa(39.6)@U))+V*(b_-(pa(39.6)@V)); o=common.link(bpy.data.objects.new('more',None)); o.instance_type='COLLECTION'; o.instance_collection=COL[k]; o.location=(x-q[0],y-q[1],0)
     hit=lambda n,t0: L[n].shield_at(t0)[:3,3]+L[n].shield_at(t0)[:3,2]*.09
+    rim=lambda n,t0,q: (lambda M: M[:3,3]+M[:3,:3]@np.array([.27*math.cos(q),.27*math.sin(q),.02]))(L[n].shield_at(t0))
+    sp=Grit([(TC,rim('rider9',TC,.6),26),(TC+.02,rim('rider9',TC,-.5),20),(37.25,rim('A2',37.25,.4),16),(TC+.42,rim('rider9',TC+.42,.9),12)],SUN,cfg,spark=True); ups.append(sp.put)
     gr=Grit([(TC,hit('rider9',TC),5200),(37.25,hit('A2',37.25),2600),(37.45,hit('A3',37.45),1500)],SUN,cfg); ups.append(gr.put)
     def up(t,blur): [u(t,blur) for u in ups]
     return up
