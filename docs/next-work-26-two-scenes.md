@@ -40,3 +40,6 @@ He is right. **So do not mend the old procedural men any further. New way:** a t
 In film 4 (arrow) the front row of the enemy stands near and plain from about 4.0 s on (pictures 96 to 124), and the archer's sleeve at the start is a smooth tube. When the recipe for the new men is here: put new men into that front row (about ten, each different; those behind may stay) and give the sleeve real folds; draw only those pictures again, same camera, same moments, same light. After the volley and the wall.
 
 **After this order: order 27 (a woman who leads the army), `docs/next-work-27-warrior-queen.md`.**
+
+## 31 December, 00:55 UTC: the recipe for the new men is here
+`tools/film/men/HOW.md` (scripts, the CC0 base, licences) and what comes out: `docs/trailers/stills/new-man.jpg`. **This is the level.** Build him with `stage1.py`, `stage2.py`, `render.py` as written there; the finished .blend files are too big for the branch. Then make the ten men of the volley, each a man of his own (`men.py`), then the wall. The main thread's helper is building the spearman and the warrior queen the same way; they come into the same folder.
