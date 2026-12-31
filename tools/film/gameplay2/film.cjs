@@ -22,7 +22,8 @@ const FILM = {
   '/js/boatview.js': [["const isFurled = (U, e) => e.anim === 'idle'", "const isFurled = (U, e) => false && e.anim === 'idle'"], // the sails stay set, also of a boat that lies still or shoots
     ['const pic = (type, dir) => S.unitFrame(type, e.owner, dir, e.anim, e.animT,', "const sets = e.anim === 'idle' || (e.anim === 'attack' && ((e.def.art || e.type) === 'galbat' || e.animT > 0.5)), pic = (type, dir) => S.unitFrame(type, e.owner, dir, sets ? 'walk' : e.anim, sets || e.anim === 'walk' ? game.time + (e.id % 7) * 0.13 : e.animT,"]],
 };
-const forFilm = (at, b) => { const L = [...(FILM[at] || []), ...((SHOT.film || {})[at] || [])]; if (!L.length) return b; let t = b.toString('utf8'); for (const [a, c] of L) { if (!t.includes(a)) console.log('NOT FOUND in', at + ':', a.slice(0, 60)); t = t.replace(a, () => c); } return Buffer.from(t); };
+const RIVER = SHOT.river && require(path.join(__dirname, 'river.js'))[SHOT.river]; // river: 'deep' in a shot
+const forFilm = (at, b) => { const L = [...(FILM[at] || []), ...((RIVER && RIVER.film[at]) || []), ...((SHOT.film || {})[at] || [])]; if (!L.length) return b; let t = b.toString('utf8'); for (const [a, c] of L) { if (!t.includes(a)) console.log('NOT FOUND in', at + ':', a.slice(0, 60)); t = t.replace(a, () => c); } return Buffer.from(t); };
 const server = http.createServer((q, a) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)), file = /[\\/]$/.test(f) ? path.join(f, 'index.html') : f;
   fs.readFile(file, (e, b) => { if (e) { a.writeHead(404); a.end(); return; } b = forFilm(new URL(q.url, 'http://x').pathname, b); a.writeHead(200, { 'Content-Type': TYPE[path.extname(file).slice(1)] || 'application/octet-stream', 'Content-Length': b.length }); a.end(b); });
@@ -68,6 +69,7 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
     window.RA = mk(4711); Math.random = window.RA;
   });
   await p.evaluate(fs.readFileSync(path.join(__dirname, 'kit.js'), 'utf8'));
+  if (RIVER) await p.evaluate(`(${RIVER.page.toString()})(${SHOT.wade !== false})`);
   say('laid out:', JSON.stringify(await p.evaluate(`(async()=>{window.BEFORE=${SHOT.before ?? 2};const S=${SHOT.lay.toString()};const r=await S(window.K);await K.ready();return r})()`)));
   if (sound) for (let i = 0; i < 160; i++) { if (!(await p.evaluate(() => app.audio.busy + app.audio.queue.length)) && i > 4) break; await p.waitForTimeout(500); }
   await p.evaluate(([L, F]) => {

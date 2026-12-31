@@ -1,6 +1,6 @@
 // 4. The ford of the Banas below Haldighati, clear forenoon. Our riders burst down through the shallow water in a wedge; a short line of spears holds the bank before the village; our archers loose together
 // from the reeds near the lens; far off the other side's riders come along the road to our second wave. The water carries the picture: a bend of the river, a village, big trees, open meadow.
-module.exports = { battle: 'haldighati', seconds: 4, before: 1.3, lay: async (K) => {
+module.exports = { battle: 'haldighati', river: 'deep', seconds: 4, before: 1.3, lay: async (K) => {
   const { g } = K; K.empty(); K.age(4); K.each(() => { K.R.town.waves.length = 0; }); /* the houses are of the fourth age from the first picture on */ K.C = [144.9, 126.6]; K.face(0); K.war(); K.wild(-20, -4, 1, 16, 0.5); K.wild(4, 22, -14, -5, 0.45); K.clear(-9, 6, -9, 4);
   K.gone((e) => { const [l, w] = K.Q(e); return e.kind === 'building' && l > -1 && l < 3.6 && w > 3 && w < 11; });
   const pace = (U, v) => { for (const u of U) u.def = Object.assign(Object.create(u.def), { speed: v }); return U; }, put = (t, own, L, dir) => L.map(([l, w]) => K.man(t, own, l, w, dir)).filter(Boolean), at = (t, own, L, dir) => L.map(([l, w]) => { const [x, y] = K.P(l, w), u = g.addUnit(t, own, x, y); u.stay = null; u.dir = dir; return u; });
