@@ -53,7 +53,7 @@ def face_hair(D,info,M,cfg,seed=1):
     # keep off the ear and nostril region
     if b:
         pat=np.sin(R[:,0]*230+2*np.sin(R[:,2]*170))*np.sin(R[:,2]*260+2*np.sin(R[:,1]*190)); pat=np.clip(.72+.45*pat+.55*sm(-dz,.0,.03),.12,1); r,n,q=sample(D,bm*pat*(.45+.55*sm(-dz,-.01,.03)),b.get('n',15000),rng); a=np.abs(q[:,0]); s=np.sign(q[:,0]); dq=q[:,2]-mz; dyq=q[:,1]-nose[1]
-        comb=norm(np.c_[s*(.18-.5*sm(dyq,.0,.05)*0)-q[:,0]*6*sm(-dq,.02,.06),-.30-.55*sm(dyq,.03,.09)+.35*sm(-dq,.05,.08),-1.0*np.ones(len(q))])@H.T
+        comb=norm(np.c_[(s if b.get('part',True) else np.clip(q[:,0]/.016,-1,1))*.18-q[:,0]*6*sm(-dq,.02,.06),-.30-.55*sm(dyq,.03,.09)+.35*sm(-dq,.05,.08),-1.0*np.ones(len(q))])@H.T
         chin=np.exp(-((q[:,0]/.024)**2+((dyq-.025)/.035)**2+((dq+.040)/.028)**2)); ln=(b.get('side',.012)+(b.get('chin',.045)-b.get('side',.012))*chin)*rng.uniform(.38,1.12,len(q))*(1-.55*np.exp(-((a/.016)**2+((dq+.020)/.010)**2)))*np.clip(sm(np.interp(dyq,[.0,.030,.045,.060,.080,.095,.105],[-.020,-.012,-.002,.008,.024,.050,.075])-dq,-.004,.016)+.25,.25,1)
         Q=grow(r,n,comb,ln,rng,14,b.get('lift',.62),.055,b.get('curl',.50),clump=16,clumpk=.62,settle=.8,gravity=.35); lay('beard',Q,rng.uniform(.000035,.000058,len(q)),r,grey*(.25+1.6*chin+.5*np.exp(-((a-.018)/.008)**2)*np.exp(-((dq+.03)/.02)**2)))
         # stubble at the edges and under the lip

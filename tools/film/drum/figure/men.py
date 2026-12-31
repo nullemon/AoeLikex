@@ -48,6 +48,6 @@ MEN['commander']=like('gunner',shape=dict(age=.62,muscle=.70,weight=.66,height=.
     'nose/nose-scale-vert-incr':.55,'nose/nose-hump-incr':.45,'nose/nose-width1-decr':.35,'nose/nose-point-down':.35,'nose/nose-scale-depth-incr':.25,'eyebrows/eyebrows-trans-forward':.7,'eyebrows/eyebrows-trans-down':.25,'forehead/forehead-trans-backward':.15,
     '*eyes/eye-bag-incr':.4,'*cheek/cheek-bones-incr':.8,'*cheek/cheek-inner-decr':.35,'head/head-rectangular':.5,'head/head-age-incr':.45,'chin/chin-width-incr':.5,'chin/chin-prominent-incr':.3,'mouth/mouth-angles-down':.12,'mouth/mouth-laugh-lines-in':.3,
     'asym/asym-nose-2-l':.5,'asym/asym-eye-2-l':.5,'asym/asym-jaw-1-r':.5,'asym/asym-mouth-2-r':.4,'neck/neck-scale-horiz-incr':.25,'expression/units/caucasian/eyebrows-left-down':.75,'expression/units/caucasian/eyebrows-right-down':.75}),
-  hair=dict(grey=1.15,beard=dict(n=21000,chin=.044,side=.017,curl=.45),moustache=dict(n=5200,len=.040,up=.35,twist=.5),brows=dict(n=2300),lash=.000012),
+  hair=dict(grey=1.15,beard=dict(part=False,n=23000,chin=.044,side=.017,curl=.45),moustache=dict(n=5200,len=.040,up=.35,twist=.5),brows=dict(n=2300),lash=.000012),
   turban=dict(seed=41,thick=1.05,n=15),turban_col=(.30,.33,.37),coat_col=(.030,.062,.150),pattern=('flowers',dict(col=(.36,.33,.24),leaf=(.10,.16,.20))),trim_col=(.10,.085,.05),coat=dict(crumple=1.1,torso=.017,sleeve=.015),
   skin=dict(tone=(.62,.49,.37),dark=.42,oil=.5,lines=1.2,dust=.35))
