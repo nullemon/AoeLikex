@@ -5,14 +5,14 @@ module.exports = { battle: 'haldighati', seconds: 4, before: 1.3, lay: async (K)
   K.gone((e) => { const [l, w] = K.Q(e); return e.kind === 'building' && l > -1 && l < 3.6 && w > 3 && w < 11; });
   const pace = (U, v) => { for (const u of U) u.def = Object.assign(Object.create(u.def), { speed: v }); return U; }, put = (t, own, L, dir) => L.map(([l, w]) => K.man(t, own, l, w, dir)).filter(Boolean), at = (t, own, L, dir) => L.map(([l, w]) => { const [x, y] = K.P(l, w), u = g.addUnit(t, own, x, y); u.stay = null; u.dir = dir; return u; });
   // our wedge: one ahead, the others spread behind him with room between the horses
-  const R = pace(put('rajput', 0, [[-6.4, 2.2], [-8.0, 1.0], [-8.2, 3.4], [-9.8, 2.3], [-10.4, 0.3], [-10.7, 4.2], [-12.3, 1.3], [-12.7, 3.3]]), 4.2), F = pace(put('swordsman', 0, [[-13.2, 5.2], [-13.6, 6.4], [-14.5, 4.6], [-14.9, 5.9], [-15.7, 5.1], [-16.2, 6.5]]), 2.4), E = pace(at('elephant', 0, [[-12.5, -4.2], [-10.4, -7.6]], 0), 1.3);
+  const R = pace(put('rajput', 0, [[-6.4, 2.2], [-8.0, 1.0], [-8.2, 3.4], [-9.8, 2.3], [-10.4, 0.3], [-10.7, 4.2], [-12.3, 1.3], [-12.7, 3.3]]), 4.2), F = pace(put('swordsman', 0, [[-9.6, 6.0], [-10.2, 7.2], [-11.0, 5.4], [-11.6, 6.7], [-12.4, 5.9], [-12.8, 7.3]]), 2.6), E = pace(at('elephant', 0, [[-12.5, -4.2], [-10.4, -7.6]], 0), 1.3);
   const B = at('archer', 0, [[-6.0, 6.0], [-5.1, 7.0], [-6.7, 7.2], [-5.6, 8.2], [-7.6, 8.4], [-6.6, 9.4]], 7);
   const S = put('spearman', 1, [[3.5, 0.0], [3.3, 0.9], [3.2, 1.8], [3.2, 2.7], [3.3, 3.6], [3.5, 4.5], [3.8, 5.4], [4.7, 1.4], [4.6, 3.1], [4.9, 4.7]], 4), A = at('archer', 1, [[1.9, 8.6], [3.0, 9.0], [2.3, 10.0], [3.5, 10.4]], 5), H = pace(at('horseman', 1, [[11, -6.4], [12.6, -7.6], [13.0, -5.6], [14.8, -6.6]], 3), 3.4);
   K.hold([...S, ...A, ...B]); K.tough(R, 9); K.lead = R[0];
   K.when(-9, () => { K.go(R, 17, 0.6); K.go(F, 15, -2.6); K.go(E, 9, 0); for (const u of H) g.cmdMove([u], ...K.P(K.Q(u)[0] - 13, K.Q(u)[1] + 1.4), false); });
   K.when(0.3, () => K.against(B, S)); K.when(-0.2, () => K.against(A, R)); K.trample(R, S, { reach: 1.1, side: 0.6, far: 0.9 });
-  K.when(2.3, () => K.against(K.live(S), R)); K.when(2.5, () => K.against(R.slice(2), [...K.live(S), ...A])); K.when(2.4, () => K.against(H, [...E, ...F]));
-  K.camera([[-0.4, 1.9, -2.2, -1.2], [1.5, 2.1, -0.6, 0.8], [4.4, 2.5, 1.0, 3.2]]);
+  K.when(2.3, () => K.against(K.live(S), R)); K.when(1.9, () => K.go(R.slice(0, 3), 5, 5)); K.when(2.6, () => { for (const u of K.live(A)) { u.firm = 0; g.cmdMove([u], ...K.P(6, 13), false); } }); K.when(2.5, () => K.against(R.slice(3), [...K.live(S), ...A])); K.when(2.4, () => K.against(H, [...E, ...F]));
+  K.camera([[-0.4, 1.9, -2.2, -1.2], [1.5, 2.1, -0.6, 0.8], [4.4, 2.5, 0.6, 3.4]]);
   K.light = { tone: ['#fff3dc', 0.5], sun: [0.05, -0.2, 1, '#ffe7b0', 0.28], edge: 0.2 };
   return K.count();
 } };
