@@ -4,6 +4,7 @@ like=men.like
 RIDER=copy.deepcopy(men.MEN['rider'])
 F=dict(stance='stand',trousers=dict(crumple=.45,long=.18),beard_less=0)
 def m(b,**k): c=like(b,**{**F,**k}); c['turban']={**c.get('turban',{}),'fan':False}; return c
+RIDER['skirt']=dict(hem=.45,seed=3,flutes=27)
 MEN={'rider9':RIDER,
  'A1':m('scarred',coat_col=(.30,.040,.026),pattern=('dots',dict(col=(.62,.46,.26),period=.030,r=.0032)),turban_col=(.46,.40,.30),sash_col=(.45,.27,.07),trim_col=(.50,.33,.10),skirt=dict(hem=.50,seed=5,flutes=25),coat=dict(crumple=1.1)),
  'A2':m('gunner',coat_col=(.50,.29,.085),turban_col=(.26,.028,.018),sash_col=(.24,.030,.022),trim_col=(.24,.030,.022),skirt=dict(hem=.48,seed=11,flutes=24)),

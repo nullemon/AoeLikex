@@ -7,7 +7,7 @@ class Actor:
     def __init__(s,name,face=None,look=None,col=None):
         """face(t) -> {blink: 0..1, ...}; look(t) -> the place his eyes go to"""
         s.name=name; s.face=face or (lambda t:{}); s.look=look; z=np.load(common.TMP+f'act_{name}.npz'); s.z={k:z[k] for k in z.files}; s.t0=float(z['t0']); s.n=len(s.z['org'])
-        with bpy.data.libraries.load(common.TMP+f'act_{name}.blend') as (a,b): b.objects=list(a.objects); b.scenes=a.scenes[:1]
+        with bpy.data.libraries.load(common.TMP+f'act_{name}.blend') as (a,b): was=list(a.objects); b.objects=list(was); b.scenes=a.scenes[:1]
         ls=b.scenes[0]; s.L=json.loads(ls['L']); bpy.data.scenes.remove(ls); s.o={}; s.col=col or bpy.context.scene.collection; NM=[str(x) for x in s.z['names']]; s.rig=move.Rig(s.z['v']); s.head=[]; s.foot=[]; s.eyes={}
         for o in b.objects:
             if o is None: continue
@@ -15,9 +15,9 @@ class Actor:
             if p=='head': s.head.append((o,np.array(o.matrix_basis)))
             elif p=='body': s.body=o; s.lines=[m for m in o.modifiers]
             elif p and p.startswith('foot'): V=cloth.coords(o); w=np.zeros(len(V),'f'); o.data.attributes['toew'].data.foreach_get('value',w); s.foot.append((o,p[4],V,w,np.array(o['ball'][:])))
-        s.cl=[]; base_=[(o,o.name) for o in b.objects if o]
+        s.cl=[]; base_={m:o for o,m in zip(b.objects,was) if o}
         for j,n in enumerate(NM):
-            q=next((o for o,m in base_ if m==n or m.rsplit('.',1)[0]==n and o.get('part')=='cloth' and len(o.data.vertices)==s.z['c%d'%j].shape[1]),None); s.cl.append((q,j))
+            q=base_[n]; s.cl.append((q,j))
         s.Mh=s.z['Mh']; s.Mi=np.linalg.inv(s.Mh); v=s.z['v']; s.eye={k:np.array(s.L[k+'eye']) for k in 'lr'}; s.V0=v[:13380].copy(); s.shift=np.zeros(3)
     def pose(s,t):
         x=np.clip((t-s.t0)*24,0,s.n-1); i=min(int(x),s.n-2); k=x-i; r=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),k); return i,k,*s.rig.matrices(r[0]+s.shift,r[1])
@@ -50,7 +50,7 @@ class Actor:
         for o,m0 in s.head:
             kk=o.name.split('.')[0]; X=np.eye(4)
             if gz is not None and kk.startswith(('eye_','cornea','iris')):
-                c=s.eye['l' if m0[0,3]>0 else 'r'] if abs(m0[0,3])>.005 else s.eye['l' if 'l' in kk[-2:] else 'r']; g=M[:3,:3].T@(gz-(M[:3,:3]@c+M[:3,3])); g/=np.linalg.norm(g); y=np.clip(math.atan2(g[0],-g[1]),-.55,.55); p=np.clip(math.asin(np.clip(g[2],-1,1)),-.35,.35); q=np.array(Matrix.Rotation(y,3,'Z')@Matrix.Rotation(-p,3,'X')); X[:3,:3]=q; X[:3,3]=c-q@c
+                c=s.eye['l' if m0[0,3]>0 else 'r'] if abs(m0[0,3])>.005 else s.eye['l' if 'l' in kk[-2:] else 'r']; g=M[:3,:3].T@(gz-(M[:3,:3]@c+M[:3,3])); g/=np.linalg.norm(g); y=np.clip(math.atan2(g[0],-g[1]),-.42,.42); p=np.clip(math.asin(np.clip(g[2],-1,1)),-.26,.26); q=np.array(Matrix.Rotation(y,3,'Z')@Matrix.Rotation(-p,3,'X')); X[:3,:3]=q; X[:3,3]=c-q@c
             if bl and kk.startswith('lash') and kk.endswith(('11g','11m','11d','11')): pass
             def mt(M): return Matrix((M@X@s.Mi@m0).tolist())
             if blur:

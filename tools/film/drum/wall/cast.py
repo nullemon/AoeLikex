@@ -31,6 +31,8 @@ def coords(o,dg): e=o.evaluated_get(dg); m=e.to_mesh(); a=np.zeros(len(m.vertice
 def turns(A,X,nb):
     """for every point the turn of its neighbourhood from A to X"""
     a=A[nb]-A[nb].mean(1,keepdims=True); x=X[nb]-X[nb].mean(1,keepdims=True); U,_,V=np.linalg.svd(np.einsum('nki,nkj->nij',a,x)); d=np.sign(np.linalg.det(np.einsum('nij,njk->nik',U,V))); V[:,2]*=d[:,None]; return np.einsum('nij,njk->nik',U,V).transpose(0,2,1)
+def _run(sc,o,N):
+    for f in range(1,N+1): sc.frame_set(f); yield coords(o,bpy.context.evaluated_depsgraph_get())
 HEAD=('eye','beard','moust','stub','brow','lash','nape','down','wind','crown','sweat','drop','cornea','iris'); RIGID=('pouch','flap','buckle','tongue','Sphere','knot'); FINE=('cs_','ss_','hs','fs','baldric_','belt_')
 def cast(name,C,motion,t0,t1,near=True,quality=None):
     st=time.time(); T=common.TMP; men.MEN[name]=C=dict(C,stance='stand'); common.reset(); sc=bpy.context.scene; v=mh.shape(**C['shape']); b,L=body.make(v,common.plain('clay',(.45,.3,.22))); arm,W=body.armature(v); body.bind(b,arm,W); rig=move.Rig(v); F,first=frames(rig,motion,t0,t1); N=len(F); REF=WARM+HOLD-1; GT=[rig.matrices(*p) for p in F]
@@ -43,14 +45,22 @@ def cast(name,C,motion,t0,t1,near=True,quality=None):
         if o is b: BX=X
     sc.frame_start=1; sc.frame_end=N; sc.frame_set(1); b.modifiers.new('hit','COLLISION'); b.collision.thickness_outer=.004; b.collision.cloth_friction=6; lc.modifiers.new('hit','COLLISION'); lc.collision.thickness_outer=.003; cb=bpy.data.collections.new('hb'); cb.objects.link(b); cl=bpy.data.collections.new('hl'); cl.objects.link(lc)
     stuff={**dict(quality=quality or (7 if near else 6)),**C.get('stuff',{})}; G=[(top,cb),(tr,cb),(sk,cl)]
-    for o,c in G: m=cloth.cloth_mod(o,rest=None if o is sk else 'rest',**{'self':o is sk,**stuff,**(dict(air=C.get('air',.45),mass=C.get('skirtmass',.34),bend=.12) if o is sk else {})}); m.point_cache.frame_start=1; m.point_cache.frame_end=N; m.collision_settings.collection=c
+    for o,c in G: m=cloth.cloth_mod(o,rest=None if o is sk else 'rest',**{'self':o is sk,**stuff,**(dict(air=C.get('air',.45),mass=C.get('skirtmass',.42),bend=.12) if o is sk else {})}); m.point_cache.frame_start=1; m.point_cache.frame_end=N; m.collision_settings.collection=c
     # the coat is held a little by the body everywhere, most at the shoulders: no sleeve can slip off, the folds stay free
     g=top.vertex_groups['pin']; sv=np.zeros(len(top.data.vertices),'f'); top.data.attributes['s'].data.foreach_get('value',sv); cw=cloth.coords(top); xs=abs(cloth.J(v,'l-shoulder')[0]); zs=cloth.J(v,'l-shoulder')[2]; near_=np.exp(-(((np.abs(cw[:,0])-xs)/.075)**2+((cw[:,2]-zs-.02)/.085)**2)); hw=HOLDS[0]*(sv<0)+HOLDS[1]*(sv>=0); hw=hw+(HOLDS[2]-hw)*near_
     for k_ in range(len(cw)):
         try: old=g.weight(k_)
         except RuntimeError: old=0.
         if hw[k_]>old: g.add([k_],float(hw[k_]),'REPLACE')
+    # the skirt swings, but it is wide heavy cotton sewn to the waist: a weak pull keeps it from flying up and staying there
+    g=sk.vertex_groups['pin']; cz=cloth.coords(sk)[:,2]; hz=(cz.max()-cz)/np.ptp(cz); sw=np.interp(hz,[0,.1,.4,1],[.35,.28,.16,.07])*C.get('skirthold',1.); old=np.zeros(len(cz))
+    for v_ in sk.data.vertices:
+        for q_ in v_.groups:
+            if q_.group==g.index: old[v_.index]=q_.weight
+    [g.add([int(k_)],float(sw[k_]),'REPLACE') for k_ in np.where(sw>old)[0]]
+    if os.environ.get('SKIRT'): G=[(sk,cl)]
     print(name,'pictures',N,'points',[len(o.data.vertices) for o,_ in G],round(time.time()-st),'s',flush=True); out=[[],[],[]]
+    if os.environ.get('SKIRT'): np.savez(T+'skirt.npz',s=np.stack([a for a in _run(sc,sk,N)]),b=BX,Fs=np.array([list(p.vertices) for p in sk.data.polygons])); return
     if os.environ.get('TRY'): N=int(os.environ['TRY'])
     for f in range(1,N+1):
         sc.frame_set(f); dg=bpy.context.evaluated_depsgraph_get(); [out[i].append(coords(o,dg)) for i,(o,_) in enumerate(G)]

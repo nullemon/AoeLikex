@@ -3,7 +3,7 @@ import base, bpy, math, numpy as np
 from mathutils import Vector, Matrix
 import common, world
 from skin import NT
-SAND=((.46,.285,.150),(.345,.200,.100),(.52,.350,.205),(.40,.250,.140))
+SAND=((.44,.265,.125),(.315,.170,.075),(.50,.335,.185),(.375,.220,.110))
 def stone(name='sandstone',sun=None,cfg=None):
     """each block has a tint of its own (attribute 'tint'); chisel marks, pits, worn pale edges, dark streaks from the rain"""
     N=NT(bpy.data.materials.new(name)); P=N.add('ShaderNodeAttribute',attribute_name='own').outputs[1]; G=N.add('ShaderNodeNewGeometry').outputs; tint=N.add('ShaderNodeAttribute',attribute_name='tint').outputs[2]
@@ -61,12 +61,12 @@ def courses(u0,u1,z1,gap,seed=3,deep=1.1,z0=0.,first=0):
             u+=l
         z+=h
     return O
-def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=8):
+def wall(M,u0,u1,z1,gap,mat,seed=3,deep=1.1,slits=(),n=12):
     """M: 4x4 of the wall: x along it, -y its near face, z up"""
     r=np.random.default_rng(seed+100); H=Heap()
     for i,(u,z,l,h) in enumerate(courses(u0,u1,z1,gap,seed,deep)):
         if any(abs(u-a)<l/2 and abs(z-b)<h/2+.45 for a,b in slits): continue
-        torn=min(abs(u-e) for e in gap(z))<l*1.1; X,F=block((l-.012,deep*(r.uniform(.8,1.1) if torn else 1),h-.012),1000*seed+i,.8,int(torn)*2,n,.018,.03); T=np.eye(4); a=r.normal(0,.004+.05*torn*0); T[:3,3]=[u,deep/2+r.normal(0,.007),z]; H.add(X,F,np.asarray(M)@T,r.random(),i)
+        torn=min(abs(u-e) for e in gap(z))<l*1.1; X,F=block((l-.012,deep*(r.uniform(.8,1.1) if torn else 1),h-.012),1000*seed+i,.62,int(torn)*2,n,.011,.035); T=np.eye(4); a=r.normal(0,.004+.05*torn*0); T[:3,3]=[u,deep/2+r.normal(0,.007),z]; H.add(X,F,np.asarray(M)@T,r.random(),i)
     return H.make('wall',mat)
 def rubble(places,mat,name='rubble',seed=9,n=14):
     """[(x,y,size,(turn))]: fallen blocks; they rest a little in the ground"""

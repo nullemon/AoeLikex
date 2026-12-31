@@ -27,7 +27,7 @@ def men_():
     if _L: return _L
     fw=lambda a,b,z=1.45: (lambda t: pt(a,b,z)); look1=lambda t: pt(1.05,.0,1.58)*(1-ease((t-38.4)/.5))+pt(7.5,-.2,1.9)*ease((t-38.4)/.5)*(1-ease((t-39.15)/.45))+np.array([1.7,-6.,2.1])*ease((t-39.15)/.45)
     away=lambda a,b,d,q=9.: (lambda t: pt(a,b,1.55)*(1-ease((t-d-.12)/.40))+pt(q+6,b,1.4)*ease((t-d-.12)/.40))
-    grim=lambda t: dict(frown=.75,slit=.10,press=.45*ease((t-36.8)/.2)*(1-ease((t-38.1)/.3)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(frown=.5*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.55*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
+    grim=lambda t: dict(frown=.75,slit=.10,press=.45*ease((t-36.8)/.2)*(1-ease((t-38.1)/.3)),blink=.9*math.exp(-((t-36.30)/.045)**2)+.9*math.exp(-((t-38.55)/.045)**2)); fear=lambda d,c: (lambda t: dict(frown=.5*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=.9*math.exp(-((t-c)/.045)**2)))
     L=_L; L['rider9']=ours('rider9',0.,TC,1.55,sword=True,look=look1,face_=grim,hand=[(34,-.40,-.16,1.16),(36.6,-.42,-.08,1.22),(37.0,-.44,.02,1.34),(38.0,-.44,.02,1.34),(38.6,-.40,-.10,1.12),(39.3,-.36,-.16,.94),(42,-.35,-.16,.92)],way=[(34,-.25,-.10,1),(36.6,-.30,.18,1),(37.0,-.30,.42,1),(38.0,-.30,.42,1),(38.6,-.35,-.20,1),(39.3,-.35,-.75,-.05),(42,-.35,-.75,-.20)],shift=.1)
     L['A1']=ours('A1',-1.22,37.75,.05,a=-1.35,give=38.42,look=lambda t: pt(2.2,-.6,1.5),face_=grim,shift=.45,stance=[(34,0),(37.5,.05),(37.8,.30),(38.3,.30),(38.8,.1),(42,.15)],lean=[(34,11),(37.7,8),(38.0,9),(38.4,8),(38.9,4),(42,2)])
     L['A2']=ours('A2',1.27,37.25,.16,give=38.34,look=lambda t: pt(1.4,1.25,1.55)*(1-ease((t-38.7)/.5))+pt(9,1.2,1.6)*ease((t-38.7)/.5),face_=grim,shift=.3)
@@ -54,10 +54,10 @@ def clay_film(out,first=848,last=971,step=5):
         return O
     for x,y in ((-1,-1),(1,1)): pass
     clay.film(poses,[i/24 for i in range(first,last+1,step)],camera,out,(480,270),5,things); [print(n,'hands miss mm',np.round(np.max(s.miss,0)*1000,1)) for n,s in L.items()]
-SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.80,.58),top=(.62,.58,.52),sky=1.0,fill=.62,dist=15,**{'from':5.0}); EXPO=.18; FSTOP=3.2
+SUN=np.array([-.70,-.50,.51]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(1.0,.70,.38),top=(.95,.74,.50),sky=1.9,fill=.42,dist=21,**{'from':5.5}); EXPO=.10; FSTOP=3.2
 WALL=5.3      # how far behind the shields the near face of the wall stands
 def focus(t): f=np.array([*men_()['rider9'].walk.path(t),1.5]); return f
-def gap(z): r=.32*math.sin(z*2.7+1)+.22*math.sin(z*6.1); return -2.35+r-.10*z,2.75+.30*math.sin(z*3.3)+.2*math.sin(z*7.7+2)+.16*z
+def gap(z): return -2.45-.13*z-.16*math.sin(z*1.9),2.85+.17*z+.16*math.sin(z*2.3+1)
 BEHIND=[('A2',-5.4,-.55,.42,(.33,.05,.03)),('A3',-6.3,1.0,.20,None),('A1',-4.9,2.5,.55,(.42,.24,.07)),('A2',-7.2,2.1,.75,(.55,.48,.38)),('A3',-8.0,-.2,.35,(.36,.06,.04)),('A1',-8.8,1.4,.1,None)]      # more of ours, who come after them out of the light: the same men, elsewhere, later
 def wallmat():
     M=np.eye(4); M[:2,0]=V; M[:2,1]=-U; M[:2,3]=-U*WALL; return M      # x along the wall, its near face looks to where ours go
@@ -66,9 +66,10 @@ def props(s,wood):
     import kit; O=kit.shield(dict(hide=(.050,.022,.013) if s.name[0]!='E' else (.030,.031,.034),midboss=s.name in('rider9','E1'),rimbrass=s.name=='rider9')); W=soldier.talwar() if s.sword else kit.spear(dict(seed=len(s.name)+ord(s.name[-1]),tassel=(.26,.022,.014) if s.name[0]!='E' else (.05,.07,.13),spear=2.45+.08*(ord(s.name[-1])%4))); return O,W
 def build(strands=1.):
     import ruin, shoot, actor, day, world, kit
-    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-9.5,13.,7.6,gap,st,slits=[(-5.2,3.6),(5.6,3.5),(8.,3.6)])
+    cfg=CFG; st=ruin.stone('sandstone',SUN,cfg); shoot.sky(SUN,cfg); common.light('SUN',5.2,(1,.80,.56),tuple(SUN*50),(0,0,0),math.radians(1.4)); M=wallmat(); ruin.wall(M,-10.,30.,8.6,gap,st,slits=[(-5.2,3.6),(5.6,3.5),(8.,3.6)])
     # behind the gap the dust hangs in the sun: from there the light comes towards us
     back=-U*(WALL+7.); a=common.light('AREA',2600,(1,.80,.55),(*back,5.5),(0,0,.6),7.); a.visible_camera=False
+    b_=common.light('AREA',260,(1,.84,.66),(-4.2,-5.6,2.6),(.2,0,1.3),3.2); b_.visible_camera=b_.visible_glossy=False      # the bright earth throws light into the faces
     bpy.ops.mesh.primitive_plane_add(size=1); bpy.data.objects.remove(bpy.context.object); x=np.linspace(-26,26,140); r=np.random.default_rng(1); G=np.array([(p,q,.035*math.sin(p*.9+q*.4)*math.sin(q*.7+1)*min(1,max(0,(abs(p)+abs(q)-5)/4))-.004) for q in x for p in x]); n=140; me=bpy.data.meshes.new('earth'); me.from_pydata(G.tolist(),[],[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(n-1) for j in range(n-1)]); me.shade_smooth(); me.materials.append(ruin.earth(SUN,cfg)); common.link(bpy.data.objects.new('earth',me))
     R=[]; W=lambda a,b: U*a+V*b
     for i in range(70):      # the fallen blocks lie to both sides of the way, as at the end of the wall film
@@ -78,14 +79,18 @@ def build(strands=1.):
     ruin.rubble(R,st); ruin.rubble([(*W(-WALL+r.uniform(-1,3.2),(1 if r.random()<.55 else -1)*r.uniform(2.3,4.4)),r.uniform(.10,.28)) for _ in range(60)],st,'chunks',31)
     lanes=[0,-1.22,1.22,2.45]; free=lambda x,y: min(abs(np.array([x,y])@V-l) for l in lanes)<.33 and abs(np.array([x,y])@U)<9; ruin.pebbles(1500,(-6,7,-3.4,7),st,free)
     ups=[]; L=men_()
+    there=lambda n: os.path.exists(common.TMP+f'act_{n}.npz')
+    if not all(there(n) for n in L): print('NOT ALL MEN ARE THERE, first: python scene9.py cast   missing:',[n for n in L if not there(n)],flush=True)
     for n,s in L.items():
+        if not there(n): continue
         A=actor.Actor(n,s.mimic,s.look); O,Wp=props(s,None); near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         def up(t,blur,A=A,s=s,near=near,ww=ww):
             A.put(t,blur); h=.25/24; S=[s.shield_at(t+k) for k in (-h,0,h)]; Q=[s.spear(t+k) for k in (-h,0,h)]
             for o,m in near: shoot.key(o,*[x@m for x in S],blur)
             for o,m in ww: shoot.key(o,*[x@m for x in Q],blur)
         ups.append(up)
-    for i,(n,a,b,lag,dye) in enumerate(BEHIND): ups.append(second(n,a,b,lag,dye,L[n]))
+    for i,(n,a,b,lag,dye) in enumerate(BEHIND):
+        if there(n): ups.append(second(n,a,b,lag,dye,L[n]))
     def up(t,blur): [u(t,blur) for u in ups]
     return up
 def second(n,a,b,lag,dye,s):
