@@ -257,8 +257,8 @@ export class Input {
         const [sx, sy] = R.project(o.x, o.y);
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
-      v.box = null;
-      this.setSelection(list, this.shift);
+      v.box = null; // with Alt only the soldiers in it, so that nobody marches off with the villagers; the plain box takes everybody, as ever
+      this.setSelection(e.altKey ? list.filter((u) => u.type !== 'villager' && !u.def.caravan) : list, this.shift);
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
     }

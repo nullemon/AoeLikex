@@ -7,6 +7,7 @@ The same list, shorter, is in the game under How to Play. This page also explain
 |---|---|
 | Left click | choose one of your people, or a building |
 | Left button held, drag | draw a box: choose everyone in it (with Shift: add them) |
+| Alt + left button held, drag | the same, but only the soldiers in it |
 | Pointer at the edge of the screen, arrow keys, or right button held | move over the land |
 | Left click on the small map | look there |
 | Click twice, or Ctrl+click | choose all of that kind on the screen |
