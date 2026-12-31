@@ -1,0 +1,12 @@
+// 5. The sal forest of Odisha: woodcutters, langurs, light between the trunks.
+module.exports = { place: 'odisha', age: 1, seconds: 5, before: 3, lay: async (K) => {
+  const { g } = K; K.empty(); K.noBeasts(); K.C = [113, 105]; K.look(2, 0, 0); K.clear(-15, 15, -16, 16, (e) => e.kind === 'node' && e.type !== 'tree'); K.clear(-8.6, 9.4, -1.6, 15);
+  const no = await K.trees([['sal_1', -1.8, -1.8], ['teak_1', 4.6, -0.6], ['sal_2', 6.8, 3], ['arjuna_1', -6, 2.4], ['sal_1', 1.6, -3], ['teak_2', -4.6, -3], ['arjuna_2', 9.4, 5.6], ['sal_3', -8.4, 5.6]].filter((q) => K.R.sprites.man.nodes[q[0]]));
+  const cut = (l, w, d, c, t = 0, who = 'villager') => K.stand(who, l, w, d, 'chop', { cloth: c, t }); cut(-2.7, -1.4, 7, 10); cut(3.9, 0.2, 7, 13, 0.55); 
+  K.decors([['log1', 1.2, 2.6], ['woodpile', -1.2, 3.4], ['woodpile', 0, 4.2], ['fern', -4, 5.4], ['fern', 6, 5], ['fern', 4.8, 6.6], ['shrub', -5.6, 0.2], ['fern', -6.6, 8], ['shrub', -3, 9.6], ['fern', 1.4, 10.4], ['shrub', 5.4, 9.8], ['ferns_1', 2, 8], ['fern', 8, 9]]);
+  K.walk('villager', [[-0.4, 2.6], [2.4, 4.4], [8, 8], [12, 11]], 0.7, { cloth: 14, load: 'wood', calm: true, d: 1 }); K.walk('villagerw', [[10, 9.4], [4, 5.4], [0.4, 3.4]], 0.7, { cloth: 11, calm: true, d: 2 }); K.stand('villager', 0.4, 3.2, 3, 'build', { cloth: 12 });
+  [[-4.4, 3.4, 1, 'sit'], [-3.7, 4.1, 7, 'sit'], [-5, 4.4, 0, 'stand']].forEach(([l, w, d, a]) => K.beast('langur', l, w, d, a)); K.flock('parakeet', 6, -10, 3, 1, -0.2, { when: 1.4, h: 2.6, up: 3 });
+  const noise = K.noise; K.more = (c, w, h, s) => { c.save(); c.globalCompositeOperation = 'screen'; for (let k = 0; k < 6; k++) { const x = w * (0.16 + k * 0.145) + 14 * Math.sin(s * 0.3 + k), a = 0.12 + 0.07 * Math.sin(s * 0.7 + k * 1.9), v = w * (0.024 + 0.014 * ((k * 7) % 3)); c.save(); c.transform(1, 0, 0.5, 1, x - h * 0.2, 0); const f = c.createLinearGradient(-v, 0, v, 0); f.addColorStop(0, 'rgba(255,224,150,0)'); f.addColorStop(0.5, 'rgba(255,224,150,1)'); f.addColorStop(1, 'rgba(255,224,150,0)'); c.globalAlpha = a; c.fillStyle = f; const m = c.createLinearGradient(0, 0, 0, h); c.fillRect(-v, 0, 2 * v, h * 0.55); for (let n = 0; n < 14; n++) { c.globalAlpha = a * (1 - (n + 1) / 15); c.fillRect(-v, h * (0.55 + n * 0.03), 2 * v, h * 0.03 + 0.6); } c.restore(); } c.restore(); };
+  K.hour = () => ({ tone: '#f2f4d2', gain: '#24261c', sun: [0.1, -0.2, 0.8, 'rgba(255,232,160,1)', 0.3] }); K.glide(TALL ? [[0, 1.12, 0, 0], [5.4, 1, 0, 20]] : [[0, 1.16, 60, 10], [5, 1, 20, 40]]);
+  return { no };
+} };

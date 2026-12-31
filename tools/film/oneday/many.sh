@@ -1,0 +1,3 @@
+#!/bin/bash
+# several scenes side by side, three at most:   ./many.sh "s01 --at 0,3" "s02 --at 1" ...
+cd "$(dirname "$0")"; mkdir -p out/log; printf '%s\n' "$@" | xargs -P ${P:-3} -I{} sh -c 'set -- {}; node film.cjs "$@" > out/log/$1.log 2>&1; tail -2 out/log/$1.log | cut -c1-600'
