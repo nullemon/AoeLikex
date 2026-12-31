@@ -4,54 +4,70 @@ Made after `docs/next-work-20-films.md` and `docs/film-direction.md`. The first 
 
 I cannot hear: loudness, the order of the sounds and the beat are measured, not listened to. Please listen once to each film.
 
-## Film 2: features, second version, ROUGH CUT, 1 minute 13 seconds (`docs/trailers/features-rough.mp4`, 960x540)
+## Film 2: features, second version, ROUGH CUT, corrected, 1 minute 15 seconds (`docs/trailers/features-rough.mp4`, 960x540)
 
 **This waits for the owner's word. The first version (`features.mp4`) stays where it is until then.** Filmed in Version 115. Only the story page and the map builder are the old takes from Version 112; nothing on them has been filmed again.
+
+### Corrected after the owner's first look
+The owner saw people and elephants coming out of the wall beside the gate, asked for other faults of the same kind, and thought that the age change looked old. All shots were looked at again at full size.
+
+| Shot | What was wrong | Now |
+|---|---|---|
+| Enemy's gate | Two elephants side by side were wider than the opening; one came through the tower | One behind the other, everybody inside the opening |
+| Four ages | **The owner was right, and my last report was wrong.** The pictures came from Version 115, but my old filming script switched off the game's new age change | The game's own new change: it begins at the hall and runs outwards, through three changes, down to the last wall |
+| Wall | Foot soldiers walked through the third gun and its crew | They wait beside the guns and storm through the gap when it opens |
+| Hall | Elephants walked through the pillars into the hall before it fell | They strike from outside and go in only over the ruin |
+| Boats | Own boats slid into each other | Three boats, each in its own lane |
+| "And play them" | Men stood in market goods and house walls, some only seen as outlines behind houses | Twenty men on the open lawn inside the town wall |
+| Charge, ring, Monsoon | Nobody in a wall. In the ring a horse touches a shield man now and then; in the rain people with baskets pass close to each other | Left as it is |
+
+**For the main thread, a small fault in the game itself (not touched):** when a house's scaffold comes down just as a new age begins, `town.unveil` in `js/town.js` shows the house for a moment in the look of the next age, then it falls back. The film avoids it by timing.
 
 | Time | Shot | Words (2 seconds each) |
 |---|---|---|
 | 0:00 | War elephants break into a dense line, trunks up; men fall where they are hit | War elephants |
 | 0:03 | The campaign map whole, then slowly over Maharana Pratap, Shivaji Maharaj, Peshwa Bajirao | 69 battles, 16 legends |
 | 0:09 | One town grows through four ages | Four ages |
-| 0:15 | First shot at the new wall, the guns near, the wall falls | Cannon that break walls |
-| 0:23 | A wedge becomes a ring; the horsemen come and are met | From wedge to ring |
-| 0:31 | Storm over the town, lanterns, people hurry home | Monsoon |
-| 0:36 | The story page: "Like a king, he said." | Then the true story |
-| 0:41 | The map builder | Draw your own maps |
-| 0:46 | The same land alive; the camera goes down to the men | And play them |
-| 0:51 | The enemy's gate: guards, elephants, matchlockmen march out | The enemy builds too |
-| 0:56 | Boats; one breaks and sinks | War on the rivers |
-| 1:01 | The hall whole, hit, burning, down | Fire and ruins |
-| 1:08 | The fort at night, the name | |
+| 0:17 | First shot at the new wall, the guns near, the wall falls, the men storm the gap | Cannon that break walls |
+| 0:25 | A wedge becomes a ring; the horsemen come and are met | From wedge to ring |
+| 0:32 | Storm over the town, lanterns, people hurry home | Monsoon |
+| 0:37 | The story page: "Like a king, he said." | Then the true story |
+| 0:43 | The map builder | Draw your own maps |
+| 0:47 | The same land alive; the camera goes down to the men | And play them |
+| 0:53 | The enemy's gate: guards, elephants, matchlockmen march out | The enemy builds too |
+| 0:57 | Boats; one breaks and sinks | War on the rivers |
+| 1:03 | The hall whole, hit, burning, down | Fire and ruins |
+| 1:10 | The fort at night, the name | |
 
 ### The fourteen points
 | | | |
 |---|---|---|
 | 1 | Nearer | **Gone in most shots.** Elephants are 1/3 of the height; men in the charge, the ring and at the gate about 1/7. **Still there:** men at the hall, at the guns and in the rain about 1/8 to 1/10 |
-| 2 | First shot near, from the side, hits, gap | **Gone.** The gap opens from second 0.5 |
+| 2 | First shot near, from the side, hits, gap | **Gone.** The gap is open 4 seconds after the cut |
 | 3 | No wagons in the burning town, hall near | **Gone.** The hall is more than half the picture wide |
 | 4 | Gun and wall large, shot then wall, new wall | **Gone** |
-| 5 | Wedge to ring, near, plain ground, then the enemy | **Gone.** 22 men, ring closed at 0:25, enemy there at 0:27 |
+| 5 | Wedge to ring, near, plain ground, then the enemy | **Gone.** 22 men, ring closed at 0:26, enemy there at 0:28 |
 | 6 | Campaign map slowly on three legends | **Gone** |
 | 7 | No "Easy, Medium, Hard" | **Gone** |
 | 8 | Narrator 5 dB lower, music sinks a second earlier | **Gone.** The music now sinks by 8 dB instead of 13, else it was nearly silent between his two sentences |
 | 9 | Monsoon nearer, darker, lightning, lanterns, people | **Partly.** All is there, but the lightning is as faint as in the game, and people walk quickly rather than run |
 | 10 | Soldiers march out of the enemy's gate | **Gone** |
-| 11 | New ages, six seconds | **Gone.** 6.2 seconds, the camera stays almost twice as near as before |
+| 11 | New ages, six seconds | **Gone now** (it was not in the first cut). 7.7 seconds, because the change needs that long to reach the last wall; no grey dust |
 | 12 | Boats without flags, nearer, breaking boat large | **Partly.** Nearer, and the breaking boat is large. **The flags are still there:** no version online has boats without them |
 | 13 | Words only 2 seconds | **Gone** |
-| 14 | Change of wide, near, very near | **Partly.** Only one wide view (0:46, under 2 seconds, then the camera goes near). The nearest is the charge |
+| 14 | Change of wide, near, very near | **Partly.** Only one wide view (0:47, under 2 seconds, then the camera goes near). The nearest is the charge |
 
 ### The twelve questions of the check
-Measured: 73.2 s, -16.9 LUFS, peak -2.2 dB, sides -6 dB, no standstill, no black, nowhere nearly silent. The quietest quarter second is 0:38 with -30 dB. All 15 sheets looked at.
-1. Yes. 2. None. 3. No pointer or rings; the pointer and panel belong to the map builder; **boats carry flags**. 4. Small flames on the fallen hall, whose upper floors are wood; none on the wall. 5. See point 1. 6. In the charge the men stand very close, as wished; elephants step over the fallen; at the hall two elephants stand in the entrance court. 7. Sounds ring on for more than a second into the next shot; measured, not heard. 8. Yes, `banners`, from beginning to end. 9. Titles are the game's own. The flag at the hall shows a sabre, no holy sign. Enemy horses fall in the ring shot, as in the game. 10. Version 115, except the two takes named above. 11. The weakest is the story page: five seconds of small letters. It stays because it is the quiet place and the owner liked it. 12. The charge, the wall, the ring and the hall work small and silent; the map and the story page do not.
+Measured: 74.7 s, -16.9 LUFS, peak -2.4 dB, sides -6 dB, no standstill, no black, nowhere nearly silent.  All 15 sheets looked at.
+1. Yes. 2. None. 3. No pointer or rings; the pointer and panel belong to the map builder; **boats carry flags**. 4. Small flames on the fallen hall, whose upper floors are wood; none on the wall. 5. See point 1. 6. In the charge the men stand very close, as wished; elephants step over the fallen; nobody goes through a wall, a house, a gun or a boat any more. 7. Sounds ring on for more than a second into the next shot; measured, not heard. 8. Yes, `banners`, from beginning to end. 9. Titles are the game's own. The flag at the hall shows a sabre, no holy sign. Enemy horses fall in the ring shot, as in the game. 10. Version 115, except the two takes named above. 11. The weakest is the story page: five seconds of small letters. It stays because it is the quiet place and the owner liked it. 12. The charge, the wall, the ring and the hall work small and silent; the map and the story page do not.
 
 ### What was arranged for the camera
 - **The elephants strike harder and faster than in the game** (a wider and quicker blow, only in this take), and the men in the line have very little life. With the game's real numbers too few fell in three seconds. If that is not wanted, I film it with the real numbers.
 - Wall, hall and the breaking boat: their strength was set so that they fall at the right second. The pictures of breaking and falling are the game's own.
 - The attackers in the ring shot are weak; the ring loses nobody.
-- The ages run one and a half times as fast as they were recorded.
-- The men in "And play them" got the order to march for the camera.
+- The ages run about one and a half times as fast as they were recorded.
+- The men in "And play them" were placed on the lawn and ordered to march for the camera; the scout, the chariot and the men not needed were taken out.
+- At the wall the foot soldiers are held until the gap is open, and the guns are kept in place. At the gate, the hall and on the water people, elephants and boats are kept in their lanes, so that nobody walks into stone or wood.
 
 ---
 
