@@ -70,7 +70,7 @@ def folds(rng,nphi,nu,n=5,depth=1.0,wander=.55):
     return depth*(h/1.76-.5)
 def band_mesh(name,P,width,mat,closed=True):
     """P: (nphi,nu,3)"""
-    n,m=P.shape[:2]; V=P.reshape(-1,3); F=[];U=[]; d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P[:,m//2],axis=0),axis=1))]; per=d[-1]+np.linalg.norm(P[0,m//2]-P[-1,m//2]); d=np.r_[d,per]; off=np.random.default_rng(abs(hash(name))%999).random()*3
+    n,m=P.shape[:2]; V=P.reshape(-1,3); F=[];U=[]; d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P[:,m//2],axis=0),axis=1))]; per=d[-1]+np.linalg.norm(P[0,m//2]-P[-1,m//2]); d=np.r_[d,per]; off=np.random.default_rng(abs(__import__('zlib').crc32(name.encode()))%999).random()*3
     for i in range(n if closed else n-1):
         for j in range(m-1): F.append((i*m+j,((i+1)%n)*m+j,((i+1)%n)*m+j+1,i*m+j+1)); U+=[(d[i]+off,j/(m-1)*width),(d[i+1]+off,j/(m-1)*width),(d[i+1]+off,(j+1)/(m-1)*width),(d[i]+off,(j+1)/(m-1)*width)]
     me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],F); me.update(); me.shade_smooth(); me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.array(U,'f').ravel()); me.materials.append(mat); return common.link(bpy.data.objects.new(name,me))
