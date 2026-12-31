@@ -39,7 +39,7 @@ def arm(t,S):
     return dict(tip=Vector(g+d*LEN),dir=dv,palm=a,elbow=Vector(np.array([s*.2,-.05,1.42])+10*e),loose=loose(t-(LATE if S=='L' else 0)),**{'raise':up*(1 if S=='R' else .95)})
 def loose(t):
     """the last fingers hold only at the blow; before and after they let the stick play"""
-    return soft(t,[(-1,.5),(1.2,.45),(1.6,.9),(1.88,1.),(1.985,0),(2.015,0),(2.07,1.),(2.35,.7),(2.8,.45),(3.55,.95),(3.86,1.),(3.985,0),(4.015,0),(4.08,1.),(4.4,.7),(5,.35),(6,.35)])
+    return .06*soft(t,[(-1,.5),(1.2,.45),(1.6,.9),(1.88,1.),(1.985,0),(2.015,0),(2.07,1.),(2.35,.7),(2.8,.45),(3.55,.95),(3.86,1.),(3.985,0),(4.015,0),(4.08,1.),(4.4,.7),(5,.35),(6,.35)])
 def body(t,idle,top,hit,after,rest):
     """one line of the body through both blows: idle, gathered at the top, at the blow, just after, at rest"""
     return soft(t,[(-1,idle),(.85,idle),(1.10,idle),(1.62,top),(1.80,top),(2.03,hit),(2.28,after),(2.75,idle),(3.02,idle),(3.60,top*1.06),(3.80,top*1.06),(4.035,hit*1.06),(4.30,after),(4.95,rest),(6,rest)])

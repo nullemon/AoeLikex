@@ -14,6 +14,11 @@ def fist(P,S,g,s,n,el,lo=0.):
     z=_load(); sg=1 if S=='L' else -1; g,s=Vector(g),Vector(s).normalized(); n=Vector(n); n=(n-s*n.dot(s)).normalized(); d=s.copy(); d.rotate(Quaternion(n,-sg*float(z['th']))); ax=d.cross(n)*sg       # ax: across the palm, from the little finger to the first
     if ax.dot(s)<0: ax=-ax
     o=z['g']; w=g-d*float(o[0])-n*float(o[1])-ax*float(o[2]); miss=P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,w,el); P.hand(S,d,n)
+    aim=Vector(w)
+    for _ in range(6):      # turning the forearm pushes the wrist off its place (it was 23 mm): aim again until the hand is where the wood is
+        off=P.head('wrist.'+S)-w; miss=off.length
+        if miss<.0004: break
+        aim=aim-off; P.limb('upperarm01.'+S,'lowerarm01.'+S,'wrist.'+S,aim,el); P.hand(S,d,n)
     for f in (2,3,4,5): P.curl(S,f,z['c%d'%f]*(1-lo*{2:0.,3:.02,4:.05,5:.09}[f]),float(z['s%d'%f])*(1 if S=='R' else -1) if 's%d'%f in z else 0)      # lo: how loose the last fingers are
     k=lambda i: P.head(f'finger1-{i}.{S}')
     if 't' in z:      # the thumb goes round the wood and closes over the first finger (thumb_solve.py)

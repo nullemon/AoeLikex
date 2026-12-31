@@ -35,7 +35,7 @@ def dust(t,t0,c,n,seed):
 CA=[float(x) for x in os.environ.get('CA','-.40,-2.42,-.16').split(',')]; CB=[float(x) for x in os.environ.get('CB','.0,-.10,-.28').split(',')]; LN0=float(os.environ.get('LN0',27.5))      # from the front, over the skin of the one great drum: both hands and the whole blow
 def camera(t):
     q=ease((t-3.3)/1.7); s=.035*(t/5)      # one move: it creeps, then rises to his face
-    a=E0+np.array(CA)*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array(CB)*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.10*math.sin(math.pi*q); b[2]-=.35*math.sin(math.pi*q)
+    a=E0+np.array(CA)*(1-q)+np.array([-.43,-1.20,-.09])*q+np.array([.35*s,s*1.6,-.2*s]); b=E0+np.array(CB)*(1-q)+np.array([.03,.0,-.045])*q; a[1]-=.10*math.sin(math.pi*q); b[2]-=.40*math.sin(math.pi*q)
     f=np.array(Vector((-.04,-.60,.98)))*(1-q)+(E0+np.array([0,.02,0]))*q; return a,b,LN0+(68-LN0)*q,f,3.2+1.0*q
 def camblur(o,t,sh):
     """the camera's own movement during the open shutter (sh: part of a picture), without steps"""
