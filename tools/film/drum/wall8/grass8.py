@@ -64,11 +64,12 @@ def leaf(p, d, up, L, w, sag=.35):
     """a small leaf of six points, folded along its middle"""
     s = np.cross(d, up); s /= np.linalg.norm(s) + 1e-9; m = p + d * L * .5; e = p + d * L - np.array([0, 0, sag * L * .5]); return [p, m + s * w + up * w * .35, e, m - s * w + up * w * .35, m]
 LF = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
-def weeds(r, place, z0):
+def weeds(ids, place, z0):
     """rosettes, little branching weeds and small flowers on thin stems"""
     V, F, C = [], [], []
     def add(P, faces, col): k = len(V); V.extend(P); F.extend([tuple(k + i for i in f) for f in faces]); C.extend([col] * len(P))
-    for (x, y), z, kind, size in zip(place, z0, r.integers(0, 3, len(place)), r.uniform(.7, 1.25, len(place))):
+    for w_, (x, y), z in zip(ids, place, z0):      # every weed has its own random numbers: when one goes, the others stay as they are
+        r = np.random.default_rng(83000 + int(w_)); kind, size = int(r.integers(0, 3)), r.uniform(.7, 1.25)
         o = np.array([x, y, z]); g = np.array((.060, .105, .030)) * r.uniform(.8, 1.35) + np.array((.03, .02, 0)) * r.random(); up = np.array([0, 0, 1.])
         if kind == 0:
             for i in range(int(r.integers(8, 14))): a = r.uniform(0, 6.28); e = r.uniform(.12, .6); d = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]); add(leaf(o, d, up, size * r.uniform(.06, .12), size * r.uniform(.012, .019)), LF, g * r.uniform(.8, 1.2))
@@ -98,7 +99,9 @@ def earth(xw):
     for i in range(150):      # footprints: most go along the path, old ones are nearly gone
         yy = r.uniform(Y0 + .5, Y1 - .5); xx = way(yy) + r.normal(0, .55); a = (math.pi / 2 if r.random() < .5 else -math.pi / 2) + r.normal(0, .30) if r.random() < .85 else r.uniform(0, 6.28); dp = .011 * r.uniform(.25, 1.); i0, i1 = np.searchsorted(x, (xx - .25, xx + .25)); j0, j1 = np.searchsorted(y, (yy - .25, yy + .25)); U, W_ = X[i0:i1, j0:j1] - xx, Y[i0:i1, j0:j1] - yy; u, v = U * math.cos(a) + W_ * math.sin(a), -U * math.sin(a) + W_ * math.cos(a)
         wd = .040 + .010 * np.tanh(u * 18); e = (u / .125) ** 2 + (v / wd) ** 2; D[i0:i1, j0:j1] += dp * (-np.exp(-e ** 2.2) + .35 * np.exp(-((np.sqrt(e) - 1.25) / .22) ** 2)); soft[i0:i1, j0:j1] += np.exp(-e ** 2.2) * dp / .011
-    Z = Z + np.clip(D, -.014, .008); V = np.stack([X + xw, Y, Z + .004], -1); gr = density(X.ravel(), Y.ravel())
+    Z = Z + np.clip(D, -.014, .008)
+    for gx, gy in GUARDS: e = np.exp(-(((X - gx) / .42) ** 2 + ((Y - gy) / .42) ** 2) ** 2); Z = Z * (1 - e) + e * .009      # firm under the guards' shoes
+    V = np.stack([X + xw, Y, Z + .004], -1); gr = density(X.ravel(), Y.ravel())
     n = Mat('wallearth'); p = n.node('NewGeometry'); wy, dn, ft = n.attr('way', False), n.attr('grow', False), n.attr('foot', False); a_, b_, c_ = n.noise(p, .9, 6, .65), n.noise(p, 3.6, 6, .68), n.noise(p, 34., 5, .7)
     col = n.mix(n.map(a_, .36, .64), '#a37c4e', '#7c5a38'); col = n.mix(n.map(b_, .46, .70, 0, .75), col, '#5f452c'); col = n.mix(n.map(n.noise(p, 2.1, 5, .6), .56, .74, 0, .55), col, '#c2a070'); col = n.mix(n.f('MULTIPLY', wy, n.map(b_, .30, .62, .25, .75)), col, '#b8935f'); col = n.mix(n.f('MULTIPLY', dn, .55), col, '#5d4a2c'); col = n.mix(n.f('MULTIPLY', ft, .35), col, '#6d5033'); col = n.mix(n.map(c_, .50, .72, 0, .45), col, '#cfae80')
     wob = n.v('ADD', p, n.v('SCALE', n.noise(p, 3., 3, out=1), .16)); k1 = n.node('TexVoronoi', feature='DISTANCE_TO_EDGE', Vector=wob, Scale=5.2); k2 = n.node('TexVoronoi', feature='DISTANCE_TO_EDGE', Vector=wob, Scale=13.); where = n.f('MULTIPLY', n.map(n.noise(p, .75, 4, .6), .47, .60), n.map(wy, .2, .8, 1., .35)); cr = n.f('MULTIPLY', n.f('MAXIMUM', n.map(k1, 0, .022, 1, 0), n.f('MULTIPLY', n.map(k2, 0, .030, 1, 0), .55)), where); col = n.mix(n.f('MULTIPLY', cr, .78), col, '#33230f')
@@ -114,8 +117,8 @@ def ground(f, xw, TT, half, blows, ST=None):
     nfoot = np.exp(-(cx / .5) ** 2); big = np.exp(r.normal(0, .32, len(cx))); high = np.where(cx > 3.3, .09 + .20 * D, .08 + .13 * D + .24 * nfoot * D) * big; high = np.clip(high, .04, np.where(cx > 3.3, .38, .68)); wide = np.clip(.025 + .16 * high * r.uniform(.6, 1.4, len(cx)), .02, .10); num = np.clip((18 + 56 * D * r.uniform(.4, 1.3, len(cx))).astype(int), 10, 80)
     for gx, gy in GUARDS: high = high * (1 - .45 * np.exp(-(((cx - gx) / .5) ** 2 + ((cy - gy) / .5) ** 2)))      # trodden where a guard stands
     high = high * (1 - .35 * path(cx, cy)); B = blades(r, cx, cy, num, high, wide); pr = np.maximum(pressed(cx, cy, f, TT, half, blows[1]), flat_by_burst(cx, cy, f, blows[2])); z0 = level(cx, cy); V, F = grow(B, xw, pr, shake(cx, cy, f, blows), z0); col = np.repeat(tint(B['dry'], B['q']), 2 * (SEG + 1), 0); up = np.tile(np.repeat(np.linspace(.55, 1.12, SEG + 1), 2), len(B['c']))[:, None]; flat_mesh('drygrass', V, F, m, {}, dict(c=np.clip(col * up, 0, 1)))
-    w = r.random((900, 2)) * [X1 - .3, Y1 - Y0 - .4] + [.08, Y0 + .2]; w = w[r.random(900) < np.clip(density(w[:, 0], w[:, 1]) * .55 + .03, 0, 1) * (1 - .9 * path(w[:, 0], w[:, 1]))][:120]; w = w[(pressed(w[:, 0], w[:, 1], f, TT, half, blows[1]) < .5) & (flat_by_burst(w[:, 0], w[:, 1], f, blows[2]) < .5)] if len(w) else w
-    P, Q, C = weeds(np.random.default_rng(83), w, level(w[:, 0], w[:, 1])); P[:, 0] += xw; flat_mesh('weeds', P, Q, m, {}, dict(c=C), smooth=False)
+    w = r.random((900, 2)) * [X1 - .3, Y1 - Y0 - .4] + [.08, Y0 + .2]; w = w[r.random(900) < np.clip(density(w[:, 0], w[:, 1]) * .55 + .03, 0, 1) * (1 - .9 * path(w[:, 0], w[:, 1]))][:120]; ids = np.flatnonzero((pressed(w[:, 0], w[:, 1], f, TT, half, blows[1]) < .5) & (flat_by_burst(w[:, 0], w[:, 1], f, blows[2]) < .5)); w = w[ids]
+    P, Q, C = weeds(ids, w, level(w[:, 0], w[:, 1])); P[:, 0] += xw; flat_mesh('weeds', P, Q, m, {}, dict(c=C), smooth=False)
     k = 1100; sx, sy = r.uniform(.05, X1 - .2, k), r.uniform(Y0 + .2, Y1 - .2, k); ok = r.random(k) < .35 + .65 * nz(sx, sy, 1.3, 6); sx, sy = sx[ok], sy[ok]; k = len(sx); a = r.uniform(0, 6.28, k); L = r.uniform(.03, .13, k); z = level(sx, sy) + .005; d = np.stack([np.cos(a), np.sin(a)], 1) * L[:, None] / 2; s = np.stack([-np.sin(a), np.cos(a)], 1) * r.uniform(.0010, .0020, k)[:, None]; bow = r.normal(0, .10, k)[:, None] * s / np.linalg.norm(s, axis=1)[:, None] * L[:, None]; c0 = np.stack([sx + xw, sy], 1)      # straw
     V = np.stack([np.c_[c0 - d - s, z], np.c_[c0 - d + s, z], np.c_[c0 + bow - s, z + .003], np.c_[c0 + bow + s, z + .003], np.c_[c0 + d - s, z + .001], np.c_[c0 + d + s, z + .001]], 1).reshape(-1, 3); F = np.concatenate([np.array(q) + 6 * np.arange(k)[:, None] for q in ((0, 1, 3, 2), (2, 3, 5, 4))]); flat_mesh('straw', V, F, m, {}, dict(c=np.repeat(PALE * r.uniform(.6, 1.15, k)[:, None], 6, 0)))
     if ST is not None: import green8; green8.vines(f, xw, TT, ST, blows, m)
