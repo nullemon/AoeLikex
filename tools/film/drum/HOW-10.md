@@ -4,10 +4,13 @@ Kept from `scene10.py` (not changed, it is the library): the rider, his pose, th
 New: the flag of the game's intro (below); from scene 11 the long wall of single rough stones with worn pointed teeth and round towers, mountains, mist without a line, leafy trees, the army in white, red and saffron walking on. The great fort is not in it: this camera looks out over the plain, and the fort of scene 11 stands behind it.
 
     export HERO_TMP=<work folder> PYTHONHASHSEED=0       (HERO_GPU=0: processor only; SCENE2 as in HOW-3-11.md)
-    python scene10.py cast                               once, about 5 minutes here
+    python scene10b.py cast                              once, about 5 minutes here; NOT scene10.py cast: an act_rider10 from it has the old head movement
     python scene9.py cast A2 A3                          once, about 9 minutes here
     cp <work folder of scene 11>/host.npz $HERO_TMP/     or: python host.py, as in HOW-3-11.md
     python scene10b.py 996 1031 1920 72 <out>            first, last, width, samples, folder, step
+
+Mac: `HERO_GPU=metal`. Draw every picture with its own start (first = last): in a long run the camera's keys of earlier pictures move the frame by up to half a pixel, and memory grows.
+His head (`nod`, `gaze` in scene10b.py): up to the flag in 1004 to 1018, to the field in 1019 to 1029, by angle. His clothes have no sweat marks (`wear.DRY`): under the raised arm the mark's edge was a round grey patch.
 
 File number = picture + 1000; what exists is not drawn again. `PART=x0,x1,y0,y1` (0 to 1, y from below) draws only that part.
 Still: `docs/trailers/drum/stills/scene10b-sunflag.jpg` (1031, accepted). Clip across the cut: `docs/trailers/drum/scene10b-11-test.mp4` (every 2nd picture 996 to 1070, 640 wide, 24 samples, so it is grainy).

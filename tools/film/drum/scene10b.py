@@ -1,6 +1,6 @@
 """Scene 10 of "The Drum", second making: rider, pose, shield bearers, broken stones and camera of scene10.py (unchanged, the library below); new are the far wall, the land, the host and the air of scene 11, and the flag of the game's intro (sunflag.py).
     python scene10b.py first last width samples folder [step]        pictures 984..1055 (film 996..1031, then the cut to scene 11), file number = picture + 1000
-Once before: scene10.py cast, scene9.py cast A2 A3, host.py (HOW-10.md). PYTHONHASHSEED=0. The great fort stands behind this camera: scene 11 looks the other way."""
+Once before: scene10b.py cast (not scene10.py cast: here his head moves otherwise), scene9.py cast A2 A3, host.py (HOW-10.md). PYTHONHASHSEED=0. The great fort stands behind this camera: scene 11 looks the other way."""
 import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,_h)
 import scene10 as S, base, bpy, math, inspect, common, numpy as np
 import ruin, shoot, actor, flag, green, day, scene9      # those of wall/ before scene45 brings files of the same names
@@ -95,9 +95,33 @@ def world():
         if o.name.startswith('range'): o.location.z=LOW
     L.banks(air,[(-30,84,LOW+.2,190,5.5,.30),(-20,150,LOW+.4,300,9,.42),(-60,260,LOW+1,560,14,.52),(0,480,LOW+2.,1100,24,.62),(-40,900,LOW+4.,2400,46,.66)],42.,4)
     import green; g=green.Plants(tuple(S.SUN),S.CFG,S.CFG['dist']); r=np.random.default_rng(5); Q=np.array([(-1.25,.55,-.02),(-1.18,-.30,-.06),(1.27,.75,-.03),(-1.32,.10,-.25),(.62,-.34,-.10),(-.45,-.36,-.10),(1.30,-.33,-.12),(.55,-.40,-.13),(2.28,-.18,-.05),(3.1,-.18,.44),(1.55,-.22,-.08),(-.95,.92,-.03),(.85,.94,-.03),(-1.7,-.62,-.28)]); green.scatter(g.short+g.tall[:1],Q,r.uniform(.45,.95,len(Q)),6,.25); return air,H
+# ---- his head, by angle: bowed, up to the flag in pictures 1004 to 1018, then to the field in 1019 to 1029. (In scene10.py the point he looks at slides up the pole past his eyes: 57 degrees in one picture, and 19 in one on the way to the field.)
+import move, wear; wear.DRY.add('rider10'); LEAD=2/24
+BOWED=np.array(S.FOOT)+[0,0,.05]
+def top(t): f,u,_=S.pole(t); return f+u*2.75
+def plain(t): return S.FIELD+[.6*math.sin(t*.9),0,.15*math.sin(t*1.3)]
+def way(t): return move.ease((t-1004/24)/(14/24)),move.ease((t-1019/24)/(10/24))
+late=lambda f,t: .5*(f(t-.10)+f(t-.20))
+def nod(P,t):
+    """neck and head; the back straightens in the same pictures (move.spine in scene10.motion)"""
+    k1,k2=way(t); keep=P.save(); L=[]; m=np.array([n in ('neck01','neck02','head') for n in P.r.names])
+    for q in (BOWED,late(top,t),late(plain,t)): P.load(keep); move.look(P,q,.86,most=58); L.append(P.local())
+    P.G,P.t=P.r.matrices(*move.mixed(move.mixed(L[0],L[1],k1,m),L[2],k2,m))
+def gaze(t):
+    """his eyes go the same way by angle, two pictures before the head"""
+    k1,k2=way(t+LEAD)
+    if k1<=0: return BOWED
+    if k2>=1: return plain(t)
+    P=S.motion(t); e=np.array(P.at('head',P.r.eye)); A=[]
+    for q in (BOWED,top(t),plain(t)): d=q-e; A.append(np.array([math.atan2(d[0],-d[1]),math.atan2(d[2],math.hypot(d[0],d[1]))]))
+    def mix(a,b,k): d=b-a; d[0]=(d[0]+math.pi)%(2*math.pi)-math.pi; return a+d*k
+    y,p=mix(mix(A[0],A[1],k1),A[2],k2); return e+3*np.array([math.sin(y)*math.cos(p),-math.cos(y)*math.cos(p),math.sin(p)])
+q=inspect.getsource(S.motion); i=q.index("    far=lambda t: gaze(t); g="); j=q.index("\n",i); S.nod10b=nod; exec(q[:i]+"    nod10b(P,t)"+q[j:],S.__dict__); S.gaze=gaze
 S.world10b=world; S.Flag10b=Flag
 q=inspect.getsource(S.build)
 def cut(q,a,b,new): i=q.index(a); j=q.index(b,i); return q[:i]+new+q[j:]
 q=cut(q,"shoot.evening(BEAR","b_=common.light","AIR_,HOST_=world10b(); "); q=cut(q,"ruin.land(SUN,CFG,-11.)","    A=actor.Actor('rider10'","\n"); q=cut(q,"Fl=flag.Flag('flag10.npz')","\n","Fl=Flag10b(AIR_); P=[]"); q=cut(q,"    # his host on the plain, spears up","    def climb(t,blur):",""); a="        climb(t,blur); A.put(t,blur);"; assert a in q; q=q.replace(a,"        HOST_.move(t); climb(t,blur); A.put(t,blur);")
 exec(q,S.__dict__); S.EXPO=ENV('EXPO',.05)
-if __name__=='__main__': import shoot; shoot.film(10)
+if __name__=='__main__':
+    if sys.argv[1]=='cast': import cast, people; cast.cast('rider10',people.RIDER,S.motion,S.T0-1/24,S.T1+1/24)
+    else: import shoot; shoot.film(10)

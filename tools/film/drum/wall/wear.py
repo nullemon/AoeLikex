@@ -11,11 +11,13 @@ def over(N,f):
         s=i.links[0].from_socket; k=s.as_pointer()
         if k not in done: done[k]=f(s)
         N.t.links.new(done[k],i)
-def cloth(m,hem,seed=0.,neck=1.45):
+DRY=set()      # names of the men whose clothes have no sweat marks: under a raised arm the mark's edge shows as a round grey patch (scene10b.py)
+def cloth(m,hem,seed=0.,neck=1.45,dry=False):
     """rest: the point on the uncut coat: sweat under the arms, on chest and back; dust on shoulders and sleeves; earth on the hem"""
     N=_nt(m); P=N.attr('rest').outputs[1]; s=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs; off=N.add('ShaderNodeVectorMath',{0:P,1:(seed*3.1,seed*1.7,0)},operation='ADD').outputs[0]; a=N.noise(off,6,6,.65,.4); b=N.noise(off,28,5,.65); ax=N.math('ABSOLUTE',s[0])
     d=lambda x,y,z,r: N.rng(N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeCombineXYZ',{0:ax,1:s[1],2:s[2]}),1:(x,y,z)},operation='DISTANCE').outputs[1],r*.45,r,1,0,True)
     wet=N.math('MAXIMUM',N.math('MAXIMUM',d(.19,0,neck-.17,.17),N.math('MULTIPLY',d(0,-.12,neck-.10,.19),.75)),N.math('MULTIPLY',d(0,.12,neck-.16,.22),.9)); wet=N.math('MULTIPLY',N.rng(N.math('ADD',wet,N.math('MULTIPLY',N.math('SUBTRACT',a,.5),.9)),.42,.62,0,.62,True),N.rng(s[2],.95,1.05,0,1))
+    if dry: wet=0.
     low=N.math('MULTIPLY',N.rng(N.math('ADD',s[2],N.math('MULTIPLY',N.math('SUBTRACT',a,.5),.30)),hem-.01,hem+.26,.88,0,True),N.rng(b,.30,.62,.35,1)); spots=N.math('MULTIPLY',N.rng(a,.55,.72,0,1),N.rng(b,.42,.66,0,.55)); arm=N.math('MULTIPLY',N.rng(ax,.24,.55),N.rng(a,.38,.62,0,.55)); dirt=N.math('MAXIMUM',N.math('MAXIMUM',low,spots),arm)
     def f(c): c=N.mix(wet,c,N.mix(1,c,(.50,.44,.38),'MULTIPLY')); return N.mix(dirt,c,N.mix(.35,(.235,.150,.030),N.mix(1,c,(.45,.36,.27),'MULTIPLY')))
     over(N,f)
@@ -49,7 +51,7 @@ def dress(A,hem,near=True):
         for m in (o.data.materials if o.type in('MESH','CURVES') else []):
             if m is None or m.name in seen: continue
             seen.add(m.name); q=m.name.split('.')[0]; sd=(sum(map(ord,A.name))%17)/3.
-            if q in('coat_cloth','trouser_cloth'): cloth(m,hem if q=='coat_cloth' else .10,sd); (torn(m,hem) if q=='coat_cloth' and A.name not in('rider9','rider10') else None)
+            if q in('coat_cloth','trouser_cloth'): cloth(m,hem if q=='coat_cloth' else .10,sd,dry=A.name in DRY); (torn(m,hem) if q=='coat_cloth' and A.name not in('rider9','rider10') else None)
             elif q in('trim','hemtrim','sash_cloth','turban_cloth'): generic(m,.45 if q=='turban_cloth' else .75,sd)
             elif q=='eyeball': eyeball(m)
             elif k.startswith('skin_'): sweaty(m)
