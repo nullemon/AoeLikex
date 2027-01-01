@@ -40,7 +40,10 @@ def face(out):
     common.light('AREA', 90, (1, .8, .55), tuple(c + fw * 1.5 + sd * 1.4 + np.array([0, 0, .5])), tuple(c), .6); common.light('AREA', 30, (.6, .75, 1), tuple(c + fw - sd * 1.5), tuple(c), 1.); common.shot(out, tuple(c + fw * .95 + sd * .3 + np.array([0, 0, -.05])), tuple(c + [0, 0, -.03]), 120, (480, 480), spp=14)
 if __name__ == '__main__':
     w = sys.argv[1] if len(sys.argv) > 1 else ''
-    if w == 'finish': hero.finish('ride5'); teeth()
+    if w == 'finish':
+        import bpy, json, common; f = common.TMP + 'ride5_1.blend'; bpy.ops.wm.open_mainfile(filepath=f); sc = bpy.context.scene; I = json.loads(sc['info']); g = I['G']; d = np.array(g['gaze'], float) - g['eye']; print('GAZE', d.round(2), 'face', g['face']); d /= np.linalg.norm(d)
+        if not I.get('low'): d = np.array(g['face'], float); d[2] -= float(os.environ.get('LOW', .30)); d /= np.linalg.norm(d); g['gaze'] = list(np.array(g['eye']) + d * 40); I['low'] = 1; sc['info'] = json.dumps(I); bpy.ops.wm.save_as_mainfile(filepath=f, compress=False)      # his eyes on the enemy, not on the sky
+        hero.finish('ride5'); teeth()
     elif w == 'teeth': teeth()
     elif w == 'face': face(sys.argv[2])
     elif w == 'look':
