@@ -63,7 +63,7 @@ export const puri = {
     }
     if (K && !T.lord && ((T.relief || 0) < RELIEF.length || garrison > T.town * 0.5) && (K.fled || K.hp < K.maxHp * 0.55)) { K.fled = false; K.hp = K.maxHp * 0.55; if (!T.guarded) { T.guarded = 1; say(g, 'The lord of Puri is hard pressed. Beat his men in the town too!'); } }
     if (K && K.fled && !T.lord) { T.lord = 1; if (!T.own[2]) say(g, 'The lord of Puri is wounded. His men carry him to a boat in the harbour. Take the harbour, or he is gone!'); }
-    if (K && K.fled && !T.own[2]) { const h = QUAYS[2].at; if (far(K, h) > 3) { if (!K.order) g.cmdMove([K], h.x, h.y, false); } else if ((T.sail = (T.sail || 0) + dt) > SAIL) return done('sail', 'defeat'); }
+    if (K && K.fled && !T.own[2]) { const h = QUAYS[2].at; if (!K.retired && far(K, h) > 3) { if (!K.order) g.cmdMove([K], h.x, h.y, false); } else if ((T.sail = (T.sail || 0) + dt) > SAIL) return done('sail', 'defeat'); } // retired: he was carried off long ago, before his men were beaten, and is in the boat already
     if (T.lord && T.own[2]) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The lord of Puri walks down to the shore and lays his sword on the wet sand.'); return; }
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'The creek is full now. Look at the three fords, and wait for low water.'); ping(g, FORDS[0]); }
     if (WIND[g.difficulty] - g.time < 60 && !T.wind) { T.wind = 1; say(g, 'The captains send word: the wind is turning. They cannot stay much longer!', true); }
