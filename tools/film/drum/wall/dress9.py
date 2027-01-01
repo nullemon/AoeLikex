@@ -1,14 +1,14 @@
-"""The place of scene 9 in the dress of scene 8 (wall8/grass8.py and green8.py, branch claude/legends-handover-laptop, 56e0c354): the same earth, the same lighter, greener grass, algae from the foot of the wall upwards, the same vines over the stones; and real trees beyond the gap.
+"""The place of scene 9 in the dress of scene 8 (wall8/grass8.py, green8.py and stone8.py, the last taken over word for word as stone8.py here; branch claude/legends-handover-laptop, f06b60ac): the same earth, the same lighter, greener grass, algae from the foot of the wall upwards, the same vines over the stones; and real trees beyond the gap.
 put_on(S): S is scene9; its own file stays as it is. Everything from own random numbers, nothing is loaded."""
 import base, bpy, math, numpy as np
 from mathutils import Vector
 import common, world, ruin, green, wear
 from skin import NT
-GREEN,OLIVE,STRAW,PALE=(.085,.125,.030),(.17,.17,.050),(.40,.285,.115),(.55,.43,.22)      # grass8
+GREEN,OLIVE,STRAW,PALE=(.075,.130,.030),(.145,.170,.046),(.40,.285,.115),(.55,.43,.22)      # grass8
 def lin(h): v=[int(h[i:i+2],16)/255 for i in (1,3,5)]; return tuple(x/12.92 if x<.04045 else ((x+.055)/1.055)**2.4 for x in v)
 def grassmat(sun,cfg,dist):
     """grass8.tint: green, olive, straw, pale; fewer dry blades than at noon in scene 8's corners, and light falls through"""
-    N=NT(bpy.data.materials.new('grass8')); r=N.add('ShaderNodeObjectInfo').outputs['Random']; q=N.attr('q').outputs[2]; h=N.attr('h').outputs[2]; P=N.add('ShaderNodeNewGeometry').outputs[0]; dry=N.math('ADD',N.math('ADD',N.math('MULTIPLY',r,.30),N.math('MULTIPLY',q,.34)),N.math('SUBTRACT',N.math('MULTIPLY',N.noise(P,.35,3,.6),.55),.16)); dry=N.math('ADD',dry,N.math('MULTIPLY',h,.14)); br=lambda c: tuple(2.3*x for x in c); c=N.ramp(dry,[(0,br(GREEN)),(.44,br(OLIVE)),(.82,STRAW),(1,PALE)]); c=N.mix(N.rng(h,0,.35,.60,0),c,N.mix(1,c,(.55,.52,.34),'MULTIPLY')); a=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.62,'Specular IOR Level':.25}); N.out(world.haze(N,N.add('ShaderNodeMixShader',{0:.42,1:a,2:N.add('ShaderNodeBsdfTranslucent',{0:N.mix(1,c,(1.15,1.25,.70),'MULTIPLY')})}),sun,cfg,dist)); return N.m
+    N=NT(bpy.data.materials.new('grass8')); r=N.add('ShaderNodeObjectInfo').outputs['Random']; q=N.attr('q').outputs[2]; h=N.attr('h').outputs[2]; P=N.add('ShaderNodeNewGeometry').outputs[0]; dry=N.math('ADD',N.math('ADD',N.math('MULTIPLY',r,.30),N.math('MULTIPLY',q,.34)),N.math('SUBTRACT',N.math('MULTIPLY',N.noise(P,.35,3,.6),.55),.16)); dry=N.math('ADD',dry,N.math('MULTIPLY',h,.14)); br=lambda c: tuple(1.9*x for x in c); c=N.ramp(dry,[(0,br(GREEN)),(.50,br(OLIVE)),(.86,STRAW),(1,PALE)]); c=N.mix(N.rng(h,0,.35,.60,0),c,N.mix(1,c,(.55,.52,.34),'MULTIPLY')); a=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.62,'Specular IOR Level':.25}); N.out(world.haze(N,N.add('ShaderNodeMixShader',{0:.42,1:a,2:N.add('ShaderNodeBsdfTranslucent',{0:N.mix(1,c,(1.15,1.25,.70),'MULTIPLY')})}),sun,cfg,dist)); return N.m
 def earth(sun,cfg):
     """grass8.earth: its colours, its cracks"""
     N=NT(bpy.data.materials.new('wallearth')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a,b,f=N.noise(P,.9,6,.65),N.noise(P,3.6,6,.68),N.noise(P,34,5,.7); H=lambda h: lin(h); c=N.mix(N.rng(a,.36,.64),H('#a37c4e'),H('#7c5a38')); c=N.mix(N.rng(b,.46,.70,0,.75),c,H('#5f452c')); c=N.mix(N.rng(N.noise(P,2.1,5,.6),.56,.74,0,.55),c,H('#c2a070')); c=N.mix(N.rng(f,.50,.72,0,.45),c,H('#cfae80')); g=N.attr('grow').outputs[2]; c=N.mix(N.math('MULTIPLY',g,.60),c,H('#57502b'))
@@ -16,7 +16,29 @@ def earth(sun,cfg):
 def algae(m):
     """green8.algae: high in some places, low in others, with a black rim where it dries; moss in the joints"""
     N=wear._nt(m); P=N.add('ShaderNodeNewGeometry').outputs[0]; z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; tall=N.noise(N.scale(P,(1.,1.05,.22)),1.,4,.6); fine=N.noise(P,7.,6,.72); run=N.noise(N.scale(P,(4.5,5.,.30)),1.2,4,.6); M,A,S=(lambda a,b:N.math('MULTIPLY',a,b)),(lambda a,b:N.math('ADD',a,b)),(lambda a,b:N.math('SUBTRACT',a,b))
-    v=A(S(M(N.rng(tall,.30,.70),2.35),M(z,.52)),A(M(S(fine,.5),1.1),M(S(run,.5),.9))); a=N.rng(v,.22,.78); col=N.mix(N.rng(N.noise(P,3.3,5,.65),.36,.64),lin('#2c3a17'),lin('#5d7430')); col=N.mix(N.rng(N.noise(P,16.,4,.7),.52,.72,0,.7),col,lin('#1b1d12')); rim=M(N.rng(v,.02,.30),N.rng(v,.34,.70,1,0)); wear.over(N,lambda c: N.mix(M(rim,.45),N.mix(M(a,.84),c,col),lin('#2b271c'))); return m
+    v=A(S(M(N.rng(tall,.30,.70),2.35),M(z,.52)),A(M(S(fine,.5),1.1),M(S(run,.5),.9))); a=N.rng(v,.22,.78); col=N.mix(N.rng(N.noise(P,3.3,5,.65),.36,.64),lin('#2b3419'),lin('#566233')); col=N.mix(N.rng(N.noise(P,16.,4,.7),.52,.72,0,.7),col,lin('#1b1d12')); rim=M(N.rng(v,.02,.30),N.rng(v,.34,.70,1,0)); wear.over(N,lambda c: N.mix(M(rim,.45),N.mix(M(a,.80),c,col),lin('#2b271c'))); return m
+class Words:
+    """the words in which scene 8 writes its materials (Mat in tools/blender/opening_film.py), for a material that is already there"""
+    def __init__(s,m): s.N,s.L=m.node_tree.nodes,m.node_tree.links
+    def put(s,v,k):
+        if hasattr(v,'is_output'): s.L.new(v,k)
+        elif isinstance(v,str): k.default_value=(*lin(v),1) if len(k.default_value)==4 else lin(v)
+        elif np.ndim(v) and len(v)==3 and len(k.default_value)==4: k.default_value=(*v,1)
+        else: k.default_value=v
+    def node(s,kind,*a,out=0,**k):
+        n=s.N.new('ShaderNode'+kind)
+        for q in [q for q in k if hasattr(n,q)]: setattr(n,q,k.pop(q))
+        for i,v in enumerate(a): s.put(v,n.inputs[i])
+        for q,v in k.items(): s.put(v,n.inputs[q.replace('_',' ')])
+        return n.outputs[out]
+    def f(s,op,a,b=0.,c=0.): return s.node('Math',a,b,c,operation=op)
+    def v(s,op,a,b=(0,0,0)): n=s.N.new('ShaderNodeVectorMath'); n.operation=op; s.put(a,n.inputs[0]); s.put(b,n.inputs['Scale' if op=='SCALE' else 1]); return n.outputs[0]
+    def map(s,x,a,b,c=0.,d=1.): return s.node('MapRange',x,a,b,c,d)
+    def noise(s,p,scale,detail=3,rough=.55,out=0): return s.node('TexNoise',out=out,Vector=p,Scale=scale,Detail=detail,Roughness=rough)
+    def mix(s,t,a,b): n=s.N.new('ShaderNodeMix'); n.data_type='RGBA'; s.put(t,n.inputs[0]); s.put(a,n.inputs[6]); s.put(b,n.inputs[7]); return n.outputs[2]
+def old(m):
+    """the old hand-cut face of scene 8's stones (chisel, layers, cracks, holes, flakes, lichen) over our sandstone. Its x is the depth of the stone, ours is y"""
+    import stone8; w=Words(m); P=next(n for n in w.N if n.type=='BSDF_PRINCIPLED'); own=w.node('SeparateXYZ',w.node('Attribute',attribute_name='own',out=1)).node.outputs; rest=w.node('CombineXYZ',own[1],own[0],own[2]); t=w.node('Attribute',attribute_name='tint',out=2); c=w.node('CombineXYZ',t,w.f('MULTIPLY',t,7.3),w.f('MULTIPLY',t,3.1)); g=w.node('NewGeometry').node.outputs; ed=w.map(g[7],.515,.60); b0=P.inputs['Base Color'].links[0].from_socket; n0=P.inputs['Normal'].links[0].from_socket; col,h=stone8.wear(w,b0,rest,g[0],0.,ed,c); w.L.new(col,P.inputs['Base Color']); w.L.new(w.node('Bump',Height=h,Distance=1.,Strength=1.,Normal=n0),P.inputs['Normal']); return m
 def leafcol(name,sun,cfg,trans=.35,light=1.):
     """colour written on every leaf (attribute c), in this scene's air"""
     N=NT(bpy.data.materials.new(name)); c=N.mix(1,N.attr('c').outputs[0],(light,)*3,'MULTIPLY'); N.out(world.haze(N,N.add('ShaderNodeMixShader',{0:trans,1:N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.55,'Specular IOR Level':.3}),2:N.add('ShaderNodeBsdfTranslucent',{0:N.mix(1,c,(1.5,1.6,.7),'MULTIPLY')})}),sun,cfg,cfg['dist'])); return N.m
@@ -24,14 +46,14 @@ VINES=((-5.6,4.4,1),(-4.1,2.6,2),(-3.25,1.7,3),(3.55,2.9,4),(4.9,5.6,5),(6.6,2.6
 HEART=np.array([(0,0),(.16,.34),(.46,.46),(.78,.24),(1.06,0),(.78,-.24),(.46,-.46),(.16,-.34),(.50,0)]); HF=[(8,i,(i+1)%8) for i in range(8)]
 def climb(r,y0,top):
     """the stems of one vine, as in green8"""
-    todo=[(y0,0.,r.normal(0,.15),top*1.25,.0085)]; out=[]
+    todo=[(y0,0.,r.normal(0,.15),top*1.25,.019)]; out=[]
     while todo and len(out)<130:
         y,z,a,left,th=todo.pop(0); P=[(y,z,th)]; n=max(3,int(left/.05)); lean=r.normal(0,.25)
         for i in range(n):
             a+=r.normal(0,.20)-.10*(a-lean); y+=.05*math.sin(a); z+=.05*math.cos(a)
             if z<.02 or z>top: break
-            P.append((y,z,th*(1-.8*i/n)))
-            if r.random()<.105 and left>.35: todo.append((y,z,a+r.choice([-1,1])*r.uniform(.5,1.25),left*(1-i/n)*r.uniform(.35,.75),th*(1-.8*i/n)*.7))
+            P.append((y,z,max(.006,th*(1-.7*i/n))))
+            if r.random()<.105 and left>.35: todo.append((y,z,a+r.choice([-1,1])*r.uniform(.5,1.25),left*(1-i/n)*r.uniform(.35,.75),max(.007,th*(1-.8*i/n)*.7)))
         out.append(np.array(P))
     return out
 def vines(S,wall,mat):
@@ -47,10 +69,10 @@ def vines(S,wall,mat):
                 if p is None: last=None; miss+=1; continue
                 p=p+U*.006
                 if last is not None and np.linalg.norm(p-last)<.16:
-                    d=p-last; d/=np.linalg.norm(d)+1e-9; s=np.cross(d,U); w=th*.5; vt+=[last-s*w,last+U*w*1.3,last+s*w,p-s*w,p+U*w*1.3,p+s*w]; fc+=[(n,n+1,n+4,n+3),(n+1,n+2,n+5,n+4)]; co+=[np.array((.105,.075,.040))]*6; n+=6
+                    d=p-last; d/=np.linalg.norm(d)+1e-9; s=np.cross(d,U); w=th*.5; vt+=[last-s*w,last+U*w*1.3,last+s*w,p-s*w,p+U*w*1.3,p+s*w]; fc+=[(n,n+1,n+4,n+3),(n+1,n+2,n+5,n+4)]; co+=[np.array((.190,.135,.075))]*6; n+=6
                 last=p
-                for _ in range(r.poisson(2.3*(1-.35*i/max(1,len(P))))):
-                    size=r.uniform(.050,.095)*(1-.45*i/max(8,len(P))); c=p+U*r.uniform(.006,.035)+V*r.normal(0,.03)+Z*r.normal(0,.03); a=r.normal(0,.55); dn=U*(.28+.25*r.random())+V*math.sin(a)-Z*math.cos(a); dn/=np.linalg.norm(dn); nm=U+V*r.normal(0,.35)+Z*r.uniform(.1,.7); sd=np.cross(nm,dn); sd/=np.linalg.norm(sd); nm=np.cross(dn,sd); q=c+size*(HEART[:,:1]*dn+HEART[:,1:]*sd*.95+(np.abs(HEART[:,1:])*.32-.10*HEART[:,:1]**2)*nm); u=r.random(); col=np.array((.30,.20,.055)) if u<.05 else np.array((.24,.22,.045)) if u<.14 else g0*r.uniform(.6,1.5)+np.array((.035,.03,0))*r.random()**2; vt+=list(q); fc+=[tuple(n+k for k in f) for f in HF]; co+=[col]*8+[col*1.25]; n+=9
+                for _ in range(r.poisson(3.0*(1-.35*i/max(1,len(P))))):
+                    size=r.uniform(.036,.108)*(1-.45*i/max(8,len(P))); c=p+U*r.uniform(.006,.035)+V*r.normal(0,.03)+Z*r.normal(0,.03); a=r.normal(0,.55); dn=U*(.28+.25*r.random())+V*math.sin(a)-Z*math.cos(a); dn/=np.linalg.norm(dn); nm=U+V*r.normal(0,.35)+Z*r.uniform(.1,.7); sd=np.cross(nm,dn); sd/=np.linalg.norm(sd); nm=np.cross(dn,sd); q=c+size*(HEART[:,:1]*dn+HEART[:,1:]*sd*.95+(np.abs(HEART[:,1:])*.32-.10*HEART[:,:1]**2)*nm); u=r.random(); col=np.array((.30,.20,.055)) if u<.05 else np.array((.24,.22,.045)) if u<.14 else g0*r.uniform(.6,1.5)+np.array((.035,.03,0))*r.random()**2; vt+=list(q); fc+=[tuple(n+k for k in f) for f in HF]; co+=[col]*8+[col*1.25]; n+=9
     me=bpy.data.meshes.new('vine'); me.from_pydata(np.array(vt).tolist(),[],fc); at=me.attributes.new('c','FLOAT_COLOR','POINT'); at.data.foreach_set('color',np.c_[np.array(co),np.ones(len(co))].astype('f').ravel()); me.materials.append(mat); common.link(bpy.data.objects.new('vine',me)); print('vines: points',len(vt),'beside the wall',miss)
 def tube(V,F,C,P,R,k,col):
     """one limb: a smooth line of points P, thickness R"""
@@ -81,10 +103,10 @@ def plants(S,cfg):
         for o in L: o.data.materials.clear(); o.data.materials.append(mat)
     def pts(n,rad,mid=(1.,1.5)): a=r.uniform(0,6.283,n); d=rad*np.sqrt(r.random(n)); return np.c_[mid[0]+d*np.cos(a),mid[1]+d*np.sin(a)]
     wall=lambda P: (np.abs(P@U+S.WALL+.55)<.62)&~((P@V>-2.6)&(P@V<3.0)); lie=np.array([s.shield_at(40.)[:2,3] for s in S.men_().values() if s.drop]); off_=lambda P: np.linalg.norm(P[:,None]-lie[None],axis=2).min(1)>.36; far=lambda P,d: np.linalg.norm(P-cam,axis=1)>d
-    P=pts(30000,17); k=(S.calm(P)>.30)&~wall(P)&far(P,1.5)&(green.patch(P,3,.55)+r.uniform(-.2,.2,len(P))>.42); green.scatter(G.tall,on(P[k]),r.uniform(.45,1.0,k.sum()),1)
+    P=pts(30000,17); k=(S.calm(P)>.30)&~wall(P)&far(P,1.5)&(green.patch(P,3,.55)+r.uniform(-.2,.2,len(P))>.50); green.scatter(G.tall,on(P[k]),r.uniform(.45,1.0,k.sum()),1)
     P=pts(36000,48); k=(np.hypot(P[:,0]-1,P[:,1]-1.5)>16)&(green.patch(P,4,.35)>.30); green.scatter(G.tall,on(P[k]),r.uniform(1.0,1.8,k.sum()),2)
-    P=pts(34000,10.5,(0.,.5)); q=green.patch(P,6,.7)+.35*S.calm(P); k=(q+r.uniform(-.25,.25,len(P))>.36)&~wall(P)&off_(P)&far(P,1.2); green.scatter(G.trod+G.short,on(P[k]),r.uniform(.65,1.35,k.sum())*(.75+.5*q[k]),3,.2)
-    P=pts(26000,15); k=(S.calm(P)>.04)&(green.patch(P,7,.8)>.30)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
+    P=pts(34000,10.5,(0.,.5)); q=green.patch(P,6,.7)+.35*S.calm(P); k=(q+r.uniform(-.22,.22,len(P))>.50)&~wall(P)&off_(P)&far(P,1.2); green.scatter(G.trod+G.short,on(P[k]),r.uniform(.65,1.35,k.sum())*(.75+.5*q[k]),3,.2)
+    P=pts(26000,15); k=(S.calm(P)>.04)&(green.patch(P,7,.8)>.44)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
     b=r.uniform(-8.5,24,5200); a=-S.WALL+.05+np.abs(r.normal(0,.30,len(b))); k=((b<-2.7)|(b>3.1))&(r.random(len(b))<.35+.65*green.patch(np.c_[b,0*b],9,.9)); P=a[k,None]*U+b[k,None]*V; green.scatter(G.tall+G.short,on(P),r.uniform(.45,1.05,k.sum()),15)      # the foot of the wall, as in scene 8
     P=np.array([U*q+V*w for q,w in ((-4.0,4.6),(-3.6,6.3),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
     nr=np.array([(-2.05,-2.35),(-1.75,-2.62),(-2.3,-2.05),(-2.55,-2.5),(-1.5,-2.85),(.05,-2.55),(.35,-2.4),(-.2,-2.75),(.6,-2.2),(-2.75,-1.7)]); nr=np.vstack([nr+r.normal(0,.09,nr.shape) for _ in range(4)]); green.scatter(G.tall,on(nr),r.uniform(.50,.90,len(nr)),11,.16)
@@ -100,10 +122,10 @@ CLEAN={}
 def put_on(S):
     """scene9.build() asks for these names; here it gets ours"""
     cfg=S.CFG; sun=S.SUN; st0,wl0,rb0=ruin.stone,ruin.wall,ruin.rubble
-    def stone(name='sandstone',*a,**k): m=st0(name,*a,**k); CLEAN['m']=m.copy(); return algae(m)
+    def stone(name='sandstone',*a,**k): m=old(st0(name,*a,**k)); CLEAN['m']=m.copy(); return algae(m)
     def wall(M,*a,**k):
         o=wl0(M,*a,**k)
-        vines(S,o,leafcol('vine8',tuple(sun),cfg,.38))
+        vines(S,o,leafcol('vine8',tuple(sun),cfg,.45,1.7))
         return o
     def earth_(s_=None,c_=None):
         return earth(tuple(sun),cfg)
