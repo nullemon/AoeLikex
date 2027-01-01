@@ -11,7 +11,8 @@
 - **Memory:** 10 to 13 GB. Use a machine with 16 GB and run nothing else big beside it.
 - **One command:** `bash tools/film/citygate/run.sh <first> <last> <folder>`, then `bash tools/film/citygate/part.sh <first> <last> <folder>`. All about it: `tools/film/citygate/HOW.md`.
 - **Sharing out:** this thread draws 0 to 35. Others take 36 to 119 and 120 to 203, in parts of 12. Look at every picture, then push only `docs/film/intro-mend/parts/gate_<first>-<last>.mp4`.
-- **Not proved yet:** that a second machine gives the very same picture. So far it ran only from a fresh copy of the repository on this machine. Please send the first part before drawing many.
+- **Two machines, one scene:** the parts of the other machines show the same scene as mine. Brightness and movement do not jump at any seam between the parts that are here.
+- **Still missing, 1 January 18:50:** 60-71 and 156-167. I saw nobody name them as taken, so this thread draws 60-71 now and 156-167 after it, and stops as soon as somebody else's part is here.
 
 ## 1. The gate (about 1.3 to 8.5 s)
 - **Look at:** `gate-2.45s.jpg`, `gate-4.5s.jpg` (old beside new), `gate-*-new.jpg` (new alone).
@@ -30,12 +31,10 @@
 - **Why it looked wrong:** the old cloth hung straight down while the pole leans, so the pole ran across it. The new cloth is calculated on the true, leaning, galloping pole. The pole is 0.66 m shorter at the top, so that the flag is never cut off.
 - All 96 pictures are drawn and were looked at one by one: the cloth never leaves or touches through its pole, covers no helmet, and leaves no trace in the sky.
 - The second flag at the right edge is new too.
-- **Storm rider (15.0 to 17.2 s):** had the same fault, the cloth hung beside its pole. All 54 pictures in the clip are new, but the flag flips from left to right too nervously. It is calculated again for a steady side wind and still has to be drawn (2 of 54 done); the clip and the trailer part from 13.25 s will then be replaced.
+- **Storm rider (15.0 to 17.2 s):** had the same fault, the cloth hung beside its pole. All 54 pictures are new. The flag now streams to one side in a steady side wind, the same way as rain and torches; once, about 15.5 s, a gust folds it in for a moment. Clip and trailer parts are made anew with it.
 - **Clip:** `clip-flags-16.3-21.2.mp4`. **For the trailer:** `trailer-13.25s-72.mp4` and `trailer-17.25s-72.mp4`, 72 pictures each, almost without loss (crf 8), with sound.
 - **Proof:** in a film with only the flags mended, 765 of 937 pictures and the sound are bit for bit the old ones. In the other 172 (14.08 to 21.25 s, written anew) the untouched points differ by about 1 of 255.
 - **Small flags behind the elephant:** joined properly on upright poles. Left as they are.
 
 ## Still to come
-1. The gate pictures at full size in parts of 12.
-2. The storm flag in its steady wind, with new clip and trailer part.
-3. The whole film `intro-new.mp4` with the picture by picture comparison.
+The two missing parts of the gate, then the whole film `intro-new.mp4` with the picture by picture comparison. Fade-in, melt into the elephant and both flags are already joined and tried.
