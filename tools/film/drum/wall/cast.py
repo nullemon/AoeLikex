@@ -32,6 +32,7 @@ def turns(A,X,nb):
     """for every point the turn of its neighbourhood from A to X"""
     a=A[nb]-A[nb].mean(1,keepdims=True); x=X[nb]-X[nb].mean(1,keepdims=True); U,_,V=np.linalg.svd(np.einsum('nki,nkj->nij',a,x)); d=np.sign(np.linalg.det(np.einsum('nij,njk->nik',U,V))); V[:,2]*=d[:,None]; return np.einsum('nij,njk->nik',U,V).transpose(0,2,1)
 HEAD=('eye','beard','moust','stub','brow','lash','nape','down','wind','crown','sweat','drop','cornea','iris'); RIGID=('pouch','flap','buckle','tongue','Sphere','knot'); FINE=('cs_','ss_','hs','fs','baldric_','belt_')
+BRIDGE=()
 def cast(name,C,motion,t0,t1,near=True,quality=None):
     st=time.time(); T=common.TMP; men.MEN[name]=C=dict(C,stance='stand'); common.reset(); sc=bpy.context.scene; v=mh.shape(**C['shape']); b,L=body.make(v,common.plain('clay',(.45,.3,.22))); arm,W=body.armature(v); body.bind(b,arm,W); rig=move.Rig(v); F,first=frames(rig,motion,t0,t1); N=len(F); REF=WARM+HOLD-1; GT=[rig.matrices(*p) for p in F]
     skin=lambda V,ix=None,w=None: np.stack([rig.skin(V,g,t,ix,w) for g,t in GT]).astype('f')
@@ -54,7 +55,9 @@ def cast(name,C,motion,t0,t1,near=True,quality=None):
     print(name,'pictures',N,'points',[len(o.data.vertices) for o,_ in G],round(time.time()-st),'s',flush=True); out=[[],[]]
     import skirt; J=lambda bn: np.array([move.qmat(g[rig.i[bn]])@rig.H[rig.i[bn]]+t[rig.i[bn]] for g,t in GT]); LG=[]
     for S_ in 'LR': hp,kn,ft=J('upperleg01.'+S_),J('lowerleg01.'+S_),J('foot.'+S_); LG+=[(hp,kn,.112,.076),(kn,ft,.074,.058)]
-    KS=skirt.solve(SX,240 if not near else 360,LG,mass=C.get('skirtmass',.42)); print(' skirt',round(time.time()-st),'s',flush=True)
+    if name in BRIDGE:      # long strides: the front of the skirt must not sag between the legs, where the next knee would catch it from behind
+        (h1,k1,*_),(h2,k2,*_)=LG[0],LG[2]; LG=[(k1,k2,.070,.070),((h1+k1)/2,(h2+k2)/2,.090,.090),(k1*.75+h1*.25,k2*.75+h2*.25,.078,.078)]+LG
+    KS=skirt.solve(SX,240 if not near else 360,LG,mass=C.get('skirtmass',.42),front=name in BRIDGE); print(' skirt',round(time.time()-st),'s',flush=True)
     if os.environ.get('SKIRT'): np.savez(T+'skirt.npz',s=KS,b=BX,Fs=np.array([list(p.vertices) for p in sk.data.polygons])); return
     if os.environ.get('TRY'): N=int(os.environ['TRY'])
     for f in range(1,N+1):

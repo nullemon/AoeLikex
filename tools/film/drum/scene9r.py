@@ -99,10 +99,10 @@ def camera(t):
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
     if k<2:
         w=1 if k==0 else -1; n,e,b_=LINES[k][0][:3]; c=e+w*(1.05 if k==0 else 1.40); a=np.array([*(U*(c-w*1.9*(1-q))+V*(-.66-.22*q*q)),.66+.12*q*q]); g=at(*LINES[k][0][:4],t); b=np.array([*(g*.8+(U*(e-w*2.4)+V*.75)*.2),1.16+.34*q*q*q]); return a,b,27.-2.*q*q
-    x=t*24-924; y=max(0.,x-33); G=8.15-.212*min(x,33)-.25*(1-math.exp(-y/1.2)); w=1.75+.90*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
+    x=t*24-924; y=max(0.,x-33); G=8.15-.212*min(x,33)-.25*(1-math.exp(-y/1.2)); w=2.25+.83*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
     lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
     return np.array([*(U*ME-V*D),.30])+g,np.array([*(U*ME),z])+g,l
-_LO=np.polyfit([9.1,4.05,2.8],[-1.34,-.10,.38],2)      # lower edge of the picture where the leaders are: feet to be seen until 950, then from the knee up
+_LO=np.polyfit([9.0,4.37,3.15],[-1.34,-.16,.35],2)      # lower edge of the picture where the leaders are: feet to be seen until 950, then from the knee up
 def report():
     L=men_()
     for n,s in L.items():
@@ -168,7 +168,7 @@ def bake():
     os.remove(FILE+'.part.npz'); np.savez_compressed(FILE,**z); print('written',FILE,os.path.getsize(FILE)//1024,'kB')
 def draw(todo,w,spp,d):
     """the pictures of ONE shot: only its men are built"""
-    import actor, shoot, dress9, time; k=shot(T_(todo[0])); X=LINES[k]; t0=time.time(); common.reset(); os.makedirs(d,exist_ok=True); blur=os.environ.get('BLUR','1')!='0'
+    import actor, shoot, dress9, time; M.SHUTTER=.20; actor.LONG=(*actor.LONG,*('r_'+n for n in RUN)); k=shot(T_(todo[0])); X=LINES[k]; t0=time.time(); common.reset(); os.makedirs(d,exist_ok=True); blur=os.environ.get('BLUR','1')!='0'
     path=[camera(T_(f))[0][:2] for f in range(SHOTS[k][0],SHOTS[k][1]+1,3)]; ahead=[camera(T_(f)) for f in range(SHOTS[k][0],SHOTS[k][1]+1,5)]
     dress9.CLEAR[:]=[(*p,.75) for p in path]+[(*(a+(b-a)/np.linalg.norm(b-a)*g)[:2],.30+.10*g) for a,b,l in ahead for g in (.8,1.4,2.1,3.)]
     if k==1: dress9.EXTRA[:]=[(1,27.,-3.5,1.1),(0,31.,5.5,1.15),(3,36.,-11.,1.2),(4,39.,12.,1.25),(2,24.5,10.5,1.),(5,44.,1.,1.3),(1,48.,-20.,1.4),(0,50.,20.,1.4)]
@@ -194,6 +194,17 @@ def draw(todo,w,spp,d):
             for L_,g in ((near,s.shield_at),(ww,s.spear)):
                 for o,m in L_: shoot.key(o,*[E@g(u+q)@m for q in (-h,0,h)],bl)
         ups.append(up)
+    for A_ in men:      # men at the back: a third of the hairs, the leaders half, each a little thicker (beards take much memory)
+        if k==2:
+            nh,th=(2,1.3) if A_ in (men[0],men[7]) else (3,1.65)
+            for o in A_.o.values():
+                try: me=o.data if o.type=='CURVES' else None
+                except ReferenceError: continue
+                if me is None or len(me.curves)<60: continue
+                me.remove_curves(indices=[i for i in range(len(me.curves)) if i%nh]); w_=me.attributes['radius'].data; q=np.zeros(len(w_),'f'); w_.foreach_get('value',q); w_.foreach_set('value',q*th)
+            for o in A_.o.values():      # down and single sewing threads: not to be seen from here
+                try: o.hide_render=o.hide_render or o.name.startswith(('down','cs_','ss_','hs','fs'))
+                except ReferenceError: pass
     for A_ in men:
         for o in A_.o.values():
             try: ms=list(o.modifiers)
@@ -201,13 +212,15 @@ def draw(todo,w,spp,d):
             for m in ms:
                 if m.type=='SUBSURF' and not (A_ is men[0] or (k==2 and A_ is men[7])): m.render_levels=0
     if k==2:      # the blow: sparks, a few chips of brass from the bosses, a little dust; they fly from the very place where the shields touch
-        spot=clash()['spot']; w0=_K['rider9']; spot=np.r_[spot[:3]]; sun=S.SUN; G1=M.HITS([(T_(HIT),spot,110),(T_(HIT)+.004,spot+[0,0,.05],45)],sun,S.CFG,True); G2=M.HITS([(T_(HIT),spot,26)],sun,S.CFG); G2.s[:]=np.random.default_rng(3).uniform(.0012,.0030,len(G2.s)); N=skin_NT('brasschips'); G2.ob.data.materials.clear(); G2.ob.data.materials.append(N); G3=M.HITS([(T_(HIT),spot,500)],sun,S.CFG); G3.s[:]=np.minimum(G3.s,.0012); ups+=[lambda t,bl,g=g: g.put(t,bl) for g in (G1,G2,G3)]
+        spot=clash()['spot']; w0=_K['rider9']; spot=np.r_[spot[:3]]; sun=S.SUN; G1=M.HITS([(T_(HIT),spot,230),(T_(HIT)+.006,spot+[0,0,.05],110)],sun,S.CFG,True); G1.s[:]*=1.9; G1.v[:]*=1.25; G2=M.HITS([(T_(HIT),spot,46)],sun,S.CFG); G2.s[:]=np.random.default_rng(3).uniform(.0020,.0052,len(G2.s)); N=skin_NT('brasschips'); G2.ob.data.materials.clear(); G2.ob.data.materials.append(N); G3=M.HITS([(T_(HIT),spot,500)],sun,S.CFG); G3.s[:]=np.minimum(G3.s,.0012); ups+=[lambda t,bl,g=g: g.put(t,bl) for g in (G1,G2,G3)]
+    import seat; seats={a:seat.Seat(a) for a in men}; ups=[(lambda t,bl,u=u,q=q,lag=x[3]: (u(t,bl),q.put(run(t)-lag,bl))) for u,q,x in zip(ups,seats.values(),X)]+ups[len(men):]
+    if k==2: unseen(ahead)
     c0=actor.Actor.cloth
     for a in men: a._full={o_[1]:M.full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
     def dressed(s,j,i,q):
         Y=c0(s,j,i,q); f=s.__dict__.get('_full',{}).get(j)
         if f is None: return Y
-        g=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),q); return f(np.asarray(Y,float),*s.rig.matrices(g[0]+s.shift,g[1])).astype('f')
+        g=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),q); m_=s.rig.matrices(g[0]+s.shift,g[1]); return seats[s].tubes(f(np.asarray(Y,float),*m_),*m_).astype('f')
     actor.Actor.cloth=dressed; bpy.ops.outliner.orphans_purge(do_recursive=True)
     sc=shoot.setup(w,spp,S.EXPO,blur=blur); sc.cycles.debug_use_compact_bvh=True; sc.render.motion_blur_shutter=M.SHUTTER; shoot.eyes(); M.sharper(shoot); cam=common.camera((0,0,1),(0,1,1),50,fstop=5.6,focus=(0,1,1)); print('built',round(time.time()-t0),'s',flush=True)
     for f in todo:
@@ -215,6 +228,15 @@ def draw(todo,w,spp,d):
         t1=time.time(); t=T_(f); o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
         for h in (-.25,0,.25): p,q,l=camera(min(max(t+h/24,T_(SHOTS[k][0])),T_(SHOTS[k][1]))); common.look(cam,tuple(p),tuple(q)); bpy.context.view_layer.update(); Ms.append(np.array(Matrix.LocRotScale(cam.location,cam.rotation_euler,None)))
         shoot.key(cam,*Ms,blur); p,q,l=camera(t); cam.data.lens=l; v=(q-p)/np.linalg.norm(q-p); g=np.r_[at(*X[0][:4],t),1.45]; cam.data.dof.focus_distance=float((g-p)@v); cam.data.dof.aperture_fstop=4. if k<2 else 5.6; sc.cycles.seed=f+500; sc.render.filepath=os.path.abspath(o)+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',f,'seconds',round(time.time()-t1),flush=True)
+def unseen(cams):
+    """stones, pebbles and leaves that no picture of this shot sees are taken away (memory)"""
+    import bmesh
+    for o in list(bpy.data.objects):
+        if o.type!='MESH' or o.name.split('.')[0] not in ('rubble','chunks','pebbles','vine') or o.data.users>1: continue
+        me=o.data; X=np.zeros(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',X); Mw=np.array(o.matrix_world); X=X.reshape(-1,3)@Mw[:3,:3].T+Mw[:3,3]; see=np.zeros(len(X),bool)
+        for a,b,l in cams: w=(b-a)/np.linalg.norm(b-a); s_=np.cross(w,[0,0,1.]); s_/=np.linalg.norm(s_); u=np.cross(s_,w); d=X-a; z=d@w; see|=(z>.05)&(np.abs(d@s_)<z*18/l*1.12+.3)&(np.abs(d@u)<z*10.2/l*1.15+.3)
+        if see.all(): continue
+        bm=bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[v for v,q in zip(bm.verts,see) if not q],context='VERTS'); bm.to_mesh(me); bm.free(); print('unseen:',o.name,len(X),'->',len(me.vertices),flush=True)
 def skin_NT(name):
     from skin import NT; N=NT(bpy.data.materials.new(name)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.80,.52,.16),'Metallic':1.,'Roughness':.28})); return N.m
 def redye(A_,dye):
@@ -231,7 +253,7 @@ if __name__=='__main__':
     elif k=='near': near()
     elif k=='grey': grey(sys.argv[2],*(int(x) for x in sys.argv[3:]))
     elif k=='cast':      # the files are called act_r_<name>, so they cannot be mixed up with those of scene 9 and 9m
-        import cast
+        import cast; cast.BRIDGE=('r_rider9',)
         for n in sys.argv[2:] or list(RUN):
             people.MEN['r_'+n]=people.MEN[n]
             if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,people.MEN[n],men_()[n].motion,T_(F0 if n[0]!='E' else G0),T_(F1),near=n in ('rider9','A1','E1','E5'))
