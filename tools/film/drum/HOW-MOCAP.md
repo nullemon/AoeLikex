@@ -29,7 +29,7 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 | 09_01, 35_17, 35_22 | run; run/jog | running through the gap, running away |
 | 16_57, 16_08 | run/jog, sudden stop | braking into the shields |
 
-## scene 9m: NOT released yet (four mends in work: blade, legs, collar, eyes)
+## scene 9m: REPLACED by scene 9r (the owner wants no fight, 1 January 2027); kept, nothing deleted. Its key frames are one step older than its script: bake before any use
 Clothes need their OWN empty folder (the files have the same names as those of scene 9). No recording is needed. PowerShell, one after the other, one Blender at a time:
 
     cd tools/film/drum

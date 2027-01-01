@@ -147,6 +147,7 @@ class Way:
     def cr(s,t): return s.f.stand-s.f.val_z(t)
     def base(s,t): return np.array([*s.path(t),s.f.val('yaw',t)])
 class Fighter(soldier.Soldier):
+    keyed=False      # True: the sword is carried by the keys hand and wood, as a spear is
     """shield, turn, hand, way: keys as in Soldier, but seen from the CHEST (x to his left, -y before him, z above the ground when he stands upright), so they go with every turn and bend of the recorded trunk; free: how much of the recorded arm is added (shield arm, weapon arm). sword: 'rec' = the sword hand is the recorded hand. touch(t,P) may correct the sword."""
     def __init__(s,name,parts,way,face,look,shield=[(0,.16,-.34,1.18)],turn=[(0,.15,-1,.05)],hand=[(0,-.36,-.10,1.16)],wood=[(0,-.05,-.26,1)],free=(.35,.35),drop=None,fall=(1.,0.),throw=(0.,0.),sword=False,t0=35.1,t1=40.7,face_=None,gaze=.8,shield_lag=.10,tilt=[(0,0)],lower=[(0,0)],palm=(.87,-.50,0),elbow=(-.60,.80,-.40),late=(0.,.05,.11),soft=.34,tip=[(0,0,0)]):
         v=mh.shape(**people.MEN[name]['shape']); L=body.landmarks(v); s.name=name; r=s.rig=move.Rig(v); r.eye=(L['leye']+L['reye'])/2; s.ft=Foot(r); s.stand=r.H[r.i['upperleg01.L']][2]; s.sc=Score(parts,way,face,s.ft.leg,t0,t1,soft,late); s.sc.lock(r,s.ft); s.walk=Way(s); s.t0=t0; s.sh,s.tn,s.ha,s.wa,s.ti,s.lo,s.tp=(Keys(k) for k in (shield,turn,hand,wood,tilt,lower,tip)); s.look=look; s.drop=drop; s.fall=np.array([*fall,0.])/np.hypot(*fall); s.throw=np.array([*throw,0.]); s.sword=sword; s.palm=palm; s.elb=elbow; s.lag=shield_lag; s.mimic=face_ or (lambda t:{}); s.miss=[]; s.k=r.eye[2]/1.66; s.fr=free; s.gaze=gaze; s._w=s._f=None; s.kick=[]; s._c={}; s.mend=None; s._as=None; s.open=1.
@@ -197,7 +198,7 @@ class Fighter(soldier.Soldier):
         return P,yaw,C,M,m1
     def _arms(s,t):
         P,yaw,C,M,m1=s.guard(t)
-        if s.sword=='rec' or s.sword is True:
+        if (s.sword=='rec' or s.sword is True) and not s.keyed:
             w,d,n,el=s.recorded(P,yaw,t,1); tp=s.tp(t); ax=np.cross(d,n); d=np.array(Quaternion(Vector(n),math.radians(tp[0]))@Vector(d)); g,W,m2=s.swing(P,w,d,n,el,M,t)
         else:
             g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); m2=move.fist(P,'R',g,tuple(d),tuple(turned(qz(yaw),s.palm)),tuple(turned(qz(yaw),s.elb))); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
