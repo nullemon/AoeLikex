@@ -32,9 +32,10 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 ## Takes used in scene 9r
 Runs of subjects 09 (run) and 16 (run/jog, the two fastest: 16_45, 16_46), strides made 13 percent longer and feet lifted higher (`+`), some with left and right exchanged (`m`). The list of every man stands in `RUN` in scene9r.py; they run at 4 to 6 metres a second, each with his own takes, pace and start.
 
-## scene 9r: WAIT, do not draw now (nothing is released; commit 37dd129a is withdrawn)
-**The owner decided (23:35 UTC, to the worker directly): show the clip first.** So nothing is released on the worker's own judgement; WAIT stays until the clip docs/trailers/drum/scene9r-clip.mp4 in the new staging has been shown and has got a yes. This replaces the main thread's earlier "release at once". The proof of the weapon hands is clean (600 arms, 0 failures).
-Only the run, cut back and forth between the two sides; nobody meets. Pictures 860..959, 24 a second; file number = picture + 1000.
+## scene 9r: REMOVED FROM THE FILM by the owner (1 January 2027, 23:45 UTC). DO NOT DRAW
+The owner's own words, to the worker directly, with pictures 880 and 905 of the new staging: "just remove this part", and then "the clashing one thats it". So this one scene (pictures 860 to 959, the two sides charging at each other) is out, and only this one; the rest of the film stays as it is. Nothing was released, nothing of it was drawn for the film, all work on it is stopped.
+**For the main thread:** 100 pictures (4.17 seconds) fall out between picture 859 and picture 960. The cut and the sound must be closed there (`charge_roll.py` is the drum roll of exactly these pictures). The worker has not touched the cut, the sound or any other scene.
+Nothing was deleted: scripts, key frames and stills stay in the repository, unused. Everything below describes the scene as it was.
 
 | shot | pictures | what |
 |---|---|---|
