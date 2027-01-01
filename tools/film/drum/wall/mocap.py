@@ -205,7 +205,7 @@ class Fighter(soldier.Soldier):
         else:
             g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); pm,eb=turned(qz(yaw),s.palm),turned(qz(yaw),s.elb); e_=s.easy(t,'R') if s.natural else (0.,0.); pm,eb=(about(pm-d*(pm@d),d,e_[1]),about(eb,g-np.array(P.head('upperarm01.R')),e_[0])) if s.natural else (pm,eb); m2=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb)); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
         s.miss.append((m1,m2)); return P,yaw,M,W
-    natural=False; _try=None; seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
+    natural=False; _try=None; held=None; seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
     def easy(s,t,S):
         """(turn of the elbow about the line shoulder to hand, turn of the fist about the wood), in degrees: so chosen that the forearm is turned little and the wrist nearly straight; one calm curve over time"""
         if s._try is not None and S in s._try: return s._try[S]
