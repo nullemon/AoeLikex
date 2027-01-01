@@ -48,9 +48,9 @@ def look_():
         return lambda t: np.array([*L[n].walk.path(t),1.50-.8*max(0,L[n].walk.cr(t))+dz])
     to=lambda f,g,t0,d=.45: (lambda t: f(t)*(1-ease((t-t0)/d))+g(t)*ease((t-t0)/d)); far=lambda a,b,z=1.45: (lambda t: pt(a,b,z))
     fight=lambda t: ease((t-35.6)/.4); bl=lambda t,*c: sum(.9*math.exp(-((t-x)/.045)**2) for x in c)
-    def grim(c,hit=()): return lambda t: dict(frown=.7+1.5*fight(t),slit=.28+.30*fight(t)+.5*bl(t,*hit),nose=.85*fight(t),press=.25+.75*fight(t),down=.25+.85*fight(t),blink=min(.9,bl(t,*c)),teeth=.35*bl(t-.05,*hit))
+    def grim(c,hit=()): return lambda t: dict(frown=.7+1.5*fight(t),slit=.22+.06*fight(t)+.5*bl(t,*hit),nose=.85*fight(t),press=.25+.75*fight(t),down=.25+.85*fight(t),blink=min(.9,bl(t,*c)),teeth=.35*bl(t-.05,*hit))
     def fear(d,c): return lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.1,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=min(.9,bl(t,c)))
-    return dict(rider9=(hd('E1'),grim((36.3,38.55),(37.0,37.82))),A1=(to(hd('E5'),hd('E1'),38.0),grim((36.6,38.9))),A2=(to(hd('E2'),far(9,1.2),39.3),grim((37.9,),(37.25,))),A3=(hd('E3'),grim((36.1,38.3),(37.45,))),E1=(hd('rider9'),fear(37.75,39.1)),E2=(to(hd('A2'),far(15,1.4),38.10),fear(38.0,37.7)),E3=(hd('A3'),fear(37.6,38.4)),E4=(to(hd('E2'),far(15,2.4),38.42),fear(38.4,37.2)),E5=(to(hd('rider9'),far(18,-2.),37.68),fear(37.4,36.6)))
+    return dict(rider9=(hd('E1',.05),grim((36.3,38.55),(37.0,37.82))),A1=(to(hd('E5'),hd('E1'),38.0),grim((36.6,38.9))),A2=(to(hd('E2'),far(9,1.2),39.3),grim((37.9,),(37.25,))),A3=(hd('E3'),grim((36.1,38.3),(37.45,))),E1=(hd('rider9'),fear(37.75,39.1)),E2=(to(hd('A2'),far(15,1.4),38.10),fear(38.0,37.7)),E3=(hd('A3'),fear(37.6,38.4)),E4=(to(hd('E2'),far(15,2.4),38.42),fear(38.4,37.2)),E5=(to(hd('rider9'),far(18,-2.),37.68),fear(37.4,36.6)))
 _cam=S.camera
 def camera(t):
     """that of scene 9; while the other stumbles back it draws off a little and goes with them to the right"""
@@ -68,7 +68,7 @@ def blade():
     from skin import NT; W=next(o for o in bpy.data.objects if o.name.split('.')[0]=='swblade'); N=NT(bpy.data.materials.new('polished')); P=N.add('ShaderNodeTexCoord').outputs[3]; L=N.noise(N.scale(P,(1,.05,1)),700,3); g=N.add('ShaderNodeNewGeometry').outputs; e=N.rng(g[7],.505,.55); c=N.mix(e,(.62,.63,.65),(.92,.91,.88)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':.86,'Roughness':N.math('ADD',.20,N.math('MULTIPLY',L,.14)),'Specular IOR Level':.6})); W.data=W.data.copy(); W.data.materials.clear(); W.data.materials.append(N.m)
     col=bpy.data.collections.new('onlyblade'); col.objects.link(W)
     for p,power in (((-3.2,-1.2,4.6),170),((1.6,-5.2,3.4),90)): a=common.light('AREA',power,(1,.93,.80),p,(0.,-.2,1.6),2.6); a.light_linking.receiver_collection=col; a.visible_camera=False
-SHUTTER=.28; SMEAR=.07      # the eye is open a good quarter of a picture; a sword's tip may travel 7 cm in that time, twice its breadth
+SHUTTER=.28; SMEAR=.026      # the eye is open a good quarter of a picture; a sword's tip smears by less than its own breadth, so the steel and its edge are always seen
 def sharper(shoot):
     key0=shoot.key
     def key(o,M0,M1,M2,blur):
@@ -78,6 +78,13 @@ def sharper(shoot):
             M0,M2=near(M0),near(M2)
         key0(o,M0,M1,M2,blur)
     shoot.key=key
+def full(s,o,j,keep=.28):
+    """trousers keep the fullness of the leg: the simulated cloth fell flat on some legs (5 cm instead of 12). They go with the leg as they were dressed on it, folds and all; of the simulated movement a part is kept"""
+    import cloth; from scipy.spatial import cKDTree; R0=cloth.coords(o).astype(float); v=s.rig.v[:13380]; d,ix=cKDTree(v).query(R0,k=6); w=1/(d+.004)**2; w/=w.sum(1)[:,None]; W=np.zeros((len(R0),len(s.rig.names)),'f'); r=np.arange(len(R0))
+    for a in range(6):
+        for b in range(s.rig.idx.shape[1]): np.add.at(W,(r,s.rig.idx[ix[:,a],b]),w[:,a]*s.rig.w[ix[:,a],b])
+    idx=np.argsort(-W,1)[:,:6]; ww=np.take_along_axis(W,idx,1); ww/=ww.sum(1)[:,None]
+    return lambda X,G,T: s.rig.skin(R0,G,T,idx,ww)*(1-keep)+X*keep
 _build=S.build
 def build(strands=1.):
     """as scene 9, but lighter: the men far behind without the fine cut of cloth and skin (3 GB less); before each picture the memory of the last one is handed back"""
@@ -96,6 +103,13 @@ def build(strands=1.):
             except ReferenceError: continue
             for m in ms:
                 if m.type=='SUBSURF': m.render_levels=0
+    c0=actor.Actor.cloth
+    def dressed(s,j,i,k):
+        X=c0(s,j,i,k); f=s.__dict__.setdefault('_full',{o_[1]:full(s,*o_) for o_ in s.cl if o_[0].name.split('.')[0]=='fin_trousers'}).get(j)
+        if f is None: return X
+        q=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),k); return f(np.asarray(X,float),*s.rig.matrices(q[0]+s.shift,q[1])).astype('f')
+    actor.Actor.cloth=dressed
+    for a in men: a._full={o_[1]:full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
     def up_(t,blur):
         bpy.context.scene.cycles.debug_use_compact_bvh=True; bpy.context.scene.render.motion_blur_shutter=SHUTTER      # half a GB less, the same picture
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
