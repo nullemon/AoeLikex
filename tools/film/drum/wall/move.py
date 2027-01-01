@@ -178,10 +178,10 @@ def reach(P,S,g,most=20.):
 def fist(P,S,g,s,n,el):
     """hand S closed round the wood at g that points along s; n: way the palm looks; el: way the elbow goes, seen from the shoulder"""
     P.free(S); h=np.array(P.head('upperarm01.'+S)); m=truefist(P,S,g,s,n,tuple(h+np.asarray(el,float)*3))[3]; return m
-def shield(P,c,nz,el,up=None):
+def shield(P,c,nz,el,up=None,n=6):
     """left arm through the straps of the shield (kit.shield: outward +Z, bar at y .188): c its middle, nz the way it looks. Gives its 4x4"""
     nz=np.asarray(nz,float)/np.linalg.norm(nz); Y=np.array(up if up is not None else [0,0,1.]); reach(P,'L',np.asarray(c,float)-nz*.07); keep=P.save()
-    for i in range(6):
+    for i in range(n):
         Y=Y-nz*(Y@nz); Y/=np.linalg.norm(Y); X=np.cross(Y,nz); R=np.stack([X,Y,nz],1); P.load(keep); g=c+R@np.array([0,.188,-.070]); m=fist(P,'L',g,tuple(X),tuple(-nz),el); f=np.array(P.head('wrist.L')-P.head('lowerarm01.L')); Y=.5*Y+.5*f/np.linalg.norm(f)
     M=np.eye(4); M[:3,:3]=R; M[:3,3]=c; return M,m
 def swing(P,S,now,amp=1.,bend=70,out=.06):

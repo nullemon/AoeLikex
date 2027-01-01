@@ -147,6 +147,7 @@ class Way:
     def cr(s,t): return s.f.stand-s.f.val_z(t)
     def base(s,t): return np.array([*s.path(t),s.f.val('yaw',t)])
 class Fighter(soldier.Soldier):
+    warp=None; meet=None      # warp(t): the body's own time (a man who is stopped); meet(t,centre,normal): leads the shield to a place
     keyed=False      # True: the sword is carried by the keys hand and wood, as a spear is
     """shield, turn, hand, way: keys as in Soldier, but seen from the CHEST (x to his left, -y before him, z above the ground when he stands upright), so they go with every turn and bend of the recorded trunk; free: how much of the recorded arm is added (shield arm, weapon arm). sword: 'rec' = the sword hand is the recorded hand. touch(t,P) may correct the sword."""
     def __init__(s,name,parts,way,face,look,shield=[(0,.16,-.34,1.18)],turn=[(0,.15,-1,.05)],hand=[(0,-.36,-.10,1.16)],wood=[(0,-.05,-.26,1)],free=(.35,.35),drop=None,fall=(1.,0.),throw=(0.,0.),sword=False,t0=35.1,t1=40.7,face_=None,gaze=.8,shield_lag=.10,tilt=[(0,0)],lower=[(0,0)],palm=(.87,-.50,0),elbow=(-.60,.80,-.40),late=(0.,.05,.11),soft=.34,tip=[(0,0,0)]):
@@ -155,7 +156,7 @@ class Fighter(soldier.Soldier):
         w=np.zeros(len(s.sc.T))      # where the take is true sword play the blade is the recorded one, elsewhere it follows the keys 'wood'
         for j,q in enumerate(parts): k=ease((s.sc.T-q[0]-late[2])/(q[5] if len(q)>5 else soft)) if j else 1.; w=w*(1-k)+k*(q[1].startswith('02_'))
         s.true=w
-    def x(s,t): x=np.clip((t-s.t0)*FPS,0,len(s.sc.T)-1.001); i=int(x); return i,x-i
+    def x(s,t): x=np.clip(((s.warp(t) if s.warp else t)-s.t0)*FPS,0,len(s.sc.T)-1.001); i=int(x); return i,x-i
     def val(s,k,t,q=False): a=s.sc.c[k] if isinstance(k,str) else k; i,f=s.x(t); r=a[i]*(1-f)+a[i+1]*f; return r/np.linalg.norm(r,axis=-1,keepdims=True) if q else r
     def val_z(s,t): return float(s.val(s.sc.z,t))
     def _body(s,t):
@@ -190,9 +191,10 @@ class Fighter(soldier.Soldier):
         P,yaw,s._s1=s._body(t); C=s.chest(P,yaw,t); q=C[1]; rl=turned(qz(yaw),s.rec(t,0))*s.al*s.fr[0]; c=s.put(C,s.sh(t))+rl; nz=turned(q,s.tn(t)); nz/=np.linalg.norm(nz)
         if s.sword: c,nz=s.aside(C,c,nz,t)
         for tk,d,dur in s.kick: u=(t-tk)/dur; c=c+np.asarray(d)*(0 if u<0 else ease(u/.22)*math.exp(-2.6*max(0,u-.22))); nz=nz+np.asarray(d)*.9*(0 if u<0 else ease(u/.22)*math.exp(-4*max(0,u-.22))); nz/=np.linalg.norm(nz)
-        keep=P.save(); k=turned(q,[.75,.55,-.9]),turned(q,[-.75,0,.45])
+        if s.meet: c,nz=s.meet(t,c,nz)
+        keep=P.save(); k=turned(q,[.75,.55,-.9]),turned(q,[-.75,0,.45]); stop=s.held(t) if s.meet else None      # held(t): the way up of a shield that is stopped
         for _ in range(3):      # farther than his arm the shield cannot go
-            P.load(keep); M,m1=move.shield(P,c,nz,tuple(k[0]),up=k[1])
+            P.load(keep); M,m1=move.shield(P,c,nz,tuple(k[0]),up=k[1] if stop is None else stop,n=6 if stop is None else 1)
             if m1<.003: break
             h=np.array(P.head('upperarm01.L'))-c; c=c+h/np.linalg.norm(h)*(m1*1.25+.004)
         return P,yaw,C,M,m1
