@@ -33,8 +33,8 @@ def who(n):
 ME=5.0      # where the lines meet in shot B, along U (ours have the gap behind them)
 # who is where at the last picture of each shot (along U, along V); lag and another coat for a man who appears a second time
 RED,OCH,PAL,BLU,GRY=(.33,.05,.03),(.42,.24,.07),(.55,.48,.38),(.05,.09,.20),(.10,.12,.15)
-A=[('rider9',.05,-.35,0.,None),('A1',-.25,1.45,0.,None),('A2',.10,-1.30,0.,None),('A3',-.20,.55,0.,None),('A4',-.05,-2.20,0.,None),('A3',-.15,2.35,9/24,OCH),('A4',-.95,1.00,7/24,PAL),('A2',-1.05,-.80,8/24,PAL),('A1',-1.15,-2.65,11/24,OCH)]
-B=[('E1',7.2,.30,0.,None),('E5',7.45,-1.45,0.,None),('E2',7.5,1.25,0.,None),('E3',7.35,-.55,0.,None),('E4',7.25,2.15,0.,None),('E3',7.4,-2.35,6/24,BLU),('E4',8.25,.80,10/24,GRY),('E5',8.35,-.95,8/24,GRY),('E2',8.45,2.65,7/24,BLU)]
+A=[('rider9',.05,-.35,6/24,None),('A1',-.25,1.45,11/24,None),('A2',.10,-1.30,11/24,None),('A3',-.20,.55,6/24,None),('A4',-.05,-2.02,1/24,None),('A3',-.15,2.35,2/24,OCH),('A4',-.95,1.00,10/24,PAL),('A2',-1.05,-.80,2/24,PAL),('A1',-1.15,-2.65,1/24,OCH)]
+B=[('E1',7.2,.30,2/24,None),('E5',7.45,-1.45,1/24,None),('E2',7.5,1.25,5/24,None),('E3',7.35,-.55,9/24,None),('E4',7.25,1.98,1/24,None),('E3',7.4,-2.35,5/24,BLU),('E4',8.25,.80,6/24,GRY),('E5',8.35,-.95,5/24,GRY),('E2',8.45,2.65,1/24,BLU)]
 # shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
 C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-2.35,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A4',ME-2.9,2.5,0.,None),('A4',ME-1.65,4.7,9/24,OCH),('A3',ME-3.7,1.3,11/24,PAL),
    ('E1',ME+1.075,0.,0.,None),('E5',ME+2.35,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.0,2.7,0.,None),('E4',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.4,6/24,GRY)]
@@ -53,8 +53,8 @@ def chain(t,end,names,sp,late):
 LEAN=dict(rider9=24,A1=26,A2=21,A3=28,A4=25,E1=18,E2=22,E3=17,E4=21,E5=24)      # degrees the trunk is bent forward beyond the recording, each man another
 LOW=dict(rider9=.10,A1=.12,A2=.08,A3=.13,A4=.10,E1=.09,E2=.12,E3=.11,E4=.08,E5=.13)      # how much lower the hips are
 # every weapon arm another: fist seen from the breast, way of the blade, where the search for elbow and fist begins
-POSE=dict(rider9=((-.43,.14,1.80),(.15,-.50,1),(109.,-140.)),A3=((-.34,-.36,1.38),(0.,.05,1),(80.,-15.)),A4=((-.32,0.,1.51),(.20,1.25,1),(68.,-38.)),A2=((-.38,-.13,.95),(.45,-5.2,1),(40.,-24.)),
-    E1=((-.30,-.33,1.39),(.05,0.,1),(82.,-16.)),E3=((-.46,.14,1.84),(.15,-.50,1),(108.,-144.)),E4=((-.33,-.02,1.47),(.20,1.15,1),(70.,-41.)),E5=((-.37,-.29,1.27),(-.22,-.12,1),(80.,-16.)),
+POSE=dict(rider9=((-0.5,0.04,1.84),(0.29,-0.78,1),(108.0,-128.0)),A3=((-0.51,-0.27,1.42),(0.19,0.1,1),(78.0,-37.0)),A4=((-0.36,-0.08,1.52),(0.15,1.44,1),(61.0,-21.0)),A2=((-.38,-.13,.95),(.45,-5.2,1),(40.,-24.)),
+    E1=((-.30,-.33,1.39),(.05,0.,1),(82.,-16.)),E3=((-0.48,0.06,1.89),(0.28,-0.79,1),(103.0,-137.0)),E4=((-0.41,-0.08,1.46),(0.26,0.82,1),(64.0,-35.0)),E5=((-0.39,-0.29,1.31),(0.13,-0.4,1),(86.0,-38.0)),
     A1=((-.25,-.06,1.00),(-.34,-1,.07),(-39.,20.)),E2=((-.25,-.06,.96),(.30,-1,.07),(-39.,20.)))
 SHZ=dict(rider9=1.16,A1=1.06,A2=1.24,A3=1.02,A4=1.18,E1=1.10,E2=1.20,E3=1.04,E4=1.24,E5=1.08)      # the shields before the breast, each at another height
 WINDOW=tuple(float(x) for x in os.environ['WINDOW'].split(',')) if os.environ.get('WINDOW') else None      # only these pictures (for stills)
@@ -125,9 +125,9 @@ def gap_():
 def camera(t):
     """A and B: low before the line, drawing back slower than it comes; C: low in the grass at the side, long lens, pushing in while the gap closes"""
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
-    w=1 if k%2==0 else -1; f=t*24; X=LINES[k][:6]; m=float(np.mean([at(*x[:4],t)@U for x in X])); d0,d1=((4.5,3.35),(4.5,3.35),(3.9,2.9),(3.9,2.0))[k]; d=d0+(d1-d0)*q
+    w=1 if k%2==0 else -1; f=t*24; X=LINES[k][:6]; m=float(np.mean([at(*x[:4],t)@U for x in X])); d0,d1=((4.6,3.65),(4.6,3.65),(4.0,3.2),(4.0,2.75))[k]; d=d0+(d1-d0)*q
     sh=lambda p,s_: s_*(math.sin(f*.83+p)+.6*math.sin(f*1.57+p*2.3)+.35*math.sin(f*2.9+p*.7))      # carried by hand, going slowly back before the line
-    return np.array([*(U*(m+w*d)+V*.05),.50])+[sh(1,.005),sh(2,.005),sh(3,.007)],np.array([*(U*m),.97])+[sh(4,.008),sh(5,.008),sh(6,.011)],27.
+    return np.array([*(U*(m+w*d)+V*.05),.50])+[sh(1,.005),sh(2,.005),sh(3,.007)],np.array([*(U*m),.97+(.10*q if k==3 else 0.)])+[sh(4,.008),sh(5,.008),sh(6,.011)],27.
     x=t*24-924; y=max(0.,x-33); g0,g1=gap_(); G=g0+(g1-g0)*min(x,33)/33-.20*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
     lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
     return np.array([*(U*ME-V*D),.30])+g,np.array([*(U*ME),z])+g,l
