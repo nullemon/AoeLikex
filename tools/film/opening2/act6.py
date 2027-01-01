@@ -25,6 +25,7 @@ def teeth():
     m = bpy.data.materials.new('teeth'); m.use_nodes = True; n = m.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value = (.36, .30, .21, 1); n.inputs['Roughness'].default_value = .28; n.inputs['Subsurface Weight'].default_value = .15; n.inputs['Subsurface Scale'].default_value = .002
     for nm in ('upper', 'lower'):
         q = [x for x, g in zip(F, G) if g == 'helper-%s-teeth' % nm]; i = sorted({k for x in q for k in x}); at = {k: j for j, k in enumerate(i)}; P = (v[i] + [0, 0, -.0008 if nm == 'lower' else -.0008]) @ M[:3, :3].T + M[:3, 3]; me = bpy.data.meshes.new('eye_teeth'); me.from_pydata(P.tolist(), [], [[at[k] for k in x] for x in q]); me.materials.append(m); me.shade_smooth(); bpy.context.scene.collection.objects.link(bpy.data.objects.new('eye_teeth_' + nm, me)); print('teeth', nm, len(i), P.mean(0).round(3), flush=True)
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith(('baldric', 'Sphere', 'hem', 'hs'))]      # no strap across his chest: bent forward it stood off like a stick; no sewn hem: the flying cloth came through it
     for o in bpy.data.objects:      # the hairs of the brows go with the skin under them, a little farther
         if o.type == 'CURVES' and o.name.startswith('brow'):
             A = o.data.attributes['position'].data; q = np.zeros(len(A) * 3, 'f'); A.foreach_get('vector', q); W = M @ np.eye(4); W = np.linalg.inv(M) @ np.array(o.matrix_world); P = q.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]
