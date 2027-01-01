@@ -6,12 +6,12 @@
 
 ## Going on now in this thread
 - **The owner on the stills of the new clouds: "yes they good".** They go into the whole flight, with finer heads and a smaller left cloud as the main thread asked.
-- **Better clouds for the gate**: one sky for the whole flight, great heads lit from the left like the houses, flat bottoms, more blue. Only the sky in the finished pictures is exchanged (`join/newsky.py`); in two trial pictures the edges at roofs, palms, birds and towers are clean. **Stills to look at, old above new: `clouds-0-doors-2.45s.jpg`, `clouds-1-street-3.25s.jpg`, `clouds-2-climb-5.6s.jpg`, `clouds-3-palace-7.5s.jpg`.** The masks for the whole flight are being drawn (about an hour); then all pictures, looked at in motion, and only then into `intro-new.mp4`.
-- **`intro-new.mp4`, third version:** new gate without the flash at 2.6 s, storm flag, **new gallop (17.25 to 21.25 s, all 96 pictures)**, new war elephant (21.25 to 25.25 s). **Still old in it:** only the festive elephant (7.25 to 11.25 s). The clouds of the gate are the present ones. `tools/film/citygate/join/build.py` puts in each scene when it is whole.
+- **Better clouds: done.** `gate-whole-clouds.mp4`, all 204 pictures, one sky for the whole flight; only the sky is exchanged (`tools/film/citygate/join/newsky.py`, sky `heaven_day.exr`). Checked: edges enlarged at doors, leaves, flags, roofs, birds, towers; no flash; restlessness at the edges 39.9 against 37.3 before, in the places looked at because white clouds stand out more; smoke lies as a veil over the new sky.
+- **`intro-new.mp4`, fourth version:** gate with the better clouds, storm flag, new gallop, new war elephant. **Still old in it:** only the festive elephant (7.25 to 11.25 s). `tools/film/citygate/join/build.py` puts it in when it is whole.
 - **Checked:** 937 pictures, same sound track bit for bit, no step in light at a melt; the new check `join/odd.py` takes the movement out and then looks for light that flashes in one picture. It finds the old flash at picture 63, and in this version only running legs, fluttering cloth and lightning.
 - **From the main thread:** nothing else of the intro is changing; still to come is the festive elephant.
 
-**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 56 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
+**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 54 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
 
 ## What is new
 1. **The gate, 0 to 8.5 s: drawn wholly anew, 204 pictures.** Paved street, grass and trees, great clouds under a blue sky, real fire in the bowls, far hills. No burnt-out white, no line, no people (the owner's wish). Old beside new: `gate-2.45s.jpg`, `gate-4.5s.jpg`, `gate-7.0s.jpg`; new alone: `gate-*-new.jpg`.
@@ -26,11 +26,9 @@
 - `check_film.py`: loudness -15.5 LUFS, no silence, no jump of sound. All 8 sheets were looked at.
 
 ## Still weak, honestly
-- I saw the film as single pictures and as measured steps from picture to picture, never running. Please watch it once as a film, above all the clouds at 5 to 6.5 s: there the sky of the street melts into the sky of the climb.
-- About 5.0 to 5.6 s the foot of the clouds shows faint upright streaks.
-- At the end of the climb the great cloud at the left is large and a little grey, and enlarged one still finds a faint edge where the land ends.
+- I saw the film as single pictures and as measured steps from picture to picture, never running. Please watch it once as a film.
 - From 5.5 s the town lies rather dark under its brown roofs.
-- The film is larger than the old one (56 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
+- The film is larger than the old one (54 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
 - Not touched, as in the old film: black from 28.7 to 30.4 s.
 
 ## Scripts
