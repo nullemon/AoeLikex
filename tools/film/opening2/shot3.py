@@ -12,7 +12,7 @@ earth.TREES['mango']['young'] = (.085, .105, .026)      # its young copper leave
 HILL = None
 def hill():
     global HILL
-    if HILL is None: HILL = fort.Fort(AT, E('YAW', 200.), 1.15, LOW)
+    if HILL is None: fort.GROVES = [g for g in fort.GROVES if g[:2] not in ((-150, -232), (-112, -214))]; HILL = fort.Fort(AT, E('YAW', 200.), 1.15, LOW); HILL.lake = True      # those two groves stand where our lake lies
     return HILL
 def road(x, y):
     """the way from where we stand to the lowest gate, in soft bends"""

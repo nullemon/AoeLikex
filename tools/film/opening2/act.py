@@ -25,8 +25,8 @@ def men_():
         for n, f in (('spine05', .22), ('spine04', .22), ('spine03', .22), ('spine02', .20), ('spine01', .14)): P.axis(n, X, (-7 + 28 * b + .7 * br) * f); P.axis(n, Z, (-15 + 41 * b) * f); P.axis(n, Y, (6 - 9 * b) * f)
         for n, f in (('neck01', .25), ('neck02', .25), ('head', .5)): P.axis(n, X, (3 - 21 * b - .4 * br) * f); P.axis(n, Z, (-6 - 24 * b + 1.2 * math.sin(.8 * t)) * f); P.axis(n, Y, 3 * b * f)
         P.axis('clavicle.R', Y, 5 + 22 * up); P.axis('shoulder01.R', Y, 14 * up); P.axis('clavicle.R', Z, 13 * b); cmd1.pose.up(); s = P.head('upperarm01.R'); a = 96 - 99 * q; d = Vector((-.22 * up - .05, -math.cos(R(a)), math.sin(R(a)))).normalized(); r = .520 + .020 * (1 - up); w = s + d * r
-        pn = Vector((math.cos(R(cmd1.PALM)) * up + .10 * (1 - up), -math.sin(R(cmd1.PALM)) * up, -.99 * (1 - up) - .10)).normalized(); miss = P.limb('upperarm01.R', 'lowerarm01.R', 'wrist.R', w, s + d * .3 + Vector((-.6, .25, -.35))); P.hand('R', d + Vector((.03, 0, .13 * (1 - up))), pn)
-        for f, c in ((2, (1, 3, 2)), (3, (2, 4, 2)), (4, (4, 6, 3)), (5, (7, 9, 5))): P.curl('R', f, c, {2: -5, 3: -1, 4: 2, 5: 6}[f])
+        pn = Vector((math.cos(R(cmd1.PALM)) * up + .78 * (1 - up), -math.sin(R(cmd1.PALM)) * up, -.62 * (1 - up) - .10)).normalized(); miss = P.limb('upperarm01.R', 'lowerarm01.R', 'wrist.R', w, s + d * .3 + Vector((-.6, .25, -.35))); P.hand('R', d + Vector((.02, 0, .10 * (1 - up))), pn)
+        for f, c in ((2, (-7, -11, -8)), (3, (-5, -11, -8)), (4, (-5, -10, -8)), (5, (-4, -9, -7))): P.curl('R', f, c, {2: 1, 3: 0, 4: 0, 5: -2}[f])
         M = P.head('spine05'); t_ = Vector((.235, -.115, 1.025)); P.limb('upperarm01.L', 'lowerarm01.L', 'wrist.L', t_ + Vector((.012, .03, .0)) * b, (.75, .75, 1.15)); P.hand('L', (-.55, -.45, -.60), (-.35, .85, -.2)); [P.curl('L', f, (34, 40, 22)) for f in (2, 3, 4, 5)]; cmd1.pose.up(); return miss
     cmd1.take = take; return cmd1, hero
 def herald():
@@ -45,10 +45,10 @@ if __name__ == '__main__':
         import bpy; from PIL import Image; c, h = men_(); import common, mh, body, pose; common.reset(); v = mh.shape(**c.men.MEN['cmd4']['shape']); bo, L = body.make(v, common.plain('clay', (.45, .3, .22))); arm, W = body.armature(v); body.bind(bo, arm, W); P = pose.Poser(arm); common.testlight(); T = [int(x) for x in sys.argv[3:]]; A = Image.new('RGB', (420 * len(T), 1040))
         for i, n in enumerate(T):
             c.take(P, L, n / 24)
-            for j, e in enumerate(((2.3, -2.9, 1.3), (-2.9, -.6, 1.5))): n_ = 'look%d%d.png' % (i, j); p = common.TMP + n_; common.shot(n_, e, (0, -.15, 1.35), 62, (420, 520), spp=8); A.paste(Image.open(p).convert('RGB'), (i * 420, j * 520)); os.remove(p)
+            for j, e in enumerate(((2.3, -2.9, 1.3), (-2.9, -.6, 1.5))): n_ = 'look%d%d.png' % (i, j); p = common.TMP + n_; common.shot(n_, e, (0, -.15, 1.35) if j == 0 else tuple(P.head('finger3-1.R')), 62, (420, 520), spp=8); A.paste(Image.open(p).convert('RGB'), (i * 420, j * 520)); os.remove(p)
         A.save(sys.argv[2])
     else:
         c, h = men_(); c.WHO = w
         if w == 'mah4': sys.argv = ['cmd1.py', 'mah4']
-        import inspect; q = inspect.getsource(c.main).replace("wd.field.strength = 1.3", "wd.field.strength = 5.5").replace("math.radians(-25)", "math.radians(-62)"); assert '5.5' in q and '-62' in q; exec(q, c.__dict__)      # the morning wind takes coat and sash
+        import inspect; q = inspect.getsource(c.main).replace("wd.field.strength = 1.3", "wd.field.strength = 12.").replace("math.radians(-25)", "math.radians(-62)"); assert '12.' in q and '-62' in q; exec(q, c.__dict__)      # the morning wind takes coat and sash
         c.main()
