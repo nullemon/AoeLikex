@@ -22,7 +22,7 @@ import copy
 def who(n):
     """the men as they look in this scene: the rider with a short full beard, his coat slimmer and in small folds; woven patterns for the blue line"""
     d=copy.deepcopy(people.MEN[n])
-    if n=='rider9': d['hair'].update(beard=dict(n=17000,chin=.030,side=.0125,cheekline=.0,curl=.5),moustache=dict(n=4300,len=.031,up=.30,twist=.45),brows=dict(n=1700)); d['coat']=dict(crumple=.62,torso=.0115,sleeve=.0125,bag=.11,full=.06,long=(.10,.50)); d['pattern']=('dots',dict(col=(.52,.40,.24),period=.017,r=.0013))
+    if n=='rider9': d['hair'].update(beard=dict(n=24000,chin=.030,side=.019,cheekline=.006,curl=.5),moustache=dict(n=4300,len=.031,up=.30,twist=.45),brows=dict(n=1700)); d['coat']=dict(crumple=.62,torso=.0115,sleeve=.0125,bag=.11,full=.06,long=(.10,.50)); d['pattern']=('dots',dict(col=(.52,.40,.24),period=.017,r=.0013))
     if n=='E1': d['coat'].update(crumple=.75,torso=.015,sleeve=.015,bag=.15,full=.10); d['pattern']=('dots',dict(col=(.30,.35,.43),period=.021,r=.0021)); d['sash_col']=(.085,.090,.105)
     return d
 ME=5.0      # where the lines meet in shot B, along U (ours have the gap behind them)
@@ -32,7 +32,7 @@ A=[('rider9',1.80,-.05,0.,None),('A1',.75,-1.50,0.,None),('A2',.50,1.25,0.,None)
 B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('E3',9.3,-2.5,0.,None),('E4',9.8,.25,0.,None),('E2',10.4,2.1,.40,BLU),('E3',10.9,-.9,.27,GRY),('E4',12.2,.9,.18,BLU)]
 # shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
 C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-1.75,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A2',ME-3.0,2.5,.33,RED),('A1',ME-1.65,4.7,.21,OCH),('A3',ME-3.7,1.2,.45,PAL),
-   ('E1',ME+1.075,0.,0.,None),('E5',ME+1.80,1.8,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.3,2.7,0.,None),('E2',ME+1.65,4.9,.40,BLU),('E3',ME+3.75,1.3,.27,GRY)]
+   ('E1',ME+1.075,0.,0.,None),('E5',ME+2.50,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.3,2.7,0.,None),('E2',ME+1.90,4.9,.40,BLU),('E3',ME+3.75,1.3,.27,GRY)]
 LINES=(A,B,C); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
@@ -52,10 +52,11 @@ def men_():
     c0,c1=T_(941),T_(953)      # shot C shows these men at half speed from 941 on
     for n,(names,sp,late) in RUN.items():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
-        kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)])
+        kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)] if mine else [(t0,11+3*k),(T_(924),11+3*k),(T_(938),5+3*k),(t1,5+3*k)])
         if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(c0,-.37,-.14,1.28),(c1,-.38,.20,1.68),(t1,-.38,.20,1.69)],wood=[(t0,-.14,-.42,1),(c0,-.14,-.25,1),(c1,-.16,.30,1),(t1,-.12,.50,1)])
         elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.37,-.10,1.52),(T_(905),-.36,-.08,1.64),(T_(926),-.36,-.08,1.64),(T_(940),-.40,.25,1.74),(t1,-.40,.25,1.76)],wood=[(t0,-.14,-.15,1),(T_(905),-.16,.12,1),(c0,-.14,.45,1),(t1,-.10,.62,1)])
-        else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,1.15+.3*k),(t1,.02,-1,1.15+.3*k)],elbow=(-.50,.90,-.45))
+        else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,2.1+.4*k),(t1,.02,-1,2.1+.4*k)],elbow=(-.50,.90,-.45))
+        if n=='E2': kw.update(hand=[(t0,-.46,-.20,1.20),(T_(926),-.46,-.20,1.20),(T_(940),-.31,-.20,1.23),(t1,-.31,-.20,1.23)],wood=[(t0,-.26,-.9,.55),(T_(926),-.26,-.9,.55),(T_(940),0.,-1,1.),(T_(950),.02,-1,2.2),(t1,.02,-1,2.2)])      # his own spear leaves his face free
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
     return _R
@@ -99,7 +100,7 @@ def look_():
     def ahead(n,w,side,z): return lambda t: (lambda p: np.r_[p+w*9.+V*side,z])(_R[n].walk.path(t) if n in _R else np.zeros(2))
     grit_=lambda o,d,t: (lambda q: {x:d[x]*(1-q)+o.get(x,d[x])*q for x in d})(ease((t-T_(930))/.25))      # in shot C the leaders' teeth are shut
     def face(c,o): return lambda t: grit_(dict(frown=2.5,slit=.36,nose=1.25,press=0.,down=.55,teeth=1.05,open=.13) if c in LEAD else {},shout(c,o,t),t)
-    def shout(c,o,t): return dict(frown=1.9,slit=.24,nose=.9,press=.15,down=.5,teeth=.55+.15*math.sin(t*5+c),open=.30+.16*math.sin(t*3.1+c*2)+.25*ease((t-39.2)/.5)*o,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2))
+    def shout(c,o,t): z=dict(frown=1.9,slit=.24,nose=.9,press=.15,down=.5,teeth=.55+.15*math.sin(t*5+c),open=.30+.16*math.sin(t*3.1+c*2)+.25*ease((t-39.2)/.5)*o,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2)); z.update(dict(frown=2.4,open=min(.8,z['open']+.20),teeth=.35,slit=.30) if c>=4*1.7-.01 else {}); return z
     R={}
     for i,n in enumerate(RUN): mine=n[0]!='E'; R[n]=(ahead(n,U if mine else -U,(0,.3,-.3,-.6,0,-.3,-.5,.2,.4)[i],1.55),face(i*1.7,1.))
     return R
@@ -199,7 +200,7 @@ def draw(todo,w,spp,d):
         A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         if n=='rider9': M.blade()
         if n in WEAVE: weave(A_,n)
-        calmer(A_,.38 if n in ('rider9','E1') else .6)
+        calmer(A_,.45 if n in ('rider9','E1') else .6,n in ('rider9','E1'))
         if dye: redye(A_,dye)
         def up(t,bl,A_=A_,s=s,lag=lag,E=E,near=near,ww=ww):
             u=run(t)-lag; h=.25/24*(SLOW if k==2 else 1.); A_.put(u,bl*(SLOW if k==2 else 1.))
@@ -212,7 +213,9 @@ def draw(todo,w,spp,d):
             for o in A_.o.values():
                 try: me=o.data if o.type=='CURVES' else None
                 except ReferenceError: continue
-                if me is None or len(me.curves)<60: continue
+                if me is None or len(me.curves)<60 or nh==1:
+                    if me is not None and nh==1 and o.name.startswith(('beard','nape','stub','moust','brow')): w_=me.attributes['radius'].data; q=np.zeros(len(w_),'f'); w_.foreach_get('value',q); w_.foreach_set('value',q*1.55)
+                    continue      # (an empty list would take all hairs away)
                 me.remove_curves(indices=[i for i in range(len(me.curves)) if i%nh]); w_=me.attributes['radius'].data; q=np.zeros(len(w_),'f'); w_.foreach_get('value',q); w_.foreach_set('value',q*th)
             for o in A_.o.values():      # down and single sewing threads: not to be seen from here
                 try: o.hide_render=o.hide_render or o.name.startswith(('down','cs_','ss_','hs','fs'))
@@ -229,7 +232,7 @@ def draw(todo,w,spp,d):
         q=os.path.join(os.environ['MH_SKIN'],os.path.basename(im.filepath.replace('\\','/')))
         if im.filepath and os.path.exists(q) and os.path.abspath(bpy.path.abspath(im.filepath))!=os.path.abspath(q): im.filepath=q; im.reload()
     import seat; seats={a:seat.Seat(a) for a in men}; ups=[(lambda t,bl,u=u,q=q,lag=x[3]: (u(t,bl),q.put(run(t)-lag,bl))) for u,q,x in zip(ups,seats.values(),X)]+ups[len(men):]
-    import teethlight; teeth=[teethlight.Teeth(a) for i,a in enumerate(men) if k<2 or i in (0,7)]+([teethlight.Teeth(men[i],low=True) for i in (0,7)] if k==2 else []); who={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-who[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==2 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==2 else [])
+    import teethlight; teeth=[teethlight.Teeth(a) for i,a in enumerate(men) if k<2 or i in (0,7)]+([teethlight.Teeth(men[i],low=True) for i in (0,7)] if k==2 else []); lag_of={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-lag_of[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==2 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==2 else [])
     if k==2: unseen(ahead)
     for m in bpy.data.materials:      # low sun: less light goes through ears and noses
         if m.node_tree and any(m.name.startswith(q) for q in ('skin','face')):
@@ -273,13 +276,17 @@ def weave(A_,n):
         except ReferenceError: continue
         for i,m in enumerate(q):
             if m and m.name.split('.')[0] in new: q[i]=new[m.name.split('.')[0]]
-def calmer(A_,k):
+def calmer(A_,k,folds=False):
     """cotton, not plaster: the small creases drawn on the cloth are much flatter, the folds are those of the cloth itself"""
     for m in {m.name:m for o,_ in A_.cl if o and o.type=='MESH' for m in o.data.materials if m}.values():
         if m.name.split('.')[0]=='coat_cloth' and not m.get('calm'):
             m['calm']=1
             for q in m.node_tree.nodes:
                 if q.type=='BUMP' and not q.inputs['Distance'].is_linked and q.inputs['Distance'].default_value>.0012: q.inputs['Distance'].default_value*=k
+            if folds:      # the cloth is drawn together at the arm pit: long folds run from there over breast, side and back
+                import wear; N=wear._nt(m); J=lambda b: np.asarray(A_.rig.H[A_.rig.i[b]]); a=J('upperarm01.L'); P=N.attr('rest').outputs[1]; x=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs; M_=N.math; dx=M_('SUBTRACT',M_('ABSOLUTE',x[0]),float(a[0])-.012); dy=M_('SUBTRACT',x[1],float(a[1])); dz=M_('SUBTRACT',x[2],float(a[2])-.095); u=M_('ADD',dy,M_('MULTIPLY',dx,M_('SIGN',dy))); an=M_('ARCTAN2',u,M_('MULTIPLY',dz,-1.)); rr=M_('SQRT',M_('ADD',M_('ADD',M_('MULTIPLY',dx,dx),M_('MULTIPLY',dy,dy)),M_('MULTIPLY',dz,dz)))
+                v=N.add('ShaderNodeCombineXYZ',{0:M_('MULTIPLY',an,2.1),1:M_('MULTIPLY',rr,4.4),2:M_('SIGN',x[0])}).outputs[0]; h=M_('ABSOLUTE',M_('SUBTRACT',N.noise(v,1.5,3,.5,.5),.5)); h=M_('MULTIPLY',M_('SUBTRACT',1.,M_('MULTIPLY',h,5.),clamp=True),M_('MULTIPLY',N.rng(rr,.05,.17),M_('MULTIPLY',N.rng(rr,.22,.42,1,.15),N.rng(N.noise(P,7.,3,.5),.40,.62,.1,1.))))
+                for b in [q for q in m.node_tree.nodes if q.type in('BSDF_PRINCIPLED','BSDF_TRANSLUCENT')]: old=b.inputs['Normal'].links[0].from_socket; N.set(b,'Normal',N.bump(h,.013,.62,old))
 NOW=[0]
 def skin_NT(name):
     from skin import NT; N=NT(bpy.data.materials.new(name)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.80,.52,.16),'Metallic':1.,'Roughness':.28})); return N.m
