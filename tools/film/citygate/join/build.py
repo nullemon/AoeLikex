@@ -46,5 +46,5 @@ def main(out):
     if ho: [put(414+j,x.astype(np.float32)) for j,x in pics(ho,0,95)]
     if el: [put(510+j,x.astype(np.float32)) for j,x in pics(el,0,95)]
     c=len(glob.glob(O+'[0-9]*.png')); print('new pictures',c,flush=True)
-    E.ND=O; E.SEG=[(0,338,1) if fe else (0,240,1)]+([] if fe else [(240,338,0)])+[(338,606,1),(606,E.N,0)]; d=S+'build'; os.makedirs(d,exist_ok=True); E.OUT=d; E.main(); shutil.move(d+'/intro-new.mp4',out)
+    E.ND=O; E.SEG=([(0,270,1),(270,338,0)] if fe else [(0,240,1),(240,338,0)])+[(338,606,1),(606,E.N,0)]; d=S+'build'; os.makedirs(d,exist_ok=True); E.OUT=d; E.main(); shutil.move(d+'/intro-new.mp4',out)
 if __name__=='__main__': main(sys.argv[1])
