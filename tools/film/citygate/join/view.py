@@ -21,6 +21,7 @@ def procs():
     return _c
 def fwd(lin,k,WB):
     """linear light -> 0..1"""
+    if not lin.size: return lin
     x=(lin.reshape(-1,3)@np.array(WB[k]).T*2**expo(k/24)).astype(np.float32).copy(order='C'); procs()[0].applyRGB(x); return x.reshape(lin.shape)
 if __name__=='__main__':
     import sys
