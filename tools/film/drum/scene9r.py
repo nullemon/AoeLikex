@@ -93,3 +93,8 @@ if __name__=='__main__':
     k=sys.argv[1]
     if k=='report': report()
     elif k=='grey': grey(sys.argv[2],*(int(x) for x in sys.argv[3:]))
+    elif k=='cast':      # the files are called act_r_<name>, so they cannot be mixed up with those of scene 9 and 9m
+        import cast
+        for n in sys.argv[2:] or list(RUN):
+            people.MEN['r_'+n]=people.MEN[n]
+            if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,people.MEN[n],men_()[n].motion,T_(F0 if n[0]!='E' else 896),T_(F1),near=n in ('rider9','A1','E1','E5'))
