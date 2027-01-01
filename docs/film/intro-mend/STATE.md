@@ -1,40 +1,27 @@
-# Opening film, two places mended: where it stands
+# Opening film, two places mended: finished, to be looked at
 
-`assets/film/intro.mp4` is untouched. Look at the pictures in this folder first.
+**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 45 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
 
-## GATE READY TO SHARE: pictures 0 to 203
-## CLIMB READY: 120 to 203
-- **Fetch the newest state of this branch before drawing 120 to 203.** The climb has its own sky (`heaven_climb.exr`), blended in from picture 120 to 156: flat cloud bottoms, warm haze, far hills. See `gate-sky-7.9s-check.jpg` and `gate-climb-24-pictures.jpg`.
-- **Pictures 0 to 119 stay valid.** Drawn again with the new sky in place: 59 and 119 are the same in every point, 108 differs by at most 1 of 255.
-- **Left as it is:** about 120 to 135 the foot of the clouds still shows faint upright streaks. They belong to the first sky, which 0 to 119 show too.
-- **Time:** 3.5 to 6 minutes for one picture (1920 x 1080, 32 samples, 3 processor threads, no graphics card), and about 2 minutes to build the scene for each start.
-- **Memory:** 10 to 13 GB. Use a machine with 16 GB and run nothing else big beside it.
-- **One command:** `bash tools/film/citygate/run.sh <first> <last> <folder>`, then `bash tools/film/citygate/part.sh <first> <last> <folder>`. All about it: `tools/film/citygate/HOW.md`.
-- **Sharing out:** this thread draws 0 to 35. Others take 36 to 119 and 120 to 203, in parts of 12. Look at every picture, then push only `docs/film/intro-mend/parts/gate_<first>-<last>.mp4`.
-- **Two machines, one scene:** the parts of the other machines show the same scene as mine. Brightness and movement do not jump at any seam between the parts that are here.
-- **Still missing, 1 January 18:50:** 60-71 and 156-167. I saw nobody name them as taken, so this thread draws 60-71 now and 156-167 after it, and stops as soon as somebody else's part is here.
+## What is new
+1. **The gate, 0 to 8.5 s: drawn wholly anew, 204 pictures.** Paved street, grass and trees, great clouds under a blue sky, real fire in the bowls, far hills. No burnt-out white, no line, no people (the owner's wish). Old beside new: `gate-2.45s.jpg`, `gate-4.5s.jpg`, `gate-7.0s.jpg`; new alone: `gate-*-new.jpg`.
+   - Why there was a line: the cone of one strong lamp ended straight across the street, and the haze was a box of air 2.2 m high. Both are gone.
+2. **The flags, 15.0 to 21.25 s.** Gallop: both flags sewn to their leaning poles (`flag-20.3s-full.jpg`, `flag-20.3s-near.jpg`). Storm rider: the flag streams to one side, as rain and torches do; about 15.5 s a gust folds it in once. Clip: `clip-flags-16.3-21.2.mp4`. Small flags behind the elephant: were right, left as they are.
+3. **For the trailer:** `trailer-13.25s-72.mp4`, `trailer-17.25s-72.mp4`, 72 pictures each, almost without loss, with sound.
 
-## 1. The gate (about 1.3 to 8.5 s)
-- **Look at:** `gate-2.45s.jpg`, `gate-4.5s.jpg` (old beside new), `gate-*-new.jpg` (new alone).
-- **New in them:** street of large hand-cut slabs with gutter and kerb, grass and weeds, trees, large clouds as true volumes under a blue sky, soft light. Nothing is burnt out; no line.
-- **Why there was a line:** the cone of one strong lamp ended on the ground straight across the street, and the haze was a box of air 2.2 m high. Both are gone. The haze now grows evenly with the distance.
-- **The owner, 1 January 2027: the gate is good, and no people in it.** So the street stays empty of people; only pigeons, goods, flags and smoke.
-- **Since these stills:** higher clouds, a green strip along both kerbs, smaller near trees at 4.5 s. New stills follow.
-- **Fire:** the two bowls now hold a burning volume, yellow to orange. It held in my check pictures (960 wide).
-- **Small moving test:** all 204 pictures at 480 wide, with an earlier sky: no popping and no flicker that I could see. The climb at the end was too grey; sky and light were changed after that, and checked only in single pictures.
-- **The sky is settled:** `gate-sky-2.45s-check.jpg`, `gate-sky-4.5s-check.jpg`, `gate-sky-7.9s-check.jpg` (960 wide, few samples). The great cloud stands in the opening, blue is left above the palace.
-- **Time:** one picture of 1920 x 1080 with 32 samples took 3.5 and 6 minutes on 3 processor threads here, and the scene needs about 2 minutes to build. The whole flight is about 204 pictures (to the end of the melt into the elephant), so about 12 to 20 hours here. Any part can be drawn with one command, see `tools/film/citygate/HOW.md`.
-- **Scripts:** `tools/film/citygate/`.
+## Proof, picture by picture
+- 937 pictures as before. 526 of them and the whole sound are bit for bit the old ones (10.0 to 14.08 s and 21.25 s to the end).
+- 0.04 to 10.0 s and 14.08 to 21.25 s are written anew. In the seconds 8.5 to 10 nothing is changed; they are only compressed once more.
+- Gate pictures 0-35 come from this thread, the others from other machines. Two pictures (60, 61) were drawn on two machines: they differ by about 1 of 255, no more than one picture differs from itself after compression.
+- `check_film.py`: loudness -15.5 LUFS, no silence, no jump of sound. All 8 sheets were looked at.
 
-## 2. The riders' flag (17.25 to 21.25 s)
-- **Look at:** `flag-20.3s-full.jpg`, `flag-20.3s-near.jpg`.
-- **Why it looked wrong:** the old cloth hung straight down while the pole leans, so the pole ran across it. The new cloth is calculated on the true, leaning, galloping pole. The pole is 0.66 m shorter at the top, so that the flag is never cut off.
-- All 96 pictures are drawn and were looked at one by one: the cloth never leaves or touches through its pole, covers no helmet, and leaves no trace in the sky.
-- The second flag at the right edge is new too.
-- **Storm rider (15.0 to 17.2 s):** had the same fault, the cloth hung beside its pole. All 54 pictures are new. The flag now streams to one side in a steady side wind, the same way as rain and torches; once, about 15.5 s, a gust folds it in for a moment. Clip and trailer parts are made anew with it.
-- **Clip:** `clip-flags-16.3-21.2.mp4`. **For the trailer:** `trailer-13.25s-72.mp4` and `trailer-17.25s-72.mp4`, 72 pictures each, almost without loss (crf 8), with sound.
-- **Proof:** in a film with only the flags mended, 765 of 937 pictures and the sound are bit for bit the old ones. In the other 172 (14.08 to 21.25 s, written anew) the untouched points differ by about 1 of 255.
-- **Small flags behind the elephant:** joined properly on upright poles. Left as they are.
+## Still weak, honestly
+- I saw the film as single pictures and as measured steps from picture to picture, never running. Please watch it once as a film, above all the clouds at 5 to 6.5 s: there the sky of the street melts into the sky of the climb.
+- About 5.0 to 5.6 s the foot of the clouds shows faint upright streaks.
+- At the end of the climb the great cloud at the left is large and a little grey, and enlarged one still finds a faint edge where the land ends.
+- From 5.5 s the town lies rather dark under its brown roofs.
+- The film is larger than the old one (45 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
+- Not touched, as in the old film: black from 28.7 to 30.4 s.
+- The gallop here is the old one with new flags. Another thread draws the gallop wholly anew (`docs/film/intro-better`).
 
-## Still to come
-The two missing parts of the gate, then the whole film `intro-new.mp4` with the picture by picture comparison. Fade-in, melt into the elephant and both flags are already joined and tried.
+## Scripts
+`tools/film/citygate/` (gate; joining in `join/`), `tools/film/introflag/` (flags). The single gate parts are in `parts/`.
