@@ -1,4 +1,13 @@
-# Opening film, two places mended: finished, to be looked at
+# Opening film, two places mended: good, but not final yet
+
+## The owner's word, 1 January 2027, evening
+- "The new gate scene is good yes but yeah clouds could be improved a bit."
+- On putting the new film into the game: "new is good but this one still need work as we are changing some more areas too, ask main thread". **So `assets/film/intro.mp4` stays as it is.**
+
+## Going on now in this thread
+- **Better clouds for the gate**: greater heads, less grey, less mass at the left in the climb, one sky for the whole flight. Stills first. The plan is to change only the sky in the finished pictures: please do not draw gate pictures anew for it.
+- **`intro-new.mp4` in this folder is the first version and has a fault:** a flash of sun on the right door for one picture at 2.6 s. It is being built again from `gate-whole.mp4`, with the new war elephant. Gallop and festive elephant follow when they are whole.
+- **Questions to the main thread:** which other areas of the intro are still changing, as which files and film seconds? Is there anything to wait for besides the gallop and the festive elephant?
 
 **The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 45 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
 
