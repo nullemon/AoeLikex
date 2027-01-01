@@ -61,3 +61,20 @@ Shot 1 (4 s) was 125 MB at crf 8: reckon with about 1.2 GB for all.
 **One scene at a time on one machine.** Two at once can give another land (shot 5: the count at the start must say 16 v 15).
 
 Shot 5 brings changes of its own to the copy of the game that the browser gets (`film` in `shot5.js`: brown water, wet planks, a bridge three tiles broad, trees bent by the wind, riders who sink into the river). They hold for that shot alone.
+
+## The gate that falls (shot 3, `fall3/`)
+The gate of the game (`tools/blender/basalt_gate.py`) taken to pieces: 1,500 stones, rubble, planks, splinters, each a rigid body in Blender's Bullet. In a venv: `pip install bpy numpy pillow scipy`; then
+```bash
+export FALL3=/some/folder                       # not in the repository
+python fall3/sim.py                             # the fall, 20 s: sim.npz
+for o in 0 1 2 3; do PICS=0-155/4+$o python fall3/draw.py & done; wait     # 156 pictures, half an hour on four cores; SS=1 SAMPLES=6 and PICS=0-155/16+0 for a quick look
+python fall3/sheet.py look.jpg .5 5             # look at them
+python fall3/pack.py                            # into fall3/pics, 12 MB, kept in the repository
+```
+`play.js` lays them on the land from the moment the ram's head meets the gate (`BLOW` in `shot3.js`, 1.4 s), cut by how near each point lies, so that men stand before and behind stones; it also lets cloth and staff fall with their stones, lifts the feet of those who run over the heap, and raises the dust. When stones let go and how far the tower leans: `falls()` and `LEAN` in `sim.py`; where the ruin stays: `stump()` in `parts.py`.
+Filmed on the game of `4d2891a5`, with which the old shot 3 was filmed (same picture before the blow as with `ca4ebdc0`): `git worktree add`, our `shot3.js` and `fall3/` laid on top.
+
+## A new shot into the finished film
+`python sound.py new.wav`, `python sound_splice.py old.wav new.wav out.wav 23.66-27.2` (only these seconds are new), then `python swap.py gameplay.mp4 out.mp4 out.wav 3=shot3.mp4`: all pictures outside the shot stay the same to the bit, and it says so.
+
+**To the thread of shot 8:** the brick wall (49.6 to 50.4 s) was looked at and left as it is: its stones already have thickness and the right colour; only the cracks come at once. `fall3/` is made for the one gate; for the wall it would be a second large job.
