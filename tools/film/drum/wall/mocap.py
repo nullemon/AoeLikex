@@ -278,7 +278,7 @@ def bake(file,men,a,b):
     """our own men's key frames (24 a second; shield and weapon 96) into one file"""
     n=round((b-a)*24); O=dict(t0=a)
     for k,s in men.items():
-        L=[s.motion(a+i/24).local() for i in range(n+1)]; T=[a+i/96 for i in range(4*n+1)]; O.update({k+'_root':np.array([x[0] for x in L],'f'),k+'_q':np.round(np.array([x[1] for x in L])*32000).astype('i2'),k+'_shield':np.array([s.shield_at(t)[:3] for t in T],'f'),k+'_wood':np.array([s.spear(t)[:3] for t in T],'f'),k+'_drop':-1. if s.drop is None else s.drop,k+'_sword':bool(s.sword),k+'_way':np.array([[*s.walk.path(a+i/24),s.walk.cr(a+i/24)] for i in range(n+1)],'f')})
+        L=[s.motion(a+i/24).local() for i in range(n+1)]; SW=[(s.shield_at(t),s.spear(t)) for t in (a+i/96 for i in range(4*n+1))]; O.update({k+'_root':np.array([x[0] for x in L],'f'),k+'_q':np.round(np.array([x[1] for x in L])*32000).astype('i2'),k+'_shield':np.array([x[0][:3] for x in SW],'f'),k+'_wood':np.array([x[1][:3] for x in SW],'f'),k+'_drop':-1. if s.drop is None else s.drop,k+'_sword':bool(s.sword),k+'_way':np.array([[*s.walk.path(a+i/24),s.walk.cr(a+i/24)] for i in range(n+1)],'f')})
     np.savez_compressed(file,**O); print('written',file,os.path.getsize(file)//1024,'kB')
 def baked(file,looks):
     z=np.load(file); L={}

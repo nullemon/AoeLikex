@@ -4,6 +4,7 @@ from mathutils import Matrix, Vector, Quaternion
 import common, move, mh, cloth
 FACE={'blink':('eye-left-closure','eye-right-closure'),'slit':('eye-left-slit','eye-right-slit'),'wide':('eye-left-opened-up','eye-right-opened-up'),'frown':('eyebrows-left-down','eyebrows-right-down'),'worry':('eyebrows-left-inner-up','eyebrows-right-inner-up'),'raise':('eyebrows-left-up','eyebrows-right-up'),'open':('mouth-open',),'press':('mouth-compression',),'teeth':('mouth-retraction',),'down':('mouth-depression',),'nose':('nose-compression','nose-left-elevation','nose-right-elevation')}
 _Z={}
+LONG=('E1','rider10')      # who kneels: his trousers are kept under the skirt
 def opened(name):
     """the movement of his clothes stays on the disk; only the picture that is wanted is read"""
     import os; f=common.TMP+f'act_{name}.npz'; d=common.TMP+f'act_{name}_open'; os.makedirs(d,exist_ok=True); m=os.path.getmtime(f); z={}
@@ -39,7 +40,7 @@ class Actor:
         import bmesh
         for o,j in s.cl:
             if o.name.split('.')[0]=='fin_trousers':      # (and their last centimetres, which stood round the heel like a lump)
-                n=len(o.data.vertices); r_=np.zeros(n*3,'f'); o.data.attributes['rest'].data.foreach_get('vector',r_); up=r_.reshape(-1,3)[:,2]; up=(up>(.68 if s.name not in ('E1','rider10') else 1.2))|(up<.118); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(up[x.index] for x in f.verts)],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
+                n=len(o.data.vertices); r_=np.zeros(n*3,'f'); o.data.attributes['rest'].data.foreach_get('vector',r_); up=r_.reshape(-1,3)[:,2]; up=(up>(.68 if s.name not in LONG else 1.2))|(up<.118); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if all(up[x.index] for x in f.verts)],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
         import wear; wear.dress(s,float(__import__('people').MEN.get(name if name!='rider10' else 'rider9',{}).get('skirt',{}).get('hem',.5)))
         s.Mh=s.z['Mh']; s.Mi=np.linalg.inv(s.Mh); v=s.z['v']; s.eye={k:np.array(s.L[k+'eye']) for k in 'lr'}; s.V0=v[:13380].copy(); s.shift=np.zeros(3)
         for im in list(bpy.data.images):      # the same skin picture once, not once a man
