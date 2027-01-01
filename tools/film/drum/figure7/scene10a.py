@@ -18,6 +18,9 @@ def unit(a): a=np.asarray(a,float); return a/np.linalg.norm(a)
 # the stick at rest: head on the skin, shaft on the rim, only the grip stands over the edge: two thirds of it lie on the drum, so it stays
 LIE={'R':(on('R',.205,.236,.0112),on('R',.086,-.104,RB)),'L':(on('L',.240,.328,.0085),on('L',.030,.046,RB))}      # grip, middle of its head
 TURN={'R':-30.,'L':-25.}; ELR={'R':(1.,.55,-.5),'L':(1.,.55,-.5)}; PAL=np.array([.62,.10,-1.])      # the stick lies turned inwards and the palm looks a little inwards: so the wrist is not bent sharply
+# while he still holds the right stick high (948 to about 966) it lies slanting across the palm and the elbow is out: the wrist is straight; then it goes over into the grip for laying down
+EARLY=(39.72,40.28); _G=dict(grip._load()); _B=dict(np.load(os.path.join(_h,'grip7.npz'))); _U=[0.]
+grip._load=lambda: {k:(1-_U[0])*_G[k]+_U[0]*_B[k] for k in _G if k in _B} if _U[0]>0 else _G
 def stick(t,S):
     off=0. if S=='R' else -.42; h=kf(t-off,[(39.3,.150),(39.55,.135),(40.31,0.),(41,0.)]); g,p=LIE[S]; s=unit(p-g); r=kf(t-off,[(39.3,.10),(40.12,.05),(40.31,0.),(41,0)])      # the head comes down first, then the shaft
     return g+NRM*(h+r*.55)+np.array([0,.02,0])*h/.15,unit(s+NRM*(-r*.9*(h>0)))
@@ -43,12 +46,12 @@ def take(arm,C):
     for b,k in (('neck01',.25),('neck02',.25),('head',.5)): P.axis(b,X,C['nod']*k); P.axis(b,Z,C['look']*k)
     G={}; k=lambda q: P.head(q+'.'+S)
     for S in 'LR':
-        sg=1 if S=='L' else -1; g0,s=stick(t,S); g0,s=Vector(g0),Vector(s); fin=[f'finger{f}-{i}.{S}' for f in range(1,6) for i in (1,2,3)]; chain=['upperarm01','upperarm02','lowerarm01','lowerarm02','wrist']; el=Vector(np.array(P.head('upperarm01.'+S))+10*np.array(ELR[S])*[sg,1,1])
+        sg=1 if S=='L' else -1; g0,s=stick(t,S); g0,s=Vector(g0),Vector(s); fin=[f'finger{f}-{i}.{S}' for f in range(1,6) for i in (1,2,3)]; chain=['upperarm01','upperarm02','lowerarm01','lowerarm02','wrist']; e=1-ease((t-EARLY[0])/(EARLY[1]-EARLY[0])) if S=='R' else 0.; el=Vector(np.array(P.head('upperarm01.'+S))+10*(np.array(ELR[S])*(1-e)+np.array([1.,.1,.1])*e)*[sg,1,1])
         def clear():
             for b in P.p:
                 if b.name.endswith('.'+S) and (b.name.split('.')[0] in chain or b.name in fin or b.name.startswith('metacarpal')): b.matrix_basis.identity()
-        n=Vector(PAL*np.array([sg*-1.,1,1])); n=(n-s*n.dot(s)).normalized(); n.rotate(Quaternion(s,math.radians(TURN[S]*sg)))
-        w,d,n,m1=grip.fist(P,S,g0,s,n,el)
+        n=Vector(PAL*np.array([sg*-1.,1,1])); n=(n-s*n.dot(s)).normalized(); n.rotate(Quaternion(s,math.radians((TURN[S]*(1-e)-45*e)*sg)))
+        _U[0]=e; w,d,n,m1=grip.fist(P,S,g0,s,n,el); _U[0]=0.
         o,go,up,st=when(t,S); turn=when(t-.055,S)[1] if S=='R' else go; G[S]=(g0,s,g0+s*LEN); C.setdefault('miss',{})[S]=[m1]
         if o>0 or go>0:
             FG={b:P.p[b].matrix_basis.to_quaternion() for b in fin}; clear(); R=REST; dn=Vector((-sg*R['d'][0],R['d'][1],R['d'][2])); dn=(dn-Vector(NRM)*dn.dot(Vector(NRM))).normalized(); nn=Vector(-NRM); loose=1-st
