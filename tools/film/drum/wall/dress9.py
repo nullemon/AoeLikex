@@ -16,7 +16,7 @@ def earth(sun,cfg):
 def algae(m):
     """green8.algae: high in some places, low in others, with a black rim where it dries; moss in the joints"""
     N=wear._nt(m); P=N.add('ShaderNodeNewGeometry').outputs[0]; z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]; tall=N.noise(N.scale(P,(1.,1.05,.22)),1.,4,.6); fine=N.noise(P,7.,6,.72); run=N.noise(N.scale(P,(4.5,5.,.30)),1.2,4,.6); M,A,S=(lambda a,b:N.math('MULTIPLY',a,b)),(lambda a,b:N.math('ADD',a,b)),(lambda a,b:N.math('SUBTRACT',a,b))
-    v=A(S(M(N.rng(tall,.30,.70),2.35),M(z,.52)),A(M(S(fine,.5),1.1),M(S(run,.5),.9))); a=N.rng(v,.22,.78); col=N.mix(N.rng(N.noise(P,3.3,5,.65),.36,.64),lin('#2b3419'),lin('#566233')); col=N.mix(N.rng(N.noise(P,16.,4,.7),.52,.72,0,.7),col,lin('#1b1d12')); rim=M(N.rng(v,.02,.30),N.rng(v,.34,.70,1,0)); wear.over(N,lambda c: N.mix(M(rim,.45),N.mix(M(a,.80),c,col),lin('#2b271c'))); return m
+    br=N.attr('br').outputs[2]; v=A(S(M(N.rng(tall,.30,.70),2.35),M(z,.52)),A(M(S(fine,.5),1.1),M(S(run,.5),.9))); a=M(N.rng(v,.22,.78),S(1.,br)); col=N.mix(N.rng(N.noise(P,3.3,5,.65),.36,.64),lin('#2b3419'),lin('#566233')); col=N.mix(N.rng(N.noise(P,16.,4,.7),.52,.72,0,.7),col,lin('#1b1d12')); rim=M(M(N.rng(v,.02,.30),N.rng(v,.34,.70,1,0)),S(1.,br)); wear.over(N,lambda c: N.mix(M(rim,.45),N.mix(M(a,.80),c,col),lin('#2b271c'))); return m
 class Words:
     """the words in which scene 8 writes its materials (Mat in tools/blender/opening_film.py), for a material that is already there"""
     def __init__(s,m): s.N,s.L=m.node_tree.nodes,m.node_tree.links
@@ -38,7 +38,8 @@ class Words:
     def mix(s,t,a,b): n=s.N.new('ShaderNodeMix'); n.data_type='RGBA'; s.put(t,n.inputs[0]); s.put(a,n.inputs[6]); s.put(b,n.inputs[7]); return n.outputs[2]
 def old(m):
     """the old hand-cut face of scene 8's stones (chisel, layers, cracks, holes, flakes, lichen) over our sandstone. Its x is the depth of the stone, ours is y"""
-    import stone8; w=Words(m); P=next(n for n in w.N if n.type=='BSDF_PRINCIPLED'); own=w.node('SeparateXYZ',w.node('Attribute',attribute_name='own',out=1)).node.outputs; rest=w.node('CombineXYZ',own[1],own[0],own[2]); t=w.node('Attribute',attribute_name='tint',out=2); c=w.node('CombineXYZ',t,w.f('MULTIPLY',t,7.3),w.f('MULTIPLY',t,3.1)); g=w.node('NewGeometry').node.outputs; ed=w.map(g[7],.515,.60); b0=P.inputs['Base Color'].links[0].from_socket; n0=P.inputs['Normal'].links[0].from_socket; col,h=stone8.wear(w,b0,rest,g[0],0.,ed,c); w.L.new(col,P.inputs['Base Color']); w.L.new(w.node('Bump',Height=h,Distance=1.,Strength=1.,Normal=n0),P.inputs['Normal']); return m
+    import stone8; w=Words(m); P=next(n for n in w.N if n.type=='BSDF_PRINCIPLED'); own=w.node('SeparateXYZ',w.node('Attribute',attribute_name='own',out=1)).node.outputs; rest=w.node('CombineXYZ',own[1],own[0],own[2]); t=w.node('Attribute',attribute_name='tint',out=2); c=w.node('CombineXYZ',t,w.f('MULTIPLY',t,7.3),w.f('MULTIPLY',t,3.1)); g=w.node('NewGeometry').node.outputs; ed=w.map(g[7],.515,.60); b0=P.inputs['Base Color'].links[0].from_socket; n0=P.inputs['Normal'].links[0].from_socket; br=w.node('Attribute',attribute_name='br',out=2); col,h=stone8.wear(w,b0,rest,g[0],br,ed,c)
+    fresh=w.mix(w.map(w.noise(rest,30.,5,.7),.3,.7),'#a98d68','#d9c4a0'); fresh=w.mix(w.map(w.noise(rest,3.,4,.6),.5,.75,0,.5),fresh,'#9a7753'); col=w.mix(br,col,fresh); up=w.node('SeparateXYZ',g[1]).node.outputs[2]; n7=w.map(w.noise(g[0],7.,4,.6),.35,.6); col=w.mix(w.f('MULTIPLY',w.map(up,.45,.95,0,.55),n7),col,'#c0a57f'); col=w.mix(w.f('MULTIPLY',w.map(g[7],.44,.485,.5,0.),n7),col,'#c8ad84'); h=w.f('ADD',h,w.f('MULTIPLY',w.f('MULTIPLY',w.noise(rest,55.,5,.72),br),.020)); w.L.new(col,P.inputs['Base Color']); w.L.new(w.node('Bump',Height=h,Distance=1.,Strength=1.,Normal=n0),P.inputs['Normal']); return m
 def leafcol(name,sun,cfg,trans=.35,light=1.):
     """colour written on every leaf (attribute c), in this scene's air"""
     N=NT(bpy.data.materials.new(name)); c=N.mix(1,N.attr('c').outputs[0],(light,)*3,'MULTIPLY'); N.out(world.haze(N,N.add('ShaderNodeMixShader',{0:trans,1:N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.55,'Specular IOR Level':.3}),2:N.add('ShaderNodeBsdfTranslucent',{0:N.mix(1,c,(1.5,1.6,.7),'MULTIPLY')})}),sun,cfg,cfg['dist'])); return N.m
@@ -56,10 +57,15 @@ def climb(r,y0,top):
             if r.random()<.105 and left>.35: todo.append((y,z,a+r.choice([-1,1])*r.uniform(.5,1.25),left*(1-i/n)*r.uniform(.35,.75),max(.007,th*(1-.8*i/n)*.7)))
         out.append(np.array(P))
     return out
-def vines(S,wall,mat):
+def vines(S,walls,mat):
     """they lie on the real stones of this wall: every point is sought by a ray from the front; over the gap nothing grows"""
-    U=np.r_[S.U,0]; V=np.r_[S.V,0]; Z=np.array([0,0,1.]); wall.data.update(); bpy.context.view_layer.update(); vt=[];fc=[];co=[]; n=0; miss=0
-    def face(y,z): ok,p,_,_=wall.ray_cast(Vector(tuple(-U*(S.WALL-1.2)+V*y+Z*z)),Vector(tuple(-U)),distance=1.75); return np.array(p) if ok else None
+    U=np.r_[S.U,0]; V=np.r_[S.V,0]; Z=np.array([0,0,1.]); bpy.context.view_layer.update(); vt=[];fc=[];co=[]; n=0; miss=0
+    def face(y,z):
+        best=None
+        for w in walls:
+            ok,p,_,_=w.ray_cast(Vector(tuple(-U*(S.WALL-1.2)+V*y+Z*z)),Vector(tuple(-U)),distance=1.75)
+            if ok and (best is None or np.array(p)@U>best@U): best=np.array(p)
+        return best
     for y0,top,seed in VINES:
         r=np.random.default_rng(900+seed); g0=np.array((.055,.105,.026))*r.uniform(1.,1.35)
         for P in climb(r,y0,top):
@@ -108,7 +114,7 @@ def plants(S,cfg):
     P=pts(34000,10.5,(0.,.5)); q=green.patch(P,6,.7)+.35*S.calm(P); k=(q+r.uniform(-.22,.22,len(P))>.50)&~wall(P)&off_(P)&far(P,1.2); green.scatter(G.trod+G.short,on(P[k]),r.uniform(.65,1.35,k.sum())*(.75+.5*q[k]),3,.2)
     P=pts(26000,15); k=(S.calm(P)>.04)&(green.patch(P,7,.8)>.44)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
     b=r.uniform(-8.5,24,5200); a=-S.WALL+.05+np.abs(r.normal(0,.30,len(b))); k=((b<-2.7)|(b>3.1))&(r.random(len(b))<.35+.65*green.patch(np.c_[b,0*b],9,.9)); P=a[k,None]*U+b[k,None]*V; green.scatter(G.tall+G.short,on(P),r.uniform(.45,1.05,k.sum()),15)      # the foot of the wall, as in scene 8
-    P=np.array([U*q+V*w for q,w in ((-4.0,4.6),(-3.6,6.3),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
+    P=np.array([U*q+V*w for q,w in ((-3.6,7.0),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
     nr=np.array([(-2.05,-2.35),(-1.75,-2.62),(-2.3,-2.05),(-2.55,-2.5),(-1.5,-2.85),(.05,-2.55),(.35,-2.4),(-.2,-2.75),(.6,-2.2),(-2.75,-1.7)]); nr=np.vstack([nr+r.normal(0,.09,nr.shape) for _ in range(4)]); green.scatter(G.tall,on(nr),r.uniform(.50,.90,len(nr)),11,.16)
     lm=leafcol('tree8',sun,{**cfg,'dist':cfg['dist']*2},.55,1.75); O=[tree(s,KINDS[k])[0] for s,k in ((1,0),(2,1),(3,2),(4,3),(5,1),(6,0))]
     for o in O: o.data.materials.append(lm)
@@ -123,13 +129,13 @@ def put_on(S):
     """scene9.build() asks for these names; here it gets ours"""
     cfg=S.CFG; sun=S.SUN; st0,wl0,rb0=ruin.stone,ruin.wall,ruin.rubble
     def stone(name='sandstone',*a,**k): m=old(st0(name,*a,**k)); CLEAN['m']=m.copy(); return algae(m)
-    def wall(M,*a,**k):
-        o=wl0(M,*a,**k)
-        vines(S,o,leafcol('vine8',tuple(sun),cfg,.45,1.7))
-        return o
+    import broken8
+    def lime():
+        N=NT(bpy.data.materials.new('lime')); P=N.add('ShaderNodeNewGeometry').outputs[0]; a,b,f=N.noise(P,2.,5,.65),N.noise(P,11.,6,.7),N.noise(P,60.,4,.7); c=N.mix(N.rng(a,.35,.65),lin('#8f7656'),lin('#b9a07a')); c=N.mix(N.rng(b,.50,.72,0,.7),c,lin('#5e4a34')); h=N.math('ADD',N.math('MULTIPLY',b,1.),N.math('MULTIPLY',f,.35)); N.out(world.haze(N,N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.96,'Normal':N.bump(h,.05,.9)}),tuple(sun),cfg,cfg['dist'])); return N.m
+    def wall(M,u0,u1,z1,gap,mat,*a,**k): w=broken8.torn_wall(M,u0,u1,z1,gap,mat,CLEAN['m'],lime(),*a,**k); vines(S,w,leafcol('vine8',tuple(sun),cfg,.45,1.7)); return w[0]
     def earth_(s_=None,c_=None):
         return earth(tuple(sun),cfg)
-    def rubble(places,mat,*a,**k): return rb0(places,CLEAN.get('m',mat),*a,**k)      # what has just fallen shows its clean inside
+    def rubble(places,mat,*a,**k): return broken8.heap(places,CLEAN.get('m',mat),*a,**k)      # what has just fallen shows its clean inside
     ruin.rubble=rubble; ruin.stone,ruin.wall,ruin.earth=stone,wall,earth_; S.plants=lambda c: (plants(S,c),grown(S))
 def grown(S):
     """how much grows, written on the earth"""

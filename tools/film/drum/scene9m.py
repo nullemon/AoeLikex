@@ -59,15 +59,31 @@ def grit(hits,sun,cfg,spark=False):
     return HITS([(TP,sw('E1',TP,.63),22),(TH,sw('rider9',TH,.52),34)] if spark else [(TP,sw('E1',TP,.63),500),(TH,sw('rider9',TH,.52),900),(37.25,mid('A2',37.25),500),(37.45,mid('A3',37.45),300)],sun,cfg,spark)
 S.Grit=grit
 import dress9; dress9.put_on(S)      # wall, ground and trees: one place with scene 8
+def blade():
+    """the young rider's blade is polished along its edge, and a lamp that lights nothing but this blade gives it a bright line against wall and trees"""
+    from skin import NT; W=next(o for o in bpy.data.objects if o.name.split('.')[0]=='swblade'); N=NT(bpy.data.materials.new('polished')); P=N.add('ShaderNodeTexCoord').outputs[3]; L=N.noise(N.scale(P,(1,.05,1)),700,3); g=N.add('ShaderNodeNewGeometry').outputs; e=N.rng(g[7],.505,.55); c=N.mix(e,(.62,.63,.65),(.92,.91,.88)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':.86,'Roughness':N.math('ADD',.20,N.math('MULTIPLY',L,.14)),'Specular IOR Level':.6})); W.data=W.data.copy(); W.data.materials.clear(); W.data.materials.append(N.m)
+    col=bpy.data.collections.new('onlyblade'); col.objects.link(W)
+    for p,power in (((-3.2,-1.2,4.6),170),((1.6,-5.2,3.4),90)): a=common.light('AREA',power,(1,.93,.80),p,(0.,-.2,1.6),2.6); a.light_linking.receiver_collection=col; a.visible_camera=False
 _build=S.build
 def build(strands=1.):
     """as scene 9, but lighter: the men far behind without the fine cut of cloth and skin (3 GB less); before each picture the memory of the last one is handed back"""
-    up=_build(strands); bpy.ops.outliner.orphans_purge(do_recursive=True)
+    import actor; men=[]; i0=actor.Actor.__init__
+    def note(s,*a,**k): i0(s,*a,**k); men.append(s)
+    actor.Actor.__init__=note; up=_build(strands); actor.Actor.__init__=i0; bpy.ops.outliner.orphans_purge(do_recursive=True)
+    blade(); bpy.context.view_layer.update()
     for c in S.COL:
         for o in c.objects:
             for m in o.modifiers:
                 if m.type=='SUBSURF': m.render_levels=0
+    for a in men:      # only the two in front keep the fine cut of their clothes; 20000 points a coat are enough for the others
+        if a.name in ('rider9','E1'): continue
+        for o in a.o.values():
+            try: ms=list(o.modifiers)
+            except ReferenceError: continue
+            for m in ms:
+                if m.type=='SUBSURF': m.render_levels=0
     def up_(t,blur):
+        bpy.context.scene.cycles.debug_use_compact_bvh=True      # half a GB less, the same picture
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
         return up(t,blur)
     return up_
