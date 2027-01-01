@@ -199,6 +199,7 @@ def draw(todo,w,spp,d):
         s=L[n]; people.MEN['r_'+n]=who(n); off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==2 and i==7) else 1 if lag==0 else 2
         A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         if n=='rider9': M.blade()
+        if k==2 or n=='E1': reshape(A_.V0,n)
         if n in WEAVE: weave(A_,n)
         calmer(A_,.45 if n in ('rider9','E1') else .6,n in ('rider9','E1'))
         if dye: redye(A_,dye)
@@ -265,6 +266,12 @@ def unseen(cams):
         for a,b,l in cams: w=(b-a)/np.linalg.norm(b-a); s_=np.cross(w,[0,0,1.]); s_/=np.linalg.norm(s_); u=np.cross(s_,w); d=X-a; z=d@w; see|=(z>.05)&(np.abs(d@s_)<z*18/l*1.12+.3)&(np.abs(d@u)<z*10.2/l*1.15+.3)
         if see.all(): continue
         bm=bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[v for v,q in zip(bm.verts,see) if not q],context='VERTS'); bm.to_mesh(me); bm.free(); print('unseen:',o.name,len(X),'->',len(me.vertices),flush=True)
+FACES=dict(E1={'nose/nose-point-down':-.60,'nose/nose-point-up':.12,'nose/nose-scale-depth-decr':.16,'nose/nose-scale-vert-decr':.12,'nose/nose-hump-incr':-.10,'nose/nose-volume-incr':-.25},rider9={'mouth/mouth-angles-down':.75,'eyebrows/eyebrows-trans-down':.35})
+def reshape(V,n):
+    """last touches on two faces, without dressing the men again"""
+    import mh
+    for k,x in FACES.get(n,{}).items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
+    return V
 WEAVE=dict(E2=((.140,.153,.170),('stripes',dict(col=(.045,.060,.105),col2=(.30,.31,.33),period=.030)),(.022,.034,.070)),E4=((.085,.100,.128),('dots',dict(col=(.33,.35,.37),period=.026,r=.0028)),(.028,.040,.075)),E3=(None,None,(.045,.050,.065)),E5=(None,None,(.070,.072,.085)))
 def weave(A_,n):
     """the blue line's coats get a woven pattern like ours, and a darker sash; only the colours, the cloth itself stays"""
