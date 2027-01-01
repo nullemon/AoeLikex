@@ -2,7 +2,7 @@
 import { UNITS } from '../data.js';
 import valleys from '../lands/khoh.js';
 import plain from '../lands/kanchi.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, until } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, until, rise } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, go, cheer, near } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' || UNITS[type].cls === 'chariot' ? 2.8 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -175,7 +175,7 @@ export const kanchi = {
       } else if (T.k[k] === 2 && g.time > T.when[k] + ASK) this.act(g, 'keep');
       if (T.k[k] === 3) { for (const u of mine(g, 1)) if (u.k === k && u.fled) { if (far(u, q.out) < 6) leave(g, u); else go(g, [u], q.out); }
         if (T.when[k] && g.time > T.when[k] + 22) { T.when[k] = 0; const c = put(g, 'supplycart', 0, q.out.x, q.out.y)[0]; if (c) c.gift = k + 1; for (const u of put(g, 'spearman', 0, q.out.x, q.out.y + 1, 6, 3)) { tough(u, 1.6); g.cmdMove([u], CAMP.x, CAMP.y + 6, true); } say(g, `A cart full of rice comes from King ${q.name}, and six men walk beside it.`); ping(g, q.out); } }
-      if (T.k[k] === 4) { if (lord && far(lord, CAMP) > 4) go(g, [lord], CAMP);
+      if (T.k[k] === 4) { if (lord && lord.retired) { const p = g.map.nearestPassable(Math.floor(CAMP.x), Math.floor(CAMP.y) + 2); lord.x = p[0] + 0.5; lord.y = p[1] + 0.5; rise(lord, 1); lord.fled = true; } /* he was out of sight when he was led away: he sits in the camp, where his people look for him */ if (lord && far(lord, CAMP) > 4) go(g, [lord], CAMP);
         if (g.time > T.when[k]) { T.when[k] = g.time + 46; const n = many(g, 16 + 5 * T.wave[k]++), us = [...ranks(g, 'swordsman', 1, q.out.x, q.out.y, n - (n >> 1), 6), ...ranks(g, 'archer', 1, q.out.x, q.out.y + 3, n >> 1, 6)]; for (const u of us) { u.k = k; u.band = 1; tough(u, 1.5); } say(g, T.wave[k] > 1 ? `The people of ${q.of} come again for King ${q.name}!` : `The people of ${q.of} have risen. They come to the camp to fetch their king!`, true); ping(g, q.out); }
         if (lord && far(lord, CAMP) < 6 && foes.some((u) => u.band && u.k === k && far(u, lord) < 4) && near(g, 0, lord, 7).length < 3) { T.k[k] = 5; T.when[k] = g.time; free(lord); lord.hp = lord.maxHp; say(g, `King ${q.name} is free, and he will not forget his days in the camp!`, true); } }
     });
