@@ -16,7 +16,7 @@
 #boards small { display: block; font: 400 14px/15px 'Bharat Text', sans-serif; color: #ecd3ab; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #boards .two { font-size: 21px; line-height: 21px; }
 #boards .long { font-size: 18px; line-height: 17px; } #boards .long small { font-size: 12.5px; line-height: 12.5px; white-space: normal; text-wrap: balance; } /* two lines rather than half a name */
 #shut { display: none; }
-.view > .court { left: 352px; top: 146px; max-height: calc(100% - 162px); width: min(748px, calc(100% - 370px)); filter: drop-shadow(0 12px 22px #000c); } .view:not(.open) > .court { display: none; }
+.view > .court { left: 352px; top: 146px; max-height: calc(100% - 162px); width: min(748px, calc(100% - 370px)); filter: drop-shadow(0 12px 22px #000c); } .view:not(.open):not(.cm-near) > .court { display: none !important; }
 @media (min-width: 901px) and (min-height: 521px) { .view :is(#btn-help, #btn-continue) { display: none; } } /* they hang on boards beside the panel */
 @media (min-width: 901px) and (min-height: 521px) { .view > .court { min-height: min(490px, calc(100% - 162px)); } } /* room for as many legends as before */
 @media (max-width: 900px) and (min-width: 561px) and (min-height: 521px) { .view.open #boards { display: none; } .view > .court { left: 74px; width: calc(100% - 92px); } }
