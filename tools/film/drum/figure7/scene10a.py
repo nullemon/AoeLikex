@@ -5,17 +5,18 @@ import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[_h,o
 import bpy, math, copy, numpy as np
 from mathutils import Vector, Quaternion
 import common, men, d_pose, drummer, pose
-import day, grip, strong, swing      # swing.py puts the one great drum before him
+import day, grip, strong, swing, meadow      # swing.py puts the one great drum before him
 from scene1 import ease, kf
 d_pose.DR.update(y=-.785,z=.95); d_pose.take=None      # one single great drum; here he stands near it
 MID={'R':(-.185,.20),'L':(.185,.20)}      # the places on the one skin from which each arm's places are counted
 from day import NRM
-SUN=np.array([-.86,-.30,.52]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(.95,.82,.66),top=(.30,.42,.62),sky=.85,fill=.7,dist=60,**{'from':8})
+strong.ARM=1.      # his arms as they were approved here
+SUN=np.array([-.86,-.30,.52]); SUN/=np.linalg.norm(SUN); CFG=dict(haze=(.95,.82,.66),top=(.30,.42,.62),sky=.85,fill=.7,dist=60,flat=True,**{'from':8})
 LEN=d_pose.LEN; RB=swing.RB
 def on(S,u,v,h=0.): s=1 if S=='L' else -1; return np.array(d_pose.skinpt(S,MID[S][0]+s*u,MID[S][1]+v))+NRM*h      # u outward from his middle, v towards him, h above the skin
 def unit(a): a=np.asarray(a,float); return a/np.linalg.norm(a)
-# the stick at rest: head on the skin, shaft on the rim, the grip stands over the edge
-LIE={'R':(on('R',.255,.352,.0085),on('R',.090,.035,RB)),'L':(on('L',.240,.328,.0085),on('L',.030,.046,RB))}      # grip, middle of its head
+# the stick at rest: head on the skin, shaft on the rim, only the grip stands over the edge: two thirds of it lie on the drum, so it stays
+LIE={'R':(on('R',.205,.236,.0112),on('R',.086,-.104,RB)),'L':(on('L',.240,.328,.0085),on('L',.030,.046,RB))}      # grip, middle of its head
 TURN={'R':-30.,'L':-25.}; ELR={'R':(1.,.55,-.5),'L':(1.,.55,-.5)}; PAL=np.array([.62,.10,-1.])      # the stick lies turned inwards and the palm looks a little inwards: so the wrist is not bent sharply
 def stick(t,S):
     off=0. if S=='R' else -.42; h=kf(t-off,[(39.3,.150),(39.55,.135),(40.31,0.),(41,0.)]); g,p=LIE[S]; s=unit(p-g); r=kf(t-off,[(39.3,.10),(40.12,.05),(40.31,0.),(41,0)])      # the head comes down first, then the shaft
@@ -30,7 +31,7 @@ PAD={2: 0.0074, 3: 0.0085, 4: 0.0062, 5: 0.0051}      # height of the last finge
 def stance(t):
     """the trunk goes a little before the arm: it draws back as he lets go, then bends over the drum, and sinks once more when the hand has its weight; then only his breath"""
     f=lambda *K: swing.soft(t,K); br=(.7+.5*ease((t-41.1)/.5))*math.sin(2*math.pi*(t+.1)/2.1)
-    return dict(t=t,lean=f((39,17),(39.7,18),(40.22,19.5),(40.42,18.2),(40.90,27.6),(41.02,28.),(41.22,29.6),(41.7,28.6),(43,28.2))+br,nod=f((39,20),(40.3,21),(41.05,22),(41.4,25),(43,24))-.5*br,look=f((39,-4),(40.4,-4),(41.2,-7),(43,-7.5)),turn=f((39,0),(40.3,1.5),(40.55,-1.5),(41.1,4),(43,3)))
+    return dict(t=t,lean=f((39,17),(39.7,18),(40.22,19.5),(40.42,18.2),(40.90,27.6),(41.02,28.4),(41.22,30.2),(41.7,29.8),(43,29.4))+br,nod=f((39,20),(40.3,21),(41.05,22),(41.4,25),(43,24))-.5*br,look=f((39,-4),(40.4,-4),(41.2,-7),(43,-7.5)),turn=f((39,0),(40.3,1.5),(40.55,-1.5),(41.1,4),(43,3)))
 HANG=[(39,0),(40.42,0),(40.58,-6),(40.70,-10),(40.86,3),(40.93,1),(40.985,-7),(41.09,-3),(41.20,0),(43,0)]      # the hand is drawn after the arm: it hangs when the wrist rises, trails upward when it sinks, the finger tips touch first
 def finger(t,f,S): 
     """each finger for itself: the little one lets go first, the first finger and the thumb last"""
@@ -74,6 +75,9 @@ def dent(t,S): return .0016*tremble(t)*math.cos(2*math.pi*7.3*t)+(.0010*ease((t-
 def grains(t,S,n=1700,seed=3):
     """dust on the skin: it dances as long as the skin trembles, and lies still under his hand"""
     r=np.random.default_rng(seed); a=r.uniform(0,2*np.pi,n); q=.46*r.random(n)**.6; f=r.uniform(3.1,5.4,n); ph=r.random(n); e=tremble(t); hop=np.abs(np.sin(np.pi*(f*t+ph)))*r.uniform(0,.011,n)*(r.random(n)<.6)*e; j=.0012*np.floor(f*min(t,41.1)+ph)%.004; s=r.lognormal(math.log(.00034),.45,n); day.specks(day.onskin(S,np.cos(a)*q+j,np.sin(a)*q,.0006+hop),s)
+def GRASS(x,y):
+    """tall grass behind him; where he and the drum stand it is trodden down"""
+    d=np.hypot(x,(y+.35)); return (d>1.45)*(y>-.6)*(y<17)*(x>-5)*(x<17),np.clip((d-1.2)/1.6,.45,1.)
 def camera(t):
     q=ease((t-39.3)/2.9); a=np.array([-.86+.07*q,-1.36+.10*q,1.345-.01*q]); b=np.array([-.215+.030*q,-.42,0.968-.030*q]); return a,b,48.
 def draw(t,w,spp,out,seed,strands=1.):
@@ -81,7 +85,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     I=drummer.build(C,stance(t),gaze=np.array(on('R',-.03,.0)),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))
     day.wet(.75,.24); day.eyes()
     if strands: day.drops(1600)
-    day.morning(t,SUN,CFG,5.5,(1,.86,.68)); grains(t,'R')
+    day.morning(t,SUN,CFG,5.5,(1,.86,.68),False); meadow.grass(t,SUN,CFG,GRASS,seed=4); grains(t,'R')
     q=ease((t-40.4)/.6); f=np.array(on('R',.03-.08*q,.22-.06*q,.03)); day.finish(a,b,ln,4.,f,w,spp,out,seed,.30); return I
 _a=[None]
 def speed(t):

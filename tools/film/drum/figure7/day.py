@@ -6,7 +6,6 @@ import common, skin, hair, world, d_pose
 from skin import NT
 import swing      # it sets where the one great drum stands and how it leans; it has to come before the next line
 NRM=np.array(d_pose.DR['n'])
-import fabric, zlib; fabric.hash=lambda s: zlib.crc32(str(s).encode())      # Python's own hash is another one at every start: the folds of the cloth jumped where a run was broken off and begun again
 
 def beard(C):
     """by day one sees it: the grey runs softly into the dark of the beard, and the moustache lies close to the cheek"""
@@ -106,19 +105,19 @@ def no_arm_shadow(his,cut=.165):
         for k in c.collection_objects: k.light_linking.link_state=state
         return c
     two.light_linking.receiver_collection=group('him',man,'INCLUDE'); sun.light_linking.receiver_collection=group('not him',man,'EXCLUDE'); two.light_linking.blocker_collection=group('arms',[b]+[o for o in his if o.type=='MESH' and o.name.split('.')[0] in ('stick','grip','bangle')],'EXCLUDE'); sun.light_linking.blocker_collection=group('trunk only',[tr],'EXCLUDE')
-def film(draw,speed,most=12,shut=.5,mid=.5,apart=.02):
+def film(draw,speed,most=12,shut=.5,mid=.5,apart=.02,when=None):
     """command line of scene1.py. Where the stick is fast, several moments become one picture (real blur), so many that no ghosts are seen: one for each 2 cm (scene 7: 1.1 cm)"""
     from PIL import Image
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); most=int(os.environ.get('BLUR',most)); str_=float(os.environ.get('STRANDS',1))
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=speed(t); n=1 if most<2 or v<1.1 else int(min(most,max(5,math.ceil(v*shut/24/apart))))
+        off,shut=when(i) if when else (0.,shut); v=speed(t); n=1 if most<2 or v<1.1 else int(min(most,max(5,math.ceil(v*shut/24/apart))))
         if n==1: draw(t,w,spp,o+'.part.png',i+500,str_); os.replace(o+'.part.png',o)
         else:
             import moments; md=os.path.join(d,'moments','%04d'%(i+1000)); os.makedirs(md,exist_ok=True)      # each moment is kept; moments.py joins them by following the movement, without steps (it needs ffmpeg)
             for k in range(n):
                 p=os.path.join(md,'%03d.png'%k)
-                if not os.path.exists(p): draw(t+(k/(n-1)-mid)*shut/24,w,max(24,spp*2//n),p+'.part.png',i*20+k,str_); os.replace(p+'.part.png',p)
+                if not os.path.exists(p): draw(t+(off+(k/(n-1)-mid)*shut)/24,w,max(24,spp*2//n),p+'.part.png',i*20+k,str_); os.replace(p+'.part.png',p)
             moments.join(md,o)
         print('PICTURE',i,'speed',round(v,1),'moments',n,'seconds',round(time.time()-t0),flush=True)

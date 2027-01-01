@@ -4,19 +4,27 @@ ready
 
 Python with `bpy==5.3.1 numpy pillow scipy`, and `ffmpeg` on the path. Commands from the root of the repository, all with one and the same `HERO_TMP` (work folder).
 
-    python tools/film/drum/figure7/ranks.py                                   once: six spearmen, ranks.blend (112 MB) in HERO_TMP
+    python tools/film/drum/figure7/ranks.py                                   once, for scene 7: six spearmen, ranks.blend (112 MB) in HERO_TMP
     python tools/film/drum/figure7/scene7.py   684  751 1920 128 <folder>     44 pictures of the film, 696..739, and 12 more before and after
     python tools/film/drum/figure7/scene10a.py 948 1007 1920 128 <folder>     36 pictures of the film, 960..995, and 12 more before and after
 
-- File number = picture + 1000 (picture 720 is 1720.png). A picture that exists is not drawn again: use an empty folder.
-- Take the whole folder `tools/film/drum/figure7` and `tools/film/men/scripts/common.py` from this commit. The man is that of scene 1 as of a06e918e.
-- `figure7` holds the newest man, fist, sticks and the one great drum of scene 1 for these two scenes alone. `figure` is left as it was, for `scene45`, `maker` and scene 11 load its files. Do not draw scene 1 from `figure7`: its `scene1.py` and `backdrop.py` only lend small functions, the army's file is not there. The old `figure/scene7.py` and `figure/scene10a.py` (two drums) are taken away.
-- Fast pictures of scene 7 are made of up to 12 moments and joined by `moments.py` with ffmpeg; they take up to 12 times as long. The moments stay in `<folder>/moments` and may be deleted afterwards.
-- Trial: `BLUR=1` draws one moment only, `PART=x0,x1,y0,y1` a part, `STRANDS=0` no hair.
-- First draw 1712, 1720 and 1990 and compare: arms high with both fists closed; both sticks on the one skin; the hand lying on the skin.
+- File number = picture + 1000 (picture 720 is 1720.png). A picture that exists is not drawn again: use an empty folder, above all for scene 7, which is an entirely new picture.
+- Files: the whole folder `tools/film/drum/figure7`, `tools/film/drum/ground.py` (grass), and the whole folder `tools/film/men/scripts`. Nothing of the rider's folder is needed.
+- Fast pictures, and in scene 7 the six after the blow (flying sand), are made of up to 12 moments and joined by `moments.py` with ffmpeg; they take as many times longer. The moments stay in `<folder>/moments` and may be deleted afterwards.
+- Trial: `BLUR=1` draws one moment only, `PART=x0,x1,y0,y1` a part, `STRANDS=0` no hair. Scene 7 also `EXPO` (brightness), `SONNE` (sun), `FILL` (light on the hands).
+- `figure7` is for these two scenes alone; other scenes load `figure`. Do not draw scene 1 from `figure7`: its `scene1.py` and `backdrop.py` only lend small functions.
 
-## Measured here (2 processor cores, no card)
-640 wide, 16 samples: 130 to 160 s for a picture of one moment, on a crowded machine. 1280 wide, 20 to 24 samples: 285 to 450 s. Not tried on a graphics card, nor at 1920 wide with 128 samples.
+## Scene 7: the daylight sister of scene 1 B
+The camera lies at the rim of the drum, at his left side, a hand above the skin. Fists and sticks come in from the right, never his face. From 702 to 717 the hands are above the picture: drum, grass and the waiting army alone, then the blow. Both sticks land on the beat (720), the right 4 ms before it, the left 4 ms after it.
+- `when`: when the shutter opens. At 720 it opens with both sticks in the skin, so they stand solid; while they fall it is shorter.
+- The sticks leave their rest softly (`swing._S[2]` set in scene7.py; swing.py itself is unchanged).
+- The soldiers wear fuller turbans than in `ranks.blend`, made in `army`: as dark shapes the low ones looked like caps.
+- `camera`: the keys. Turned 3 degrees more to the right, or a shorter lens, his chin comes into the corner at 720 to 722.
+- `army`, `GRASS` and the wind count from `EYE` and `LOOK`, two fixed values near the camera. Change them when the camera is moved far, never let them follow it, or men and grass jump.
+- `sand`: every grain keeps its own way through the whole scene.
 
-## What to look at in the finished clip
-Every few pictures, above all 717..722 (the blow and its blur) and 970..984 (the hand lets go of the stick and lies down). The blow's blur was seen with 5 moments (719), not with the full 12. The rest was seen as plain clay figures or single pictures, never as a finished run.
+## Scene 10a
+He lays the right stick down with about two thirds of it on the drum, and it stays there; the left hand keeps hold of its stick. Tall grass behind him (`meadow.py`), trodden down where he stands.
+
+## The folds of the cloth
+`fabric.py` placed them by Python's `hash(name)`, another number at every start: they jumped where a run was broken off and begun again. Now `zlib.crc32`. Pictures drawn before this change do not match the folds of pictures drawn after it: let a run that is under way finish without a break, or draw the shot anew. The shape of the cloth is the same.
