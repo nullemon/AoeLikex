@@ -89,6 +89,18 @@ def _smoke():
     q=q.replace("r*(1.35 if d<.25 else 1.15)","r*(1.15+1.1*math.exp(-d*6))",1).replace("N.rng(l,.55,1.0,1,0,True),mass)","N.rng(l,.55-.40*math.exp(-d*5),1.0,1,0,True),mass*min(1.,.35+d*3.))",1); k_="P=N.add('ShaderNodeNewGeometry').outputs[0]; dens=None"; assert k_ in q; q=q.replace(k_,k_+'; P=BEND(N,P,t)',1); k_="    dens=N.math('MULTIPLY',dens,N.rng(n1,.40,.60,.02,1.7,True));"; assert k_ in q; q=q.replace(k_,k_+" dens=N.math('MULTIPLY',dens,THIN(N,P0,t));",1).replace("; P=BEND(N,P,t)","; P0=P; P=BEND(N,P,t)",1); k_="location=(STEP*4.5,-3.0,1.75),scale=(STEP*15,7.4,3.5)"; assert k_ in q; q=q.replace(k_,"location=(STEP*4.5,-5.2,1.75),scale=(STEP*15,11.8,3.5)",1)
     G=dict(A.__dict__); G['BEND']=bend; G['THIN']=thin; exec(q,G); return G['smoke']
 smoke=_smoke()
+def bare_trunk(sc):
+    """one far tree has lost its crown and stands there like a telephone pole: out with it. PATCH=1: draws only its strip (to mend pictures drawn before)"""
+    from bpy_extras.object_utils import world_to_camera_view as see; from mathutils import Vector
+    bpy.context.view_layer.update(); hit=[o for o in bpy.data.objects if o.name.startswith('tree') and abs(o.matrix_world.translation.x-39.8)<3 and abs(o.matrix_world.translation.y+117)<3]
+    print('BARE TRUNK',[o.name for o in hit],flush=True); assert len(hit)==1,'bare trunk: %d trees at that place'%len(hit)
+    o=hit[0]; o.hide_render=True
+    if env('PATCH',0):
+        q=[see(sc,sc.camera,o.matrix_world@Vector(c)) for c in o.bound_box]; r=sc.render; mx,my=16/1920,16/1080
+        r.use_border=True; r.use_crop_to_border=False; r.border_min_x=max(0,min(v.x for v in q)-mx); r.border_max_x=min(1,max(v.x for v in q)+mx); r.border_min_y=max(0,min(v.y for v in q)-my); r.border_max_y=min(1,max(v.y for v in q)+my)
+        print('STRIP',[round(v) for v in (r.border_min_x*1920,(1-r.border_max_y)*1080,r.border_max_x*1920,(1-r.border_min_y)*1080)],flush=True)
+
+
 def draw(t,w,spp,out):
     common.reset(); sc=bpy.context.scene; M=[A.load(k) for k in A.WHO]; muz=[];pans=[]
     def inst(c,X,ci,col=COL): o=bpy.data.objects.new('m',None); o.instance_type='COLLECTION'; o.instance_collection=c; o.matrix_world=X; o['dyek']=1.; o['dye_c'],o['dye_t']=[list(x) for x in col[ci%len(col)]]; common.link(o); return np.array(o.matrix_world)
@@ -103,7 +115,7 @@ def draw(t,w,spp,out):
     mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle','Dots')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); meadow.meadow(SUN,LC,t,*camera(27.5),trod,nearest=62.,bushes=110,front=((2.72,.62,1.62,9),),clear=open_); world.sun(SUN,env('KEY',8.),(1,.60,.29)); common.light('AREA',env('FILL',90),(.86,.88,1),(-1.5,4.2,3.6),(2.5,0,1.3),3.)
     old=[(np.array([STEP*i,-1.75,1.5]),23.0+.058*i) for i in range(9)] if t<27.2 else []      # what is left of the first volley
     n=0 if os.environ.get('LITE') else smoke(t,old+muz+BACK,pans); sc=common.setup((w,round(w*9/16/2)*2),spp,.015); c=sc.cycles; sc.render.use_motion_blur=True; c.volume_biased=env('VOLSTEP',.5)>0; c.volume_step_rate=max(.05,env('VOLSTEP',.5));      # the quicker way through the smoke (VOLSTEP=0: the slow one)
-    sc.render.motion_blur_shutter=.11; c.max_bounces=7; c.volume_bounces=2; c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); common.render(); return n
+    sc.render.motion_blur_shutter=.11; c.max_bounces=7; c.volume_bounces=2; c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); bare_trunk(sc); common.render(); return n
 if __name__=='__main__':
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),min(int(sys.argv[4]),64),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True)
     for i in range(a,b+1,st):

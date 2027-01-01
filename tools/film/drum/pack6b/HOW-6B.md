@@ -22,3 +22,5 @@ To check: compare with `kit-688-small.png` here: picture 688, 320 wide, 4 sample
 `man_*`, `run9`: our own figures. The runs come from CMU recordings (see ../HOW-MOCAP.md for the credit line); no recorded file is in the kit.
 
 **Since 07:15 (laptop): quicker smoke.** scene6c.py now draws smoke with fixed steps (VOLSTEP=.5, the default). The picture is nearly the same (641: 1.3 of 255 on average). Pictures 624..639 were drawn the slow way (VOLSTEP=0), everything from 640 on the quick way: use the newest scene6c.py and do not set VOLSTEP.
+
+**Since 08:00 (laptop): the bare trunk is out.** A far tree without its crown looked like a telephone pole (about x 1243, y 350-460). The new scene6c.py takes it out by itself; the log says `BARE TRUNK ['tree.026']`. Pictures drawn before are mended on the laptop (PATCH=1 draws only the strip), nobody needs to draw them again.
