@@ -96,7 +96,10 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
   let i = -PRE; const run = async (n) => { while (i < n) { const m = Math.min(n, i + 60); await p.evaluate(([a, b, F]) => { for (let k = a; k < b; k++) go(k / F, 0); }, [i, m, FPS]); i = m; } };
   const state = () => p.evaluate(() => JSON.stringify(K.count()));
 
-  if (opt.live) { // the scene stays open: whatever is written into out/live/<name>.js (the inside of an async function (K); it may return something) is done in it, and a new still is taken; "quit" ends it
+  if (opt.walk) { // does anybody go through a house? walk_check.js: every figure in every picture, no film
+    await p.evaluate(fs.readFileSync(path.join(__dirname, 'walk_check.js'), 'utf8')); await run(-1); await p.evaluate((s) => { K.at(s); R.draw(app.game, app.view, 1, 0.02); }, 0).catch(() => {}); const q = await p.evaluate(([a, b, F]) => walkCheck(a, b, F), [-1, Math.round(secs * FPS), FPS]);
+    fs.mkdirSync(path.join(__dirname, 'out', 'walk'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'out', 'walk', name + (tall ? '_tall' : '') + '.json'), JSON.stringify(q)); say('walk', q.figures, 'figures', q.faults.length, 'faults');
+  } else if (opt.live) { // the scene stays open: whatever is written into out/live/<name>.js (the inside of an async function (K); it may return something) is done in it, and a new still is taken; "quit" ends it
     const dir = path.join(OUT, 'live'), f = path.join(dir, name + '.js'), pic = path.join(dir, name + '.jpg'); fs.mkdirSync(dir, { recursive: true }); fs.rmSync(f, { force: true }); let t = Math.round(+(opt.live === true ? 0 : opt.live) * FPS); await run(t); await p.evaluate((s) => { K.at(s); warm(); }, t / FPS);
     for (let n = 0; ; n++) { await p.evaluate(([s]) => { K.at(s); go(s, 1); }, [t / FPS]); i = t + 1; fs.writeFileSync(pic + '.part', await shot('image/jpeg', 0.92)); fs.renameSync(pic + '.part', pic); say('live', n, 'at', (t / FPS).toFixed(2), await state());
       while (!fs.existsSync(f)) await new Promise((k) => setTimeout(k, 200)); const js = fs.readFileSync(f, 'utf8'); fs.rmSync(f); if (js.trim() === 'quit') break; const m = js.match(/^\/\/ at ([\d.]+)/); try { say('did', JSON.stringify(await p.evaluate(`(async (K) => { ${js}\n })(K)`))); } catch (e) { say('WRONG', e.message.slice(0, 400)); }
