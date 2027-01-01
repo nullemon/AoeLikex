@@ -7,7 +7,7 @@ FORT = lambda x, y=-430., k=1.5: (x, y, -13 * k, 200., k)
 BASE = dict(size=(16, 9), eye=(1.0, 5.6, .80), aim=(1.62, 0, 2.86), lens=19.8, yaw=60, fort=FORT(245.), sun=(.95, -.10, .30), power=12., suncol=(1, .78, .52), lamps=KEY(), wisps=[(150, -240, -6, 620, 20, .35)], groves=GROVES, army=ARMY, grass=.52, stop=9.)
 LAYOUTS['wide'] = BASE
 LAYOUTS['head'] = dict(BASE, size=(920, 430), aim=(1.78, 0, 3.06), lens=20.2)
-LAYOUTS['small'] = dict(BASE, size=(462, 174), aim=(3.55, 0, 2.85), lens=23., fort=FORT(330.))
+LAYOUTS['small'] = dict(BASE, size=(462, 174), aim=(3.55, 0, 2.92), lens=23., shift=(-.155, 0), fort=FORT(330.))
 LAYOUTS['tall'] = dict(BASE, size=(2, 3), eye=(1.0, 6.2, .80), aim=(.50, 0, 3.75), lens=33.5, fort=FORT(165.), groves=GROVES[:1])
 LAYOUTS['vert'] = dict(LAYOUTS['tall'], size=(748, 896), aim=(.50, 0, 3.80), lens=28.5, fort=FORT(185.))
 LAYOUTS['phone'] = dict(LAYOUTS['tall'], size=(1440, 3200), eye=(1.0, 6.8, .80), aim=(.50, 0, 3.4), lens=41.)
