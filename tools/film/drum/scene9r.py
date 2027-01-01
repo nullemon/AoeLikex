@@ -40,7 +40,9 @@ C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-2.35,1.6,0
    ('E1',ME+1.075,0.,0.,None),('E5',ME+2.35,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.0,2.7,0.,None),('E4',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.4,6/24,GRY)]
 # the same men one cut later: closer together, closer to the camera
 A2=[(n,a+4.6,b*.83,l,c) for n,a,b,l,c in A]; B2=[(n,a-1.6,b*.78,l,c) for n,a,b,l,c in B]
-LINES=(A,B,A2,B2); TC=T_(958)      # second of the run in which the shields meet
+# small moves (along, aside), found by search for every shot: no body and no weapon nearer than about 10 cm to another man
+ROOM=[[[0.2,0.0],[0.3,-0.2],[0.2,0.1],[-0.2,0.1],[-0.3,0.0],[-0.2,0.0],[-0.2,-0.1],[-0.3,0.4],[0.0,0.0]],[[0.0,0.0],[0.1,0.0],[-0.2,0.1],[0.1,0.1],[-0.3,0.0],[-0.1,0.0],[0.3,-0.1],[0.0,0.0],[0.3,-0.1]],[[-0.2,0.0],[0.3,0.0],[0.1,0.1],[0.3,-0.2],[-0.1,0.0],[-0.3,0.0],[-0.2,0.0],[-0.6,0.0],[0.0,0.0]],[[-0.3,0.0],[-0.2,0.2],[0.3,0.3],[0.2,0.3],[-0.1,-0.3],[-0.2,0.0],[0.4,0.0],[0.2,-0.2],[-0.2,-0.1]]]
+LINES=tuple([(n,round(a+m[0],3),round(b+m[1],3),l,c) for (n,a,b,l,c),m in zip(X,R)] for X,R in zip((A,B,A2,B2),ROOM)); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
     def feat(n):
@@ -125,7 +127,7 @@ def gap_():
 def camera(t):
     """A and B: low before the line, drawing back slower than it comes; C: low in the grass at the side, long lens, pushing in while the gap closes"""
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
-    w=1 if k%2==0 else -1; f=t*24; X=LINES[k][:6]; m=float(np.mean([at(*x[:4],t)@U for x in X])); d0,d1=((4.6,3.65),(4.6,3.65),(4.0,3.2),(4.0,2.75))[k]; d=d0+(d1-d0)*q
+    w=1 if k%2==0 else -1; f=t*24; X=LINES[k][:6]; m=float(np.mean([at(*x[:4],t)@U for x in X])); d0,d1=((4.6,3.65),(4.7,3.90),(4.0,3.2),(4.0,2.75))[k]; d=d0+(d1-d0)*q
     sh=lambda p,s_: s_*(math.sin(f*.83+p)+.6*math.sin(f*1.57+p*2.3)+.35*math.sin(f*2.9+p*.7))      # carried by hand, going slowly back before the line
     return np.array([*(U*(m+w*d)+V*.05),.50])+[sh(1,.005),sh(2,.005),sh(3,.007)],np.array([*(U*m),.97+(.22*q if k==3 else 0.)])+[sh(4,.008),sh(5,.008),sh(6,.011)],27.
     x=t*24-924; y=max(0.,x-33); g0,g1=gap_(); G=g0+(g1-g0)*min(x,33)/33-.20*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
