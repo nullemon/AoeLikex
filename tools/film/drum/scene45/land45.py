@@ -28,13 +28,14 @@ class Land(ground.Ground, meadow.Meadow):
     def height(s, x, y):
         x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); a = s.level[0]; return s.bare(x, y) - .030 * ground.rough(x, y, .8, s.seed, 2) - .03 * s.path(x, y) + sm(-a, -a + 1.5, -y) * s.fore * (.25 + 1.5 * np.clip(ground.noise(x, y, 3, s.seed + 3) - .3, 0, 1))
     high = height
-    def near(s, air, n, t=0.):
+    def near(s, air, n, t=0., whip=None):
         """tufts of the same making, each an object of its own; tall ones in patches, low where the eye and the near ones go"""
         g = np.random.RandomState(s.seed + 9); m = ground.leafy('near', air); K = {}; x0, x1, y0, y1 = s.box; link = s.bpy.context.scene.collection.objects.link
         for k in ('turf', 'mid', 'tall', 'gold', 'flower', 'flat'): K[k] = [field.mesh('near', *(lambda q: (q[0], q[1]))(q), [m], False, c=q[2]) for q in (ground.tuft(k, 700 + i, t, 1.9 * i, 0, s.blow) for i in range(5))]
         x = g.uniform(x0, x1, n * 3); y = y0 + (y1 - y0) * g.rand(n * 3) ** 1.35; c = s.cover(x, y); p = s.trod(x, y); keep = g.rand(n * 3) < .30 + .75 * c; x, y, p = (q[keep][:n] for q in (x, y, p)); e = ground.rough(x, y, 7, s.seed + 40, 3) + g.normal(size=len(x)) * .06; dry = ground.rough(x, y, 15, s.seed + 44, 2) + g.normal(size=len(x)) * .07; fl = ground.noise(x, y, 5, s.seed + 48); k = np.where(e < .40, 0, np.where(e < .55, 1, np.where(dry > .56, 3, 2))); k = np.where((fl > .72) & (k < 2), 4, k); k = np.where(p > .35, 5, np.where((p > .15) & (k > 1), 1, k)); names = ('turf', 'mid', 'tall', 'gold', 'flower', 'flat')
         size = g.uniform(.75, 1.25, len(x)) * np.where((k == 2) | (k == 3), .72, 1)      # not higher than the eye
         if s.eye is not None: d = np.abs(y - s.eye); k[d < 1.1] = 0; k[(y < -.75) & (k > 1)] = 1; size *= np.where(d < 1.1, .7, 1)
+        if whip: w = (y > whip[0]) & (y < whip[1]) & (g.rand(len(x)) < whip[2]) & (ground.noise(x, 0 * x, 2.3, s.seed + 60) > .38); k[w] = np.where(dry[w] > .5, 3, 2); size[w] *= .74      # before the near ones: tall grass in patches, it whips past the eye
         z = s.height(x, y); at = []
         for i in range(len(x)): o = s.bpy.data.objects.new('tuft', K[names[k[i]]][g.randint(5)]); link(o); s.o.append(o); at.append((x[i], y[i], z[i] - .01, g.normal() * .35, size[i]))      # they lean with the wind already: turned only a little
         s.at = np.array(at); return len(x)
