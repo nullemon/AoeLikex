@@ -27,6 +27,7 @@ if not TALL:
     v = at('s03', .1); harp('0 2 3 5 3 2 3 . 0 2 3 5 7 5 3 .', v, .25, .3); harp('0 2 3 5 3 2 3 . 1 2 4 5 4 2 1 .', v + 4.8, .27, .3)
     s.beats('D..tN...G.t.N..t', sec(v + 2.4), sec(at('s06')), .30, .35)
     s.sing([(5, 1.5, 'kan'), (4, .5), (3, 2, 'sway'), (2, 1), (3, 1), (1, 2, 'shake'), (_, 1), (2, .5), (3, .5), (5, 2, 'sway'), (3, 1, 'meend')], sec(v + 2), .34, .22)
+    harp('0 2 3 5 3 2 3 5 7 5', at('s04', 2.2), .28, .36); s.sing([(3, 1), (4, .5), (5, 2.5, 'sway')], sec(at('s04', 3.6)), .28, .2)
     m = at('s06', .1)                                    # noon: the tune of the game, all together
     s.sing(C.TUNE, sec(m), .42, .2); s.follow(C.TUNE, sec(m), .36); s.beats('X.tDN.tt G.tTN.TT', sec(m), sec(m + 7.2), .50); s.beats('D...N...G...N...', sec(m + 7.2), sec(at('s09')), .34)
     for k in range(6): s.put(s.tala(k % 2 == 0), sec(m + 1.2 * k), .42, .4)
@@ -35,6 +36,7 @@ if not TALL:
     harp('0 . 3 . 5 . 3 . 2 . 0 . -2 . 0', e, .27, .3, dur=4); s.sing([(2, 2, 'sway'), (1, 1), (0, 3, 'meend'), (_, 1)], sec(e + 2.8), .30, .2)
     c = at('s09', .5)                                    # clouds: one long breath
     s.put(s.horn(SA * 1.5, 5.2, .28, 2.6), sec(c), .11, -.5, 2.4); s.sing([(5, 2, 'sway'), (4, 1), (3, 3, 'meend'), (_, 1)], sec(c + .4), .26, .15); harp('0', c, .28, dur=5); harp('-2', c + 2.6, .24, dur=5)
+    harp('0 . . 2', at('s09', 4.5), .24, .6, dur=5); harp('-2 . . 0', at('s09', 5.9), .22, .6, dur=5)
     r = at('s10', 1.4); harp('5 . . 3 . . . 2 . 5', r, .20, .45, dur=4); harp('0 . . . . 3 . . . . 2 . . . . 0', at('s11', .8), .24, .45, dur=5); s.sing([(3, 2, 'sway'), (2, 1), (1, 1, 'shake'), (0, 3, 'meend')], sec(at('s11', 1.6)), .24, .1)
     d = at('s12', .2); drone(d, at('s13', 1), 3.6, .30)   # dusk: a string for every window
     for k, q in enumerate((3, 5, 2, 7, 3, 8, 5, 10, 7, 12)): s.put(s.pluck(s.hz(q), 4, .9), sec(d + .9 + k * .56), .26, (-1) ** k * .4, 1.4)
@@ -84,6 +86,8 @@ def fine(level, points):         # the fine bright part of the rain, which the g
     for j in i: q = rng.uniform(2400, 7600); x[rng.integers(0, 2), j:j + 300] += rng.lognormal(0, .7) * np.sin(2 * np.pi * q * u / SR) * np.exp(-u / rng.uniform(14, 40))
     for c in range(2): h = np.fft.rfft(rng.normal(0, .10, N)); f = np.fft.rfftfreq(N, 1 / SR); x[c] += np.fft.irfft(h * (f > 1500) * np.clip((f - 1500) / 2500, 0, 1) / (1 + (f / 6500) ** 4), N)
     k = np.interp(np.arange(N) / SR, [p for p, _ in points], [v for _, v in points]); x /= x.std(); w = 1 + .16 * np.interp(np.arange(N) / SR, np.arange(0, END + 1, .7), rng.normal(0, 1, len(np.arange(0, END + 1, .7)))); land[:] += x * k ** 1.3 * w * db(level)
+def spray(d):                    # water out of a trunk: a breath of fine noise, high and soft, no bubbles
+    n = int(d * SR); u = np.arange(n) / n; z = rng.normal(0, 1, n); z = z - low(z, 1400); z = low(z, 6500); return z / z.std() * np.sin(np.pi * u ** .8) ** 1.3 * (1 + .25 * np.sin(u * d * 41)) * .6
 g = lambda n, v=0.: at(n, v)
 if not TALL:
     E = END
@@ -111,10 +115,13 @@ if not TALL:
     call_('coins_1', g('s06', 1.9), -29, .1); call_('coins_2', g('s06', 4.4), -30, -.3); call_('parakeet_2', g('s06', 3.4), -30, .4); [hit(bell(1240), g('s06', v), -32, -.5) for v in (2.6, 2.95, 5.4)]; call_('creak_2', g('s06', 3.7), -32, -.5)
     call_('elephant_rumble_1', g('s07', .5), -25, -.1); call_('elephant_rumble_2', g('s07', 4.6), -28, -.2)
     for k in range(13): call_('new/tread_%d' % (k % 5 + 1), g('s07', .25 + .5 * k), -31, -.15 + .02 * k); k < 9 and hit(oar(), g('s07', .3 + .5 * k), -33, -.15 + .02 * k)
-    for k, v in enumerate((.8, 1.8, 2.8, 3.8, 4.8, 5.8)): hit(bell(760, 1.4), g('s07', v), -30, 0)
+    hit(spray(1.8), g('s07', 1.5), -28, -.35); hit(spray(1.8), g('s07', 4.7), -29, -.35)
+    for k, v in enumerate((.8, 1.8, 2.8, 3.8, 4.8, 5.8, 6.8)): hit(bell(760, 1.4), g('s07', v), -30, 0)
     call_('peacock_1', g('s09', .8), -27, .1); call_('peacock_2', g('s09', 3.9), -31, -.5, 3000)
     for k, v in enumerate(np.cumsum(1.25 * .86 ** np.arange(16)) - .55): hit(plink(rng.uniform(900, 1900)), g('s10', .35 + v), -27 - (k % 3) * 2, rng.uniform(-.5, .5))
     for v, a in ((g('s11', 5.2), -33), (g('s12', 1.2), -29), (g('s12', 2.0), -31), (g('s12', 3.7), -30), (g('s13', 1.1), -29), (g('s13', 2.4), -31), (g('s13', 5.2), -33)): call_('frog_%d' % rng.integers(1, 4), v, a, rng.uniform(-.7, .7))
+    for k in range(9): call_('new/march_%d' % (k % 4 + 1), g('s09', .6 + .6 * k), -38, -.3 + .06 * k)
+    for v, a in ((1.1, -34), (3.3, -33), (5.9, -32)): call_('frog_%d' % rng.integers(1, 4), g('s11', v), a, rng.uniform(-.6, .6))
     call_('dove_2', g('s12', 2.9), -31, -.4); [hit(bell(1050), g('s12', v), -34, .5) for v in (4.4, 4.75, 6.2)]
     for k in range(4): hit(oar(), g('s13', .5 + 1.2 * k), -31 - 1.5 * k, .4 - .08 * k, 2400)
 else: PART = 'land'; exec(open(os.path.join(HERE, 'score_tall.py')).read())

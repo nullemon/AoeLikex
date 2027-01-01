@@ -19,5 +19,6 @@ else:
     call_('cock_2', g('s03', .2), -27, -.4); call_('hen_1', g('s03', 1.5), -31, .2); [hit(bell(1100), g('s03', v), -33, .25) for v in (.9, 1.25, 2.4)]
     call_('coins_1', g('s06', 1), -29, .1); call_('parakeet_2', g('s06', 2), -30, .4); call_('elephant_rumble_1', g('s07', .5), -25, 0)
     for k in range(7): call_('new/tread_%d' % (k % 5 + 1), g('s07', .1 + .5 * k), -31, 0); hit(bell(760, 1.4), g('s07', .3 + k), -30, 0) if k < 4 else None
-    for v, a in ((g('s12', .8), -30), (g('s12', 2.2), -31), (g('s13', .9), -29), (g('s13', 2.6), -32)): call_('frog_%d' % rng.integers(1, 4), v, a, rng.uniform(-.6, .6))
+    hit(spray(1.8), g('s07', .5), -28, -.3)
+    for v, a in ((g('s11', 1.2), -33), (g('s12', .8), -30), (g('s12', 2.2), -31), (g('s13', .9), -29), (g('s13', 2.6), -32)): call_('frog_%d' % rng.integers(1, 4), v, a, rng.uniform(-.6, .6))
     for k in range(2): hit(oar(), g('s13', .5 + 1.2 * k), -32, .2, 2400)
