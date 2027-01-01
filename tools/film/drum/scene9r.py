@@ -289,7 +289,7 @@ def draw(todo,w,spp,d):
             if j in slv[a].p: v_=o.data.attributes.get('velocity'); v_ and v_.data.foreach_set('vector',((at_(t+.25/24,j)-at_(t-.25/24,j))*2).astype('f').ravel())
     if blur: ups=[(lambda t,bl,u=u,a=a,lag=x[3]: (u(t,bl),moving(a,run(t)-lag))) for u,a,x in zip(ups,men,X)]+ups[len(men):]
     actor.Actor.cloth=dressed; bpy.ops.outliner.orphans_purge(do_recursive=True)
-    sc=shoot.setup(w,spp,S.EXPO,blur=blur); sc.cycles.debug_use_compact_bvh=True; sc.render.motion_blur_shutter=M.SHUTTER; shoot.eyes(); M.sharper(shoot); cam=common.camera((0,0,1),(0,1,1),50,fstop=5.6,focus=(0,1,1)); print('built',round(time.time()-t0),'s',flush=True)
+    sc=shoot.setup(w,spp,S.EXPO+.38,blur=blur); sc.cycles.debug_use_compact_bvh=True; sc.render.motion_blur_shutter=M.SHUTTER; shoot.eyes(); M.sharper(shoot); cam=common.camera((0,0,1),(0,1,1),50,fstop=5.6,focus=(0,1,1)); print('built',round(time.time()-t0),'s',flush=True)
     for f in todo:
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
         t1=time.time(); t=T_(f); NOW[0]=f; o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
@@ -318,11 +318,12 @@ def mood(k,sun):
     d=N.add('ShaderNodeVectorMath',{0:P,1:tuple(sun)},operation='DOT_PRODUCT').outputs[1]; n1=N.noise(N.scale(P,(1,1,2.6)),1.7,6,.62,.5); n2=N.noise(N.scale(P,(1,1,3.5)),4.6,5,.6,.4); c=N.mix(N.rng(z,-.02,.55),(.44,.385,.31),(.150,.148,.150)); c=N.mix(N.rng(N.math('ADD',N.math('MULTIPLY',n1,.7),N.math('MULTIPLY',n2,.3)),.34,.66,0,1),c,N.mix(1,c,(.56,.56,.58),'MULTIPLY')); c=N.mix(N.math('POWER',N.rng(d,.35,1.),2.2),c,(1.10,.74,.40))
     b=N.add('ShaderNodeBackground',{0:c,1:1.0}); o=N.add('ShaderNodeOutputWorld'); N.t.links.new(b.outputs[0],o.inputs[0])
     for l in bpy.data.lights:
-        if l.type=='SUN': l.angle=math.radians(3.); l.energy*=.85; l.color=(1.,.74,.46)
+        if l.type=='SUN': l.angle=math.radians(3.); l.energy*=1.9; l.color=(1.,.76,.48)
+    b_=sun/np.linalg.norm(sun); w_=1 if k%2==0 else -1; m=float(np.mean([x[1] for x in LINES[k] if x[3]==0])); p=U*(m-w_*5.5); ar=common.light('AREA',1500,(1.,.78,.50),(*p,4.6),(*(U*m),1.2),5.); ar.visible_camera=False      # bright edges on shoulders, turbans and steel
 def smoke(k):
     """gun smoke drifting between the rows: wide soft veils, one behind the other, thinner towards every edge"""
     from skin import NT; w=1 if k%2==0 else -1; m=float(np.mean([x[1] for x in LINES[k] if x[3]==0])); R=np.random.default_rng(40+k)
-    for i,(far,dens,wide,high) in enumerate(((.62,.13,9.,2.6),(2.0,.24,13.,3.4),(3.6,.32,18.,4.6),(5.8,.38,26.,6.5),(9.5,.42,38.,9.),(16.,.48,60.,13.),(27.,.52,95.,20.))):
+    for i,(far,dens,wide,high) in enumerate(((1.45,.16,11.,2.9),(2.55,.24,14.,3.6),(3.75,.30,18.,4.6),(5.8,.38,26.,6.5),(9.5,.42,38.,9.),(16.,.48,60.,13.),(27.,.52,95.,20.))):
         N=NT(bpy.data.materials.new('veil%d'%i)); uv=N.add('ShaderNodeTexCoord').outputs[2]; q=N.add('ShaderNodeSeparateXYZ',{0:uv}).outputs; P=N.add('ShaderNodeTexCoord').outputs[3]; o_=tuple(R.uniform(0,40,3)); Q=N.add('ShaderNodeVectorMath',{0:P,1:o_},operation='ADD').outputs[0]; n=N.math('ADD',N.math('MULTIPLY',N.noise(Q,.55,6,.60,.8),.65),N.math('MULTIPLY',N.noise(Q,1.9,5,.6,.5),.35)); ed=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(q[0],0,.22,0,1,True),N.rng(q[0],.78,1.,1,0,True)),N.math('MULTIPLY',N.rng(q[1],.0,.16,0,1,True),N.rng(q[1],.40,1.,1,0,True))); al=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(n,.36,.66,.10,1.,True),ed),dens*1.5)
         N.out(N.add('ShaderNodeMixShader',{0:N.math('MULTIPLY',al,1.,clamp=True),1:N.add('ShaderNodeBsdfTransparent'),2:N.add('ShaderNodeEmission',{0:(.56,.455,.33),1:.80})})); N.m.surface_render_method='BLENDED' if hasattr(N.m,'surface_render_method') else None if False else 'BLENDED'
         me=bpy.data.meshes.new('veil'); c=U*(m-w*far); a=V*wide/2; me.from_pydata([(*(c-a),0.),(*(c+a),0.),(*(c+a),high),(*(c-a),high)],[],[(0,1,2,3)]); u_=me.uv_layers.new(name='UVMap'); u_.data.foreach_set('uv',np.array([0,0,1,0,1,1,0,1],'f')); me.materials.append(N.m); ob=common.link(bpy.data.objects.new('veil',me)); ob.visible_shadow=False; ob.visible_diffuse=False; ob.visible_glossy=False
@@ -374,7 +375,7 @@ if __name__=='__main__':
     elif k=='merge': merge(sys.argv[2:])
     elif k=='grey': grey(sys.argv[2],*(int(x) for x in sys.argv[3:]))
     elif k=='cast':      # the files are called act_r_<name>, so they cannot be mixed up with those of scene 9 and 9m
-        import cast; cast.BRIDGE=('r_rider9',)
+        import cast; cast.BRIDGE=tuple('r_'+n for n in RUN)
         for n in sys.argv[2:] or list(RUN):
             people.MEN['r_'+n]=who(n)
             if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,who(n),men_()[n].motion,T_(WINDOW[0] if WINDOW else F0 if n[0]!='E' else G0),T_(WINDOW[1] if WINDOW else F1),near=n in ('rider9','A1','E1','E5'))
