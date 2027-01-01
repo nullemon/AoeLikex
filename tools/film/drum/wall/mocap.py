@@ -192,9 +192,9 @@ class Fighter(soldier.Soldier):
         if s.sword: c,nz=s.aside(C,c,nz,t)
         for tk,d,dur in s.kick: u=(t-tk)/dur; c=c+np.asarray(d)*(0 if u<0 else ease(u/.22)*math.exp(-2.6*max(0,u-.22))); nz=nz+np.asarray(d)*.9*(0 if u<0 else ease(u/.22)*math.exp(-4*max(0,u-.22))); nz/=np.linalg.norm(nz)
         if s.meet: c,nz=s.meet(t,c,nz)
-        keep=P.save(); k=turned(q,[.75,.55,-.9]),turned(q,[-.75,0,.45]); stop=s.held(t) if s.meet else None      # held(t): the way up of a shield that is stopped
+        keep=P.save(); k=turned(q,[.75,.55,-.9]),turned(q,[-.75,0,.45]); lf=s.easy(t,'L') if s.natural else (0.,0.); k=(about(k[0],c-np.array(P.head('upperarm01.L')),lf[0]),k[1]) if s.natural else k; stop=s.held(t) if s.meet else None      # held(t): the way up of a shield that is stopped
         for _ in range(3):      # farther than his arm the shield cannot go
-            P.load(keep); M,m1=move.shield(P,c,nz,tuple(k[0]),up=k[1] if stop is None else stop,n=6 if stop is None else 1)
+            P.load(keep); M,m1=move.shield(P,c,nz,tuple(k[0]),up=k[1] if stop is None else stop,n=6 if stop is None else 1,lean=lf[1])
             if m1<.003: break
             h=np.array(P.head('upperarm01.L'))-c; c=c+h/np.linalg.norm(h)*(m1*1.25+.004)
         return P,yaw,C,M,m1
@@ -203,8 +203,29 @@ class Fighter(soldier.Soldier):
         if (s.sword=='rec' or s.sword is True) and not s.keyed:
             w,d,n,el=s.recorded(P,yaw,t,1); tp=s.tp(t); ax=np.cross(d,n); d=np.array(Quaternion(Vector(n),math.radians(tp[0]))@Vector(d)); g,W,m2=s.swing(P,w,d,n,el,M,t)
         else:
-            g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); m2=move.fist(P,'R',g,tuple(d),tuple(turned(qz(yaw),s.palm)),tuple(turned(qz(yaw),s.elb))); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
+            g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); pm,eb=turned(qz(yaw),s.palm),turned(qz(yaw),s.elb); e_=s.easy(t,'R') if s.natural else (0.,0.); pm,eb=(about(pm-d*(pm@d),d,e_[1]),about(eb,g-np.array(P.head('upperarm01.R')),e_[0])) if s.natural else (pm,eb); m2=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb)); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
         s.miss.append((m1,m2)); return P,yaw,M,W
+    natural=False; _try=None; seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
+    def easy(s,t,S):
+        """(turn of the elbow about the line shoulder to hand, turn of the fist about the wood), in degrees: so chosen that the forearm is turned little and the wrist nearly straight; one calm curve over time"""
+        if s._try is not None and S in s._try: return s._try[S]
+        z=s.__dict__.setdefault('_easy',{})
+        if S not in z:
+            import armcheck; T=np.arange(s.t0+.02,s.t0+len(s.sc.T)/FPS-.05,.16); O=[]; last=None; span=((-100,100),(-28,28)) if S=='L' else ((-110,110),(-180,180)); old=s._try; held,s.held=s.held,(lambda t: None)
+            def cost(x,t):
+                s._try={**(old or {}),S:tuple(x)}; s._c.clear()
+                if S=='L': P,_,C,_,m=s.guard(t)
+                else: s._try.setdefault('L',(0.,0.)); P,_,_,_=s._arms(t); m=s.miss.pop()[1]
+                a,b=armcheck.angles(P,S); e=np.array(P.head('lowerarm01.'+S)); h=np.array(P.head('upperarm01.'+S)); q=np.array(P.head('spine02'))[:2]; near=max(0,.235-np.linalg.norm(e[:2]-q)) if e[2]<h[2]+.05 else 0.; up=max(0.,e[2]-h[2]-(.06 if S=='R' else -.10))
+                return (a/62)**2+(max(0,abs(a)-62)/12)**2+(b/24)**2+(max(0,b-26)/6)**2+900*near**2+(up/.10)**2+40*m+(0 if last is None else .25*(((x[0]-last[0])/22)**2+((x[1]-last[1])/22)**2))
+            from scipy.optimize import minimize
+            for t in T:
+                G=[(a,b) for a in np.linspace(*span[0],7) for b in np.linspace(*span[1],5 if S=='L' else 13)[:None if S=='L' else -1]] if last is None else [last]
+                sd=None if s.seed is None or S=='L' else tuple(float(np.interp(t,[k[0] for k in s.seed],[k[i] for k in s.seed])) for i in (1,2))
+                if sd: G=[sd]; last=sd
+                x0=min(G,key=lambda x:cost(x,t)); r=minimize(cost,x0,args=(t,),method='Nelder-Mead',options=dict(maxfev=45,initial_simplex=[x0,(x0[0]+9,x0[1]),(x0[0],x0[1]+7)],xatol=.5,fatol=.004)); last=tuple(r.x); O.append(last)
+            s._try=old; s.held=held; s._c.clear(); O=np.array(O); O=smooth(O,1.3,axis=0); z[S]=(T,O)
+        T,O=z[S]; return float(np.interp(t,T,O[:,0])),float(np.interp(t,T,O[:,1]))
     def aside(s,C,c,nz,t):
         """the shield opens to his left while the sword hand crosses before him; a calm curve, looked ahead"""
         if s._as is None:
@@ -240,6 +261,7 @@ def wring(P,S,knee,foot,limb):
         return math.degrees(math.atan2(np.cross(f,w)@u,f@w)),u
     h,k=np.array(P.head('upperleg01.'+S)),np.array(P.head('lowerleg01.'+S)); d,u=off('upperleg01.'+S,k-h,knee); P.axis('upperleg01.'+S,tuple(u),d*.55); P.axis('upperleg02.'+S,tuple(u),d*.45); limb()
     k,a=np.array(P.head('lowerleg01.'+S)),np.array(P.head('foot.'+S)); d,u=off('lowerleg01.'+S,a-k,.35*knee+.65*foot); P.axis('lowerleg01.'+S,tuple(u),d*.6); P.axis('lowerleg02.'+S,tuple(u),d*.4); d,u=off('lowerleg02.'+S,a-k,foot); P.axis('lowerleg02.'+S,tuple(u),d*.7)
+def about(v,u,deg): return np.array(Quaternion(Vector(u),math.radians(deg))@Vector(v))
 def frame(g,d,f):
     f=np.asarray(f,float); f=f-d*(f@d); f/=np.linalg.norm(f); W=np.eye(4); W[:3,:3]=np.stack([np.cross(f,d),f,d],1); W[:3,3]=g; return W
 class Blow:

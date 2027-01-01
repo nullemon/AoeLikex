@@ -53,12 +53,14 @@ def men_():
     for n,(names,sp,late) in RUN.items():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
         kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)] if mine else [(t0,11+3*k),(T_(924),11+3*k),(T_(938),5+3*k),(t1,5+3*k)])
-        if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(c0,-.37,-.14,1.28),(c1,-.38,.20,1.68),(t1,-.38,.20,1.69)],wood=[(t0,-.14,-.42,1),(c0,-.14,-.25,1),(c1,-.16,.30,1),(t1,-.12,.50,1)])
-        elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.37,-.10,1.52),(T_(905),-.36,-.08,1.64),(T_(926),-.36,-.08,1.64),(T_(940),-.40,.25,1.74),(t1,-.40,.25,1.76)],wood=[(t0,-.14,-.15,1),(T_(905),-.16,.12,1),(c0,-.14,.45,1),(t1,-.10,.62,1)])
+        if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(T_(900),-.37,-.15,1.25),(T_(926),-.34,.24,1.50),(T_(938),-.34,.26,1.52),(c1,-.33,.33,1.58),(t1,-.33,.34,1.59)],wood=[(t0,-.14,-.42,1),(T_(900),-.14,-.34,1),(T_(926),-.46,.34,1),(c1,-.49,.45,1),(t1,-.49,.46,1)])
+        elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.29,-.24,1.40),(T_(905),-.28,-.22,1.47),(T_(925),-.28,-.21,1.48),(T_(937),-.33,.26,1.55),(c1,-.32,.31,1.60),(t1,-.32,.32,1.61)],wood=[(t0,-.08,.12,1),(T_(905),-.06,.35,1),(T_(925),-.06,.36,1),(T_(937),-.44,.34,1),(t1,-.48,.36,1)])
         else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,2.1+.4*k),(t1,.02,-1,2.1+.4*k)],elbow=(-.50,.90,-.45))
         if n=='E2': kw.update(hand=[(t0,-.46,-.20,1.20),(T_(926),-.46,-.20,1.20),(T_(940),-.31,-.20,1.23),(t1,-.31,-.20,1.23)],wood=[(t0,-.26,-.9,.55),(T_(926),-.26,-.9,.55),(T_(940),0.,-1,1.),(T_(950),.02,-1,2.2),(t1,.02,-1,2.2)])      # his own spear leaves his face free
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
+    for q in _R.values(): q.natural=True
+    _R['rider9'].seed=[(T_(900),26,-8),(T_(924),63,-203)]; _R['E1'].seed=[(T_(925),82,4),(T_(937),72,-185)]      # the fist closes from the other side when the sword is raised; nobody sees him change
     return _R
 _R={}; _K={}
 def blow(s,w):
@@ -171,11 +173,16 @@ def grey(d,first=860,last=959,step=1):
             q=L[n]; u=run(t)-lag; P=q.motion(u); r=q.rig; o.data.vertices.foreach_set('co',(r.skin(r.v[:13380],P.G,P.t,r.idx[:13380],r.w[:13380])+off).astype('f').ravel()); o.data.update(); E=np.eye(4); E[:3,3]=off; sh.matrix_world=Matrix((E@q.shield_at(u)).tolist()); hi,lo=(.80,-.06) if q.sword else (1.67,-1.08); K=np.eye(4); K[2,2]=hi-lo; K[2,3]=(hi+lo)/2; we.matrix_world=Matrix((E@q.spear(u)@K).tolist())
             bone=lambda b,p,Sc=(1,1,1): (lambda R: [R.__setitem__((slice(0,3),slice(0,3)),move.qmat(P.G[r.i[b]])@np.diag(Sc)),R.__setitem__((slice(0,3),3),move.qmat(P.G[r.i[b]])@np.array(p)+P.t[r.i[b]]+off),R][-1])(np.eye(4)); H=r.H; z=H[0][2]; k.matrix_world=Matrix(bone('root',(0,0,z-.16)).tolist()); tu.matrix_world=Matrix(bone('head',r.eye*[0,0,1]+[0,-.035,.10],(.125,.145,.095)).tolist()); to.matrix_world=Matrix(bone('spine03',(0,.005,z+.27),(.185,.135,.50)).tolist())
         a,b,l=camera(t); common.shot('g.png',tuple(a),tuple(b),l,(640,360),spp=5); os.replace(common.TMP+'g.png',os.path.join(d,'%04d.png'%(f+1000)))
-def bake():
-    """key frames of our own men; ours from picture 846 on, theirs from 880"""
+def bake(names=()):
+    """key frames of our own men; ours from picture 846 on, theirs from 880. Three men at a time in processes of their own (their arms are searched for: one to two minutes a man)"""
+    if names:
+        for n in names: mocap.bake(FILE+'.%s.npz'%n,{n:men_()[n]},T_(F0 if n[0]!='E' else G0),T_(F1))
+        return
+    import subprocess; N=list(RUN); q=[subprocess.Popen([sys.executable,os.path.abspath(__file__),'bake',*N[i::3]]) for i in range(3)]
+    if any([p.wait() for p in q]): raise SystemExit('bake failed')
     z={}
-    for n,s in men_().items(): mocap.bake(FILE+'.part.npz',{n:s},T_(F0 if n[0]!='E' else G0),T_(F1)); q=np.load(FILE+'.part.npz'); z.update({k:q[k] for k in q.files if k!='t0'}); z[n+'_t0']=q['t0']
-    os.remove(FILE+'.part.npz'); np.savez_compressed(FILE,**z); print('written',FILE,os.path.getsize(FILE)//1024,'kB')
+    for n in N: f=FILE+'.%s.npz'%n; q=np.load(f); z.update({k:q[k] for k in q.files if k!='t0'}); z[n+'_t0']=q['t0']; q.close(); os.remove(f)
+    np.savez_compressed(FILE,**z); print('written',FILE,os.path.getsize(FILE)//1024,'kB')
 def draw(todo,w,spp,d):
     """the pictures of ONE shot: only its men are built"""
     import actor, shoot, dress9, time; M.SHUTTER=.20; actor.LONG=(*actor.LONG,*('r_'+n for n in RUN)); k=shot(T_(todo[0])); X=LINES[k]; t0=time.time(); common.reset(); os.makedirs(d,exist_ok=True); blur=os.environ.get('BLUR','1')!='0'
@@ -197,7 +204,7 @@ def draw(todo,w,spp,d):
     ups=[]; men=[]; L=men_();
     for i,(n,a,b,lag,dye) in enumerate(X):
         s=L[n]; people.MEN['r_'+n]=who(n); off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==2 and i==7) else 1 if lag==0 else 2
-        A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+        A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(Still(s,run(T_((880,910,956)[k]))-lag),None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         if n=='rider9': M.blade()
         if k==2 or n=='E1': reshape(A_.V0,n)
         if n in WEAVE: weave(A_,n)
@@ -272,6 +279,9 @@ def reshape(V,n):
     import mh
     for k,x in FACES.get(n,{}).items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
     return V
+class Still:
+    """the man as he stands at one moment of this shot: there the strap goes round his forearm"""
+    def __init__(s,q,t): s.name,s.sword=q.name,q.sword; s.arms=lambda _: q.arms(t)
 WEAVE=dict(E2=((.140,.153,.170),('stripes',dict(col=(.045,.060,.105),col2=(.30,.31,.33),period=.030)),(.022,.034,.070)),E4=((.085,.100,.128),('dots',dict(col=(.33,.35,.37),period=.026,r=.0028)),(.028,.040,.075)),E3=(None,None,(.045,.050,.065)),E5=(None,None,(.070,.072,.085)))
 def weave(A_,n):
     """the blue line's coats get a woven pattern like ours, and a darker sash; only the colours, the cloth itself stays"""
@@ -315,7 +325,7 @@ if __name__=='__main__':
         for n in sys.argv[2:] or list(RUN):
             people.MEN['r_'+n]=who(n)
             if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,who(n),men_()[n].motion,T_(F0 if n[0]!='E' else G0),T_(F1),near=n in ('rider9','A1','E1','E5'))
-    elif k=='bake': os.environ['LIVE']='1'; bake()
+    elif k=='bake': os.environ['LIVE']='1'; bake(sys.argv[2:])
     else:
         import subprocess; A_=sys.argv[1:]; st=int(A_[5]) if len(A_)>5 else 1; todo=[f for f in range(int(A_[0]),int(A_[1])+1,st) if not os.path.exists(os.path.join(A_[4],'%04d.png'%(f+1000)))]; n=int(os.environ.get('PORTION',20)); part=[]
         for a,b in SHOTS: q=[f for f in todo if a<=f<=b]; part+=[q[i:i+n] for i in range(0,len(q),n)]
