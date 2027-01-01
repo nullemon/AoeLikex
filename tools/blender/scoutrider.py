@@ -6,8 +6,8 @@ sys.argv[2] = 'marathahorse:0'
 import maratha as ma
 from maratha import X, pe, mo, gu, mh, horse, bu, GEAR, edged, C, CRM, GLD, TEAM, RAW, joint, rod, mat, mesh, tube, math
 KIN = dict(scout='horseman')
-WHITE = '#f3ead4'
-GEAR['scout'] = dict(skin='#a06a3c', torso='tunic', coat=edged(WHITE, (.012, TEAM)), skirt=WHITE, sleeve=edged(WHITE, (.012, TEAM)), long=WHITE, dhoti=RAW, nopleat=True, lapel=False, hem=.275, beard=None, tache='thin', hat='pagri', plain=True, cloth=WHITE, trim=CRM, shins='boot', boot=('#6a3c20', '#8a5a30', RAW))
+WHITE, SHIRT = '#f3ead4', '#dfcfa6'
+GEAR['scout'] = dict(skin='#a06a3c', torso='tunic', coat=edged(SHIRT, (.012, TEAM)), skirt=SHIRT, sleeve=edged(SHIRT, (.012, TEAM)), long=SHIRT, dhoti=RAW, nopleat=True, lapel=False, hem=.275, beard=None, tache='thin', hat='pagri', plain=True, cloth=WHITE, trim=CRM, shins='boot', boot=('#6a3c20', '#8a5a30', RAW))
 pe.KIN['scout'] = 'horseman'; pe.SETS['scout'] = pe.SETS['horseman']; pe.LIKE['scout'] = 'horseman'
 for table in (pe.TIMES, pe.TWIN):
     if 'horseman' in table: table['scout'] = table['horseman']
@@ -26,7 +26,9 @@ class Dun(ma.Nag):
     def crupper(self, *a, **k): pass
 
 
-horse.Beast = lambda kind, coat, *a, **k: Dun(kind, '#c8994f', *a, **k)
+_step = horse.step
+horse.step = lambda x, a, b: 0 * x if isinstance(a, float) and isinstance(b, float) and (a, b) in ((.021, .009), (.017, .027)) else _step(x, a, b)      # his dun has no dapples
+horse.Beast = lambda kind, coat, *a, **k: Dun(kind, '#d2a25a', *a, **k)
 
 
 def short_spear(ha):
