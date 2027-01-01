@@ -20,3 +20,7 @@ One command draws a part of it. Pictures 0 to 203 are needed (24 a second; from 
 | `morning.py` | people, bullock and cows. NOT used: the owner wants no people in the gate shot (1 January 2027). `PEOPLE=1` would put them in |
 | `opening_fort_flame.py` | the fire, taken from `tools/blender/opening_fort.py` |
 | `gate6.py`, `houses6.py`, `things6.py`, `palace6.py`, `roofs6.py`, `farpalace.py` | gate, houses, goods, palace and roofs as on the branch `claude/laptop-reports` |
+
+## Handing in
+Draw in parts of 12 pictures and make each one into a small film: `bash tools/film/citygate/part.sh <first> <last> <folder>` writes `docs/film/intro-mend/parts/gate_0192-0203.mp4`. Commit and push only these parts.
+The first machine draws from 0 upwards, the others from 203 downwards (192-203, 180-191, ...). Look at every part before pushing it.
