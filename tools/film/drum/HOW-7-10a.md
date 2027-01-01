@@ -1,4 +1,4 @@
-10a ready, 7 wait
+ready
 
 # Scene 7 (0:29 to 0:30.833) and scene 10a (0:40 to 0:41.5), the drummer by day
 
@@ -11,16 +11,16 @@ Python with `bpy==5.3.1 numpy pillow scipy`, and `ffmpeg` on the path. Commands 
 - File number = picture + 1000 (picture 720 is 1720.png). A picture that exists is not drawn again: use an empty folder, above all for scene 7, which is an entirely new picture.
 - Files: the whole folder `tools/film/drum/figure7`, `tools/film/drum/ground.py` (grass), and the whole folder `tools/film/men/scripts`. Nothing of the rider's folder is needed.
 - Fast pictures, and in scene 7 the six after the blow (flying sand), are made of up to 12 moments and joined by `moments.py` with ffmpeg; they take as many times longer. The moments stay in `<folder>/moments` and may be deleted afterwards.
-- Trial: `BLUR=1` draws one moment only, `PART=x0,x1,y0,y1` a part, `STRANDS=0` no hair. Scene 7 also `EXPO` (brightness), `SONNE` (sun), `FILL` (light on the hands).
+- Trial: `BLUR=1` draws one moment only, `PART=x0,x1,y0,y1` a part, `STRANDS=0` no hair. Scene 7 has more, see there.
 - `figure7` is for these two scenes alone; other scenes load `figure`. Do not draw scene 1 from `figure7`: its `scene1.py` and `backdrop.py` only lend small functions.
 
 ## Scene 7: the daylight sister of scene 1 B
-The camera lies at the rim of the drum, at his left side, a hand above the skin. Fists and sticks come in from the right, never his face. From 702 to 717 the hands are above the picture: drum, grass and the waiting army alone, then the blow. Both sticks land on the beat (720), the right 4 ms before it, the left 4 ms after it.
+The camera stands at the rim of the drum, at his left side, a hand above the skin. Low sun behind the army at the upper left: sand, grass, sticks and arm are lit from behind. Both sticks come in from the right; before the blow (704 to 717) they hang at the upper edge, then fall. Never his face. Both land on the beat (720), the right 4 ms before it, the left 4 ms after it.
+- `camera`: the keys. Turned to the right after the blow, or a shorter lens, his nose comes into the upper right corner at 721 to 723.
+- `swing._S[2]` and `left`: the lift, lower than in swing.py (that file is unchanged); the near stick hangs a little lower than the far one.
 - `when`: when the shutter opens. At 720 it opens with both sticks in the skin, so they stand solid; while they fall it is shorter.
-- The sticks leave their rest softly (`swing._S[2]` set in scene7.py; swing.py itself is unchanged).
-- The soldiers wear fuller turbans than in `ranks.blend`, made in `army`: as dark shapes the low ones looked like caps.
-- `camera`: the keys. Turned 3 degrees more to the right, or a shorter lens, his chin comes into the corner at 720 to 722.
-- `army`, `GRASS` and the wind count from `EYE` and `LOOK`, two fixed values near the camera. Change them when the camera is moved far, never let them follow it, or men and grass jump.
+- `BEAR`, `HIGH`: where the sun stands (degrees). `SONNE` its strength, `SKY` the sky, `FILL` light on the hands, `GOLD` how much the flying sand glows, `MIST` metres of haze, `EXPO` brightness: all may be set before the command.
+- `army`: the six men of `ranks.blend`, each in three dresses (`DRESS`) with a full turban (`wound`), at mixed distances from 7.6 to 32 m. They, `GRASS` and the wind count from `EYE` and `LOOK`, two fixed values near the camera. Change them when the camera is moved far, never let them follow it, or men and grass jump.
 - `sand`: every grain keeps its own way through the whole scene.
 
 ## Scene 10a
