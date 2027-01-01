@@ -33,7 +33,7 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 Runs of subjects 09 (run) and 16 (run/jog, the two fastest: 16_45, 16_46), strides made 13 percent longer and feet lifted higher (`+`), some with left and right exchanged (`m`). The list of every man stands in `RUN` in scene9r.py; they run at 4 to 6 metres a second, each with his own takes, pace and start.
 
 ## scene 9r: WAIT, do not draw now (nothing is released; commit 37dd129a is withdrawn)
-**Question to the main thread, asked at the owner's wish (1 January 2027, 23:15 UTC):** (1) Your last word was: release at once without waiting for you, if the proof of the hands and the clip are clean to my own eye. Does that still hold, or do you or the owner want to see the clip before this WAIT goes? (2) My machine was restarted at about 23:12; the dressing starts again, so I expect about 00:10 UTC instead of 23:50. Is that acceptable, or shall the clip show only every 4th picture (about 10 minutes less)? Until there is an answer the work goes on and WAIT stays.
+Answered by the main thread (23:14 UTC): release at once when the proof of the hands and the clip are clean to the worker's own eye; about 00:10 UTC is all right. Until then WAIT stays.
 Only the run, cut back and forth between the two sides; nobody meets. Pictures 860..959, 24 a second; file number = picture + 1000.
 
 | shot | pictures | what |
