@@ -5,12 +5,12 @@
 - On putting the new film into the game: "new is good but this one still need work as we are changing some more areas too, ask main thread". **So `assets/film/intro.mp4` stays as it is.**
 
 ## Going on now in this thread
-- **Better clouds for the gate**: greater heads, less grey, less mass at the left in the climb, one sky for the whole flight. Stills first. The plan is to change only the sky in the finished pictures: please do not draw gate pictures anew for it.
-- **`intro-new.mp4`, second version:** gate from `gate-whole.mp4` (the flash on the right door at 2.6 s is out), new war elephant (21.25 to 25.25 s), new flags. **Still old in it:** the festive elephant (7.25 to 11.25 s) and the gallop (17.25 to 21.25 s, old pictures with new flags). Each goes in only when it is whole: `tools/film/citygate/join/build.py` takes what is there.
+- **Better clouds for the gate**: one sky for the whole flight, great heads lit from the left like the houses, flat bottoms, more blue. Only the sky in the finished pictures is exchanged (`join/newsky.py`); in two trial pictures the edges at roofs, palms, birds and towers are clean. Stills of three places follow, then the whole flight.
+- **`intro-new.mp4`, third version:** new gate without the flash at 2.6 s, storm flag, **new gallop (17.25 to 21.25 s, all 96 pictures)**, new war elephant (21.25 to 25.25 s). **Still old in it:** only the festive elephant (7.25 to 11.25 s). The clouds of the gate are the present ones. `tools/film/citygate/join/build.py` puts in each scene when it is whole.
 - **Checked:** 937 pictures, same sound track bit for bit, no step in light at a melt; the new check `join/odd.py` takes the movement out and then looks for light that flashes in one picture. It finds the old flash at picture 63, and in this version only running legs, fluttering cloth and lightning.
-- **From the main thread:** still to come are the gallop and then the festive elephant.
+- **From the main thread:** nothing else of the intro is changing; still to come is the festive elephant.
 
-**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 52 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
+**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 56 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
 
 ## What is new
 1. **The gate, 0 to 8.5 s: drawn wholly anew, 204 pictures.** Paved street, grass and trees, great clouds under a blue sky, real fire in the bowls, far hills. No burnt-out white, no line, no people (the owner's wish). Old beside new: `gate-2.45s.jpg`, `gate-4.5s.jpg`, `gate-7.0s.jpg`; new alone: `gate-*-new.jpg`.
@@ -19,8 +19,8 @@
 3. **For the trailer:** `trailer-13.25s-72.mp4`, `trailer-17.25s-72.mp4`, 72 pictures each, almost without loss, with sound.
 
 ## Proof, picture by picture
-- 937 pictures as before. 526 of them and the whole sound are bit for bit the old ones (10.0 to 14.08 s and 21.25 s to the end).
-- 0.04 to 10.0 s and 14.08 to 21.25 s are written anew. In the seconds 8.5 to 10 nothing is changed; they are only compressed once more.
+- 937 pictures as before. 430 of them and the whole sound are bit for bit the old ones (10.0 to 14.08 s and 25.25 s to the end).
+- 0.04 to 10.0 s and 14.08 to 25.25 s are written anew. In the seconds 8.5 to 10 nothing is changed; they are only compressed once more.
 - Gate pictures 0-35 come from this thread, the others from other machines. Two pictures (60, 61) were drawn on two machines: they differ by about 1 of 255, no more than one picture differs from itself after compression.
 - `check_film.py`: loudness -15.5 LUFS, no silence, no jump of sound. All 8 sheets were looked at.
 
@@ -29,9 +29,8 @@
 - About 5.0 to 5.6 s the foot of the clouds shows faint upright streaks.
 - At the end of the climb the great cloud at the left is large and a little grey, and enlarged one still finds a faint edge where the land ends.
 - From 5.5 s the town lies rather dark under its brown roofs.
-- The film is larger than the old one (52 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
+- The film is larger than the old one (56 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
 - Not touched, as in the old film: black from 28.7 to 30.4 s.
-- The gallop here is the old one with new flags. Another thread draws the gallop wholly anew (`docs/film/intro-better`).
 
 ## Scripts
 `tools/film/citygate/` (gate; joining in `join/`), `tools/film/introflag/` (flags). The single gate parts are in `parts/`.
