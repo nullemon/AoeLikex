@@ -2,6 +2,8 @@
 
 616 points wide, 346 high, 20 pictures a second, no sound, endless. Each as GIF (under 5 MB), WebM and MP4. Filmed from the running game with panel, bars and names off; no blood, and nobody falls. Nothing has been uploaded.
 
+**For Steam take `sharp/`:** the same five, 1170 x 658, MP4 and WebM, each under 5 MB. Steam's own page advises that width and takes both kinds. The GIFs are for places that take nothing else.
+
 | | length | GIF | what is seen |
 |---|---|---|---|
 | `1_elephants_charge` | 4.0 s | 4.7 MB | four war elephants go after running spearmen; no seam, one band after the other |
@@ -14,4 +16,4 @@ Hurried for the short picture: in 3 the weather and the lamps, in 4 the change o
 
 **Still weak:** the GIFs have at most 255 colours and look a little rougher than WebM and MP4; take those wherever Steam allows them. In 3 the rain itself is fine lines, seen better in WebM. In 4 the new houses simply stand there, without their building site.
 
-Made with `tools/film/steampics/film5.sh`.
+Made with `tools/film/steampics/film5.sh` (`WIDE=--wide` for the sharp ones).
