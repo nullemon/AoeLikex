@@ -34,12 +34,20 @@ def sand(t,n=26000,G=6.0):
     P=np.array([on(0,0,0)])+p[:,:1]*[1,0,0]+p[:,1:]*FW+(z+.0004)[:,None]*UP; P=P[(np.hypot(*p.T)<.485)|(z>0)]; s=s[(np.hypot(*p.T)<.485)|(z>0)]
     o=np.random.default_rng(5).normal(size=(len(P),6,3)); o/=np.linalg.norm(o,axis=2)[...,None]; base=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]); V=(P[:,None]+s[:,None,None]*(base+.35*o)).reshape(-1,3); T=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
     me=bpy.data.meshes.new('sand'); me.from_pydata(V.tolist(),[],(np.arange(len(P))[:,None,None]*6+T).reshape(-1,3).tolist()); me.materials.append(shine()); common.link(bpy.data.objects.new('sand',me)).visible_shadow=False
+def veil(t,n=5200):
+    """the second, great blow throws a veil of fine sand against the lens: it shoots up, then floats nearer and nearer, until the cut to the next scene"""
+    d=t-4.02
+    if d<=0: return
+    r=np.random.default_rng(91); a,b,ln,_,_=camera(5.0); f=(b-a)/np.linalg.norm(b-a); q=np.cross(f,[0,0,1.]); q/=np.linalg.norm(q); u=np.cross(q,f); z=.045+.42*r.random(n)**1.25; x,y=r.uniform(-1.15,1.15,n)*z*18/ln,r.uniform(-.75,1.25,n)*z*18/ln*9/16; G=a+f*z[:,None]+q*x[:,None]+u*y[:,None]
+    k=np.array([greatdrum.SPOT[s] for s in 'RL'])[r.integers(0,2,n)]+r.normal(0,.05,(n,2)); S0=MID+k[:,:1]*[1,0,0]+k[:,1:]*FW; c=r.uniform(2.6,6.,n); w=(1-np.exp(-c*d))/(1-np.exp(-c*.98)); P=S0+(G-S0)*w[:,None]; P+=np.c_[.006*np.sin(2.1*t+x*40),.006*np.sin(1.7*t+y*50),-.05*(d*d-.96)*r.uniform(.3,1.5,n)]*np.minimum(1,d/.4)
+    h=(P-MID)@UP; ok=(h>.001)&(((P-camera(t)[0])@f)>.02); P=P[ok]; s=np.minimum(.0011,r.lognormal(math.log(.00036),.5,n))[ok]; o=np.random.default_rng(6).normal(size=(len(P),6,3)); o/=np.linalg.norm(o,axis=2)[...,None]; base=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]); V=(P[:,None]+s[:,None,None]*(base+.35*o)).reshape(-1,3); T=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
+    me=bpy.data.meshes.new('veil'); me.from_pydata(V.tolist(),[],(np.arange(len(P))[:,None,None]*6+T).reshape(-1,3).tolist()); m=shine(); e=[q for q in m.node_tree.nodes if q.type=='EMISSION'][0]; e.inputs[1].default_value=E('VEIL',.20); e.inputs[0].default_value=(1,.50,.20,1); me.materials.append(m); common.link(bpy.data.objects.new('veil',me)).visible_shadow=False
 def draw(t,w,spp,out,seed,strands=.4,sh=.5):
     common.reset(); strong.ARM=1.0; strong.FLESH=swing.flesh(t); strong.FORE=.84; strong.SINEW=max(math.exp(-((t-h)/.13)**2) for h in (2.,4.)); strong.on(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['waist']=os.path.join(_h,'waist1one.npz')
     drummer.build(C,B.stance(tau(t)),strands=strands,hit={S:max(swing.press(t,S),0)+B.ring(t,swing.HIT[S][0],.011)+B.ring(t,swing.HIT[S][1],.015) for S in 'RL'}); drummer.night(); old=set(bpy.data.objects); a,b,ln,f,fs=camera(t)
     R=Matrix.Translation(Vector(MID))@Matrix.Rotation(math.radians(E('ARMY',-80)),4,'Z')@Matrix.Translation(-Vector(MID)); inv=R.inverted(); backdrop.army(t,(np.array(inv@Vector(a)),)); bpy.context.view_layer.update(); new=set(bpy.data.objects)-old
     for o in new: o.matrix_world=R@o.matrix_world
-    sand(t); fl=sum(math.sin(t*k+p)*q for k,p,q in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2)))
+    sand(t); veil(t); fl=sum(math.sin(t*k+p)*q for k,p,q in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2)))
     common.light('AREA',E('KEY',17.)*(1+.04*fl),(1,.56,.27),tuple(on(.90,.02,.20)),tuple(on(0,0,0)),.10)      # a torch beyond the drum: it grazes the skin and shines through the sand
     common.light('AREA',E('SKY',9.),(.38,.56,1),tuple(on(-.2,-1.3,1.1)),tuple(on(0,0,0)),1.2); common.light('AREA',E('NEAR',2.),(1,.66,.40),tuple(on(-.8,-.75,.45)),tuple(on(-.1,0,0)),.3)
     c_=common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(f)); c_.data.clip_start=.005; sc=common.setup((w,round(w*9/16/2)*2),spp,.012)
@@ -58,6 +66,7 @@ if __name__=='__main__':
             import moments; md=os.path.join(d,'moments','%04d'%(i+1000)); os.makedirs(md,exist_ok=True)
             for k in range(n):
                 p=os.path.join(md,'%03d.png'%k)
-                if not os.path.exists(p): draw(t+(k/(n-1)-.5)*.8*.5/24,w,max(24,spp*2//n),p+'.part.png',i*10+k,sh=.4/n); os.replace(p+'.part.png',p)
+                c={48:2.0+.2*.5/24*2,95:swing.HIT['R'][1]+.2/24}.get(i,t)      # at the blow the shutter opens with the stick in the skin: it stands solid
+                if not os.path.exists(p): draw(c+(k/(n-1)-.5)*.8*.5/24,w,max(24,spp*2//n),p+'.part.png',i*10+k,sh=.4/n); os.replace(p+'.part.png',p)
             moments.join(md,o)
         print('PICTURE',i,'speed',round(v,1),'camera mm',round(B.cammove(t),1),'moments',n,'seconds',round(time.time()-t0),flush=True)
