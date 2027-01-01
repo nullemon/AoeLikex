@@ -10,7 +10,8 @@ node match.mjs narmada 11 24 /tmp/m/narmada.json         # a true match, for the
 node honest.cjs /tmp/h play=/tmp/m/narmada_24.json=8.3,-2,4.5,1.2,1.25,5 map story=haldighati=2 maker=godavari=77=0.95,9,1
 bash pack.sh /tmp/p /tmp/h                               # the twelve JPEG files in docs/steam/screenshots-new
 python3 pieces.py picture.png out                        # six enlarged pieces, to look for faults
-node shoot.cjs m_charge --loop --out /tmp/p && python3 loop.py /tmp/p/m_charge m_charge    # a moving picture
+OUT=/tmp/p bash film5.sh [m_charge ...]                   # the moving pictures: films them, joins them, writes docs/steam/moving (KEEP=1: only joins again)
+node numbers.mjs                                         # the numbers of the page, counted in the game
 ```
 Seconds used: elephants 1.5, town 0.4, wall 1.75, monsoon 0.5, riverwar 0.1, riders 0.1, village 0.2, hillfort 1.1. `survey.cjs` shows whole lands from above, to find a place.
 The log names figures that stand too close (`crowded`).

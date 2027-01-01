@@ -1,0 +1,8 @@
+// node tools/film/steampics/numbers.mjs     the numbers that stand on the Steam page, counted in the game's own files. Battles and legends: tools/film/gameplay2/count.mjs
+import { LANDS_OF, MOST } from '../../../js/single.js'; import { REGIONS } from '../../../js/regions.js'; import { UNITS, AGES, BUILDINGS, COLOURS } from '../../../js/data.js'; import { WAYS } from '../../../js/rivals.js'; import { SIZES, SIDES } from '../../../js/ownmap.js'; import { REALMS } from '../../../js/data.js'; import { CAMPAIGNS } from '../../../js/campaigns.js';
+const all = [], names = new Set(); for (const l in LANDS_OF) for (const a in LANDS_OF[l]) for (const k of LANDS_OF[l][a]) { all.push(k); names.add(k.name); }
+console.log('regions', Object.keys(REGIONS).length, '| sizes', SIZES.length, '| ages', Object.keys(AGES).length, '| most rivals', MOST, '| sides on an own map', SIDES, '| colours', COLOURS.length);
+console.log('kingdoms: entries', all.length, 'different names', names.size); console.log('kinds of rival', Object.keys(WAYS).length, Object.values(WAYS).map((w) => w.name || w).join(', '));
+const sold = new Map(); for (const [b, d] of Object.entries(BUILDINGS)) for (const t of d.trains || []) sold.set(t, [...(sold.get(t) || []), b]); const men = [...sold.keys()].filter((t) => UNITS[t] && !UNITS[t].boat && !['villager', 'caravan', 'vaidya'].includes(t));
+console.log('soldiers trained in buildings', men.length, men.map((t) => UNITS[t].name + (UNITS[t].own ? '*' : '')).join(', ')); console.log('boats and others', [...sold.keys()].filter((t) => !men.includes(t)).map((t) => UNITS[t]?.name).join(', '));
+for (const c of CAMPAIGNS) console.log(c.legend, c.chapters.length, c.chapters.map((q) => q.title).join('; '));
