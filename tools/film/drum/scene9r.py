@@ -23,8 +23,9 @@ ME=5.0      # where the lines meet in shot B, along U (ours have the gap behind 
 RED,OCH,PAL,BLU,GRY=(.33,.05,.03),(.42,.24,.07),(.55,.48,.38),(.05,.09,.20),(.10,.12,.15)
 A=[('rider9',1.80,-.05,0.,None),('A1',.75,-1.50,0.,None),('A2',.50,1.25,0.,None),('A3',-.45,2.15,0.,None),('A2',-1.25,-.80,.33,RED),('A1',-1.75,.55,.21,OCH),('A3',-2.55,-1.55,.45,PAL)]
 B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('E3',9.3,-2.5,0.,None),('E4',9.8,.25,0.,None),('E2',10.4,2.1,.40,BLU),('E3',10.9,-.9,.27,GRY),('E4',12.2,.9,.18,BLU)]
-C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.15,.95,0.,None),('A2',ME-1.05,2.0,0.,None),('A3',ME-2.05,3.1,0.,None),('A2',ME-3.0,2.0,.33,RED),('A1',ME-.90,4.2,.21,OCH),('A3',ME-3.5,.42,.45,PAL),
-   ('E1',ME+1.075,0.,0.,None),('E5',ME+2.25,1.05,0.,None),('E2',ME+1.85,2.1,0.,None),('E3',ME+.95,3.2,0.,None),('E4',ME+4.05,3.1,0.,None),('E2',ME+1.60,4.3,.40,BLU),('E3',ME+3.60,.08,.27,GRY)]
+# shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
+C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-1.75,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A2',ME-3.0,2.5,.33,RED),('A1',ME-1.65,4.7,.21,OCH),('A3',ME-3.7,1.2,.45,PAL),
+   ('E1',ME+1.075,0.,0.,None),('E5',ME+1.80,1.8,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.3,2.7,0.,None),('E2',ME+1.65,4.9,.40,BLU),('E3',ME+3.75,1.3,.27,GRY)]
 LINES=(A,B,C); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
@@ -47,7 +48,7 @@ def men_():
         kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)])
         if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(c0,-.37,-.14,1.28),(c1,-.36,-.06,1.64),(t1,-.36,-.06,1.66)],wood=[(t0,-.14,-.42,1),(c0,-.14,-.25,1),(c1,-.16,.30,1),(t1,-.16,.34,1)])
         elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.37,-.10,1.52),(T_(905),-.36,-.08,1.64),(t1,-.36,-.06,1.66)],wood=[(t0,-.14,-.15,1),(T_(905),-.16,.12,1),(c0,-.16,.18,1),(t1,-.16,.32,1)])
-        else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(t1,.02,-1,e)],elbow=(-.50,.90,-.45))
+        else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,1.15+.3*k),(t1,.02,-1,1.15+.3*k)],elbow=(-.50,.90,-.45))
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
     return _R
@@ -98,7 +99,10 @@ def camera(t):
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
     if k<2:
         w=1 if k==0 else -1; n,e,b_=LINES[k][0][:3]; c=e+w*(1.05 if k==0 else 1.40); a=np.array([*(U*(c-w*1.9*(1-q))+V*(-.66-.22*q*q)),.66+.12*q*q]); g=at(*LINES[k][0][:4],t); b=np.array([*(g*.8+(U*(e-w*2.4)+V*.75)*.2),1.16+.34*q*q*q]); return a,b,27.-2.*q*q
-    e=.35*q+.65*q*q*(3-2*q); D=16.6+(6.7-16.6)*e; x=max(0.,t*24-HIT); j=(1-math.exp(-3.*x))*math.exp(-x/1.3)*.018*D*.45; g=np.array([*(U*j*math.cos(5.2*x)),j*.9*math.sin(4.1*x+.6)*(x>0)]); return np.array([*(U*ME-V*D),.55])+g,np.array([*(U*ME),1.02+.25*e])+g,70.+15.*e      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
+    x=t*24-924; y=max(0.,x-33); G=8.15-.212*min(x,33)-.25*(1-math.exp(-y/1.2)); w=1.75+.90*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
+    lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
+    return np.array([*(U*ME-V*D),.40])+g,np.array([*(U*ME),z])+g,l
+_LO=np.polyfit([9.1,4.05,2.8],[-1.45,-.10,.38],2)      # lower edge of the picture where the leaders are: feet to be seen until 950, then from the knee up
 def report():
     L=men_()
     for n,s in L.items():
@@ -129,6 +133,16 @@ def report():
                     if j!=i: W=min(W,(round(float(K[j].query(p)[0].min()),2),'weapon of',n,i,'to',X[j][0],j,round(t*24)))
                     if j<i: best=min(best,(round(float(K[j].query(Y[i])[0].min()),2),n,i,X[j][0],j,round(t*24)))
         print('shot','ABC'[s],'nearest bodies m',best,'| nearest weapon',W)
+def near():
+    """shot C, 950..959 in half pictures: every weapon against every body of the other side and of his own"""
+    from scipy.spatial import cKDTree
+    L=men_()
+    for f in np.arange(950,959.1,.5):
+        t=f/24; K=[]; W=[]
+        for n,a,b,lag,_ in C:
+            q=L[n]; u=run(t)-lag; o=np.r_[place(n,a,b,lag,2),0]; P=q.motion(u); K.append(cKDTree(q.rig.skin(q.rig.v[:13380:2],P.G,P.t,q.rig.idx[:13380:2],q.rig.w[:13380:2])+o)); w=q.spear(u); W.append(w[:3,3]+o+w[:3,2]*np.linspace(.1 if q.sword else -1.05,.79 if q.sword else 1.66,120)[:,None])
+        e=lambda same: min((round(float(K[j].query(W[i])[0].min()),2),C[i][0],i,C[j][0],j) for i in range(len(C)) for j in range(len(C)) if i!=j and ((C[i][0][0]=='E')==(C[j][0][0]=='E'))==same)
+        print('picture',f,'weapon to a man of the other side m',e(False),'| to one of his own',e(True),flush=True)
 def grey(d,first=860,last=959,step=1):
     import clay; common.reset(); L=men_(); os.makedirs(d,exist_ok=True); O=[]; col=dict(rider9=(.72,.70,.64),A1=(.45,.08,.05),A2=(.5,.3,.09),A3=(.6,.5,.36)); cyl=lambda r,h,n=24:(bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,vertices=n),bpy.context.object)[1]; paint=lambda o,c:(o.data.materials.append(common.plain('p',c)),o)[1]
     for s,X in enumerate(LINES):
@@ -214,6 +228,7 @@ def redye(A_,dye):
 if __name__=='__main__':
     k=sys.argv[1]
     if k=='report': report()
+    elif k=='near': near()
     elif k=='grey': grey(sys.argv[2],*(int(x) for x in sys.argv[3:]))
     elif k=='cast':      # the files are called act_r_<name>, so they cannot be mixed up with those of scene 9 and 9m
         import cast
