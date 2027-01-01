@@ -13,7 +13,7 @@ The light of one day over the living land of the game: a lamp before dawn, the n
 | `score.py`, `score_tall.py` | the whole sound, made anew for the cut times |
 | `cut.py` | joins everything: `python3 cut.py film.mp4 [--tall]` |
 | `all.sh [--tall]` | films every shot that is missing in `out/`, two side by side (about 2.5 minutes a shot without a graphics card) |
-| `walk_check.js`, `walks.sh`, `walks.py` | looks in every picture whether a person, animal or boat stands in a building, is painted over one that is in front of it, or goes through goods, beasts or other people: `./walks.sh && python3 walks.py` (one shot: `node film.cjs s12 --walk [--tall]`) |
+| `walk_check.js`, `walks.sh`, `walks.py` | looks in every picture whether a person, animal or boat stands in a building, is painted over one that is in front of it, goes through goods, beasts or other people, or has a foot in water: `./walks.sh && python3 walks.py` (one shot: `node film.cjs s12 --walk [--tall]`) |
 | `market_ways.py` | plans the ways of the market's walkers round houses, goods and each other, and writes them into `s06.js` |
 | `curve.py`, `sheet.sh` | loudness over time; pictures in a row, to look for faults in movement |
 
