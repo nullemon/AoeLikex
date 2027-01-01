@@ -106,7 +106,7 @@ class Armour:
     def addw(s, kind, X, F, w): q = s.P[kind]; q['V'].append(X); q['F'].append(np.asarray(F) + q['n']); q['n'] += len(X); q['w'].append(w); q['rest'].append(X); q['edge'].append(np.zeros(len(X))); q['own'].append(np.zeros(len(X)))
     def trunk(s, end=.74):
         d = TIP - TB; L = np.linalg.norm(d); u = unit(d); fw = unit(np.cross((0, 1, 0), u)); fw = fw if fw[0] > 0 else -fw; side = V3(0, 1, 0)
-        t = -.175; k = 2; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); ey = np.min([np.linalg.norm(s.V - e, axis=1) for e in s.eyes], 0); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (ey > .238) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .30) & (q > -.24) & (q < end + .015) & (abs(ang) < np.where(q < .30, 112, 88)), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
+        t = -.175; k = 2; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); ey = np.min([np.linalg.norm(s.V - e, axis=1) for e in s.eyes], 0); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (ey > .238) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .30) & (q > -.24) & (q < end + .015) & (abs(ang) < np.interp(q, [.0, .05], [112, 88])), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
         while t < end:
             if k % 5 == 4: s.band(TB + d * t, fw, side, u, EL.TR(t), (.080 - .058 * t) * .60, 1.45 if t > .16 else 1.9 if t > -.085 else 2.3); t += (.080 - .058 * t) * .82 / L; k += 1; continue
             r = EL.TR(t); m = 7 if t < .45 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .080 - .058 * t

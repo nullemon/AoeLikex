@@ -24,6 +24,7 @@ If pip does not find bpy, it is on Blender's own index: `--extra-index-url https
 cat tools/film/drum/giant-data/giant8.tar.0* > giant8.tar
 sha256sum -c tools/film/drum/giant-data/giant8.sha256
 tar xf giant8.tar
+cp tools/film/drum/giant-data/armour.py giant/wall8/armour.py      # MUST: lining of the trunk armour ends at the gold edge
 cp tools/film/drum/giant-data/stones8n.npz giant/wall8/stones8n.npz      # MUST: newer stones (no saw teeth on the edges); sha256 9c52e35d44aff4d1...
 PY=$PWD/v/bin/python THREADS=4 SAMPLES=48 bash giant/draw.sh out 38,42,46
 ```
@@ -41,4 +42,4 @@ One picture after the other in one program works. **Run only one program on a 16
 
 ## Checked
 
-The grey movement clip (docs/trailers/drum/stills/scene8-giant-grey.mp4) passed the separate check. Look in the first final pictures at: dark comb-like lines under the gold edge of the trunk armour, a round stone at the far left of 119, a saw-tooth slab at the bottom right of 119.
+The grey movement clip (docs/trailers/drum/stills/scene8-giant-grey.mp4) passed the separate check. The saw-tooth slab and the comb lines under the trunk armour seen in picture 119 are mended by the two files above. The smear at the left legs in 119 is a falling stone in motion blur.
