@@ -52,12 +52,26 @@ def talwar(gun):
     I=gun.iron('swordsteel',.04,(.66,.66,.66)); B=gun.brass('hilt',True); a=np.linspace(0,2*np.pi,24,endpoint=False); c,q=np.cos(a),np.sin(a); O=[gun.tube('swgrip',[(0,0,-.055),(0,0,-.03),(0,0,0),(0,0,.03),(0,0,.052)],[.0105,.0125,.0138,.0125,.0105],B,20),gun.tube('disc',[(0,0,-.056),(0,0,-.059),(0,0,-.064),(0,0,-.067)],[.012,.031,.031,.010],B,32),gun.tube('pommel',[(0,0,-.066),(0,0,-.074),(0,0,-.082)],[.012,.010,.002],B,16),gun.tube('cross',[(0,-.052,.058),(0,-.046,.058),(0,-.02,.058),(0,0,.058),(0,.02,.058),(0,.046,.058),(0,.052,.058)],[.003,.0095,.0055,.009,.0055,.0095,.003],B,16)]
     t = np.linspace(0, 1, 60); L = .74; y = -.115 * t ** 2; an = np.arctan2(-.23 * t, L); w = .0175 * np.interp(t, [0, .7, .88, 1], [1, .95, .80, .03]); h = .0034 * np.interp(t, [0, .85, 1], [1, .7, .15]); c = np.stack([0 * t, y, .055 + t * L], 1); s = np.stack([0 * t, np.cos(an), -np.sin(an)], 1); x = np.array((1., 0, 0))      # a clean blade with a ridge along its middle
     V = np.stack([c + s * w[:, None], c + x * h[:, None], c - s * w[:, None], c - x * h[:, None]], 1).reshape(-1, 3); i, j = np.meshgrid(np.arange(59), np.arange(4), indexing='ij'); q = (j + 1) % 4; O.append(OF.flat_mesh('swblade', V, np.stack([i * 4 + j, i * 4 + q, (i + 1) * 4 + q, (i + 1) * 4 + j], -1).reshape(-1, 4), I, smooth=False)); return O
+def bright_eye():
+    """the elephant's eye a little larger, its front corner drawn down, so that it looks at us in anger; the iris catches the light"""
+    q = textwrap.dedent(inspect.getsource(OF.Tusker.look_out))
+    for a, b in (('R0 = .043', 'R0 = .053'), ('.029', '.0365'), ('.0385 * ca', '.0475 * ca'), ('.0225 if sa', '.0250 if sa'), ('else .0135', 'else .0190'), ('- .004 * ca', '- .0125 * ca'), ('.036 * math.cos(a)', '.046 * math.cos(a)')): assert a in q, a; q = q.replace(a, b)
+    exec(q, OF.__dict__); OF.Tusker.look_out = OF.look_out; q = inspect.getsource(OF.eye_mat); q = q.replace("'#8a4a14', '#c07a28'", "'#b8641a', '#f0a63c'").replace("'#2a1408'", "'#4a2410'"); exec(q, OF.__dict__)
+def broken(foot, way, z0, height):
+    """stalks that bend and break where the lifted foot will come down, and seeds that fly up from them"""
+    r = np.random.default_rng(9); S_, K = [], []; n = 0; way = np.array(way); side = np.array((-way[1], way[0])); land = foot[:2] + way * .62
+    for i in range(170):
+        a = r.uniform(0, 6.283); p = land + np.array((math.cos(a), math.sin(a))) * (.10 + .55 * r.random() ** .7); d = (p - land) / np.linalg.norm(p - land); l = r.uniform(.48, .86); k = r.uniform(.25, .6); up = r.uniform(.25, .9); g = float(height(*p)) - .01; b = np.array((*p, g)); m = b + np.array((*(d * (1 - up)), up)) * l * k; dn = r.uniform(-.35, .25); e = m + np.array((*(d + side * r.normal(0, .5)), dn)) * l * (1 - k) * .9; e[2] = max(e[2], g + .02); c = np.array([b, b * .5 + m * .5, m, m * .5 + e * .5 + [0, 0, .012], e]); V, F, _ = OF.pipe(c, np.array((.0052, .0050, .0046, .0038, .0014)), 5); S_.append(V); K.append(F + n); n += len(V)
+        if r.random() < .5: V, F = OF.ball((0, 0, 0), 1., 8); t = (e - m) / np.linalg.norm(e - m); V = V * .010 + np.outer(V[:, 2] * .055, t) + e; S_.append(V); K.append(F + n); n += len(V)
+    for i in range(150):      # seeds with a little awn, thrown outwards, higher ones fewer
+        a = r.uniform(0, 6.283); q = r.random(); p = np.array((*(land + np.array((math.cos(a), math.sin(a))) * (.10 + .75 * r.random())), z0 + .12 + .95 * q ** 1.7)); t = r.normal(size=3); t /= np.linalg.norm(t); V, F = OF.ball((0, 0, 0), 1., 6); V = V * .0060 + np.outer(V[:, 2] * .017, t) + p; S_.append(V); K.append(F + n); n += len(V)
+    o = OF.flat_mesh('broken', np.concatenate(S_), np.concatenate(K), OF.plain('straw', '#c9a862', .7, 0, 30.)); return o
 def _cracks(s, p, scale, old=OF.Mat.cracks):
     """hide seen near: the creases run crooked and die out in places, instead of closing to tiles like dry mud"""
     q = s.v('ADD', p, s.v('SCALE', s.noise(p, scale * .45, 4, .6, out=1), 1.1 / scale)); return s.f('ADD', old(s, s.v('MULTIPLY', q, (1., 1., 1.7)), scale), s.map(s.noise(p, scale * .28, 4, .65), .33, .54, 0., .16, 'SMOOTHSTEP'))
 def make(step=.795):
     """the elephant with armour, seat and men, once: HERO_TMP/charge.blend and charge_feet.npy"""
-    common.reset(); OF.Mat.cracks = _cracks
+    common.reset(); OF.Mat.cracks = _cracks; bright_eye()
     w = March(period=1.5, stride=2.1, t0=0., seed=3, heavy=.6); key = 'charge_%s' % abs(hash((TRUNK, Charger.EAR, E('NOD', 2), E('LIFT', .26), E('SHORT', .84), step))); b = C.bull(key, w, 1, 3, (-1.4, .3, 0), step, Charger, 1.6); M = OD.stuffs(LA.stuffs()); old = OA.Howdah; OA.Howdah = Seat; OF.Tusker.jewels = lambda s: setattr(s, 'bells', []); e = C.Shown(b, M, 0, fine=.0065); OA.Howdah = old; e.to(0); r = b.rec[0]; e.armour = armour.Armour(b).build(); e.armour.to(r); x = r['B'][b.J.index('ribs')][:3, 3]
     for o, _ in e.armour.done: o.parent = e.e
     if ON('MEN'):
@@ -67,16 +81,17 @@ def make(step=.795):
         for o in set(bpy.data.objects) - had:
             if o.parent is None: o.parent = e.e
         # the sword in his fist
-        g, d = V3(*swordsman.GRIP[0]), V3(*swordsman.GRIP[1]); d /= np.linalg.norm(d); Y = np.cross(d, (1., 0, 0)); Y /= np.linalg.norm(Y); Y = -Y if Y[1] > 0 else Y; K = np.eye(4); K[:3, 0], K[:3, 1], K[:3, 2], K[:3, 3] = np.cross(Y, d), Y, d, g; K = K @ rot('z', E('EDGE', 80)) @ np.diag((1.5, 1.45, 1.28, 1.)); T_ = talwar(gun); [OF.rail(o, [seat.M[i] @ P @ K for i in (0, 1)]) for o in T_]
-        b_ = common.plain('bright blade', (.80, .81, .84), .34, .55); T_[-1].data.materials.clear(); T_[-1].data.materials.append(b_)      # it must be seen against the sky
+        g, d = V3(*swordsman.GRIP[0]), V3(*swordsman.GRIP[1]); d /= np.linalg.norm(d); Y = np.cross(d, (1., 0, 0)); Y /= np.linalg.norm(Y); Y = -Y if Y[1] > 0 else Y; K = np.eye(4); K[:3, 0], K[:3, 1], K[:3, 2], K[:3, 3] = np.cross(Y, d), Y, d, g; K = K @ rot('z', E('EDGE', 80)) @ np.diag((1.5, 1.85, 1.28, 1.)); T_ = talwar(gun); [OF.rail(o, [seat.M[i] @ P @ K for i in (0, 1)]) for o in T_]
+        b_ = common.plain('bright blade', (.62, .63, .66), .75, 0.); T_[-1].data.materials.clear(); T_[-1].data.materials.append(b_); s_ = b_.node_tree.nodes['Principled BSDF']; s_.inputs['Emission Color'].default_value = (1, .96, .88, 1); s_.inputs['Emission Strength'].default_value = .85      # it must be seen against the sky
         for o in T_: o.parent = e.e
     B0 = r['B'][b.J.index('loin')]; mid = B0[:3, 3]; e.e.name = 'charge'; e.e.matrix_world = Matrix.Translation((-float(mid[0]) - .8, 0, 0)); bpy.context.view_layer.update()
-    J = b.J.index; feet = np.array([(np.array(e.e.matrix_world) @ r['B'][J(n)] @ np.append((EL.FORE if n[0] == 'h' else EL.HIND)[3] * [1, 1 if n[-1] == 'L' else -1, 1], 1))[:3] for n in ('handL', 'handR', 'pesL', 'pesR')]); np.save(common.TMP + 'charge_feet.npy', feet); print('feet', feet.round(2).tolist())
+    J = b.J.index; feet = np.array([(np.array(e.e.matrix_world) @ r['B'][J(n)] @ np.append((EL.FORE if n[0] == 'h' else EL.HIND)[3] * [1, 1 if n[-1] == 'L' else -1, 1], 1))[:3] for n in ('handL', 'handR', 'pesL', 'pesR')]); q = [(np.array(e.e.matrix_world) @ r['B'][J('head')] @ np.append(EL.hp(EL.EYE[0], EL.EYE[1] + .03, EL.EYE[2]), 1))[:3]]; W_ = np.linalg.inv(np.array(e.e.matrix_world)); np.save(common.TMP + 'charge_feet.npy', np.c_[np.r_[feet, q], np.ones(5)] @ W_.T);      # in the elephant's own measure
+    print('feet', feet.round(2).tolist())
     e.b.rec = None; bpy.context.scene.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=common.TMP + NAME, compress=False); print('kept', NAME)
 NAME = os.environ.get('CHARGE', 'charge.blend')
 def elephant(yaw):
     with bpy.data.libraries.load(common.TMP + NAME) as (a, b): b.objects = [o for o in a.objects]
-    [common.link(o) for o in b.objects if o]; e = next(o for o in b.objects if o and o.name.split('.')[0] == 'charge'); T = Matrix.Rotation(math.radians(yaw), 4, 'Z'); e.matrix_world = T @ e.matrix_world; bpy.context.view_layer.update(); return e, np.load(common.TMP + 'charge_feet.npy') @ np.array(T)[:3, :3].T
+    [common.link(o) for o in b.objects if o]; e = next(o for o in b.objects if o and o.name.split('.')[0] == 'charge'); T = Matrix.Rotation(math.radians(yaw), 4, 'Z'); e.matrix_world = T; bpy.context.view_layer.update(); return e, (np.load(common.TMP + 'charge_feet.npy') @ np.array(e.matrix_world).T)[:, :3]
 
 
 def build(name):
@@ -84,12 +99,12 @@ def build(name):
     global GR; flat = lambda x, y: 0 * np.asarray(x, float); G0 = L['fort']; F = fort.Fort(tuple(G0[:3]), G0[3], G0[4], 0.) if G0 and ON('FORT') else None
     if ON('LAND'):
         bare = (lambda x, y: F.land(x, y)) if F else flat; GR = earth.Ground(lambda x, y: bare(x, y) * 1., seed=3, path=flat, relief=.55)
-    e, feet = elephant(L['yaw']); z = 0.; ON('BULL') or [setattr(o, 'hide_render', True) for o in e.children_recursive]
+    e, feet = elephant(L['yaw']); seen = feet[4]; feet = feet[:4]; z = 0.; ON('BULL') or [setattr(o, 'hide_render', True) for o in e.children_recursive]
     if ON('LAND'): z = float(np.mean([GR.height(*f[:2]) for f in feet])); e.location.z += z + .01
     air.world(); eye, aim = V3(*L['eye']) + [0, 0, z], V3(*L['aim']) + [0, 0, z]
     if ON('LAND'):
         from scipy.spatial import cKDTree
-        on = feet[feet[:, 2] < .12] if (feet[:, 2] < .12).any() else feet; GR.feet = cKDTree(np.concatenate([on[:, :2] + d for d in ((0, 0), (.15, .1), (-.15, .1), (.1, -.2))] + [(feet[:2].mean(0)[:2] + np.array((math.cos(math.radians(L['yaw'])), math.sin(math.radians(L['yaw'])))) * a)[None] + [(.35, .0), (-.35, .0)] for a in (.3, .8)])); GR.mesh(air, tuple(eye[:2]), -1.3, 1.3)
+        on = feet[feet[:, 2] < .12] if (feet[:, 2] < .12).any() else feet; GR.feet = cKDTree(np.concatenate([on[:, :2] + d for d in ((0, 0), (.15, .1), (-.15, .1), (.1, -.2))] + [(feet[:2].mean(0)[:2] + np.array((math.cos(math.radians(L['yaw'])), math.sin(math.radians(L['yaw'])))) * a)[None] + [(.35, .0), (-.35, .0)] for a in (.3, .8)] + [feet[int(np.argmax(feet[:2, 2]))][:2][None] + np.array((math.cos(math.radians(L['yaw'])), math.sin(math.radians(L['yaw'])))) * .62 + [(0, 0), (.28, .22), (-.1, .3)]])); GR.mesh(air, tuple(eye[:2]), -1.3, 1.3)
         clear = lambda x, y: (np.hypot(np.asarray(x) - eye[0], np.asarray(y) - eye[1]) > 1.6); f = (np.hypot if False else None); hill = (lambda x, y: np.hypot(np.asarray(x) - G0[0], np.asarray(y) - G0[1]) > 325 * G0[4] / 1.15) if F else (lambda x, y: np.asarray(x) > -1e9)
         area = lambda x, y: clear(x, y) & hill(x, y); GR.grass(air, 3., eye, area, rings=((0, 22, 8. * E('STRANDS', 1), 0), (22, 90, 2.4, 0), (90, 210, .75, 1), (210, 620, .085, 2)), tallness=L.get('grass', 1.)); GR.stones(air, eye, area)
         if L.get('groves'): GR.trees(air, L['groves'], avoid=lambda x, y, *_: np.hypot(x, y) < 9)
@@ -101,6 +116,8 @@ def build(name):
         print('army', n)
     field.wisps(air, L.get('wisps', []), 3.); (earth.rays(air, sun, L['rays'], 3., L.get('ray', .12)) if L.get('rays') else None)
     common.light('SUN', L.get('power', 8.6), L.get('suncol', (1, .70, .40)), tuple(sun * 50), (0, 0, 0), math.radians(.6))
+    seen = seen + [0, 0, z]; to = eye - seen; to /= np.linalg.norm(to); g = to + sun * .55; g /= np.linalg.norm(g); o = common.light('AREA', 5., (1, .93, .80), tuple(seen + g * .85), tuple(seen), .13); o.data.spread = math.radians(40)      # the glint in its eye
+    if ON('LAND') and ON('BULL'): i = int(np.argmax(feet[:2, 2])); broken(feet[i], (math.cos(math.radians(L['yaw'])), math.sin(math.radians(L['yaw']))), z, GR.height)
     for l in L.get('lamps', ()): o = common.light('AREA', l[0], l[1], tuple(V3(*l[2]) + [0, 0, z]), tuple(V3(*l[3]) + [0, 0, z]), l[4]); o.visible_glossy = l[5]
     return L, eye, aim
 

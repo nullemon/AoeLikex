@@ -69,6 +69,16 @@ class Armour:
         # the boss on the brow: three steps, a ring of studs, a short point
         p, n = at(0, 21); s.boss(p + n * .010, n, .135)
         for sd in (1, -1): q = at(sd * 40, 30); s.boss(q[0] + q[1] * .012, q[1], .062, False)
+    def cheek(s):
+        """two straps over the cheek, from the plates back to the ear, red with a gilt edge and small drops: the bare side of the head has something to say"""
+        for sd in (1, -1):
+            for pts, drop in (([(1.93, 2.30), (1.84, 2.20), (1.73, 2.14), (1.60, 2.13)], 1), ([(1.90, 2.17), (1.82, 2.04), (1.72, 1.97), (1.60, 1.96)], 0)):
+                Q = EL.spline([(x, 0, z) for x, z in pts], 5); P = [s.ray(hp(x, 1.5 * sd, z), (0, -sd, 0)) for x, _, z in Q]; P = [p for p in P if p]
+                if len(P) < 4: continue
+                C_ = [p[0] for p in P]; s.trim(C_, .015, 'hem', .010); [s.trim([p + V3(0, 0, e) for p in C_], .0055, 'gilt', .014) for e in (.017, -.017)]
+                for p, n in P[1::3]:
+                    s.rivet(p + n * .020, n, .011)
+                    if drop: V, F = FM.ball((0, 0, 0), .013, 10); s.add('gilt', V * [1, 1, 1.7] + p + n * .020 - V3(0, 0, .045), F, p)
     def boss(s, p, n, R, point=True):
         prof = [(1., 0), (1.02, .05), (.96, .10), (.86, .11), (.82, .17), (.62, .24), (.56, .23), (.52, .32), (.30, .44), (.26, .43), (.20, .60)] + ([(.13, .95), (.06, 1.45), (.004, 1.85)] if point else [(.10, .64), (.004, .66)]); m = 48; x = unit(np.cross(n, (0, 1, .1))); y = np.cross(n, x); a = np.arange(m) * 2 * math.pi / m; V = np.concatenate([p + n * h * R + (np.outer(np.cos(a), x) + np.outer(np.sin(a), y)) * r * R for r, h in prof]); i, j = np.meshgrid(np.arange(len(prof) - 1), np.arange(m), indexing='ij'); k = (j + 1) % m; F = np.stack([i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j], -1).reshape(-1, 4); s.add('gilt', V, F, p)
         for a in np.arange(18 if point else 10) * 2 * math.pi / (18 if point else 10): s.rivet(p + n * .13 * R + (math.cos(a) * x + math.sin(a) * y) * R * .91, n, R * .055)
@@ -125,7 +135,7 @@ class Armour:
             c, r = EL.tusk(sd); q = np.linspace(0, 1, len(c)); k = np.linspace(.80, 1, 22); P = np.stack([np.interp(k, q, c[:, i]) for i in range(3)], 1); rr = np.interp(k, q, r); e = P[-1] - P[-2]; e = unit(e); P = np.r_[P, [P[-1] + e * .05, P[-1] + e * .12]]; rr = np.r_[np.maximum(rr + .005, .020 * (1 - (k - .80) / .20) + .012), .010, .0012]; V, F, _ = FM.pipe(P, rr, 26); s.add('gilt', V, F, c[-1], w=w, own=.9)
             p = P[0]; t = unit(P[1] - P[0]); z = np.array((-.030, -.030, -.018, -.010, .0, .010, .018, .030, .030)); R0 = rr[0]; V, F, _ = FM.pipe(p + t * z[:, None], R0 + np.array((-.006, .008, .013, .008, .010, .008, .013, .008, -.004)), 30); s.add('gilt', V, F, p, w=w)
     def build(s):
-        s.head(); s.trunk(); s.breast(); s.tusks(); s.ankles()
+        s.head(); s.cheek(); s.trunk(); s.breast(); s.tusks(); s.ankles()
         for k, q in s.P.items():
             V = np.concatenate(q['V']); o = FM.flat_mesh(k, V, np.concatenate(q['F']), s.M[k], dict(rest=np.concatenate(q['rest']), edge=np.concatenate(q['edge']), own=np.concatenate(q['own']))); s.done.append((o, EL.Skin(V, np.concatenate(q['w'])))); print('armour', k, len(q['V']), flush=True)
         return s
