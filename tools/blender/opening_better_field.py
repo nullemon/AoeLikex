@@ -186,7 +186,7 @@ def draw(what, frames):
             return m
         with_these(OF.draw_horses, ground=ground, Grass=grass, Dust=Clods, stones=few_stones, country=country(True), shoot=sh)(frames)
     else:
-        b = OF.bull_for(what).walk; feet = []
+        import opening_head; opening_head.everywhere(); b = OF.bull_for(what).walk
         def grass(spots, wind, **k):
             m = Meadow(); sow_field(m, -12., 16., (-.9, .9), -12.6, np.random.RandomState(6), low=.35, tall=(4., 9.), much=lambda y: np.interp(y, [-11.3, -6, -2, 1.5, 6, 12, 18, 20, 60, 62], [.42, .50, .56, .62, .70, .55, .45, .36, .36, 1.]))
             for leg in OF.LAND:      # each foot presses for itself

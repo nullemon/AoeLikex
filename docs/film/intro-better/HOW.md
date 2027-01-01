@@ -18,7 +18,15 @@ Proof first: the old scenes were drawn again with the old files (Blender 5.3.1, 
 - **B and C.** About 75,000 tufts (gallop) and 39,000 (elephant): turf, meadow grass, dry grass with ears, high grass, wild sugar cane, herbs. Tufts lean with the wind and lie down under hooves and feet. Bushes; mango, tamarind, flat-crowned babul, khejri, palmyra and date palms. Haze without an edge. No dust: bits of turf and blades fly.
 - Walk, riders, horses, camera, timing and petals are the old ones. The riders' flag is the one of `opening_film.py`; I did not touch it. If the flag thread mends it in that file, this scene takes it over by itself. If it mends it elsewhere, the two must be joined.
 
-The owner said the old head, two round domes with a cleft, looked wrong. Both gate pictures were drawn anew in one piece with one broad forehead (`forehead()` in `opening_better_gate.py`). The war elephant still has the old head.
+The owner said the old head, two round domes with a cleft, looked wrong. Both gate pictures were drawn anew in one piece with one broad forehead (see below). The war elephant at 22.5 s and the far elephants of the army have it too.
+
+## The new forehead for other scripts
+
+`tools/blender/opening_head.py`. Old scripts that do not call it stay as they are.
+
+- One animal: `from opening_head import forehead`, then `b = Bull(...); forehead(b)`, before the Bull goes to `Tusker`.
+- All of them, far ones too: `import opening_head; opening_head.everywhere()` before the first Bull is made.
+- The kept movements in `tools/film/*.npz` fit as before. Ears and tusks are not changed.
 
 ## How long one picture takes
 
@@ -42,7 +50,7 @@ From the folder of the game; it fetches Blender by itself the first time, can be
 
 The work lies in `intro-better` beside the folder of the game. First a trial with one picture: `python tools/film/intro_better.py gate 95 95`. The command was tried here with two small pictures, and without a graphics card it fell back to the processor. Nobody has tried it on a graphics card yet, so its time there, and whether the gate fits into the card's memory, are not known. `GPU=0` draws on the processor.
 
-Files: `tools/blender/opening_better.py` (start), `opening_better_gate.py`, `opening_better_field.py`. They lie over the old files and do not change them.
+Files: `tools/blender/opening_better.py` (start), `opening_better_gate.py`, `opening_better_field.py`, `opening_head.py`. They lie over the old files and do not change them.
 
 ## What is still weak
 
@@ -53,4 +61,4 @@ Files: `tools/blender/opening_better.py` (start), `opening_better_gate.py`, `ope
 - Gate: the house behind is the plain one of the old town, with a simple pierced screen. The garland and the seat on the back are less fine than the skin.
 - Gallop: the grass right in front is blurred by the speed of the ride. That is true to a camera at 29 km/h, but single blades are seen only further back. A tuft leans as a whole; its blades do not bend one by one. Few bits of turf are in the air at 18.4 s.
 - Gallop: the shutter is shorter than in the old film (0.10 instead of 0.32 of a picture), so the movement will look a little harder.
-- War elephant: only ground, trees and air are new. The animal is the old one. The soldiers behind now stand to the knee or hip in grass.
+- War elephant: only the head, ground, trees and air are new. Skin and cloth are the old ones. The soldiers behind now stand to the knee or hip in grass.
