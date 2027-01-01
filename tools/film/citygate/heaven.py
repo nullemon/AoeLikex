@@ -10,7 +10,7 @@ SKIES=dict(
  # the same clouds for the climb, cut off flat by their true bottoms (last number: how high over the old foot), so that haze and far hills are seen beneath them
  G=dict(sun=(62.,21.),clouds=[(13.5,92,43,39,7,31,11.5),(-18,98,50,24,7,32,13.),(41,80,42,25,7,33,11.),(-49,84,46,28,7,34,12.),(-2,165,60,17,9,35,9.),(-32,150,40,16,10,36,9.),(9.5,66,8,4.,13,37,0.),(-7.5,60,5,2.3,15,38,0.)]),
  # one sky for the whole flight (the owner, 1 January 2027: the clouds could be better): great heads with smaller ones on them, sun from the side, flat bottoms, more blue
- J=dict(sun=(112.,30.),big=1,clouds=[(13.5,92,36,44,7,61,12.),(28.5,104,26,23,7,62,12.5),(-17.5,98,32,29,7,63,13.),(-36,92,32,30,7,64,12.5),(47,88,34,31,7,65,12.),(-3.5,165,44,15,9,66,8.5),(24,160,40,16,9,67,8.5),(-29,150,36,15,10,68,8.5)]),
+ J=dict(sun=(112.,30.),big=1,clouds=[(13.2,92,27,37,7,71,13.),(29.5,104,24,21,7,62,13.),(-17.5,98,31,28,7,63,13.),(-36,92,32,30,7,64,12.5),(47,88,34,31,7,65,12.),(-3.5,165,44,15,9,66,8.5),(24,160,40,16,9,67,8.5),(-29,150,36,15,10,68,8.5)]),
  E=dict(sun=(70.,24.),clouds=[(-21,88,46,33,7,41),(26,100,56,24,7,42),(-53,84,40,24,7,43),(54,82,42,31,7,44),(8,160,48,15,10,45),(-4,180,60,10,11,46),(-11,64,8,4,16,47),(14,60,7,3.4,21,48)]),
  F=dict(sun=(50.,18.),clouds=[(17,110,40,26,7,51),(38,84,44,36,7,52),(-18,104,44,31,7,53),(-44,84,48,27,7,54),(0,175,70,12,10,55),(60,86,36,22,7,56),(-61,90,36,30,7,57),(6,62,7,3.,18,58)]))
 VOX=float(os.environ.get('VOX',.14))
@@ -81,7 +81,7 @@ def compose(path,which):
     a=np.clip(C[...,3:],0,1); rgb=C[...,:3]; B*=np.array((.80,.90,1.22),np.float32)
     # the low sun gilds what it meets; the shade keeps lilac and rose from the sky and the land, never grey
     if which=='J':
-        l=(rgb@np.array((.3,.5,.2),np.float32))[...,None]/np.maximum(a,.05); hi=np.percentile(l[a>.9],97); q=np.clip(l/hi,0,1.1); s=np.clip((q-.05)/1.0,0,1)**1.12; shade,sun_=np.array((.47,.56,.80),np.float32)*float(os.environ.get('SHADE',1.)),np.array((1.62,1.42,1.16),np.float32)*float(os.environ.get('LIT',1.)); rgb=a*(shade*(1-s)+sun_*s)*(.66+.40*q)
+        l=(rgb@np.array((.3,.5,.2),np.float32))[...,None]/np.maximum(a,.05); hi=np.percentile(l[a>.9],97); q=np.clip(l/hi,0,1.1); s=np.clip((q-.12)/.86,0,1)**1.25; shade,sun_=np.array((.43,.53,.80),np.float32)*float(os.environ.get('SHADE',1.)),np.array((2.05,1.74,1.34),np.float32)*float(os.environ.get('LIT',1.)); rgb=a*(shade*(1-s)+sun_*s)*(.60+.48*q)
     l=(rgb@np.array((.3,.5,.2),np.float32))[...,None]/np.maximum(a,.05); hi=np.percentile(l[a>.9],98); q=np.clip(l/hi,0,1.15); g_=np.clip((q-.12)/.95,0,1); tone=np.array((.74,.76,1.10),np.float32)*(1-g_)+np.array((1.34,1.04,.66),np.float32)*g_; rose=np.exp(-((g_-.42)/.24)**2); tone=tone+np.array((.20,-.01,-.07),np.float32)*rose; rgb=rgb if which=='J' else a*tone*(.06+1.16*q**1.05)*float(os.environ.get('CLOUD',1.38)); air=(.10+.62*np.exp(-np.maximum(e,0)/4.6))[...,None]*(.75 if which=='J' else 1); low=np.stack([np.interp(np.broadcast_to(np.minimum(up,9),(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1); O=B*(1-a)+(rgb*(1-air)+low*a*air); ground=e<0; O=(hills(O,np.degrees(az),e) if which in 'GJ' else np.where(ground[...,None],np.array((.30,.24,.18),np.float32),O)).astype(np.float32); OpenEXR.File({'compression':OpenEXR.DWAB_COMPRESSION,'type':OpenEXR.scanlineimage},{'RGB':O.astype(np.float16)}).write(path)
     t=lambda c: np.clip(1-np.exp(-1.55*c),0,1)**(1/2.2); from PIL import Image; Image.fromarray((t(O)*255).astype(np.uint8)).save(path[:-4]+'.png')
 def hills(O,az,e):
