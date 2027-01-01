@@ -24,3 +24,5 @@ The light of one day over the living land of the game: a lamp before dawn, the n
 **Traps.** Buffaloes are painted half under water: only in rivers. Shoals of fish look like floating leaves in mist. A way between two of the eight directions makes a boat turn to and fro ; the game's own steering turns it as well. `day.js` holds the heading: only the film may turn a bow. No automatic check finds such a thing; look at the boat in a row of pictures (`sheet.sh`).
 
 **Ways go through nothing by themselves.** A walker of the film follows the drawn points straight, without the game's path finding, so a careless way leads through a hall and he is painted over its roof. After every change of a way or a building run `walks.sh`; it must name nothing (two fleeing hens that brush each other in the upright s03 are all that is left).
+
+**Filmed twice is nearly the same.** Chance and ways repeat exactly, but the clock starts with the time the page took to load, so grass, steps and raindrops stand a little differently in each filming.
