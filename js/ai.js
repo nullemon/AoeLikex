@@ -41,6 +41,7 @@ const LEVELS = {
 const MIX = { ram: 0.3, scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, javelin: 0.05, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
 const KIN = { cav: 'rajput', inf: 'guardsman' }; // a kingdom's own soldier is liked as much as these are (js/rivals.js)
 const NEEDED = new Set(['house', 'farm', 'storehouse', 'town', 'barracks', 'market']); // what it still builds when it wants an end
+const OUTSIDE = new Set(['house', 'market', 'siegeyard', 'smithy', 'elephantpen', 'arogya', 'vidya']); // what may stand before the town when there is no room left in it
 const RAISES = new Set(['range', 'stable']); // with a pack to gather it also builds these up again: men from one barracks come one by one
 const REACH = 46; // how far from the hall it digs for ore
 const price = (goal) => (BUILDINGS[goal] || AGES[goal.slice(3)]).cost;
@@ -632,7 +633,7 @@ export class AI {
   spot(type, town) {
     const plan = this.g.map.land.towns && Math.hypot(town.x - this.g.map.starts[this.owner].x, town.y - this.g.map.starts[this.owner].y) < 3 && type !== 'wonder' && type !== 'town' && type !== 'lookout' && this.g.map.land.towns[this.owner];
     return type === 'lookout' ? this.outlook(town) : (plan && this.laid(plan, type)) || (type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5))
-      || ((type === 'house' || type === 'market') && !this.g.mission ? this.site(type, town.x, town.y, 17, 30, false) : null); // a great kingdom needs twenty houses and more: the last ones stand before the town; and so does the market when the town has no room left, for without it no caravan goes out
+      || (OUTSIDE.has(type) && !this.g.mission ? this.site(type, town.x, town.y, 17, 30, false) : null); // a great kingdom needs twenty houses and more: the last ones stand before the town; and so do the market, without which no caravan goes out, and the yards when the town has no room left
   }
   build(type, town, vills) {
     const at = this.spot(type, town);
