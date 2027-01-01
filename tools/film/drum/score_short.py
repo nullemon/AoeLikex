@@ -67,14 +67,14 @@ def rd(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f
 fx = np.zeros_like(m); r = np.random.default_rng(4)
 def lay(n, t, db, pan=0., rate=1.):
     x = rd(n); x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x); x = x / (np.abs(x).max() + 1e-9) * 10 ** (db / 20); k = min(300, len(x) // 4); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); i = int(t * SR); q = min(len(x), fx.shape[1] - i); a = (pan + 1) * np.pi / 4; fx[0, i:i + q] += x[:q] * np.cos(a); fx[1, i:i + q] += x[:q] * np.sin(a)
-lay('wind_1', 0, -25, -.3); lay('wind_2', 4.5, -27, .3); lay('elephant_trumpet_1', 12.15, -12, .1); lay('thunder_near_1', 7.0, -7, .25); lay('horse_neigh_1', 14.3, -20, -.3)
+lay('wind_1', 0, -25, -.3); lay('wind_2', 4.5, -27, .3); lay('thunder_near_1', 7.0, -7, .25); lay('horse_neigh_1', 14.3, -20, -.3)
 for nm, db, pan in (('rain_gust_1', -15, -.35), ('rain_patter_1', -19, .35)):      # rain only as long as the night riders are seen
     x = rd(nm)[3 * SR:int(6.5 * SR)]; x = x / np.abs(x).max() * 10 ** (db / 20) * np.interp(np.arange(len(x)) / SR, [0, .12, 2.7, 3.45], [0, 1, 1, 0]); i = int(4.95 * SR); a = (pan + 1) * np.pi / 4; fx[0, i:i + len(x)] += x * np.cos(a); fx[1, i:i + len(x)] += x * np.sin(a)
 _lay = lay; lay = lambda n, t, *a: _lay(n, t - 5., *a)
 for k in range(26): lay(f'matchlock_{k % 3 + 1}', 23 + .5 * (k / 25) + r.normal(0, .008), -15 - r.uniform(0, 7), k / 13 - 1, r.uniform(.86, 1.12))
 for k in range(30): lay(f'matchlock_{k % 3 + 1}', 26.5 + abs(r.normal(0, .07)), -13 - r.uniform(0, 7), r.uniform(-.9, .9), r.uniform(.8, 1.05))
 for t, db, rate in ((W[0] / 2, -11, .8), (W[1] / 2, -9, .75), (W[2] / 2, -5, .7)): lay('ballstone_1', t, db, -.1, rate); lay('ballstone_2', t + .03, db - 3, .2, rate)
-lay('collapse_1', W[2] / 2 + .05, -6, -.2, .8); lay('collapse_2', W[2] / 2 + .4, -8, .3, .75); lay('elephant_trumpet_2', W[2] / 2 + 1.05, -8, .05, .94)
+lay('collapse_1', W[2] / 2 + .05, -6, -.2, .8); lay('collapse_2', W[2] / 2 + .4, -8, .3, .75)      # no trumpet: it is calculated and whistles like a siren (the owner)
 n = fx.shape[1]; N = 1 << int(np.ceil(np.log2(2 * n))); t = np.arange(int(2.2 * SR)) / SR      # the open land answers
 for c in range(2):
     ir = r.normal(0, 1, len(t)) * np.exp(-t * 3.); q = np.fft.rfftfreq(N, 1 / SR); h = np.fft.rfft(ir, N) / (1 + (q / 1800) ** 2) * (q / (q + 120)); h /= np.sqrt((np.fft.irfft(h, N) ** 2).sum()); fx[c] += .5 * np.fft.irfft(np.fft.rfft(fx[c], N) * h, N)[:n]

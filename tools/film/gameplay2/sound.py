@@ -218,7 +218,7 @@ for t in (57.6,59.3,61.0): lay(DET,bell(505),t,.10,-.1)
 blow('last stroke, the lamp goes',61.05,mix((drum(1.05,.5),0,1.),(bell(392,3.),0,.35)),1.2,0,'the light sinks (from 61.1)')
 lay(DET,unit(bp(nz(.5),300,2600)*np.exp(-T_(.5)*8)),62.05,.10)
 # the shots: what the game says
-q_=ev(1,'snd:elephant_trumpet'); q_=SHOT[1]+(q_[0][0] if q_ and q_[0][0]>1 else 1.38); blow('he trumpets',q_,two(rd('elephant_trumpet_2',.96)),.95,-.1,'the hole in the cloth is open, he stands there')
+# no trumpet: the game's elephant_trumpet is calculated and whistles like a siren (the owner, 1 January 2027); the king comes with feet, water and the music
 AGE=SHOT[2]+.35; blow('the new age',AGE,mix((drum(.8,1.),0,.7),(bell(784,2.6),0,.5),*[(bell(784*2**(k/5),1.6),.09*k,.26) for k in range(1,9)],(anklet(1.6,120),.1,.25)),1.05,-.05,'the light runs outward from the hall')
 c=[e for e in ev(3,'snd:ram')][0][0]; blow('the ram strikes',SHOT[3]+c,ram(),1.02,.15,'the head meets the gate'); blow('the gate cracks',SHOT[3]+SEEN['gate_cracks'],mix((snapstone(),0,1.),(crack(.07,500,6000),.01,.7),(stones(.8,60),.02,.6),(warm(drop(210,95,.4,9,18),1.8),0,.8)),1.6,.2,'the door bursts inward, cracks run through the stones')
 lay(FX,stones(1.3,90),SHOT[3]+1.74,.30,.18); blow('the arch falls',SHOT[3]+SEEN['gate_arch'],fall(.7,.8),.72,.18,'the mass of the arch meets the ground'); blow('the gate falls',SHOT[3]+SEEN['gate_falls'],fall(1.1,1.),1.22,.25,'the nearer tower has broken over and lands')
