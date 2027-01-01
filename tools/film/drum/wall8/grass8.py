@@ -56,9 +56,9 @@ def grow(B, xw, press, push, z0):
     V = np.stack(V, 1); V[..., 0] += xw; n = len(V); F = np.concatenate([np.array([2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2]) + 2 * (SEG + 1) * np.arange(n)[:, None] for j in range(SEG)]); return V.reshape(-1, 3), F
 def grass_mat():
     n = Mat('drygrass'); c = n.col('c'); bs = n.b; n.set(Base_Color=c, Roughness=.62, Specular_IOR_Level=.25); tr = n.N.new('ShaderNodeBsdfTranslucent'); mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .38; n.L.new(c, tr.inputs[0]); n.L.new(bs.outputs[0], mx.inputs[1]); n.L.new(tr.outputs[0], mx.inputs[2]); n.L.new(mx.outputs[0], n.o.inputs[0]); return n.m
-GREEN, OLIVE, STRAW, PALE = (np.array(q) for q in ((.085, .125, .030), (.17, .17, .050), (.40, .285, .115), (.55, .43, .22)))
+GREEN, OLIVE, STRAW, PALE = (np.array(q) for q in ((.075, .130, .030), (.145, .170, .046), (.40, .285, .115), (.55, .43, .22)))
 def tint(dry, q):
-    d = dry[:, None]; return np.where(d < .40, GREEN + (OLIVE - GREEN) * d / .40, np.where(d < .75, OLIVE + (STRAW - OLIVE) * (d - .40) / .35, STRAW + (PALE - STRAW) * (d - .75) / .25)) * (.78 + .44 * q[:, None])
+    d = dry[:, None] * (.62 + .38 * (dry[:, None] > .80)); return np.where(d < .40, GREEN + (OLIVE - GREEN) * d / .40, np.where(d < .75, OLIVE + (STRAW - OLIVE) * (d - .40) / .35, STRAW + (PALE - STRAW) * (d - .75) / .25)) * (.78 + .44 * q[:, None])
 
 def leaf(p, d, up, L, w, sag=.35):
     """a small leaf of six points, folded along its middle"""
