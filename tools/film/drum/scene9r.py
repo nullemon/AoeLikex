@@ -37,7 +37,10 @@ def chain(t,end,names,sp,late):
     return o
 def men_():
     if _R: return _R
-    if os.path.exists(FILE) and not os.environ.get('LIVE'): _R.update(mocap.baked(FILE,look_())); return _R
+    if os.path.exists(FILE) and not os.environ.get('LIVE'): 
+        z=np.load(FILE); lk=look_()
+        for n in RUN: _R[n]=mocap.Baked(n,{**{k:z[k] for k in z.files if k.startswith(n+'_')},'t0':z[n+'_t0']}); _R[n].look,_R[n].mimic=lk[n]
+        return _R
     c0,c1=T_(941),T_(953)      # shot C shows these men at half speed from 941 on
     for n,(names,sp,late) in RUN.items():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
@@ -110,6 +113,66 @@ def grey(d,first=860,last=959,step=1):
             q=L[n]; u=run(t)-lag; P=q.motion(u); r=q.rig; o.data.vertices.foreach_set('co',(r.skin(r.v[:13380],P.G,P.t,r.idx[:13380],r.w[:13380])+off).astype('f').ravel()); o.data.update(); E=np.eye(4); E[:3,3]=off; sh.matrix_world=Matrix((E@q.shield_at(u)).tolist()); hi,lo=(.80,-.06) if q.sword else (1.67,-1.08); K=np.eye(4); K[2,2]=hi-lo; K[2,3]=(hi+lo)/2; we.matrix_world=Matrix((E@q.spear(u)@K).tolist())
             bone=lambda b,p,Sc=(1,1,1): (lambda R: [R.__setitem__((slice(0,3),slice(0,3)),move.qmat(P.G[r.i[b]])@np.diag(Sc)),R.__setitem__((slice(0,3),3),move.qmat(P.G[r.i[b]])@np.array(p)+P.t[r.i[b]]+off),R][-1])(np.eye(4)); H=r.H; z=H[0][2]; k.matrix_world=Matrix(bone('root',(0,0,z-.16)).tolist()); tu.matrix_world=Matrix(bone('head',r.eye*[0,0,1]+[0,-.035,.10],(.125,.145,.095)).tolist()); to.matrix_world=Matrix(bone('spine03',(0,.005,z+.27),(.185,.135,.50)).tolist())
         a,b,l=camera(t); common.shot('g.png',tuple(a),tuple(b),l,(640,360),spp=5); os.replace(common.TMP+'g.png',os.path.join(d,'%04d.png'%(f+1000)))
+def bake():
+    """key frames of our own men; ours from picture 846 on, theirs from 880"""
+    z={}
+    for n,s in men_().items(): mocap.bake(FILE+'.part.npz',{n:s},T_(F0 if n[0]!='E' else G0),T_(F1)); q=np.load(FILE+'.part.npz'); z.update({k:q[k] for k in q.files if k!='t0'}); z[n+'_t0']=q['t0']
+    os.remove(FILE+'.part.npz'); np.savez_compressed(FILE,**z); print('written',FILE,os.path.getsize(FILE)//1024,'kB')
+def draw(todo,w,spp,d):
+    """the pictures of ONE shot: only its men are built"""
+    import actor, shoot, dress9, time; k=shot(T_(todo[0])); X=LINES[k]; t0=time.time(); common.reset(); os.makedirs(d,exist_ok=True); blur=os.environ.get('BLUR','1')!='0'
+    path=[camera(T_(f))[0][:2] for f in range(SHOTS[k][0],SHOTS[k][1]+1,3)]; ahead=[camera(T_(f)) for f in range(SHOTS[k][0],SHOTS[k][1]+1,5)]
+    dress9.CLEAR[:]=[(*p,.75) for p in path]+[(*(a+(b-a)/np.linalg.norm(b-a)*g)[:2],.30+.10*g) for a,b,l in ahead for g in (.8,1.4,2.1,3.)]
+    if k==1: dress9.EXTRA[:]=[(1,27.,-3.5,1.1),(0,31.,5.5,1.15),(3,36.,-11.,1.2),(4,39.,12.,1.25),(2,24.5,10.5,1.),(5,44.,1.,1.3),(1,48.,-20.,1.4),(0,50.,20.,1.4)]
+    def calm(P): a,b=P@U,P@V; o=np.maximum(np.maximum(np.abs(b-.9)-2.9,0),np.maximum(a-17,0)); return np.clip(o/1.6,0,1)
+    S.calm=calm      # the place is built without the men of the fight
+    class Nothing:
+        def __init__(s,*a,**k): pass
+        def put(s,*a): pass
+    class Any(dict):
+        def items(s): return []
+        def values(s): return []
+        def __iter__(s): return iter(())
+        def __missing__(s,n): return men_()['rider9' if n[0]!='E' else 'E1']
+    S.men_=lambda: Any(); S.Grit=Nothing; B0,C0=S.BEHIND,S.COMING; S.BEHIND,S.COMING=[],[]; S.COL.clear(); M._build(1.)
+    ups=[]; men=[]; L=men_();
+    for i,(n,a,b,lag,dye) in enumerate(X):
+        s=L[n]; people.MEN['r_'+n]=people.MEN[n]; off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==2 and i==7) else 1 if lag==0 else 2
+        A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
+        if n=='rider9': M.blade()
+        if dye: redye(A_,dye)
+        def up(t,bl,A_=A_,s=s,lag=lag,E=E,near=near,ww=ww):
+            u=run(t)-lag; h=.25/24*(SLOW if k==2 else 1.); A_.put(u,bl*(SLOW if k==2 else 1.))
+            for L_,g in ((near,s.shield_at),(ww,s.spear)):
+                for o,m in L_: shoot.key(o,*[E@g(u+q)@m for q in (-h,0,h)],bl)
+        ups.append(up)
+    for A_ in men:
+        for o in A_.o.values():
+            try: ms=list(o.modifiers)
+            except ReferenceError: continue
+            for m in ms:
+                if m.type=='SUBSURF' and not (A_ is men[0] or (k==2 and A_ is men[7])): m.render_levels=0
+    c0=actor.Actor.cloth
+    for a in men: a._full={o_[1]:M.full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
+    def dressed(s,j,i,q):
+        Y=c0(s,j,i,q); f=s.__dict__.get('_full',{}).get(j)
+        if f is None: return Y
+        g=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),q); return f(np.asarray(Y,float),*s.rig.matrices(g[0]+s.shift,g[1])).astype('f')
+    actor.Actor.cloth=dressed; bpy.ops.outliner.orphans_purge(do_recursive=True)
+    sc=shoot.setup(w,spp,S.EXPO,blur=blur); sc.cycles.debug_use_compact_bvh=True; sc.render.motion_blur_shutter=M.SHUTTER; shoot.eyes(); M.sharper(shoot); cam=common.camera((0,0,1),(0,1,1),50,fstop=5.6,focus=(0,1,1)); print('built',round(time.time()-t0),'s',flush=True)
+    for f in todo:
+        if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
+        t1=time.time(); t=T_(f); o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
+        for h in (-.25,0,.25): p,q,l=camera(min(max(t+h/24,T_(SHOTS[k][0])),T_(SHOTS[k][1]))); common.look(cam,tuple(p),tuple(q)); bpy.context.view_layer.update(); Ms.append(np.array(Matrix.LocRotScale(cam.location,cam.rotation_euler,None)))
+        shoot.key(cam,*Ms,blur); p,q,l=camera(t); cam.data.lens=l; v=(q-p)/np.linalg.norm(q-p); g=np.r_[at(*X[0][:4],t),1.45]; cam.data.dof.focus_distance=float((g-p)@v); cam.data.dof.aperture_fstop=4. if k<2 else 5.6; sc.cycles.seed=f+500; sc.render.filepath=os.path.abspath(o)+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',f,'seconds',round(time.time()-t1),flush=True)
+def redye(A_,dye):
+    """another coat for a man who appears a second time (as in scene9.second)"""
+    for o,_ in A_.cl:
+        for m in (o.data.materials if o else []):
+            if m and m.name.startswith('coat_cloth'):
+                N=m.node_tree
+                for q in N.nodes:
+                    if q.type=='BSDF_PRINCIPLED': l=q.inputs['Base Color'].links[0].from_socket; h=N.nodes.new('ShaderNodeMix'); h.data_type='RGBA'; h.inputs[0].default_value=.85; N.links.new(l,h.inputs[6]); h.inputs[7].default_value=(*dye,1); N.links.new(h.outputs[2],q.inputs['Base Color'])
 if __name__=='__main__':
     k=sys.argv[1]
     if k=='report': report()
@@ -119,3 +182,11 @@ if __name__=='__main__':
         for n in sys.argv[2:] or list(RUN):
             people.MEN['r_'+n]=people.MEN[n]
             if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,people.MEN[n],men_()[n].motion,T_(F0 if n[0]!='E' else G0),T_(F1),near=n in ('rider9','A1','E1','E5'))
+    elif k=='bake': os.environ['LIVE']='1'; bake()
+    else:
+        import subprocess; A_=sys.argv[1:]; st=int(A_[5]) if len(A_)>5 else 1; todo=[f for f in range(int(A_[0]),int(A_[1])+1,st) if not os.path.exists(os.path.join(A_[4],'%04d.png'%(f+1000)))]; n=int(os.environ.get('PORTION',20)); part=[]
+        for a,b in SHOTS: q=[f for f in todo if a<=f<=b]; part+=[q[i:i+n] for i in range(0,len(q),n)]
+        if len(part)==1: draw(part[0],int(A_[2]),int(A_[3]),A_[4])
+        for q in part if len(part)>1 else []:      # each shot, and no more than 20 pictures, in a fresh process: only the men of that shot are in the memory
+            r=subprocess.run([sys.executable,os.path.abspath(__file__),str(q[0]),str(q[-1]),*A_[2:5],str(st)])
+            if r.returncode: raise SystemExit('stopped near picture %d, code %d (the same command goes on from here)'%(q[0],r.returncode))

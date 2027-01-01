@@ -108,23 +108,23 @@ def plants(S,cfg):
     for L in (G.tall,G.short,G.trod):
         for o in L: o.data.materials.clear(); o.data.materials.append(mat)
     def pts(n,rad,mid=(1.,1.5)): a=r.uniform(0,6.283,n); d=rad*np.sqrt(r.random(n)); return np.c_[mid[0]+d*np.cos(a),mid[1]+d*np.sin(a)]
-    wall=lambda P: (np.abs(P@U+S.WALL+.55)<.62)&~((P@V>-2.6)&(P@V<3.0)); lie=np.array([s.shield_at(40.)[:2,3] for s in S.men_().values() if s.drop]); off_=lambda P: np.linalg.norm(P[:,None]-lie[None],axis=2).min(1)>.36; far=lambda P,d: np.linalg.norm(P-cam,axis=1)>d
+    wall=lambda P: (np.abs(P@U+S.WALL+.55)<.62)&~((P@V>-2.6)&(P@V<3.0)); lie=np.array([s.shield_at(40.)[:2,3] for s in S.men_().values() if s.drop]); lie=lie if len(lie) else np.array([[999.,999.]]); off_=lambda P: np.linalg.norm(P[:,None]-lie[None],axis=2).min(1)>.36; way=np.array(CLEAR) if CLEAR else None; far=lambda P,d: (np.linalg.norm(P-cam,axis=1)>d)&(True if way is None else (np.linalg.norm(P[:,None]-way[None,:,:2],axis=2)>way[None,:,2]).all(1))
     P=pts(30000,17); k=(S.calm(P)>.30)&~wall(P)&far(P,1.5)&(green.patch(P,3,.55)+r.uniform(-.2,.2,len(P))>.50); green.scatter(G.tall,on(P[k]),r.uniform(.45,1.0,k.sum()),1)
     P=pts(36000,48); k=(np.hypot(P[:,0]-1,P[:,1]-1.5)>16)&(green.patch(P,4,.35)>.30); green.scatter(G.tall,on(P[k]),r.uniform(1.0,1.8,k.sum()),2)
     P=pts(34000,10.5,(0.,.5)); q=green.patch(P,6,.7)+.35*S.calm(P); k=(q+r.uniform(-.22,.22,len(P))>.50)&~wall(P)&off_(P)&far(P,1.2); green.scatter(G.trod+G.short,on(P[k]),r.uniform(.65,1.35,k.sum())*(.75+.5*q[k]),3,.2)
-    P=pts(26000,15); k=(S.calm(P)>.04)&(green.patch(P,7,.8)>.44)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
+    P=pts(26000,15); k=far(P,.5)&(S.calm(P)>.04)&(green.patch(P,7,.8)>.44)&~wall(P)&off_(P); green.scatter(G.short,on(P[k]),r.uniform(.6,1.3,k.sum()),4)
     b=r.uniform(-8.5,24,5200); a=-S.WALL+.05+np.abs(r.normal(0,.30,len(b))); k=((b<-2.7)|(b>3.1))&(r.random(len(b))<.35+.65*green.patch(np.c_[b,0*b],9,.9)); P=a[k,None]*U+b[k,None]*V; green.scatter(G.tall+G.short,on(P),r.uniform(.45,1.05,k.sum()),15)      # the foot of the wall, as in scene 8
     P=np.array([U*q+V*w for q,w in ((-3.6,7.0),(-4.3,9.),(-3.3,11.5),(-4.2,-4.2),(-1.5,7.6),(1.5,9.5),(-8.5,-4.),(-10,4.6),(-13,-5),(4.5,12),(-2.5,14.5),(7.,9.),(-12.5,6.5))]); green.scatter(G.bush,on(P),r.uniform(.9,1.7,len(P)),5)
     nr=np.array([(-2.05,-2.35),(-1.75,-2.62),(-2.3,-2.05),(-2.55,-2.5),(-1.5,-2.85),(.05,-2.55),(.35,-2.4),(-.2,-2.75),(.6,-2.2),(-2.75,-1.7)]); nr=np.vstack([nr+r.normal(0,.09,nr.shape) for _ in range(4)]); green.scatter(G.tall,on(nr),r.uniform(.50,.90,len(nr)),11,.16)
     lm=leafcol('tree8',sun,{**cfg,'dist':cfg['dist']*2},.55,1.75); O=[tree(s,KINDS[k])[0] for s,k in ((1,0),(2,1),(3,2),(4,3),(5,1),(6,0))]
     for o in O: o.data.materials.append(lm)
-    places=[(0,1.,19.,.95),(1,3.5,23.5,1.),(3,7.5,20.5,1.05),(2,-2.8,16.,.95),(4,11.,27.,1.1),(5,6.,31.,1.15),(3,-1.,30.,1.1),(2,14.,21.,1.1),(1,17.5,30.,1.2),(0,10.5,36.,1.2),(5,-40,-11,1.3),(4,-47,7,1.4),(2,-38,2.,1.25),(0,-50,-22,1.5),(2,-43,14,1.3)]; feet=[]      # those before the gap stand so far off that their long shadows end before the men
+    places=[(0,1.,19.,.95),(1,3.5,23.5,1.),(3,7.5,20.5,1.05),(2,-2.8,16.,.95),(4,11.,27.,1.1),(5,6.,31.,1.15),(3,-1.,30.,1.1),(2,14.,21.,1.1),(1,17.5,30.,1.2),(0,10.5,36.,1.2),(5,-40,-11,1.3),(4,-47,7,1.4),(2,-38,2.,1.25),(0,-50,-22,1.5),(2,-43,14,1.3)]+EXTRA; feet=[]      # those before the gap stand so far off that their long shadows end before the men
     for i,a_,b_,z in places:
         p=U*a_+V*b_; green.scatter([O[i]],on(p[None]),np.array([z]),int(100+abs(a_)*7+b_),.02)
         for _ in range(5): w=r.uniform(0,6.283); feet.append(p+np.array([math.cos(w),math.sin(w)])*r.uniform(.6,2.9))
     green.scatter(G.bush,on(np.array(feet)),r.uniform(.8,1.9,len(feet)),16)
     hb=np.array([U*q+V*w for q,w in zip(r.uniform(-4,24,70),r.uniform(24,40,70))]); green.scatter(G.bush,on(hb),r.uniform(1.4,2.8,70),17)      # a low dark hem under the far trees: no bare line of sky at their feet
-CLEAN={}
+CLEAN={}; EXTRA=[]; CLEAR=[]      # more trees (kind 0..5, along U, along V, size); places (x, y, radius) where no grass stands: the way of a low camera
 def put_on(S):
     """scene9.build() asks for these names; here it gets ours"""
     cfg=S.CFG; sun=S.SUN; st0,wl0,rb0=ruin.stone,ruin.wall,ruin.rubble
