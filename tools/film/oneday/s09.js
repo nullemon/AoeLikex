@@ -1,11 +1,16 @@
-// 8. Clouds come over the hills of the Sahyadri; the peacock opens its fan, as they do before the rain.
-module.exports = { battle: 'pratapgad', seconds: 5.4, before: 2, lay: async (K) => {
-  K.empty(); K.noBeasts(); K.C = [146, 240]; K.look(2, 0, 0);
-  const pea = K.beast('peacock', 0.6, 1.4, 1, 'stand'); K.when(1.1, () => { pea.pin = 'fan'; pea.an = 'fan'; pea.t = 0; pea.left = 99; pea.f = 0; }); K.beast('peahen', 2.6, 2.6, 3, 'peck'); K.beast('peahen', -1.7, 2.9, 7, 'stand'); K.beast('peahen', 0.2, 4.2, 5, 'peck'); K.beast('peacock', -7.6, 4.6, 7, 'stand'); K.beast('langur', 7.2, 1.6, 2, 'sit'); K.beast('langur', 7.9, 2.4, 3, 'sit');
+// 8. The shadow of the clouds comes over the ripe fields: people leave the sickles and run home with the sheaves; at the edge a peacock opens its fan, as they do before the rain.
+module.exports = { battle: 'chittor', seconds: 5.4, before: 2, lay: async (K) => {
+  K.empty(); K.noBeasts(); K.C = [150, 271]; K.look(2.6, 0, 0); K.clear(-15, 15, -16, 16, (e) => e.kind === 'node' && e.type !== 'tree'); if (K.g.task && K.g.task.foe) K.g.task.foe.dress = [];
+  const no = await K.trees([['mango_1', -7.4, -5.4], ['neem_1', -2.6, -7.8], ['mango_2', 8.6, -7.6], ['banana', 5.4, 2], ['palash_1', 2.2, -9], ['coconut_1', 7.6, 7.6], ['jamun_1', -9.4, 5.4]].filter((q) => K.R.sprites.man.nodes[q[0]]));
+  K.decors([['cart', 4.4, -0.4], ['haystack', 6.8, -4.6], ['haystack', 8.2, -3.6], ['woodpile', 2.4, 1.6], ['pots', 3.4, 7.4], ['shrub', -8, 7.6]]);
+  // they reap; the light goes; one after another they stand up, take the basket and run
+  [[-5.4, 1.2, 1.5, 11], [-4.2, 0.4, 2.1, 14, 'villagerw'], [-3.6, 2.4, 1.1, 12], [-2.4, 1.6, 1.8, 10], [-2.6, 3.2, 2.6, 13, 'villagerw']].forEach(([l, w, t, c, who], k) => { const u = K.walk(who || 'villager', [[l, w], [l + 1.6, w + 0.2], [0.6, 3.6 + k * 0.25], [2.6, 6 + k * 0.2], [7, 9]], 2.0, { cloth: c, from: t, before: 'reap' }); u.animT = k * 0.37; u.dir = 0; K.when(t, () => { u.carry = { res: 'food', n: 10 }; }); });
+  K.walk('villager', [[-9, -3.6], [-3, -4.6], [2.6, -2.6], [6, 0.6], [9, 3.6]], 2.0, { cloth: 15, load: 'wood', from: 0.2 }); K.walk('villagerw', [[9, -6], [5.6, -3.4], [5.8, 1], [3.4, 4]], 1.9, { cloth: 12, pot: true, calm: false, from: 0.4 });
+  const pea = K.beast('peacock', 1.9, -3.4, 1, 'stand'); K.when(1.0, () => { pea.pin = 'fan'; pea.an = 'fan'; pea.t = 0; pea.left = 99; pea.f = 0; }); K.beast('peahen', 3.1, -2.6, 3, 'peck'); K.beast('peahen', 0.6, -2.8, 7, 'stand');
+  K.beast('cow', 7.2, 0.4, 3, 'stand', { sheet: 'cow_c' }); K.beast('goat', -6.4, -2.6, 0, 'graze'); K.beast('goat', -5.6, -3.2, 2, 'graze'); K.beast('goat', -6.9, -3.5, 7, 'stand');
   const dark = K.ramp([[0, 0], [5.4, 1]]); K.sky([[0, 0.5, 0.3, 0, 0, 0, 0, 0], [6, 1, 0.7, 0, 0, 0, 0, 0]]);
-  K.mist({ where: [[-14, -12, 15, 1], [0, -14, 15, 1], [13, -12, 14, 1]], thick: K.ramp([[0, 0.25], [5.4, 0.85]]), col: '#c3cddb', speed: 5 });
-  // the shadow of the clouds comes down over the hillside; its edge is broad and uneven
-  K.more = (c, w, h, s) => { const y = h * (-0.75 + 0.36 * s), g = c.createLinearGradient(w * 0.1, y - h * 0.1, 0, y + h * 0.75); g.addColorStop(0, '#93a1b6'); g.addColorStop(0.4, '#aab5c4'); g.addColorStop(1, '#ffffff'); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, w, h); };
-  K.hour = (s) => ({ tone: K.mix([[0, '#fff0d4'], [5.4, '#e9ebef']])(s), gain: '#262420', grey: 0.12 * dark(s) });
-  K.glide(TALL ? [[0, 1.12, 20, -60], [5.4, 1, 20, 0]] : [[0, 1.16, 0, -40], [5.4, 0.84, 40, 30]]); return { at: K.C };
+  // the shadow of the clouds comes over the fields; its edge is broad and uneven, a last piece of sun runs before it
+  K.more = (c, w, h, s) => { const q = -0.45 + 0.36 * s, g = c.createLinearGradient(w * (q - 0.5), h * (q - 0.4), w * (q + 0.25), h * (q + 0.35)); g.addColorStop(0, '#a3b0c4'); g.addColorStop(0.5, '#bac4d2'); g.addColorStop(1, '#ffffff'); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, w, h); };
+  K.hour = (s) => ({ tone: K.mix([[0, '#fff1dc'], [5.4, '#f0f1f2']])(s), gain: '#343230', grey: 0.1 * dark(s), deep: 0.26 });
+  K.glide(TALL ? [[0, 1.1, 0, 0], [5.4, 1, 0, 0]] : [[0, 1, -130, 20], [5.4, 1.14, 60, 0]]); return { no };
 } };

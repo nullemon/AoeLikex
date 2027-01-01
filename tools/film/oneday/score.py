@@ -98,7 +98,8 @@ if not TALL:
     bed('rain_drops_1', -26, [(g('s11', -.4), 0), (g('s11', .7), 1), (g('s11', 6), 1), (g('s12', 1), .8), (g('s12', 7), .3), (g('s13', 1), 0)])      # the thatch drips on when it is over
     fine(-39, [(g('s10', .8), 0), (g('s10', 4.4), .6), (g('s11', .6), 1), (g('s11', 5.6), .9), (g('s12', 1.1), 0)])
     for k in range(6): hit(oar(), .7 + 1.16 * k, -29 - .5 * k, -.3 + .07 * k, 2600)
-    call_('koel_1', 3.2, -31, .5, 3500); call_('cock_1', 5.3, -33, .55, 3200); call_('koel_2', g('s02', .7), -29, -.5); call_('bulbul_1', g('s02', 2.2), -28, .6); call_('dove_1', g('s02', 4.6), -30, .5)
+    for k in range(20): hit(wings(), 3.35 + k * .1, -31 - k * .45, .1 + k * .03)
+    call_('koel_1', 2.4, -31, .5, 3500); call_('cock_1', 5.3, -33, .55, 3200); call_('koel_2', g('s02', .7), -29, -.5); call_('bulbul_1', g('s02', 2.2), -28, .6); call_('dove_1', g('s02', 4.6), -30, .5)
     hit(oar(), g('s02', 3.6), -25, 0)                      # the net comes down
     for k in range(26): hit(wings(), g('s02', 3.4) + k * .105 + rng.uniform(0, .05), -31 - k * .38, .45 - k * .035)
     call_('cock_2', g('s03', .5), -27, -.45); call_('hen_1', g('s03', 2.6), -31, -.2); call_('goat_1', g('s03', 4.2), -32, -.7); call_('creak_1', g('s03', 1.1), -31, 0); call_('bulbul_1', g('s03', 3.4), -31, .5)

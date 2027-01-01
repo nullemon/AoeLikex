@@ -1,0 +1,3 @@
+#!/bin/bash
+# stills side by side:  ./batch.sh "s01 4" "s02 4" ...
+cd "$(dirname "$0")"; printf '%s\n' "$@" | xargs -P 3 -I{} sh -c 'set -- {}; node film.cjs $1 --at $2 --talk > out/log/$1.log 2>&1'; echo BATCH
