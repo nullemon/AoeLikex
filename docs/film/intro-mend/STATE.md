@@ -8,8 +8,10 @@
 - **Why there was a line:** the cone of one strong lamp ended on the ground straight across the street, and the haze was a box of air 2.2 m high. Both are gone. The haze now grows evenly with the distance.
 - **The owner, 1 January 2027: the gate is good, and no people in it.** So the street stays empty of people; only pigeons, goods, flags and smoke.
 - **Since these stills:** higher clouds, a green strip along both kerbs, smaller near trees at 4.5 s. New stills follow.
-- **Not judged yet:** the fire in the two bowls (now a burning volume).
-- **Time:** one picture of 1920 x 1080 with 32 samples took 3.5 and 6 minutes on 3 processor threads here, and the scene needs about 2 minutes to build. The whole flight is about 204 pictures (to the end of the melt into the elephant), so about 12 to 20 hours here. First comes a small moving test of every picture. Any part can be drawn with one command, see `tools/film/citygate/HOW.md`.
+- **Fire:** the two bowls now hold a burning volume, yellow to orange. It held in my check pictures (960 wide).
+- **Small moving test:** all 204 pictures at 480 wide, with an earlier sky: no popping and no flicker that I could see. The climb at the end was too grey; sky and light were changed after that, and checked only in single pictures.
+- **Being settled now:** the sky, so that the great cloud stands in the opening at 2.45 s. Not released for sharing yet.
+- **Time:** one picture of 1920 x 1080 with 32 samples took 3.5 and 6 minutes on 3 processor threads here, and the scene needs about 2 minutes to build. The whole flight is about 204 pictures (to the end of the melt into the elephant), so about 12 to 20 hours here. Any part can be drawn with one command, see `tools/film/citygate/HOW.md`.
 - **Scripts:** `tools/film/citygate/`.
 
 ## 2. The riders' flag (17.25 to 21.25 s)
@@ -17,10 +19,12 @@
 - **Why it looked wrong:** the old cloth hung straight down while the pole leans, so the pole ran across it. The new cloth is calculated on the true, leaning, galloping pole. The pole is 0.66 m shorter at the top, so that the flag is never cut off.
 - All 96 pictures are drawn and were looked at one by one: the cloth never leaves or touches through its pole, covers no helmet, and leaves no trace in the sky.
 - The second flag at the right edge is new too.
-- **Storm rider (15.0 to 17.2 s):** had the same fault, the cloth hung beside its pole. All 54 pictures are new now.
+- **Storm rider (15.0 to 17.2 s):** had the same fault, the cloth hung beside its pole. All 54 pictures in the clip are new, but the flag flips from left to right too nervously. It is calculated again for a steady side wind and still has to be drawn (2 of 54 done); the clip and the trailer part from 13.25 s will then be replaced.
 - **Clip:** `clip-flags-16.3-21.2.mp4`. **For the trailer:** `trailer-13.25s-72.mp4` and `trailer-17.25s-72.mp4`, 72 pictures each, almost without loss (crf 8), with sound.
 - **Proof:** in a film with only the flags mended, 765 of 937 pictures and the sound are bit for bit the old ones. In the other 172 (14.08 to 21.25 s, written anew) the untouched points differ by about 1 of 255.
 - **Small flags behind the elephant:** joined properly on upright poles. Left as they are.
 
 ## Still to come
-The clip 16.3 to 21.2 s, the small moving test of the gate, then the whole film `intro-new.mp4` with the picture by picture comparison.
+1. The last check of the sky, then the gate pictures at full size in parts of 12.
+2. The storm flag in its steady wind, with new clip and trailer part.
+3. The whole film `intro-new.mp4` with the picture by picture comparison.
