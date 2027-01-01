@@ -42,9 +42,9 @@ for a in (((.49, -.05, .68), (.43, -.05, 1.45), .00, .07), ((.43, -.05, 1.45), (
           ((.62, .78, 3.14), (.25, .95, 3.20), .15, .21), ((.985, 1.28, 2.20), (.985, 1.22, 3.10), .11, .19), ((1.16, 1.20, 3.10), (.90, 1.34, 3.20), .18, .23), ((1.77, .35, .08), (1.77, .62, .62), .0, .05)): CRACK.append(line(*a))
 # ------------------------------------------------------------------ the dust
 B = np.loadtxt(WORK + '/blows.txt'); B = B[(B[:, 4] > .006) & (B[:, 3] < np.where(B[:, 0] < .9, .95, 1.6)) & (B[:, 0] > .28)]; w = np.minimum(B[:, 4], .25) ** .8; bins = (B[:, 0] * 12).astype(int); w = w / np.bincount(bins, w)[bins] ** .55;      # every moment has its dust, the great blow the most
-ND_ = 950; RD = np.random.default_rng(21); pick = np.sort(RD.choice(len(B), min(ND_, len(B)), replace=False, p=w / w.sum())); E = B[pick]; n = len(E)
+ND_ = 760; RD = np.random.default_rng(21); pick = np.sort(RD.choice(len(B), min(ND_, len(B)), replace=False, p=w / w.sum())); E = B[pick]; n = len(E)
 DT0 = E[:, 0] + .03 + RD.random(n) * .05; DP = E[:, 1:4] + RD.normal(0, .10, (n, 3)); DP[:, 2] = np.maximum(.05, DP[:, 2]); out = DP[:, :2] - np.array([.2, 1.3]); out /= np.maximum(.35, np.linalg.norm(out, axis=1))[:, None]; J = np.clip(E[:, 4] / .05, .25, 1.6)
-DV = np.concatenate([out * (.55 + 1.3 * RD.random((n, 1))) * J[:, None] ** .5, (.30 + .85 * RD.random((n, 1)) ** 2) * J[:, None] ** .4], 1); DS = .16 + .16 * RD.random(n) * J; DA = (.17 + .16 * RD.random(n)) * np.minimum(1.15, .6 + .5 * J); DTx = RD.integers(0, 10, n); DF = RD.random(n) < .5; DC = RD.random(n)
+DV = np.concatenate([out * (.55 + 1.3 * RD.random((n, 1))) * J[:, None] ** .5, (.30 + .85 * RD.random((n, 1)) ** 2) * J[:, None] ** .4], 1); DS = .16 + .16 * RD.random(n) * J; DA = (.15 + .13 * RD.random(n)) * np.minimum(1.15, .6 + .5 * J); DTx = RD.integers(0, 10, n); DF = RD.random(n) < .5; DC = RD.random(n)
 def puff(seed, s=128):
     r = np.random.default_rng(seed); f = lambda k: np.array(Image.fromarray(r.random((k + 3, k + 3)).astype(np.float32)).resize((s, s), Image.BICUBIC)); noise = .5 * f(4) + .3 * f(8) + .2 * f(17); y, x = np.mgrid[-1:1:s * 1j, -1:1:s * 1j]; d = np.sqrt(x * x + y * y); a = np.clip((1.02 - d) * 1.5 + (noise - .5) * 2.0, 0, 1) * np.clip((1 - d) * 4, 0, 1); a = a * a * (3 - 2 * a)
     hgt = ND.gaussian_filter(a * (.5 + noise), 3); gy, gx = np.gradient(hgt); li = np.clip(.52 + (-gx * .5 - gy * .9) * -9 + (noise - .5) * .25, 0, 1); return a.astype(np.float32), li.astype(np.float32)
@@ -53,9 +53,9 @@ PUFF = [puff(100 + k) for k in range(10)]; LIT, MIDC, SHADE = np.array([240, 199
 
 def dust(t, z):
     """Seen from behind to the front; half as fine as the picture. Returns colour times cover, and cover."""
-    h, w_ = H // 2, W // 2; C, A = np.zeros((h, w_, 3), np.float32), np.zeros((h, w_), np.float32); zz = z[::2, ::2]; age = t - DT0; on = np.where((age > 0) & (age < 2.6))[0]; a = age[on]; dr = (1 - np.exp(-a * 2.3)) / 2.3; P = DP[on] + DV[on] * dr[:, None]; P[:, 2] += .05 * a; Z = dep(P)
+    h, w_ = H // 2, W // 2; C, A = np.zeros((h, w_, 3), np.float32), np.zeros((h, w_), np.float32); zz = z[::2, ::2]; age = t - DT0; on = np.where((age > 0) & (age < 1.7))[0]; a = age[on]; dr = (1 - np.exp(-a * 2.3)) / 2.3; P = DP[on] + DV[on] * dr[:, None]; P[:, 2] += .05 * a; Z = dep(P)
     for o in np.argsort(-Z):
-        i, s = on[o], DS[on[o]] + .62 * (1 - np.exp(-a[o] * 1.5)); al = DA[i] * min(1, a[o] * 9) * max(0, 1 - a[o] / 2.6) ** .9; X = px(P[o]) / 2; r = int(s * PPU / 2); x0, y0 = int(X[0]) - r, int(X[1]) - r
+        i, s = on[o], DS[on[o]] + .62 * (1 - np.exp(-a[o] * 1.5)); al = DA[i] * min(1, a[o] * 9) * max(0, 1 - a[o] / 1.7) ** 1.1; X = px(P[o]) / 2; r = int(s * PPU / 2); x0, y0 = int(X[0]) - r, int(X[1]) - r
         if r < 2 or x0 < 0 or y0 < 0 or x0 + 2 * r >= w_ or y0 + 2 * r >= h: continue
         ta, tl = PUFF[DTx[i]]; ta, tl = (np.array(Image.fromarray(q[:, ::-1] if DF[i] else q).resize((2 * r, 2 * r), Image.BILINEAR)) for q in (ta, tl)); sl = np.s_[y0:y0 + 2 * r, x0:x0 + 2 * r]; f = ta * al * np.clip((zz[sl] - Z[o]) / .5 + .55, 0, 1); k = tl[..., None]; col = np.where(k > .5, MIDC + (LIT - MIDC) * (k - .5) * 2, SHADE + (MIDC - SHADE) * k * 2) * (.92 + .14 * DC[i]); C[sl] = C[sl] * (1 - f[..., None]) + col * f[..., None]; A[sl] = A[sl] * (1 - f) + f
     up = lambda q: np.array(Image.fromarray(q).resize((W, H), Image.BILINEAR)); e = np.minimum.reduce([np.arange(W)[None] * np.ones((H, 1)), np.arange(W)[::-1][None] * np.ones((H, 1)), np.arange(H)[:, None] * np.ones((1, W)), np.arange(H)[::-1][:, None] * np.ones((1, W))]); e = np.clip(e / 60, 0, 1)

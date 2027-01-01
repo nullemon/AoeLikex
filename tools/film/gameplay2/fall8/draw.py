@@ -16,7 +16,7 @@ K = []; [K.extend(range(*(lambda a, b: (int(a), int(b.split('/')[0]) + 1, int((b
 LEFT, UP, RIGHT, DOWN = 260, 250, 320, 190      # map pixels round the middle of the plot
 W, H, AX, AY = int((LEFT + RIGHT) * DENS), int((UP + DOWN) * DENS), int(LEFT * DENS), int(UP * DENS)
 g = scene(W, H, AX, AY, 45.2548 * DENS); s = bpy.context.scene; s.cycles.samples = 2 if QUICK else int(os.environ.get('SAMPLES', 8)); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 1))
-BRICK = [lin(c) for c in ('#b05a40', '#a04e38', '#bd6a4e', '#93452f', '#c07a58')]; RUBBLE = [lin(c) for c in ('#d8c0a0', '#cdb291', '#e0ccae', '#c49a7c', '#b97a5e')]; DARKC = lin('#5b4a3a')
+BRICK = [lin(c) for c in ('#a8634e', '#995744', '#b5725c', '#8d4f3e', '#b58066')]; RUBBLE = [lin(c) for c in ('#d8c0a0', '#cdb291', '#e0ccae', '#c49a7c', '#b97a5e')]; DARKC = lin('#5b4a3a')
 
 
 def rest_coords(m):
