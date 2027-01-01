@@ -1,16 +1,12 @@
 """The young rider anew for shot6.py: he lies forward over the horse's neck, head pushed out, teeth bared, the wind tears at his clothes. Into a folder of its own that also holds the other files of scene 5 (links will do):
     python act6.py ; python act6.py finish          POSES: python act6.py look out.png seconds...   his pose in clay (seconds since the scene began)"""
 import sys, os, math; _h = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(_h, '..', 'drum', 'scene45'), os.path.join(_h, '..', 'drum')]
-import seat as ST; ST.LEAN = float(os.environ.get('LEAN', 20)); import numpy as np
-_r = ST.right
-def right(t):
-    """shoulder and hand are farther ahead now; the blade stands steeper, so that the wrist stays straight"""
-    g, d = _r(t); q = ST.sword(t); d = d / np.linalg.norm(d) + ST.V3(-.10, 0, .95) * q; return g + ST.V3(.17 + .11 * q, .02 * q, -.05 + .09 * q), d / np.linalg.norm(d)
-ST.right = right
+import seat as ST; import numpy as np
+import lean
 import ride1, hero, inspect
-ride1.right = right; src = inspect.getsource(ride1.main)
+ride1.right = ST.right; src = inspect.getsource(ride1.main)
 for a, b in (("(13 + 1.8 * k * p(.50) + 3 * q) * f", "(22 + 2.2 * k * p(.50) + 4 * q) * f"), ("nod, turn = -17 - 1.6 * k * p(.55) - 3 * q, -7 - 9 * q", "nod, turn = -24 - 1.8 * k * p(.55) - 4 * q, -5 - 6 * q"), ("P.axis(n, X, nod * f); P.axis(n, Z, turn * f)", "P.axis(n, X, nod * f + {'neck01': 13, 'neck02': 4, 'head': -17}[n]); P.axis(n, Z, turn * f)"), ("'WIND', 5.", "'WIND', 15."), ("wd.field.noise = 1.6", "wd.field.noise = 5.")): assert a in src, a; src = src.replace(a, b)
-hero.LOOK['ride5'] = {'eyebrows-left-down': .9, 'eyebrows-right-down': .9, 'nose-compression': .9, 'nose-left-dilatation': .8, 'nose-right-dilatation': .8, 'eye-left-slit': .45, 'eye-right-slit': .42, 'mouth-open': .05, 'mouth-upward-retraction': 1.1, 'mouth-depression-retraction': .7, 'nose-left-elevation': .5, 'nose-right-elevation': .5, 'neck-platysma': .7}
+hero.LOOK['ride5'] = {'eyebrows-left-down': .9, 'eyebrows-right-down': .9, 'nose-compression': .9, 'nose-left-dilatation': .8, 'nose-right-dilatation': .8, 'eye-left-slit': .45, 'eye-right-slit': .42, 'mouth-open': .30, 'mouth-upward-retraction': .55, 'mouth-depression': .8, 'mouth-depression-retraction': .5, 'mouth-eversion': .4, 'nose-left-elevation': .5, 'nose-right-elevation': .5, 'neck-platysma': .7}      # he shouts
 def brows(k=float(os.environ.get('BROW', .75))):
     """the inner ends of his brows pulled down and together, the outer ends up, the lids under them pressed: no ready target does it"""
     import mh; old = mh.shape
@@ -26,9 +22,9 @@ if 'LOOKS' in os.environ: hero.LOOK['ride5'] = eval(os.environ['LOOKS'])
 def teeth():
     """the two rows of teeth of the same human base behind the parted lips; the head carries them like his eyes"""
     import bpy, common, mh, men; f = common.TMP + 'ride5.blend'; T = men.MEN['ride5']['shape']; T = dict(T, targets={**T['targets'], **{hero.EX + k: v for k, v in hero.LOOK['ride5'].items()}}); v = mh.shape(**T); D = np.load(common.TMP + 'ride5.npz'); M = D['bones'][0][[str(q) for q in D['names']].index('head')].astype(float); _, _, F, _, G = mh.load_obj(); bpy.ops.wm.open_mainfile(filepath=f)
-    m = bpy.data.materials.new('teeth'); m.use_nodes = True; n = m.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value = (.44, .38, .28, 1); n.inputs['Roughness'].default_value = .28; n.inputs['Subsurface Weight'].default_value = .15; n.inputs['Subsurface Scale'].default_value = .002
+    m = bpy.data.materials.new('teeth'); m.use_nodes = True; n = m.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value = (.36, .30, .21, 1); n.inputs['Roughness'].default_value = .28; n.inputs['Subsurface Weight'].default_value = .15; n.inputs['Subsurface Scale'].default_value = .002
     for nm in ('upper', 'lower'):
-        q = [x for x, g in zip(F, G) if g == 'helper-%s-teeth' % nm]; i = sorted({k for x in q for k in x}); at = {k: j for j, k in enumerate(i)}; P = (v[i] + [0, 0, .0032 if nm == 'lower' else -.0008]) @ M[:3, :3].T + M[:3, 3]; me = bpy.data.meshes.new('eye_teeth'); me.from_pydata(P.tolist(), [], [[at[k] for k in x] for x in q]); me.materials.append(m); me.shade_smooth(); bpy.context.scene.collection.objects.link(bpy.data.objects.new('eye_teeth_' + nm, me)); print('teeth', nm, len(i), P.mean(0).round(3), flush=True)
+        q = [x for x, g in zip(F, G) if g == 'helper-%s-teeth' % nm]; i = sorted({k for x in q for k in x}); at = {k: j for j, k in enumerate(i)}; P = (v[i] + [0, 0, -.0008 if nm == 'lower' else -.0008]) @ M[:3, :3].T + M[:3, 3]; me = bpy.data.meshes.new('eye_teeth'); me.from_pydata(P.tolist(), [], [[at[k] for k in x] for x in q]); me.materials.append(m); me.shade_smooth(); bpy.context.scene.collection.objects.link(bpy.data.objects.new('eye_teeth_' + nm, me)); print('teeth', nm, len(i), P.mean(0).round(3), flush=True)
     for o in bpy.data.objects:      # the hairs of the brows go with the skin under them, a little farther
         if o.type == 'CURVES' and o.name.startswith('brow'):
             A = o.data.attributes['position'].data; q = np.zeros(len(A) * 3, 'f'); A.foreach_get('vector', q); W = M @ np.eye(4); W = np.linalg.inv(M) @ np.array(o.matrix_world); P = q.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]

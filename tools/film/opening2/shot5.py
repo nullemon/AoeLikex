@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(_h, '..', 'drum', 'scene45')); import meadow, nu
 OF, V3, C, ease = S4.OF, S4.V3, S4.C, S4.ease; ENV = S4.ENV
 def eye(t):
     if 'EYE' in os.environ: return [V3(*map(float, q.split(','))) for q in os.environ['EYE'].split(':')]
-    q = min(1, max(0, (t - 13.8) / 3.4)); q = q * q * (3 - 2 * q); return V3(3.95 - .25 * q, -3.15 + .15 * q, 4.10 + .03 * q), V3(1.10 - .03 * q, .05, 4.97 - .47 * ease(t, 15.50, 16.10) + .01 * q)
+    q = min(1, max(0, (t - 13.8) / 3.4)); q = q * q * (3 - 2 * q); return V3(3.95 - .25 * q, -3.15 + .15 * q, 4.10 + .03 * q), V3(1.10 - .03 * q, .05, 4.80 - .30 * ease(t, 15.50, 16.10) + .01 * q)
 def castle(bpy, at, scale, turn):
     """the enemy's great fort far off, in the place of the old one: palace, towers with courses and the broken rock of fort.py; the country's own haze is laid on it with everything else"""
     sys.path.insert(0, os.path.join(_h, '..', 'men', 'scripts')); import fort
