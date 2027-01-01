@@ -83,7 +83,7 @@ export class Input {
       if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
       const w = (e.def.great ? e.def.wide * 0.42 : 9 + e.def.radius * 24) * z + pad, // of a great siege machine its whole body
          h = this.app.sprites.unitTop(e.type) * z;
-      const d = Math.abs(px - sx) / w; if (d > 1 || py < sy - h - pad || py > sy + (e.def.great ? 18 : 8) * z + pad) continue;
+      const d = Math.abs(px - sx) / w; if (!(d <= 1 && py >= sy - h - pad && py <= sy + (e.def.great ? 18 : 8) * z + pad)) continue; // (said this way round: as long as the pointer has no place yet, nobody is under it)
       if (e.def.great || d <= 0.6) { if (sy > by) { by = sy; best = e; } } else if (d < off || !edge) { off = d; edge = e; }
     }
     if (best || edge) return best || edge;
