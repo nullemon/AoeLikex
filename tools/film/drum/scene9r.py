@@ -294,11 +294,11 @@ def unseen(cams):
         for a,b,l in cams: w=(b-a)/np.linalg.norm(b-a); s_=np.cross(w,[0,0,1.]); s_/=np.linalg.norm(s_); u=np.cross(s_,w); d=X-a; z=d@w; see|=(z>.05)&(np.abs(d@s_)<z*18/l*1.12+.3)&(np.abs(d@u)<z*10.2/l*1.15+.3)
         if see.all(): continue
         bm=bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[v for v,q in zip(bm.verts,see) if not q],context='VERTS'); bm.to_mesh(me); bm.free(); print('unseen:',o.name,len(X),'->',len(me.vertices),flush=True)
-FACES=dict(E1={'nose/nose-point-down':-.60,'nose/nose-point-up':.12,'nose/nose-scale-depth-decr':.16,'nose/nose-scale-vert-decr':.12,'nose/nose-hump-incr':-.10,'nose/nose-volume-incr':-.25},rider9={'mouth/mouth-angles-down':1.05,'eyebrows/eyebrows-trans-down':.35})
+FACES=dict(E1={'nose/nose-point-down':-.60,'nose/nose-point-up':.12,'nose/nose-scale-depth-decr':.16,'nose/nose-scale-vert-decr':.12,'nose/nose-hump-incr':-.10,'nose/nose-volume-incr':-.25},rider9={'mouth/mouth-angles-down':.70,'eyebrows/eyebrows-trans-down':.35})
 def reshape(V,n):
     """last touches on two faces, without dressing the men again"""
     import mh
-    for k,x in {'mouth/mouth-angles-down':.85,**FACES.get(n,{})}.items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
+    for k,x in {'mouth/mouth-angles-down':.55,**FACES.get(n,{})}.items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
     return V
 class Still:
     """the man as he stands at one moment of this shot: there the strap goes round his forearm"""
