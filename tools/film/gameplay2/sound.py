@@ -9,7 +9,7 @@ import os,sys,json,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly,fftconvolve
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../../..'); FS=48000; END=63.; N=int(END*FS); R=11.8; rng=np.random.default_rng(11)
 # What is seen, read off the finished films picture by picture (the game calls a wall fallen when it only begins to crack): seconds within the shot. Look again when a shot is filmed anew.
-SEEN=dict(gate_cracks=1.633,gate_falls=2.25,ship=1.183,hull=1.600,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.92,6.26))
+SEEN=dict(gate_cracks=1.633,gate_falls=2.25,ship=1.183,hull=1.600,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.93,6.28),hall_more=(6.68,6.95))      # the hall: eave and pillars of the near corner, the corner kiosk, the marble storey strikes; then the far walls
 SHOT={1:R,2:18.3,3:22.3,4:27.8,6:31.8,5:37.3,7:41.3,8:47.3}      # where the first picture of a shot stands in the film (cut.py); shot 1 begins behind the tearing cloth
 CARD={1:16.8,2:26.3,3:35.8,4:45.8}; NAME=54.8
 def look(film,shots):                              # does the sound fit this film? Says what does not, and goes on
@@ -230,7 +230,7 @@ blow('a tent pole breaks',SHOT[7]+SEEN['pole'],pole(),1.0,.25,'the tent sags'); 
 blow('gun 1',SHOT[8]+SEEN['gun1'],gun(1),1.12,-.55,'smoke at the first muzzle'); blow('gun 2',SHOT[8]+SEEN['gun2'],gun(2),1.45,-.35,'smoke at the second muzzle')
 for k,w in enumerate(SEEN['wall_cracks']): lay(FX,mix((snapstone(),0,1.),(stones(.35,14),.03,.35)),SHOT[8]+w,.34+.05*k,.1+.12*(-1)**k)      # only stone that gives way, in empty air
 W=SEEN['wall']; blow('THE WALL FALLS',SHOT[8]+W,mix((fall(1.7),0,1.),(drum(1.5,.6,1.),0,.8),*[(fall(.7),w-W,.42) for w in SEEN['wall_more']]),1.36,.1,'the wall bursts open',1)
-for k,(d,v) in enumerate(zip(SEEN['hall'],(1.05,1.25,1.5))): blow(f'the hall falls, storey {k+1}',SHOT[8]+d,mix((fall(.8+.3*k,.5),0,1.),(drum(.7+.2*k),0,.6)),v,.35,'a storey breaks')
+for k,(d,v) in enumerate(zip(SEEN['hall'],(1.05,1.25,1.5))): blow(f'the hall falls, storey {k+1}',SHOT[8]+d,mix((fall(.8+.3*k,.5),0,1.),(drum(.7+.2*k),0,.6),*[(fall(.7),w-d,.30) for w in SEEN['hall_more'] if k==2]),v,.35,('the corner gives way','the corner kiosk strikes','the marble storey strikes')[k])
 # feet, hooves, arrows, blades
 KEEP={'snd:shoot':('shoot',.30),'snd:arrowhit':('arrowhit',.24),'snd:arrowshield':('arrowshield',.26),'snd:arrowground':('arrowground',.16),'snd:sword':('sword',.44),'snd:shield':('shield',.42),'snd:spear':('spear',.36),'snd:stab':('stab',.30),'snd:cut':('cut',.36),'snd:hammer':('hammer',.17),'snd:hoe':('hoe',.14),'snd:horse_snort':('horse_snort',.20),'snd:horse_neigh':('horse_neigh',.26),'snd:bulbul':('bulbul',.1)}
 GOT={1:1.,2:1.,3:1.,4:1.,5:1.25,6:1.,7:1.,8:1.}
