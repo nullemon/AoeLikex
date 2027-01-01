@@ -6,9 +6,10 @@
 - **Look at:** `gate-2.45s.jpg`, `gate-4.5s.jpg` (old beside new), `gate-*-new.jpg` (new alone).
 - **New in them:** street of large hand-cut slabs with gutter and kerb, grass and weeds, trees, large clouds as true volumes under a blue sky, soft light. Nothing is burnt out; no line.
 - **Why there was a line:** the cone of one strong lamp ended on the ground straight across the street, and the haze was a box of air 2.2 m high. Both are gone. The haze now grows evenly with the distance.
-- **Not in these two stills yet:** the people. They are built and were tested on bare ground: woman with a water pot, keeper with his bullock, guards, buyers, resting cows, some far walkers.
+- **The owner, 1 January 2027: the gate is good, and no people in it.** So the street stays empty of people; only pigeons, goods, flags and smoke.
+- **Since these stills:** higher clouds, a green strip along both kerbs, smaller near trees at 4.5 s. New stills follow.
 - **Not judged yet:** the fire in the two bowls (now a burning volume).
-- **Time:** one picture of 1920 x 1080 with 32 samples took 3.5 and 6 minutes on 3 processor threads here, and the scene needs about 2 minutes to build. The whole flight is about 204 pictures (to the end of the melt into the elephant), so about 12 to 20 hours here. It is not being drawn before the stills are approved.
+- **Time:** one picture of 1920 x 1080 with 32 samples took 3.5 and 6 minutes on 3 processor threads here, and the scene needs about 2 minutes to build. The whole flight is about 204 pictures (to the end of the melt into the elephant), so about 12 to 20 hours here. First comes a small moving test of every picture. Any part can be drawn with one command, see `tools/film/citygate/HOW.md`.
 - **Scripts:** `tools/film/citygate/`.
 
 ## 2. The riders' flag (17.25 to 21.25 s)
@@ -20,4 +21,4 @@
 - **Small flags behind the elephant:** joined properly on upright poles. Left as they are.
 
 ## Still to come
-Stills with people, the clip 16.3 to 21.2 s, then the whole film `intro-new.mp4` with the picture by picture comparison, and the two parts for the trailer.
+The clip 16.3 to 21.2 s, the small moving test of the gate, then the whole film `intro-new.mp4` with the picture by picture comparison, and the two parts for the trailer.

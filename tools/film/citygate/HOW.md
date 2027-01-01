@@ -17,6 +17,6 @@ One command draws a part of it. Pictures 0 to 203 are needed (24 a second; from 
 | `paving.py` | the plan of the street: every slab, joint, gutter, kerb and where it is green |
 | `green.py` | street, grass, weeds, trees and soft beams in Blender |
 | `heaven.py`, `heaven.exr` | the sky: clouds as volumes, drawn once as a wide picture. It is finished and kept here, nobody has to draw it again |
-| `morning.py` | the people, the bullock, the cows |
+| `morning.py` | people, bullock and cows. NOT used: the owner wants no people in the gate shot (1 January 2027). `PEOPLE=1` would put them in |
 | `opening_fort_flame.py` | the fire, taken from `tools/blender/opening_fort.py` |
 | `gate6.py`, `houses6.py`, `things6.py`, `palace6.py`, `roofs6.py`, `farpalace.py` | gate, houses, goods, palace and roofs as on the branch `claude/laptop-reports` |
