@@ -19,8 +19,8 @@ def grade(im, contrast=.22, sat=1.04, edge=.24, left=.12):
     glow = left * np.exp(-((X + 1.1) / .75) ** 2 - ((Y + .15) / .9) ** 2); a = 1 - (1 - np.clip(a, 0, 1)) * (1 - glow[..., None] * np.array([1., .62, .25])); b = np.stack([blur(np.clip(a[..., i] - .80, 0, 1), max(2, w * .012)) for i in range(3)], -1); return np.clip(a + b * .7, 0, 1).astype(np.float32)
 def letter(n):
     im = Image.open(os.path.join(L, n + '.png')).convert('RGBA'); a = np.asarray(im)[..., 3] > 40; ys, xs = np.nonzero(a); return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-def title(w, india=.80, gap=.035):
-    a, b = letter('name_legends'), letter('name_india'); W = 2000; v = round(W * india); a = a.resize((W, round(a.height * W / a.width)), Image.LANCZOS); b = b.resize((v, round(b.height * v / b.width)), Image.LANCZOS); g = round(W * gap); im = Image.new('RGBA', (W, a.height + g + b.height)); im.alpha_composite(a, (0, 0)); im.alpha_composite(b, ((W - v) // 2, a.height + g)); p = np.asarray(im).astype(np.float32); p[..., :3] = np.clip(p[..., :3] * [1.10, 1.06, 1.0] + 4, 0, 255); im = Image.fromarray(p.astype(np.uint8)); return im.resize((round(w), round(im.height * w / W)), Image.LANCZOS)
+def title(w, india=.80, gap=.035, left=0.):      # left: how far the second line goes from the middle to the left, in parts of the width
+    a, b = letter('name_legends'), letter('name_india'); W = 2000; v = round(W * india); a = a.resize((W, round(a.height * W / a.width)), Image.LANCZOS); b = b.resize((v, round(b.height * v / b.width)), Image.LANCZOS); g = round(W * gap); im = Image.new('RGBA', (W, a.height + g + b.height)); im.alpha_composite(a, (0, 0)); im.alpha_composite(b, ((W - v) // 2 - round(left * W), a.height + g)); p = np.asarray(im).astype(np.float32); p[..., :3] = np.clip(p[..., :3] * [1.10, 1.06, 1.0] + 4, 0, 255); im = Image.fromarray(p.astype(np.uint8)); return im.resize((round(w), round(im.height * w / W)), Image.LANCZOS)
 def lay(a, t, x, y, dusk=.42):
     """the name: a tight dark edge, a shadow falling to the right, a broad soft dusk behind it"""
     h, w = a.shape[:2]; m = np.zeros((h, w), np.float32); T = f32(t); x, y = round(x), round(y); m[y:y + t.height, x:x + t.width] = T[..., 3]; u = max(.8, t.width / 300); wide = np.clip(blur(m, t.width * .10) * 1.5, 0, 1) * dusk; tight = np.clip(blur(m, 1.1 * u) * 2.4, 0, 1) * .85; fall = np.roll(blur(m, 1.6 * u), (round(2.4 * u), round(2. * u)), (0, 1)) * .7; d = 1 - (1 - wide) * (1 - tight) * (1 - fall); a = a * (1 - d[..., None]) + np.array([.115, .050, .020]) * d[..., None]; c = a[y:y + t.height, x:x + t.width]; c[:] = c * (1 - T[..., 3:]) + T[..., :3] * T[..., 3:]; return a
@@ -30,7 +30,7 @@ has = lambda n: os.path.exists(os.path.join(A, n + '.png'))
 if has('head'):
     w, h = 920, 430; a = grade(cover(art('head'), w, h)); t = title(w * .37); a = lay(a, t, w * .03, h * .09); save(a, 'header_capsule', (w, h)); save(a, 'library_header', (w, h))
 if has('small'):
-    w, h = 462, 174; a = grade(cover(art('small'), w, h), .28, 1.06); t = title(h * .93 * 1280 / 566 * .94); X = np.linspace(0, 1, w)[None, :, None]; a = a * (1 - np.array([.52, .44, .30]) * np.clip(1.5 - X * 2.0, 0, 1)); save(lay(a, t, w * .015, (h - t.height) / 2, .5), 'small_capsule', (w, h))
+    w, h = 462, 174; a = grade(cover(art('small'), w, h), .28, 1.06); t = title(h * .93 * 1280 / 566 * .84, left=.066); X = np.linspace(0, 1, w)[None, :, None]; a = a * (1 - np.array([.52, .44, .30]) * np.clip(1.5 - X * 2.0, 0, 1)); save(lay(a, t, w * .015, (h - t.height) / 2, .5), 'small_capsule', (w, h))
 if has('wide'):      # also news cover, page background, wallpaper
     p = art('wide'); w, h = 1232, 706; a = grade(cover(p, w, h)); save(lay(a, title(w * .37), w * .035, h * .085), 'main_capsule', (w, h))
     w, h = 800, 450; a = grade(cover(p, w, h)); save(lay(a, title(w * .37), w * .035, h * .085), 'news_cover', (w, h))

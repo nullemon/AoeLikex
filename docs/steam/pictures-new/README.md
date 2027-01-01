@@ -30,5 +30,5 @@ The owner's word: the two round domes with the cleft between them looked wrong. 
 
 ## Still weak
 - In the upright pictures only the driver's face looks over the brow, and the elephant's eye is hardly seen.
-- On the small capsule the last F of the name touches the plates; at 120 pixels only the name and the elephant's head remain.
+- On the small capsule no letter touches the elephant any more; at 120 pixels only the name and the elephant's head remain.
 - Some breast plates hang a little loosely; the soldiers are good only from afar.
