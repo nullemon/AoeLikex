@@ -17,8 +17,10 @@
 - **Why it looked wrong:** the old cloth hung straight down while the pole leans, so the pole ran across it. The new cloth is calculated on the true, leaning, galloping pole. The pole is 0.66 m shorter at the top, so that the flag is never cut off.
 - All 96 pictures are drawn and were looked at one by one: the cloth never leaves or touches through its pole, covers no helmet, and leaves no trace in the sky.
 - The second flag at the right edge is new too.
-- **Storm rider (about 15.0 to 17.2 s):** the same fault, the cloth hung beside its pole. New pictures are being drawn.
+- **Storm rider (15.0 to 17.2 s):** had the same fault, the cloth hung beside its pole. All 54 pictures are new now.
+- **Clip:** `clip-flags-16.3-21.2.mp4`. **For the trailer:** `trailer-13.25s-72.mp4` and `trailer-17.25s-72.mp4`, 72 pictures each, almost without loss (crf 8), with sound.
+- **Proof:** in a film with only the flags mended, 765 of 937 pictures and the sound are bit for bit the old ones. In the other 172 (14.08 to 21.25 s, written anew) the untouched points differ by about 1 of 255.
 - **Small flags behind the elephant:** joined properly on upright poles. Left as they are.
 
 ## Still to come
-The clip 16.3 to 21.2 s, the small moving test of the gate, then the whole film `intro-new.mp4` with the picture by picture comparison, and the two parts for the trailer.
+The clip 16.3 to 21.2 s, the small moving test of the gate, then the whole film `intro-new.mp4` with the picture by picture comparison.
