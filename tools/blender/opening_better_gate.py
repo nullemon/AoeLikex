@@ -80,7 +80,7 @@ def tusk(sd):
     c = spline([OE.hp(1.98, .150 * sd, 2.02), OE.hp(2.11, .205 * sd, 1.80), OE.hp(2.28, .262 * sd, 1.57), OE.hp(2.50, .296 * sd, 1.41), OE.hp(2.76, .290 * sd, 1.36), OE.hp(3.00, .235 * sd, 1.43), OE.hp(3.16, .175 * sd, 1.56)], 12); q = np.arange(len(c)) / (len(c) - 1); return c, .050 * (1 - .90 * q ** 2.1) * (1 - .10 * np.exp(-q / .12))
 def eye():
     """Dark amber, a round black pupil, a wet skin over it."""
-    n = Mat('eye'); a = n.attr('ir', False); r = n.attr('rest'); g = n.noise(n.v('MULTIPLY', r, (300., 300., 300.)), 1., 3); iris = n.mix(n.map(g, .35, .65), '#5e3210', '#9c6220'); iris = n.mix(n.map(a, .58, .80), iris, '#1d0f07'); c = n.mix(n.map(a, .30, .36), '#020202', iris); c = n.mix(n.map(a, .84, .98), c, '#3a2d24'); return n.set(Base_Color=c, Roughness=.05, Coat_Weight=1., Coat_Roughness=.01, Specular_IOR_Level=.7)
+    n = Mat('eye'); a = n.attr('ir', False); r = n.attr('rest'); g = n.noise(n.v('MULTIPLY', r, (300., 300., 300.)), 1., 3); iris = n.mix(n.map(g, .35, .65), '#5e3210', '#9c6220'); iris = n.mix(n.map(a, .58, .80), iris, '#1d0f07'); c = n.mix(n.map(a, .30, .36), '#020202', iris); c = n.mix(n.map(a, .84, .98), c, '#3a2d24'); return n.set(Base_Color=c, Roughness=.16, Coat_Weight=.12, Coat_Roughness=.02, Specular_IOR_Level=.16)      # wet, but no mirror of the blue sky
 
 
 # ------------------------------------------------------------------ painting by hand
@@ -215,7 +215,7 @@ class Tusker(OF.Tusker):
         import bpy
         m = Mat('hoofnail'); r_ = m.attr('rest'); g = m.noise(m.v('MULTIPLY', r_, (60., 60., 14.)), 1., 4, .6); m.set(Base_Color=m.mix(m.map(g, .3, .7), '#cdbb9c', '#9a8768'), Roughness=m.map(g, .3, .7, .38, .6), Normal=m.bump(g, .002, .8))
         for o in [q for q in bpy.data.objects if q.name.split('.')[0] == 'nail']:
-            P = np.array([v.co[:] for v in o.data.vertices]); c = P.mean(0); foot = (OE.FORE if c[0] > 0 else OE.HIND)[3] * [1, np.sign(c[1]), 1]; d = c - foot; d[2] = 0; d /= np.linalg.norm(d); e = np.cross((0, 0, 1), d); Q = P - c; P = c + d * .034 + d * (Q @ d)[:, None] * 1.0 + e * (Q @ e)[:, None] * 1.22 + V3(0, 0, 1) * (Q[:, 2] * 1.05 - .016)[:, None]; P[:, 2] = np.maximum(P[:, 2], .006); o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); a = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', P.astype(np.float32).ravel()); o.data.materials[0] = m.m; o.data.update()
+            P = np.array([v.co[:] for v in o.data.vertices]); c = P.mean(0); foot = (OE.FORE if c[0] > 0 else OE.HIND)[3] * [1, np.sign(c[1]), 1]; d = c - foot; d[2] = 0; d /= np.linalg.norm(d); e = np.cross((0, 0, 1), d); Q = P - c; P = c + d * .026 + d * (Q @ d)[:, None] * .62 + e * (Q @ e)[:, None] * 1.16 + V3(0, 0, 1) * (Q[:, 2] * 1.12 - .010)[:, None]; P[:, 2] = np.maximum(P[:, 2], .006); o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); a = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', P.astype(np.float32).ravel()); o.data.materials[0] = m.m; o.data.update()
     def outfit(s, b):
         S = b.S; J = list(b.J); W0 = np.asarray(S['W']); F_, lo, cell = S['torso'], S['tlo'], float(S['tcell']); field = lambda P: trilinear(F_, lo, cell, P); w = s.worn; from scipy.spatial import cKDTree; from scipy.ndimage import gaussian_filter1d as g1, gaussian_filter as gf, maximum_filter1d as mx
         ez = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
