@@ -18,7 +18,7 @@ Proof first: the old scenes were drawn again with the old files (Blender 5.3.1, 
 - **B and C.** About 75,000 tufts (gallop) and 39,000 (elephant): turf, meadow grass, dry grass with ears, high grass, wild sugar cane, herbs. Tufts lean with the wind and lie down under hooves and feet. Bushes; mango, tamarind, flat-crowned babul, khejri, palmyra and date palms. Haze without an edge. No dust: bits of turf and blades fly.
 - Walk, riders, horses, camera, timing and petals are the old ones. The riders' flag is the one of `opening_film.py`; I did not touch it. If the flag thread mends it in that file, this scene takes it over by itself. If it mends it elsewhere, the two must be joined.
 
-Two small strips were drawn a second time and laid in: the eyes in `A-old-new.jpg` and the nails in `A-feet.jpg`. The files here make them like that at once.
+The owner said the old head, two round domes with a cleft, looked wrong. Both gate pictures were drawn anew in one piece with one broad forehead (`forehead()` in `opening_better_gate.py`). The war elephant still has the old head.
 
 ## How long one picture takes
 
