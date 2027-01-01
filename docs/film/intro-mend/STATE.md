@@ -6,10 +6,11 @@
 
 ## Going on now in this thread
 - **Better clouds for the gate**: greater heads, less grey, less mass at the left in the climb, one sky for the whole flight. Stills first. The plan is to change only the sky in the finished pictures: please do not draw gate pictures anew for it.
-- **`intro-new.mp4` in this folder is the first version and has a fault:** a flash of sun on the right door for one picture at 2.6 s. It is being built again from `gate-whole.mp4`, with the new war elephant. Gallop and festive elephant follow when they are whole.
-- **Questions to the main thread:** which other areas of the intro are still changing, as which files and film seconds? Is there anything to wait for besides the gallop and the festive elephant?
+- **`intro-new.mp4`, second version:** gate from `gate-whole.mp4` (the flash on the right door at 2.6 s is out), new war elephant (21.25 to 25.25 s), new flags. **Still old in it:** the festive elephant (7.25 to 11.25 s) and the gallop (17.25 to 21.25 s, old pictures with new flags). Each goes in only when it is whole: `tools/film/citygate/join/build.py` takes what is there.
+- **Checked:** 937 pictures, same sound track bit for bit, no step in light at a melt; the new check `join/odd.py` takes the movement out and then looks for light that flashes in one picture. It finds the old flash at picture 63, and in this version only running legs, fluttering cloth and lightning.
+- **From the main thread:** still to come are the gallop and then the festive elephant.
 
-**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 45 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
+**The whole film: `intro-new.mp4`** (39 s, 1920 x 1080, 52 MB). `assets/film/intro.mp4` is untouched. The new film goes there only when the owner says so.
 
 ## What is new
 1. **The gate, 0 to 8.5 s: drawn wholly anew, 204 pictures.** Paved street, grass and trees, great clouds under a blue sky, real fire in the bowls, far hills. No burnt-out white, no line, no people (the owner's wish). Old beside new: `gate-2.45s.jpg`, `gate-4.5s.jpg`, `gate-7.0s.jpg`; new alone: `gate-*-new.jpg`.
@@ -28,7 +29,7 @@
 - About 5.0 to 5.6 s the foot of the clouds shows faint upright streaks.
 - At the end of the climb the great cloud at the left is large and a little grey, and enlarged one still finds a faint edge where the land ends.
 - From 5.5 s the town lies rather dark under its brown roofs.
-- The film is larger than the old one (45 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
+- The film is larger than the old one (52 against 26 MB), because the new gate has much more fine detail. It can be made smaller if the game needs it.
 - Not touched, as in the old film: black from 28.7 to 30.4 s.
 - The gallop here is the old one with new flags. Another thread draws the gallop wholly anew (`docs/film/intro-better`).
 
