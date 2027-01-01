@@ -43,7 +43,8 @@ All are runs (subjects 09, 16 and 35: run, run/jog). Each man runs an unbroken c
 | E4 | 35_18, 09_03, 35_21, 09_05, 09_07 | 1.19 |
 | E5 | 09_04, 09_11, 35_20, 09_06, 35_25 | 1.14 |
 
-## scene 9r: READY (1 January 2027)
+## scene 9r: WAIT, do not draw now (faces, coats and camera of shot C are being changed; the rider gets a beard, so shot A must wait too)
+The commands below are right, but `cache9r` does not belong to the present script until this line is gone. Commit 71b13388 is the last state in which both fit together.
 "They just run to each other." Pictures 860..959, 24 a second: shot A 860..893, B 894..923, C 924..959. File number = picture + 1000.
 
 **The two shields meet at picture 957 (1957.png); strongest picture 958.** 957, 958, 959 are the blow, then cut. Shot C runs at six tenths of the real speed until 957 and at full speed from there on (at real speed the lines would have to start more than 11 m apart); every step still fits the ground.

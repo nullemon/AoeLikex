@@ -18,6 +18,13 @@ FILE=os.path.join(HERE,'scene9r_men.npz'); SHOTS=((860,893),(894,923),(924,959))
 #      recordings one after the other, speed, seconds he begins later
 RUN=dict(rider9=(['16_45','16_46','09_01','09_04','16_45','09_05'],1.10,.05),A1=(['09_11','35_21','09_09','35_24','09_06','09_02'],1.16,.31),A2=(['35_20','09_05','35_26','09_08','35_19','09_03'],1.14,.17),A3=(['09_03','35_24','09_07','35_21','09_02','35_18'],1.20,.42),
  E1=(['16_46','09_06','16_45','09_09','16_46'],1.08,.22),E2=(['35_26','09_02','35_23','09_11','35_24'],1.17,.07),E3=(['09_08','35_19','09_04','35_22','09_01'],1.15,.36),E4=(['35_18','09_03','35_21','09_05','09_07'],1.19,.13),E5=(['09_04','09_11','35_20','09_06','35_25'],1.14,.28))
+import copy
+def who(n):
+    """the men as they look in this scene: the rider with a short full beard, his coat slimmer and in small folds; woven patterns for the blue line"""
+    d=copy.deepcopy(people.MEN[n])
+    if n=='rider9': d['hair'].update(beard=dict(n=17000,chin=.030,side=.0125,cheekline=.0,curl=.5),moustache=dict(n=4300,len=.031,up=.30,twist=.45),brows=dict(n=1700)); d['coat']=dict(crumple=.62,torso=.0115,sleeve=.0125,bag=.11,full=.06,long=(.10,.50)); d['pattern']=('dots',dict(col=(.52,.40,.24),period=.017,r=.0013))
+    if n=='E1': d['coat'].update(crumple=.75,torso=.015,sleeve=.015,bag=.15,full=.10); d['pattern']=('dots',dict(col=(.30,.35,.43),period=.021,r=.0021)); d['sash_col']=(.085,.090,.105)
+    return d
 ME=5.0      # where the lines meet in shot B, along U (ours have the gap behind them)
 # who is where at the last picture of each shot (along U, along V); lag and another coat for a man who appears a second time
 RED,OCH,PAL,BLU,GRY=(.33,.05,.03),(.42,.24,.07),(.55,.48,.38),(.05,.09,.20),(.10,.12,.15)
@@ -46,8 +53,8 @@ def men_():
     for n,(names,sp,late) in RUN.items():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
         kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)])
-        if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(c0,-.37,-.14,1.28),(c1,-.40,.06,1.82),(t1,-.40,.06,1.84)],wood=[(t0,-.14,-.42,1),(c0,-.14,-.25,1),(c1,-.16,.30,1),(t1,-.16,.34,1)])
-        elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.37,-.10,1.52),(T_(905),-.36,-.08,1.64),(T_(926),-.36,-.08,1.64),(T_(940),-.40,.06,1.83),(t1,-.40,.06,1.85)],wood=[(t0,-.14,-.15,1),(T_(905),-.16,.12,1),(c0,-.16,.18,1),(t1,-.16,.32,1)])
+        if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(c0,-.37,-.14,1.28),(c1,-.38,.20,1.68),(t1,-.38,.20,1.69)],wood=[(t0,-.14,-.42,1),(c0,-.14,-.25,1),(c1,-.16,.30,1),(t1,-.12,.50,1)])
+        elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.37,-.10,1.52),(T_(905),-.36,-.08,1.64),(T_(926),-.36,-.08,1.64),(T_(940),-.40,.25,1.74),(t1,-.40,.25,1.76)],wood=[(t0,-.14,-.15,1),(T_(905),-.16,.12,1),(c0,-.14,.45,1),(t1,-.10,.62,1)])
         else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,1.15+.3*k),(t1,.02,-1,1.15+.3*k)],elbow=(-.50,.90,-.45))
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
@@ -88,9 +95,11 @@ def place(n,a,b,lag,s):
 def at(n,a,b,lag,t): return men_()[n].walk.path(run(t)-lag)+place(n,a,b,lag,shot(t))
 def look_():
     """ours look at the enemy's line, they at ours; in shot A the enemy is behind the camera. Seen from each man's own run (places are shifted afterwards)"""
-    fight=lambda t: ease((t-35.9)/.5)
+    LEAD=(0,4*1.7)
     def ahead(n,w,side,z): return lambda t: (lambda p: np.r_[p+w*9.+V*side,z])(_R[n].walk.path(t) if n in _R else np.zeros(2))
-    def face(c,o): return lambda t: dict(frown=1.9,slit=.24,nose=.9,press=.15,down=.5,teeth=.55+.15*math.sin(t*5+c),open=.30+.16*math.sin(t*3.1+c*2)+.25*ease((t-39.2)/.5)*o,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2))
+    grit_=lambda o,d,t: (lambda q: {x:d[x]*(1-q)+o.get(x,d[x])*q for x in d})(ease((t-T_(930))/.25))      # in shot C the leaders' teeth are shut
+    def face(c,o): return lambda t: grit_(dict(frown=2.5,slit=.36,nose=1.25,press=0.,down=.55,teeth=1.05,open=.13) if c in LEAD else {},shout(c,o,t),t)
+    def shout(c,o,t): return dict(frown=1.9,slit=.24,nose=.9,press=.15,down=.5,teeth=.55+.15*math.sin(t*5+c),open=.30+.16*math.sin(t*3.1+c*2)+.25*ease((t-39.2)/.5)*o,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2))
     R={}
     for i,n in enumerate(RUN): mine=n[0]!='E'; R[n]=(ahead(n,U if mine else -U,(0,.3,-.3,-.6,0,-.3,-.5,.2,.4)[i],1.55),face(i*1.7,1.))
     return R
@@ -99,10 +108,10 @@ def camera(t):
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
     if k<2:
         w=1 if k==0 else -1; n,e,b_=LINES[k][0][:3]; c=e+w*(1.05 if k==0 else 1.40); a=np.array([*(U*(c-w*1.9*(1-q))+V*(-.66-.22*q*q)),.66+.12*q*q]); g=at(*LINES[k][0][:4],t); b=np.array([*(g*.8+(U*(e-w*2.4)+V*.75)*.2),1.16+.34*q*q*q]); return a,b,27.-2.*q*q
-    x=t*24-924; y=max(0.,x-33); G=8.15-.212*min(x,33)-.25*(1-math.exp(-y/1.2)); w=2.25+.83*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
+    x=t*24-924; y=max(0.,x-33); G=8.15-.212*min(x,33)-.25*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
     lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
     return np.array([*(U*ME-V*D),.30])+g,np.array([*(U*ME),z])+g,l
-_LO=np.polyfit([9.0,4.37,3.15],[-1.34,-.16,.35],2)      # lower edge of the picture where the leaders are: feet to be seen until 950, then from the knee up
+_LO=np.polyfit([9.1,3.9,2.3],[-1.34,-.05,.62],2)      # lower edge of the picture where the leaders are: feet to be seen until 950, then from the knee up
 def report():
     L=men_()
     for n,s in L.items():
@@ -171,6 +180,7 @@ def draw(todo,w,spp,d):
     import actor, shoot, dress9, time; M.SHUTTER=.20; actor.LONG=(*actor.LONG,*('r_'+n for n in RUN)); k=shot(T_(todo[0])); X=LINES[k]; t0=time.time(); common.reset(); os.makedirs(d,exist_ok=True); blur=os.environ.get('BLUR','1')!='0'
     path=[camera(T_(f))[0][:2] for f in range(SHOTS[k][0],SHOTS[k][1]+1,3)]; ahead=[camera(T_(f)) for f in range(SHOTS[k][0],SHOTS[k][1]+1,5)]
     dress9.CLEAR[:]=[(*p,.75) for p in path]+[(*(a+(b-a)/np.linalg.norm(b-a)*g)[:2],.30+.10*g) for a,b,l in ahead for g in (.8,1.4,2.1,3.)]
+    if k==2: dress9.EXTRA[:]=[(i,a,b,z,-d) for i,a,b,z,d in ((1,-1.5,16.5,.95,2.4),(0,1.6,15.2,.80,3.0),(1,4.4,15.,.85,2.3),(3,7.2,15.6,.72,3.4),(1,10.,16.2,.95,2.4),(0,13.,17.,.85,3.1))]      # a wall of leaves behind the blow: crowns that begin at the ground, no trunks
     if k==1: dress9.EXTRA[:]=[(1,27.,-3.5,1.1),(0,31.,5.5,1.15),(3,36.,-11.,1.2),(4,39.,12.,1.25),(2,24.5,10.5,1.),(5,44.,1.,1.3),(1,48.,-20.,1.4),(0,50.,20.,1.4)]
     def calm(P): a,b=P@U,P@V; o=np.maximum(np.maximum(np.abs(b-.9)-2.9,0),np.maximum(a-17,0)); return np.clip(o/1.6,0,1)
     S.calm=calm      # the place is built without the men of the fight
@@ -185,18 +195,20 @@ def draw(todo,w,spp,d):
     S.men_=lambda: Any(); S.Grit=Nothing; B0,C0=S.BEHIND,S.COMING; S.BEHIND,S.COMING=[],[]; S.COL.clear(); M._build(1.)
     ups=[]; men=[]; L=men_();
     for i,(n,a,b,lag,dye) in enumerate(X):
-        s=L[n]; people.MEN['r_'+n]=people.MEN[n]; off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==2 and i==7) else 1 if lag==0 else 2
+        s=L[n]; people.MEN['r_'+n]=who(n); off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==2 and i==7) else 1 if lag==0 else 2
         A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(s,None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         if n=='rider9': M.blade()
+        if n in WEAVE: weave(A_,n)
+        calmer(A_,.38 if n in ('rider9','E1') else .6)
         if dye: redye(A_,dye)
         def up(t,bl,A_=A_,s=s,lag=lag,E=E,near=near,ww=ww):
             u=run(t)-lag; h=.25/24*(SLOW if k==2 else 1.); A_.put(u,bl*(SLOW if k==2 else 1.))
             for L_,g in ((near,s.shield_at),(ww,s.spear)):
                 for o,m in L_: shoot.key(o,*[E@g(u+q)@m for q in (-h,0,h)],bl)
         ups.append(up)
-    for A_ in men:      # men at the back: a third of the hairs, the leaders half, each a little thicker (beards take much memory)
+    for A_ in men:      # men at the back: a third of the hairs, the leaders keep theirs, each a little thicker (beards take much memory)
         if k==2:
-            nh,th=(2,1.3) if A_ in (men[0],men[7]) else (3,1.65)
+            nh,th=(1,1.) if A_ in (men[0],men[7]) else (3,1.65)
             for o in A_.o.values():
                 try: me=o.data if o.type=='CURVES' else None
                 except ReferenceError: continue
@@ -217,19 +229,26 @@ def draw(todo,w,spp,d):
         q=os.path.join(os.environ['MH_SKIN'],os.path.basename(im.filepath.replace('\\','/')))
         if im.filepath and os.path.exists(q) and os.path.abspath(bpy.path.abspath(im.filepath))!=os.path.abspath(q): im.filepath=q; im.reload()
     import seat; seats={a:seat.Seat(a) for a in men}; ups=[(lambda t,bl,u=u,q=q,lag=x[3]: (u(t,bl),q.put(run(t)-lag,bl))) for u,q,x in zip(ups,seats.values(),X)]+ups[len(men):]
-    import teethlight; teeth=[teethlight.Teeth(a) for i,a in enumerate(men) if k<2 or i in (0,7)]; who={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-who[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==2 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==2 else [])
+    import teethlight; teeth=[teethlight.Teeth(a) for i,a in enumerate(men) if k<2 or i in (0,7)]+([teethlight.Teeth(men[i],low=True) for i in (0,7)] if k==2 else []); who={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-who[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==2 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==2 else [])
     if k==2: unseen(ahead)
+    for m in bpy.data.materials:      # low sun: less light goes through ears and noses
+        if m.node_tree and any(m.name.startswith(q) for q in ('skin','face')):
+            for q in m.node_tree.nodes:
+                if q.type=='BSDF_PRINCIPLED': q.inputs['Subsurface Scale'].default_value*=.34
     c0=actor.Actor.cloth
     for a in men: a._full={o_[1]:M.full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
     def dressed(s,j,i,q):
-        Y=c0(s,j,i,q); f=s.__dict__.get('_full',{}).get(j)
+        Y=c0(s,j,i,q)
+        if k==2 and s in (men[0],men[7]) and NOW[0]>HIT-1 and not next(o_ for o_ in s.cl if o_[1]==j)[0].name.startswith('fin_trousers'):      # the men stop, their skirts and sashes swing on
+            w_=np.r_[U if s is men[0] else -U,0]; r_=s.z['root'][min(i,len(s.z['root'])-1)]+s.shift; d_=(Y-r_)@w_; Y=Y+w_*(np.interp(NOW[0],[HIT-1,HIT,HIT+1,HIT+2],[0,.03,.105,.165])*np.clip((r_[2]+.04-Y[:,2])/.42,0,1)**1.3*np.clip(.45+d_*1.6,.3,1))[:,None]
+        f=s.__dict__.get('_full',{}).get(j)
         if f is None: return Y
         g=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),q); m_=s.rig.matrices(g[0]+s.shift,g[1]); return seats[s].tubes(f(np.asarray(Y,float),*m_),*m_).astype('f')
     actor.Actor.cloth=dressed; bpy.ops.outliner.orphans_purge(do_recursive=True)
     sc=shoot.setup(w,spp,S.EXPO,blur=blur); sc.cycles.debug_use_compact_bvh=True; sc.render.motion_blur_shutter=M.SHUTTER; shoot.eyes(); M.sharper(shoot); cam=common.camera((0,0,1),(0,1,1),50,fstop=5.6,focus=(0,1,1)); print('built',round(time.time()-t0),'s',flush=True)
     for f in todo:
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
-        t1=time.time(); t=T_(f); o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
+        t1=time.time(); t=T_(f); NOW[0]=f; o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
         for h in (-.25,0,.25): h*=.25 if f>=HIT else 1.; p,q,l=camera(min(max(t+h/24,T_(SHOTS[k][0])),T_(SHOTS[k][1]))); common.look(cam,tuple(p),tuple(q)); bpy.context.view_layer.update(); Ms.append(np.array(Matrix.LocRotScale(cam.location,cam.rotation_euler,None)))
         shoot.key(cam,*Ms,blur); p,q,l=camera(t)
         for L_,i in zip(fills,(0,7)): L_.put(p,np.r_[at(*X[i][:4],t),1.55])
@@ -243,6 +262,25 @@ def unseen(cams):
         for a,b,l in cams: w=(b-a)/np.linalg.norm(b-a); s_=np.cross(w,[0,0,1.]); s_/=np.linalg.norm(s_); u=np.cross(s_,w); d=X-a; z=d@w; see|=(z>.05)&(np.abs(d@s_)<z*18/l*1.12+.3)&(np.abs(d@u)<z*10.2/l*1.15+.3)
         if see.all(): continue
         bm=bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[v for v,q in zip(bm.verts,see) if not q],context='VERTS'); bm.to_mesh(me); bm.free(); print('unseen:',o.name,len(X),'->',len(me.vertices),flush=True)
+WEAVE=dict(E2=((.140,.153,.170),('stripes',dict(col=(.045,.060,.105),col2=(.30,.31,.33),period=.030)),(.022,.034,.070)),E4=((.085,.100,.128),('dots',dict(col=(.33,.35,.37),period=.026,r=.0028)),(.028,.040,.075)),E3=(None,None,(.045,.050,.065)),E5=(None,None,(.070,.072,.085)))
+def weave(A_,n):
+    """the blue line's coats get a woven pattern like ours, and a darker sash; only the colours, the cloth itself stays"""
+    import fabric, wear; col,pat,sash=WEAVE[n]; new={}
+    if col: m=fabric.cotton('coat_cloth',col,pattern=fabric.PATTERNS[pat[0]](**pat[1]),dust=.55,dye='dye_c'); wear.cloth(m,people.MEN['r_'+n]['skirt']['hem'],sum(map(ord,n))%17/3.); wear.torn(m,people.MEN['r_'+n]['skirt']['hem']); new['coat_cloth']=m
+    new['sash_cloth']=fabric.cotton('sash_cloth',sash,pattern=fabric.border(col=(.24,.20,.13),hi=.14,edge=.016,wide=.016),dust=.30)
+    for o in list(A_.o.values()):
+        try: q=o.data.materials if o.type=='MESH' else []
+        except ReferenceError: continue
+        for i,m in enumerate(q):
+            if m and m.name.split('.')[0] in new: q[i]=new[m.name.split('.')[0]]
+def calmer(A_,k):
+    """cotton, not plaster: the small creases drawn on the cloth are much flatter, the folds are those of the cloth itself"""
+    for m in {m.name:m for o,_ in A_.cl if o and o.type=='MESH' for m in o.data.materials if m}.values():
+        if m.name.split('.')[0]=='coat_cloth' and not m.get('calm'):
+            m['calm']=1
+            for q in m.node_tree.nodes:
+                if q.type=='BUMP' and not q.inputs['Distance'].is_linked and q.inputs['Distance'].default_value>.0012: q.inputs['Distance'].default_value*=k
+NOW=[0]
 def skin_NT(name):
     from skin import NT; N=NT(bpy.data.materials.new(name)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':(.80,.52,.16),'Metallic':1.,'Roughness':.28})); return N.m
 def redye(A_,dye):
@@ -261,8 +299,8 @@ if __name__=='__main__':
     elif k=='cast':      # the files are called act_r_<name>, so they cannot be mixed up with those of scene 9 and 9m
         import cast; cast.BRIDGE=('r_rider9',)
         for n in sys.argv[2:] or list(RUN):
-            people.MEN['r_'+n]=people.MEN[n]
-            if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,people.MEN[n],men_()[n].motion,T_(F0 if n[0]!='E' else G0),T_(F1),near=n in ('rider9','A1','E1','E5'))
+            people.MEN['r_'+n]=who(n)
+            if not os.path.exists(common.TMP+f'act_r_{n}.npz'): cast.cast('r_'+n,who(n),men_()[n].motion,T_(F0 if n[0]!='E' else G0),T_(F1),near=n in ('rider9','A1','E1','E5'))
     elif k=='bake': os.environ['LIVE']='1'; bake()
     else:
         import subprocess; A_=sys.argv[1:]; st=int(A_[5]) if len(A_)>5 else 1; todo=[f for f in range(int(A_[0]),int(A_[1])+1,st) if not os.path.exists(os.path.join(A_[4],'%04d.png'%(f+1000)))]; n=int(os.environ.get('PORTION',20)); part=[]

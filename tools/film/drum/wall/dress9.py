@@ -119,8 +119,8 @@ def plants(S,cfg):
     lm=leafcol('tree8',sun,{**cfg,'dist':cfg['dist']*2},.55,1.75); O=[tree(s,KINDS[k])[0] for s,k in ((1,0),(2,1),(3,2),(4,3),(5,1),(6,0))]
     for o in O: o.data.materials.append(lm)
     places=[(0,1.,19.,.95),(1,3.5,23.5,1.),(3,7.5,20.5,1.05),(2,-2.8,16.,.95),(4,11.,27.,1.1),(5,6.,31.,1.15),(3,-1.,30.,1.1),(2,14.,21.,1.1),(1,17.5,30.,1.2),(0,10.5,36.,1.2),(5,-40,-11,1.3),(4,-47,7,1.4),(2,-38,2.,1.25),(0,-50,-22,1.5),(2,-43,14,1.3)]+EXTRA; feet=[]      # those before the gap stand so far off that their long shadows end before the men
-    for i,a_,b_,z in places:
-        p=U*a_+V*b_; green.scatter([O[i]],on(p[None]),np.array([z]),int(100+abs(a_)*7+b_),.02)
+    for i,a_,b_,z,*sink in places:      # a fifth number: how deep the tree stands in the ground
+        p=U*a_+V*b_; green.scatter([O[i]],on(p[None])+[0,0,sink[0] if sink else 0.],np.array([z]),int(100+abs(a_)*7+b_),.02)
         for _ in range(5): w=r.uniform(0,6.283); feet.append(p+np.array([math.cos(w),math.sin(w)])*r.uniform(.6,2.9))
     green.scatter(G.bush,on(np.array(feet)),r.uniform(.8,1.9,len(feet)),16)
     hb=np.array([U*q+V*w for q,w in zip(r.uniform(-4,24,70),r.uniform(24,40,70))]); green.scatter(G.bush,on(hb),r.uniform(1.4,2.8,70),17)      # a low dark hem under the far trees: no bare line of sky at their feet
