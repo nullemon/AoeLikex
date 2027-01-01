@@ -2,7 +2,7 @@ scene 11: wait (arms, banyan roots, mist under the castle, stone courses are bei
 
     python scene11.py 1020 1211 1920 128 <new folder>      in tools/film/drum; HERO_TMP with host.npz and rider11.blend; SCENE2 if scene2/scripts is not in the checkout
 
-scene 3: wait (horse's ears, rider's hand are being mended)
+scene 3 ready for the card, without houses (the commit that wrote this line, or later). FIRST run host.py anew: the men of host.npz are new (soft coats, no boards on the back)
 
     python scene3.py 228 347 1920 128 <new folder>         HERO_TMP with host.npz, rider.blend and horse.blend; pictures drawn before show the old fort: draw all again
 

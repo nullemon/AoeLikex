@@ -38,6 +38,27 @@ def move(objs,fun):
 def turn(P,at,axis,deg):
     """turns each point by its own angle about an axis through at"""
     k=np.asarray(axis,float); k/=np.linalg.norm(k); a=np.radians(deg)[:,None]; v=P-at; return at+v*np.cos(a)+np.cross(k,v)*np.sin(a)+k*(v@k)[:,None]*(1-np.cos(a))
+def relax(objs,B):
+    """his right hand lies on the cheek of the horse like a hand and not like a glove: fingers a little shorter, spread, each bent in its own way, the thumb out where one sees it"""
+    J=lambda n,e=0: np.array(B[n+'.R'][e]); w=J('wrist'); kn={k:J('finger%d-1'%k) for k in (2,3,4,5)}; up=(kn[3]+kn[4])/2-w; up/=np.linalg.norm(up); side=kn[2]-kn[5]; side-=up*(side@up); side/=np.linalg.norm(side); back=np.cross(up,side); out=np.array(objs and [0.,1.,0.]); back*=1 if back@out>0 else -1      # back: out of the back of the hand, towards the camera
+    seg=[(k,i,J('finger%d-%d'%(k,i)),J('finger%d-%d'%(k,i),1)) for k in (1,2,3,4,5) for i in (1,2,3)]+[(0,0,w,kn[k]) for k in kn]
+    def near(P,a,b): d=b-a; u=np.clip(((P-a)@d)/(d@d),0,1); return np.linalg.norm(P-a-u[:,None]*d,axis=1)
+    spread={2:7.,3:1.5,4:-4.5,5:-13.}; bend={2:(-5,12,9),3:(-4,15,11),4:(-5,19,12),5:(-7,23,14)}; short={2:.93,3:.90,4:.91,5:.95}
+    def g(P):
+        Q=P.copy(); m=np.where(np.linalg.norm(P-(w+up*.09),axis=1)<.17)[0]
+        if not len(m): return Q
+        p=P[m]; D=np.stack([near(p,a,b) for _,_,a,b in seg]); D[-4:]+=.004; b_=D.argmin(0); f=np.array([q[0] for q in seg])[b_]; ok=D.min(0)<.030
+        for k in (2,3,4,5):
+            j=np.where((f==k)&ok)[0]
+            if not len(j): continue
+            q=p[j]; A=[J('finger%d-%d'%(k,i)) for i in (1,2,3)]; d=J('finger%d-3'%k,1)-A[0]; d/=np.linalg.norm(d)
+            for i in (2,1,0):      # from the tip inwards, each joint carries what lies beyond it
+                a=A[i]; s_=sm(-.009,.009,(q-a)@d); q=turn(q,a,side,-bend[k][i]*s_*(1 if np.cross(side,d)@back>0 else -1))
+            s_=sm(-.010,.012,(q-A[0])@d); q=turn(q,A[0],back,spread[k]*s_*(1 if np.cross(back,d)@side>0 else -1)); q=q-np.outer(np.maximum((q-A[0])@d,0)*(1-short[k]),d); p[j]=q
+        j=np.where((f==1)&ok)[0]
+        if len(j): q=p[j]; a=J('finger1-2'); d=J('finger1-3',1)-J('finger1-1'); d/=np.linalg.norm(d); s_=sm(-.012,.014,(q-a)@d); q=turn(q,a,back,33*s_*(1 if np.cross(back,d)@side>0 else -1)); q=q+back*(.012*s_)[:,None]; p[j]=q
+        Q[m]=p; return Q
+    move([o for o in objs if o.type in('MESH','CURVES') and not o.name.startswith(('fin_coat','cuff','cs_'))],g)
 def rider(t):
     """he and his horse, as in scene 2; he breathes, his head goes slowly from the horse to the land before him; the ears play, mane and cloth move in the air"""
     bpy.ops.wm.open_mainfile(filepath=common.TMP+'rider.blend',use_scripts=False); sc=bpy.context.scene
@@ -49,12 +70,12 @@ def rider(t):
     def tail(P):
         """the loose end of the turban: it comes out from under the rolls (it began inside the neck and stood out in spikes) and stirs in the air"""
         Q=P.reshape(80,46,3); z=Q[...,2].mean(1); y=Q[...,1].mean(1); want=np.interp(z,[1.50,1.62,1.665,1.70,1.715,1.745],[-1,.040,.053,.049,.040,.026]); Q[...,1]+=np.maximum(0,want-y)[:,None]; u=np.clip((1.66-Q[...,2])/.25,0,1); x=(Q[...,0]+.02)/.05; Q[...,0]+=u**1.3*(.012*math.sin(1.7*t+.5)+.006*np.sin(3.9*t+4*u))-.006*u; Q[...,1]+=u**.8*(.013+.006*np.sin(2.9*t+3*u+1.4*x)); return Q.reshape(-1,3)
-    move([o for o in man if o.name=='necktail'],tail); move(man,f)
+    relax(man,json.loads(sc['bones'])); move([o for o in man if o.name=='necktail'],tail); move(man,f)
     with bpy.data.libraries.load(common.TMP+'horse.blend') as (a,b): b.collections=['horse']
     hc=b.collections[0]; sc.collection.children.link(hc); W=Matrix.Translation(stand.HORSE['at'])@Matrix.Rotation(math.radians(stand.HORSE['yaw']),4,'Z'); bpy.context.view_layer.update(); H=stand.horse; fl=lambda t0: ease((t-t0)/.12)*(1-ease((t-t0-.22)/.35))
     for o in hc.objects:
         X=Matrix.Identity(4)
-        if o.name.startswith('ear'): sg=(1 if o.name.split('.')[0] in ('ear1','earfur0') else -1); r=.55*(fl(10.9) if sg<0 else fl(11.15)+fl(12.9)); b0=Vector(H.hp(.012,.052,sg*.030)); u=Vector(H.F*.55-H.U*.83).normalized(); X=Matrix.Translation(b0)@Matrix.Rotation(math.radians(-14*r),4,'X')@Matrix.Rotation(math.radians(sg*62*r),4,u)@Matrix.Translation(-b0)
+        if o.name.startswith('ear'): sg=(1 if o.name.split('.')[0] in ('ear1','earfur0') else -1); r=.55*(fl(10.9) if sg<0 else fl(11.15)+fl(12.9)); b0=Vector(H.hp(.012,.052,sg*.030)); u=Vector(H.F*.55-H.U*.83).normalized(); X=Matrix.Translation(b0)@Matrix.Rotation(math.radians(-14*r),4,'X')@Matrix.Rotation(math.radians(sg*62*r),4,u)@Matrix.Rotation(math.radians(sg*(13. if sg>0 else 10.)),4,'Y')@Matrix.Rotation(math.radians(24. if sg>0 else -9.),4,u)@Matrix.Rotation(math.radians(-6. if sg>0 else 4.),4,'X')@Matrix.Scale(.735,4)@Matrix.Translation(-b0)      # shorter than they were made, apart, each turned a little by itself
         o.matrix_world=W@X@o.matrix_world
     bpy.context.view_layer.update(); mane=[o for o in hc.objects if o.name.split('.')[0] in ('mane','forelock')]; k=22
     def blow(P):

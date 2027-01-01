@@ -34,13 +34,23 @@ def calm(OA):
             B=m.march(t,s.x,s.y,s.v,s.T_,carry=c); C=B['chest']; sw=math.sin(2*math.pi*t/s.T_+q[1]); up=V3(*{'shoulder':(-.42,.10,1),'upright':(.03,0,1),'slant':(.30,-.06,1)}[s.how])+[s.lean[0]+.03*sw,s.lean[1]+.02*sw,0]; pl={'spear':m.grip(B,-1,up)}
             if s.sh: h=(B['lowL']@np.append(V3(.0,.46,1.02)*z,1))[:3]; Q=np.eye(4); Q[:3,:3]=C[:3,:3]; Q[:3,3]=h+C[:3,:3]@V3(.03,.07,0); pl['shield']=Q@rot('x',-80)@rot('y',14)
             pl['sword']=B['pelvis']@move(V3(.02,.175,1.0)*z)@rot('y',-18+8*sw); return B,pl
-    return Man
+    def dress(f,i):
+        """without the plate over the chest (from behind it is a square board); instead a waistcoat with soft edges on some, a leather strap across the back on others"""
+        P=f.m.parts; j=[k for k,p in enumerate(P) if p[0]!='coat']; sk=f.m.skins; f.m.parts=[P[k] for k in j]; f.m.skins=[sk[k] for k in j]; r=np.random.default_rng(900+i); sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((x-a)/(b-a),0,1))
+        for k,p in enumerate(f.m.parts):
+            if p[0] not in ('tunic','coat_'): continue
+            V,c=p[1],np.array(p[5],float); z=V[:,2]; y=V[:,1]
+            if i%3==0: m=(sm(1.07,1.10,z)*sm(.205,.180,np.abs(y)-.05*np.clip((1.33-z)/.25,0,1)))[:,None]; q=np.array([(.16,.045,.030),(.055,.075,.13),(.20,.12,.045),(.075,.085,.045)][int(r.integers(0,4))]); c=c*(1-m)+q*m*(c.mean(1,keepdims=True)/c.mean())
+            if i%5 in (1,3): d=np.abs((y*.80+(z-1.26)*.60)*(1 if i%2 else -1) if i%2 else (-y*.80+(z-1.26)*.60)); m=(sm(.030,.018,d)*(z>1.06))[:,None]; c=c*(1-m)+np.array((.055,.028,.016))*m
+            f.m.parts[k]=(*p[:5],c,*p[6:])
+        return f
+    Man.dress=staticmethod(dress); return Man
 def foot():
     import opening_army as OA; Man=calm(OA)
     for i in range(12):
-        f=Man(140+i,0,0,.02,cell=.022); f.how=('upright','upright','slant','upright')[i%4]; Vs,F,C,G=gather(f.static(),[f.at(3)],.016); V=Vs[0]; V[:,:2]-=np.median(V[:,:2],0); keep('foot%d'%i,[V],F,C,G)
+        f=Man.dress(Man(140+i,0,0,.02,cell=.020),i); f.how=('upright','upright','slant','upright')[i%4]; Vs,F,C,G=gather(f.static(),[f.at(3)],.016); V=Vs[0]; V[:,:2]-=np.median(V[:,:2],0); keep('foot%d'%i,[V],F,C,G)
     for i in range(7):
-        f=Man(180+i,0,0,1.28,cell=.026); f.T_=1.; f.how=('upright','shoulder','slant')[i%3]; at=[]
+        f=Man.dress(Man(180+i,0,0,1.28,cell=.024),i+1); f.T_=1.; f.how=('upright','shoulder','slant')[i%3]; at=[]
         for k in range(24): at.append([np.asarray(v)-[1.28*k/24,0,0] for v in f.at(k)])
         keep('walk%d'%i,*gather(f.static(),at,.020))
 def horsemen(which=range(6)):
