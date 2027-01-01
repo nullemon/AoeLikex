@@ -2,6 +2,13 @@
 
 `assets/film/intro.mp4` is untouched. Look at the pictures in this folder first.
 
+## GATE READY TO SHARE: pictures 0 to 203
+- **Time:** 3.5 to 6 minutes for one picture (1920 x 1080, 32 samples, 3 processor threads, no graphics card), and about 2 minutes to build the scene for each start.
+- **Memory:** 10 to 13 GB. Use a machine with 16 GB and run nothing else big beside it.
+- **One command:** `bash tools/film/citygate/run.sh <first> <last> <folder>`, then `bash tools/film/citygate/part.sh <first> <last> <folder>`. All about it: `tools/film/citygate/HOW.md`.
+- **Sharing out:** this thread draws from 0 upwards. Others take parts of 12 from 203 downwards: 192-203, 180-191, 168-179 and so on. Look at every picture, then push only `docs/film/intro-mend/parts/gate_<first>-<last>.mp4`.
+- **Not proved yet:** that a second machine gives the very same picture. So far it ran only from a fresh copy of the repository on this machine. Please send the first part before drawing many.
+
 ## 1. The gate (about 1.3 to 8.5 s)
 - **Look at:** `gate-2.45s.jpg`, `gate-4.5s.jpg` (old beside new), `gate-*-new.jpg` (new alone).
 - **New in them:** street of large hand-cut slabs with gutter and kerb, grass and weeds, trees, large clouds as true volumes under a blue sky, soft light. Nothing is burnt out; no line.
@@ -10,7 +17,7 @@
 - **Since these stills:** higher clouds, a green strip along both kerbs, smaller near trees at 4.5 s. New stills follow.
 - **Fire:** the two bowls now hold a burning volume, yellow to orange. It held in my check pictures (960 wide).
 - **Small moving test:** all 204 pictures at 480 wide, with an earlier sky: no popping and no flicker that I could see. The climb at the end was too grey; sky and light were changed after that, and checked only in single pictures.
-- **Being settled now:** the sky, so that the great cloud stands in the opening at 2.45 s. Not released for sharing yet.
+- **The sky is settled:** `gate-sky-2.45s-check.jpg`, `gate-sky-4.5s-check.jpg`, `gate-sky-7.9s-check.jpg` (960 wide, few samples). The great cloud stands in the opening, blue is left above the palace.
 - **Time:** one picture of 1920 x 1080 with 32 samples took 3.5 and 6 minutes on 3 processor threads here, and the scene needs about 2 minutes to build. The whole flight is about 204 pictures (to the end of the melt into the elephant), so about 12 to 20 hours here. Any part can be drawn with one command, see `tools/film/citygate/HOW.md`.
 - **Scripts:** `tools/film/citygate/`.
 
@@ -25,6 +32,6 @@
 - **Small flags behind the elephant:** joined properly on upright poles. Left as they are.
 
 ## Still to come
-1. The last check of the sky, then the gate pictures at full size in parts of 12.
+1. The gate pictures at full size in parts of 12.
 2. The storm flag in its steady wind, with new clip and trailer part.
 3. The whole film `intro-new.mp4` with the picture by picture comparison.
