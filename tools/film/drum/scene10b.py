@@ -1,4 +1,4 @@
-"""Scene 10 of "The Drum", second making: rider, pose, shield bearers, broken stones and camera of scene10.py (unchanged, the library below); new are the flag, the far wall, the land, the host and the air, all of scene 11.
+"""Scene 10 of "The Drum", second making: rider, pose, shield bearers, broken stones and camera of scene10.py (unchanged, the library below); new are the far wall, the land, the host and the air of scene 11, and the flag of the game's intro (sunflag.py).
     python scene10b.py first last width samples folder [step]        pictures 984..1055 (film 996..1031, then the cut to scene 11), file number = picture + 1000
 Once before: scene10.py cast, scene9.py cast A2 A3, host.py (HOW-10.md). PYTHONHASHSEED=0. The great fort stands behind this camera: scene 11 looks the other way."""
 import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,_h)
@@ -10,40 +10,13 @@ sys.path.insert(0,os.path.join(_h,'scene45')); import land45 as L, field, ground
 import scene11 as E
 LOW=-11.; AIR=dict(far=3600.,mist=.0030,high=5.,foot=LOW+.4,low=(.98,.72,.46),mid=(.42,.48,.60),top=(.045,.11,.32),glow=.9,disc=0,cloud=.8,start=14.,mistcol=(.98,.93,.88)); WAY=[(12.6,1.2),(21.,22.),(17.,58.),(30.,110.),(74.,150.)]; sm=E.sm
 ENV=lambda k,d: float(os.environ.get(k,d))
-# ---- the flag of scene 11
-K=.62      # its size here: as long as the old one against the man
-def cloth11(t):
-    """the cloth of scene 11 at the moment t (the same formula), measured from the top of its pole; before the wind comes it hangs along the pole"""
-    z=_Z.setdefault('z',np.load(os.path.join(field._r,'tools','film','startflags.npz'))['chauhan_q']); f=(t*24*.92+300)%959; i=int(f); g=f-i; q=(z[i]*(1-g)+z[i+1]*g).reshape(31,19,3)/8192.; q[...,2]+=960/8192.; q=q*1.55; u,v=np.linspace(0,1,31),np.linspace(0,1,19); U,W=np.linspace(0,1,181),np.linspace(0,1,109); Q=np.stack([RectBivariateSpline(u,v,q[...,c],s=0)(U,W) for c in range(3)],-1)
-    P=np.stack([-.045-Q[...,0],-Q[...,1],-.12+Q[...,2]],-1); top=-.16; low=top-float(np.linalg.norm(np.diff(P[0],axis=0),axis=-1).sum())*.985; M=np.stack([np.full(109,-.030),np.zeros(109),top+(low-top)*W],-1); P=P+(M-P[0])[None]*((1-sm(0,.34,U))[:,None,None])
-    k=1-sm(41.45,42.75,t)      # 1: no wind yet
-    if k>1e-3:
-        d=np.diff(P,axis=0); um=(U[1:]+U[:-1])/2; a=np.radians(74)*(1-(1-k)**1.6)*(1-np.exp(-um*7))*(1-.35*(1-k)*um); a=a+.16*k*(1-k)*4*np.sin(um*9-t*9); c,s=np.cos(a)[:,None],np.sin(a)[:,None]; x,zz=-d[...,0],d[...,2]; d=np.stack([-(x*c+zz*s),d[...,1]*(1-.35*k)+.10*k*np.abs(x)*np.sin(um*14+1.)[:,None],zz*c-x*s],-1); P=np.concatenate([P[:1],P[:1]+np.cumsum(d,0)])
-    return P
-_Z={}
-def frame(t,l=None):
-    """from the top of scene 11's pole to the top of this one: turned half round, smaller"""
-    p,u,l=S.pole(t); M=np.eye(4); M[:3,:3]=np.array(Vector(u).to_track_quat('Z','Y').to_matrix())@np.array(Matrix.Rotation(0,3,'Z')); R=np.array(Vector((0,0,1)).rotation_difference(Vector(u)).to_matrix()); M[:3,:3]=R@np.diag([-K,-K,K]); M[:3,3]=p+u*(l+.02); return M
-class Flag:
-    def __init__(s,air):
-        old=set(bpy.data.objects); E.flag(air,43.); s.kit=[]
-        for o in set(bpy.data.objects)-old:
-            n=o.name.split('.')[0]
-            if n in('pole','knob'): bpy.data.objects.remove(o)
-            elif n=='flag': s.o=o; [o.modifiers.remove(m) for m in list(o.modifiers) if False]
-            else: s.kit.append(o)
-        s.T=np.array(Matrix.Translation((-E.POLE[0],-E.POLE[1],-(E.TOPZ+E.HIGH)))); s.o.matrix_world=Matrix.Identity(4); s.W=s.o.modifiers[0]; s.W.thickness=.003
-        for n in s.o.data.materials[0].node_tree.nodes:      # here the sun stands behind it: less of it comes through, or the red turns to orange
-            if n.type=='MIX_SHADER' and not n.inputs[0].is_linked and abs(n.inputs[0].default_value-.42)<1e-3: n.inputs[0].default_value=.20
-            if n.type=='BSDF_PRINCIPLED' and n.inputs['Sheen Weight'].default_value>.3: n.inputs['Sheen Weight'].default_value=0; n.inputs['Specular IOR Level'].default_value=.05
-            if n.type=='MIX':
-                for q in n.inputs:
-                    if q.type=='RGBA' and not q.is_linked and .30<q.default_value[0]<.50 and q.default_value[1]<.04: q.default_value=tuple(c*k for c,k in zip(q.default_value,(.60,.42,.62,1)))
-    def at(s,t): M=frame(t); P=cloth11(t).reshape(-1,3); return P@M[:3,:3].T+M[:3,3]
-    def put(s,t,blur):
-        d=s.o.data; d.vertices.foreach_set('co',s.at(t).astype('f').ravel())
-        if blur: v=(s.at(t+1/96)-s.at(t-1/96))*2; a=d.attributes.get('velocity') or d.attributes.new('velocity','FLOAT_VECTOR','POINT'); a.data.foreach_set('vector',v.astype('f').ravel())
-        d.update(); import shoot; [shoot.key(o,frame(t-.25/24)@s.T,frame(t)@s.T,frame(t+.25/24)@s.T,blur) for o in s.kit]
+# ---- the flag of the game's intro, one run of cloth for this scene and scene 11
+import sunflag
+def frame(t):
+    """from the frame of the pole's top into this scene"""
+    a,u=sunflag.poles()(t); M=np.eye(4); M[:3,:3]=sunflag.turn(u)*sunflag.K10; M[:3,3]=a; return M
+class Flag(sunflag.Show):
+    def __init__(s,air): super().__init__(air,frame,(S.LEN-sunflag.DOWN)/sunflag.K10,(.0158/sunflag.K10,.0125/sunflag.K10))
 TINT=lambda r,n: E.tint(r,n)*np.array((1.34,1.20,1.06))*.94+np.array((.055,.036,.020))      # nearer to the sandstone he stands on
 # ---- the far wall: single rough stones in unequal rows, worn pointed teeth, round towers
 def farwall(air):
@@ -125,6 +98,6 @@ def world():
 S.world10b=world; S.Flag10b=Flag
 q=inspect.getsource(S.build)
 def cut(q,a,b,new): i=q.index(a); j=q.index(b,i); return q[:i]+new+q[j:]
-q=cut(q,"shoot.evening(BEAR","b_=common.light","AIR_,HOST_=world10b(); "); q=cut(q,"ruin.land(SUN,CFG,-11.)","    A=actor.Actor('rider10'","\n"); q=cut(q,"Fl=flag.Flag('flag10.npz')","; P=pole_mesh()","Fl=Flag10b(AIR_)"); q=cut(q,"    # his host on the plain, spears up","    def climb(t,blur):",""); a="        climb(t,blur); A.put(t,blur);"; assert a in q; q=q.replace(a,"        HOST_.move(t); climb(t,blur); A.put(t,blur);")
+q=cut(q,"shoot.evening(BEAR","b_=common.light","AIR_,HOST_=world10b(); "); q=cut(q,"ruin.land(SUN,CFG,-11.)","    A=actor.Actor('rider10'","\n"); q=cut(q,"Fl=flag.Flag('flag10.npz')","\n","Fl=Flag10b(AIR_); P=[]"); q=cut(q,"    # his host on the plain, spears up","    def climb(t,blur):",""); a="        climb(t,blur); A.put(t,blur);"; assert a in q; q=q.replace(a,"        HOST_.move(t); climb(t,blur); A.put(t,blur);")
 exec(q,S.__dict__); S.EXPO=ENV('EXPO',.05)
 if __name__=='__main__': import shoot; shoot.film(10)

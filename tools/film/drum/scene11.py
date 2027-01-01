@@ -192,24 +192,9 @@ def host(air,t):
         if not gone(x,TOPZ,1.2): H.put('foot%d'%r.integers(0,12),0,x,-1.3+r.uniform(-.7,.3),TOPZ,r.uniform(-50,50),r.uniform(.96,1.04))
     print('figures',n,'shapes',len(H.have)); return H
 # ---- the flag
-def aside(t,U,W):
-    """pictures 1157 to 1179: the tail that has folded over stays before the cloth and no longer sinks through it (offsets in flag11.npz, zero at both ends)"""
-    z=np.load(os.path.join(_h,'flag11.npz')); g=t*24-z['p'][0]
-    if not 0<g<len(z['p'])-1: return 0.
-    i=int(g); D=(z['d'][i]*(i+1-g)+z['d'][i+1]*(g-i))/10000.; return np.stack([RectBivariateSpline(np.linspace(0,1,D.shape[0]),np.linspace(0,1,D.shape[1]),D[...,c],kx=1,ky=1,s=0)(U,W) for c in range(3)],-1)
 def flag(air,t):
-    """a plain flag, deep red with a gold edge, no sign on it; its movement is the real cloth of tools/film/startflags.npz"""
-    z=np.load(os.path.join(field._r,'tools','film','startflags.npz'))['chauhan_q']; f=(t*24*.92+300)%959; i=int(f); g=f-i; q=(z[i]*(1-g)+z[i+1]*g).reshape(31,19,3)/8192.; q[...,2]+=960/8192.; q=q*1.55; u,v=np.linspace(0,1,31),np.linspace(0,1,19); U,W=np.linspace(0,1,181),np.linspace(0,1,109); Q=np.stack([RectBivariateSpline(u,v,q[...,c],s=0)(U,W) for c in range(3)],-1)
-    P=np.stack([POLE[0]-.045-Q[...,0],POLE[1]-Q[...,1],TOPZ+HIGH-.12+Q[...,2]],-1)
-    # fastened: the edge lies on the pole from top to bottom, and the pull runs out into the cloth
-    top,low=TOPZ+HIGH-.16,TOPZ+HIGH-.16-float(np.linalg.norm(np.diff(P[0],axis=0),axis=-1).sum())*.985; L=np.stack([np.full(109,POLE[0]-.030),np.full(109,POLE[1]),top+(low-top)*W],-1); P=P+(L-P[0])[None]*((1-sm(0,.34,U))[:,None,None]); P=P+aside(t,U,W); d=np.linalg.norm(np.diff(P,axis=0),axis=-1); a=np.r_[np.zeros((1,109)),np.cumsum(d,0)]; b=np.c_[np.zeros(181),np.cumsum(np.linalg.norm(np.diff(P,axis=1),axis=-1),1)]; edge=np.minimum(np.minimum(b,b[:,-1:]-b),a[-1:]-a)
-    N=NT(bpy.data.materials.new('flag')); uv=N.attr('uv').outputs[1]; e=N.attr('edge').outputs['Fac']; s=N.add('ShaderNodeSeparateXYZ',{0:uv}).outputs; wv=N.add('ShaderNodeTexWave',{'Vector':uv,'Scale':210.},bands_direction='X').outputs[1]; wv2=N.add('ShaderNodeTexWave',{'Vector':uv,'Scale':210.},bands_direction='Y').outputs[1]; n=N.noise(uv,3.,5,.6); band=N.math('MULTIPLY',N.math('GREATER_THAN',e,.045),N.math('LESS_THAN',e,.135)); thin=N.math('MULTIPLY',N.math('GREATER_THAN',e,.165),N.math('LESS_THAN',e,.180)); c=N.mix(N.rng(n,.3,.7),(.34,.022,.016),(.44,.034,.022)); c=N.mix(N.math('MAXIMUM',band,thin),c,(.60,.33,.075)); c=N.mix(.12,c,N.mix(1,c,wv,'MULTIPLY')); sh=N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.62,'Sheen Weight':.35,'Normal':N.bump(N.math('ADD',N.math('MULTIPLY',wv,.5),N.math('ADD',N.math('MULTIPLY',wv2,.5),N.math('MULTIPLY',n,3.))),.0012,.5)}); N.out(N.add('ShaderNodeMixShader',{0:.42,1:sh,2:N.add('ShaderNodeBsdfTranslucent',{0:N.mix(1,c,(1.5,1.3,1.1),'MULTIPLY')})})); air.veil([N.m])
-    me=field.mesh('flag',P.reshape(-1,3),field.quads(181,109),[N.m],edge=edge.ravel()); me.attributes.new('uv','FLOAT_VECTOR','POINT').data.foreach_set('vector',np.stack([a,b,0*a],-1).astype('f').ravel()); o=common.link(bpy.data.objects.new('flag',me)); s_=o.modifiers.new('s','SOLIDIFY'); s_.thickness=.004
-    # the sleeve: the cloth goes round the pole and is sewn behind it; drawn together at the ties
-    ns,nk=140,28; zz=np.linspace(top+.035,low-.035,ns); an=np.arange(nk+1)*2*np.pi/nk; ties=np.linspace(top-.05,low+.05,5); near=np.exp(-((zz[:,None]-ties[None])/.055)**2).max(1); rr=(.060-.016*near)[:,None]+.0045*np.sin(an*5+zz[:,None]*9)*(1-near)[:,None]+.003*np.sin(zz[:,None]*41+an*2); SV=np.stack([POLE[0]+rr*np.cos(an),POLE[1]+rr*np.sin(an),np.broadcast_to(zz[:,None],rr.shape)],-1); sv=field.mesh('sleeve',SV.reshape(-1,3),field.quads(ns,nk+1),[N.m],edge=np.full(ns*(nk+1),.40)); sv.attributes.new('uv','FLOAT_VECTOR','POINT').data.foreach_set('vector',np.stack([np.broadcast_to(an*.06,rr.shape),np.broadcast_to(-zz[:,None],rr.shape),0*rr],-1).astype('f').ravel()); common.link(bpy.data.objects.new('sleeve',sv))
-    import gun; w=gun.wood(); br=gun.brass('polebrass',True); ring=lambda z_,r_,k=20: np.c_[POLE[0]+r_*np.cos(np.arange(k)*2*np.pi/k),POLE[1]+r_*np.sin(np.arange(k)*2*np.pi/k),np.full(k,z_)]; gun.loft('pole',[ring(TOPZ-.3,.036),ring(TOPZ+4,.034),ring(TOPZ+HIGH,.026)],w); gun.loft('knob',[ring(TOPZ+HIGH+z_,r_) for z_,r_ in ((-.05,.030),(0,.045),(.03,.075),(.08,.095),(.14,.085),(.19,.045),(.22,.030),(.25,.045),(.30,.036),(.42,.002))],br)
-    for p in ties: gun.loft('tie',[ring(p-.032,.044),ring(p-.026,.056),ring(p-.010,.060),ring(p+.010,.060),ring(p+.026,.056),ring(p+.032,.044)],br)
-    air.veil([w,br]); 
+    """the flag of the game's intro; its cloth goes on from scene 10 without a break (sunflag.py)"""
+    import sunflag; K=sunflag.K11; M=np.diag([-K,-K,K,1.]); up=HIGH+.42-.45*K; M[:3,3]=[POLE[0],POLE[1],TOPZ+up]; s=sunflag.Show(air,lambda t: M,(up+.3)/K,(.036/K,.026/K)); s.put(t)
     # his footing: stones wedged round the pole
     r=np.random.default_rng(3); C=np.array([(POLE[0]+.34*math.cos(q_),POLE[1]+.30*math.sin(q_),TOPZ+.10) for q_ in (.4,1.6,2.9,4.1,5.4)]); 
     return C
