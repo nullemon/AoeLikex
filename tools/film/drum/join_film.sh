@@ -1,0 +1,4 @@
+# the whole film: sound = opening 0-10 s, score3 to the dip after the giant (36.917 s), then score3 from the quiet drum (film time 40.917 s) on, same beat
+cd "$1"   # folder with the scene clips and list2.txt; above it o.mp4 (opening) and score3.wav
+A='aformat=sample_rates=48000:channel_layouts=stereo'
+ffmpeg -v error -y -f concat -safe 0 -i list2.txt -i ../o.mp4 -i ../score3.wav -filter_complex "[1:a]atrim=0:10.0,$A[a];[2:a]atrim=start=3.883:end=31.01,asetpts=PTS-STARTPTS,$A,afade=t=out:st=26.94:d=0.187[b];[2:a]atrim=start=34.98,asetpts=PTS-STARTPTS,$A[c];[a][b]acrossfade=d=0.2[ab];[ab][c]acrossfade=d=0.03[abc];[abc]alimiter=limit=0.82:level=0[s]" -map 0:v -map "[s]" -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 256k -movflags +faststart -shortest ../drum6.mp4
