@@ -32,7 +32,7 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 ## Takes used in scene 9r
 Runs of subjects 09 (run) and 16 (run/jog, the two fastest: 16_45, 16_46), strides made 13 percent longer and feet lifted higher (`+`), some with left and right exchanged (`m`). The list of every man stands in `RUN` in scene9r.py; they run at 4 to 6 metres a second, each with his own takes, pace and start.
 
-## scene 9r: READY (1 January 2027, evening). Setting for every machine: 1920 wide, **32 samples**
+## scene 9r: WAIT, do not draw now (sword arms, mouths, lean and distance are being changed; commit 37dd129a is withdrawn)
 Only the run, cut back and forth between the two sides; nobody meets. Pictures 860..959, 24 a second; file number = picture + 1000.
 
 | shot | pictures | what |
