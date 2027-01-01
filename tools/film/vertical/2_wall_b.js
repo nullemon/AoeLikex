@@ -7,7 +7,7 @@ module.exports = { battle: 'raichur', seconds: 10.6, before: 2, lay: async (K) =
   const inner = g.ents.filter((e) => e.kind === 'building' && e.owner === 1 && !e.def.line && !e.def.door).map((e) => [e.type, e.tx, e.ty, e.size].join()); K.gone((e) => e.kind === 'building' && !e.def.line && !e.def.door && e.x < 200.5 && e.y > 205);
   // ---- the gun, straight before the wall
   const G = K.one('siegegun', 0, [at(X + 0.1, Y + 6.6)], 0, { look: 6 });
-  const SHOT = 1.9, HIT = 2.17; K.when(SHOT - 0.02, () => { G.way.before = G.way.end = 'attack'; g.setAnim(G, 'attack'); }); K.when(SHOT + 0.9, () => { G.way.before = G.way.end = 'idle'; });
+  const SHOT = 1.9, HIT = 2.17; K.when(SHOT - 0.25, () => { G.way.before = G.way.end = 'attack'; g.setAnim(G, 'attack'); }); K.when(SHOT + 0.9, () => { G.way.before = G.way.end = 'idle'; });
   // ---- the wall opens: from the middle outwards
   K.told = { shot: SHOT, hit: HIT };
   // ---- ours: they stand ready left, right and behind, then all of them run

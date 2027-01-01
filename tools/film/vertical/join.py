@@ -18,8 +18,8 @@ def plate(f,big,y,blur):
     if blur is None:
         s=Image.fromarray(np.uint8(al*255)).resize((W//8,H//8),Image.BILINEAR); g=np.asarray(s).astype(np.float32)/255; g=gaussian_filter(g,9)*2.1+gaussian_filter(g,26)*1.6; sh=np.asarray(Image.fromarray(np.uint8(np.clip(g,0,1)*255)).resize((W,H),Image.BICUBIC)).astype(np.float32)/255
     return a[...,:3],al,sh
-def film(out,clips,words=(),loop=.4,crf=17,sound=None,hush=()):
-    n=sum(round((b-a)*F) for _,a,b in clips); enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(F),'-i','-']+(['-i',sound,'-map','0:v','-map','1:a','-c:a','aac','-b:a','256k'] if sound else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-profile:v','high','-preset','slow','-crf',str(crf),'-maxrate','14M','-bufsize','20M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart','-t',f'{n/F:.4f}',out],stdin=subprocess.PIPE)
+def film(out,clips,words=(),loop=.4,crf=17,sound=None,rate=14):
+    n=sum(round((b-a)*F) for _,a,b in clips); enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(F),'-i','-']+(['-i',sound,'-map','0:v','-map','1:a','-c:a','aac','-b:a','256k'] if sound else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-profile:v','high','-preset','slow','-crf',str(crf),'-maxrate',f'{rate}M','-bufsize',f'{rate*1.4:.0f}M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart','-t',f'{n/F:.4f}',out],stdin=subprocess.PIPE)
     base={}; k=0; first=None
     for c in clips:
         for p in clip(*c):

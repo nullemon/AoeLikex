@@ -1,7 +1,7 @@
 """The sound of 3_ages: one great stroke for every age, exactly on the picture; the game's own piece of the ages, whose strong strokes lie 3.2 seconds apart."""
 import sys; from noise import *
-t=Track(14.4); T=3.2
-t.music('ages',15.98-.01,0,14.4,2.5,rise=.01,fall=.4)
+t=Track(14.7); T=3.2
+t.music('ages',15.98-.01,0,14.7,2.5,rise=.01,fall=.4)
 for k in range(4):
     a=k*T; t.put(thud(120+10*k,40-2*k,1.2,3.4,.6),a+.01,-5+k*1.2,duck=4); t.put(snd('ageup_%d'%(k%2+1)),max(0,a-.9) if k else 0,-14+k); 
     if k: t.put(riser(.8,300,3000),a-.8,-27+k); t.put(snd('collapse_%d'%k,1.5,.8),a+.05,-20); t.put(snd('built_%d'%(k)),a+.35,-13+k,.2)
