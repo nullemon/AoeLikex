@@ -99,7 +99,7 @@ def look_():
     LEAD=(0,4*1.7)
     def ahead(n,w,side,z): return lambda t: (lambda p: np.r_[p+w*9.+V*side,z])(_R[n].walk.path(t) if n in _R else np.zeros(2))
     grit_=lambda o,d,t: (lambda q: {x:d[x]*(1-q)+o.get(x,d[x])*q for x in d})(ease((t-T_(930))/.25))      # in shot C the leaders' teeth are shut
-    def face(c,o): return lambda t: grit_(dict(frown=2.5,slit=.36,nose=1.25,press=0.,down=.55,teeth=1.05,open=.13) if c in LEAD else {},shout(c,o,t),t)
+    def face(c,o): return lambda t: grit_(dict(frown=2.5,slit=.36,nose=1.25,press=0.,down=1.15,teeth=.45,open=.16) if c in LEAD else {},shout(c,o,t),t)
     def shout(c,o,t): z=dict(frown=1.9,slit=.24,nose=.9,press=.15,down=.5,teeth=.55+.15*math.sin(t*5+c),open=.30+.16*math.sin(t*3.1+c*2)+.25*ease((t-39.2)/.5)*o,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2)); z.update(dict(frown=2.4,open=min(.8,z['open']+.20),teeth=.35,slit=.30) if c>=4*1.7-.01 else {}); return z
     R={}
     for i,n in enumerate(RUN): mine=n[0]!='E'; R[n]=(ahead(n,U if mine else -U,(0,.3,-.3,-.6,0,-.3,-.5,.2,.4)[i],1.55),face(i*1.7,1.))
