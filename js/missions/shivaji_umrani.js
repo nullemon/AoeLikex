@@ -9,6 +9,7 @@ const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['
 const ARMY = tiles(M.Army), PASS = tiles(M.Pass), NORTH = tiles(M.North), ENEMY = tiles(M.Enemy), THROUGH = [M.Enemy, [38, 43], M.Pass, [25, 31], M.Army, M.North], ROUND = [[24, 66], [9, 62], [0, 47], [2, 34], M.North]; // through the pass, and round the western end of the ridge
 const FORCE = { easy: 0.66, standard: 0.76, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
 const EVENING = 330, DRINKS = { easy: 30, standard: 26, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
+const FEW = { easy: 15, standard: 15, hard: 7 }; // with fewer men the lake is lost. At 7 the army that got no order at all sometimes held until evening with 8 to 13 left; whoever gives orders keeps 40 and more there
 const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
 const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [200, 0, 6], [203, 2, 6], [240, -1, 10], [274, 1, 7], [277, -1, 7]]; // second, which water (-1: the one that is watched least), how many
 const VOICE = 26, HEARD = 13, NEAR = 7.5, BAD = { easy: 18, standard: 16, hard: 12 }; // seconds of breath between two calls; how far they carry; how near Hambirrao gives heart; so many of theirs on the road to Panhala lose the day
@@ -85,7 +86,7 @@ export const umrani = {
       if (far(u, w) < w.r + 2.6) { u.sips = (u.sips || 0) + dt; if (u.sips >= 4) { u.full = 1; T.drank++; u.order = null; if (T.drank === 1 || T.drank === Math.ceil(limit / 2)) { ping(g, w); say(g, T.drank === 1 ? 'Some of them have reached the water!' : 'Half of them have drunk. Drive them from the water!', true); } } else still(u); continue; }
       const t = nearest(u, us.filter((v) => far(u, v) < u.def.range + 2.2 && !v.fled)); if (t && (u.id % 3 || far(t, u) < 1.6)) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], shore(w, u)); // most fight whoever bars the way, the others press on
     }
-    if (T.drank >= limit) { T.end = 'water'; g.over = 'defeat'; return; } if (us.length < 7) { T.end = 'few'; g.over = 'defeat'; return; }
+    if (T.drank >= limit) { T.end = 'water'; g.over = 'defeat'; return; } if (us.length < FEW[g.difficulty]) { T.end = 'few'; g.over = 'defeat'; return; }
     if (g.time > EVENING) {
       T.part = 2; T.since = g.time; for (const u of foes) if (!u.host) { u.goes = undefined; u.home = 1; u.order = null; }
       const [r] = put(g, 'bijapurhorse', 1, CAMP.x - 8, CAMP.y); Object.assign(r, { fled: true, envoy: 1 }); T.tent = { x: LINE.x + 3, y: LINE.y + 1 }; say(g, 'Evening. A rider asks to speak to Prataprao Gujar.'); ping(g, r);
