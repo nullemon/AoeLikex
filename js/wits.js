@@ -8,7 +8,7 @@ import { climb } from './highground.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (all) => ({ x: all.reduce((n, u) => n + u.x, 0) / all.length, y: all.reduce((n, u) => n + u.y, 0) / all.length });
 const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, standard: 2, hard: 3 }; // so many together dare to go near a tower; seconds an army waits for its slow ones on one march; so many it sends against archers at a time
-const YIELDS = { standard: 1, hard: 2 }, CALM = 20; // so often one archer steps back in a fight; it begins anew when nobody has pressed him for so many seconds
+const YIELDS = { standard: 1, hard: 3 }, PAUSE = 5, SEES = 5, CALM = 20; // so often one archer steps back in a fight, with so many seconds between; it begins anew when nobody has pressed him for so many seconds
 const strikes = (u) => !u.def.projectile && u.def.cls !== 'elephant' && u.def.cls !== 'gun';
 const free = (u) => !u.order || u.order.t === 'amove' || u.order.t === 'wait' || u.order.auto;
 const seen = (ai, u, r) => { const g = ai.g, out = []; g.forUnitsNear(u.x, u.y, r, (v) => { if (g.foe(v.owner, ai.owner) && !v.dead && !v.fled && !v.housed && far(u, v) <= r) out.push(v); }); return out; };
@@ -44,11 +44,12 @@ function yielding(ai, men) {
   const g = ai.g, most = YIELDS[g.difficulty]; if (!most) return;
   for (const u of men) {
     if (u.def.cls !== 'archer' || !u.def.projectile || u.def.near || u.swing || u.give || u.def.speed <= 0 || !u.order || u.order.t !== 'attack' || !(u.cooldown > 0.7)) continue; // only while he draws the next arrow: no shot is lost by it
-    const foe = seen(ai, u, 3).filter((v) => strikes(v) && v.def.cls !== 'villager' && v.def.speed < u.def.speed * 1.3).sort((a, b) => far(a, u) - far(b, u))[0]; if (!foe) continue; // from riders nobody gets away on foot
+    const foe = seen(ai, u, SEES).filter((v) => strikes(v) && v.def.cls !== 'villager' && v.def.speed < u.def.speed * 1.3).sort((a, b) => far(a, u) - far(b, u))[0]; if (!foe) continue; // from riders nobody gets away on foot
     if (u.gave && g.time - u.gave.t > CALM) u.gave = null; if (u.gave && u.gave.n >= most) { u.gave.t = g.time; continue; } // enough: now he stands
+    if ((u.gave && (g.time - u.gave.t < PAUSE || u.blow < u.gave.blow + 2)) || (foe.def.cls === 'inf' && far(foe, u) < 2)) continue; // never twice in a row; and when the man on foot with his shield is close it is too late
     const away = Math.atan2(u.y - foe.y, u.x - foe.x);
     for (const k of [0, 0.6, -0.6, 1.1, -1.1]) { const x = u.x + Math.cos(away + k) * 2.4, y = u.y + Math.sin(away + k) * 2.4; if (!g.map.passableAt(x, y) || !g.map.lineClear(u.x, u.y, x, y) || seen(ai, { x, y }, 1.6).length) continue;
-      g.pathTo(u, { x, y }); if (u.path) { u.give = { x, y, till: g.time + 1.6 }; u.gave = { n: (u.gave ? u.gave.n : 0) + 1, t: g.time }; } break; }
+      g.pathTo(u, { x, y }); if (u.path) { u.give = { x, y, till: g.time + 1.6 }; u.gave = { n: (u.gave ? u.gave.n : 0) + 1, t: g.time, blow: u.blow || 0 }; } break; }
   }
 }
 function wary(ai, men, wave, towers, home) {
