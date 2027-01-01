@@ -316,8 +316,14 @@ class Baked:
     def cr(s,t): a,b,k=s._at(s.xy,t,24); return float((a*(1-k)+b*k)[2])
     def motion(s,t): a,b,k=s._at(s.root,t,24); c,d,_=s._at(s.q,t,24); P=move.Poser(s.rig); r=move.mixed((a,c),(b,d),k); P.G,P.t=s.rig.matrices(*r); return P
     def _mat(s,a,t): x,y,k=s._at(a,t,96); M=np.eye(4); R=x[:3,:3]*(1-k)+y[:3,:3]*k; U_,_,Vt=np.linalg.svd(R); M[:3,:3]=U_@Vt; M[:3,3]=x[:3,3]*(1-k)+y[:3,3]*k; return M
-    def shield_at(s,t): return s._mat(s.S,t)
-    def spear(s,t): return s._mat(s.W,t)
+    def shield_at(s,t): return s._mat(s.S,t) if s.sword else s._held(s.S,t,'wrist.L')      # (the leaders' shields must meet exactly)
+    def spear(s,t): return s._held(s.W,t,'wrist.R')
+    def _held(s,a,t,b):
+        """the wood goes with the hand, as it lay in the hand in the two nearest key frames: no finger comes off it between them"""
+        x=min(max((t-s.a)*24,0),len(s.root)-1.001); i=int(x); k=x-i; j=s.rig.i[b]
+        def H(u): P=s.motion(u); M=np.eye(4); M[:3,:3]=move.qmat(P.G[j]); M[:3,3]=P.t[j]; return M
+        if k<1e-4: return s._mat(a,t)
+        r0,r1=[np.linalg.inv(H(s.a+(i+e)/24))@s._mat(a,s.a+(i+e)/24) for e in (0,1)]; R=r0*(1-k)+r1*k; U_,_,Vt=np.linalg.svd(R[:3,:3]); R[:3,:3]=U_@Vt; return H(t)@R
     def arms(s,t): return s.motion(t),0.,s.shield_at(t),s.spear(t)
 def calm(s,L,wide=2.3):
     """necks over time: a head needs half a second to turn round, never one picture"""
