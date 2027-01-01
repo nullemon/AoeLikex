@@ -18,14 +18,15 @@ def change(p,k,A,P,stats=False):
     worked out (old light less its share of old sky), held near the light of the same thing right beside, and the new sky is put behind it."""
     uv=Q.rays(k); so,sn=np.maximum(Q.old(k,uv),0).astype(np.float32),np.maximum(Q.sky(P,uv),0).astype(np.float32); y=p[...,::-1].astype(np.float32)/255; out=y.copy(); pure=A>.985; open_=cv2.dilate((cv2.erode(pure.astype(np.uint8),np.ones((2,2),np.uint8))),np.ones((9,9),np.uint8))>0; edge=(cv2.GaussianBlur(A,(0,0),.7)>.03)&~pure&open_;          # glass and lattice without open sky beside them stay as they were
     vs=np.zeros_like(y); vs[pure]=V.fwd(so[pure],k,Q.WB)
-    r0=np.where(pure[...,None],y-vs,0); r1=cv2.GaussianBlur(r0,(0,0),.9)/(cv2.GaussianBlur(pure.astype(np.float32),(0,0),.9)[...,None]+1e-4); keep=np.clip((np.abs(r1).max(-1)*255-11)/8,0,1)[...,None]          # a lamp or a glowing window before the sky: stays as it was
-    r=r0; w=cv2.GaussianBlur(pure.astype(np.float32),(0,0),2.2)[...,None]+1e-4; r=cv2.GaussianBlur(r,(0,0),2.2)/w; m=np.abs(r).max(-1,keepdims=True)*255; r=r*np.clip((m-4)/5,0,1); q=V.fwd(sn[pure],k,Q.WB)+r[pure]; out[pure]=q*(1-keep[pure])+y[pure]*keep[pure]
+    r0=np.where(pure[...,None],y-vs,0); r1=cv2.GaussianBlur(r0,(0,0),.9)/(cv2.GaussianBlur(pure.astype(np.float32),(0,0),.9)[...,None]+1e-4); K5=np.ones((5,5),np.uint8); tol=((cv2.dilate(vs,K5)-cv2.erode(vs,K5)).max(-1)*255*(cv2.erode(pure.astype(np.uint8),K5)>0))          # at the outlines of the old clouds a shift of half a point is no smoke
+    keep=np.clip((np.abs(r1).max(-1)*255-11-tol)/8,0,1); keep=cv2.morphologyEx(keep,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))[...,None]          # a lamp or a glowing window before the sky: stays as it was
+    r=r0; w=cv2.GaussianBlur(pure.astype(np.float32),(0,0),2.2)[...,None]+1e-4; r=cv2.GaussianBlur(r,(0,0),2.2)/w; m=np.abs(r).max(-1,keepdims=True)*255; r=r*np.clip((m-4-.6*cv2.GaussianBlur(tol,(0,0),2)[...,None])/5,0,1); q=V.fwd(sn[pure],k,Q.WB)+r[pure]; out[pure]=q*(1-keep[pure])+y[pure]*keep[pure]
     # edges, in picture colours: every point lies between the colour of the thing beside it and the sky. Where it lies is read from the finished picture, the mask guides
     As=cv2.GaussianBlur(A,(0,0),.7); near=cv2.dilate(edge.astype(np.uint8),np.ones((9,9),np.uint8))>0; solid=(near&(As<=.02)).astype(np.float32); sw=cv2.GaussianBlur(solid,(0,0),1.8)[...,None]; F=(cv2.GaussianBlur(y*solid[...,None],(0,0),1.8)/np.maximum(sw,1e-5))[edge]; kn=sw[...,0][edge]>.004
     o_=V.fwd(so[edge],k,Q.WB); n_=V.fwd(sn[edge],k,Q.WB); q=y[edge]; am=As[edge]; den=((o_-F)**2).sum(1); pr=np.clip(((q-F)*(o_-F)).sum(1)/np.maximum(den,1e-6),0,1); sure=np.clip((den-.02)/.06,0,1)*kn; s=(am+np.clip(pr-am,-.5,.5)*sure)[:,None]; t_=np.clip((am-.03)/.06,0,1)[:,None]; out[edge]=q+s*(n_-o_)*t_
     if stats: print(k,'only sky',int(pure.sum()),'edge',int(edge.sum()),'edge points where picture and mask differ much:',round(float((np.abs(s[:,0]-am)>.25).mean()),3),'something before the sky:',int(((m[...,0]>6)&pure).sum()),flush=True)
     return np.clip(out[...,::-1]*255+.5,0,255).astype(np.uint8)
-def mask(k): x=cv2.imread(S+'go/mask/%04d.png'%k,-1); return 1-x[...,3].astype(np.float32)/65535
+def mask(k): x=cv2.imread(S+'go/maskf/%04d.png'%k,-1); return 1-x[...,3].astype(np.float32)/65535
 def pictures(L): 
     f='/home/user/AoeLikex/docs/film/intro-mend/gate-whole.mp4'; a,b=min(L),max(L)
     if b-a+1==len(L): yield from ((a+i,x) for i,x in enumerate(G.read(f,a,len(L))))
