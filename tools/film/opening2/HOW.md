@@ -21,3 +21,6 @@ Made beside the present one; `assets/film` and the game are not touched.
     python cut.py out.mp4 folder_with_st1_st3_st5_st6 1920
 Four processor cores, 1920 wide, one picture: shot 1 about 300 s (30 samples; up to six moments where the stick is fast), shot 3 310 s (32), shot 5 190 s (44), shot 6 230 s (36). No card was tried.
 A missing picture is replaced by its nearest neighbour, so `cut.py` can be run at any time.
+
+Draw shot 5 and shot 6 each in ONE run from first to last picture: the trees are planted a little differently at every start, a shot that is interrupted and goes on jumps at that place (seen between pictures 358 and 359). On several machines or in parts only if the trees are made equal first. Shots 1 and 3 may be interrupted.
+Measured at 1280 wide, 14 to 16 samples, four cores: shot 1 about 60 s, shot 3 80 s, shot 5 65 s, shot 6 80 s a picture.

@@ -5,7 +5,7 @@ import seat as ST; import numpy as np
 import lean
 import ride1, hero, inspect
 ride1.right = ST.right; src = inspect.getsource(ride1.main)
-for a, b in (("(13 + 1.8 * k * p(.50) + 3 * q) * f", "(22 + 2.2 * k * p(.50) + 4 * q) * f"), ("nod, turn = -17 - 1.6 * k * p(.55) - 3 * q, -7 - 9 * q", "nod, turn = -24 - 1.8 * k * p(.55) - 4 * q, -5 - 6 * q"), ("P.axis(n, X, nod * f); P.axis(n, Z, turn * f)", "P.axis(n, X, nod * f + {'neck01': 13, 'neck02': 4, 'head': -17}[n]); P.axis(n, Z, turn * f)"), ("'WIND', 5.", "'WIND', 15."), ("wd.field.noise = 1.6", "wd.field.noise = 5.")): assert a in src, a; src = src.replace(a, b)
+for a, b in (("(.475, .015, 1.715, 1)", "(*%r, 1)" % (lean.REIN,)), ("(13 + 1.8 * k * p(.50) + 3 * q) * f", "(30 + 2.4 * k * p(.50) + 4 * q) * f"), ("nod, turn = -17 - 1.6 * k * p(.55) - 3 * q, -7 - 9 * q", "nod, turn = -41 - 1.8 * k * p(.55) - 4 * q, -5 - 6 * q"), ("P.axis(n, X, nod * f); P.axis(n, Z, turn * f)", "P.axis(n, X, nod * f + {'neck01': 13, 'neck02': 4, 'head': -17}[n]); P.axis(n, Z, turn * f)"), ("'WIND', 5.", "'WIND', 15."), ("wd.field.noise = 1.6", "wd.field.noise = 5.")): assert a in src, a; src = src.replace(a, b)
 hero.LOOK['ride5'] = {'eyebrows-left-down': .9, 'eyebrows-right-down': .9, 'nose-compression': .9, 'nose-left-dilatation': .8, 'nose-right-dilatation': .8, 'eye-left-slit': .45, 'eye-right-slit': .42, 'mouth-open': .30, 'mouth-upward-retraction': .55, 'mouth-depression': .8, 'mouth-depression-retraction': .5, 'mouth-eversion': .4, 'nose-left-elevation': .5, 'nose-right-elevation': .5, 'neck-platysma': .7}      # he shouts
 def brows(k=float(os.environ.get('BROW', .75))):
     """the inner ends of his brows pulled down and together, the outer ends up, the lids under them pressed: no ready target does it"""
