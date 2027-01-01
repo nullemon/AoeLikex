@@ -64,7 +64,7 @@ class Scene:
         """the goad for the driver's fist; the skirt of his coat is cut short, he sits on it"""
         import bmesh, gun, common; bpy = s.bpy; global HOOK; HOOK = ((-.13, -.36, 1.20), (-.12, -.30, 1)); ir, wo = gun.iron('goad', .3, (.22, .21, .20)), common.plain('goadwood', (.10, .045, .02), .5); s.goad = [gun.tube('shaft4', [(0, 0, -.20), (0, 0, .30)], [.0125, .0115], wo, 16), gun.tube('point4', [(0, 0, .29), (0, 0, .32), (0, 0, .36), (0, 0, .44)], [.0135, .0135, .012, .0008], ir, 16), gun.tube('hook4', [(0, 0, .335), (.025, 0, .350), (.055, 0, .345), (.072, 0, .318), (.070, 0, .285)], [.0075, .0075, .0068, .005, .0008], ir, 12)]
     def to(s, pic):
-        k = pic - K0; t = pic / 24; s.gr.go(t); C.ahead([s.e.crew] + [T for T, _ in s.kinds], k); s.e.to(k); [T.to(k) for T, _ in s.kinds]; P = move((-.10, -.06, .150)) @ rot('z', float(os.environ.get('FACING', 114)))
+        k = pic - K0; t = pic / 24; s.gr.go(t); C.ahead([s.e.crew] + [T for T, _ in s.kinds], k); s.e.to(k); [T.to(k) for T, _ in s.kinds]; P = move((float(os.environ.get('STEP', -.10)), -.06, .150)) @ rot('z', float(os.environ.get('FACING', 114)))
         if s.man: s.man.to(pic, [s.seat.M[k + i] @ P for i in (0, 1)])
         if s.man:
             Q = [s.b.rec[k + i]['B'][s.b.J.index('neck')] @ move((1.10, 0, 2.69 - .90)) @ rot('z', 90) @ move((0, .02, 0)) for i in (0, 1)]; s.drv.to(pic, Q); g, d = np.array(HOOK[0]), np.array(HOOK[1]); d = d / np.linalg.norm(d); x = np.cross((1., 0, 0), d); x /= np.linalg.norm(x); G = np.eye(4); G[:3, 0], G[:3, 1], G[:3, 2], G[:3, 3] = x, np.cross(d, x), d, g; [OF.rail(o, [q @ G for q in Q]) for o in s.goad]
