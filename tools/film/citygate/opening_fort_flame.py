@@ -12,7 +12,7 @@ class Flame:
         s.place, s.seed, s.k, s.ob = place, seed, k, None; g = np.random.RandomState(600 + seed); s.G = g.normal(size=(4096, 3)); s.K = g.normal(size=(10, 3)); s.K *= (2 * math.pi / np.repeat((.42, .21, .10), (3, 4, 3)) / np.linalg.norm(s.K, axis=1))[:, None]; s.A = np.cross(s.K, g.normal(size=(10, 3))); s.A *= (np.repeat((.5, .42, .30), (3, 4, 3)) / np.linalg.norm(s.A, axis=1))[:, None]; s.ph = g.uniform(0, 6.28, 10)
         l = bpy.data.lights.new('fire', 'POINT'); l.energy = 100; l.color = (1., .50, .19); l.shadow_soft_size = .07 * k; s.l = bpy.data.objects.new('fire', l); bpy.context.scene.collection.objects.link(s.l)
         if 'flame' not in bpy.data.materials:
-            n = Mat('flame'); a = n.node('Attribute', attribute_name='density', out=2); e = n.node('Emission', n.mix(n.map(a, .30, 1.4), n.mix(n.map(a, .03, .35), (.80, .13, .006), (1., .30, .022)), (1., .52, .10)), n.f('MULTIPLY', n.f('POWER', n.map(a, 0, 1.6), 1.7), 150.)); n.L.new(e, n.o.inputs['Volume']); [n.L.remove(q) for q in list(n.o.inputs[0].links)]
+            n = Mat('flame'); a = n.node('Attribute', attribute_name='density', out=2); e = n.node('Emission', n.mix(n.map(a, .30, 1.4), n.mix(n.map(a, .03, .35), (.80, .13, .006), (1., .30, .022)), (1., .52, .10)), n.f('MULTIPLY', n.f('POWER', n.map(a, 0, 1.6), 1.5), float(__import__('os').environ.get('BLAZE', 14.)))); n.L.new(e, n.o.inputs['Volume']); [n.L.remove(q) for q in list(n.o.inputs[0].links)]
         s.m = bpy.data.materials['flame']
     def to(s, t, path, power=1.):
         import bpy

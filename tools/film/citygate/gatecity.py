@@ -345,7 +345,7 @@ def draw(frames):
         [setattr(o,'hide_render',True) for o in bpy.data.objects if o.type=='MESH' and o not in GATE]; s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'; c.use_denoising=False; c.max_bounces=0; c.use_adaptive_sampling=False
     b_=os.environ.get('BORDER')
     if os.environ.get('CRYPTO'): vl=s.view_layers[0]; vl.use_pass_cryptomatte_object=True; vl.pass_cryptomatte_depth=6; open(os.path.join(d,'gate.json'),'w').write(json.dumps([o.name for o in GATE]))
-    import opening_fort_flame as FL; fires_=[FL.Flame((lambda q: lambda t: V3(*q))((x, y, 1.50)), i, 2.1) for i, (x, y) in enumerate(G6.FIRE)]; tmp_=tempfile.mkdtemp(); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.split('.')[0]=='flames']
+    import opening_fort_flame as FL; fires_=[FL.Flame((lambda q: lambda t: V3(*q))((x, y, 1.52)), i, 3.6) for i, (x, y) in enumerate(G6.FIRE)]; tmp_=tempfile.mkdtemp(); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.split('.')[0]=='flames']
     for f,V_ in [(f,V_) for f in frames for V_ in VAR]:
         t=f/FPS; on=ease(t,1.15,1.35)*(1-ease(t,2.9,3.65)); HZ.default_value=V_.get('haze',1.)*(1-ease(t,2.9,3.75)); airv.default_value=AIR*ease(t,2.9,3.75); aa,ee=R(V_.get('az',12.)),R(V_.get('el',17.)); l3.angle=R(V_.get('soft',1.6)); l3.energy=V_.get('morn',6.)*on; om.matrix_world=Matrix(look((60*math.cos(aa),60*math.sin(aa),60*math.tan(ee)),(0,0,0)).tolist()); SL=V_.get('slant',1.)
         if b_=='auto':
