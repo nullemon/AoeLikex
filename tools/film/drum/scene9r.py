@@ -54,19 +54,19 @@ def men_():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
         kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)] if mine else [(t0,11+3*k),(T_(924),11+3*k),(T_(938),5+3*k),(t1,5+3*k)])
         if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(T_(900),-.37,-.15,1.25),(T_(912),-.33,.32,1.52),(T_(938),-.33,.33,1.55),(c1,-.33,.33,1.58),(t1,-.33,.34,1.59)],wood=[(t0,-.14,-.42,1),(T_(900),-.14,-.34,1),(T_(912),-.49,.44,1),(c1,-.49,.45,1),(t1,-.49,.46,1)])
-        elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(T_(937),.20,-.38,1.14),(c1,.16,-.42,1.22),(t1,.16,-.42,1.24)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.29,-.24,1.40),(T_(905),-.28,-.22,1.47),(T_(925),-.28,-.21,1.48),(T_(937),-.33,.26,1.55),(c1,-.32,.31,1.60),(t1,-.32,.32,1.61)],wood=[(t0,-.08,.12,1),(T_(905),-.06,.35,1),(T_(925),-.06,.36,1),(T_(937),-.44,.34,1),(t1,-.48,.36,1)])
+        elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(T_(935),.11,-.31,1.22),(c1,.11,-.31,1.24),(t1,.11,-.31,1.24)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(T_(935),.05,-1,.20),(t1,.05,-1,.20)],sword=True,hand=[(t0,-.29,-.24,1.40),(T_(905),-.28,-.22,1.47),(T_(925),-.28,-.21,1.48),(T_(937),-.33,.26,1.55),(c1,-.32,.31,1.60),(t1,-.32,.32,1.61)],wood=[(t0,-.08,.12,1),(T_(905),-.06,.35,1),(T_(925),-.06,.36,1),(T_(937),-.44,.34,1),(t1,-.48,.36,1)])
         else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,2.1+.4*k),(t1,.02,-1,2.1+.4*k)],elbow=(-.50,.90,-.45))
         if n=='E2': kw.update(hand=[(t0,-.46,-.20,1.20),(T_(926),-.46,-.20,1.20),(T_(940),-.31,-.20,1.23),(t1,-.31,-.20,1.23)],wood=[(t0,-.26,-.9,.55),(T_(926),-.26,-.9,.55),(T_(940),0.,-1,1.),(T_(950),.02,-1,2.2),(t1,.02,-1,2.2)])      # his own spear leaves his face free
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
     for q in _R.values(): q.natural=True
-    _R['rider9'].seed=[(T_(895),26,-8),(T_(910),63,-203)]; _R['E1'].seed=[(T_(925),82,4),(T_(934),72,-185)]      # the fist closes from the other side when the sword is raised; nobody sees him change
+    _R['rider9'].seed=[(T_(895),26,-8),(T_(910),63,-203)]; _R['E1'].seedL=(94.,20.); _R['A2'].seedL=(82.,20.); _R['E1'].seed=[(T_(925),82,4),(T_(934),72,-185)]      # the fist closes from the other side when the sword is raised; nobody sees him change
     return _R
 _R={}; _K={}
 def blow(s,w):
     """the leader's shield is led to the place of the blow; there it stops dead, the body comes on a hand's breadth, shoulders and head forward"""
     s.warp=lambda t: t if t<TC else TC+(t-TC)*.24
-    h=np.r_[s.walk.path(TC),0]; mine=w is U; left=V if mine else -V; spot=h+np.r_[w*(.505 if mine else .475)+left*(.07 if mine else .16),0]+[0,0,1.19 if mine else 1.14]; nz=np.r_[w*1.+V*(.10 if mine else .04),.06 if mine else .15]; nz/=np.linalg.norm(nz)
+    h=np.r_[s.walk.path(TC),0]; mine=w is U; left=V if mine else -V; spot=h+np.r_[w*(.505 if mine else .475)+left*(.07 if mine else .16),0]+[0,0,1.19 if mine else 1.16]; nz=np.r_[w*1.+V*(.10 if mine else .04),.06 if mine else .24]; nz/=np.linalg.norm(nz)
     def meet(t,c,n):
         k=ease((t-TC+.20)/.20); at_=spot if t>=TC else spot+np.r_[s.walk.path(t),0]-h; m=n*(1-k)+nz*k; return c*(1-k)+at_*k,m/np.linalg.norm(m)
     s.meet=meet; f=s.ti; s.ti=lambda t: f(t)+(0. if mine else -11.*ease((t-TC+.55)/.5))+6.*ease((t-TC)/.075); Y=[]
@@ -173,6 +173,11 @@ def grey(d,first=860,last=959,step=1):
             q=L[n]; u=run(t)-lag; P=q.motion(u); r=q.rig; o.data.vertices.foreach_set('co',(r.skin(r.v[:13380],P.G,P.t,r.idx[:13380],r.w[:13380])+off).astype('f').ravel()); o.data.update(); E=np.eye(4); E[:3,3]=off; sh.matrix_world=Matrix((E@q.shield_at(u)).tolist()); hi,lo=(.80,-.06) if q.sword else (1.67,-1.08); K=np.eye(4); K[2,2]=hi-lo; K[2,3]=(hi+lo)/2; we.matrix_world=Matrix((E@q.spear(u)@K).tolist())
             bone=lambda b,p,Sc=(1,1,1): (lambda R: [R.__setitem__((slice(0,3),slice(0,3)),move.qmat(P.G[r.i[b]])@np.diag(Sc)),R.__setitem__((slice(0,3),3),move.qmat(P.G[r.i[b]])@np.array(p)+P.t[r.i[b]]+off),R][-1])(np.eye(4)); H=r.H; z=H[0][2]; k.matrix_world=Matrix(bone('root',(0,0,z-.16)).tolist()); tu.matrix_world=Matrix(bone('head',r.eye*[0,0,1]+[0,-.035,.10],(.125,.145,.095)).tolist()); to.matrix_world=Matrix(bone('spine03',(0,.005,z+.27),(.185,.135,.50)).tolist())
         a,b,l=camera(t); common.shot('g.png',tuple(a),tuple(b),l,(640,360),spp=5); os.replace(common.TMP+'g.png',os.path.join(d,'%04d.png'%(f+1000)))
+def merge(names):
+    """these men anew into the file, the others stay"""
+    z=dict(np.load(FILE))
+    for n in names: f=FILE+'.%s.npz'%n; q=np.load(f); z.update({k:q[k] for k in q.files if k!='t0'}); z[n+'_t0']=q['t0']; q.close(); os.remove(f)
+    np.savez_compressed(FILE,**z); print('written',FILE)
 def bake(names=()):
     """key frames of our own men; ours from picture 846 on, theirs from 880. Three men at a time in processes of their own (their arms are searched for: one to two minutes a man)"""
     if names:
@@ -319,6 +324,7 @@ if __name__=='__main__':
     k=sys.argv[1]
     if k=='report': report()
     elif k=='near': near()
+    elif k=='merge': merge(sys.argv[2:])
     elif k=='grey': grey(sys.argv[2],*(int(x) for x in sys.argv[3:]))
     elif k=='cast':      # the files are called act_r_<name>, so they cannot be mixed up with those of scene 9 and 9m
         import cast; cast.BRIDGE=('r_rider9',)

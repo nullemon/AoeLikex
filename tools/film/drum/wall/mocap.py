@@ -205,7 +205,7 @@ class Fighter(soldier.Soldier):
         else:
             g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); pm,eb=turned(qz(yaw),s.palm),turned(qz(yaw),s.elb); e_=s.easy(t,'R') if s.natural else (0.,0.); pm,eb=(about(pm-d*(pm@d),d,e_[1]),about(eb,g-np.array(P.head('upperarm01.R')),e_[0])) if s.natural else (pm,eb); m2=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb)); g,d,m2=s.slack(P,g,d,pm,eb,m2) if s.natural else (g,d,m2); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
         s.miss.append((m1,m2)); return P,yaw,M,W
-    natural=False; _try=None; held=None; seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
+    natural=False; _try=None; held=None; seedL=(62.,20.); seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
     def easy(s,t,S):
         """(turn of the elbow about the line shoulder to hand, turn of the fist about the wood), in degrees: so chosen that the forearm is turned little and the wrist nearly straight; one calm curve over time"""
         if s._try is not None and S in s._try: return s._try[S]
@@ -219,7 +219,7 @@ class Fighter(soldier.Soldier):
                 a,b=armcheck.angles(P,S); e=np.array(P.head('lowerarm01.'+S)); h=np.array(P.head('upperarm01.'+S)); q=np.array(P.head('spine02'))[:2]; near=max(0,.235-np.linalg.norm(e[:2]-q)) if e[2]<h[2]+.05 else 0.; up=max(0.,e[2]-h[2]-.06)+(2.5*max(0.,e[2]-h[2]+.145) if S=='L' else 0.)
                 return (a/62)**2+(max(0,abs(a)-62)/12)**2+(b/24)**2+(max(0,b-26)/6)**2+900*near**2+(up/.10)**2+40*m+(0 if free else 0 if last is None else .25*(((x[0]-last[0])/22)**2+((x[1]-last[1])/22)**2))
             from scipy.optimize import minimize
-            if S=='L': sd0=(62.,20.)
+            if S=='L': sd0=s.seedL
             elif s.seed is None: q=T[np.linspace(2,len(T)-3,6).astype(int)]; sd0=min([(a,b) for a in np.linspace(-90,90,7) for b in np.arange(-180,180,30.)],key=lambda x:sum(min(cost(x,t,True),25.) for t in q)); q=T[np.linspace(2,len(T)-3,9).astype(int)]; r=minimize(lambda x:sum(cost(x,t,True) for t in q),sd0,method='Nelder-Mead',options=dict(maxfev=40,initial_simplex=[sd0,(sd0[0]+14,sd0[1]),(sd0[0],sd0[1]+14)])); sd0=tuple(r.x)      # one steady way to hold it, good for the whole run
             for t in T:
                 G=[(a,b) for a in np.linspace(*span[0],7) for b in np.linspace(*span[1],5 if S=='L' else 13)[:None if S=='L' else -1]] if last is None else [last]
@@ -233,7 +233,7 @@ class Fighter(soldier.Soldier):
         import armcheck
         for _ in range(3):
             a,b=armcheck.angles(P,'R')
-            if b<=27.5: break
+            if b<=26.5: break
             w=np.array(P.head('wrist.R')); h=(np.array(P.head('finger3-1.R'))+np.array(P.head('finger4-1.R')))/2-w; f=w-np.array(P.head('lowerarm01.R')); u=np.cross(h,f); k=min(b-26.,9.); d=about(d,u,k); pm=about(pm,u,k); m=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb))
         return g,d,m
     def aside(s,C,c,nz,t):
