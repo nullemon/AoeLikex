@@ -9,7 +9,7 @@ import os,sys,json,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly,fftconvolve
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../../..'); FS=48000; END=63.; N=int(END*FS); R=11.8; rng=np.random.default_rng(11)
 # What is seen, read off the finished films picture by picture (the game calls a wall fallen when it only begins to crack): seconds within the shot. Look again when a shot is filmed anew.
-SEEN=dict(gate_cracks=1.633,gate_falls=2.25,ship=1.183,hull=1.600,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.93,6.28),hall_more=(6.68,6.95))      # the hall: eave and pillars of the near corner, the corner kiosk, the marble storey strikes; then the far walls
+SEEN=dict(gate_cracks=1.55,gate_arch=2.28,gate_falls=2.80,ship=1.183,hull=1.600,pole=2.20,tent=2.90,gun1=1.483,gun2=1.683,wall_cracks=(2.02,2.13,2.21,2.30,2.39,2.45),wall=2.65,wall_more=(2.76,2.86,2.98),hall=(5.60,5.93,6.28),hall_more=(6.68,6.95))      # the hall: eave and pillars of the near corner, the corner kiosk, the marble storey strikes; then the far walls
 SHOT={1:R,2:18.3,3:22.3,4:27.8,6:31.8,5:37.3,7:41.3,8:47.3}      # where the first picture of a shot stands in the film (cut.py); shot 1 begins behind the tearing cloth
 CARD={1:16.8,2:26.3,3:35.8,4:45.8}; NAME=54.8
 def look(film,shots):                              # does the sound fit this film? Says what does not, and goes on
@@ -220,7 +220,8 @@ lay(DET,unit(bp(nz(.5),300,2600)*np.exp(-T_(.5)*8)),62.05,.10)
 # the shots: what the game says
 q_=ev(1,'snd:elephant_trumpet'); q_=SHOT[1]+(q_[0][0] if q_ and q_[0][0]>1 else 1.38); blow('he trumpets',q_,two(rd('elephant_trumpet_2',.96)),.95,-.1,'the hole in the cloth is open, he stands there')
 AGE=SHOT[2]+.35; blow('the new age',AGE,mix((drum(.8,1.),0,.7),(bell(784,2.6),0,.5),*[(bell(784*2**(k/5),1.6),.09*k,.26) for k in range(1,9)],(anklet(1.6,120),.1,.25)),1.05,-.05,'the light runs outward from the hall')
-c=[e for e in ev(3,'snd:ram')][0][0]; blow('the ram strikes',SHOT[3]+c,ram(),1.02,.15,'the head meets the gate'); blow('the gate cracks',SHOT[3]+SEEN['gate_cracks'],mix((snapstone(),0,1.),(stones(.8,60),.02,.6),(warm(drop(210,95,.4,9,18),1.8),0,.8)),1.6,.2,'the tower beside the gate breaks'); blow('the gate falls',SHOT[3]+SEEN['gate_falls'],fall(1.0,1.),1.15,.2,'the gate bursts')
+c=[e for e in ev(3,'snd:ram')][0][0]; blow('the ram strikes',SHOT[3]+c,ram(),1.02,.15,'the head meets the gate'); blow('the gate cracks',SHOT[3]+SEEN['gate_cracks'],mix((snapstone(),0,1.),(crack(.07,500,6000),.01,.7),(stones(.8,60),.02,.6),(warm(drop(210,95,.4,9,18),1.8),0,.8)),1.6,.2,'the door bursts inward, cracks run through the stones')
+lay(FX,stones(1.3,90),SHOT[3]+1.74,.30,.18); blow('the arch falls',SHOT[3]+SEEN['gate_arch'],fall(.7,.8),.72,.18,'the mass of the arch meets the ground'); blow('the gate falls',SHOT[3]+SEEN['gate_falls'],fall(1.1,1.),1.22,.25,'the nearer tower has broken over and lands')
 lead=[e for e in EV[4]['events'] if e[1]=='kill:spearman']
 for k,e in enumerate(lead[:8]): blow(f'horse against man {k+1}',SHOT[4]+e[0],mix((drum(.55),0,.7),(warm(drop(170,72,.4,10,24),1.9),0,.85),(unit(bp(nz(.16),260,1900)*np.exp(-T_(.16)*30)),0,.6),(rd(f'shield_{k%3+1}'),.0,.5),(rd(f'horsefall_{k%3+1}'),.05,.35)),.95 if k else 1.25,float((e[2]-.5)*1.2),'a man is thrown down')
 blow('ship rams ship',SHOT[6]+SEEN['ship'],shipram(),1.14,.25,'the bow strikes her side, first spray'); blow('she breaks in two',SHOT[6]+SEEN['hull'],shipbreak(),1.15,.3,'second burst, wood flies, the mast goes')
