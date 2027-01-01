@@ -4,7 +4,7 @@ The daylight sister of scene 1 B (scene1side.py): the camera lies at the rim of 
 both sticks fall on the one skin, the right a hair before the left; the sand on the skin leaps into the light. Behind the rim, out of focus: tall grass, spears, the front row as soft shapes."""
 import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[_h,os.path.join(_h,'..','..','men','scripts')]
 import bpy, math, copy, numpy as np
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 import common, men, d_pose, drummer
 import day, grip, strong, ranks, swing, greatdrum, meadow
 from skin import NT
@@ -23,6 +23,15 @@ def left(t):
     """the near stick hangs lower than the far one: both heads stay in the picture, one behind the other"""
     o,ph=_L(t); w=ease((t-2.85)/.35)*(1-ease((t-4.0)/.01)) if t<4.05 else 0.; q=max(0.,ph+17)/69; return o*np.array([1,1,1-.34*w]),ph-20*w*min(1.,q)
 swing.left=left
+_A=swing.arm; _G=dict(grip._load()); _B=dict(np.load(os.environ.get('SLANT') or os.path.join(_h,'grip7.npz'))); _U=[0.]
+grip._load=lambda: {k:(1-_U[0])*_G[k]+_U[0]*_B[k] for k in _G if k in _B}
+def arm(t,S):
+    """at the blow the wrist was bent like a goose's neck. From 716 to 729 the stick lies slanting across the palm (grip7.npz, made with grip.py and thumb_solve.py), the fist rolls a little round it and the elbow moves, until forearm and back of the hand are nearly one line. The stick's way is the same"""
+    c=_A(t,S); f=(t-swing.H2)*24; w=ease((f+5.)/4.5)*(1-ease((f-1.)/9.)); _U[0]=w
+    if w>0:
+        s=1 if S=='L' else -1; d=c['dir'].normalized(); p=Vector(c['palm']); p.rotate(Quaternion(d,math.radians(-s*ROLL*w))); b=Vector((s*.2,-.05,1.42)); e=(Vector(c['elbow'])-b).normalized(); g=Vector((s*math.sin(math.radians(OUT)),BACK,-math.cos(math.radians(OUT)))).normalized(); c['palm'],c['elbow']=p,b+10*e.lerp(g,w)
+    return c
+ROLL,OUT,BACK=(float(os.environ.get(k,d)) for k,d in (('FIST',20),('ELBOW',45),('ELBACK',.1))); swing.arm=arm
 def mix(t,K): a=np.array(K,float); from scipy.interpolate import PchipInterpolator as PI; return PI(a[:,0],a[:,1:],axis=0)(min(a[-1,0],max(a[0,0],t)))
 def camera(t):
     """at the rim, a hand above the skin: place, way it looks (degrees: 90 = away from us behind him, 180 = to his right), up or down. It looks up a little after the rising sticks and falls back with the blow"""
