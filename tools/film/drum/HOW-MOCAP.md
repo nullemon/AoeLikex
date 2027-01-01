@@ -23,10 +23,32 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 | 76_11 | quick large steps backwards | the man driven back; E2 and E3 giving way |
 | 76_02 | walk backwards, feign attacks | waiting, never quite still |
 | 77_03 | ready stance | waiting |
+| 77_14 | careful creeping | our spearmen pressing forward |
 | 77_10 | careful run | the turn on the spot before running away |
 | 143_03 | start to run | the first steps of the flight |
 | 09_01, 35_17, 35_22 | run; run/jog | running through the gap, running away |
 | 16_57, 16_08 | run/jog, sudden stop | braking into the shields |
+
+## scene 9m ready
+Clothes need their OWN empty folder (the files have the same names as those of scene 9). No recording is needed. PowerShell, one after the other, one Blender at a time:
+
+    cd tools/film/drum
+    $env:PYTHONHASHSEED=0
+    $env:HERO_TMP="<empty folder with 4 GB free>"
+    Remove-Item Env:LIVE -ErrorAction SilentlyContinue
+    python scene9m.py cast                                  (older act_* files of 9m must not lie there)
+    python scene9m.py 905 905 1920 128 <folder>             compare with stills/scene9m-905.jpg
+    python scene9m.py 848 971 1920 128 <folder>             film 860..959, 12 more before and after; file number = picture + 1000
+
+The pictures are drawn in portions of 16, each in a fresh process (`PORTION=8` for less memory); the same command goes on where it stopped.
+
+**Measured here (four processor cores, no card):** at 1920 wide with 128 samples picture 905 took 1879 s, picture 945 1747 s; most memory 13.4 GB. Clothes: about 41 minutes one man after the other. Building the scene a good minute for every portion. At 640 wide with 12 samples 37 s. **The card is not measured.**
+
+Needed besides the files of scene 9: `scene9m.py`, `scene9m_men.npz`, `wall/mocap.py`, `wall/dress9.py` (ground, grass, algae, vines, trees), `wall/stone8.py` and `wall/broken8.py` (stones and broken blocks of scene 8, f06b60ac).
+
+Seen: stills `scene9m-905.jpg`, `scene9m-945.jpg` in full size; `sheets/scene9m_strip.jpg`, every tenth picture, the final state; `scene9-mocap-test.mp4` (every second picture) was drawn BEFORE the torn wall, the sharp blocks and the brighter blade. The pictures between were not drawn in the final state.
+
+Faults still seen: in 905 the fast blade is a pale see-through fan (true blur of half a picture's time; in movement it reads as the stroke, as a still it looks like glass); for about four pictures (892 to 896) two shields hide much of the cut he catches; the young rider looks calm for such a fight.
 
 ## How a man is described
     Fighter(name, parts, way, face, look, shield=…, turn=…, hand=…, wood=…, …)
