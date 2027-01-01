@@ -2,15 +2,15 @@
     python scene4b.py first last width samples folder [step]
 Pictures 324..419 (film 336..407). File number = picture + 1000; a picture that exists is not drawn again. PART=x0,x1,y0,y1  EYE=x,y,z:x,y,z  LENS  EXPO  ARMY=0  HERO=0
 Once before: tools/film/opening2/act.py bull; scene45/commander2.py, driver2.py, thin.py, host.py: HOW-4-5.md. scene4.py is the library below it and is used by the opening film as well: not changed here."""
-import sys, os; _h = os.path.dirname(os.path.abspath(__file__)); [os.environ.setdefault(k, v) for k, v in dict(LENS='38', FACING='97', STOP='5.6', STEP='.34', FACE='40', FILL='40', EYES='42', SUNB='237', SUNH='9').items()]
+import sys, os; _h = os.path.dirname(os.path.abspath(__file__)); [os.environ.setdefault(k, v) for k, v in dict(LENS='41', FACING='97', STOP='5.6', STEP='.34', FACE='40', FILL='40', EYES='42', SUNB='232', SUNH='9').items()]
 sys.path[:0] = [os.path.join(_h, 'scene45'), os.path.join(_h, '..', 'opening2')]
-import meadow, act; S4 = act.herald(); import land45 as L; from land45 import *
-OF, V3, C, ease, ENV = S4.OF, S4.V3, S4.C, S4.ease, S4.ENV; CASTLE = (ENV('CX', -590.), ENV('CY', 660.), ENV('CT', 62.))
+import head2, meadow, act; S4 = act.herald(); import land45 as L; from land45 import *
+OF, V3, C, ease, ENV = S4.OF, S4.V3, S4.C, S4.ease, S4.ENV; CASTLE = (ENV('CX', -430.), ENV('CY', 745.), ENV('CT', 50.))
 def eye(t):
     if 'EYE' in os.environ: return [V3(*map(float, q.split(','))) for q in os.environ['EYE'].split(':')]
-    q = near(t); return V3(5.00 - .72 * q, -2.72 - .26 * q, 2.88 + .06 * q), V3(1.10 + .48 * q, .02, 3.86 - .14 * q + .13 * (1 - ease(t, 15.55, 16.3)))
+    q = near(t); return V3(5.45 - .30 * q, -5.45 + .35 * q, 2.80 + .02 * q), V3(1.32, .02, 3.68 - .06 * q)      # from the side: all of the elephant's head with eye, ear and trunk, the commander above it
 def near(t): q = min(1, max(0, (t - 13.95) / 2.25)); return .92 * q * q * (3 - 2 * q) + .08 * min(1, max(0, (t - 13.5) / 4))      # one move: from the elephant's brow, hand up, in to him; near when the arm flies
-ROUND = 13.      # the land was laid out for an eye farther to the side: all of it goes round with the eye
+ROUND = ENV('ROUND', 2.)      # the land was laid out for an eye farther to the side: all of it goes round with the eye
 def gone(x, y): c, q = math.cos(R(ROUND)), math.sin(R(ROUND)); return 4.6 + (x - 4.6) * c - (y + 3.) * q, -3. + (x - 4.6) * q + (y + 3.) * c
 class Nothing:
     """stands where the old land stood while the old scene is built"""
@@ -19,7 +19,7 @@ class Nothing:
     def go(s, *a): pass
     def settle(s, *a): pass
 def groves():
-    P = [(-17, 88, 7, 3, dict(neem=2, babul=1), .95), (2, 84, 7, 3, dict(palash=2, babul=1), .95), (-118, 118, 13, 5, dict(banyan=1, neem=2), 1.1), (-34, 150, 11, 6, dict(mango=2, palmyra=3), 1.), (-96, 205, 16, 9, dict(neem=2, palmyra=2, mango=1), 1.05), (-172, 190, 15, 7, dict(banyan=1, mango=2), 1.1), (-40, 300, 20, 12, dict(neem=2, mango=2, palmyra=2), 1.1), (-190, 330, 24, 14, dict(neem=2, palmyra=3, banyan=1), 1.1), (-300, 360, 24, 12, dict(mango=2, neem=1), 1.1), (-120, 470, 30, 18, dict(neem=2, mango=2, palmyra=1), 1.1), (-420, 520, 34, 18, dict(neem=2, palmyra=2), 1.1), (30, 120, 10, 4, dict(neem=1, palash=1), 1.)]
+    P = [(-17, 88, 7, 3, dict(neem=2, babul=1), .95), (2, 84, 7, 3, dict(palash=2, babul=1), .95), (-118, 118, 13, 5, dict(banyan=1, neem=2), 1.1), (-34, 150, 11, 6, dict(mango=2, palmyra=3), 1.), (-158, 160, 15, 8, dict(neem=2, palmyra=2, mango=1), 1.05), (-172, 190, 15, 7, dict(banyan=1, mango=2), 1.1), (-40, 300, 20, 12, dict(neem=2, mango=2, palmyra=2), 1.1), (-275, 300, 24, 12, dict(neem=2, palmyra=3, banyan=1), 1.1), (-300, 360, 24, 12, dict(mango=2, neem=1), 1.1), (-120, 470, 30, 18, dict(neem=2, mango=2, palmyra=1), 1.1), (-420, 520, 34, 18, dict(neem=2, palmyra=2), 1.1), (30, 120, 10, 4, dict(neem=1, palash=1), 1.)]
     return [(*gone(g[0], g[1]), *g[2:]) for g in P]
 class Scene(S4.Scene):
     def __init__(s, w, spp):
@@ -30,11 +30,11 @@ class Scene(S4.Scene):
         import hero; hero.BLINK['cmd4'] = (353,)      # never just after the throw
         try: super().__init__(w, spp)
         finally: meadow.Meadow, OF.country, S4.Waiter = old
-        bpy = s.bpy
+        bpy = s.bpy; old = set(bpy.data.objects); head2.cloth(s.e.T, OF); [setattr(o, 'parent', s.e.e) for o in set(bpy.data.objects) - old]
         [o.modifiers.remove(m) for o in s.e.ob for m in list(o.modifiers) if m.type == 'SUBSURF' and o.name.startswith('hide')]; L.tame(s.e.ob); s.cam.data.dof.use_dof = True; s.cam.data.dof.aperture_fstop = ENV('STOP', 4.)
         for o in bpy.data.objects: o.hide_render |= o.name.startswith('baldric')      # the strap on their chests looked like a branch
         s.air = air = field.Air(sunway(*S4.SUN), foot=.4, mist=ENV('MIST', .0060), high=3.4, far=ENV('FAR', 1500.), start=9., disc=0., mid=(.47, .45, .47), top=(.17, .24, .37), low=(.84, .58, .40), cloud=.8, glow=1.5); G = s.gr = Land(4, (-9., 12.), CASTLE, wind=(-1.4, .4, 0))
-        G.build(air, S4.K0 / 24, (4., -8.), groves(), lambda x, y: (y > 6) & (np.abs(x + .9 * y) < 80 + 1. * y), ((6, 70, 1.6, 0), (70, 210, .55, 1), (210, 560, .07, 2)), view=(math.pi - .7, math.pi + 1.5), ranges=143., rocks=.4)
+        G.build(air, S4.K0 / 24, (4., -8.), groves(), lambda x, y: (y > 3.2) & (np.abs(x + .9 * y) < 80 + 1. * y), ((6, 70, 1.6, 0), (70, 210, .55, 1), (210, 560, .07, 2)), view=(math.pi - .8, math.pi + 1.3), ranges=125., rocks=.4)
         if os.environ.get('ARMY', '1') == '1':      # more companies farther round
             r = np.random.default_rng(5)
             for y in np.r_[np.arange(10, 30, 1.6), np.arange(33, 66, 2.4)]:
@@ -45,20 +45,20 @@ class Scene(S4.Scene):
         s.ranks = None
         if os.environ.get('ARMY', '1') == '1':
             s.ranks = H = L.Ranks(air, 0.); r = np.random.default_rng(12); E = eye(16.)[0]; at = lambda b, d: (E[0] + d * math.cos(R(b)), E[1] + d * math.sin(R(b)))
-            for i, (b, d) in enumerate((b_ + ROUND - 1, d_) for b_, d_ in ((148.5, 36), (139, 58), (122.5, 44), (111.5, 62), (130, 86), (117, 98), (152, 90))): x, y = at(b, d); H.put('bull%d' % (i % 2), 31 * i, x, y, float(G.high(x, y)) - .03, 90 + r.normal(0, 7), r.uniform(.95, 1.08))
+            for i, (b, d) in enumerate((b_ + 1, d_) for b_, d_ in ((148.5, 36), (139, 58), (122.5, 44), (111.5, 62), (130, 86), (117, 98), (152, 90))): x, y = at(b, d); H.put('bull%d' % (i % 2), 31 * i, x, y, float(G.high(x, y)) - .03, 90 + r.normal(0, 7), r.uniform(.95, 1.08))
             big = [tuple(q) for q in H.spots]
-            for b, d, n in ((157, 46, 7), (139, 66, 9), (127, 78, 8), (148, 104, 10)):
+            for b, d, n in ((146, 46, 7), (128, 66, 9), (112, 78, 8), (137, 104, 10)):
                 for i in range(n): x, y = at(b + r.normal(0, 2.2), d + r.normal(0, 5)); q = int(r.integers(0, 6)); ok = all(math.hypot(x - u, y - v) > 2.6 for u, v in H.spots); ok and H.put('horse%d' % q, 13 * q + 66 * (i % 2), x, y, float(G.high(x, y)) - .02, 90 + r.normal(0, 9), r.uniform(.95, 1.05))
             for o in list(s.inst):
                 if any(math.hypot(o.location.x - u, o.location.y - v) < (3.4 if (u, v) in big else 1.5) for u, v in H.spots): s.inst.remove(o); bpy.data.objects.remove(o)
         L.banks(air, [(*gone(a, b), *c) for a, b, *c in ((-28, 62, .2, 130, 5., .34), (-60, 130, .8, 260, 9, .42), (-130, 260, 1.6, 520, 14, .50), (-260, 520, 2.6, 900, 22, .60))], 14., 3)
         for o in bpy.data.objects:
-            if o.name.startswith('wisp'): o.rotation_euler = (0, 0, R(ENV('WTURN', 53)))      # square to the eye
+            if o.name.startswith('wisp'): o.rotation_euler = (0, 0, R(ENV('WTURN', 38)))      # square to the eye
         air.veil(list(bpy.data.materials)); L.light(s, air, OF, S4.SUN, ENV('POWER', 7.5), (1, .68, .38), ENV('EXPO', 0.)); 
         from mathutils import Matrix; l = bpy.data.lights.new('eyes', 'AREA'); l.energy, l.color, l.size = ENV('EYES', 26.), (1, .80, .56), .7; o = bpy.data.objects.new('eyes', l); s.s.collection.objects.link(o); o.matrix_world = Matrix(OF.look((2.3, -1.3, 4.05), (.05, -.15, 4.72)).tolist()); o.visible_glossy = o.visible_camera = False      # the bright land before him, from below into his eyes
         print('land built', flush=True)
     def drive(s): super().drive(); S4.HOOK = act.HOOK
     def to(s, pic):
         if s.ranks: s.ranks.go(pic - S4.K0)
-        super().to(pic); t = pic / 24; s.cam.data.lens = ENV('LENS', 38.) + 7 * near(t); OF.rail(s.cam, [OF.look(*(np.array(eye(t + i / 24)) + .004 * np.sin([2.1 * t + i / 11, 1.7 * t + i / 14, 2.6 * t + i / 9]))) for i in (0, 1)]); a, b = eye(t); f = (b - a) / np.linalg.norm(b - a); s.cam.data.dof.focus_distance = float((V3(.05, -.15, 4.75) - a) @ f); L.spare(s)
+        super().to(pic); t = pic / 24; s.cam.data.lens = ENV('LENS', 38.) + 1.5 * near(t); OF.rail(s.cam, [OF.look(*(np.array(eye(t + i / 24)) + .004 * np.sin([2.1 * t + i / 11, 1.7 * t + i / 14, 2.6 * t + i / 9]))) for i in (0, 1)]); a, b = eye(t); f = (b - a) / np.linalg.norm(b - a); s.cam.data.dof.focus_distance = float((V3(.05, -.15, 4.75) - a) @ f); L.spare(s)
 if __name__ == '__main__': L.film(Scene)

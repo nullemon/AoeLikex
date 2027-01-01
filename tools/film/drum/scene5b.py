@@ -7,7 +7,8 @@ sys.path[:0] = [os.path.join(_h, 'scene45'), _h]
 import meadow, ride2, seat as ST; import scene5 as S5; import land45 as L; from land45 import *      # ride2 before scene5: it changes gallop and sword
 from seat import move, rot
 _f = os.path.join(_h, 'scene45', 'horse5.py'); _s = open(_f).read()
-for _a, _b in (('c = .30 + .10 * math.sin(2 * math.pi * q / .5 + e) + .16 * math.sin(1.7 * q + 2 * e)', 'c = 1. + .05 * math.sin(2 * math.pi * q / .5 + e)'), ("rot('x', -22 * c) @ turn(ax, e * 46 * c)", "rot('x', -56 * c) @ turn(ax, e * 14 * c)")): assert _a in _s, _a; _s = _s.replace(_a, _b)      # ears laid back, as in opening2/shot6.py
+for _a, _b in (('c = .30 + .10 * math.sin(2 * math.pi * q / .5 + e) + .16 * math.sin(1.7 * q + 2 * e)', 'c = 1. + .05 * math.sin(2 * math.pi * q / .5 + e)'), ("rot('x', -22 * c) @ turn(ax, e * 46 * c)", "rot('x', -56 * c) @ turn(ax, e * 14 * c)"),
+               ('S = [s.skin(B) for B in A];', 'S = [s.skin(B) for B in A]; S[1] = (S[0][0] + (S[1][0] - S[0][0]) * (1 - .75 * np.clip(s.D["hd"], 0, 1))[:, None], S[1][1]);'), ("O.rail(o, [B['head'] @ HM @ m @ np.linalg.inv(HM) @ X for B, m in zip(A, r)])", "q = [B['head'] @ HM @ m @ np.linalg.inv(HM) @ X for B, m in zip(A, r)]; O.rail(o, [q[0], q[0] + .25 * (q[1] - q[0])])")): assert _a in _s, _a; _s = _s.replace(_a, _b)      # ears laid back, as in opening2/shot6.py; a quarter of the shutter for the head, so that eye and bridle stay sharp
 horse5 = types.ModuleType('horse5'); horse5.__file__ = _f; sys.modules['horse5'] = horse5; exec(compile(_s, _f, 'exec'), horse5.__dict__)
 OF, V3, C, OA, ENV = S5.OF, S5.V3, S5.C, S5.OA, S5.ENV; V_ = ST.GAIT.v
 # a wall of horses: two ranks close behind him and a third; they keep his speed (he goes at 9 m/s, scene5.py reckons with 8)
