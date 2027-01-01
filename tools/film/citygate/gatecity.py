@@ -345,6 +345,18 @@ def draw(frames):
         [setattr(o,'hide_render',True) for o in bpy.data.objects if o.type=='MESH' and o not in GATE]; s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'; c.use_denoising=False; c.max_bounces=0; c.use_adaptive_sampling=False
     if os.environ.get('SKYMASK'):          # only how much sky shines through (1 - alpha), with the same rays as the picture: for the exchange of the sky (join/newsky.py)
         s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'; s.render.image_settings.color_depth='16'; c.use_denoising=False; c.max_bounces=0; c.use_adaptive_sampling=False; [setattr(o,'hide_render',True) for o in bpy.data.objects if o.type=='LIGHT']
+        if os.environ['SKYMASK']=='fast':          # outlines only: one plain surface for all, no air, no smoke; materials with holes keep their own
+            vol=lambda m: m and m.node_tree and any(n_.type=='OUTPUT_MATERIAL' and n_.inputs['Volume'].links for n_ in m.node_tree.nodes); hole=lambda m: m and m.node_tree and any(n_.type in ('BSDF_TRANSPARENT','HOLDOUT') for n_ in m.node_tree.nodes)
+            blk=bpy.data.materials.new('plain'); nt=blk.node_tree; nt.nodes.clear(); e_=nt.nodes.new('ShaderNodeEmission'); e_.inputs[1].default_value=0.; nt.links.new(e_.outputs[0],nt.nodes.new('ShaderNodeOutputMaterial').inputs[0]); kept=set()
+            for o in bpy.data.objects:
+                if o.type=='VOLUME': o.hide_render=True
+                for sl in getattr(o,'material_slots',[]):
+                    if vol(sl.material): o.hide_render=True
+                    elif hole(sl.material): kept.add(sl.material.name)
+                    elif sl.material: sl.material=blk
+            for o in bpy.data.objects:
+                if o.name.split('.')[0]=='flames': o.hide_render=True
+            print('materials with holes kept:',sorted(kept),flush=True)
     b_=os.environ.get('BORDER')
     if os.environ.get('CRYPTO'): vl=s.view_layers[0]; vl.use_pass_cryptomatte_object=True; vl.pass_cryptomatte_depth=6; open(os.path.join(d,'gate.json'),'w').write(json.dumps([o.name for o in GATE]))
     import opening_fort_flame as FL; fires_=[FL.Flame((lambda q: lambda t: V3(*q))((x, y, 1.52)), i, 3.6) for i, (x, y) in enumerate(G6.FIRE)]; tmp_=tempfile.mkdtemp(); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.split('.')[0]=='flames']
