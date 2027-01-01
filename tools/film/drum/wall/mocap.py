@@ -109,9 +109,9 @@ class Score:
             for a,b in runs(d):      # a standing foot that would have to slide far takes a step instead
                 B=ball(np.arange(a,b)); L=b-a; k=a
                 while L>30:
-                    m=np.arange(k,b); q=np.linalg.norm(B[m-a]-B[k-a:k-a+6].mean(0),axis=1); j=np.flatnonzero(q>.07)
+                    m=np.arange(k,b); q=np.linalg.norm(B[m-a]-B[k-a:k-a+6].mean(0),axis=1); j=np.flatnonzero(q>.20)
                     if not len(j) or k+j[0]+10>b: break
-                    m0=k+int(j[0]); lo,hi=max(a+4,m0-13),min(b-4,m0+17); u=0
+                    m0=k+int(j[0]); lo=max(k+(4 if k==a else 26),m0-12); hi=min(b-4,lo+32); u=0
                     while busy[lo:hi].any() and hi<b-5 and u<60: lo+=1; hi+=1; u+=1
                     if hi-lo<16: break
                     d[lo:hi]=False; busy[lo:hi]=True; k=hi; L=b-k
@@ -163,7 +163,7 @@ class Fighter(soldier.Soldier):
         for b,q,g in (('spine05',mx('Hips','Spine',.35),.2),('spine04',mx('Hips','Spine',.7),.45),('spine03',Q['Spine'],.7),('spine02',mx('Spine','Spine1',.5),.9),('spine01',Q['Spine1'],1.)): P.set(b,qmul(np.array(Quaternion(Vector(side),math.radians(ti*g))),q))
         s1=qmul(TT,Q['Spine1']); P.set('neck01',slerp(s1[None],Q['Neck1'][None],np.array([[.3]]))[0]); P.set('neck02',slerp(s1[None],Q['Neck1'][None],np.array([[.7]]))[0]); P.set('neck03',Q['Neck1']); P.set('head',Q['Head'])
         for i,S in enumerate('LR'):
-            a=s.val(s.sc.foot,t)[i]; fy=float(s.val('fy',t)[i]); pi=float(s.val('pitch',t)[i]); hp=np.array(P.head('upperleg01.'+S)); kn=rot2z(np.array(yaw),s.val('knee',t)[i])+np.r_[h[:2],0]-np.r_[0,0,0]; m=(hp+a)/2; kn[2]=m[2]; fo=np.r_[rot2(fy+(.10 if S=='L' else -.10),[0,-1.]),0]; bend=kn-m; bend=bend-(a-hp)*((a-hp)@bend)/((a-hp)@(a-hp)); k=.55*fo+.9*bend/max(.05,np.linalg.norm(bend))*min(1,np.linalg.norm(bend)/.10); k=k if k@fo>.15 else k+fo; P.limb('upperleg01.'+S,'lowerleg01.'+S,'foot.'+S,tuple(a),tuple(hp+k*8)); P.set('foot.'+S,move.rz(fy)@move.rx(pi))
+            a=s.val(s.sc.foot,t)[i]; fy=float(s.val('fy',t)[i]); pi=float(s.val('pitch',t)[i]); hp=np.array(P.head('upperleg01.'+S)); kn=rot2z(np.array(yaw),s.val('knee',t)[i])+np.r_[h[:2],0]-np.r_[0,0,0]; m=(hp+a)/2; kn[2]=m[2]; fo=np.r_[rot2(fy+(.10 if S=='L' else -.10),[0,-1.]),0]; bend=kn-m; bend=bend-(a-hp)*((a-hp)@bend)/((a-hp)@(a-hp)); k=.95*fo+.55*bend/max(.05,np.linalg.norm(bend))*min(1,np.linalg.norm(bend)/.10); k=k if k@fo>.35 else k+fo; limb=lambda: P.limb('upperleg01.'+S,'lowerleg01.'+S,'foot.'+S,tuple(a),tuple(hp+k*8)); limb(); wring(P,S,k/np.linalg.norm(k),fo,limb); P.set('foot.'+S,move.rz(fy)@move.rx(pi))
             dn=bool(s.sc.down[s.x(t)[0],i])
             if pi>0:
                 for j in range(1,6): P.set(f'toe{j}-1.{S}',move.rz(fy)@move.rx(pi*(.10 if dn else .7)))
@@ -227,6 +227,14 @@ class Fighter(soldier.Soldier):
             for m,k,o in ((s.mR,kr,of[0]),(s.mL,kl,of[1])): X=slerp(a[1],b[1],np.full((len(q),1),k)); xf=slerp(a[1],b[1],np.full((len(q),1),max(k,.8*o))); q[m]=X[m]; q[m&s.fing]=xf[m&s.fing]
             P.G,P.t=P.r.matrices(b[0],q)
         return P
+def wring(P,S,knee,foot,limb):
+    """the turn between hip and standing foot is shared by thigh and shank; else trousers and knee are wrung in one place"""
+    def off(b,axis,want):      # how far the front of a bone is turned from the wanted way, about the length of the limb
+        u=axis/np.linalg.norm(axis); f=qmat(P.G[P.r.i[b]])@np.array([0,-1.,0]); f=f-u*(f@u); w=want-u*(want@u)
+        if min(np.linalg.norm(f),np.linalg.norm(w))<.15: return 0.,u
+        return math.degrees(math.atan2(np.cross(f,w)@u,f@w)),u
+    h,k=np.array(P.head('upperleg01.'+S)),np.array(P.head('lowerleg01.'+S)); d,u=off('upperleg01.'+S,k-h,knee); P.axis('upperleg01.'+S,tuple(u),d*.55); P.axis('upperleg02.'+S,tuple(u),d*.45); limb()
+    k,a=np.array(P.head('lowerleg01.'+S)),np.array(P.head('foot.'+S)); d,u=off('lowerleg01.'+S,a-k,.35*knee+.65*foot); P.axis('lowerleg01.'+S,tuple(u),d*.6); P.axis('lowerleg02.'+S,tuple(u),d*.4); d,u=off('lowerleg02.'+S,a-k,foot); P.axis('lowerleg02.'+S,tuple(u),d*.7)
 def frame(g,d,f):
     f=np.asarray(f,float); f=f-d*(f@d); f/=np.linalg.norm(f); W=np.eye(4); W[:3,:3]=np.stack([np.cross(f,d),f,d],1); W[:3,3]=g; return W
 class Blow:

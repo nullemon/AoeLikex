@@ -9,7 +9,7 @@ import scene9 as S, math, numpy as np
 from scene9 import *
 import mocap
 from mocap import Fighter, Blow
-FILE=os.path.join(HERE,'scene9m_men.npz'); B0,B1=35.15,40.60
+HEADS=os.path.join(HERE,'scene9m_heads.npz'); FILE=os.path.join(HERE,'scene9m_men.npz'); B0,B1=35.15,40.60
 TP=37.0       # the other's cut on the young rider's shield (the camera's push is there: scene9.TC)
 TH=37.80      # his cut on the other's shield
 def run(t,end,n,x0,x1,cyc,sp=1.,m=False):
@@ -25,7 +25,7 @@ def men_():
     if os.path.exists(FILE) and not os.environ.get('LIVE'): L.update(mocap.baked(FILE,look_())); return L
     sh=lambda *k: dict(shield=list(k))
     L['rider9']=Fighter('rider9',run(35.15,36.78,'09_01',.10,1.04,.745,1.08)+[(36.78,'16_57',.05,1.05,True,.16),(37.06,'02_08',3.50,1.25,False,.28)],wayt((35.15,-6.75,0),(36.0,-3.75,0),(36.95,-.74,0),(37.3,-.70,0),(37.8,-.58,0),(38.4,-.25,.0),(39.2,.40,-.02),(40.0,.85,-.05),(40.6,1.05,-.05)),[(35.2,ON),(36.9,ON)]+[(t,ON,28) for t in (37.4,38.,38.6,39.2,39.8,40.5)],None,sword=True,wood=[(35.1,-.16,-.22,1),(40.6,-.16,-.22,1)],tip=[(36,0,0),(37.2,10,0),(37.8,52,0),(38.2,28,0),(40.6,25,0)],free=(.25,1),shield=[(35.1,.15,-.34,1.14),(36.6,.13,-.36,1.18),(36.96,.08,-.50,1.40),(37.14,.10,-.44,1.38),(37.5,.24,-.30,1.16),(38.3,.22,-.32,1.14),(40.6,.20,-.34,1.18)],turn=[(35.1,.35,-1,.05),(36.6,.25,-1,.10),(36.96,.0,-1,.42),(37.14,.05,-1,.40),(37.5,.55,-1,.05),(40.6,.45,-1,.06)])
-    L['E1']=Fighter('E1',[(35.15,'76_04',.95,1.,True),(36.38,'02_08',1.145,1.28,False,.30),(37.16,'76_04',1.22,1.1,True,.34),(37.80,'76_11',.42,1.22,False,.16),(39.02,'76_03',1.62,1.,True,.34)],wayt((35.15,.72,.02),(36.6,.66,.02),(37.0,.60,.02),(37.75,.84,.02),(38.3,1.55,-.02),(39.0,2.45,-.10),(40.6,3.15,-.12)),[(35.2,OFF),(36.3,OFF),(36.7,OFF,22),(37.0,OFF,22),(37.5,OFF,0),(37.8,OFF),(39.1,OFF+6),(40.5,OFF)],None,sword=True,wood=[(35.1,-.12,-.32,1),(40.6,-.15,-.30,1)],tip=[(36.2,15,0),(37.0,36,0),(37.4,20,0),(40.6,20,0)],free=(.30,1),shield=[(35.1,.13,-.36,1.20),(36.5,.16,-.34,1.18),(37.0,.26,-.28,1.14),(37.2,.24,-.30,1.16),(37.45,.08,-.38,1.46),(37.72,.03,-.39,1.62),(37.84,.03,-.39,1.60),(38.25,.20,-.32,1.28),(38.7,.20,-.32,1.18),(39.2,.08,-.38,1.34),(40.6,.10,-.38,1.30)],turn=[(35.1,.15,-1,.08),(36.5,.2,-1,.06),(37.0,.5,-1,.05),(37.4,.05,-1,.30),(37.8,0,-1,.40),(38.3,.35,-1,.15),(39.2,.05,-1,.25),(40.6,.1,-1,.2)],tilt=[(37.7,0),(37.98,-13),(38.35,9),(38.7,-5),(39.1,6),(40.6,4)],lower=[(37.7,0),(38.05,.07),(38.4,.02),(38.75,.11),(39.15,.02),(40.6,.02)])
+    L['rider9'].gaze=.97; L['E1']=Fighter('E1',[(35.15,'76_04',.95,1.,True),(36.38,'02_08',1.145,1.28,False,.30),(37.16,'76_04',1.22,1.1,True,.34),(37.80,'76_11',.42,1.22,False,.16),(39.02,'76_03',1.62,1.,True,.34)],wayt((35.15,.72,.02),(36.6,.66,.02),(37.0,.60,.02),(37.75,.84,.02),(38.3,1.55,-.02),(39.0,2.45,-.10),(40.6,3.15,-.12)),[(35.2,OFF),(36.3,OFF),(36.7,OFF,22),(37.0,OFF,22),(37.5,OFF,0),(37.8,OFF),(39.1,OFF+6),(40.5,OFF)],None,sword=True,wood=[(35.1,-.12,-.32,1),(40.6,-.15,-.30,1)],tip=[(36.2,15,0),(37.0,36,0),(37.4,20,0),(40.6,20,0)],free=(.30,1),shield=[(35.1,.13,-.36,1.20),(36.5,.16,-.34,1.18),(37.0,.26,-.28,1.14),(37.2,.24,-.30,1.16),(37.45,.08,-.38,1.46),(37.72,.03,-.39,1.62),(37.84,.03,-.39,1.60),(38.25,.20,-.32,1.28),(38.7,.20,-.32,1.18),(39.2,.08,-.38,1.34),(40.6,.10,-.38,1.30)],turn=[(35.1,.15,-1,.08),(36.5,.2,-1,.06),(37.0,.5,-1,.05),(37.4,.05,-1,.30),(37.8,0,-1,.40),(38.3,.35,-1,.15),(39.2,.05,-1,.25),(40.6,.1,-1,.2)],tilt=[(37.7,0),(37.98,-13),(38.35,9),(38.7,-5),(39.1,-5),(40.6,-8)],lower=[(37.7,0),(38.05,.07),(38.4,.02),(38.75,.11),(39.15,.02),(40.6,.02)])
     carry=[(35.1,-.30,-.24,1.27),(36.6,-.30,-.24,1.27),(37.6,-.30,-.20,1.20),(40.6,-.31,-.20,1.20)]; low=lambda t0,e,d=1.1,m=.95: [(35.1,-.05,-.34,1),(t0-.5,-.03,-.40,1),(t0+.35,.02,-1,m),(t0+d,.03,-1,e),(40.6,.03,-1,e*.92)]      # the spears come down as they come on, but pass over every head
     press=lambda tc,g: dict(shield=[(35.1,.16,-.35,1.14),(tc-.35,.15,-.36,1.16),(tc-.03,.11,-.39,1.20),(tc+.35,.12,-.41,1.20),(g,.13,-.39,1.19),(g+.5,.12,-.39,1.24),(40.6,.12,-.40,1.25)],turn=[(35.1,.30,-1,.06),(tc-.2,.15,-1,.06),(tc,0,-1,.05),(g,0,-1,.05),(g+.6,.12,-1,.10),(40.6,.14,-1,.10)],hand=carry)
     L['A1']=Fighter('A1',run(35.15,36.95,'35_17',.02,.98,.75,1.05)+[(36.95,'16_57',.06,1.,False,.16),(37.95,'77_14',1.55,1.2,False,.34)],wayt((35.15,-7.55,-1.20),(36.95,-2.45,-1.20),(37.6,-1.75,-1.20),(38.2,-1.52,-1.19),(39.0,-1.28,-1.22),(39.6,-.98,-1.22),(40.6,-.35,-1.20)),[(35.2,ON),(40.5,ON)],None,elbow=(-.34,.34,-1.),free=(.35,.45),wood=low(37.5,.66),**press(37.6,38.5))
@@ -42,16 +42,20 @@ def men_():
     return L
 def look_():
     """where everyone looks, and his face"""
-    L=S._L; hd=lambda n,dz=0.: (lambda t: np.array([*L[n].walk.path(t),1.50-.8*max(0,L[n].walk.cr(t))+dz])); to=lambda f,g,t0,d=.45: (lambda t: f(t)*(1-ease((t-t0)/d))+g(t)*ease((t-t0)/d)); far=lambda a,b,z=1.45: (lambda t: pt(a,b,z))
+    L=S._L; H=np.load(HEADS) if os.path.exists(HEADS) else {}
+    def hd(n,dz=0.):      # his face, as it was at the last baking (heads.npz); before that a place above his hips
+        if n in H: a=H[n]; return lambda t: np.array([np.interp(t,a[:,0],a[:,i]) for i in (1,2,3)])+[0,0,dz]
+        return lambda t: np.array([*L[n].walk.path(t),1.50-.8*max(0,L[n].walk.cr(t))+dz])
+    to=lambda f,g,t0,d=.45: (lambda t: f(t)*(1-ease((t-t0)/d))+g(t)*ease((t-t0)/d)); far=lambda a,b,z=1.45: (lambda t: pt(a,b,z))
     fight=lambda t: ease((t-35.6)/.4); bl=lambda t,*c: sum(.9*math.exp(-((t-x)/.045)**2) for x in c)
-    def grim(c,hit=()): return lambda t: dict(frown=.7+1.1*fight(t),slit=.26+.24*fight(t)+.5*bl(t,*hit),nose=.85*fight(t),press=.25+.75*fight(t),down=.25+.85*fight(t),blink=min(.9,bl(t,*c)),teeth=.35*bl(t-.05,*hit))
+    def grim(c,hit=()): return lambda t: dict(frown=.7+1.5*fight(t),slit=.28+.30*fight(t)+.5*bl(t,*hit),nose=.85*fight(t),press=.25+.75*fight(t),down=.25+.85*fight(t),blink=min(.9,bl(t,*c)),teeth=.35*bl(t-.05,*hit))
     def fear(d,c): return lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.1,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=min(.9,bl(t,c)))
     return dict(rider9=(hd('E1'),grim((36.3,38.55),(37.0,37.82))),A1=(to(hd('E5'),hd('E1'),38.0),grim((36.6,38.9))),A2=(to(hd('E2'),far(9,1.2),39.3),grim((37.9,),(37.25,))),A3=(hd('E3'),grim((36.1,38.3),(37.45,))),E1=(hd('rider9'),fear(37.75,39.1)),E2=(to(hd('A2'),far(15,1.4),38.10),fear(38.0,37.7)),E3=(hd('A3'),fear(37.6,38.4)),E4=(to(hd('E2'),far(15,2.4),38.42),fear(38.4,37.2)),E5=(to(hd('rider9'),far(18,-2.),37.68),fear(37.4,36.6)))
 _cam=S.camera
 def camera(t):
     """that of scene 9; while the other stumbles back it draws off a little and goes with them to the right"""
     a,b,l=_cam(t); q=ease((t-37.75)/1.5); f=(b-a)*[1,1,0]; f/=np.linalg.norm(f); u=np.r_[U,0]; w=ease((t-36.75)/.55)*(1-ease((t-37.62)/.5)); return a-f*(.95*q+.45*w)+u*.42*q,b+u*(1.12*q-.20*w)-np.array([0,0,.10])*q,l
-S.camera=camera; S.men_=men_; import actor; actor.LONG=('rider10',)      # nobody kneels here
+S.camera=camera; S.men_=men_; import actor; actor.LONG=('rider10',); actor.NECK=.17      # nobody kneels here; who bends far forward shows skin in his collar, not a hole
 HITS=S.Grit
 def grit(hits,sun,cfg,spark=False):
     """a few grains and sparks where the two cuts and the shields really meet"""
@@ -64,6 +68,16 @@ def blade():
     from skin import NT; W=next(o for o in bpy.data.objects if o.name.split('.')[0]=='swblade'); N=NT(bpy.data.materials.new('polished')); P=N.add('ShaderNodeTexCoord').outputs[3]; L=N.noise(N.scale(P,(1,.05,1)),700,3); g=N.add('ShaderNodeNewGeometry').outputs; e=N.rng(g[7],.505,.55); c=N.mix(e,(.62,.63,.65),(.92,.91,.88)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Metallic':.86,'Roughness':N.math('ADD',.20,N.math('MULTIPLY',L,.14)),'Specular IOR Level':.6})); W.data=W.data.copy(); W.data.materials.clear(); W.data.materials.append(N.m)
     col=bpy.data.collections.new('onlyblade'); col.objects.link(W)
     for p,power in (((-3.2,-1.2,4.6),170),((1.6,-5.2,3.4),90)): a=common.light('AREA',power,(1,.93,.80),p,(0.,-.2,1.6),2.6); a.light_linking.receiver_collection=col; a.visible_camera=False
+SHUTTER=.28; SMEAR=.07      # the eye is open a good quarter of a picture; a sword's tip may travel 7 cm in that time, twice its breadth
+def sharper(shoot):
+    key0=shoot.key
+    def key(o,M0,M1,M2,blur):
+        if blur and o.name.split('.')[0] in ('swblade','swgrip','disc','pommel','cross'):
+            tip=lambda M: np.asarray(M)[:3,:3]@np.array([0,-.08,.75])+np.asarray(M)[:3,3]; way=np.linalg.norm(tip(M2)-tip(M0))*SHUTTER/.5; k=min(1.,SMEAR/max(way,1e-6))
+            def near(M): R=np.asarray(M1,float)*(1-k)+np.asarray(M,float)*k; U_,sc,Vt=np.linalg.svd(R[:3,:3]); R=R.copy(); R[:3,:3]=U_@Vt*np.cbrt(abs(np.linalg.det(np.asarray(M1)[:3,:3]))); return R
+            M0,M2=near(M0),near(M2)
+        key0(o,M0,M1,M2,blur)
+    shoot.key=key
 _build=S.build
 def build(strands=1.):
     """as scene 9, but lighter: the men far behind without the fine cut of cloth and skin (3 GB less); before each picture the memory of the last one is handed back"""
@@ -83,11 +97,14 @@ def build(strands=1.):
             for m in ms:
                 if m.type=='SUBSURF': m.render_levels=0
     def up_(t,blur):
-        bpy.context.scene.cycles.debug_use_compact_bvh=True      # half a GB less, the same picture
+        bpy.context.scene.cycles.debug_use_compact_bvh=True; bpy.context.scene.render.motion_blur_shutter=SHUTTER      # half a GB less, the same picture
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
         return up(t,blur)
     return up_
 S.build=build
+def heads():
+    """where everybody's face is, so that the next baking can look at it"""
+    np.savez_compressed(HEADS,**{n:np.array([[t,*s.motion(t).at('head',s.rig.eye)] for t in np.arange(846,974)/24],'f') for n,s in men_().items()}); print('written',HEADS)
 def report():
     """feet, hands, blades, distances: numbers before pictures"""
     L=men_(); T=np.arange(848,972)/24
@@ -114,14 +131,14 @@ if __name__=='__main__':
     k=sys.argv[1]; sys.modules['scene9']=sys.modules['__main__']
     if k=='clay': S.clay_film(sys.argv[2],*(int(x) for x in sys.argv[3:]))
     elif k=='report': report()
-    elif k=='bake': os.environ['LIVE']='1'; report(); mocap.bake(FILE,men_(),846/24,973/24)
+    elif k=='bake': os.environ['LIVE']='1'; report(); mocap.bake(FILE,men_(),846/24,973/24); heads()
     elif k=='cast':
         import cast
         for n in sys.argv[2:] or list(men_()):
             if not os.path.exists(common.TMP+f'act_{n}.npz'): cast.cast(n,people.MEN[n],men_()[n].motion,T0-1/24,T1+1/24,near=n in ('rider9','A1','E1','E5'))
     else:
         import subprocess; A=sys.argv[1:]; st=int(A[5]) if len(A)>5 else 1; todo=[i for i in range(int(A[0]),int(A[1])+1,st) if not os.path.exists(os.path.join(A[4],'%04d.png'%(i+1000)))]; n=int(os.environ.get('PORTION',16))
-        if len(todo)<=n: import shoot; shoot.film(9)
+        if len(todo)<=n: import shoot; sharper(shoot); shoot.film(9)
         else:      # the renderer's memory grows a little with every picture: a fresh process after every 16
             for k in range(0,len(todo),n):
                 r=subprocess.run([sys.executable,os.path.abspath(__file__),str(todo[k]),str(todo[min(k+n,len(todo))-1]),*A[2:5],str(st)])

@@ -29,7 +29,7 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 | 09_01, 35_17, 35_22 | run; run/jog | running through the gap, running away |
 | 16_57, 16_08 | run/jog, sudden stop | braking into the shields |
 
-## scene 9m ready
+## scene 9m: NOT released yet (four mends in work: blade, legs, collar, eyes)
 Clothes need their OWN empty folder (the files have the same names as those of scene 9). No recording is needed. PowerShell, one after the other, one Blender at a time:
 
     cd tools/film/drum
@@ -58,7 +58,7 @@ Faults still seen: in 905 the fast blade is a pale see-through fan (true blur of
 - `tilt`, `lower`: a little more bending or sinking, for a stumble.
 - `Blow(me, foe, second)`: the blade is led to the other's shield, rests on it and never goes through it. `kick`: what the blow does to the shield arm.
 
-What the machine does by itself: bone lengths of each of our men; hips, trunk and arms mixed one after the other (0, .05, .11 s); every standing foot gets one place, and a foot that would slide farther than 7 cm takes a step instead; the sole never goes into the ground; the shield opens when the sword hand crosses; the shield stays within the arm's reach; hands closed by the drummer's true fist (`move.truefist`).
+What the machine does by itself: bone lengths of each of our men; hips, trunk and arms mixed one after the other (0, .05, .11 s); every standing foot gets one place, and a foot that would slide farther than 20 cm takes one step instead; the sole never goes into the ground; the shield opens when the sword hand crosses; the shield stays within the arm's reach; hands closed by the drummer's true fist (`move.truefist`).
 
 ## In which order
     export PYTHONHASHSEED=0
