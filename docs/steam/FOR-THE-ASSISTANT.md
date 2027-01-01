@@ -9,7 +9,7 @@ The thread "Heroes, film, and report" on the second account leads this too. The 
 |---|---|
 | Steps, for the owner | `docs/steam/START-HERE.txt` |
 | Shop page text with tags and the AI statement; how to upload the game | `docs/steam/text/` |
-| 12 shop pictures and icons, 12 screenshots | `docs/steam/pictures/`, `docs/steam/screenshots/` |
+| Shop pictures and icons (list: `docs/steam/pictures/README.md`), 12 screenshots | `docs/steam/pictures/`, `docs/steam/screenshots/` |
 | 1 trailer, 45 s | `docs/steam/trailer-45s.mp4` |
 | 2 features, 77 s | branch `claude/laptop-reports`, `docs/trailers/features.mp4` |
 | 3 gameplay, 96 s | branch `claude/laptop-reports`, `docs/trailers/gameplay.mp4` |

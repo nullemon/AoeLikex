@@ -1,6 +1,6 @@
-# New Steam pictures (1 January 2027): a proposal beside the old set
+# Steam pictures
 
-The old set in `docs/steam/pictures` is untouched. `all.jpg` shows everything on one page, at the bottom also as small as Steam shows it in lists.
+Chosen by the owner on 1 January 2027 in place of the old set, which is kept in `docs/steam/pictures-old`. Nothing has been put on Steam yet. `all.jpg` shows everything on one page, at the bottom also as small as Steam shows it in lists.
 Sizes and rules were read on partner.steamgames.com/doc/store/assets (overview, standard, library, rules) on 31 December 2026: only the name on the capsules, no words at all on the hero, the logo see-through.
 
 | file | size | where it goes |
@@ -18,7 +18,7 @@ Sizes and rules were read on partner.steamgames.com/doc/store/assets (overview, 
 | `wallpaper_3840x2160.jpg` | 3840 x 2160 | Gift for players, website |
 | `wallpaper_phone_1440x3200.jpg` | 1440 x 3200 | Gift for players, telephone |
 
-App icon and shortcut icon stay those of the old set. `work/` holds the first layouts and drafts; it is not for Steam.
+App icon and shortcut icon (`app_icon_184x184.jpg`, `shortcut_icon.ico`) are still those of the old set. `work/` holds the first layouts and drafts; it is not for Steam.
 
 How they are made: `tools/steam/` (`keyart.py make`, `all.sh`, `name.py`, `cut.py`; each file says at its top what it needs). Layout of every picture: `layouts.py`.
 
