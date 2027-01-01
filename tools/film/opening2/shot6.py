@@ -14,7 +14,13 @@ S5.BULLS = [(4.6, 8.4, .76, 2.30), (10.5, 11.6, .80, 2.36), (19., 15.5, .72, 2.2
 def eye(t): q = min(1, max(0, (t + .5) / 6)); return V3(3.35 - .55 * q, -1.62 - .12 * q, .62 + .14 * q), V3(.56, .12, 1.72 + .05 * q)
 S5.eye = eye
 _M = meadow.Meadow
-meadow.Meadow = lambda a, b, tr, *r, **k: _M(a, b, list(tr) + [-1.68], *r, **k)      # the camera's own lane: no tuft stands before the lens and smears over the horse
+def mown(a, b, tr, *r, **k):
+    """the camera's own lane: only low grass beside it, so no blade sweeps across the lens"""
+    m = _M(a, b, list(tr) + [-1.68], *r, **{**k, 'eye': -1.68}); top = lambda o: max(c[2] for c in o.bound_box); low = [o.data for o in m.o if top(o) < .40][:40]
+    for n, o in enumerate(m.o):
+        if abs(m.at[n, 1] + 1.68) < 1.35: o.data = low[n % len(low)] if top(o) >= .40 else o.data; m.at[n, 4] = min(m.at[n, 4], .9)
+    return m
+meadow.Meadow = mown
 import inspect, textwrap; _c = textwrap.dedent(inspect.getsource(S5.Scene.cords)); assert '(.475, .015, 1.715, 1)' in _c; exec(_c.replace('(.475, .015, 1.715, 1)', '(*%r, 1)' % (lean.REIN,)), S5.__dict__); S5.Scene.cords = S5.cords      # the reins end in his fist
 class Scene(S5.Scene):
     def __init__(s, w, spp):
