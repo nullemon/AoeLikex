@@ -74,11 +74,11 @@ export class Input {
   }
 
   // ---------------------------------------------------------------- picking
-  entityAt(px, py, touch) {
+  entityAt(px, py, touch, but) { // but: whom to look past
     const g = this.game, R = this.app.renderer, z = R.cam.zoom, pad = touch ? 10 : 3;
     let best = null, by = -1e9, edge = null, off = 1; // edge: who is only brushed at his side; whoever has his body under the pointer goes before him, even if he stands further back
     for (const e of g.ents) {
-      if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
+      if (e.kind !== 'unit' || e.dead || !g.shown(e) || (but && but(e))) continue;
       const [sx, sy] = R.project(e.x, e.y);
       if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
       const w = (e.def.great ? e.def.wide * 0.42 : 9 + e.def.radius * 24) * z + pad, // of a great siege machine its whole body
@@ -287,7 +287,8 @@ export class Input {
       if (!touch) { const on = !v.placing.ok && this.entityAt(p.x, p.y), own = on && on.owner === 0 && on.kind === 'building' && on.built && on.type !== 'farm' && !on.def.line && !on.def.door && Math.hypot(on.x - (v.placing.tx + (BUILDINGS[v.placing.type].w || BUILDINGS[v.placing.type].size) / 2), on.y - (v.placing.ty + (BUILDINGS[v.placing.type].h || BUILDINGS[v.placing.type].size) / 2)) < on.size * (v.placing.miss ? 9 : 0.6); /* at the second try beside a refused plan every click on a house of his own means the house; a click right on a house of his own means that house: he has forgotten the plan in his hand */ if (own) { this.stopPlacing(); this.click(on, false, p.x, p.y); } else { if (on && on.owner === 0 && on.kind === 'building') v.placing.miss = 1; this.place(); } }
       return;
     }
-    const ent = this.entityAt(p.x, p.y, touch);
+    const own = this.ownUnits(), hands = own.length > 0 && own.every((u) => u.type === 'villager'), self = (e) => e.owner === 0 && !e.def.boat && !e.def.room && !e.def.great && (v.selected.has(e.id) || v.mode === 'inside' || (hands && !v.mode && e.hp >= e.maxHp)); let ent = this.entityAt(p.x, p.y, touch);
+    if (ent && ent.kind === 'unit' && self(ent) && ((!touch && p.button === 2) || v.mode || v.gather)) ent = this.entityAt(p.x, p.y, touch, self) || ent; // an order never means the man who is to carry it out, nor does a villager's work mean another healthy man: he stands before the house or the tree that is meant. Nobody goes inside a man either
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
     if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner >= 0 && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
