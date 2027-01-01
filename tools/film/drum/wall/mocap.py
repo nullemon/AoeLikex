@@ -71,8 +71,13 @@ class Take:
         if mirror:      # his left becomes his right
             m=np.array([-1.,1,1]); mq=np.array([1.,1,-1,-1]); s.hip=s.hip*m; s.yaw=-s.yaw; s.q={k:v*mq for k,v in s.q.items()}; s.ank=(s.ank*m)[:,::-1]; s.knee=(s.knee*m)[:,::-1]; s.fy=-s.fy[:,::-1]; s.pitch=s.pitch[:,::-1]; s.down=s.down[:,::-1]; s.wr=(s.wr*m)[:,::-1]; s.el=(s.el*m)[:,::-1]; s.hand=(s.hand*mq)[:,::-1]
 def rot2z(a,p): return np.concatenate([rot2s(a,p[...,:2]),p[...,2:]],-1)
+STRIDE,LIFT=1.13,1.32
 def take(n,mirror=False):
-    if (n,mirror) not in _C: _C[n,mirror]=Take(n,mirror)
+    """a name may end with + (longer strides, feet and knees higher; what stands still goes on standing still) and with m (left and right exchanged)"""
+    if (n,mirror) not in _C:
+        b=n.rstrip('m'); K=Take(b.rstrip('+'),mirror!=(n[-1]=='m'))
+        if b[-1]=='+': h0=K.hip[0,:2].copy(); K.hip[:,:2]=h0+(K.hip[:,:2]-h0)*STRIDE; K.ank[...,:2]=h0+(K.ank[...,:2]-h0)*STRIDE; K.ank[...,2]+=(LIFT-1)*np.maximum(0,K.ank[...,2]-.05); K.knee[...,:2]*=STRIDE
+        _C[n,mirror]=K
     return _C[n,mirror]
 def at(a,x):
     """values at broken frames"""

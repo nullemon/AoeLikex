@@ -1,7 +1,7 @@
 """Scene 9 as the owner wants it (1 January 2027): "they just run to each other"; the shields clash, and in that moment we cut. Place, light, clothes, figures: as scene9m.py.
     shot A, pictures 860..893: our line runs towards the low camera, which draws back before them
     shot B, pictures 894..923: the same from the other side: the blue line runs at us
-    shot C, pictures 924..959: low in the grass from the side, long lens, at six tenths of the speed (at full speed the lines would have to start 13 metres apart); at picture 957 the shields of the two leaders meet, 957..959 at full speed are the blow, strongest at 958. Shield on shield only
+    shot C, pictures 924..959: low in the grass from the side, long lens, at 55 hundredths of the speed (at full speed the lines would have to start 15 metres apart); at picture 957 the shields of the two leaders meet, 957..959 at full speed are the blow, strongest at 958. Shield on shield only
 The camera stays on one side of the line: ours always run to the right, the blue ones to the left.
     python scene9r.py report | grey <folder> [first last step]
     python scene9r.py bake                                   (only after a change; needs the recordings)
@@ -14,25 +14,29 @@ from scene9 import *
 import mocap
 from mathutils import Matrix
 from mocap import Fighter
-FILE=os.path.join(HERE,'scene9r_men.npz'); SHOTS=((860,893),(894,923),(924,959)); SLOW=.6; HIT=957; F0,F1,G0=846,961,880; T_=lambda f: f/24
+FILE=os.path.join(HERE,'scene9r_men.npz'); SHOTS=((860,893),(894,923),(924,959)); SLOW=.55; HIT=957; F0,F1,G0=846,961,880; T_=lambda f: f/24
 #      recordings one after the other, speed, seconds he begins later
-RUN=dict(rider9=(['16_45','16_46','09_01','09_04','16_45','09_05'],1.10,.05),A1=(['09_11','35_21','09_09','35_24','09_06','09_02'],1.16,.31),A2=(['35_20','09_05','35_26','09_08','35_19','09_03'],1.14,.17),A3=(['09_03','35_24','09_07','35_21','09_02','35_18'],1.20,.42),
- E1=(['16_46','09_06','16_45','09_09','16_46'],1.08,.22),E2=(['35_26','09_02','35_23','09_11','35_24'],1.17,.07),E3=(['09_08','35_19','09_04','35_22','09_01'],1.15,.36),E4=(['35_18','09_03','35_21','09_05','09_07'],1.19,.13),E5=(['09_04','09_11','35_20','09_06','35_25'],1.14,.28))
+RUN=dict(rider9=(['16_46+','09_06+','16_45+m','09_01+','16_46+m','09_11+'],1.06,.395),A1=(['09_11+','16_45+','09_04+m','16_46+','09_01+m'],1.17,.31),A2=(['16_45+m','09_10+','16_46+','09_06+m','16_45+'],1.03,.17),A3=(['09_04+','16_46+m','09_01+','09_11+m','16_45+'],1.10,.42),
+ E1=(['16_45+','09_04+','16_46+m','09_11+'],1.01,.225),E2=(['09_01+m','16_46+','09_06+','16_45+m'],1.13,.07),E3=(['16_46+','09_11+m','16_45+','09_10+'],1.05,.36),E4=(['09_06+m','16_45+m','09_04+','16_46+'],1.16,.13),E5=(['16_45+','09_01+','16_46+m','09_06+'],1.09,.28),
+ A4=(['09_10+m','16_45+','09_06+','16_46+m','09_04+'],1.20,.24))
+FRONT=('A1','A2','E2','E5')      # they carry the spear levelled; the men behind keep it up
+people.MEN['A4']=people.m('gunner',shape=people.face('youth',{'nose/nose-hump-incr':.8,'head/head-square':.5},age=.42,weight=.52),hair=dict(grey=.05,beard=people.B(16000,.030,.015)),coat_col=(.36,.060,.040),pattern=('stripes',dict(col=(.56,.40,.22),col2=(.20,.03,.02))),turban_col=(.43,.25,.06),sash_col=(.46,.40,.28),trim_col=(.50,.36,.12),skin=dict(dark=.8),skirt=dict(hem=.57,seed=61,flutes=25))
 import copy
 def who(n):
     """the men as they look in this scene: the rider with a short full beard, his coat slimmer and in small folds; woven patterns for the blue line"""
     d=copy.deepcopy(people.MEN[n])
     if n=='rider9': d['hair'].update(beard=dict(n=24000,chin=.030,side=.019,cheekline=.006,curl=.5),moustache=dict(n=4300,len=.031,up=.30,twist=.45),brows=dict(n=1700)); d['coat']=dict(crumple=.62,torso=.0115,sleeve=.0125,bag=.11,full=.06,long=(.10,.50)); d['pattern']=('dots',dict(col=(.52,.40,.24),period=.017,r=.0013))
     if n=='E1': d['coat'].update(crumple=.75,torso=.015,sleeve=.015,bag=.15,full=.10); d['pattern']=('dots',dict(col=(.30,.35,.43),period=.021,r=.0021)); d['sash_col']=(.085,.090,.105)
+    d['hair']['moustache'].update(up=.05,twist=.10)      # ends that point up read as a smile
     return d
 ME=5.0      # where the lines meet in shot B, along U (ours have the gap behind them)
 # who is where at the last picture of each shot (along U, along V); lag and another coat for a man who appears a second time
 RED,OCH,PAL,BLU,GRY=(.33,.05,.03),(.42,.24,.07),(.55,.48,.38),(.05,.09,.20),(.10,.12,.15)
-A=[('rider9',1.80,-.05,0.,None),('A1',.75,-1.50,0.,None),('A2',.50,1.25,0.,None),('A3',-.45,2.15,0.,None),('A2',-1.25,-.80,8/24,RED),('A1',-1.75,.55,5/24,OCH),('A3',-2.55,-1.55,11/24,PAL)]
-B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('E3',9.3,-2.5,0.,None),('E4',9.8,.25,0.,None),('E2',10.4,2.1,10/24,BLU),('E3',10.9,-.9,6/24,GRY),('E4',12.2,.9,4/24,BLU)]
+A=[('rider9',1.80,-.05,0.,None),('A1',.75,-1.50,0.,None),('A2',.50,1.25,0.,None),('A3',-.45,2.15,0.,None),('A4',-1.25,-.80,0.,None),('A4',-1.75,.55,9/24,OCH),('A3',-2.55,-1.55,11/24,PAL)]
+B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('E3',9.3,-2.5,0.,None),('E4',9.8,.25,0.,None),('E3',10.4,2.1,6/24,BLU),('E4',10.9,-.9,10/24,GRY),('E3',12.2,.9,13/24,GRY)]
 # shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
-C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-1.75,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A2',ME-3.0,2.5,8/24,RED),('A1',ME-1.65,4.7,5/24,OCH),('A3',ME-3.7,1.2,11/24,PAL),
-   ('E1',ME+1.075,0.,0.,None),('E5',ME+2.50,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.3,2.7,0.,None),('E2',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.3,6/24,GRY)]
+C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-2.35,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A4',ME-2.9,2.5,0.,None),('A4',ME-1.65,4.7,9/24,OCH),('A3',ME-3.7,1.3,11/24,PAL),
+   ('E1',ME+1.075,0.,0.,None),('E5',ME+2.35,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.0,2.7,0.,None),('E4',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.4,6/24,GRY)]
 LINES=(A,B,C); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
@@ -43,6 +47,7 @@ def chain(t,end,names,sp,late):
         o.append((t,n,x,sp,False,.13)); m=names[(i+1)%len(names)]; X,V=feat(n); Y,W=feat(m); a0=max(int(x*120)+50,len(X)-62); a=np.arange(a0,len(X)-14,2); b=np.arange(8,62,2); d=((X[a][:,None]-Y[b][None])**2).sum(2)+((V[a][:,None]-W[b][None])**2).sum(2); j=np.unravel_index(d.argmin(),d.shape); lead=.065*sp      # the mixing is centred on the best moment
         t=t+(a[j[0]]/120-lead-x)/sp; x=b[j[1]]/120-lead; x=max(x,.0); n=m; i+=1
     return o
+LEAN=dict(rider9=14,A1=18,A2=11,A3=16,A4=20,E1=15,E2=19,E3=12,E4=17,E5=14)      # degrees the trunk is bent forward beyond the recording, each man another
 def men_():
     if _R: return _R
     if os.path.exists(FILE) and not os.environ.get('LIVE'): 
@@ -52,11 +57,11 @@ def men_():
     c0,c1=T_(941),T_(953)      # shot C shows these men at half speed from 941 on
     for n,(names,sp,late) in RUN.items():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
-        kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)] if mine else [(t0,11+3*k),(T_(924),11+3*k),(T_(938),5+3*k),(t1,5+3*k)])
+        kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,LEAN[n]),(t1,LEAN[n]+1)])
         if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(T_(900),-.37,-.15,1.25),(T_(912),-.33,.32,1.52),(T_(938),-.33,.33,1.55),(c1,-.33,.33,1.58),(t1,-.33,.34,1.59)],wood=[(t0,-.14,-.42,1),(T_(900),-.14,-.34,1),(T_(912),-.49,.44,1),(c1,-.49,.45,1),(t1,-.49,.46,1)])
         elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(T_(935),.11,-.31,1.22),(c1,.11,-.31,1.24),(t1,.11,-.31,1.24)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(T_(935),.05,-1,.20),(t1,.05,-1,.20)],sword=True,hand=[(t0,-.29,-.24,1.40),(T_(905),-.28,-.22,1.47),(T_(925),-.28,-.21,1.48),(T_(937),-.33,.26,1.55),(c1,-.32,.31,1.60),(t1,-.32,.32,1.61)],wood=[(t0,-.08,.12,1),(T_(905),-.06,.35,1),(T_(925),-.06,.36,1),(T_(937),-.44,.34,1),(t1,-.48,.36,1)])
         else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,2.1+.4*k),(t1,.02,-1,2.1+.4*k)],elbow=(-.50,.90,-.45))
-        if n=='E2': kw.update(hand=[(t0,-.46,-.20,1.20),(T_(926),-.46,-.20,1.20),(T_(940),-.31,-.20,1.23),(t1,-.31,-.20,1.23)],wood=[(t0,-.26,-.9,.55),(T_(926),-.26,-.9,.55),(T_(940),0.,-1,1.),(T_(950),.02,-1,2.2),(t1,.02,-1,2.2)])      # his own spear leaves his face free
+        if n in FRONT: e=.06+.16*k; kw.update(hand=[(t0,-.30,-.17,1.10+.05*k),(t1,-.30,-.17,1.10+.05*k)],wood=[(t0,-.04,-1,e),(t1,-.04,-1,e+.03)])      # levelled at the enemy
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
     for q in _R.values(): q.natural=True
@@ -69,7 +74,7 @@ def blow(s,w):
     h=np.r_[s.walk.path(TC),0]; mine=w is U; left=V if mine else -V; spot=h+np.r_[w*(.505 if mine else .475)+left*(.07 if mine else .16),0]+[0,0,1.19 if mine else 1.16]; nz=np.r_[w*1.+V*(.10 if mine else .04),.06 if mine else .24]; nz/=np.linalg.norm(nz)
     def meet(t,c,n):
         k=ease((t-TC+.20)/.20); at_=spot if t>=TC else spot+np.r_[s.walk.path(t),0]-h; m=n*(1-k)+nz*k; return c*(1-k)+at_*k,m/np.linalg.norm(m)
-    s.meet=meet; f=s.ti; s.ti=lambda t: f(t)+(0. if mine else -11.*ease((t-TC+.55)/.5))+6.*ease((t-TC)/.075); Y=[]
+    s.meet=meet; f=s.ti; s.ti=lambda t: f(t)+(4. if mine else -6.)*ease((t-TC+.55)/.5)+5.*ease((t-TC)/.075); Y=[]
     def held(t):      # from the blow on the shield does not turn any more
         if t<TC-1e-6: return None
         if not Y: Y.append(None); Y[0]=s.guard(TC)[3][:3,1].copy()
@@ -101,17 +106,21 @@ def look_():
     LEAD=(0,4*1.7)
     def ahead(n,w,side,z): return lambda t: (lambda p: np.r_[p+w*9.+V*side,z])(_R[n].walk.path(t) if n in _R else np.zeros(2))
     grit_=lambda o,d,t: (lambda q: {x:d[x]*(1-q)+o.get(x,d[x])*q for x in d})(ease((t-T_(930))/.25))      # in shot C the leaders' teeth are shut
-    def face(c,o): return lambda t: grit_(dict(frown=2.5,slit=.36,nose=1.25,press=0.,down=1.15,teeth=.45,open=.16) if c in LEAD else {},shout(c,o,t),t)
-    def shout(c,o,t): z=dict(frown=1.9,slit=.24,nose=.9,press=.15,down=.5,teeth=.55+.15*math.sin(t*5+c),open=.30+.16*math.sin(t*3.1+c*2)+.25*ease((t-39.2)/.5)*o,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2)); z.update(dict(frown=2.4,open=min(.8,z['open']+.20),teeth=.35,slit=.30) if c>=4*1.7-.01 else {}); return z
+    def face(c,o): return lambda t: grit_((dict(frown=2.6,slit=.36,nose=1.1,press=0.,down=1.2,teeth=.10,open=.62) if c==0 else dict(frown=2.6,slit=.38,nose=1.25,press=0.,down=1.3,teeth=.30,open=.10)) if c in LEAD else {},shout(c,o,t),t)
+    def shout(c,o,t): w=int(round(c/1.7)); set_=w%3==1; return dict(frown=2.5,slit=.34,nose=1.05,press=0.,down=1.15,teeth=.28 if set_ else .08,open=.10+.04*math.sin(t*5+c) if set_ else .50+.16*math.sin(t*3.6+c*2),blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2))      # every third has his teeth set, the others shout; nobody smiles
     R={}
-    for i,n in enumerate(RUN): mine=n[0]!='E'; R[n]=(ahead(n,U if mine else -U,(0,.3,-.3,-.6,0,-.3,-.5,.2,.4)[i],1.55),face(i*1.7,1.))
+    for i,n in enumerate(RUN): mine=n[0]!='E'; R[n]=(ahead(n,U if mine else -U,(0,.3,-.3,-.6,0,-.3,-.5,.2,.4,.1)[i],1.55),face(i*1.7,1.))
     return R
+def gap_():
+    """how far the two leaders are from each other at the first picture of shot C and at the blow"""
+    if 'gap' not in _K: clash(); _K['gap']=[float((at('E1',0,0,0.,T_(f))-at('rider9',0,0,0.,T_(f)))@U) for f in (924,HIT)]
+    return _K['gap']
 def camera(t):
     """A and B: low before the line, drawing back slower than it comes; C: low in the grass at the side, long lens, pushing in while the gap closes"""
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
     if k<2:
         w=1 if k==0 else -1; n,e,b_=LINES[k][0][:3]; c=e+w*(1.05 if k==0 else 1.40); a=np.array([*(U*(c-w*1.9*(1-q))+V*(-.66-.22*q*q)),.66+.12*q*q]); g=at(*LINES[k][0][:4],t); b=np.array([*(g*.8+(U*(e-w*2.4)+V*.75)*.2),1.16+.34*q*q*q]); return a,b,27.-2.*q*q
-    x=t*24-924; y=max(0.,x-33); G=8.15-.212*min(x,33)-.25*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
+    x=t*24-924; y=max(0.,x-33); g0,g1=gap_(); G=g0+(g1-g0)*min(x,33)/33-.20*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
     lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
     return np.array([*(U*ME-V*D),.30])+g,np.array([*(U*ME),z])+g,l
 _LO=np.polyfit([9.1,3.9,2.3],[-1.34,-.05,.62],2)      # lower edge of the picture where the leaders are: feet to be seen until 950, then from the knee up
@@ -211,7 +220,7 @@ def draw(todo,w,spp,d):
         s=L[n]; people.MEN['r_'+n]=who(n); off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==2 and i==7) else 1 if lag==0 else 2
         A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(Still(s,run(T_((880,910,956)[k]))-lag),None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         if n=='rider9': M.blade()
-        if k==2 or n=='E1': reshape(A_.V0,n)
+        reshape(A_.V0,n)
         if n in WEAVE: weave(A_,n)
         calmer(A_,.45 if n in ('rider9','E1') else .6,n in ('rider9','E1'))
         if dye: redye(A_,dye)
@@ -285,11 +294,11 @@ def unseen(cams):
         for a,b,l in cams: w=(b-a)/np.linalg.norm(b-a); s_=np.cross(w,[0,0,1.]); s_/=np.linalg.norm(s_); u=np.cross(s_,w); d=X-a; z=d@w; see|=(z>.05)&(np.abs(d@s_)<z*18/l*1.12+.3)&(np.abs(d@u)<z*10.2/l*1.15+.3)
         if see.all(): continue
         bm=bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[v for v,q in zip(bm.verts,see) if not q],context='VERTS'); bm.to_mesh(me); bm.free(); print('unseen:',o.name,len(X),'->',len(me.vertices),flush=True)
-FACES=dict(E1={'nose/nose-point-down':-.60,'nose/nose-point-up':.12,'nose/nose-scale-depth-decr':.16,'nose/nose-scale-vert-decr':.12,'nose/nose-hump-incr':-.10,'nose/nose-volume-incr':-.25},rider9={'mouth/mouth-angles-down':.75,'eyebrows/eyebrows-trans-down':.35})
+FACES=dict(E1={'nose/nose-point-down':-.60,'nose/nose-point-up':.12,'nose/nose-scale-depth-decr':.16,'nose/nose-scale-vert-decr':.12,'nose/nose-hump-incr':-.10,'nose/nose-volume-incr':-.25},rider9={'mouth/mouth-angles-down':1.05,'eyebrows/eyebrows-trans-down':.35})
 def reshape(V,n):
     """last touches on two faces, without dressing the men again"""
     import mh
-    for k,x in FACES.get(n,{}).items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
+    for k,x in {'mouth/mouth-angles-down':.85,**FACES.get(n,{})}.items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
     return V
 class Still:
     """the man as he stands at one moment of this shot: there the strap goes round his forearm"""
