@@ -86,7 +86,7 @@ def clash():
     for X,H,sg in ((X1,H1,1),(X2,H2,-1)):
         for a,b,x,p in zip(np.round(X@v/g).astype(int),np.round(X[:,2]/g).astype(int),X@u*sg,X):
             if (a,b) not in H or x>H[a,b][0]: H[a,b]=(x,p)
-    D,k=max((H1[k][0]+H2[k][0],k) for k in H1 if k in H2); D+=.001; c1=np.r_[U*(ME-D/2)+V*.07,M1[2,3]]; c2=c1+u*D+d; _K['rider9']=(c1-M1[:3,3])[:2]; _K['E1']=(c2-M2[:3,3])[:2]; _K['spot']=c1+H1[k][1]; _K['D']=D; return _K
+    D,k=max((H1[k][0]+H2[k][0],k) for k in H1 if k in H2); D+=.003; c1=np.r_[U*(ME-D/2)+V*.07,M1[2,3]]; c2=c1+u*D+d; _K['rider9']=(c1-M1[:3,3])[:2]; _K['E1']=(c2-M2[:3,3])[:2]; _K['spot']=c1+H1[k][1]; _K['D']=D; return _K
 def shot(t): return 0 if t<(893.5)/24 else 1 if t<(923.5)/24 else 2
 def run(t):
     """film second -> second of the run"""
@@ -251,15 +251,22 @@ def draw(todo,w,spp,d):
         if m.node_tree and any(m.name.startswith(q) for q in ('skin','face')):
             for q in m.node_tree.nodes:
                 if q.type=='BSDF_PRINCIPLED': q.inputs['Subsurface Scale'].default_value*=.34
+    import sleeves; slv={a:sleeves.of(a) for a in men}
     c0=actor.Actor.cloth
     for a in men: a._full={o_[1]:M.full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
     def dressed(s,j,i,q):
         Y=c0(s,j,i,q)
+        if s in slv and j in slv[s].p: g=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),q); Y=slv[s](j,Y,*s.rig.matrices(g[0]+s.shift,g[1])).astype('f')
         if k==2 and s in (men[0],men[7]) and NOW[0]>HIT-1 and not next(o_ for o_ in s.cl if o_[1]==j)[0].name.startswith('fin_trousers'):      # the men stop, their skirts and sashes swing on
             w_=np.r_[U if s is men[0] else -U,0]; r_=s.z['root'][min(i,len(s.z['root'])-1)]+s.shift; d_=(Y-r_)@w_; Y=Y+w_*(np.interp(NOW[0],[HIT-1,HIT,HIT+1,HIT+2],[0,.03,.105,.165])*np.clip((r_[2]+.04-Y[:,2])/.42,0,1)**1.3*np.clip(.45+d_*1.6,.3,1))[:,None]
         f=s.__dict__.get('_full',{}).get(j)
         if f is None: return Y
         g=move.mixed((s.z['root'][i],s.z['q'][i]),(s.z['root'][i+1],s.z['q'][i+1]),q); m_=s.rig.matrices(g[0]+s.shift,g[1]); return seats[s].tubes(f(np.asarray(Y,float),*m_),*m_).astype('f')
+    def moving(a,t):      # how fast the sleeves go (for the blur): from the sleeves as they are drawn
+        def at_(u,j): x=np.clip((u-a.t0)*24,0,a.n-1); i=min(int(x),a.n-2); return a.cloth(j,i,x-i)
+        for o,j in a.cl:
+            if j in slv[a].p: v_=o.data.attributes.get('velocity'); v_ and v_.data.foreach_set('vector',((at_(t+.25/24,j)-at_(t-.25/24,j))*2).astype('f').ravel())
+    if blur: ups=[(lambda t,bl,u=u,a=a,lag=x[3]: (u(t,bl),moving(a,run(t)-lag))) for u,a,x in zip(ups,men,X)]+ups[len(men):]
     actor.Actor.cloth=dressed; bpy.ops.outliner.orphans_purge(do_recursive=True)
     sc=shoot.setup(w,spp,S.EXPO,blur=blur); sc.cycles.debug_use_compact_bvh=True; sc.render.motion_blur_shutter=M.SHUTTER; shoot.eyes(); M.sharper(shoot); cam=common.camera((0,0,1),(0,1,1),50,fstop=5.6,focus=(0,1,1)); print('built',round(time.time()-t0),'s',flush=True)
     for f in todo:
