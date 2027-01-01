@@ -29,6 +29,6 @@ The owner's word: the two round domes with the cleft between them looked wrong. 
 - Story pictures: 40 show elephants, all from the side; none shows a cleft, none was changed (`work/story-elephants.jpg`).
 
 ## Still weak
-- In the upright pictures the driver is nearly hidden behind the brow, and the elephant's eye is hardly seen.
+- In the upright pictures only the driver's face looks over the brow, and the elephant's eye is hardly seen.
 - On the small capsule the last F of the name touches the plates; at 120 pixels only the name and the elephant's head remain.
 - Some breast plates hang a little loosely; the soldiers are good only from afar.
