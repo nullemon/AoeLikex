@@ -27,7 +27,26 @@ def crown(b):
     U[:, 1] += np.sign(y) * hd * .030 * g(z, 2.14, .13) * g(x, 1.86, .15) * sm(.12, .22, a)          # the cheek
     U[:, 0] -= hd * .022 * g(z, 2.50, .07) * g(a, .13, .07) * sm(1.95, 2.10, x)          # the brow sinks beside the root of the trunk
     again(b, U, (front > 0) | (hd > 0)); x, y, z = U.T
+    forehead(b); U = np.asarray(S['V'], float)
     d = OE.TIP - OE.TB; L = np.linalg.norm(d); b.along = np.clip((U - OE.TB) @ d / L, -.35, 2.)
+
+
+def forehead(b):
+    """One broad calm forehead instead of two balls with a cleft between them. Seen from the middle of the skull, the distance of the skin is replaced by the nearest simple curved surface, which can hold no cleft; below the brow the old face goes on."""
+    S = b.S; U = np.array(S['V'], float); hd = np.asarray(S['head'], float) * (1 - np.clip(np.asarray(S['trunk'], float), 0, 1)); c = V3(1.70, 0, 2.42); D = U - c; r = np.linalg.norm(D, axis=1); u = D / r[:, None]; on = (hd > .6) & (U[:, 2] > 2.44) & (np.abs(u[:, 1]) < .97)
+    basis = lambda u: np.stack([np.ones(len(u)), u[:, 0], u[:, 2], u[:, 1] ** 2, u[:, 0] * u[:, 2], u[:, 2] ** 2, u[:, 0] * u[:, 1] ** 2], 1); k = np.linalg.lstsq(basis(u[on]), r[on], rcond=None)[0]; new = basis(u) @ k; w = np.clip(hd * 1.5, 0, 1) * sm(2.44, 2.66, U[:, 2]); g = lambda q, m, s_: np.exp(-((q - m) / s_) ** 2)
+    top = np.clip(u[:, 2], 0, 1); side = np.abs(u[:, 1]); new = new - .068 * top ** 5 + .030 * g(side, .66, .20) * g(u[:, 2], .68, .22)          # flat and broad on top, with full corners, not an egg
+    U = c + u * (r + (new - r) * w)[:, None]; x, y, z = U.T; a = np.abs(y)
+    # the forehead runs down into the trunk in one line: the old dent between the eyes is filled
+    from scipy.interpolate import LinearNDInterpolator
+    tr = np.clip(np.asarray(S['trunk'], float), 0, 1); near = np.clip((hd + tr) * sm(2.2, 2.3, z), 0, 1); f = (x > 1.80) & (z > 2.10) & (z < 2.96) & (np.asarray(S['N'])[:, 0] > .15) & ((hd > .3) | (tr > .3)); face = LinearNDInterpolator(np.c_[y, z][f], x[f]); lo, hi = 2.26, 2.80; i = np.flatnonzero((x > 1.60) & (near > .2) & (z > lo) & (z < hi) & (a < .26)); q = (z[i] - lo) / (hi - lo); x0, x1 = face(y[i], 0 * i + lo), face(y[i], 0 * i + hi); line = x0 + (x1 - x0) * q + .022 * np.sin(np.pi * q); gap = np.nan_to_num(line - x[i]); x[i] += np.clip(gap, 0, .40) * sm(.24, .15, a[i])
+    U = np.stack([x, y, z], 1); s_ = np.sign(y)
+    U[:, 1] -= s_ * hd * .038 * g(z, 2.64, .085) * g(x, 1.80, .13) * sm(.14, .24, a)          # hollow temples
+    U[:, 1] += s_ * hd * .018 * g(z, 2.505, .038) * g(x, 1.90, .11) * sm(.14, .22, a); U[:, 0] += hd * .020 * g(z, 2.51, .042) * g(a, .215, .06) * sm(1.8, 1.9, x)          # the brow over the eye
+    F = np.asarray(S['faces']); from scipy.sparse import coo_matrix, diags
+    ii, jj = np.r_[F[:, 0], F[:, 1], F[:, 2], F[:, 3]], np.r_[F[:, 1], F[:, 2], F[:, 3], F[:, 0]]; A = coo_matrix((np.ones(2 * len(ii)), (np.r_[ii, jj], np.r_[jj, ii])), (len(U),) * 2).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; k = near * np.maximum(sm(2.52, 2.62, z), sm(.20, .14, a) * sm(2.36, 2.46, z))
+    for _ in range(25): U += .5 * k[:, None] * (A @ U - U)
+    again(b, U, (hd > 0) | (near > 0)); print('forehead: middle %.3f, beside it %.3f' % tuple(U[(hd > .5) & (np.abs(np.abs(U[:, 1]) - y_) < .02), 2].max() for y_ in (0, .165)))
 
 
 def put(o, k, v, kind='FLOAT'):
