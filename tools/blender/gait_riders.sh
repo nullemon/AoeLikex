@@ -3,7 +3,7 @@
 #   PY=<python with bpy> bash tools/blender/gait_riders.sh draw <workfolder> <kind>...    4 at a time, about 9 min a rider; drawn sides are kept, so just start it again
 #   PY=<python with bpy> bash tools/blender/gait_riders.sh land <workfolder> <kind>...    joins them, checks old pictures, films 4 at a time in the real game (slip of each), tests
 # land leaves <workfolder>/land.png and land_<kind>.png to look at. Commit by hand.
-set -u; JOB=$1; W=$(mkdir -p "$2"; cd "$2"; pwd); shift 2; export W PY=${PY:-python3}
+export QUICK=${QUICK:-1}; set -u; JOB=$1; W=$(mkdir -p "$2"; cd "$2"; pwd); shift 2; export W PY=${PY:-python3}
 if [ "$JOB" = draw ]; then
   for k in "$@"; do for d in 0 1 2 3 4 5 6 7; do echo $k:$d; done; done | (cd tools/blender; xargs -P 4 -I{} sh -c 'f=$W/$(echo {}|tr : _).npz; [ -f $f ] || $PY gaits_mounted.py $W {} > $W/{}.log 2>&1 || echo FAILED {}')
   echo DRAWN "$@"; exit

@@ -126,8 +126,19 @@ def dye():
     print(KIND, n, 'colours turned', os.path.getsize(os.path.join(SPR, name)) // 1024, 'KB')
 
 
+def quick():
+    """QUICK=1: half the light samples. At this size nobody sees it (a different throw of the dice changes the picture as much), and it is done sooner."""
+    import core, inspect; old = X.scene; src = inspect.getsource(core.relief); assert src.count('c.samples = 5') == 1; exec(src.replace('c.samples = 5', 'c.samples = 3'), core.__dict__)
+    def scene(*a, **k): g = old(*a, **k); bpy.context.scene.cycles.samples = 4; return g
+    X.scene = scene; deep, rel = core.deepen, core.relief
+    def deepen(a, w, h):      # only where the figure is; the empty rest stays empty
+        g, cov = rel(w, h); on = (a[..., 3] > 0) | (np.asarray(cov).reshape(a.shape[:2]) > 0); y, x = np.where(on.any(1))[0], np.where(on.any(0))[0]; b = (slice(max(0, y[0] - 8), y[-1] + 9), slice(max(0, x[0] - 8), x[-1] + 9))
+        core.relief = lambda *_: (g[b], cov[b]); out = np.zeros_like(a); out[b] = deep(a[b], w, h); return out
+    core.deepen = deepen
+
+
 if JOB == 'prove': prove()
 elif JOB == 'dye': dye()
 elif JOB == 'join': join()
-else: new = add(); patched(); os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.OUT = OUTDIR; X.render_dir(KIND, int(WHAT_.split(':')[1]))
+else: new = add(); patched(); os.environ.get('QUICK') and quick(); os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.OUT = OUTDIR; X.render_dir(KIND, int(WHAT_.split(':')[1]))
 if os.path.exists(X.TMP): os.remove(X.TMP)
