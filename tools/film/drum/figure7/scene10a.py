@@ -78,6 +78,9 @@ def grains(t,S,n=1700,seed=3):
 def GRASS(x,y):
     """tall grass behind him; where he and the drum stand it is trodden down"""
     d=np.hypot(x,(y+.35)); return (d>1.45)*(y>-.6)*(y<17)*(x>-5)*(x<17),np.clip((d-1.2)/1.6,.45,1.)
+def SHORT(x,y):
+    """where the tall grass is trodden down: short grass up to his feet and the drum"""
+    return np.where(np.minimum(np.hypot(x-.13,y),np.hypot(x+.13,y))<.17,0.,np.where(np.hypot(x,y+.35)<2.3,1.,.45))
 def camera(t):
     q=ease((t-39.3)/2.9); a=np.array([-.86+.07*q,-1.36+.10*q,1.345-.01*q]); b=np.array([-.215+.030*q,-.42,0.968-.030*q]); return a,b,48.
 def draw(t,w,spp,out,seed,strands=1.):
@@ -85,7 +88,7 @@ def draw(t,w,spp,out,seed,strands=1.):
     I=drummer.build(C,stance(t),gaze=np.array(on('R',-.03,.0)),strands=strands,hit=dict(R=dent(t,'R'),L=dent(t,'L')))
     day.wet(.75,.24); day.eyes()
     if strands: day.drops(1600)
-    day.morning(t,SUN,CFG,5.5,(1,.86,.68),False); meadow.grass(t,SUN,CFG,GRASS,seed=4); grains(t,'R')
+    day.morning(t,SUN,CFG,5.5,(1,.86,.68),False); meadow.grass(t,SUN,CFG,GRASS,seed=4); meadow.trodden(t,SUN,CFG,SHORT,seed=4,box=(-3.,5.,-2.2,5.)); grains(t,'R')
     q=ease((t-40.4)/.6); f=np.array(on('R',.03-.08*q,.22-.06*q,.03)); day.finish(a,b,ln,4.,f,w,spp,out,seed,.30); return I
 _a=[None]
 def speed(t):

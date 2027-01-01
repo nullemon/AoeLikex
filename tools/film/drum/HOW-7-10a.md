@@ -27,6 +27,7 @@ The camera stands at the rim of the drum, at his left side, a hand above the ski
 
 ## Scene 10a
 He lays the right stick down with about two thirds of it on the drum, and it stays there; the left hand keeps hold of its stick. Tall grass behind him (`meadow.py`), trodden down where he stands.
+- **Changed: short trodden grass now covers the bare earth (`SHORT` in scene10a.py, `trodden` in meadow.py): standing and lying tufts, straw, small stones, stirred by the same wind.** All pictures 948 to 1007 drawn before it must be drawn again, in an empty folder. Hands, sticks, drum and light are the same.
 
 ## The folds of the cloth
 `fabric.py` placed them by Python's `hash(name)`, another number at every start: they jumped where a run was broken off and begun again. Now `zlib.crc32`. Pictures drawn before this change do not match the folds of pictures drawn after it: let a run that is under way finish without a break, or draw the shot anew. The shape of the cloth is the same.
