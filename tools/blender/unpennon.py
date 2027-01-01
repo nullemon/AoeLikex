@@ -11,7 +11,7 @@ Pictures made from now on have none: lance() in gunpowder.py, spear() in people.
 import sys, os, json, glob
 import numpy as np
 os.environ['PENNON'] = '1'      # here the models still need it, to know where it was
-JOB, FOLDER, WHO = sys.argv[1:4]; KIND, _, DIRS_ = WHO.partition(':'); HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); SPRITES = os.path.join(HERE, '../../assets/sprites')
+JOB, FOLDER, WHO = sys.argv[1:4]; KIND, _, DIRS_ = WHO.partition(':'); HERE = os.environ.get('TOOLS') or os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); SPRITES = os.path.join(HERE, '../../assets/sprites')
 near = lambda m, r=1: np.any([np.roll(m, (y, x), (0, 1)) for y in range(-r, r + 1) for x in range(-r, r + 1)], 0)
 
 
@@ -33,30 +33,43 @@ def find():
     W, H = round(SW * S), round(SH * S); ax, ay = round(pa.SAX * S), round(pa.SAY * S); ground = g.location.z; to = Vector(-cam[:3, 2]); sun = Vector((-.28, -.60, 1)).normalized()
     flat = lambda p: (lambda u: np.stack([(u[:, 0] * k + SW / 2) * S, (SH / 2 - u[:, 1] * k) * S], 1))(p @ inv[:3, :3].T + inv[:3, 3]); SUB = (.25, .75)
     def start(x, y): return Vector(cam[:3, :3] @ np.array([(x / S - SW / 2) / k, (SH / 2 - y / S) / k, 0.]) + cam[:3, 3])
+    from mathutils.bvhtree import BVHTree; faces = {}
+    def trees(pen, win):      # one tree for the pennon, one for all else that is drawn near it or near its shadow
+        V, T, who = [], [], []; n = 0; x0, x1, y0, y1 = win
+        for o in bpy.data.objects:
+            if o.type != 'MESH' or o.hide_render or o == g or not o.data.polygons or o.data.materials and o.data.materials[0].name == 'hole': continue
+            me = o.data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); M = np.array(o.matrix_world); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; key = me.name, len(me.vertices), len(me.polygons)
+            if key not in faces: me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); faces[key] = t.reshape(-1, 3)
+            t = faces[key]
+            if o == pen: own = BVHTree.FromPolygons(v.tolist(), t.tolist(), all_triangles=True); continue
+            keep = None
+            for q in (flat(v), flat(v + np.maximum(v[:, 2:] - g.location.z, 0) * np.array([.28, .60, -1.]))):
+                side = (q[:, 0] < x0 - 2) | (q[:, 0] > x1 + 2) * 2 | (q[:, 1] < y0 - 2) * 4 | (q[:, 1] > y1 + 2) * 8
+                if np.bitwise_and.reduce(side): continue      # all of it lies off one side
+                k_ = (side[t[:, 0]] & side[t[:, 1]] & side[t[:, 2]]) == 0; keep = k_ if keep is None else keep | k_
+            if keep is not None and keep.any(): t = t[keep]; u, inv_ = np.unique(t, return_inverse=True); V.append(v[u]); T.append(inv_.reshape(-1, 3) + n); n += len(u); who += [o.name] * len(t)
+        return own, BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(T).tolist(), all_triangles=True) if V else None, who
     for d in map(int, DIRS_ or '01234567'):
         out, done, pieces = {}, set(), 0
         for anim, i, n in todo:
             slot = A[anim + way][0] + i; cell = tuple(man['frames'][d * n0 + slot])
             if cell in done: continue
-            done.add(cell); J.pose(anim, i, n, d); undo = pa.bury(KIND, i - 3, g) if anim == 'rot' and i >= 3 else None; bpy.context.view_layer.update(); deps = bpy.context.evaluated_depsgraph_get()
+            done.add(cell); J.pose(anim, i, n, d); undo = pa.bury(KIND, i - 3, g) if anim == 'rot' and i >= 3 else None; bpy.context.view_layer.update()
             pen = [o for o in bpy.data.objects if o.type == 'MESH' and (len(o.data.vertices), len(o.data.polygons)) in ((153, 128), (135, 112)) and o.parent and o.parent.type == 'EMPTY' and not o.hide_render]
             if len(pen) != 1: print('no pennon', KIND, d, anim, i, len(pen), flush=True); undo and undo(); continue
             pen = pen[0]; M = np.array(pen.matrix_world); P = np.array([q.co[:] for q in pen.data.vertices]) @ M[:3, :3].T + M[:3, 3]; shaft = {o.name for o in pen.parent.children if o != pen}
-            def through(p, way_, limit=12):      # what a ray meets: (was the pennon the first thing, what comes first when it is gone)
-                first = None
-                for _ in range(limit):
-                    ok, at, _n, _f, o, _m = sc.ray_cast(deps, p, way_)
-                    if not ok or o.name == g.name and way_ == to: return first, None, at if ok else None
-                    if not o.hide_render and o.data.materials[0].name != 'hole' and o.name != g.name:
-                        if o.name == pen.name: first = first or 'pennon'
-                        else: return first, o.name, at
-                    p = at + way_ * .0015
-                return first, None, None
             q = flat(P); z = np.maximum(P[:, 2:] - g.location.z, 0); t = flat(P + z * np.array([.28, .60, -1.])); box = lambda q, e: (int(q[:, 0].min()) - e, int(q[:, 0].max()) + e + 1, int(q[:, 1].min()) - e, int(q[:, 1].max()) + e + 1)
             a, b = box(q, 3), box(t, 3); x0, x1, y0, y1 = max(0, min(a[0], b[0])), min(W, max(a[1], b[1])), max(0, min(a[2], b[2])), min(H, max(a[3], b[3])); m = np.zeros((6, y1 - y0, x1 - x0), np.float32)      # pennon, figure behind, only the lance behind, shadow without, shadow of the pennon alone, looked at
             def spot(q, e):
                 im = Image.new('L', (x1 - x0, y1 - y0)); dr = ImageDraw.Draw(im); [dr.polygon([(u - x0, v - y0) for u, v in q[list(f.vertices)]], fill=255, outline=255) for f in pen.data.polygons]; return near(np.asarray(im) > 0, e)
             on, shade = spot(q, 2), spot(t, 3)
+            own, low = trees(pen, (x0, x1, y0, y1)), g.location.z + 1e-4
+            def through(p, way_):      # what a ray meets: (was the pennon the first thing, what comes first when it is gone)
+                a, _n, _i, far = own[0].ray_cast(p, way_); b, _n, i, deep = own[1].ray_cast(p, way_) if own[1] else (None,) * 4
+                if way_ == to:
+                    if a is not None and a.z < low: a = None
+                    if b is not None and b.z < low: b = None
+                return 'pennon' if a is not None and (b is None or far < deep) else None, None if b is None else own[2][i], b
             for y in range(y0, y1):
                 for x in range(x0, x1):
                     if on[y - y0, x - x0] or shade[y - y0, x - x0]:
