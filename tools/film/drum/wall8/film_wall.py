@@ -137,7 +137,7 @@ def card(job):
     with open(os.environ.get('CARDLOCK') or os.path.join(OUT, 'card.lock'), 'a+') as h:
         while True:
             try: h.seek(0); msvcrt.locking(h.fileno(), msvcrt.LK_NBLCK, 1); break
-            except OSError: time.sleep(.5)
+            except OSError: time.sleep(.01)
         try: job()
         finally: h.seek(0); msvcrt.locking(h.fileno(), msvcrt.LK_UNLCK, 1)
 
