@@ -203,7 +203,7 @@ class Fighter(soldier.Soldier):
         if (s.sword=='rec' or s.sword is True) and not s.keyed:
             w,d,n,el=s.recorded(P,yaw,t,1); tp=s.tp(t); ax=np.cross(d,n); d=np.array(Quaternion(Vector(n),math.radians(tp[0]))@Vector(d)); g,W,m2=s.swing(P,w,d,n,el,M,t)
         else:
-            g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); pm,eb=turned(qz(yaw),s.palm),turned(qz(yaw),s.elb); e_=s.easy(t,'R') if s.natural else (0.,0.); pm,eb=(about(pm-d*(pm@d),d,e_[1]),about(eb,g-np.array(P.head('upperarm01.R')),e_[0])) if s.natural else (pm,eb); m2=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb)); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
+            g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); pm,eb=turned(qz(yaw),s.palm),turned(qz(yaw),s.elb); e_=s.easy(t,'R') if s.natural else (0.,0.); pm,eb=(about(pm-d*(pm@d),d,e_[1]),about(eb,g-np.array(P.head('upperarm01.R')),e_[0])) if s.natural else (pm,eb); m2=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb)); g,d,m2=s.slack(P,g,d,pm,eb,m2) if s.natural else (g,d,m2); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
         s.miss.append((m1,m2)); return P,yaw,M,W
     natural=False; _try=None; held=None; seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
     def easy(s,t,S):
@@ -211,21 +211,31 @@ class Fighter(soldier.Soldier):
         if s._try is not None and S in s._try: return s._try[S]
         z=s.__dict__.setdefault('_easy',{})
         if S not in z:
-            import armcheck; T=np.arange(s.t0+.02,s.t0+len(s.sc.T)/FPS-.05,.16); O=[]; last=None; span=((-100,100),(-28,28)) if S=='L' else ((-110,110),(-180,180)); old=s._try; held,s.held=s.held,(lambda t: None)
-            def cost(x,t):
+            import armcheck; T=np.arange(s.t0+.02,s.t0+len(s.sc.T)/FPS-.05,.10); O=[]; last=None; span=((-100,100),(-28,28)) if S=='L' else ((-110,110),(-180,180)); old=s._try; held,s.held=s.held,(lambda t: None)
+            def cost(x,t,free=False):
                 s._try={**(old or {}),S:tuple(x)}; s._c.clear()
                 if S=='L': P,_,C,_,m=s.guard(t)
                 else: s._try.setdefault('L',(0.,0.)); P,_,_,_=s._arms(t); m=s.miss.pop()[1]
-                a,b=armcheck.angles(P,S); e=np.array(P.head('lowerarm01.'+S)); h=np.array(P.head('upperarm01.'+S)); q=np.array(P.head('spine02'))[:2]; near=max(0,.235-np.linalg.norm(e[:2]-q)) if e[2]<h[2]+.05 else 0.; up=max(0.,e[2]-h[2]-(.06 if S=='R' else -.10))
-                return (a/62)**2+(max(0,abs(a)-62)/12)**2+(b/24)**2+(max(0,b-26)/6)**2+900*near**2+(up/.10)**2+40*m+(0 if last is None else .25*(((x[0]-last[0])/22)**2+((x[1]-last[1])/22)**2))
+                a,b=armcheck.angles(P,S); e=np.array(P.head('lowerarm01.'+S)); h=np.array(P.head('upperarm01.'+S)); q=np.array(P.head('spine02'))[:2]; near=max(0,.235-np.linalg.norm(e[:2]-q)) if e[2]<h[2]+.05 else 0.; up=max(0.,e[2]-h[2]-.06)+(2.5*max(0.,e[2]-h[2]+.145) if S=='L' else 0.)
+                return (a/62)**2+(max(0,abs(a)-62)/12)**2+(b/24)**2+(max(0,b-26)/6)**2+900*near**2+(up/.10)**2+40*m+(0 if free else 0 if last is None else .25*(((x[0]-last[0])/22)**2+((x[1]-last[1])/22)**2))
             from scipy.optimize import minimize
+            if S=='L': sd0=(62.,20.)
+            elif s.seed is None: q=T[np.linspace(2,len(T)-3,6).astype(int)]; sd0=min([(a,b) for a in np.linspace(-90,90,7) for b in np.arange(-180,180,30.)],key=lambda x:sum(min(cost(x,t,True),25.) for t in q)); q=T[np.linspace(2,len(T)-3,9).astype(int)]; r=minimize(lambda x:sum(cost(x,t,True) for t in q),sd0,method='Nelder-Mead',options=dict(maxfev=40,initial_simplex=[sd0,(sd0[0]+14,sd0[1]),(sd0[0],sd0[1]+14)])); sd0=tuple(r.x)      # one steady way to hold it, good for the whole run
             for t in T:
                 G=[(a,b) for a in np.linspace(*span[0],7) for b in np.linspace(*span[1],5 if S=='L' else 13)[:None if S=='L' else -1]] if last is None else [last]
-                sd=None if s.seed is None or S=='L' else tuple(float(np.interp(t,[k[0] for k in s.seed],[k[i] for k in s.seed])) for i in (1,2))
+                sd=sd0 if s.seed is None or S=='L' else tuple(float(np.interp(t,[k[0] for k in s.seed],[k[i] for k in s.seed])) for i in (1,2))
                 if sd: G=[sd]; last=sd
-                x0=min(G,key=lambda x:cost(x,t)); r=minimize(cost,x0,args=(t,),method='Nelder-Mead',options=dict(maxfev=45,initial_simplex=[x0,(x0[0]+9,x0[1]),(x0[0],x0[1]+7)],xatol=.5,fatol=.004)); last=tuple(r.x); O.append(last)
-            s._try=old; s.held=held; s._c.clear(); O=np.array(O); O=smooth(O,1.3,axis=0); z[S]=(T,O)
+                x0=min(G,key=lambda x:cost(x,t)); r=minimize(cost,x0,args=(t,),method='Nelder-Mead',options=dict(maxfev=34,initial_simplex=[x0,(x0[0]+9,x0[1]),(x0[0],x0[1]+7)],xatol=.5,fatol=.004)); last=tuple(r.x); O.append(last)
+            s._try=old; s.held=held; s._c.clear(); O=np.array(O); O=smooth(O,.9,axis=0); z[S]=(T,O)
         T,O=z[S]; return float(np.interp(t,T,O[:,0])),float(np.interp(t,T,O[:,1]))
+    def slack(s,P,g,d,pm,eb,m):
+        """where the wrist would be bent more than 27 degrees the wood gives way a little"""
+        import armcheck
+        for _ in range(3):
+            a,b=armcheck.angles(P,'R')
+            if b<=27.5: break
+            w=np.array(P.head('wrist.R')); h=(np.array(P.head('finger3-1.R'))+np.array(P.head('finger4-1.R')))/2-w; f=w-np.array(P.head('lowerarm01.R')); u=np.cross(h,f); k=min(b-26.,9.); d=about(d,u,k); pm=about(pm,u,k); m=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb))
+        return g,d,m
     def aside(s,C,c,nz,t):
         """the shield opens to his left while the sword hand crosses before him; a calm curve, looked ahead"""
         if s._as is None:

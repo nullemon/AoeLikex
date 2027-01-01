@@ -28,11 +28,11 @@ def who(n):
 ME=5.0      # where the lines meet in shot B, along U (ours have the gap behind them)
 # who is where at the last picture of each shot (along U, along V); lag and another coat for a man who appears a second time
 RED,OCH,PAL,BLU,GRY=(.33,.05,.03),(.42,.24,.07),(.55,.48,.38),(.05,.09,.20),(.10,.12,.15)
-A=[('rider9',1.80,-.05,0.,None),('A1',.75,-1.50,0.,None),('A2',.50,1.25,0.,None),('A3',-.45,2.15,0.,None),('A2',-1.25,-.80,.33,RED),('A1',-1.75,.55,.21,OCH),('A3',-2.55,-1.55,.45,PAL)]
-B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('E3',9.3,-2.5,0.,None),('E4',9.8,.25,0.,None),('E2',10.4,2.1,.40,BLU),('E3',10.9,-.9,.27,GRY),('E4',12.2,.9,.18,BLU)]
+A=[('rider9',1.80,-.05,0.,None),('A1',.75,-1.50,0.,None),('A2',.50,1.25,0.,None),('A3',-.45,2.15,0.,None),('A2',-1.25,-.80,8/24,RED),('A1',-1.75,.55,5/24,OCH),('A3',-2.55,-1.55,11/24,PAL)]
+B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('E3',9.3,-2.5,0.,None),('E4',9.8,.25,0.,None),('E2',10.4,2.1,10/24,BLU),('E3',10.9,-.9,6/24,GRY),('E4',12.2,.9,4/24,BLU)]
 # shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
-C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-1.75,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A2',ME-3.0,2.5,.33,RED),('A1',ME-1.65,4.7,.21,OCH),('A3',ME-3.7,1.2,.45,PAL),
-   ('E1',ME+1.075,0.,0.,None),('E5',ME+2.50,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.3,2.7,0.,None),('E2',ME+1.90,4.9,.40,BLU),('E3',ME+3.75,1.3,.27,GRY)]
+C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-1.75,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A2',ME-3.0,2.5,8/24,RED),('A1',ME-1.65,4.7,5/24,OCH),('A3',ME-3.7,1.2,11/24,PAL),
+   ('E1',ME+1.075,0.,0.,None),('E5',ME+2.50,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.3,2.7,0.,None),('E2',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.3,6/24,GRY)]
 LINES=(A,B,C); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
@@ -53,14 +53,14 @@ def men_():
     for n,(names,sp,late) in RUN.items():
         mine=n[0]!='E'; t0=T_(F0 if mine else G0)-.25; t1=T_(F1)+.25; p=chain(t0,t1,names,sp,late*.8); sw=n in ('rider9','E1'); h=ON if mine else OFF; k=(sum(map(ord,n))%7)/7
         kw=dict(shield=[(t0,.13+.03*k,-.37,1.17+.05*k),(c0,.13,-.38,1.20+.04*k),(c1,.07,-.43,1.27),(t1,.07,-.43,1.28)],turn=[(t0,.25+.15*k,-1,.06),(c0,.2,-1,.07),(c1,.02,-1,.10),(t1,.02,-1,.10)],free=(.40,.45),t0=t0,t1=t1,look=None,gaze=.85,tilt=[(t0,4+3*k),(t1,5+3*k)] if mine else [(t0,11+3*k),(T_(924),11+3*k),(T_(938),5+3*k),(t1,5+3*k)])
-        if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(T_(900),-.37,-.15,1.25),(T_(926),-.34,.24,1.50),(T_(938),-.34,.26,1.52),(c1,-.33,.33,1.58),(t1,-.33,.34,1.59)],wood=[(t0,-.14,-.42,1),(T_(900),-.14,-.34,1),(T_(926),-.46,.34,1),(c1,-.49,.45,1),(t1,-.49,.46,1)])
+        if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(T_(900),-.37,-.15,1.25),(T_(918),-.34,.24,1.50),(T_(938),-.34,.26,1.52),(c1,-.33,.33,1.58),(t1,-.33,.34,1.59)],wood=[(t0,-.14,-.42,1),(T_(900),-.14,-.34,1),(T_(918),-.46,.34,1),(c1,-.49,.45,1),(t1,-.49,.46,1)])
         elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(c1,.07,-.43,1.25),(t1,.07,-.43,1.27)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(c1,.02,-1,.10),(t1,.02,-1,.10)],sword=True,hand=[(t0,-.29,-.24,1.40),(T_(905),-.28,-.22,1.47),(T_(925),-.28,-.21,1.48),(T_(937),-.33,.26,1.55),(c1,-.32,.31,1.60),(t1,-.32,.32,1.61)],wood=[(t0,-.08,.12,1),(T_(905),-.06,.35,1),(T_(925),-.06,.36,1),(T_(937),-.44,.34,1),(t1,-.48,.36,1)])
         else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,2.1+.4*k),(t1,.02,-1,2.1+.4*k)],elbow=(-.50,.90,-.45))
         if n=='E2': kw.update(hand=[(t0,-.46,-.20,1.20),(T_(926),-.46,-.20,1.20),(T_(940),-.31,-.20,1.23),(t1,-.31,-.20,1.23)],wood=[(t0,-.26,-.9,.55),(T_(926),-.26,-.9,.55),(T_(940),0.,-1,1.),(T_(950),.02,-1,2.2),(t1,.02,-1,2.2)])      # his own spear leaves his face free
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q; blow(q,w) if sw else None
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
     for q in _R.values(): q.natural=True
-    _R['rider9'].seed=[(T_(900),26,-8),(T_(924),63,-203)]; _R['E1'].seed=[(T_(925),82,4),(T_(937),72,-185)]      # the fist closes from the other side when the sword is raised; nobody sees him change
+    _R['rider9'].seed=[(T_(896),26,-8),(T_(916),63,-203)]; _R['E1'].seed=[(T_(925),82,4),(T_(934),72,-185)]      # the fist closes from the other side when the sword is raised; nobody sees him change
     return _R
 _R={}; _K={}
 def blow(s,w):
