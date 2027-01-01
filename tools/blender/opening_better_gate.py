@@ -375,7 +375,8 @@ def draw(what, frames):
     if E.get('VIEW') == 'head': OG.eye_at = lambda t: OF.look(V3(7.05, -1.95, 1.4), V3(2.9, .0, 2.25))
     def light(s):
         import bpy
-        if E.get('OLD'): return
+        if E.get('OLD') or s.get('lit'): return
+        s['lit'] = 1          # called before every picture: sun and lamps are set only once, or each picture of a run is brighter than the last
         s.view_settings.look = E.get('LOOKS', 'AgX - Medium High Contrast'); next(q for q in s.world.node_tree.nodes if q.type == 'BACKGROUND').inputs[1].default_value = float(E.get('SKY', .31)); bpy.data.objects['sun'].data.energy *= float(E.get('SUN', 1.4)); bpy.context.scene.camera.data.dof.aperture_fstop = 5.
         from mathutils import Matrix
         for name, size, e, at, to in (('deep', 4., 60., (-6.9, .6, 4.9), (-3.2, -.4, 1.4)), ):      # a soft light in the vault
