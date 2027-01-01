@@ -78,7 +78,11 @@ def beams(n=7,seed=3):
     for v in ('visible_diffuse','visible_glossy','visible_transmission','visible_volume_scatter','visible_shadow'): setattr(o,v,False)
 
 
-def heaven(path,strength=1.,tint=(1,1,1)):
+def heaven(path,strength=1.,tint=(1,1,1),climb=None):
     """The drawn sky (heaven.py) as the world: seen and giving light."""
     import bpy,heaven as HV
-    w=bpy.context.scene.world; t=w.node_tree; t.nodes.clear(); m=Mat.__new__(Mat); m.N,m.L=t.nodes,t.links; o=t.nodes.new('ShaderNodeOutputWorld'); d=m.node('SeparateXYZ',m.node('TexCoord',out=0)).node.outputs; az=m.f('ARCTAN2',d[1],d[0]); el=m.f('ARCSINE',d[2]); R=math.radians; u=m.f('DIVIDE',m.f('SUBTRACT',R(HV.WIDE/2),az),R(HV.WIDE)); v=m.f('DIVIDE',m.f('SUBTRACT',el,R(HV.LOW)),R(HV.HIGH-HV.LOW)); q=t.nodes.new('ShaderNodeTexImage'); q.image=bpy.data.images.load(path); q.extension='EXTEND'; q.interpolation='Cubic'; m.L.new(m.node('CombineXYZ',u,v,0.),q.inputs[0]); b=t.nodes.new('ShaderNodeBackground'); b.inputs[1].default_value=strength; m.L.new(m.mix(1.,q.outputs[0],(*tint,1.),'MULTIPLY'),b.inputs[0]); m.L.new(b.outputs[0],o.inputs[0]); return b
+    w=bpy.context.scene.world; t=w.node_tree; t.nodes.clear(); m=Mat.__new__(Mat); m.N,m.L=t.nodes,t.links; o=t.nodes.new('ShaderNodeOutputWorld'); d=m.node('SeparateXYZ',m.node('TexCoord',out=0)).node.outputs; az=m.f('ARCTAN2',d[1],d[0]); el=m.f('ARCSINE',d[2]); R=math.radians; u=m.f('DIVIDE',m.f('SUBTRACT',R(HV.WIDE/2),az),R(HV.WIDE)); v=m.f('DIVIDE',m.f('SUBTRACT',el,R(HV.LOW)),R(HV.HIGH-HV.LOW)); uv=m.node('CombineXYZ',u,v,0.)
+    def pic(p): q=t.nodes.new('ShaderNodeTexImage'); q.image=bpy.data.images.load(p); q.extension='EXTEND'; q.interpolation='Cubic'; m.L.new(uv,q.inputs[0]); return q
+    q=pic(path); col=q.outputs[0]; w_=None
+    if climb: w_=t.nodes.new('ShaderNodeValue'); w_.outputs[0].default_value=0.; col=m.mix(w_.outputs[0],col,pic(climb).outputs[0],'MIX')          # a second sky, blended in with the pictures of the climb
+    b=t.nodes.new('ShaderNodeBackground'); b.inputs[1].default_value=strength; m.L.new(m.mix(1.,col,(*tint,1.),'MULTIPLY'),b.inputs[0]); m.L.new(b.outputs[0],o.inputs[0]); return w_ and w_.outputs[0]

@@ -8,7 +8,7 @@ and Sanchi show towns (only their houses and gates, nothing sacred). Ours: this 
 """
 import os, sys, math, time, json
 ARG = sys.argv[1:]
-HERE = os.path.dirname(os.path.abspath(__file__)); [sys.path.insert(0, os.path.join(HERE, q)) for q in ('../openings', '../../blender', '')]; PLAN = os.environ.get('PLAN', os.path.join(HERE, 'plan')); HEAVEN = os.environ.get('HEAVEN', os.path.join(HERE, 'heaven.exr'))
+HERE = os.path.dirname(os.path.abspath(__file__)); [sys.path.insert(0, os.path.join(HERE, q)) for q in ('../openings', '../../blender', '')]; PLAN = os.environ.get('PLAN', os.path.join(HERE, 'plan')); HEAVEN = os.environ.get('HEAVEN', os.path.join(HERE, 'heaven.exr')); CLIMB = os.environ.get('CLIMB', os.path.join(HERE, 'heaven_climb.exr'))
 if __name__ == '__main__':
     if len(ARG) < 3: sys.exit(__doc__)
     sys.argv = ['opening_film', 'draw', ARG[1], 'gate6', '0']
@@ -334,7 +334,7 @@ def draw(frames):
     only = bpy.data.collections.new('goldonly'); [only.objects.link(o) for o in G6.HALVES.values()]; go_.light_linking.receiver_collection = only; os.environ.setdefault('DISC', '0,%.3f' % math.degrees(math.atan2(FAR.SUN_AT - eye(8.6)[2][3], FAR.FX - eye(8.6)[0][3]))); GATE+=[o for o in bpy.data.objects if o.type=='MESH' and o not in GATE]; earth(); GR.street(PLAN, rise); town(mats); GR.grow(PLAN, rise, *((3000, 1000) if 'green' in LEAN else ())); 'green' in LEAN or GR.trees(rise, __import__('houses6'), P6); flock = market(mats); print('town', round(time.time() - t0, 1), flush=True); doves = RO.Pigeons(); far_ = RO.Pigeons(34, (330., 34., 44.), 9); far_.T0 = 6.0; [grey(m) for m in {o.data for o in [flock.o, *flock.down, doves.o.o, far_.o.o]}]; each = [flock, doves, far_, (lambda q,f: (GATE.extend([o for o in bpy.data.objects if o.type=='MESH' and o not in q]), f)[1])(set(bpy.data.objects), G6.fires(mats, Works)) if False else FIRES(), G6.Swap(angle)]; RO.yards(mats, Works, lambda x, y: FAR.free(x, y) or __import__('houses6').built(x, y, 2.6), rise)
     if os.environ.get('PEOPLE', '0') == '1': import morning as MO; each += MO.people(sys.modules[__name__], rise, 'folk' in LEAN); print('people', round(time.time() - t0, 1), flush=True)
     print('elephants', round(time.time() - t0, 1), flush=True)
-    GR.beams(); GR.heaven(HEAVEN, float(os.environ.get('SKYLIGHT', 1.)), json.loads(os.environ.get('SKYTINT', '[1,1,1]'))); bpy.data.objects['sun'].data.energy *= float(os.environ.get('LOWSUN', .5)); F = flags(mats) if 'flags' not in LEAN else []; print('flags', round(time.time() - t0, 1), flush=True)
+    GR.beams(); SKY2 = GR.heaven(HEAVEN, float(os.environ.get('SKYLIGHT', 1.)), json.loads(os.environ.get('SKYTINT', '[1,1,1]')), CLIMB if max(frames) > 119 and os.path.exists(CLIMB) else None); bpy.data.objects['sun'].data.energy *= float(os.environ.get('LOWSUN', .5)); F = flags(mats) if 'flags' not in LEAN else []; print('flags', round(time.time() - t0, 1), flush=True)
     P6.clear_air(560., 9000.); HZ=haze(); 'air' in LEAN or air(); each.append(RO.Smokes(rise)); d = os.path.join(os.path.abspath(ARG[1]), os.environ.get('NAME', 'gate6')); os.makedirs(d, exist_ok=True)
     if os.environ.get('PROBE'): return probe(s, cam, int(os.environ['PROBE']))
     GATE+=GATE_; gc=bpy.data.collections.new('gateonly'); [gc.objects.link(o) for o in GATE]; l2=None
@@ -355,6 +355,7 @@ def draw(frames):
         if os.path.exists(p): continue
         t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, 1.6, 3.5)) + 1.; l4.energy=l.energy*V_.get('blade',.6); q = bpy.data.objects.get('skyfill')
         if q: q.data.energy = float(os.environ.get('SKY', 4.6)) * ease(t, 2.2, 3.7) * (1 - .72 * ease(t, 4.6, 6.4))
+        if SKY2: SKY2.default_value = ease(t, 119 / 24, 6.5)          # the sky of the climb: not at all up to picture 119
         P6.dawn(.35 * ease(t, 5.7, 6.6)); P6.ripple(.5 * t); gold.energy = float(os.environ.get('GOLD', 620.)) * (.14 + 1.75 * math.exp(-((t - .98) / .34) ** 2) + .75 * ease(t, .9, 1.5)) * (1 - .6 * ease(t, 1.8, 3.2)); go_.matrix_world = Matrix(look((-10., 11.5 - 9. * ease(t, 0., 1.5), 9.5), (.3, 0., 4.)).tolist())          # the light creeps over the elephant and flashes once before the leaves part
         slant.energy = float(os.environ.get('SLANT', 9.)) * ease(t, 2.4, 3.6) * (1 + .55 * ease(t, 4.4, 5.8))
         l5.energy=float(os.environ.get('SLANT', 9.))*max(0.,SL*ease(t,1.1,1.6)-ease(t,2.4,3.6)); [e.to(f) for e in each]; near_ = t < 2.2; [(fl.to(t + 3., os.path.join(tmp_, 'f%d_%d.vdb' % (i, f)), .07 * (1 - .5 * ease(t, 1.4, 2.6))) if near_ else (fl.ob and setattr(fl.ob, 'hide_render', True), setattr(fl.l.data, 'energy', 60.))) for i, fl in enumerate(fires_)]; [setattr(q_, 'energy', q_.energy * .5) for q_ in bpy.data.lights if q_.name.startswith('fire') and q_ not in [fl.l.data for fl in fires_]]; [m.to(np.asarray(q.rec[f]).reshape(-1, 3), np.asarray(q.rec[f + 1]).reshape(-1, 3)) for m, q in F]; [rail(o, (turn(sy, angle(t)), turn(sy, angle(t + 1 / FPS)))) for sy, o in leaves]
