@@ -511,10 +511,11 @@ def soldier(kind='swordsman', crew=False):
             rod((-.54, 0, 0), (1.42, 0, 0), .0125, mat('#a8743a', .7), g, seg=8); rod((-.61, 0, 0), (-.52, 0, 0), .006, bronze, g, .018); rod((.40, 0, 0), (.47, 0, 0), .019, bronze, g, seg=8); bind(g, -.07, .07, .0155, (LEA, '#a56a35'), 6); rod((1.36, 0, 0), (1.44, 0, 0), .018, bronze, g, .014)
             v = [(1.42, 0, .012), (1.42, .010, 0), (1.42, 0, -.012), (1.42, -.010, 0), (1.47, 0, .034), (1.47, .012, 0), (1.47, 0, -.034), (1.47, -.012, 0), (1.62, 0, 0)]
             mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], steel, g, smooth=False); return g
-        if role == 'ghuridlancer':     # a long lance with a small forked flag
+        if role == 'ghuridlancer':     # a long lance
             rod((-.62, 0, 0), (1.02, 0, 0), .0155, mat('#a8743a', .7), g, seg=8); rod((-.68, 0, 0), (-.60, 0, 0), .006, bronze, g, .018); bind(g, -.07, .07, .0180, (LEA, '#a56a35'), 6); bind(g, .55, 1.0, .0165, ('#7a2a18', '#e8d3a0'), 9); rod((.98, 0, 0), (1.04, 0, 0), .018, steel, g, .012)
             v = [(1.02, 0, .010), (1.02, .009, 0), (1.02, 0, -.010), (1.02, -.009, 0), (1.07, 0, .026), (1.07, .012, 0), (1.07, 0, -.026), (1.07, -.012, 0), (1.24, 0, 0)]
             mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], steel, g, smooth=False); v, c = [], []
+            if not os.environ.get('PENNON'): return g      # the owner's order: nobody carries a flag
             for i in range(15):
                 u = i / 14
                 for j in range(9): w = j / 8 - .5; L = .26 * (1 - .40 * (1 - 2 * abs(w))); v.append((.90 + w * .15 * (1 - .25 * u) - .10 * u * u, .022 * math.sin(u * 7) * u, -.010 - L * u)); c.append(C(GLD) if abs(w) > .40 or u > .93 else C(T))

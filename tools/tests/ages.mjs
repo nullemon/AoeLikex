@@ -24,7 +24,7 @@ const WANT = {
   2: ['ram', 'market', 'tower', 'wall', 'gate_x', 'gate_y', 'vidya', 'siegeyard', 'smithy', 'swordsman', 'horseman', 'longbowman', 'mahashila', 'rathamusala', 'thrower'],
   3: ['fort', 'arogya', 'vaidya', 'elephantpen', 'elephant', 'guardsman', 'rajput', 'cholaguard', 'khandait', 'wonder'],
   4: ['warelephant', 'matchlockman', 'pattabaz', 'savar', 'cannon', 'malik', 'ownmavala', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati', 'owncamelgun'],
-}, STUDY = { 2: 'physician drums ghati reach1 ranks horsecare scouts measures geometry calendar', 3: 'reach2 surgeons elephantcare siege fort roads', 4: 'herbs volley muster slits mail founding' };
+}, STUDY = { 2: 'physician drums ghati reach1 ranks horsecare scouts measures geometry calendar', 3: 'reach2 surgeons elephantcare siege fort roads lead', 4: 'herbs volley muster slits mail founding' };
 for (const n in WANT) for (const k of WANT[n]) { const d = BUILDINGS[k] || UNITS[k]; if (!d) { console.log('     there is no', k); continue; } if (ageOf(d) !== +n) ok(`${k} belongs to age ${n}`, false, 'it is ' + ageOf(d)); }
 for (const n in STUDY) for (const k of STUDY[n].split(' ')) if (STUDIES[k].age !== +n) ok(`study ${k} belongs to age ${n}`, false);
 ok('every study is in the list, and needs nothing of a later age', Object.values(STUDY).join(' ').split(' ').length === Object.keys(STUDIES).length && Object.values(STUDIES).every((s) => !s.needs || STUDIES[s.needs].age <= s.age));
