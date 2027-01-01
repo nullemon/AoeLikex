@@ -1,0 +1,2 @@
+// 4b. MONSOON, the nearer picture: the same town and rain, people dance in the puddles before a golden window. Film it from 9.3 to 16.4.
+const C = require('./4_monsoon.js'); module.exports = { ...C, seconds: 16.4, lay: { toString: () => C.lay.toString().replace("PART = 'a'", "PART = 'b'").replace("['house', -4.1, 6, 1]", "['house', -3.9, 6.2, 1]").replace("['woodpile', -1.7, 8.6], ", '').replace("['waterpot', -1.6, 13.4], ", '') } };
