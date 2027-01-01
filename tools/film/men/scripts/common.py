@@ -2,7 +2,7 @@ import bpy, math, os, sys
 if '--' in sys.argv: sys.argv=[sys.argv[0]]+sys.argv[sys.argv.index('--')+1:]      # blender -b -P script.py -- arguments
 from mathutils import Vector
 TMP=os.environ.get('HERO_TMP') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','work'); os.makedirs(TMP,exist_ok=True); TMP=os.path.abspath(TMP)+'/'
-GPU=os.environ.get('HERO_GPU','1')=='1'
+GPU=os.environ.get('HERO_GPU','1') in ('1','metal')      # metal: the graphics chip of a Mac
 def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def link(o): bpy.context.scene.collection.objects.link(o); return o
 def plain(n,c,r=.6,metal=0):
@@ -22,7 +22,7 @@ def gpu():
     """NVIDIA card if there is one, else the processor"""
     try:
         p=bpy.context.preferences.addons['cycles'].preferences
-        for t in ('OPTIX','CUDA'):
+        for t in (('METAL',) if os.environ.get('HERO_GPU')=='metal' else ('OPTIX','CUDA')):
             try: p.compute_device_type=t
             except TypeError: continue
             p.get_devices(); d=[x for x in p.devices if x.type==t]

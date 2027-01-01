@@ -6,5 +6,11 @@ if not os.path.exists(os.path.join(S2,'kit.py')): raise SystemExit('tools/film/d
 os.environ.setdefault('MH_DATA',os.path.join(FILM,'men','base','mpfb_data')); os.environ.setdefault('MH_SKIN',os.path.join(FILM,'men','base','textures')); os.environ.setdefault('HERO_TMP',os.path.join(FILM,'men','work'))
 sys.path[:0]=[HERE,S2]
 import mh, men, common, skin, hair, fabric, gun, cloth, body, kit, pose, world      # those of scene 2 first; what comes later from figure/ finds them already loaded
+if os.environ.get('HERO_GPU')=='metal':      # the graphics chip of a Mac; common.py of scene 2 (laptop's branch) knows only NVIDIA cards
+    def _metal():
+        p=common.bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='METAL'; p.get_devices(); d=[x for x in p.devices if x.type=='METAL']
+        for x in p.devices: x.use=x.type=='METAL'
+        return bool(d)
+    common.GPU=True; common.gpu=_metal
 sys.path.append(FIG)
 import grip
