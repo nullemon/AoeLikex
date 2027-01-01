@@ -1,4 +1,4 @@
-# in work (clip being looked at): scene 10 (to picture 1031), second making: `scene10b.py`
+# ready: scene 10 (to picture 1031), second making: `scene10b.py`
 
 Kept from `scene10.py` (not changed, it is the library): the rider, his pose, the climb, the man with the shield, the near broken stones, the camera.
 New: the flag of the game's intro (below); from scene 11 the long wall of single rough stones with worn pointed teeth and round towers, mountains, mist without a line, leafy trees, the army in white, red and saffron walking on. The great fort is not in it: this camera looks out over the plain, and the fort of scene 11 stands behind it.
