@@ -62,3 +62,9 @@ Files: `tools/blender/opening_better.py` (start), `opening_better_gate.py`, `ope
 - Gallop: the grass right in front is blurred by the speed of the ride. That is true to a camera at 29 km/h, but single blades are seen only further back. A tuft leans as a whole; its blades do not bend one by one. Few bits of turf are in the air at 18.4 s.
 - Gallop: the shutter is shorter than in the old film (0.10 instead of 0.32 of a picture), so the movement will look a little harder.
 - War elephant: only the head, ground, trees and air are new. Skin and cloth are the old ones. The soldiers behind now stand to the knee or hip in grass.
+
+## Does the war elephant slide? No: 0.00 cm
+
+Measured in the scene itself, on the points of the skin under each of the four soles, for all 96 pictures. The ground does not move. While the whole sole lies on the ground (from 7 to 80 in a hundred of each standing; after that the heel lifts and the foot rolls over its front edge), its middle drifts **0.00 cm** forward, sideways and in height. That holds for all nine standings seen over more than a few pictures, and for the tenth, which is cut off by the beginning of the scene.
+
+Why it can look different in the clip: the camera goes along. A fixed point of the ground right at the feet moves 2.3 (far side) to 2.4 (near side) points a picture at 640 wide, just as the standing ankle does (2.0 to 2.3). Grass that moves 2.7 points stands nearer to the camera than the feet.
