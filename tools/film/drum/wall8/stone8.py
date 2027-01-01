@@ -6,9 +6,9 @@ def wear(n, base, r, w, br, ed, c):
     rnd = n.node('TexWhiteNoise', noise_dimensions='3D', Vector=n.v('SCALE', c, 91.), out=1); q = n.node('SeparateXYZ', rnd).node.outputs; old = inv(br); inner = n.map(ed, .05, .55, 1., 0.)
     x = n.node('SeparateXYZ', r).node.outputs; ang = A(.45, M_(q[0], 2.1)); cs, sn = n.f('COSINE', ang), n.f('SINE', ang); u = A(M_(x[1], cs), M_(x[2], sn)); v = S(M_(x[2], cs), M_(x[1], sn))
     # the chisel: short strokes side by side, another slant on every stone; some stones are worn nearly smooth
-    sway = n.noise(r, 2.2, 3, .6); st = n.noise(n.node('CombineXYZ', A(M_(u, 27.), M_(sway, 3.)), M_(v, 5.5), x[0]), 1., 2, .5); cut = M_(n.map(st, .36, .60), M_(inner, n.map(q[1], .10, .55, .25, 1.))); cut = M_(cut, n.map(n.noise(r, 1.7, 4, .6), .32, .56, .25, 1.))
+    sway = n.noise(r, 2.2, 3, .6); st = n.noise(n.node('CombineXYZ', A(M_(u, 30.), M_(sway, .7)), M_(v, 15.), x[0]), 1., 3, .62); cut = M_(n.map(st, .36, .60), M_(inner, n.map(q[1], .10, .55, .25, 1.))); pale = n.map(n.node('SeparateXYZ', c).node.outputs[0], .22, .42, .45, 1.); cut = M_(M_(cut, pale), n.map(n.noise(r, 3.1, 4, .62), .40, .60, .10, 1.))
     # layers of the sandstone, a little slanting, bent
-    lay = n.noise(n.node('CombineXYZ', M_(x[1], .5), A(M_(x[2], 15.), A(M_(x[1], M_(S(q[2], .5), 4.)), M_(sway, 3.4))), M_(x[0], .5)), 1., 4, .62)
+    lay = n.noise(n.node('CombineXYZ', M_(x[1], .5), A(M_(x[2], 8.), A(M_(x[1], M_(S(q[2], .5), 4.)), M_(sway, 3.4))), M_(x[0], .5)), 1., 4, .62)
     # hairline cracks, only on some stones
     bent = n.v('ADD', r, n.v('SCALE', n.noise(r, 3.2, 5, .68, out=1), .34)); e1 = n.node('TexVoronoi', feature='DISTANCE_TO_EDGE', Vector=bent, Scale=1.25); crack = M_(n.map(e1, .0, .0075, 1., 0.), n.map(n.noise(r, .9, 3, .6), .585, .65)); halo = M_(n.map(e1, .0, .05, 1., 0.), n.map(n.noise(r, .9, 3, .6), .585, .65))
     # holes that rain and salt have eaten, in nests
@@ -18,8 +18,8 @@ def wear(n, base, r, w, br, ed, c):
     chip = M_(ed, n.map(n.noise(r, 7.5, 5, .66), .50, .60))
     # lichen: round grey and ochre spots of many sizes, where the stone stays dry
     lv = n.node('TexVoronoi', Vector=n.v('ADD', r, n.v('SCALE', n.noise(r, 14., 4, .66, out=1), .09)), Scale=7.5); lc = n.node('SeparateXYZ', n.node('TexVoronoi', Vector=n.v('ADD', r, n.v('SCALE', n.noise(r, 14., 4, .66, out=1), .09)), Scale=7.5, out=1)).node.outputs; lich = M_(M_(n.f('LESS_THAN', lv, M_(lc[0], .46)), n.map(n.noise(w, .95, 4, .6), .50, .64)), n.map(n.noise(r, 32., 3, .7), .30, .52, .25, 1.))
-    k = base; k = n.mix(M_(n.map(lay, .50, .66), M_(old, .55)), k, n.mix(.55, k, '#7d4f31')); k = n.mix(M_(n.map(lay, .34, .46, 1., 0.), M_(old, .42)), k, n.mix(.6, k, '#d2b283'))
-    k = n.mix(M_(cut, M_(old, .46)), k, n.mix(.55, k, '#3e2c1d')); k = n.mix(M_(flake, M_(old, .62)), k, n.mix(n.map(n.noise(r, 11., 4, .6), .35, .65), '#b08a5d', '#8f6a45')); k = n.mix(M_(rim, M_(old, .34)), k, '#3a2919')
-    k = n.mix(M_(chip, M_(old, .55)), k, '#c3a274'); k = n.mix(M_(halo, M_(old, .30)), k, '#4a3523'); k = n.mix(M_(crack, M_(old, .72)), k, '#2a1d12'); k = n.mix(M_(hole, M_(old, .62)), k, '#2e2116')
+    k = base; k = n.mix(M_(n.map(lay, .50, .66), M_(old, .34)), k, n.mix(.55, k, '#7d4f31')); k = n.mix(M_(n.map(lay, .34, .46, 1., 0.), M_(old, .28)), k, n.mix(.6, k, '#d2b283'))
+    k = n.mix(M_(cut, M_(old, .44)), k, n.mix(.55, k, '#3e2c1d')); k = n.mix(M_(flake, M_(old, .45)), k, n.mix(n.map(n.noise(r, 11., 4, .6), .35, .65), '#b08a5d', '#8f6a45')); k = n.mix(M_(rim, M_(old, .10)), k, '#3a2919')
+    k = n.mix(M_(chip, M_(old, .55)), k, '#c3a274'); k = n.mix(M_(halo, M_(old, .30)), k, '#4a3523'); k = n.mix(M_(crack, M_(old, .55)), k, '#2a1d12'); k = n.mix(M_(hole, M_(old, .62)), k, '#2e2116')
     k = n.mix(M_(lich, M_(old, .62)), k, n.mix(n.f('GREATER_THAN', lc[1], .72), '#a9a68c', '#a9803a'))
-    h = A(A(M_(cut, -.0115), M_(S(lay, .5), .022)), A(A(M_(crack, -.016), M_(hole, -.017)), A(A(M_(flake, -.013), M_(chip, -.012)), M_(lich, .0015)))); return k, M_(h, old)
+    h = A(A(M_(cut, -.0165), M_(S(lay, .5), .010)), A(A(M_(crack, -.016), M_(hole, -.017)), A(A(M_(flake, -.020), M_(chip, -.012)), M_(lich, .0015)))); return k, M_(h, old)
