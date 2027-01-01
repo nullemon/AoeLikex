@@ -1,6 +1,6 @@
 // 7. An elephant and its keeper's boy walk through the tall silver grass by the Kaveri; it parts and closes behind them.
 module.exports = { place: 'kaveri', age: 2, river: 'deep', seconds: 8, before: 3, lay: async (K) => {
-  K.empty(); K.noBeasts(); K.C = [150, 124]; K.look(2.8, 1.6, 0); K.gone((e) => { const [l, w] = K.Q(e); return Math.abs(l) < 16 && Math.abs(w) < 18 && e.kind !== 'unit'; }); K.marks((m) => { const [l, w] = K.Q(m); return Math.abs(l) < 18 && Math.abs(w) < 18; });
+  K.empty(); K.noBeasts(); K.C = [150, 124]; K.look(2.8, TALL ? -0.9 : 1.6, TALL ? 1 : 0); K.gone((e) => { const [l, w] = K.Q(e); return Math.abs(l) < 16 && Math.abs(w) < 18 && e.kind !== 'unit'; }); K.marks((m) => { const [l, w] = K.Q(m); return Math.abs(l) < 18 && Math.abs(w) < 18; });
   K.wild(-22, 22, -20, 20, 0.95);
   const way = (d) => [[-12.6, -12.6 + d], [6, 6 + d], [16, 16 + d]]; K.walk('harsha', way(-0.6), 1.05, { cloth: 0, d: 13.4 });
   // the second stays in the ford, stretches its trunk and sprays water over its back, twice
