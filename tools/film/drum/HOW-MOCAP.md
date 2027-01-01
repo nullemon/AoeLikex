@@ -29,6 +29,22 @@ CMU's own page could not be read from here (only the mirror), and by the lead's 
 | 09_01, 35_17, 35_22 | run; run/jog | running through the gap, running away |
 | 16_57, 16_08 | run/jog, sudden stop | braking into the shields |
 
+## Takes used in scene 9r
+All are runs (subjects 09, 16 and 35: run, run/jog). Each man runs an unbroken chain, joined where two poses are most alike, and starts at another moment and speed.
+| man | takes | speed |
+|---|---|---|
+| young rider | 16_45, 16_46, 09_01, 09_04, 16_45, 09_05 | 1.10 |
+| A1 | 09_11, 35_21, 09_09, 35_24, 09_06, 09_02 | 1.16 |
+| A2 | 35_20, 09_05, 35_26, 09_08, 35_19, 09_03 | 1.14 |
+| A3 | 09_03, 35_24, 09_07, 35_21, 09_02, 35_18 | 1.20 |
+| E1, blue leader | 16_46, 09_06, 16_45, 09_09 | 1.08 |
+| E2 | 35_26, 09_02, 35_23, 09_11, 35_24 | 1.17 |
+| E3 | 09_08, 35_19, 09_04, 35_22, 09_01 | 1.15 |
+| E4 | 35_18, 09_03, 35_21, 09_05, 09_07 | 1.19 |
+| E5 | 09_04, 09_11, 35_20, 09_06, 35_25 | 1.14 |
+
+## scene 9r: NOT READY yet, test pictures are being drawn
+Contact of the shields: picture **957** (strongest 958).
 ## scene 9m: REPLACED by scene 9r (the owner wants no fight, 1 January 2027); kept, nothing deleted. Its key frames are one step older than its script: bake before any use
 Clothes need their OWN empty folder (the files have the same names as those of scene 9). No recording is needed. PowerShell, one after the other, one Blender at a time:
 
