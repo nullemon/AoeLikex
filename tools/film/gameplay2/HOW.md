@@ -78,3 +78,5 @@ Filmed on the game of `4d2891a5`, with which the old shot 3 was filmed (same pic
 `python sound.py new.wav`, `python sound_splice.py old.wav new.wav out.wav 23.66-27.2` (only these seconds are new), then `python swap.py gameplay.mp4 out.mp4 out.wav 3=shot3.mp4`: all pictures outside the shot stay the same to the bit, and it says so.
 
 **To the thread of shot 8:** the brick wall (49.6 to 50.4 s) was looked at and left as it is: its stones already have thickness and the right colour; only the cracks come at once. `fall3/` is made for the one gate; for the wall it would be a second large job.
+
+**`gameplay-falls.mp4`** is `gameplay.mp4` with the new shot 3 (`parts/shot3new.mp4`) and the new shot 8 (`parts/shot8new/`), made with `RATE=11500k`; its sound is the old track with 23.66-27.2 and 50.8-54.74 s new.
