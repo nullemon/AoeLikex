@@ -199,6 +199,6 @@ def draw(what, frames):
         def grass(spots, wind, **k):
             m = Meadow(); sow_field(m, -12., 16., (-.9, .9), -12.6, np.random.RandomState(6), low=.35, tall=(4., 9.), much=lambda y: np.interp(y, [-11.3, -6, -2, 1.5, 6, 12, 18, 20, 60, 62], [.42, .50, .56, .62, .70, .55, .45, .36, .36, 1.]))
             for leg in OF.LAND:      # each foot presses for itself
-                m.bodies.append(lambda t, leg=leg: (lambda p: (p[0][0] + .18, p[0][1], .30, 1.6, .9, 1.3 if p[3] < 0 else .35))(b.foot(leg, t)))
+                m.bodies.append(lambda t, leg=leg: (lambda p: (p[0][0] + .18, p[0][1], .30, 1.6, .9, .35 + .95 * p[2]))(b.foot(leg, t)))
             return m
         with_these(OF.draw, ground=ground, Grass=grass, Dust=NoDust, stones=few_stones, country=country(False, ((19.5, 27.5), (28, 31), (34.5, 47), (50., 58.))), shoot=sh)(what, frames)
