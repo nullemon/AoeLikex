@@ -2,7 +2,7 @@ scene 4 ready (the commit that wrote this line, or later). FIRST the preparation
 
     python scene4b.py 324 419 1920 128 <new folder>      in tools/film/drum; HERO_TMP = folder W4; film 336..407
 
-scene 5: wait (still is shown: stills/scene5.jpg, picture 466; clip is being drawn)
+scene 5 ready (the commit that wrote this line, or later). FIRST the preparation below, in a new folder. Compare with stills/scene5.jpg, picture 466; movement: ../../../docs/trailers/drum/scene5-test.mp4, every fourth picture. Since then the eye tilts up a little earlier and farther, so that the whole blade stays in the picture
 
     python scene5b.py 396 539 1920 128 <new folder>      in tools/film/drum; HERO_TMP = folder W5; film 408..527
 

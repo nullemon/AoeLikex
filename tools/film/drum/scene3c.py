@@ -19,12 +19,12 @@ def hang(man,t):
     V=np.concatenate(V); T=cKDTree(V[:,[0,2]])
     def f(P):
         Q0=P.reshape(80,46,3); x0=Q0[0,:,0].mean(); u=np.linspace(0,1,80)[:,None]; s=np.linspace(-1,1,46)[None]; gust=1+.9*np.exp(-((t-9.9)/.55)**2)      # a breath of wind at the beginning
-        w=.034+.030*u**.7+.006*u; x=x0+.004+.020*u**1.4+w*(s+.10*np.sin(2.1*s+1.3)*u); z=1.742-u*(.395+.014*np.sin(2.3*s+.6)+.010*np.sin(5.1*s+2.))-.010*u*s
+        w=.027+.036*u**.7+.006*u; x=x0+.004+.020*u**1.4+w*(s+.10*np.sin(2.1*s+1.3)*u); z=1.742-u*(.395+.014*np.sin(2.3*s+.6)+.004*np.sin(5.1*s+2.))-.010*u*s
         h=np.full(x.shape,-.05); near=T.query_ball_point(np.stack([x,z],-1).reshape(-1,2),.013)
-        h=np.array([V[i,1].max() if len(i) else -.05 for i in near]).reshape(x.shape); h=np.maximum(h,gaussian_filter(h,(1.5,2.5),mode='nearest')); first=np.interp(-z,[-1.745,-1.715,-1.70,-1.66,-1.60],[.026,.040,.050,.054,.046]); y=np.maximum(h+.007,np.where(z>1.60,first,-1)); dz=np.abs(np.diff(z,axis=0))
+        h=np.array([V[i,1].max() if len(i) else -.05 for i in near]).reshape(x.shape); h=np.maximum(h,gaussian_filter(h,(1.5,2.5),mode='nearest')); first=np.interp(-z,[-1.745,-1.715,-1.70,-1.66,-1.60],[-.012,.010,.030,.052,.046]); y=np.maximum(h+.007,np.where(z>1.60,first,-1)); dz=np.abs(np.diff(z,axis=0))
         for i in range(1,80): y[i]=np.maximum(y[i],y[i-1]-.30*dz[i-1])
         y=np.maximum(gaussian_filter(y,(2.5,2.),mode='nearest'),y-.0015)
-        ph=6.3*s+.9*np.sin(2.2*u+.4)+.5*np.sin(4.*s+1.); pl=.0052*(1-.35*u)*(1+np.cos(ph*1.15))+.0026*(1+np.cos(13.5*s+2.4*u+.8)); y=y+pl*np.clip(u/.05,.25,1)
+        ph=6.3*s+.9*np.sin(2.2*u+.4)+.5*np.sin(4.*s+1.); pl=.0052*(1-.35*u)*(1+np.cos(ph*1.15))+.0026*(1+np.cos(13.5*s+2.4*u+.8)); y=y+pl*np.clip((1.704-z)/.035,0,1)
         sw=u**1.7*gust; x=x+sw*(.0120*math.sin(1.75*t+.5)+.0050*np.sin(3.7*t-3.2*u+.8*s)); y=y+sw*(.0050*(1+math.sin(1.35*t+1.))+.0045*(1+np.sin(3.1*t-4.2*u+1.2*s))); x=x+.004*np.sin(7*u+1.)*u; return np.stack([x,y,z],-1).reshape(-1,3)
     return f
 S.hang=hang; exec(put(inspect.getsource(S.rider),("if o.name=='necktail'],tail)","if o.name=='necktail'],hang(man,t))")),S.__dict__)

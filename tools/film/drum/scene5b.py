@@ -17,7 +17,7 @@ S5.RIDERS = [(r[0], PLACE[r[0]][0] + (V_ - 8) * 2.5, PLACE[r[0]][1], r[3], r[4] 
 S5.BULLS = [(7.5, 8.6, .76, 2.30), (15.5, 11.8, .80, 2.36), (25., 15.5, .72, 2.22)]
 def eye(t):
     """low in the grass beside him; he draws level with us"""
-    q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .5 + q * .5; return V3(2.05 - .95 * q, -3.55 + .10 * q, .58 + .10 * q), V3(.50 - .08 * q, 0, 1.54 + .13 * S5.ease(t, 1.1, 2.0))
+    q = (t + .5) / 6; q = q * q * (3 - 2 * q) * .5 + q * .5; return V3(2.05 - .95 * q, -3.55 + .10 * q, .58 + .10 * q), V3(.50 - .08 * q, 0, 1.54 + .20 * S5.ease(t, .75, 1.65))
 S5.eye = eye
 def groves():
     return [(-112, 38, 9, 5, dict(neem=2, babul=1), 1.05), (-44, 92, 8, 4, dict(neem=1, palash=2), 1.), (-8, 78, 9, 5, dict(banyan=1, neem=1), 1.), (26, 60, 6, 3, dict(babul=2, palash=1), 1.), (52, 84, 9, 5, dict(mango=2, neem=1), 1.), (84, 70, 8, 4, dict(neem=2, palash=1), 1.), (-210, 62, 16, 7, dict(mango=2, neem=2), 1.1), (-92, 150, 12, 8, dict(palmyra=4, mango=1), 1.), (18, 140, 12, 7, dict(palmyra=3, neem=1), 1.), (76, 150, 14, 8, dict(banyan=1, mango=2), 1.05), (126, 130, 12, 6, dict(palmyra=2, neem=2), 1.), (-150, 210, 20, 11, dict(neem=2, mango=2), 1.1), (-30, 230, 18, 11, dict(neem=2, palmyra=2), 1.1), (60, 270, 20, 11, dict(mango=2, neem=2), 1.1), (190, 250, 20, 10, dict(neem=2, palmyra=2), 1.1), (-120, 380, 28, 16, dict(neem=2, palmyra=2), 1.1), (110, 420, 28, 16, dict(neem=2, mango=2), 1.1), (-10, 520, 34, 18, dict(neem=2, mango=1), 1.1), (300, 440, 28, 14, dict(mango=2, palmyra=1), 1.1)]
