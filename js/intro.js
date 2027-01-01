@@ -8,7 +8,7 @@
 //   app.intro.play();                                    from the button
 import { stamped } from './fresh.js';
 import { strength } from './volume.js';
-const FILM = 'assets/film/intro', SEEN = 'aoi-intro-2', RISE = 800, PATIENCE = 9000;      // ms: how long the sheet takes to go; how long a film may keep one waiting
+const FILM = 'assets/film/intro', SEEN = 'aoi-intro-3', RISE = 800, PATIENCE = 9000;      // ms: how long the sheet takes to go; how long a film may keep one waiting
 
 export class Intro {
   constructor(app, reel = FILM, name = 'Opening film') { this.app = app; this.reel = reel; this.name = name; this.on = null; }
