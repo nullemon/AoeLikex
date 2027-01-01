@@ -11,6 +11,7 @@ RUN=slow(1.05);
 for k in range(18): t.put(snd('march_%d'%(k%4+1),1.15+.05*(k%3)),RUN+k*.46,-12+min(5,k*.8),(-1)**k*.45)
 for k in range(20): t.put(snd(('shield_%d','sword_%d')[k%2]%(k%3+1),rng.uniform(.8,1.05),.6),RUN+.5+k*.38,-24,rng.uniform(-.6,.6))
 for k in range(10): t.put(snd('tread_%d'%(k%5+1)),slow(2.3)+k*.62,-15,-.3); 
-t.put(snd('elephant_trumpet_2'),7.6,-12,.3); t.put(riser(.9),9.5,-21); t.put(thud(110,33,1.4,3,.3),10.3,-3,duck=2)
+# no trumpet: it is calculated and whistles like a siren (the owner)
+t.put(riser(.9),9.5,-21); t.put(thud(110,33,1.4,3,.3),10.3,-3,duck=2)
 t.music('battle',27.28,3.76,L,2.5,rise=.25,fall=.4)      # strong strokes at 4.66, 6.54, 8.42 and 10.3: they run, they pour in, the name
 t.write(sys.argv[1])

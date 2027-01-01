@@ -13,7 +13,7 @@ for base,m in ((0,M[0]),(C,M[1])):
         h+=base
         if h-last<.16 or h<.1: continue
         t.put(snd('treefall_%d'%(n%3+1),1.,start=.35),max(0,h-.7),-8 if h<1.6 else -12,(-1)**n*.4); t.put(thud(120,42,.6,7,.6),h,-8,(-1)**n*.3); n+=1; last=h
-t.put(snd('elephant_trumpet_1'),.72,-3,-.1,duck=4); t.put(snd('elephant_trumpet_3'),C+3,-9,.35); t.put(snd('elephant_trumpet_2',.92),C+5.6,-13,-.3)
+# no trumpet: the game's elephant_trumpet is calculated and whistles like a siren (the owner, 1 January 2027); steps, trees, drums and the music carry it
 for k in range(26): t.put(snd(('shield_%d','spear_%d')[k%2]%(k%3+1),rng.uniform(.8,1),.5),B+.75+k*.035+rng.uniform(0,.03),-15+rng.uniform(-5,2),rng.uniform(-.8,.8))      # the shields close up
 BR=C+M[1]['marks']['brk']; print('breaks at',round(BR,2)); t.put(snd('charge_1'),BR-.1,-10); t.put(thud(130,38,1.,4,.8),BR+.04,-3,duck=3)
 for k in range(30): t.put(snd(('shield_%d','sword_%d','spear_%d')[k%3]%(k%3+1),rng.uniform(.75,1),.5),BR+.1+k*.07,-17-k*.35,rng.uniform(-.8,.8))
