@@ -36,6 +36,12 @@ export function courtOf(game, x, y) {
   const map = game.map, i = Math.floor(x), j = Math.floor(y); if (!map.inside(i, j)) return null;
   const b = game.byId.get(map.occ[map.idx(i, j)]); return b && b.plan && b.built && !b.dead && b.plan[j - b.ty][i - b.tx] === '.' ? b : null;
 }
+// Somebody outside the plot, or in one of its two free corners at the back, whose depth is greater than that of the hall although a wing of it stands before him. 'behind': he is drawn before the hall, as
+// whoever stands farther back; 'wing': he stands beside the great house and behind the right wing, which is cut out of him as in the court. null: nothing of the hall is before him.
+export function sideOf(b, x, y) {
+  const u = x - b.tx, v = y - b.ty; if (u > 6 || v > 6 || u < -5 || v < -5 || (u + v + 0.01) * HH < 5 * HH - 1) return null;
+  return v < 2 && u > 5 ? (b.built ? 'wing' : null) : u < 0 || v < 0 ? 'behind' : null;
+}
 // Order of drawing: a hall with a court comes before everybody who can stand in it.
 export const depthOf = (b) => (b.tx + b.ty + 5) * HH - 1;
 // The picture f of somebody who stands at (sx, sy) on the map, depth z, in the court of b: without what the front parts of the hall hide.

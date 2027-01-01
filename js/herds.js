@@ -120,14 +120,14 @@ export class Herds {
   stop(e) { e.path = null; e.fast = false; e.v = e.beside = 0; e.an = 'stand'; e.t = 0; e.left = 0.6 + this.luck(e) * 2; }
   // Something was built on the spot: it walks off.
   clear(e) {
-    if (this.g.map.passableAt(e.x, e.y, e.of)) return;
+    if (this.g.map.passableAt(e.x, e.y, e.of)) return false;
     const p = this.g.map.nearestPassable(Math.floor(e.x), Math.floor(e.y), 8);
-    if (p) { e.hx = p[0] + 0.5; e.hy = p[1] + 0.5; this.go(e, [{ x: e.hx, y: e.hy }], true); }
+    if (p) { e.hx = p[0] + 0.5; e.hy = p[1] + 0.5; this.go(e, [{ x: e.hx, y: e.hy }], true); } return !!p;
   }
 
   // Deer: when somebody comes near, the whole herd is off.
   watch(e) {
-    this.clear(e);
+    if (this.clear(e)) return;
     let foe = null, fd = e.def.shy;
     this.g.forUnitsNear(e.x, e.y, fd, (u) => { const d = far(u, e); if (!u.dead && d < fd) { fd = d; foe = u; } });
     if (!foe) foe = this.fight(e);
@@ -147,7 +147,7 @@ export class Herds {
 
   // Sheep: whose they are, and where they go.
   follow(e) {
-    const g = this.g; this.clear(e);
+    const g = this.g; if (this.clear(e)) return; // first out of the house, then all else
     let own = false, foe = null, fd = FIND;
     g.forUnitsNear(e.x, e.y, FIND + 1.6, (u) => { const d = far(u, e); if (u.dead || u.fled) return; if (u.owner === e.of) own = true; else if (d < fd) { fd = d; foe = u; } });
     if (foe && !own) { e.of = foe.owner; e.lead = foe.id; e.path = null; e.t = 0; e.left = 1; g.events.push({ type: 'found', owner: e.of, x: e.x, y: e.y }); }

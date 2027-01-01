@@ -25,7 +25,7 @@ import { Hearth } from './hearth.js';
 import { atHall, atGate } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
-import { courtOf, depthOf, inCourt } from './court.js';
+import { courtOf, depthOf, inCourt, sideOf } from './court.js';
 import { wallShade, Apart } from './wallshade.js';
 import { WALLFALL, masonry } from './marks.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf, royalTent } from './sprites.js';
@@ -360,6 +360,7 @@ export class Renderer {
       r.sx = sx; r.sy = r.z = sy; if (masonry(r) && r.t >= WALLFALL) r.z = sy - HH + 1; // a heap of stone lies before the wall it leans on, and behind whoever climbs over it
       (r.t < COLLAPSE || masonry(r) ? list : heaps).push(r); if (masonry(r) && this.feats.spills(r)) list.push({ kind: 'ruin', heap: r, x: r.x, y: r.y, sx, sy, z: sy + HH + 0.5 });
     }
+    for (const b of list) if (b.plan && b.kind === 'building') for (const e of list) if (e.kind === 'unit' || e.kind === 'beast') { const at = sideOf(b, (e.z / HH + e.sx / HW) / 2, (e.z / HH - e.sx / HW) / 2); if (at === 'wing' && e.kind === 'unit') e.yard = b; else if (at === 'behind' && e.z >= b.z) e.z = b.z - 0.01; } // nobody is drawn over the roof of a wing behind which he stands
     list.sort((a, b) => a.z - b.z); raise(map, list); // js/bridgeview.js
     this.tall.begin(game, list, left, right, top, bottom, dt);
 

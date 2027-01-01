@@ -44,7 +44,7 @@ export function arrive(g, u, far) {
   const o = u.order; if (u.place || far > OPEN || !o || (o.t !== 'move' && o.t !== 'amove') || o.then || o.round) return;
   if (far > NEAR && (Math.floor(g.time * 30) + u.id) % 8) return;
   const end = u.path[u.path.length - 1]; if (free(g, u, end.x, end.y, 0.9)) { if (far <= NEAR) u.place = { x: end.x, y: end.y }; return; }
-  let p = beside(g, u, end.x, end.y); if (p && far < Math.hypot(p.x - end.x, p.y - end.y) && free(g, u, u.x, u.y)) p = { x: u.x, y: u.y }; // where he is now is as good: he does not go round the crowd for it
+  let p = beside(g, u, end.x, end.y); if (p && far < Math.hypot(p.x - end.x, p.y - end.y) && free(g, u, u.x, u.y) && g.map.passableAt(u.x, u.y, via(u))) p = { x: u.x, y: u.y }; // where he is now is as good: he does not go round the crowd for it. Not if a house was begun on that ground: he would stand in its wall for ever
   if (!p) { if (far <= NEAR) u.place = { x: end.x, y: end.y }; return; }
   if (g.map.lineClear(u.x, u.y, p.x, p.y, via(u))) { u.path[u.path.length - 1] = { ...p }; u.goal = { ...p }; } else g.pathTo(u, { ...p });
   u.place = p;
