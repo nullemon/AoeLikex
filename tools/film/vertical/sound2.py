@@ -2,7 +2,7 @@
 import sys; from noise import *
 A=1.8; SHOT,HIT=A+1.9,A+2.17; t=Track(12.4)
 t.put(thud(110,36,1.3,3.2,.3),.02,-6); t.music('tension',.355,.0,2.9,-1,rise=.005,fall=1.2); t.put(thud(90,36,.8,5,.1),.95,-15); t.put(thud(90,36,.8,5,.1),A,-9)
-t.put(wind(3.7,300,1100),0,-34); f=end(unit(band(rng.normal(0,1,(2,int(1.75*FS))),2500,9000)*np.repeat(rng.uniform(.25,1,(1,140)),int(1.75*FS)//140+1,1)[:,:int(1.75*FS)]),.02); t.put(f,SHOT-1.75,-29,-.25)      # the match
+t.put(wind(3.7,300,1100),0,-27); f=end(unit(band(rng.normal(0,1,(2,int(1.75*FS))),2500,9000)*np.repeat(rng.uniform(.25,1,(1,140)),int(1.75*FS)//140+1,1)[:,:int(1.75*FS)]),.02); t.put(f,SHOT-1.75,-21,-.25)      # the match
 t.put(snd('cannon_1'),SHOT,1,-.3,duck=12); t.put(snd('cannon_3',.8),SHOT+.004,-3,-.1); t.put(thud(150,30,1.6,2.4,.9),SHOT,1)
 t.put(snd('ballstone_1'),HIT,-2,.3); t.put(thud(170,45,.7,6,1.),HIT,-3,.2)
 for k,(d,v) in enumerate(((.12,-3),(.30,-5),(.62,-4),(1.0,-7))): t.put(snd('collapse_%d'%(k+1),1-.04*k),HIT+d,v,(.3,-.1,.4,0)[k]); t.put(thud(120,38,.8,5,.5),HIT+d+.28,v-4,.2)

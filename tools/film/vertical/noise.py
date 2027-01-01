@@ -13,7 +13,7 @@ def high(x,f,o=2): return sosfilt(butter(o,f,'high',fs=FS,output='sos'),x)
 def end(x,d=.03): k=min(int(d*FS),x.shape[-1]); x=x.copy(); x[...,-k:]*=np.linspace(1,0,k); return x
 def unit(x): return x/(np.abs(x).max()+1e-9)
 def snd(n,rate=1.,dur=None,start=0.):      # a sound of the game (the new set first), its first blow at the very beginning
-    p=f'{ROOT}/assets/sound/new/{n}.mp3'; x=load(p if os.path.exists(p) else f'{ROOT}/assets/sound/{n}.mp3'); m=np.abs(x).max(0); a=np.argmax(m>.05*m.max()); x=x[:,max(0,a-90)+int(start*FS):]
+    x=load(next(p for d in ('new/','') for e in ('mp3','ogg','wav','webm','m4a','opus') if os.path.exists(p:=f'{ROOT}/assets/sound/{d}{n}.{e}'))); m=np.abs(x).max(0); a=np.argmax(m>.05*m.max()); x=x[:,max(0,a-90)+int(start*FS):]
     if rate!=1: i=np.arange(0,x.shape[1]-1,rate); x=np.stack([np.interp(i,np.arange(x.shape[1]),c) for c in x])
     if dur: x=end(x[:,:int(dur*FS)],min(.4,dur/3))
     return unit(x)
