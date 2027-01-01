@@ -15,7 +15,7 @@ class Sleeves:
             d,ix=T.query(X,k=8); w=1/(d+.006)**2; w/=w.sum(1)[:,None]; W=np.zeros((len(X),len(nm)),'f'); r=np.arange(len(X))
             for a in range(8):
                 for b in range(rig.idx.shape[1]): np.add.at(W,(r,rig.idx[ix[:,a],b]),w[:,a]*rig.w[ix[:,a],b])
-            i=np.argsort(-W,1)[:,:6]; q=np.take_along_axis(W,i,1); q/=q.sum(1)[:,None]; A,L=W[:,arm].sum(1),W[:,low].sum(1); s.p[j]=dict(X=X,i=i,w=q,k=ease((A-.12)/.45),lim=.022-.012*ease(L))
+            i=np.argsort(-W,1)[:,:6]; q=np.take_along_axis(W,i,1); q/=q.sum(1)[:,None]; A,L=W[:,arm].sum(1),W[:,low].sum(1); s.p[j]=dict(X=X,i=i,w=q,k=np.full(len(X),.97) if len(X)>5000 else ease((A-.12)/.45),lim=.050-.034*ease((A-.05)/.4)-.004*ease(L))      # the coat too: no loose end of cloth can stand off the man
         u=rig.w*np.isin(rig.idx,np.flatnonzero(arm)); s.skin=np.flatnonzero(u[:13380].sum(1)>.25)
     def __call__(s,j,Y,G,T):
         p=s.p[j]; g=qmul(G,s.G0*[1,-1,-1,-1]); t=T-np.einsum('nij,nj->ni',qmat(g),s.t0); S=s.rig.skin(p['X'],g,t,p['i'],p['w']); D=np.asarray(Y,float)-S; l=np.linalg.norm(D,axis=1); S=S+D*np.minimum(1,p['lim']/np.maximum(l,1e-9))[:,None]

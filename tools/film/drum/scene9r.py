@@ -26,7 +26,7 @@ import copy
 def who(n):
     """the men as they look in this scene: the rider with a short full beard, his coat slimmer and in small folds; woven patterns for the blue line"""
     d=copy.deepcopy(people.MEN[n])
-    if n=='rider9': d['hair'].update(beard=dict(n=24000,chin=.030,side=.019,cheekline=.006,curl=.5),moustache=dict(n=4300,len=.031,up=.30,twist=.45),brows=dict(n=1700)); d['coat']=dict(crumple=.62,torso=.0115,sleeve=.0125,bag=.11,full=.06,long=(.10,.50)); d['pattern']=('dots',dict(col=(.52,.40,.24),period=.017,r=.0013))
+    if n=='rider9': d['hair'].update(beard=dict(n=24000,chin=.030,side=.019,cheekline=.006,curl=.5),moustache=dict(n=4300,len=.031,up=.30,twist=.45),brows=dict(n=1700)); d['coat']=dict(crumple=1.05,torso=.016,sleeve=.0165,bag=.20,full=.14,long=(.14,.65)); d['pattern']=('dots',dict(col=(.52,.40,.24),period=.017,r=.0013))
     if n=='E1': d['coat'].update(crumple=.75,torso=.015,sleeve=.015,bag=.15,full=.10); d['pattern']=('dots',dict(col=(.30,.35,.43),period=.021,r=.0021)); d['sash_col']=(.085,.090,.105)
     d['hair']['moustache'].update(up=.05,twist=.10)      # ends that point up read as a smile
     return d
@@ -50,12 +50,12 @@ def chain(t,end,names,sp,late):
         o.append((t,n,x,sp,False,.13)); m=names[(i+1)%len(names)]; X,V=feat(n); Y,W=feat(m); a0=max(int(x*120)+50,len(X)-62); a=np.arange(a0,len(X)-14,2); b=np.arange(8,62,2); d=((X[a][:,None]-Y[b][None])**2).sum(2)+((V[a][:,None]-W[b][None])**2).sum(2); j=np.unravel_index(d.argmin(),d.shape); lead=.065*sp      # the mixing is centred on the best moment
         t=t+(a[j[0]]/120-lead-x)/sp; x=b[j[1]]/120-lead; x=max(x,.0); n=m; i+=1
     return o
-LEAN=dict(rider9=19,A1=21,A2=16,A3=23,A4=20,E1=18,E2=22,E3=17,E4=21,E5=24)      # degrees the trunk is bent forward beyond the recording, each man another
+LEAN=dict(rider9=24,A1=26,A2=21,A3=28,A4=25,E1=18,E2=22,E3=17,E4=21,E5=24)      # degrees the trunk is bent forward beyond the recording, each man another
 LOW=dict(rider9=.10,A1=.12,A2=.08,A3=.13,A4=.10,E1=.09,E2=.12,E3=.11,E4=.08,E5=.13)      # how much lower the hips are
 # every weapon arm another: fist seen from the breast, way of the blade, where the search for elbow and fist begins
 POSE=dict(rider9=((-.43,.14,1.80),(.15,-.50,1),(109.,-140.)),A3=((-.34,-.36,1.38),(0.,.05,1),(80.,-15.)),A4=((-.32,0.,1.51),(.20,1.25,1),(68.,-38.)),A2=((-.38,-.13,.95),(.45,-5.2,1),(40.,-24.)),
-    E1=((-.30,-.33,1.39),(.05,0.,1),(82.,-16.)),E3=((-.46,.14,1.84),(.15,-.50,1),(108.,-144.)),E4=((-.33,-.02,1.47),(.20,1.15,1),(70.,-41.)),E5=((-.47,-.14,1.05),(-.35,-5.5,1),(50.,-50.)),
-    A1=((-.25,-.06,1.00),(.03,-1,.16),(-39.,20.)),E2=((-.25,-.06,.96),(-.05,-1,.13),(-39.,20.)))
+    E1=((-.30,-.33,1.39),(.05,0.,1),(82.,-16.)),E3=((-.46,.14,1.84),(.15,-.50,1),(108.,-144.)),E4=((-.33,-.02,1.47),(.20,1.15,1),(70.,-41.)),E5=((-.37,-.29,1.27),(-.22,-.12,1),(80.,-16.)),
+    A1=((-.25,-.06,1.00),(-.34,-1,.07),(-39.,20.)),E2=((-.25,-.06,.96),(.30,-1,.07),(-39.,20.)))
 SHZ=dict(rider9=1.16,A1=1.06,A2=1.24,A3=1.02,A4=1.18,E1=1.10,E2=1.20,E3=1.04,E4=1.24,E5=1.08)      # the shields before the breast, each at another height
 WINDOW=tuple(float(x) for x in os.environ['WINDOW'].split(',')) if os.environ.get('WINDOW') else None      # only these pictures (for stills)
 def men_():
@@ -125,7 +125,7 @@ def gap_():
 def camera(t):
     """A and B: low before the line, drawing back slower than it comes; C: low in the grass at the side, long lens, pushing in while the gap closes"""
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
-    w=1 if k%2==0 else -1; f=t*24; X=[x for x in LINES[k] if x[3]==0]; m=float(np.mean([at(*x[:4],t)@U for x in X])); d0,d1=((4.5,3.35),(4.5,3.35),(3.9,2.9),(3.9,2.0))[k]; d=d0+(d1-d0)*q
+    w=1 if k%2==0 else -1; f=t*24; X=LINES[k][:6]; m=float(np.mean([at(*x[:4],t)@U for x in X])); d0,d1=((4.5,3.35),(4.5,3.35),(3.9,2.9),(3.9,2.0))[k]; d=d0+(d1-d0)*q
     sh=lambda p,s_: s_*(math.sin(f*.83+p)+.6*math.sin(f*1.57+p*2.3)+.35*math.sin(f*2.9+p*.7))      # carried by hand, going slowly back before the line
     return np.array([*(U*(m+w*d)+V*.05),.50])+[sh(1,.005),sh(2,.005),sh(3,.007)],np.array([*(U*m),.97])+[sh(4,.008),sh(5,.008),sh(6,.011)],27.
     x=t*24-924; y=max(0.,x-33); g0,g1=gap_(); G=g0+(g1-g0)*min(x,33)/33-.20*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
@@ -228,12 +228,12 @@ def draw(todo,w,spp,d):
     S.CFG=dict(S.CFG,dist=26,warm=(.92,.70,.44),cool=(.40,.385,.37)); M._build(1.); mood(k,S.SUN)
     ups=[]; men=[]; L=men_();
     for i,(n,a,b,lag,dye) in enumerate(X):
-        s=L[n]; people.MEN['r_'+n]=who(n); off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 or (k==9 and i==7) else 1 if lag==0 else 2
+        s=L[n]; people.MEN['r_'+n]=who(n); off=np.r_[place(n,a,b,lag,k),0]; c=bpy.data.collections.new('man%d'%i); bpy.context.scene.collection.children.link(c); far=0 if i==0 else 1 if i<6 else 2
         A_=actor.Actor('r_'+n,s.mimic,(lambda t,s=s,off=off: s.look(t)+off),far=far,col=c); A_.shift=off; men.append(A_); O,Wp=S.props(Still(s,run(T_((873,899,923,947)[k]))-lag),None); [(c.objects.link(o),bpy.context.scene.collection.objects.unlink(o)) for o in O+Wp]; E=np.eye(4); E[:3,3]=off; near=[(o,np.array(o.matrix_basis)) for o in O]; ww=[(o,np.array(o.matrix_basis)) for o in Wp]
         if n=='rider9': M.blade()
         reshape(A_.V0,n)
         if n in WEAVE: weave(A_,n)
-        calmer(A_,.45 if n in ('rider9','E1') else .6,n in ('rider9','E1'))
+        calmer(A_,.7,True)
         if dye: redye(A_,dye)
         def up(t,bl,A_=A_,s=s,lag=lag,E=E,near=near,ww=ww):
             u=run(t)-lag; h=.25/24*(SLOW if k==9 else 1.); A_.put(u,bl*(SLOW if k==9 else 1.))
@@ -273,6 +273,7 @@ def draw(todo,w,spp,d):
                 if q.type=='BSDF_PRINCIPLED': q.inputs['Subsurface Scale'].default_value*=.34
     import sleeves; slv={a:sleeves.of(a) for a in men}
     crowd(k,len(X)); smoke(k)
+    nc=bpy.data.collections.new('noskin'); [nc.objects.link(o) for o in bpy.data.objects if o.type in('MESH','CURVES') and not o.name.startswith(teethlight.SHOW[:-2])]; RIM[-1].light_linking.receiver_collection=nc      # the bright edge lies on cloth, steel and turbans, not on cheeks
     c0=actor.Actor.cloth
     for a in men: a._full={o_[1]:M.full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
     def dressed(s,j,i,q):
@@ -312,17 +313,18 @@ def reshape(V,n):
     import mh
     for k,x in {'mouth/mouth-angles-down':.55,**FACES.get(n,{})}.items(): a,d=mh.target(k); g=a<len(V); V[a[g]]+=x*d[g]
     return V
+RIM=[]
 def mood(k,sun):
     """a heavy sky of smoke, grey above, gold where the sun stands behind it"""
     from skin import NT; w=bpy.data.worlds.new('smokesky'); bpy.context.scene.world=w; w.use_nodes=True; N=NT.__new__(NT); N.t=w.node_tree; N.n=N.t.nodes; N.n.clear(); P=N.add('ShaderNodeTexCoord').outputs[0]; z=N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2]
     d=N.add('ShaderNodeVectorMath',{0:P,1:tuple(sun)},operation='DOT_PRODUCT').outputs[1]; n1=N.noise(N.scale(P,(1,1,2.6)),1.7,6,.62,.5); n2=N.noise(N.scale(P,(1,1,3.5)),4.6,5,.6,.4); c=N.mix(N.rng(z,-.02,.55),(.44,.385,.31),(.150,.148,.150)); c=N.mix(N.rng(N.math('ADD',N.math('MULTIPLY',n1,.7),N.math('MULTIPLY',n2,.3)),.34,.66,0,1),c,N.mix(1,c,(.56,.56,.58),'MULTIPLY')); c=N.mix(N.math('POWER',N.rng(d,.35,1.),2.2),c,(1.10,.74,.40))
     b=N.add('ShaderNodeBackground',{0:c,1:1.0}); o=N.add('ShaderNodeOutputWorld'); N.t.links.new(b.outputs[0],o.inputs[0])
     for l in bpy.data.lights:
-        if l.type=='SUN': l.angle=math.radians(3.); l.energy*=1.9; l.color=(1.,.76,.48)
-    b_=sun/np.linalg.norm(sun); w_=1 if k%2==0 else -1; m=float(np.mean([x[1] for x in LINES[k] if x[3]==0])); p=U*(m-w_*5.5); ar=common.light('AREA',1500,(1.,.78,.50),(*p,4.6),(*(U*m),1.2),5.); ar.visible_camera=False      # bright edges on shoulders, turbans and steel
+        if l.type=='SUN': l.angle=math.radians(3.); l.energy*=1.3; l.color=(1.,.76,.48)
+    b_=sun/np.linalg.norm(sun); w_=1 if k%2==0 else -1; m=float(np.mean([x[1] for x in LINES[k][:6]])); p=U*(m-w_*5.5); ar=common.light('AREA',1500,(1.,.78,.50),(*p,4.6),(*(U*m),1.2),5.); ar.visible_camera=False; RIM.append(ar)      # bright edges on shoulders, turbans and steel
 def smoke(k):
     """gun smoke drifting between the rows: wide soft veils, one behind the other, thinner towards every edge"""
-    from skin import NT; w=1 if k%2==0 else -1; m=float(np.mean([x[1] for x in LINES[k] if x[3]==0])); R=np.random.default_rng(40+k)
+    from skin import NT; w=1 if k%2==0 else -1; m=float(np.mean([x[1] for x in LINES[k][:6]])); R=np.random.default_rng(40+k)
     for i,(far,dens,wide,high) in enumerate(((1.45,.16,11.,2.9),(2.55,.24,14.,3.6),(3.75,.30,18.,4.6),(5.8,.38,26.,6.5),(9.5,.42,38.,9.),(16.,.48,60.,13.),(27.,.52,95.,20.))):
         N=NT(bpy.data.materials.new('veil%d'%i)); uv=N.add('ShaderNodeTexCoord').outputs[2]; q=N.add('ShaderNodeSeparateXYZ',{0:uv}).outputs; P=N.add('ShaderNodeTexCoord').outputs[3]; o_=tuple(R.uniform(0,40,3)); Q=N.add('ShaderNodeVectorMath',{0:P,1:o_},operation='ADD').outputs[0]; n=N.math('ADD',N.math('MULTIPLY',N.noise(Q,.55,6,.60,.8),.65),N.math('MULTIPLY',N.noise(Q,1.9,5,.6,.5),.35)); ed=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(q[0],0,.22,0,1,True),N.rng(q[0],.78,1.,1,0,True)),N.math('MULTIPLY',N.rng(q[1],.0,.16,0,1,True),N.rng(q[1],.40,1.,1,0,True))); al=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(n,.36,.66,.10,1.,True),ed),dens*1.5)
         N.out(N.add('ShaderNodeMixShader',{0:N.math('MULTIPLY',al,1.,clamp=True),1:N.add('ShaderNodeBsdfTransparent'),2:N.add('ShaderNodeEmission',{0:(.56,.455,.33),1:.80})})); N.m.surface_render_method='BLENDED' if hasattr(N.m,'surface_render_method') else None if False else 'BLENDED'
@@ -331,7 +333,7 @@ def crowd(k,n):
     """the mass behind the front row: the men of this shot again, each standing for another one farther back (they cost no memory)"""
     w=1 if k%2==0 else -1; R=np.random.default_rng(7+k); src=LINES[k]; slots=[(far,b) for far,m,sp in ((2.0,6,.95),(3.1,7,1.0),(4.4,8,1.15)) for b in (np.arange(m)-(m-1)/2)*sp]
     for i,(far,b) in enumerate(slots):
-        j=int((i*5+3)%n); a0,b0=src[j][1:3]; e=float(np.mean([x[1] for x in src if x[3]==0])); p=U*(e-w*(far+R.uniform(-.35,.35)))+V*(b+R.uniform(-.28,.28)); d=p-(U*a0+V*b0); o=bpy.data.objects.new('more%d'%i,None); o.instance_type='COLLECTION'; o.instance_collection=bpy.data.collections['man%d'%j]; o.location=(*d,0.); common.link(o)
+        j=int((i*5+3)%n); a0,b0=src[j][1:3]; e=float(np.mean([x[1] for x in src[:6]])); p=U*(e-w*(far+R.uniform(-.35,.35)))+V*(b+R.uniform(-.28,.28)); d=p-(U*a0+V*b0); o=bpy.data.objects.new('more%d'%i,None); o.instance_type='COLLECTION'; o.instance_collection=bpy.data.collections['man%d'%j]; o.location=(*d,0.); common.link(o)
 class Still:
     """the man as he stands at one moment of this shot: there the strap goes round his forearm"""
     def __init__(s,q,t): s.name,s.sword=q.name,q.sword; s.arms=lambda _: q.arms(t)
