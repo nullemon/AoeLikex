@@ -1,4 +1,6 @@
 # The new cut of the opening film
+**Turned down by the owner on 1 January 2027, after the first version: the present opening film is better and stays. Only the view of the great fort from afar (`shot3.py`) was liked. Do not put this cut into the game.** The redraw of the commander and the charge was stopped.
+
 Made beside the present one; `assets/film` and the game are not touched.
 | file | what |
 |---|---|
