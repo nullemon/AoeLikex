@@ -1,6 +1,11 @@
-# Opening film: the new intro is complete, to be looked at
+# Opening film: the new intro is in the game
 
-**The film: `intro-new.mp4`** (39 s, 1920 x 1080, 46 MB). `assets/film/intro.mp4` is untouched. The new film goes into the game only when the owner has seen it whole and says yes.
+**The owner, 1 January 2027, after the whole film was sent: "Put new intro in game".** Done on this branch: `assets/film/intro.mp4` (35 MB), `intro.webm` (27 MB), `intro_small.mp4` (13 MB), and the film's mark in `index.html`.
+- **Leaner than `intro-new.mp4`** (46 MB, the finest copy, kept here): at most about 8 megabits a second, as the old film had at its end, so that it does not stall. Same pictures, same length; the sound of each version and everything from 26.7 s on are the old ones bit for bit.
+- **Tried in the real game** (Chromium here): big window, phone window, and the webm with the mp4 blocked. Each played to its end, then came the start screen, no errors.
+- **Only the mark of the film was written by hand.** `tools/stamp.py --check` still says that `index.html` has to be stamped: faces and walking figures of other threads. Please run it at the release.
+- **Whoever has already seen the old film does not see the new one by itself**, only with the button Intro. To show it once to everybody: make `aoi-intro-2` into `aoi-intro-3` in `js/intro.js` and `index.html`. Not done; the owner is asked.
+- **The old film** is in the history: commit 05dc6be.
 
 ## The owner's words, 1 January 2027
 - "Gate is good and everything is better, and no we dont need peopke in the intro gate."
