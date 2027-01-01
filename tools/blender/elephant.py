@@ -9,6 +9,7 @@ SHOULDER, HIP = (.50, .235, 1.12), (-.58, .225, 1.14)       # where the legs swi
 FORE, HIND = (.66, .33), (.48, .53)                         # upper and lower length; the foot is the rest
 REST = {'F': (1, -2), 'R': (5, -9)}
 NECK, HEAD = (.60, 0, 1.44), (.88, 0, 1.53)
+BROAD = False    # True: one broad forehead instead of twin domes (the portraits, faces.py); the walking sheets of the game are drawn without it and stay as they are
 HS = 1.14        # size of the head
 NOSE = (HEAD[0] + .205 * HS, 0, HEAD[2] - .13 * HS); NL = .200; NR = (.152, .122, .096, .081, .068, .057, .046)
 # the barrel: x, top, bottom, half width
@@ -249,7 +250,7 @@ def build():
     D['tr'] = body; D['neck'] = cone(P, (.52, 0, 1.42), (.80, 0, 1.52), .335, .27, .84)
     # head: twin domes, hollow temples, jowls, tusk sockets, pointed lip
     P0, M0 = P, M; P = [H.x + (X - H.x) / HS, Y / HS, H.z + (Z - H.z) / HS]; M = [P[0], abs(P[1]), P[2]]
-    c = lambda x, y, z: (H.x + x, y, H.z + z); s = smin(egg(P, c(-.02, 0, .06), (.20, .205, .28)), egg(M, c(.040, .096, .245), (.150, .122, .165)), .06)
+    c = lambda x, y, z: (H.x + x, y, H.z + z); s = smin(egg(P, c(-.02, 0, .06), (.20, .205, .28)), smin(egg(P, c(.035, 0, .250), (.155, .215, .150)), egg(M, c(.030, .110, .232), (.140, .100, .142)), .10) if BROAD else egg(M, c(.040, .096, .245), (.150, .122, .165)), .06)
     s = smin(s, egg(M, c(-.12, .09, .13), (.16, .13, .17)), .06); s = smin(s, cone(P, c(.07, 0, .10), c(.165, 0, -.13), .130, .143, 1.0), .07); s = smin(s, egg(M, c(-.05, .13, -.11), (.15, .10, .18)), .06)
     s = -smin(-s, egg(M, c(.035, .245, .155), (.085, .075, .095)), .05); s = smin(s, egg(M, c(.085, .155, .045), (.085, .050, .045)), .04)
     s = smin(s, cone(M, c(.10, .105, -.07), c(.225, .135, -.275), .085, .062), .045); D['head'] = smin(s, cone(P, c(.0, 0, -.20), c(.135, 0, -.37), .115, .042, .85), .06) * HS; P, M = P0, M0

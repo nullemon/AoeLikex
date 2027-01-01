@@ -52,6 +52,9 @@ def talwar(gun):
     I=gun.iron('swordsteel',.04,(.66,.66,.66)); B=gun.brass('hilt',True); a=np.linspace(0,2*np.pi,24,endpoint=False); c,q=np.cos(a),np.sin(a); O=[gun.tube('swgrip',[(0,0,-.055),(0,0,-.03),(0,0,0),(0,0,.03),(0,0,.052)],[.0105,.0125,.0138,.0125,.0105],B,20),gun.tube('disc',[(0,0,-.056),(0,0,-.059),(0,0,-.064),(0,0,-.067)],[.012,.031,.031,.010],B,32),gun.tube('pommel',[(0,0,-.066),(0,0,-.074),(0,0,-.082)],[.012,.010,.002],B,16),gun.tube('cross',[(0,-.052,.058),(0,-.046,.058),(0,-.02,.058),(0,0,.058),(0,.02,.058),(0,.046,.058),(0,.052,.058)],[.003,.0095,.0055,.009,.0055,.0095,.003],B,16)]
     t = np.linspace(0, 1, 60); L = .74; y = -.115 * t ** 2; an = np.arctan2(-.23 * t, L); w = .0175 * np.interp(t, [0, .7, .88, 1], [1, .95, .80, .03]); h = .0034 * np.interp(t, [0, .85, 1], [1, .7, .15]); c = np.stack([0 * t, y, .055 + t * L], 1); s = np.stack([0 * t, np.cos(an), -np.sin(an)], 1); x = np.array((1., 0, 0))      # a clean blade with a ridge along its middle
     V = np.stack([c + s * w[:, None], c + x * h[:, None], c - s * w[:, None], c - x * h[:, None]], 1).reshape(-1, 3); i, j = np.meshgrid(np.arange(59), np.arange(4), indexing='ij'); q = (j + 1) % 4; O.append(OF.flat_mesh('swblade', V, np.stack([i * 4 + j, i * 4 + q, (i + 1) * 4 + q, (i + 1) * 4 + j], -1).reshape(-1, 4), I, smooth=False)); return O
+def one_brow(b):
+    """one broad forehead instead of two domes with a cleft, laid into the resting hide before the steel; the same cure as in the opening film"""
+    import opening_head; opening_head.forehead(b)
 def bright_eye():
     """the elephant's eye a little larger, its front corner drawn down, so that it looks at us in anger; the iris catches the light"""
     q = textwrap.dedent(inspect.getsource(OF.Tusker.look_out))
@@ -72,7 +75,7 @@ def _cracks(s, p, scale, old=OF.Mat.cracks):
 def make(step=.795):
     """the elephant with armour, seat and men, once: HERO_TMP/charge.blend and charge_feet.npy"""
     common.reset(); OF.Mat.cracks = _cracks; bright_eye()
-    w = March(period=1.5, stride=2.1, t0=0., seed=3, heavy=.6); key = 'charge_%s' % abs(hash((TRUNK, Charger.EAR, E('NOD', 2), E('LIFT', .26), E('SHORT', .84), step))); b = C.bull(key, w, 1, 3, (-1.4, .3, 0), step, Charger, 1.6); M = OD.stuffs(LA.stuffs()); old = OA.Howdah; OA.Howdah = Seat; OF.Tusker.jewels = lambda s: setattr(s, 'bells', []); e = C.Shown(b, M, 0, fine=.0065); OA.Howdah = old; e.to(0); r = b.rec[0]; e.armour = armour.Armour(b).build(); e.armour.to(r); x = r['B'][b.J.index('ribs')][:3, 3]
+    w = March(period=1.5, stride=2.1, t0=0., seed=3, heavy=.6); key = 'charge_%s' % abs(hash((TRUNK, Charger.EAR, E('NOD', 2), E('LIFT', .26), E('SHORT', .84), step))); b = C.bull(key, w, 1, 3, (-1.4, .3, 0), step, Charger, 1.6); (one_brow(b) if E('BROW', 1) else None); M = OD.stuffs(LA.stuffs()); old = OA.Howdah; OA.Howdah = Seat; OF.Tusker.jewels = lambda s: setattr(s, 'bells', []); e = C.Shown(b, M, 0, fine=.0065); OA.Howdah = old; e.to(0); r = b.rec[0]; e.armour = armour.Armour(b).build(); e.armour.to(r); x = r['B'][b.J.index('ribs')][:3, 3]
     for o, _ in e.armour.done: o.parent = e.e
     if ON('MEN'):
         import hero, swordsman; swordsman.register(); had = set(bpy.data.objects); man, drv = hero.Man(OF, 'key1'), hero.Man(OF, 'mah4'); seat = e.crew.e; pic = 323; P = move((.10, 0, .150)) @ rot('z', E('FACING', 96)); man.to(pic, [seat.M[i] @ P for i in (0, 1)]); Q = [b.rec[i]['B'][b.J.index('neck')] @ move((1.02, 0, 2.69 - .90 + .20)) @ rot('z', 90) @ move((0, .02, 0)) for i in (0, 1)]; drv.to(pic, Q)

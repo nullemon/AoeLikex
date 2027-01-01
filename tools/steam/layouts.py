@@ -12,3 +12,8 @@ LAYOUTS['tall'] = dict(BASE, size=(2, 3), eye=(1.0, 5.5, .78), aim=(.58, 0, 3.58
 LAYOUTS['vert'] = dict(LAYOUTS['tall'], size=(748, 896), aim=(.60, 0, 3.62), lens=28.7, fort=FORT(215.))
 LAYOUTS['phone'] = dict(LAYOUTS['tall'], size=(1440, 3200), eye=(1.0, 6.1, .78), aim=(.56, 0, 3.10), lens=39.5)
 LAYOUTS['hero'] = dict(BASE, size=(3840, 1240), eye=(1.3, 8.0, .90), aim=(.55, 0, 2.62), lens=16., fort=FORT(-345.), groves=[(170, -190, 30, 6, {'neem': 3, 'banyan': 2}, .9)])      # the left is quiet: there Steam lays the name over it
+# the head alone, to judge it (LAND=0 FORT=0 MEN=0): as the capsules see it, square from before, from a little above
+HEAD = dict(BASE, size=(1, 1), fort=None, lens=70., stop=12.)
+LAYOUTS['head1'] = dict(HEAD, eye=(1.0, 5.6, .80), aim=(1.22, 1.05, 2.5), lens=62.)
+LAYOUTS['head2'] = dict(HEAD, yaw=90, eye=(0., 6.4, 1.6), aim=(.0, 1.2, 2.4))
+LAYOUTS['head3'] = dict(HEAD, yaw=78, eye=(0., 6.0, 3.9), aim=(.62, 1.2, 2.5))

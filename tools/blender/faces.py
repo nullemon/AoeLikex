@@ -516,9 +516,10 @@ def loaded(J, o):
 
 
 HEAD_E = ((.42, 3), (-9, 9), (.55, 9)); HORSE_E = -34
-def do_elephant(): return alone('elephant', -26, 5, ((.72, 3), (-9, 9), (.52, 9)), (-.36, .455, -.455, .43), change=no_javelins)
+def do_elephant():
+    import elephant as E; E.BROAD = True; return alone('elephant', -26, 5, ((.72, 3), (-9, 9), (.52, 9)), (-.36, .455, -.455, .43), change=no_javelins)
 def do_warelephant():
-    import elephant as E; E.forehead = E.caparison = plates; return alone('warelephant', -34, 8, ((-.75, 3), (-9, 9), (.75, 9)))
+    import elephant as E; E.BROAD = True; E.forehead = E.caparison = plates; return alone('warelephant', -34, 8, ((-.75, 3), (-9, 9), (.75, 9)))
 def low_pole(J, objs):
     """The standard of the car ends above the rail, so that car and horses are large."""
     import bmesh

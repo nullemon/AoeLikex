@@ -5,6 +5,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import opening_film as FM, opening_elephant as EL
 from opening_elephant import V3, hp, TB, TIP, HEAD, EYE
+E_BROW = __import__('os').environ.get('BROW', '1') != '0'      # the broad forehead; 0 only for the picture old beside new
 unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
 
 
@@ -67,7 +68,7 @@ class Armour:
             a = np.linspace(D(-150), D(150), 16)
         q = at(0, 68); L = [at(a, 68)[0] for a in np.linspace(-62, 62, 13)]; s.trim(L, .012)
         # the boss on the brow: three steps, a ring of studs, a short point
-        p, n = at(0, 21); s.boss(p + n * .010, n, .135)
+        p, n = at(0, 2 if E_BROW else 21); s.boss(p + n * .010, n, .135)
         for sd in (1, -1): q = at(sd * 40, 30); s.boss(q[0] + q[1] * .012, q[1], .062, False)
     def cheek(s):
         """two straps over the cheek, from the plates back to the ear, red with a gilt edge and small drops: the bare side of the head has something to say"""
@@ -85,12 +86,12 @@ class Armour:
         for a in np.arange(12 if point else 7) * 2 * math.pi / (12 if point else 7): s.rivet(p + n * .25 * R + (math.cos(a) * x + math.sin(a) * y) * R * .68, n, R * .07)
     def trunk(s, end=.74):
         d = TIP - TB; L = np.linalg.norm(d); u = unit(d); fw = unit(np.cross((0, 1, 0), u)); fw = fw if fw[0] > 0 else -fw; side = V3(0, 1, 0)
-        t = -.085; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.24) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
+        t = -.19 if E_BROW else -.085; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.24) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
         while t < end:
             r = EL.TR(t); m = 7 if t < .45 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .080 - .058 * t
             for a in (np.arange(m) - (m - 1) / 2) * 172 / m:
                 dr = fw * math.cos(math.radians(a)) + side * math.sin(math.radians(a)); h = s.ray(TB + d * t + dr * .8, -dr)
-                if h is None or np.linalg.norm(h[0] - TB - d * t) > (1.45 if t > .16 else 1.9) * r: continue
+                if h is None or np.linalg.norm(h[0] - TB - d * t) > (1.45 if t > .16 else 2.7 if E_BROW else 1.9) * r: continue
                 s.plate(h[0], h[1], u, wide, high * 1.25, 'gilt' if k % 5 == 4 else 'plate', .010, .09, rivets=t < .45)
             t += high * .82 / L; k += 1
         for sd in (1, -1):
