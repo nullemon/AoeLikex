@@ -38,6 +38,6 @@ export class Around {
     if ((this.voice -= step) > 0) return;
     this.voice = this.war ? any(3, 7) : any(8, 20);
     const of = Math.random() * (horses.length + elephants.length * 2) < horses.length ? horses : elephants; if (!of.length) return; const u = pick(of), fights = this.war > 0;
-    a.play(of === horses ? (Math.random() < (fights ? 0.7 : 0.2) ? 'horse_neigh' : 'horse_snort') : Math.random() < (fights ? 0.75 : 0.12) ? 'elephant_trumpet' : 'elephant_rumble', u.x, u.y);
+    a.play(of === horses ? (Math.random() < (fights ? 0.7 : 0.2) ? 'horse_neigh' : 'horse_snort') : 'elephant_rumble', u.x, u.y, of === elephants && Math.random() < (fights ? 0.75 : 0.12) ? 0.7 : undefined); // where the elephant trumpeted it now growls, a little quieter: the reckoned trumpet was one bare gliding whistle (its files stay)
   }
 }

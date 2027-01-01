@@ -2,6 +2,7 @@
 
     python3 tools/blender/unpennon.py find  <folder> <unit>:<dirs>     every picture is posed once more, not rendered: rays say which points are pennon, what stands behind it and where the ground is still in shadow;
                                                                         only where horse or rider stand behind it a small piece is rendered
+    python3 tools/blender/unpennon.py twin  <folder> <unit>             the few places that show a picture from further back in the row (TWIN): always after find
     python3 tools/blender/unpennon.py gait  <folder> <unit>:<dirs>     the same for the movements in <unit>_gait.png
     WAY=a python3 tools/blender/unpennon.py fall <folder> <unit>:<dirs>     the same for the ways to fall in <unit>_fallen.png (a and b)
     python3 tools/blender/unpennon.py cut   <folder> <unit>             changes the sheets in place, only points of the pennon and its shadow; says how well both agree
@@ -19,9 +20,11 @@ def model():
     import importlib, re, runpy
     if JOB == 'gait': sys.argv = ['gaits_mounted.py', FOLDER, 'prove:' + KIND]; import gaits_mounted as gm; gm.add(); return gm.X
     if JOB == 'fall': os.environ.pop('FR', None); import fallen
+    early = JOB == 'fall' and KIND == 'marathahorse'
+    if early: sys.argv = ['x', FOLDER, 'savar:0']; import people, moves_horse; sys.argv[2] = KIND + ':0'; fallen.patch(os.environ['WAY'])      # before maratha.py puts its own horse in the place of the old one
     if KIND == 'marathahorse': sys.argv = ['x', FOLDER, KIND + ':0']; import maratha, pixel_art as pa; sys.argv[2] = KIND + ':0'
     else: sys.argv = ['moment_pics.py', FOLDER, KIND + ':0']; import moment_pics as mp; pa = mp.model(FOLDER, KIND); mp.add(KIND)
-    if JOB == 'fall': fallen.patch(os.environ['WAY'])
+    if JOB == 'fall' and not early: fallen.patch(os.environ['WAY'])
     return pa
 
 
@@ -29,6 +32,8 @@ def find():
     pa = model(); import bpy, core, gunpowder as gu; from mathutils import Vector; from PIL import Image, ImageDraw
     getattr(gu, 'PLAIN', set()).clear(); man = json.load(open(os.path.join(SPRITES, 'manifest.json')))['units'][KIND]; n0 = len(man['frames']) // 8; A = man['anims']; way = '_' + os.environ['WAY'] if JOB == 'fall' else ''
     todo = [(a, i, 16) for a in ('march', 'run') if a in A for i in range(16)] if JOB == 'gait' else [f[:3] for f in pa.frames_of(KIND) if f[0] + way in A and (not way or f[0] == 'rot' or f[0] == 'die' and f[1] > 2)]
+    if JOB == 'twin':      # places that show a later picture: that one's pose is the right one
+        todo = [todo[t] for t in sorted({t for n, t in pa.TWIN.get(KIND, {}).items() if t > n})]
     SW, SH, S, SS = pa.SW, pa.SH, pa.SIZE, core.SS; g = pa.scene(SW, SH, pa.SAX, pa.SAY); J = pa.Mounted(KIND); sc = bpy.context.scene; r = sc.render; r.threads_mode = 'FIXED'; r.threads = 1; cam = np.array(sc.camera.matrix_world); inv = np.linalg.inv(cam); k = max(SW, SH) / sc.camera.data.ortho_scale
     W, H = round(SW * S), round(SH * S); ax, ay = round(pa.SAX * S), round(pa.SAY * S); ground = g.location.z; to = Vector(-cam[:3, 2]); sun = Vector((-.28, -.60, 1)).normalized()
     flat = lambda p: (lambda u: np.stack([(u[:, 0] * k + SW / 2) * S, (SH / 2 - u[:, 1] * k) * S], 1))(p @ inv[:3, :3].T + inv[:3, 3]); SUB = (.25, .75)
@@ -91,15 +96,15 @@ def find():
         np.savez_compressed(os.path.join(FOLDER, f'{KIND}_{JOB}{way}_{d}.npz'), **out); print('done', KIND, JOB + way, d, len(done), 'pictures', pieces, 'pieces', flush=True)
 
 
-if __name__ == '__main__' and JOB in ('find', 'gait', 'fall'): os.makedirs(FOLDER, exist_ok=True); find()
+if __name__ == '__main__' and JOB in ('find', 'twin', 'gait', 'fall'): os.makedirs(FOLDER, exist_ok=True); find()
 
 
 def cut():
     from PIL import Image; from scipy import ndimage as nd
     man = json.load(open(os.path.join(SPRITES, 'manifest.json')))['units'][KIND]; names = man.get('files') or [man['file']]; old = [np.array(Image.open(os.path.join(SPRITES, n)).convert('RGBA')) for n in names]; new = [o.copy() for o in old]
     n0 = len(man['frames']) // 8; px = np.unique(np.concatenate([o[o[..., 3] == 255][:, :3] for o in old]), axis=0).astype(np.float32); pink = lambda c: (np.minimum(c[..., 0], c[..., 2]) > 2.5 * c[..., 1]) & (abs(c[..., 0].astype(int) - c[..., 2]) < 30); pal = px[~pink(px)]; agree = []; bad = []; tone = []; done = set()
-    for path in sorted(glob.glob(os.path.join(FOLDER, KIND + '_*_?.npz'))):
-        if not any(j in path for j in ('_find_', '_gait_', '_fall_')): continue
+    for path in sorted(glob.glob(os.path.join(FOLDER, KIND + '_*_?.npz')), key=lambda p: '_twin_' not in p):
+        if not any(j in path for j in ('_twin_', '_find_', '_gait_', '_fall_')): continue
         d = int(path[-5]); z = np.load(path)
         for q in (q for q in z.files if '_' not in q):
             x, y, w, h, a, b, *p = man['frames'][d * n0 + int(q)]; f = p[0] if p else 0
@@ -107,7 +112,7 @@ def cut():
             done.add((x, y, f)); m = np.pad(z[q] / 4., ((0, 0), (4, 4), (4, 4))); ox, oy = z[q + '_at']; ox += a - 4; oy += b - 4; c0, c1, r0, r1 = max(0, -ox), min(m.shape[2], w - ox), max(0, -oy), min(m.shape[1], h - oy)
             if c0 >= c1 or r0 >= r1: bad.append((d, q, 'outside')); continue
             cut_ = lambda v: v[r0:r1, c0:c1]; was = old[f][y + oy + r0:y + oy + r1, x + ox + c0:x + ox + c1]; now = new[f][y + oy + r0:y + oy + r1, x + ox + c0:x + ox + c1]; pen, fig, shaft, shade, alone, seen = m; solid = was[..., 3] == 255
-            soft = np.mean([np.roll(shade, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)], 0); pen, fig, shaft, soft, seen, alone = map(cut_, (pen, fig, shaft, soft, seen, alone)); ring = near(pen > 0); sure = pen > .9; sure.any() and agree.append((was[sure][:, 3] == 255).mean())
+            soft = np.mean([np.roll(shade, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)], 0); pen, fig, shaft, soft, seen, alone = map(cut_, (pen, fig, shaft, soft, seen, alone)); ring = near(pen > 0); sure = pen > .9; sure.sum() > 12 and agree.append((was[sure][:, 3] == 255).mean()); sure.sum() > 12 and agree[-1] < .85 and bad.append((d, int(q), 'another pose? %.2f' % agree[-1]))
             gone = solid & (fig < .5) & ((pen > 0) | ring & (fig == 0)); body = ring & (fig >= .5) & (fig > shaft) & (pen >= .25) | near(pen >= .5) & (fig >= .5) & (fig > shaft); wood = (pen >= .5) & (shaft >= .5) & (fig == shaft)
             rest = solid & ~gone & ~ring; touch = (was[..., 3] == 165) & (near(pen > 0, 5) | near(alone > 0, 3)) & ~near(rest, 2); touch |= near(touch, 2) & ~solid & ~near(rest, 2)      # the dark line where a fallen pennon lay on the earth
             ground = (gone | touch | ~solid & (near(alone > 0, 3) | ring)) & ((was[..., 3] != 165) | touch); level = np.where(soft > .5, 112, np.where(soft > .2, 60, 0)); level = np.where(gone, level, np.minimum(level, was[..., 3])); now[ground] = np.array([12, 16, 10, 0], np.uint8); now[..., 3][ground] = level[ground]; now[ground & (level == 0)] = 0
