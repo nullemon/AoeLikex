@@ -2,12 +2,15 @@
 
 `assets/film/intro.mp4` is untouched. Look at the pictures in this folder first.
 
-## GATE READY TO SHARE: pictures 0 to 119 only
-- **Pictures 120 to 203: WAIT.** The sky of the climb is being mended low down (grey wall under the clouds, hard line at the horizon). The line "CLIMB READY" will stand here when it is done. Pictures 0 to 119 stay valid: the new sky is blended in only from picture 120.
+## GATE READY TO SHARE: pictures 0 to 203
+## CLIMB READY: 120 to 203
+- **Fetch the newest state of this branch before drawing 120 to 203.** The climb has its own sky (`heaven_climb.exr`), blended in from picture 120 to 156: flat cloud bottoms, warm haze, far hills. See `gate-sky-7.9s-check.jpg` and `gate-climb-24-pictures.jpg`.
+- **Pictures 0 to 119 stay valid.** Drawn again with the new sky in place: 59 and 119 are the same in every point, 108 differs by at most 1 of 255.
+- **Left as it is:** about 120 to 135 the foot of the clouds still shows faint upright streaks. They belong to the first sky, which 0 to 119 show too.
 - **Time:** 3.5 to 6 minutes for one picture (1920 x 1080, 32 samples, 3 processor threads, no graphics card), and about 2 minutes to build the scene for each start.
 - **Memory:** 10 to 13 GB. Use a machine with 16 GB and run nothing else big beside it.
 - **One command:** `bash tools/film/citygate/run.sh <first> <last> <folder>`, then `bash tools/film/citygate/part.sh <first> <last> <folder>`. All about it: `tools/film/citygate/HOW.md`.
-- **Sharing out:** this thread draws 0 to 35. Others take 36 to 119 now, in parts of 12, and 120 to 203 after "CLIMB READY". Look at every picture, then push only `docs/film/intro-mend/parts/gate_<first>-<last>.mp4`.
+- **Sharing out:** this thread draws 0 to 35. Others take 36 to 119 and 120 to 203, in parts of 12. Look at every picture, then push only `docs/film/intro-mend/parts/gate_<first>-<last>.mp4`.
 - **Not proved yet:** that a second machine gives the very same picture. So far it ran only from a fresh copy of the repository on this machine. Please send the first part before drawing many.
 
 ## 1. The gate (about 1.3 to 8.5 s)
