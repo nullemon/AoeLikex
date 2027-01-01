@@ -7,7 +7,10 @@ from opening_cinema import *
 import opening_stone as OS, opening_cinema as OCi
 BLOW = (8, 30, 50); XF = lambda b, pel: pel(78) + 1.35
 Alive = next(v for v in vars(OS).values() if isinstance(v, type) and issubclass(v, FI.Tusker) and v is not FI.Tusker)
-ST = dict(np.load(os.path.join(HERE, 'stones.npz'), allow_pickle=False)); TT = ST['T'].astype(float)
+GIANT = os.environ.get('GIANT', '1') == '1'      # the giant of 2 January 2027 (giant8.py)
+if GIANT: import giant8
+HZ = float(np.load(os.path.join(HERE, 'giant_way.npz'))['brow'][42][2]) - .12 if GIANT else 2.2      # where the blows sit
+ST = dict(np.load(os.path.join(HERE, os.environ.get('STONES') or ('stones8j.npz' if GIANT else 'stones.npz')), allow_pickle=False)); TT = ST['T'].astype(float)
 def calm(T, f0=90, k=.80):
     """what lies in the heap comes to rest before the end (each step a little shorter than the last); what still falls goes on falling"""
     T = T.copy(); S = T.copy(); g_ = np.ones(T.shape[1])
@@ -30,6 +33,9 @@ def stone_mat():
 def quat(q): w, x, y, z = q.T; return np.stack([np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], 1), np.stack([2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], 1), np.stack([2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], 1)], 1)
 def heap(name, k, mat, xw, sel=None):
     V, F, c = ST[k + '_V'].astype(float), ST[k + '_F'], ST[k + '_c'].astype(float); n, m = V.shape[:2]; i = np.arange(n) if sel is None else sel; W_ = V[i] + c[i][:, None]; FF = np.concatenate([F + m * j for j in range(len(i))]); col = np.repeat(ST[k + '_col'][i], m, 0); o = flat_mesh(name, (W_ + [xw, 0, 0]).reshape(-1, 3), FF, mat, dict(rest=(W_ + ST[k + '_off'][i][:, None]).reshape(-1, 3), wp=W_.reshape(-1, 3), br=ST[k + '_br'][i].ravel(), ed=ST[k + '_ed'][i].ravel()), dict(c=col), smooth=True); return o, V[i]
+def eye_way(f, xw):
+    """the camera of the giant: lower and nearer with every picture after the second blow"""
+    sh = float(sm(f, BLOW[1], f1_ := 118)); return V3(xw + 11.2 - 1.75 * sh, -2.3 - .10 * sh, 1.15 - .33 * sh), V3(xw - .2, .10 + .10 * sh, 3.0 + .10 * sh)
 def track(f): u = float(np.clip(f, 0, 110)); a = int(u); return TT[a]
 
 
@@ -39,7 +45,7 @@ def scene_wall(frames, tmp):
     rec = unpack_bull('elephant'); b = bull_for('elephant'); pel = lambda k: float((rec[k]['B'][b.J.index('pelvis')][:3] @ np.append(HIND[0], 1))[0]); k = int(np.clip(f - 12, 0, 94)); xw = pel(78) + 1.35; cl = []
     if os.environ.get('SAY'): print('elephant: pelvis from the wall at', [(q, round(pel(q - 12) - xw, 2)) for q in (56, 70, 90, 106)])
     # ---- the wall
-    sm_ = stone_mat(); dq = lambda k: np.hypot(ST[k + '_c'][:, 1] - .1, ST[k + '_c'][:, 2] - 2.2); od = dq('orig'); brk = np.where(od < 1.9, BLOW[0], np.where(od < 4.2, BLOW[1], BLOW[2])); po = ST['orig_pid']; when = np.full(int(max(po)) + 1, -99.); when[po] = brk; whole = lambda k: np.array([p_ >= 0 and p_ < len(when) and f < when[p_] for p_ in ST[k + '_pid']])
+    sm_ = stone_mat(); dq = lambda k: np.hypot(ST[k + '_c'][:, 1] - .1, ST[k + '_c'][:, 2] - HZ); od = dq('orig'); brk = np.where(od < 1.9, BLOW[0], np.where(od < 4.2, BLOW[1], BLOW[2])); po = ST['orig_pid']; when = np.full(int(max(po)) + 1, -99.); when[po] = brk; whole = lambda k: np.array([p_ >= 0 and p_ < len(when) and f < when[p_] for p_ in ST[k + '_pid']])
     if (f < brk).any(): heap('whole', 'orig', sm_, xw, np.flatnonzero(f < brk))
     heap('skin', 'in', sm_, xw, np.flatnonzero(~whole('in'))); heap('outer', 'out', sm_, xw); heap('corestay', 'stc', sm_, xw); n1, n2 = int(ST['nfr']), int(ST['ncore']); A, B = track(f), track(f + 1)
     for nm, kk, a, z in (('fall', 'fr', 0, n1), ('core', 'core', n1, n1 + n2), ('splinter', 'spl', n1 + n2, len(A))):
@@ -55,7 +61,7 @@ def scene_wall(frames, tmp):
     if new: grass8.ground(f, xw, TT, np.r_[np.abs(ST['fr_V']).max(1).mean(1), np.abs(ST['core_V']).max(1).mean(1), np.zeros(len(ST['spl_c']))], BLOW, ST)      # the ground of 1 January 2027; its own random numbers
     R_ = OS.rocks(); k_ = 900; c = np.stack([xw + g.uniform(.1, 9., k_), g.uniform(-8, 8, k_), 0 * g.rand(k_)], 1); z = np.minimum(.010 * g.gamma(1.2, 1., k_) + .004, .05); V = (np.stack([R_[i][0] for i in g.randint(12, size=k_)]) * z[:, None, None] + c[:, None]).reshape(-1, 3); flat_mesh('pebbles', V, np.concatenate([R_[0][1] + 8 * i for i in range(k_)]), plain('peb', '#8d7452', .95), {}, smooth=False)
     # ---- dust: small jets out of the joints at each blow, then from every stone where it breaks loose and where it strikes
-    cc = np.concatenate([ST['fr_c'], ST['in_c']]); hh = np.concatenate([np.abs(ST['fr_V']).max(1), np.abs(ST['in_V']).max(1)]); face = cc[:, 0] > -.45; cc, hh = cc[face], hh[face]; dd = np.hypot(cc[:, 1] - .1, cc[:, 2] - 2.2)
+    cc = np.concatenate([ST['fr_c'], ST['in_c']]); hh = np.concatenate([np.abs(ST['fr_V']).max(1), np.abs(ST['in_V']).max(1)]); face = cc[:, 0] > -.45; cc, hh = cc[face], hh[face]; dd = np.hypot(cc[:, 1] - .1, cc[:, 2] - HZ)
     def jets(tb, nj, per, reach, sp, m_):
         w = np.exp(-(dd / reach) ** 2); i = g.choice(len(cc), nj, p=w / w.sum()); e = g.rand(nj) < .5; q = cc[i] + np.stack([0 * w[i], np.where(e, g.uniform(-1, 1, nj), g.choice([-1, 1], nj)) * hh[i, 1], np.where(e, g.choice([-1, 1], nj), g.uniform(-1, 1, nj)) * hh[i, 2]], 1); q[:, 0] = xw + .02; v = np.stack([g.gamma(3., sp / 3, nj), g.normal(size=nj) * .35, g.normal(size=nj) * .3], 1); j = np.repeat(np.arange(nj), per); u = g.rand(len(j)) ** 1.4; al = g.uniform(-1, 1, len(j)) * g.uniform(.10, .42, nj)[j]; el = e[i * 0 + np.arange(nj)][j]; q2 = q[j] + g.normal(size=(len(j), 3)) * .012; q2[:, 1] += np.where(el, al, 0); q2[:, 2] += np.where(el, 0, al); nz_ = np.clip(1.6 * speck(np.c_[al * 9, j * 3.7, 0 * al], 1.) - .3, .05, 1.5); st = g.gamma(1.5, .7, nj)[j]; return tb + .035 * dd[i][j] + g.exponential(.07, len(j)), q2, np.stack([v[j, 0] * u * .8, v[j, 1] * .4 + g.normal(size=len(j)) * .10, -g.gamma(2., .32, len(j)) + .1], 1), m_ * nz_ * st * (1.2 - u)
     L = [jets(BLOW[0] / FPS, 150, 110, 1.6, 1.6, .075), jets(BLOW[1] / FPS, 330, 90, 2.1, 2.2, .070)]
@@ -75,19 +81,26 @@ def scene_wall(frames, tmp):
         a = C['act']; x_, y_, phi = a['place'][:3]
         if not have(w_) or (a['kind'] == 'watch') != (f < 67) and not (a['kind'] == 'come' and f >= 53): continue
         if a['kind'] == 'come': x_, y_ = a['place'][0] - a['v'] * 57 / FPS, a['place'][1]
+        if GIANT and a['kind'] == 'come': y_ += .32 if y_ > 0 else -.32; y_ += .16 * (y_ > 0)
         P = np.array(move((xw + x_, y_, .012)) @ rot('z', phi + 90)); mn = newmen.Moving(w_, P); mn.to(f)
         for o in mn.c.all_objects: o.visible_volume_scatter = False if o.type == 'CURVES' else True
+    if GIANT and f >= 27: he = giant8.Shown(OS, M, xw); he.to(f); xe_ = xw + giant8.way(he.b)[int(f) + 12][0] - 4.6
     if f > BLOW[2] + 1:      # who comes through
-        rug, art = os.path.join(CAST, 'rug.png'), os.path.join(CAST, 'brow.png'); b.rec = rec; b.dress.c = None; b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); T = Alive(b, rug, art); crew = LA.Troupe(OA.Howdah([r['B'] for r in rec], b.J, dress=.0085), M, 'crew'); blink = lambda q: 1.05 - 1.0 * math.exp(-((q - 88.5) / 1.9) ** 2); T.open = (blink(f), blink(f + 1)); T.to(rec[k], rec[k + 1]); crew.to(min(k, 95))
-        A_ = unpack('army'); cloth = [A_['flag%d' % i].astype(float) for i in range(8)]; old = set(bpy.data.collections); col = LA.Column([], cloth, M, men=9); men = sorted((c for c in bpy.data.collections if c not in old), key=lambda c: int((c.name + '.000').split('.')[1])); col.to(min(f, 90)); xe = pel(k)
+        if not GIANT: rug, art = os.path.join(CAST, 'rug.png'), os.path.join(CAST, 'brow.png'); b.rec = rec; b.dress.c = None; b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); T = Alive(b, rug, art); crew = LA.Troupe(OA.Howdah([r['B'] for r in rec], b.J, dress=.0085), M, 'crew'); blink = lambda q: 1.05 - 1.0 * math.exp(-((q - 88.5) / 1.9) ** 2); T.open = (blink(f), blink(f + 1)); T.to(rec[k], rec[k + 1]); crew.to(min(k, 95))
+        A_ = unpack('army'); cloth = [A_['flag%d' % i].astype(float) for i in range(8)]; old = set(bpy.data.collections); col = LA.Column([], cloth, M, men=9); men = sorted((c for c in bpy.data.collections if c not in old), key=lambda c: int((c.name + '.000').split('.')[1])); col.to(min(f, 90)); xe = xe_ if GIANT else pel(k)
         for x in np.arange(xw - 26, xw - 9.5, 1.25):
             for y in np.arange(-5.6, 5.7, 1.0):
-                if abs(y) < 1.0 and x > xe - 5.5 or 1.4 < abs(y) < 3.6 and x > xw - 13.5 or g.rand() < .08: continue
+                if abs(y) < (1.7 if GIANT else 1.0) and x > xe - 5.5 or 1.4 < abs(y) < 3.6 and x > xw - 13.5 or g.rand() < .08: continue
                 q = g.randint(9) if g.rand() > .07 else 9 + g.randint(8); o = bpy.data.objects.new('stand', None); o.instance_type = 'COLLECTION'; o.instance_collection = men[q]; o.location = (x + g.normal() * .15 - LA.Column.OWN[q] * f / FPS, y + g.normal() * .12, 0); bpy.context.scene.collection.objects.link(o)
         Kq = unpack('horses'); rd = riders(Kq, dressed=False)
         for i, (x, y) in enumerate(((-5.0, 3.55), (-6.6, -1.75), (-7.9, 4.45), (-9.8, -1.35))): r = rd[i + 1]; e = min(f, 90); tr = LA.Troupe(r, M, 'rd%d' % i); tr.to(e); hx = r.gait.x0 + r.gait.v * (e / FPS - r.gait.t0); [o.__setattr__('location', (xw + x - hx + .9 * (f - 95) / FPS, y - r.gait.y0, 0)) for o in tr.ob]
     G_ = LA.Grove(); [G_.put(('khejri', 'neem')[i % 2], -g.uniform(50, 260), g.uniform(-90, 90), g.uniform(.9, 1.3), g.uniform(0, 6.28), i % 9, 0) for i in range(40)]; LA.haze(sun, clear=24., low=70., far=500.)
-    q = f / N; sh = float(sm(f, BLOW[1], N + 10)); at = V3(xw + 11.2 - 1.2 * sh, -2.3 + .6 * sh, 1.15 - .15 * sh); to = V3(xw - .2, .10, 3.0 - .25 * sh); cam.data.lens = 28; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 11. - 2.8 * sh; return s, cam, look(at, to), cl
+    q = f / N; sh = float(sm(f, BLOW[1], N + 10)); at = V3(xw + 11.2 - 1.2 * sh, -2.3 + .6 * sh, 1.15 - .15 * sh); to = V3(xw - .2, .10, 3.0 - .25 * sh); cam.data.lens = 28; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 11. - 2.8 * sh; 
+    if GIANT:      # lower, and up to him, so that he fills the picture
+        at, to = eye_way(f, xw); cam.data.dof.focus_distance = 11. - 3.9 * sh
+        if f >= 60:      # a small warm light only for the living eye
+            p = he.eye(f); d = at - p; d /= np.linalg.norm(d); l = bpy.data.lights.new('glint', 'AREA'); l.size = .05; l.energy = .35; l.diffuse_factor = 0.; l.color = (1., .90, .72); l.spread = math.radians(40); o = bpy.data.objects.new('glint', l); s.collection.objects.link(o); o.matrix_world = __import__('mathutils').Matrix(look(p + d * 1.2 + V3(0, 0, .5), p).tolist())
+    return s, cam, look(at, to), cl
 
 
 def card(job):
