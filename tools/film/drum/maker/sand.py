@@ -10,14 +10,18 @@ import sys,os,math,time,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); FPS=24; NAME=(('KANG',.205,.150),('WAY',.205,-.115),('GAMES',.115,-.315)); BLOW=(.2,2.,4.); G=5.; RG=.0027; N=140000
 END=dict(el=0.165651,d=3.667561,yaw=-0.050202,pit=0.269679,rol=-0.021404,lens=27.5); TOP=dict(el=math.pi/2-.02,d=4.62,yaw=0.,pit=0.,rol=0.,lens=42.)
 ease=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(np.clip(x,0,1))
+NEAR=os.environ.get('SAND_END')=='near'      # the end for version B of scene 1, low over the skin: sand_near.py
+if NEAR: sys.path.insert(0,H); import sand_near as near
 # ---- the camera: one move, it creeps nearer and then sinks
 def cam(t):
-    a=ease((t-3.95)/1.85); return place({k:TOP[k]*(1-a)+END[k]*a-(k=='d')*.30*min(1,t/4.4)*(1-a) for k in TOP})
+    a=ease((t-3.95)/1.85)
+    if NEAR: E=near.camera(near.T0+t-143/FPS); b=ease((t-3.95)/1.40); w=dict(az=b,yaw=b); T={**TOP,'az':0.}; return place({k:T[k]*(1-w.get(k,a))+E[k]*w.get(k,a)-(k=='d')*.30*min(1,t/4.4)*(1-a) for k in T})      # it turns first and sinks longer
+    return place({k:TOP[k]*(1-a)+END[k]*a-(k=='d')*.30*min(1,t/4.4)*(1-a) for k in TOP})
 def place(p):
     """place, right, up, forward and lens of a camera"""
     el,d=p['el'],p['d']
     C=np.array([0,-math.cos(el)*d,math.sin(el)*d]); f=-C/d; r=np.array([1.,0,0]); u=np.cross(r,f); y,q,o=p['yaw'],p['pit'],p['rol']
-    f1=f*math.cos(y)+r*math.sin(y); r1=np.cross(f1,u); f2=f1*math.cos(q)+u*math.sin(q); u2=np.cross(r1,f2); r3=r1*math.cos(o)+u2*math.sin(o); return C,r3,np.cross(r3,f2),f2,p['lens']/36
+    f1=f*math.cos(y)+r*math.sin(y); r1=np.cross(f1,u); f2=f1*math.cos(q)+u*math.sin(q); u2=np.cross(r1,f2); r3=r1*math.cos(o)+u2*math.sin(o); z=p.get('az',0.); Z=np.array([[math.cos(z),-math.sin(z),0],[math.sin(z),math.cos(z),0],[0,0,1]]); return Z@C,Z@r3,Z@np.cross(r3,f2),Z@f2,p['lens']/36
 # ---- the skin
 def skin(r,a,t):
     """height of the trembling skin"""
@@ -66,6 +70,8 @@ class Sand:
         s.h2=.05+.42*g.random(n)**2.1; s.T2=2*np.sqrt(2*s.h2/G)*.80+.10; s.d2=.02*g.random(n); s.j2=g.normal(size=(n,2))*.05*(s.h2/.2)[:,None]
         a=np.arctan2(s.C[:,1],s.C[:,0]); r=np.hypot(*s.C[:,:2].T); up=np.exp(g.normal(.35,.75,n))*1.25; o=(.25+.8*r)*(.5+g.random(n))*.95; s.w3=.55+.95*g.random(n)**2; s.v3=np.c_[np.cos(a)*o+g.normal(size=n)*s.w3,np.sin(a)*o+g.normal(size=n)*s.w3,np.clip(up,.3,9.5)]; s.k3=.9+1.4*g.random(n); s.d3=.05*r*g.random(n)
         s.life=.32+2.0*g.random(n)**2.6; s.size=RG*np.exp(g.normal(0,.20,n)); s.tone=g.random(n); s.ph=g.random(n)*6.28
+        if NEAR:      # some 25000 of them fall back and come to lie exactly where the sand lies in scene 1, each in one free arc; the others fly off
+            L,ls=near.grains(); h=np.random.default_rng(21); k=h.choice(n,len(L),replace=False); k=k[np.argsort(np.arctan2(s.C[k,1],s.C[k,0]))]; o=np.argsort(np.arctan2(L[:,1],L[:,0])+h.normal(0,.5,len(L))); s.k=k; s.L=L[o]; s.ls=ls[o]; s.TL=.80+.98*h.random(len(L))**.8; s.tw=h.uniform(9,17,len(L))
     def at(s,t):
         """places at the time t, and how much each grain glows"""
         P=s.A.copy(); hot=np.zeros(N); d=t-BLOW[0]-s.d1
@@ -77,10 +83,14 @@ class Sand:
         rest=P[:,2]<.09
         if t>BLOW[2]:
             d=np.maximum(0,t-BLOW[2]-s.d3); e=(1-np.exp(-s.k3*d))/s.k3; P=s.C+s.v3*e[:,None]*np.array([1,1,1.12]); P[:,2]-=.5*1.9*d*d*(.6+.5*s.u); w=(.05+.03*s.u)*np.minimum(1,d)[:]; P[:,0]+=w*np.sin(d*4+s.ph); P[:,1]+=w*np.cos(d*3.3+s.ph*2); hot=np.clip(d*14,0,1)*np.exp(-1.3*d)*(.12+.9*s.tone**3); rest=d<=0
+            if NEAR:
+                k=s.k; e=np.maximum(0,t-BLOW[2]-s.d3[k]); x=np.clip(e/s.TL,0,1); A=s.C[k]; P[k,:2]=A[:,:2]*(1-x[:,None])+s.L*x[:,None]; z1=s.ls*.6+.0008; P[k,2]=A[:,2]*(1-x)+z1*x+.5*G*s.TL**2*x*(1-x); y=np.clip((e-s.TL)/.13,0,1); P[k,2]+=.018*s.TL**2*4*y*(1-y); hot[k]=hot[k]*(1-x)+(x<1)*(x>0)*1.5*np.clip(np.sin(e*s.tw+s.ph[k]),0,1)**8      # they turn and glitter
+                rest[k]|=x>=1
         r=np.hypot(P[:,0],P[:,1]); on=rest&(r<1); P[on,2]+=skin(r[on],np.arctan2(P[on,1],P[on,0]),t); return P,hot
     def big(s,t):
         k=s.size.copy()
         if t>BLOW[2]: d=t-BLOW[2]; k*=np.clip((s.life-d)/.30,0,1); P,_=s.at(t); k*=np.clip(1+P[:,2]/.02,0,1)*np.where(np.hypot(P[:,0],P[:,1])>1.03,1,1); k*=np.exp(-.25*d)
+        if NEAR and t>BLOW[2]: u=float(ease((d-.15)/1.1)); k*=1-.50*u; j=s.k; e=ease((d-.15)/(s.TL-.15)); e=e**1.6; k[j]=s.size[j]*(1-e)+s.ls*.95*e
         return k
 # ---- Blender
 def draw(a,b,out,W=1280,spp=24,step=1):
@@ -104,11 +114,13 @@ def draw(a,b,out,W=1280,spp=24,step=1):
     h=NT('hide'); big=h.noise(2.3,9,.60,(1,1.35,1)); fine=h.noise(15,9,.74,(1,1.5,1)); pore=h.noise(170,3,.6); mixf=h.math('ADD',h.math('MULTIPLY',big,.62),h.math('MULTIPLY',fine,.38)); c=h.ramp(mixf,[(.36,(.060,.021,.010)),(.66,(.30,.130,.058)),(.46,(.125,.049,.022)),(.56,(.205,.085,.037))])
     ge=h.add('ShaderNodeTexGradient',{'Vector':h.add('ShaderNodeTexCoord').outputs[3]},gradient_type='SPHERICAL').outputs[1]; worn=h.ramp(h.math('ADD',ge,h.math('MULTIPLY',big,.35)),[(.72,(1,1,1)),(1.,(.62,.55,.52))]); c=h.add('ShaderNodeMixRGB',{0:1.,1:c,2:worn},blend_type='MULTIPLY').outputs[0]
     ve=h.add('ShaderNodeTexVoronoi',{'Vector':h.add('ShaderNodeMixRGB',{0:.16,1:h.add('ShaderNodeTexCoord').outputs[3],2:h.add('ShaderNodeTexNoise',{'Scale':4.}).outputs[1]}).outputs[0],'Scale':2.3},feature='DISTANCE_TO_EDGE').outputs[0]; veins=h.ramp(ve,[(0,(.45,.38,.36)),(.012,(1,1,1))]); marks=lambda x,k: h.add('ShaderNodeMixRGB',{0:k,1:h.add('ShaderNodeMixRGB',{0:1.,1:x,2:worn},blend_type='MULTIPLY').outputs[0],2:veins},blend_type='MULTIPLY').outputs[0]; c=h.add('ShaderNodeMixRGB',{0:.45,1:c,2:veins},blend_type='MULTIPLY').outputs[0]
-    pale=h.add('ShaderNodeValue'); lit=h.add('ShaderNodeMixRGB',{0:pale.outputs[0],1:c,2:marks(h.ramp(mixf,[(.34,(.27,.145,.072)),(.66,(.72,.48,.27))]),.6)}).outputs[0]
+    pale=h.add('ShaderNodeValue'); lit=h.add('ShaderNodeMixRGB',{0:pale.outputs[0],1:c,2:marks(h.ramp(mixf,[(.34,(.27,.145,.072)),(.66,(.72,.48,.27))]),.12 if NEAR else .6)}).outputs[0]
     bu=h.add('ShaderNodeBump',{'Height':h.math('ADD',h.math('MULTIPLY',fine,1.),h.math('MULTIPLY',pore,.22)),'Strength':.5,'Distance':.010}).outputs[0]; h.to(Base_Color=lit,Roughness=.56,Normal=bu)
     ro=NT('rope'); rc=ro.noise(26,5,.7); ro.to(Base_Color=ro.ramp(rc,[(.3,(.20,.115,.05)),(.7,(.50,.34,.17))]),Roughness=.85,Normal=ro.add('ShaderNodeBump',{'Height':ro.noise(120,3),'Strength':.5,'Distance':.006}).outputs[0])
     wo=NT('wood'); wo.to(Base_Color=wo.ramp(wo.noise(6,7,.65,(6,6,.5)),[(.3,(.020,.008,.005)),(.7,(.11,.036,.016))]),Roughness=.5)
     sa=NT('sand'); at=lambda n: sa.add('ShaderNodeAttribute',attribute_name=n); co=at('tint').outputs[0]; ho=at('hot').outputs[2]; sa.to(Base_Color=co,Roughness=.42,Metallic=.35,Emission_Color=(1.,.42,.10,1),Emission_Strength=ho)
+    if NEAR:      # at the end the grains let the light behind them through, as in scene 1
+        glit=sa.add('ShaderNodeValue'); pc_=sa.add('ShaderNodeMixRGB',{0:glit.outputs[0],1:co,2:(.95,.82,.64,1)}).outputs[0]; sa.to(Base_Color=pc_); sh_=sa.add('ShaderNodeMixShader',{0:.7,1:sa.add('ShaderNodeBsdfDiffuse',{0:pc_}).outputs[0],2:sa.add('ShaderNodeBsdfTranslucent',{0:pc_}).outputs[0]}); em=sa.add('ShaderNodeEmission',{0:(1,.60,.30,1),1:sa.math('ADD',ho,.07)}); ad=sa.add('ShaderNodeAddShader',{0:sh_.outputs[0],1:em.outputs[0]}); mx=sa.add('ShaderNodeMixShader',{0:glit.outputs[0],1:sa.b.outputs[0],2:ad.outputs[0]}); sa.t.links.new(mx.outputs[0],[q for q in sa.t.nodes if q.type=='OUTPUT_MATERIAL'][0].inputs[0])
     gr=NT('earth'); gone=gr.add('ShaderNodeValue'); gr.b.inputs['Specular IOR Level'].default_value=0; gr.to(Base_Color=gr.add('ShaderNodeMixRGB',{0:gone.outputs[0],2:(0,0,0,1),1:gr.ramp(gr.noise(2.4,9,.7),[(.35,(.006,.004,.003)),(.7,(.030,.016,.010))])}).outputs[0],Roughness=.95,Normal=gr.add('ShaderNodeBump',{'Height':gr.noise(9,8,.75),'Strength':1.,'Distance':.08}).outputs[0])
     def mesh(n,V,F,m):
         me=bpy.data.meshes.new(n); me.from_pydata(np.asarray(V).tolist(),[],F); me.materials.append(m.m); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); return new(n,me)
@@ -123,6 +135,9 @@ def draw(a,b,out,W=1280,spp=24,step=1):
     # torch from the left, low, so that every grain throws a shadow; a breath of the same fire from the right; cold sky
     def lamp(n,p,e,col,size): l=bpy.data.lights.new(n,'POINT'); l.energy=e; l.color=col; l.shadow_soft_size=size; o=new(n,l); o.location=p; return l
     torch=lamp('torch',(-3.2,-.9,1.42),2100,(1,.60,.31),.10); second=lamp('second',(2.2,2.4,2.6),230,(1,.42,.17),.5); front=lamp('front',(-1.9,-3.2,1.3),0,(1,.72,.48),.4)
+    lows=[]
+    for e_,col,p_,at_,si in (near.LAMPS if NEAR else ()):      # the three lamps of scene 1; twice the size of the drum needs four times the light
+        from mathutils import Vector; l=bpy.data.lights.new('near','AREA'); l.color=col; l.size=si/near.R0; o=new('near',l); p_=np.array(p_)/near.R0; o.location=p_; o.rotation_euler=(Vector(np.array(at_)/near.R0)-Vector(p_)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; lows.append((l,e_/near.R0**2))
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.10,.16,.30,1); w.node_tree.nodes['Background'].inputs[1].default_value=.02
     # camera with its movement written picture by picture
     c=bpy.data.cameras.new('c'); co_=new('c',c); c.clip_start=.02; sc.camera=co_; co_.rotation_mode='QUATERNION'; last=None
@@ -149,7 +164,9 @@ def draw(a,b,out,W=1280,spp=24,step=1):
         q=float(ease((t-4.05)/1.5)); fl=.030*math.sin(t*7.1)+.022*math.sin(t*12.3+1)+.012*math.sin(t*23.7+2)
         torch.energy=2100*(1+fl)*(1-.55*q); front.energy=80*q; second.energy=230*(1-.8*q); pale.outputs[0].default_value=q; gone.outputs[0].default_value=float(ease((t-4.05)/.6)); ge_.hide_render=t>4.75
         C,_,_,f,_=cam(t); c.dof.focus_distance=float(np.dot(-C,f))*(1-q)+float(np.dot(np.array([-.1,-.45,0])-C,f))*q
-        c.dof.aperture_fstop=.55*(1-q)+.42*q; sc.frame_set(i); sc.render.filepath=o+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',i,round(time.time()-t0,1),flush=True)
+        c.dof.aperture_fstop=.55*(1-q)+.42*q
+        if NEAR: q=float(ease((t-4.10)/1.35)); torch.energy=2100*(1+fl)*(1-q); second.energy=230*(1-q); front.energy=0; glit.outputs[0].default_value=q; sc.view_settings.exposure=near.EXPO*q; so.visible_shadow=t<4.8; c.dof.focus_distance=float(np.dot(-C,f))*(1-q)+float(np.dot(near.FOCUS-C,f))*q; c.dof.aperture_fstop=math.exp(math.log(.55)*(1-q)+math.log(near.STOP)*q); [setattr(l,'energy',e_*q*(1+.04*(fl/.03 if j==0 else 0))) for j,(l,e_) in enumerate(lows)]
+        sc.frame_set(i); sc.render.filepath=o+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',i,round(time.time()-t0,1),flush=True)
 def behind(S,own):
     """the picture with the drum taken away: in every column the ground, mist or cloth just above the drum goes on downwards, softer the farther down"""
     from scipy.ndimage import gaussian_filter1d; h,w=own.shape; B=S.copy(); top=np.where(own.any(0),own.argmax(0),h)
@@ -169,7 +186,7 @@ def grain(J,i):
     from scipy.ndimage import gaussian_filter; n=gaussian_filter(np.random.default_rng(1000+i).normal(size=J.shape[:2]),.6); return J+(n/n.std()*.0060*(1-float(ease((i-134)/9))))[...,None]
 def join(src,still,out):
     from PIL import Image,ImageDraw,ImageFilter; from scipy.ndimage import map_coordinates; from scipy.spatial import ConvexHull
-    os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE,FE=cam(143/FPS); D=END['d']+1.7      # the still stands as a wide picture behind the drum, square to the last camera
+    os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE,FE=cam(143/FPS); D=(near.camera(near.T0)['d'] if NEAR else END['d'])+1.7      # the still stands as a wide picture behind the drum, square to the last camera
     A=np.linspace(0,2*math.pi,240,endpoint=False); ring=lambda R,z: np.c_[R*np.cos(A),R*np.sin(A),0*A+z]
     def shape(c,w,h,X,low=False):      # where the drum stands in the picture
         C,r,u,f,F=c; q=X-C; z=q@f; q=q[z>.05]; z=z[z>.05]; p=np.c_[w/2+w*F*(q@r)/z,h/2-w*F*(q@u)/z]; p=p[ConvexHull(p).vertices]; p=np.r_[p,p+[0,2*h]] if low else p; p=p[ConvexHull(p).vertices]*4; m=Image.new('L',(w*4,h*4),0); ImageDraw.Draw(m).polygon([tuple(x) for x in p],fill=255); return m.resize((w,h),Image.LANCZOS)
@@ -180,7 +197,7 @@ def join(src,still,out):
         I=np.asarray(Image.open(p).convert('RGB'),float)/255; h,w=I.shape[:2]; c=cam(i/FPS); C,r,u,f,F=c; a=float(ease((i/FPS-5.02)/.60)); I=calm(I,np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.075,-.074),ring(1.0,-.1),ring(1.1,-.8)]),float)/255,i/FPS); J=I
         if S0 is None:
             y=-(np.arange(h)+.5-h/2)/(w*F); up=f[2]+y*u[2]; g=np.interp(up/np.hypot(1,y),[-.02,.03,.12,.35],[0,.35,1,.75])*float(ease((i/FPS-4.5)/.9)); bg=np.repeat((g[:,None]*np.array([.060,.074,.108]))[:,None],w,1); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/500)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m)); Image.fromarray((np.clip(J+(np.random.default_rng(i).random(J.shape)-.5)/255,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i)); continue
-        if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.085,-.012),True).filter(ImageFilter.GaussianBlur(w/640)),float)/255; B=behind(S,own>.02); B=B*own[...,None]+S*(1-own[...,None])      # without its own near drum: what stands above its edge goes on behind it
+        if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.085,.035 if NEAR else -.012),True).filter(ImageFilter.GaussianBlur(w/640)),float)/255; B=behind(S,own>.02); B=B*own[...,None]+S*(1-own[...,None])      # without its own near drum: what stands above its edge goes on behind it
         if a>0:
             x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*FE+w/2-.5; py=-(X@uE)/D*w*FE+h/2-.5
             bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='nearest') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
