@@ -68,7 +68,7 @@ class Armour:
             a = np.linspace(D(-150), D(150), 16)
         q = at(0, 68); L = [at(a, 68)[0] for a in np.linspace(-62, 62, 13)]; s.trim(L, .012)
         # the boss on the brow: three steps, a ring of studs, a short point
-        p, n = at(0, 2 if E_BROW else 21); s.boss(p + n * .010, n, .135)
+        p, n = at(0, -5 if E_BROW else 21); s.boss(p + n * .010, n, .135)
         for sd in (1, -1): q = at(sd * 40, 30); s.boss(q[0] + q[1] * .012, q[1], .062, False)
     def cheek(s):
         """two straps over the cheek, from the plates back to the ear, red with a gilt edge and small drops: the bare side of the head has something to say"""
@@ -80,13 +80,20 @@ class Armour:
                 for p, n in P[1::3]:
                     s.rivet(p + n * .020, n, .011)
                     if drop: V, F = FM.ball((0, 0, 0), .013, 10); s.add('gilt', V * [1, 1, 1.7] + p + n * .020 - V3(0, 0, .045), F, p)
+    def seat(s, q, n, p, r):
+        """the disc lies on the brow: its rim follows the plates all round, towards the middle it grows level"""
+        h = s.ray(q + n * .3, -n); return q if h is None else q + n * float((h[0] + n * .016 - p) @ n - (q - p) @ n) * min(1, r ** 2)
     def boss(s, p, n, R, point=True):
-        prof = [(1., 0), (1.02, .05), (.96, .10), (.86, .11), (.82, .17), (.62, .24), (.56, .23), (.52, .32), (.30, .44), (.26, .43), (.20, .60)] + ([(.13, .95), (.06, 1.45), (.004, 1.85)] if point else [(.10, .64), (.004, .66)]); m = 48; x = unit(np.cross(n, (0, 1, .1))); y = np.cross(n, x); a = np.arange(m) * 2 * math.pi / m; V = np.concatenate([p + n * h * R + (np.outer(np.cos(a), x) + np.outer(np.sin(a), y)) * r * R for r, h in prof]); i, j = np.meshgrid(np.arange(len(prof) - 1), np.arange(m), indexing='ij'); k = (j + 1) % m; F = np.stack([i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j], -1).reshape(-1, 4); s.add('gilt', V, F, p)
-        for a in np.arange(18 if point else 10) * 2 * math.pi / (18 if point else 10): s.rivet(p + n * .13 * R + (math.cos(a) * x + math.sin(a) * y) * R * .91, n, R * .055)
+        prof = [(1., 0), (1.02, .05), (.96, .10), (.86, .11), (.82, .17), (.62, .24), (.56, .23), (.52, .32), (.30, .44), (.26, .43), (.20, .60)] + ([(.13, .95), (.06, 1.45), (.004, 1.85)] if point else [(.10, .64), (.004, .66)]); m = 48; x = unit(np.cross(n, (0, 1, .1))); y = np.cross(n, x); a = np.arange(m) * 2 * math.pi / m; flush = E_BROW and point; seat = lambda q, r: np.array([s.seat(k, n, p, r) for k in q]) if flush else q; ram = unit((1, 0, -.36)) if flush else n; V = []; c = np.array(p, float); last = 0.
+        for r, h in prof:      # the disc follows the brow; above it the axis bends softly from the skin's own way to forward and slightly down
+            k = min(1, max(0, (h - .24) / .60)); k = k * k * (3 - 2 * k); ax = unit(n * (1 - k) + ram * k); c = c + ax * (h - last) * R * (.84 if flush and h > .6 else 1); last = h; e1 = unit(x - ax * (x @ ax)); e2 = np.cross(ax, e1); q = (np.outer(np.cos(a), e1) + np.outer(np.sin(a), e2)) * r * R
+            V.append(seat(p + q, r) + n * h * R if h <= .24 else c + q)
+        V = np.concatenate(V); i, j = np.meshgrid(np.arange(len(prof) - 1), np.arange(m), indexing='ij'); k = (j + 1) % m; F = np.stack([i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j], -1).reshape(-1, 4); s.add('gilt', V, F, p)
+        for a in np.arange(18 if point else 10) * 2 * math.pi / (18 if point else 10): s.rivet(seat((p + (math.cos(a) * x + math.sin(a) * y) * R * .91)[None], .91)[0] + n * .13 * R, n, R * .055)
         for a in np.arange(12 if point else 7) * 2 * math.pi / (12 if point else 7): s.rivet(p + n * .25 * R + (math.cos(a) * x + math.sin(a) * y) * R * .68, n, R * .07)
     def trunk(s, end=.74):
         d = TIP - TB; L = np.linalg.norm(d); u = unit(d); fw = unit(np.cross((0, 1, 0), u)); fw = fw if fw[0] > 0 else -fw; side = V3(0, 1, 0)
-        t = -.19 if E_BROW else -.085; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.24) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
+        t = -.115 if E_BROW else -.085; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.24) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
         while t < end:
             r = EL.TR(t); m = 7 if t < .45 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .080 - .058 * t
             for a in (np.arange(m) - (m - 1) / 2) * 172 / m:

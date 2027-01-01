@@ -21,3 +21,14 @@ Sizes and rules were read on partner.steamgames.com/doc/store/assets (overview, 
 App icon and shortcut icon stay those of the old set. `work/` holds the first layouts and drafts; it is not for Steam.
 
 How they are made: `tools/steam/` (`keyart.py make`, `all.sh`, `name.py`, `cut.py`; each file says at its top what it needs). Layout of every picture: `layouts.py`.
+
+## 1 January 2027, later: the elephant's head
+The owner's word: the two round domes with the cleft between them looked wrong. Changed:
+- The set: one broad forehead, laid into the hide before the steel (`tools/blender/opening_head.py`, the cure of the opening film). The plates lie on it without a notch from any side, the dark slit under the brow is closed, the boss sits flush in the middle of the brow, its spike a fifth shorter and pointing forward. Layouts, light, name and riders are the same. Old beside new: `work/head-old-new.jpg`.
+- Small portraits in the game: `elephant`, `warelephant`, `ledelephant` drawn anew in the same framing (`BROAD` in `tools/blender/elephant.py`; off for the walking sheets, which are unchanged). `valleyking`, `hastivarman`, `vishnugopa`, who stand beside an elephant, showed the same notch: there only the notch was closed in the finished picture (`tools/steam/mend_notch.py`).
+- Story pictures: 40 show elephants, all from the side; none shows a cleft, none was changed (`work/story-elephants.jpg`).
+
+## Still weak
+- In the upright pictures the driver is nearly hidden behind the brow, and the elephant's eye is hardly seen.
+- On the small capsule the last F of the name touches the plates; at 120 pixels only the name and the elephant's head remain.
+- Some breast plates hang a little loosely; the soldiers are good only from afar.
