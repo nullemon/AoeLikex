@@ -6,7 +6,7 @@ import sys,os,math,json,numpy as np
 WIDE,LOW,HIGH=110.,-4.,51.; U=100.          # one unit is 100 m
 # a cloud: bearing (left is +), how far (units), breadth, height of its top over its foot, foot over the land, seed
 SKIES=dict(
- D=dict(sun=(62.,21.),clouds=[(18.5,92,42,38,7,31),(-20,98,52,23,7,32),(41,80,42,25,7,33),(-49,84,46,28,7,34),(-2,165,60,17,9,35),(-32,150,40,16,10,36),(9.5,66,8,4.,13,37),(-7.5,60,5,2.3,15,38)]),
+ D=dict(sun=(62.,21.),clouds=[(13.5,92,43,39,7,31),(-18,98,50,24,7,32),(41,80,42,25,7,33),(-49,84,46,28,7,34),(-2,165,60,17,9,35),(-32,150,40,16,10,36),(9.5,66,8,4.,13,37),(-7.5,60,5,2.3,15,38)]),
  E=dict(sun=(70.,24.),clouds=[(-21,88,46,33,7,41),(26,100,56,24,7,42),(-53,84,40,24,7,43),(54,82,42,31,7,44),(8,160,48,15,10,45),(-4,180,60,10,11,46),(-11,64,8,4,16,47),(14,60,7,3.4,21,48)]),
  F=dict(sun=(50.,18.),clouds=[(17,110,40,26,7,51),(38,84,44,36,7,52),(-18,104,44,31,7,53),(-44,84,48,27,7,54),(0,175,70,12,10,55),(60,86,36,22,7,56),(-61,90,36,30,7,57),(6,62,7,3.,18,58)]))
 VOX=float(os.environ.get('VOX',.14))
@@ -71,7 +71,7 @@ def compose(path,which):
     import OpenEXR
     from scipy.ndimage import map_coordinates
     C=read(path[:-4]+'_clouds.exr'); h,w=C.shape[:2]; az=np.radians(np.linspace(WIDE/2,-WIDE/2,w,dtype=np.float32))[None]; el=np.radians(np.linspace(HIGH,LOW,h,dtype=np.float32))[:,None]; e=np.degrees(el); up=np.maximum(e,0)
-    K=np.array([(0,.92,.70,.50),(3,.80,.68,.56),(7,.52,.57,.62),(13,.27,.41,.60),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)],np.float32); B=np.stack([np.interp(np.broadcast_to(up,(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1).astype(np.float32); d=np.hypot((np.degrees(az)-16)/34,(e-1)/13); B+=np.exp(-d**2*1.1)[...,None]*np.array((.42,.25,.10),np.float32)
+    K=np.array([(0,.92,.70,.50),(3,.80,.68,.56),(7,.42,.51,.65),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)],np.float32); B=np.stack([np.interp(np.broadcast_to(up,(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1).astype(np.float32); d=np.hypot((np.degrees(az)-16)/34,(e-1)/13); B+=np.exp(-d**2*1.1)[...,None]*np.array((.42,.25,.10),np.float32)
     x,y=np.cos(az)/np.maximum(np.tan(np.maximum(el,.03)),.05)*.5,np.sin(az)/np.maximum(np.tan(np.maximum(el,.03)),.05)*.5; g=np.random.RandomState(77); N=noise2(512,2.6,g); q=lambda a,b,o: map_coordinates(N,[(a*40+o)%512,(b*40+2*o)%512],order=1,mode='grid-wrap'); wx=x+.25*q(x*.5,y*.5,11)*.4; s_=.6*q(wx*1.1+.5*y,y*.35-.2*x,40)+.4*q(wx*3.2+1.4*y,y*.8-.5*x,90); m=np.clip((s_+.55)/1.9,0,1)**1.5*np.clip((e-9)/12,0,1)*(.62+.25*np.exp(-((np.degrees(az)-2)/16)**2)); B=B*(1-m[...,None])+np.array((.98,.80,.66),np.float32)*m[...,None]
     a=np.clip(C[...,3:],0,1); rgb=C[...,:3]; B*=np.array((.80,.90,1.22),np.float32)
     # the low sun gilds what it meets; the shade keeps lilac and rose from the sky and the land, never grey
