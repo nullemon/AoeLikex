@@ -58,5 +58,7 @@ Aim for: feet under 10 mm between two pictures, hands under 1 mm, blades over .1
 1. **6a and 6b, the gunmen: most.** They are near, they stand in a row, and a row in step is what one notices first. Nothing in the collection is a musket drill, so hands and gun stay as they are (`pose.aim`); hips, trunk, knees and head come from recordings: standing and shifting weight (77_02, 77_03), the second row stepping forward (slow walks of subjects 07, 08, 35), each man another take and another second. The kick of the shot stays ours.
 2. **11, the walkers:** ordinary walks are the best part of the collection (subjects 07, 08, 16, 35; 16_15 and 16_16). Needs `host.py` to take a pose per man and second; far figures, so eight to twelve walks made into loops are enough, each man with his own beginning and speed.
 3. **8, the men at the wall:** small and short. Throwing themselves aside: 77_09 (duck), 76_11 (big steps back), 77_10 (turn and run).
-Scene 9's own spearmen at the back gain least; they are hardly seen.
+Scene 9 itself: the spearmen at the back gain least; they are hardly seen.
 The young rider on the horse (4, 5) gains nothing: nobody in the collection rides.
+
+Of this list only scene 9 has been tried. The rest is a judgement from the scripts and the list of takes, not a test.
