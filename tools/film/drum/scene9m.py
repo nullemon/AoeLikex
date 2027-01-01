@@ -1,0 +1,82 @@
+"""Scene 9 of "The Drum" once more, moved by recorded people (motion capture, see HOW-MOCAP.md). Place, light, camera, clothes, colours and figures are those of scene9.py; only the men are new.
+    python scene9m.py bake                    once, only after a change here: takes the recordings (CMU) and writes scene9m_men.npz
+    python scene9m.py cast [name ...]         once: the clothes of all men (act_*.npz in HERO_TMP; own folder, not that of scene9.py!)
+    python scene9m.py first last width samples folder [step]
+    python scene9m.py clay file.jpg [first last step]
+The young rider runs through the gap, catches a cut on his shield, steps in and cuts: it lands on the other's shield, who stumbles back. Two throw down their arms, turn and run. Every edge ends on a shield."""
+import sys, os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
+import scene9 as S, math, numpy as np
+from scene9 import *
+import mocap
+from mocap import Fighter, Blow
+FILE=os.path.join(HERE,'scene9m_men.npz'); B0,B1=35.15,40.60
+TP=37.0       # the other's cut on the young rider's shield (the camera's push is there: scene9.TC)
+TH=37.80      # his cut on the other's shield
+def run(t,end,n,x0,x1,cyc,sp=1.,m=False):
+    """a run made longer: the same take again one pair of steps earlier, until 'end'"""
+    o=[(t,n,x0,sp,m,.16)]; x=x0
+    while t+(x1-x)/sp<end: t+=(x1-x)/sp; x=x1-cyc; o.append((t,n,x,sp,m,.16))
+    return o
+def flee(t,m=False,sp=1.): return [(t,'77_10',2.80,1.45*sp,m,.24),(t+.70/sp,'143_03',1.10,1.0*sp,m,.22)]+[(t+.70/sp+.80/sp,'09_01',.66 ,1.35*sp,m,.16),(t+.70/sp+1.12/sp,'09_01',.35,1.35*sp,not m,.16)]
+def wayt(*k): return [(t,*(U*a+V*b)) for t,a,b in k]
+def men_():
+    L=S._L
+    if L: return L
+    if os.path.exists(FILE) and not os.environ.get('LIVE'): L.update(mocap.baked(FILE,look_())); return L
+    sh=lambda *k: dict(shield=list(k))
+    L['rider9']=Fighter('rider9',run(35.15,36.78,'09_01',.10,1.04,.745,1.08)+[(36.78,'16_57',.05,1.05,True,.16),(37.06,'02_08',3.50,1.25,False,.28)],wayt((35.15,-6.75,0),(36.0,-3.75,0),(36.95,-.74,0),(37.3,-.70,0),(37.8,-.58,0),(38.4,-.25,.0),(39.2,.40,-.02),(40.0,.85,-.05),(40.6,1.05,-.05)),[(35.2,ON),(36.9,ON)]+[(t,ON,28) for t in (37.4,38.,38.6,39.2,39.8,40.5)],None,sword=True,wood=[(35.1,-.16,-.22,1),(40.6,-.16,-.22,1)],tip=[(36,0,0),(37.2,10,0),(37.8,52,0),(38.2,28,0),(40.6,25,0)],free=(.25,1),shield=[(35.1,.15,-.34,1.14),(36.6,.13,-.36,1.18),(36.96,.01,-.50,1.45),(37.14,.03,-.44,1.43),(37.5,.24,-.30,1.16),(38.3,.22,-.32,1.14),(40.6,.20,-.34,1.18)],turn=[(35.1,.35,-1,.05),(36.6,.25,-1,.10),(36.96,.0,-1,.42),(37.14,.05,-1,.40),(37.5,.55,-1,.05),(40.6,.45,-1,.06)])
+    L['E1']=Fighter('E1',[(35.15,'76_04',.95,1.,True),(36.38,'02_08',1.145,1.28,False,.30),(37.16,'76_04',1.22,1.1,True,.34),(37.80,'76_11',.42,1.22,False,.16),(39.02,'76_03',1.62,1.,True,.34)],wayt((35.15,.72,.02),(36.6,.66,.02),(37.0,.60,.02),(37.75,.84,.02),(38.3,1.55,-.02),(39.0,2.45,-.10),(40.6,3.15,-.12)),[(35.2,OFF),(36.3,OFF),(36.7,OFF,22),(37.0,OFF,22),(37.5,OFF,0),(37.8,OFF),(39.1,OFF+6),(40.5,OFF)],None,sword=True,wood=[(35.1,-.12,-.32,1),(40.6,-.15,-.30,1)],tip=[(36.2,15,0),(37.0,36,0),(37.4,20,0),(40.6,20,0)],free=(.30,1),shield=[(35.1,.13,-.36,1.20),(36.5,.16,-.34,1.18),(37.0,.26,-.28,1.14),(37.4,.08,-.38,1.50),(37.72,.03,-.39,1.62),(37.84,.03,-.39,1.60),(38.25,.20,-.32,1.28),(38.7,.20,-.32,1.18),(39.2,.08,-.38,1.34),(40.6,.10,-.38,1.30)],turn=[(35.1,.15,-1,.08),(36.5,.2,-1,.06),(37.0,.5,-1,.05),(37.4,.05,-1,.30),(37.8,0,-1,.40),(38.3,.35,-1,.15),(39.2,.05,-1,.25),(40.6,.1,-1,.2)],tilt=[(37.7,0),(37.98,-13),(38.35,9),(38.7,-5),(39.1,6),(40.6,4)],lower=[(37.7,0),(38.05,.07),(38.4,.02),(38.75,.11),(39.15,.02),(40.6,.02)])
+    carry=[(35.1,-.34,-.12,1.14),(40.6,-.34,-.12,1.16)]; slant=lambda *k: list(k)
+    press=lambda tc,g: dict(shield=[(35.1,.16,-.35,1.14),(tc-.35,.15,-.36,1.16),(tc-.03,.11,-.39,1.20),(tc+.35,.12,-.41,1.20),(g,.13,-.39,1.19),(g+.7,.18,-.33,1.12),(40.6,.17,-.33,1.12)],turn=[(35.1,.30,-1,.06),(tc-.2,.15,-1,.06),(tc,0,-1,.05),(g,0,-1,.05),(g+.7,.35,-1,.08),(40.6,.4,-1,.08)],hand=carry)
+    L['A1']=Fighter('A1',run(35.15,36.95,'35_17',.02,.98,.75,1.05)+[(36.95,'16_57',.06,1.,False,.16),(38.35,'76_04',1.25,.9,True,.40)],wayt((35.15,-7.55,-1.20),(36.95,-2.45,-1.20),(37.6,-1.55,-1.20),(38.3,-1.25,-1.15),(40.6,-.85,-1.05)),[(35.2,ON),(40.5,ON)],None,free=(.35,.45),wood=[(35.1,-.05,-.30,1),(37.5,-.03,-.26,1),(40.6,-.03,-.16,1)],**press(37.6,38.5))
+    L['A2']=Fighter('A2',run(35.15,36.9,'35_17',.20,1.00,.75,1.0,True)+[(36.9,'16_57',.08,1.,False,.16),(38.25,'76_04',1.05,1.,True,.40)],wayt((35.15,-6.1,1.27),(36.9,-1.35,1.27),(37.25,-.50,1.27),(37.8,-.12,1.27),(38.4,.10,1.27),(40.6,.55,1.27)),[(35.2,ON),(40.5,ON)],None,free=(.25,.40),tilt=[(36.8,0),(37.25,7),(37.9,9),(38.5,0)],wood=[(35.1,-.02,-.32,1),(37.3,.02,-.22,1),(40.6,-.06,-.12,1)],**press(37.25,38.3))
+    L['A3']=Fighter('A3',run(35.15,37.15,'35_22',.10,1.05,.735,1.)+[(37.15,'16_08',.0,1.,False,.16),(38.5,'77_03',2.2,1.,False,.45)],wayt((35.15,-7.2,2.45),(37.1,-1.30,2.45),(37.45,-.52,2.45),(38.2,-.22,2.45),(40.6,.15,2.45)),[(35.2,ON),(40.5,ON)],None,free=(.30,.40),wood=[(35.1,-.08,-.27,1),(37.5,-.04,-.20,1),(40.6,-.02,-.18,1)],**press(37.45,38.3))
+    wait=lambda tc,d: dict(shield=[(35.1,.13,-.37,1.19),(tc-.1,.09,-.42,1.23),(tc+.3,.10,-.38,1.22),(d,.12,-.37,1.18),(d+.3,.26,-.34,1.04),(40.6,.26,-.34,1.04)],turn=[(35.1,.10,-1,.07),(tc,0,-1,.05),(d,.1,-1,.04),(d+.3,.5,-1,-.05),(40.6,.5,-1,-.05)],hand=[(35.1,-.35,-.12,1.20),(d,-.36,-.10,1.20),(d+.2,-.44,-.14,1.14),(40.6,-.44,-.14,1.14)])
+    L['E2']=Fighter('E2',[(35.15,'77_03',2.1,1.,False),(37.27,'76_11',.55,1.20,True,.18)]+flee(38.02,True,1.02),wayt((35.15,.55,1.20),(37.22,.52,1.20),(37.8,.92,1.20),(38.05,1.20,1.20),(38.6,1.62,1.20),(39.1,3.2,1.25),(39.6,5.2,1.3),(40.4,8.7,1.4)),[(35.2,OFF),(38.05,OFF),(38.75,OFF-180),(40.5,OFF-180)],None,drop=38.10,fall=U,throw=-V*.72,free=(.30,.35),tilt=[(37.2,0),(37.42,-11),(37.75,8),(38.2,0)],lower=[(37.2,0),(37.5,.05),(37.9,.02)],wood=[(35.1,-.05,-.22,1),(40.6,-.12,-.14,1)],**wait(37.25,38.10))
+    w5=wait(36.8,37.70); w5['shield'][-2:]=[(38.,.20,-.33,1.16),(40.6,.20,-.33,1.16)]; L['E5']=Fighter('E5',[(35.15,'76_02',3.1,1.,True)]+flee(37.42,False,1.0),wayt((35.15,2.30,-1.05),(37.4,2.35,-1.05),(38.05,2.75,-1.05),(38.6,4.4,-1.15),(39.1,6.6,-1.3),(40.6,13.,-1.9)),[(35.2,OFF),(37.45,OFF),(38.15,OFF+180),(40.5,OFF+172)],None,free=(.30,.35),wood=[(35.1,-.03,-.20,1),(40.6,-.14,-.14,1)],**w5)
+    L['E3']=Fighter('E3',[(35.15,'76_02',4.9,1.05,True),(37.46,'76_11',.60,1.05,False,.20),(38.9,'76_03',4.45,1.,True,.35)],wayt((35.15,.62,2.50),(37.42,.56,2.50),(38.2,.98,2.50),(39.0,1.75,2.52),(40.6,2.4,2.55)),[(35.2,OFF),(40.5,OFF)],None,free=(.30,.35),tilt=[(37.4,0),(37.62,-8),(38.0,5),(38.5,0)],wood=[(35.1,-.06,-.24,1),(40.6,-.04,-.18,1)],shield=[(35.1,.13,-.37,1.19),(37.4,.09,-.42,1.23),(38.,.10,-.38,1.24),(40.6,.11,-.37,1.24)],turn=[(35.1,.10,-1,.07),(37.4,0,-1,.05),(40.6,.1,-1,.1)],hand=[(35.1,-.35,-.12,1.20),(40.6,-.35,-.12,1.20)])
+    L['E4']=Fighter('E4',[(35.15,'77_03',4.6,1.,True)]+flee(38.36,False,.98),wayt((35.15,1.95,2.05),(38.0,2.05,2.05),(38.35,2.2,2.05),(39.05,2.7,2.1),(39.65,4.4,2.2),(40.4,7.5,2.35)),[(35.2,OFF),(38.4,OFF),(39.12,OFF+180),(40.5,OFF+180)],None,drop=38.46,fall=U,throw=-V*.5,free=(.30,.35),wood=[(35.1,-.04,-.25,1),(40.6,-.02,-.30,1)],shield=[(35.1,.13,-.37,1.16),(38.3,.12,-.36,1.18),(39.0,.22,-.33,1.10),(40.6,.22,-.33,1.10)],turn=[(35.1,.12,-1,.05),(38.5,.15,-1,.05),(39.2,.5,-1,0),(40.6,.5,-1,0)],hand=[(35.1,-.35,-.12,1.18),(40.6,-.38,-.10,1.14)])
+    for n,(lk,fc) in look_().items(): L[n].look,L[n].mimic=lk,fc
+    R,E=L['rider9'],L['E1']; R.mend=Blow(R,E,TH); E.mend=Blow(E,R,TP,r=.63,up=.10); R.kick=[(TP,-np.r_[U,.35]*.055,.35)]; E.kick=[(TH,np.r_[U*.9,-.45]*.15,.55)]; d=np.r_[U,0]
+    L['E2'].kick=[(37.25,d*.10,.5)]; L['A2'].kick=[(37.25,-d*.05,.3)]; L['E3'].kick=[(37.45,d*.07,.5)]; L['A3'].kick=[(37.45,-d*.04,.3)]
+    return L
+def look_():
+    """where everyone looks, and his face"""
+    L=S._L; hd=lambda n,dz=0.: (lambda t: np.array([*L[n].walk.path(t),1.50-.8*max(0,L[n].walk.cr(t))+dz])); to=lambda f,g,t0,d=.45: (lambda t: f(t)*(1-ease((t-t0)/d))+g(t)*ease((t-t0)/d)); far=lambda a,b,z=1.45: (lambda t: pt(a,b,z))
+    fight=lambda t: ease((t-35.6)/.4); bl=lambda t,*c: sum(.9*math.exp(-((t-x)/.045)**2) for x in c)
+    def grim(c,hit=()): return lambda t: dict(frown=.7+1.1*fight(t),slit=.26+.24*fight(t)+.5*bl(t,*hit),nose=.85*fight(t),press=.25+.75*fight(t),down=.25+.85*fight(t),blink=min(.9,bl(t,*c)),teeth=.35*bl(t-.05,*hit))
+    def fear(d,c): return lambda t: dict(slit=.35*(1-ease((t-d+.3)/.3)),press=.75*(1-ease((t-d+.25)/.3)),down=1.1,frown=1.0*(1-ease((t-d+.3)/.3)),worry=.9*ease((t-d+.3)/.3),wide=.28*ease((t-d+.35)/.25),open=.30*ease((t-d+.1)/.3),blink=min(.9,bl(t,c)))
+    return dict(rider9=(hd('E1'),grim((36.3,38.55),(37.0,37.82))),A1=(to(hd('E5'),hd('E1'),38.0),grim((36.6,38.9))),A2=(to(hd('E2'),far(9,1.2),39.3),grim((37.9,),(37.25,))),A3=(hd('E3'),grim((36.1,38.3),(37.45,))),E1=(hd('rider9'),fear(37.75,39.1)),E2=(to(hd('A2'),far(15,1.4),38.10),fear(38.0,37.7)),E3=(hd('A3'),fear(37.6,38.4)),E4=(to(hd('E2'),far(15,2.4),38.42),fear(38.4,37.2)),E5=(to(hd('rider9'),far(18,-2.),37.68),fear(37.4,36.6)))
+_cam=S.camera
+def camera(t):
+    """that of scene 9; while the other stumbles back it draws off a little and goes with them to the right"""
+    a,b,l=_cam(t); q=ease((t-37.75)/1.5); f=(b-a)*[1,1,0]; f/=np.linalg.norm(f); u=np.r_[U,0]; return a-f*.95*q+u*.42*q,b+u*1.12*q-np.array([0,0,.10])*q,l
+S.camera=camera; S.men_=men_; HITS=S.Grit
+def grit(hits,sun,cfg,spark=False):
+    """a few grains and sparks where the two cuts and the shields really meet"""
+    L=men_(); sw=lambda n,t,r=.5: (lambda W: W[:3,3]+W[:3,2]*r)(L[n].spear(t)); mid=lambda n,t: (lambda M: M[:3,3]+M[:3,2]*.07)(L[n].shield_at(t))
+    return HITS([(TP,sw('E1',TP,.63),22),(TH,sw('rider9',TH,.52),34)] if spark else [(TP,sw('E1',TP,.63),500),(TH,sw('rider9',TH,.52),900),(37.25,mid('A2',37.25),500),(37.45,mid('A3',37.45),300)],sun,cfg,spark)
+S.Grit=grit
+def report():
+    """feet, hands, blades, distances: numbers before pictures"""
+    L=men_(); T=np.arange(848,972)/24
+    for n,s in L.items():
+        if not hasattr(s,'sc'): continue
+        s.miss.clear(); [s.arms(t) for t in np.arange(35.3,(s.drop or 40.45),1/12)]; sk=mocap.skate(s,35.33,40.45); print(n,'foot slides mm %.1f, deepest %.1f'%sk,'hands miss mm',np.round(np.max(s.miss,0)*1000,1),'led m/s max %.1f'%s.sc.led.max(),'hips lowered %.3f'%s.sc.cut.max(),'over the end' if s.sc.over[20:-20].any() else '','' if not isinstance(s.mend,Blow) else 'blade led %.2f pushed %.2f'%s.mend.big,flush=True)
+    from scipy.spatial import cKDTree; R,E=L['rider9'],L['E1']; w=[]
+    for t in np.arange(36.3,40.4,1/24):      # how near a blade comes to the other man himself
+        for a,b in ((R,E),(E,R)): W=a.spear(t); P=b.motion(t); X=b.rig.skin(b.rig.v[:13380:7],P.G,P.t,b.rig.idx[:13380:7],b.rig.w[:13380:7]); w.append((cKDTree(X).query(W[:3,3]+W[:3,2]*np.linspace(.1,.79,12)[:,None])[0].min(),a.name,t))
+    print('blade to man, nearest:',*[(n,min((round(float(d),2),round(t,2)) for d,m,t in w if m==n)) for n in ('rider9','E1')])
+    N=list(L); X={n:np.array([s.walk.path(t) for t in T]) for n,s in L.items()}
+    for i,a in enumerate(N):
+        for b in N[i+1:]: d=np.linalg.norm(X[a]-X[b],axis=1); k=d.argmin(); print('near:',a,b,round(d[k],2),'m at',round(T[k],2)) if d[k]<1.0 else None
+if __name__=='__main__':
+    k=sys.argv[1]; sys.modules['scene9']=sys.modules['__main__']
+    if k=='clay': S.clay_film(sys.argv[2],*(int(x) for x in sys.argv[3:]))
+    elif k=='report': report()
+    elif k=='bake': os.environ['LIVE']='1'; report(); mocap.bake(FILE,men_(),846/24,973/24)
+    elif k=='cast':
+        import cast
+        for n in sys.argv[2:] or list(men_()):
+            if not os.path.exists(common.TMP+f'act_{n}.npz'): cast.cast(n,people.MEN[n],men_()[n].motion,T0-1/24,T1+1/24,near=n in ('rider9','A1','E1','E5'))
+    else: import shoot; shoot.film(9)

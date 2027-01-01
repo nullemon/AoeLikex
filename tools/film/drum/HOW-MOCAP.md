@@ -1,0 +1,62 @@
+# Recorded human movement on our own men
+
+First used in scene 9 (`scene9m.py`). The machine is `wall/mocap.py`; no Blender is needed for the movement itself, only for looking at it.
+
+## Source and terms
+**CMU Graphics Lab Motion Capture Database**, mocap.cs.cmu.edu, turned into BVH files by Bruce Hahne (cgspeed, release of 2010).
+Mirror used: `https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/<subject, 3 figures>/<take>.bvh`; list of all takes: `cmu-mocap-index-text.txt` there.
+
+The terms, as written in `READMEFIRST.txt` of that mirror (read on 1 January 2027):
+> "CMU places no restrictions on the use of the original dataset, and I (Bruce) place no additional restrictions on the use of this particular BVH conversion."
+> "Use this data! This data is free for use in research and commercial projects worldwide."
+
+They would like this line in the acknowledgements; put it in the film's or the game's credits:
+> The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+CMU's own page could not be read from here (only the mirror), and by the lead's note the data itself may not be sold. So **no recorded file is in this repository**: only the scripts, this list, and the key frames of our own figures (`scene9m_men.npz`).
+
+## Takes used in scene 9
+| take | what CMU calls it | for |
+|---|---|---|
+| 02_08 | swordplay | the other's cut, and the young rider's whole drive, unbroken |
+| 76_04, 76_03 (mirrored) | defensive guard pose; avoid attacker | men behind their shields |
+| 76_11 | quick large steps backwards | the man driven back; E2 and E3 giving way |
+| 76_02 | walk backwards, feign attacks | waiting, never quite still |
+| 77_03 | ready stance | waiting |
+| 77_10 | careful run | the turn on the spot before running away |
+| 143_03 | start to run | the first steps of the flight |
+| 09_01, 35_17, 35_22 | run; run/jog | running through the gap, running away |
+| 16_57, 16_08 | run/jog, sudden stop | braking into the shields |
+
+## How a man is described
+    Fighter(name, parts, way, face, look, shield=…, turn=…, hand=…, wood=…, …)
+- `parts`: `(film second, take, second in the take, speed, mirrored, seconds of mixing)`, one after the other. Speed 0.9 to 1.3 looks right; for a run made longer use `run()` in scene9m.py (the same take again, one pair of steps earlier).
+- `way`, `face`: where he is at some moments and where he looks. The recording is only *led* there. Few keys; `report` prints how fast he is led (over 3 m/s for longer than a moment looks pushed). A third number in `face` keeps the recorded turn of the hips against the opponent (sword play lives from it: 80 degrees).
+- `shield`, `hand`: places seen from the breast, so they go with every turn and bend. `free`: how much of the recorded arm is added. `wood`: where a spear (or a sword outside true sword play) points. `tip`: degrees the blade is laid forward.
+- `tilt`, `lower`: a little more bending or sinking, for a stumble.
+- `Blow(me, foe, second)`: the blade is led to the other's shield, rests on it and never goes through it. `kick`: what the blow does to the shield arm.
+
+What the machine does by itself: bone lengths of each of our men; hips, trunk and arms mixed one after the other (0, .05, .11 s); every standing foot gets one place, and a foot that would slide farther than 7 cm takes a step instead; the sole never goes into the ground; the shield opens when the sword hand crosses; the shield stays within the arm's reach; hands closed by the drummer's true fist (`move.truefist`).
+
+## In which order
+    export PYTHONHASHSEED=0
+    LIVE=1 python scene9m.py report   half a minute of numbers: sliding feet, hands beside the grip, blades near a man, men too close
+    LIVE=1 python scene9m.py clay a.jpg 852 967 5          grey men, half a minute; do this until it is right
+    python scene9m.py bake            writes scene9m_men.npz; from now on no recording is needed
+    python scene9m.py cast            the clothes; then the pictures
+`LIVE=1` = work from the recordings instead of the baked file. The takes are fetched by themselves into `HERO_TMP/cmu` (or `CMU=<folder>`).
+
+Aim for: feet under 10 mm between two pictures, hands under 1 mm, blades over .10 m from a body.
+
+## Traps
+- Look at the take as a stick figure first. Names in the list say little ("swordplay" 02_07 is two-handed).
+- Fast runs (143_01, 141_01) are too short to find the standing feet: use 09_01, 35_17, 16_35.
+- The collection has nobody with a shield, a musket or on a horse. Shield and gun come from our keys, the body from the recording.
+- Fingers are not recorded. Wrists are; outside true sword play they say nothing about our weapon, so `wood` rules there.
+
+## The other scenes: who would gain most
+1. **6a and 6b, the gunmen: most.** They are near, they stand in a row, and a row in step is what one notices first. Nothing in the collection is a musket drill, so hands and gun stay as they are (`pose.aim`); hips, trunk, knees and head come from recordings: standing and shifting weight (77_02, 77_03), the second row stepping forward (slow walks of subjects 07, 08, 35), each man another take and another second. The kick of the shot stays ours.
+2. **11, the walkers:** ordinary walks are the best part of the collection (subjects 07, 08, 16, 35; 16_15 and 16_16). Needs `host.py` to take a pose per man and second; far figures, so eight to twelve walks made into loops are enough, each man with his own beginning and speed.
+3. **8, the men at the wall:** small and short. Throwing themselves aside: 77_09 (duck), 76_11 (big steps back), 77_10 (turn and run).
+Scene 9's own spearmen at the back gain least; they are hardly seen.
+The young rider on the horse (4, 5) gains nothing: nobody in the collection rides.
