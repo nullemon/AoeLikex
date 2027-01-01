@@ -210,13 +210,13 @@ class Fighter(soldier.Soldier):
         else:
             g=s.put(C,s.ha(t))+turned(qz(yaw),s.rec(t,1))*s.al*s.fr[1]; d=turned(qz(yaw),s.wa(t)); d/=np.linalg.norm(d); move.reach(P,'R',g); pm,eb=turned(qz(yaw),s.palm),turned(qz(yaw),s.elb); e_=s.easy(t,'R') if s.natural else (0.,0.); pm,eb=(about(pm-d*(pm@d),d,e_[1]),about(eb,g-np.array(P.head('upperarm01.R')),e_[0])) if s.natural else (pm,eb); m2=move.fist(P,'R',g,tuple(d),tuple(pm),tuple(eb)); g,d,m2=s.slack(P,g,d,pm,eb,m2) if s.natural else (g,d,m2); W=frame(g,d,turned(qz(yaw),[0,-1.,0]))
         s.miss.append((m1,m2)); return P,yaw,M,W
-    natural=False; _try=None; held=None; seedL=(62.,20.); seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
+    natural=False; _try=None; window=None; held=None; seedL=(62.,20.); seed=None      # seed: [(second, elbow, fist)], where the search for the weapon arm begins
     def easy(s,t,S):
         """(turn of the elbow about the line shoulder to hand, turn of the fist about the wood), in degrees: so chosen that the forearm is turned little and the wrist nearly straight; one calm curve over time"""
         if s._try is not None and S in s._try: return s._try[S]
         z=s.__dict__.setdefault('_easy',{})
         if S not in z:
-            import armcheck; T=np.arange(s.t0+.02,s.t0+len(s.sc.T)/FPS-.05,.10); O=[]; last=None; span=((-100,100),(-28,28)) if S=='L' else ((-110,110),(-180,180)); old=s._try; held,s.held=s.held,(lambda t: None)
+            import armcheck; T=np.arange(s.t0+.02,s.t0+len(s.sc.T)/FPS-.05,.10); T=T if s.window is None else T[(T>s.window[0]/24-.5)&(T<s.window[1]/24+.25)]; O=[]; last=None; span=((-100,100),(-28,28)) if S=='L' else ((-110,110),(-180,180)); old=s._try; held,s.held=s.held,(lambda t: None)
             def cost(x,t,free=False):
                 s._try={**(old or {}),S:tuple(x)}; s._c.clear()
                 if S=='L': P,_,C,_,m=s.guard(t)
