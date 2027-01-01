@@ -15,3 +15,5 @@ v/bin/python $F/finish.py . $W $W/full $F                           # only when 
 ```
 What happens when (seconds after 5.3) stands in `fall.cpp`: `due` (when each part loses its hold), the storey tips from .20, the dome tears off at a tilt of .46, the storey strikes at about .97, the far walls follow from .93.
 The model must be that of the game that is filmed (the trailer: commit ca4ebdc0), or the first picture does not match the standing hall.
+
+**The film** `docs/trailers/gameplay2/parts/shot8new/shot8.mp4`: pictures 0 to 209 are those of the film before it (the riders never stand quite the same when the game is filmed twice), from the cut at 3.5 s on it is filmed anew. `heard/shot8.json` is joined at the same place. Its sha1 already stands in `heard/films.json`: `cut.py` must get this film as `shot8.mp4`.
