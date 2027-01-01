@@ -35,7 +35,10 @@ class Flag:
         s.T=np.array(Matrix.Translation((-E.POLE[0],-E.POLE[1],-(E.TOPZ+E.HIGH)))); s.o.matrix_world=Matrix.Identity(4); s.W=s.o.modifiers[0]; s.W.thickness=.003
         for n in s.o.data.materials[0].node_tree.nodes:      # here the sun stands behind it: less of it comes through, or the red turns to orange
             if n.type=='MIX_SHADER' and not n.inputs[0].is_linked and abs(n.inputs[0].default_value-.42)<1e-3: n.inputs[0].default_value=.20
-            if n.type=='BSDF_PRINCIPLED' and n.inputs['Sheen Weight'].default_value>.3: n.inputs['Sheen Weight'].default_value=.12
+            if n.type=='BSDF_PRINCIPLED' and n.inputs['Sheen Weight'].default_value>.3: n.inputs['Sheen Weight'].default_value=0; n.inputs['Specular IOR Level'].default_value=.05
+            if n.type=='MIX':
+                for q in n.inputs:
+                    if q.type=='RGBA' and not q.is_linked and .30<q.default_value[0]<.50 and q.default_value[1]<.04: q.default_value=tuple(c*k for c,k in zip(q.default_value,(.60,.42,.62,1)))
     def at(s,t): M=frame(t); P=cloth11(t).reshape(-1,3); return P@M[:3,:3].T+M[:3,3]
     def put(s,t,blur):
         d=s.o.data; d.vertices.foreach_set('co',s.at(t).astype('f').ravel())
@@ -59,7 +62,7 @@ def farwall(air):
                 w=(r.uniform(.45,.9) if h<.35 or r.random()<.25 else r.uniform(.85,1.95))*big
                 if z+h<H-worn(x+w/2)+.1 and r.random()>.008: p=A+d*(x+w/2)+n*(.50+r.normal(0,.045)); C.append((*p,z+h/2)); Z.append((w/2-.012,.40,h/2-.010))
                 x+=w
-        C=np.array(C); E.blocks('far',C,np.array(Z),np.tile(Rz,(len(C),1,1)),TINT(r,len(C)),a,r,.040,.030); q=[A+n*.55,A+d*ln+n*.55,A+d*ln-n*1.1,A-n*1.1]; core([tuple(p) for p in q],bed,H-1.5); core([tuple(p) for p in (A+n*.3,A+d*ln+n*.3,A+d*ln-n*1.1,A-n*1.1)],bed,H-.35)
+        C=np.array(C); E.blocks('far',C,np.array(Z),np.tile(Rz,(len(C),1,1)),TINT(r,len(C)),a,r,.040,.030); i and E.blocks('back',C-np.r_[n*1.42,0],np.array(Z),np.tile(Rz,(len(C),1,1)),TINT(r,len(C)),a,r,.040,.030); q=[A+n*.55,A+d*ln+n*.55,A+d*ln-n*1.1,A-n*1.1]; core([tuple(p) for p in q],bed,H-1.5); core([tuple(p) for p in (A+n*.3,A+d*ln+n*.3,A+d*ln-n*1.1,A-n*1.1)],bed,H-.35)
         for x in np.arange(.7,ln-.3,1.16): p=A+d*x+n*.52; worn(x)<.12 and tooth(*p,H,an,.09)
         R0=3.9; HT=1.7+.25*(i%2); C=[];Z=[];Q=[]
         for z,h in E.courses(r,bed,HT):
