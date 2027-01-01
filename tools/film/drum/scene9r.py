@@ -123,7 +123,7 @@ def camera(t):
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
     w=1 if k%2==0 else -1; n,e,b_=LINES[k][0][:3]
     if k<2: c=e+w*(1.05 if k==0 else 1.40); a=np.array([*(U*(c-w*1.9*(1-q))+V*(-.66-.22*q*q)),.66+.12*q*q]); g=at(*LINES[k][0][:4],t); b=np.array([*(g*.8+(U*(e-w*2.4)+V*.75)*.2),1.16+.34*q*q*q]); return a,b,27.-2.*q*q
-    c=e+w*(1.12 if k==2 else 1.06); g=at(*LINES[k][0][:4],t); a=np.array([*(U*(c-w*2.7*(1-q))+V*(-.60-.12*q)),.40+.10*q]); b=np.array([*(g*.85+(U*(e-w*2.)+V*.5)*.15),1.02+.24*q*q]); return a,b,27.
+    c=e+w*(1.62 if k==2 else 1.38); g=at(*LINES[k][0][:4],t); a=np.array([*(U*(c-w*2.5*(1-q))+V*(-.58-.10*q)),.42+.13*q]); b=np.array([*(g*.85+(U*(e-w*2.)+V*.5)*.15),1.02+(.36 if k==2 else .34)*q*q]); return a,b,27.
     x=t*24-924; y=max(0.,x-33); g0,g1=gap_(); G=g0+(g1-g0)*min(x,33)/33-.20*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
     lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
     return np.array([*(U*ME-V*D),.30])+g,np.array([*(U*ME),z])+g,l
