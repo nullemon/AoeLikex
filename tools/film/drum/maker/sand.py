@@ -71,7 +71,8 @@ class Sand:
         a=np.arctan2(s.C[:,1],s.C[:,0]); r=np.hypot(*s.C[:,:2].T); up=np.exp(g.normal(.35,.75,n))*1.25; o=(.25+.8*r)*(.5+g.random(n))*.95; s.w3=.55+.95*g.random(n)**2; s.v3=np.c_[np.cos(a)*o+g.normal(size=n)*s.w3,np.sin(a)*o+g.normal(size=n)*s.w3,np.clip(up,.3,9.5)]; s.k3=.9+1.4*g.random(n); s.d3=.05*r*g.random(n)
         s.life=.32+2.0*g.random(n)**2.6; s.size=RG*np.exp(g.normal(0,.20,n)); s.tone=g.random(n); s.ph=g.random(n)*6.28
         if NEAR:      # some 25000 of them fall back and come to lie exactly where the sand lies in scene 1, each in one free arc; the others fly off
-            L,ls=near.grains(); h=np.random.default_rng(21); k=h.choice(n,len(L),replace=False); k=k[np.argsort(np.arctan2(s.C[k,1],s.C[k,0]))]; o=np.argsort(np.arctan2(L[:,1],L[:,0])+h.normal(0,.5,len(L))); s.k=k; s.L=L[o]; s.ls=ls[o]; s.TL=.80+.98*h.random(len(L))**.8; s.tw=h.uniform(9,17,len(L))
+            L,ls=near.grains(); h=np.random.default_rng(21); k=h.choice(n,len(L),replace=False); k=k[np.argsort(np.arctan2(s.C[k,1],s.C[k,0]))]; o=np.argsort(np.arctan2(L[:,1],L[:,0])+h.normal(0,.5,len(L))); s.k=k; s.L=L[o]; s.ls=ls[o]; s.TL=.78+.80*h.random(len(L))**.8; s.life=np.minimum(s.life,1.30+.35*s.tone);      # the last one lies still at 5.8 s
+            s.tw=h.uniform(9,17,len(L))
     def at(s,t):
         """places at the time t, and how much each grain glows"""
         P=s.A.copy(); hot=np.zeros(N); d=t-BLOW[0]-s.d1
@@ -184,6 +185,9 @@ def calm(I,m,t):
 def grain(J,i):
     """a trace of film grain, so that dark places do not break up into squares when the film is packed; it fades before the last picture, which stays exactly the picture of scene 1"""
     from scipy.ndimage import gaussian_filter; n=gaussian_filter(np.random.default_rng(1000+i).normal(size=J.shape[:2]),.6); return J+(n/n.std()*.0060*(1-float(ease((i-134)/9))))[...,None]
+def rise(bg,t):
+    """not a dissolve but light that rises: the torches and the edges they touch are seen first, then skin and wood, the blue night last; it comes from the right, where the torch of scene 1 stands"""
+    h,w=bg.shape[:2]; a=ease((t-4.98-.16*(1-np.linspace(0,1,w)))/.62)[None,:,None]; L=bg.max(-1,keepdims=True); warm=np.clip((bg[...,:1]-bg[...,2:])*3,0,1); lamp=np.clip((L-.86)/.1,0,1); p=1+(1-a)*(7.5-4.6*warm-4.5*lamp).clip(1.6); k=np.clip(L,1e-4,1)**(p-1); fire=1-(1-a)*np.clip((bg[...,:1]-bg[...,2:])*14+.2,0,1)*np.array([0,.30,.58]); return bg*k*fire*np.clip(a*6,0,1)
 def join(src,still,out):
     from PIL import Image,ImageDraw,ImageFilter; from scipy.ndimage import map_coordinates; from scipy.spatial import ConvexHull
     os.makedirs(out,exist_ok=True); S0=None if still=='-' else Image.open(still).convert('RGB'); CE,rE,uE,fE,FE=cam(143/FPS); D=(near.camera(near.T0)['d'] if NEAR else END['d'])+1.7      # the still stands as a wide picture behind the drum, square to the last camera
@@ -200,7 +204,7 @@ def join(src,still,out):
         if S is None: S=np.asarray(S0.resize((w,h),Image.LANCZOS),float)/255; own=np.asarray(shape(cam(143/FPS),w,h,ring(1.085,.035 if NEAR else -.012),True).filter(ImageFilter.GaussianBlur(w/640)),float)/255; B=behind(S,own>.02); B=B*own[...,None]+S*(1-own[...,None])      # without its own near drum: what stands above its edge goes on behind it
         if a>0:
             x,y=np.meshgrid((np.arange(w)+.5-w/2)/(w*F),-(np.arange(h)+.5-h/2)/(w*F)); d=f+x[...,None]*r+y[...,None]*u; k=(D-(C-CE)@fE)/np.maximum(d@fE,1e-3); X=C+d*k[...,None]-CE; px=(X@rE)/D*w*FE+w/2-.5; py=-(X@uE)/D*w*FE+h/2-.5
-            bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='nearest') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*a); m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
+            bg=np.stack([map_coordinates(B[...,c_],[py,px],order=1,mode='nearest') for c_ in range(3)],-1)*((d@fE>.05)[...,None]*(1. if NEAR else a)); bg=rise(bg,i/FPS) if NEAR else bg; m=np.asarray(shape(c,w,h,np.r_[ring(1.0,0),ring(1.066,-.074),ring(1.0,-.1),ring(1.09,-.8)]).filter(ImageFilter.GaussianBlur(w/900)),float)[...,None]/255; J=1-(1-I)*(1-bg*(1-m))
         e=float(ease((i/FPS-5.42)/(143/FPS-5.42))); J=grain(J*(1-e)+S*e,i); Image.fromarray((np.clip(J,0,1)*255+.5).astype(np.uint8)).save(os.path.join(out,'%04d.png'%i))
 def fit(picture,lens,*points):
     """END out of a picture of scene 1: the lens of its camera and some 15 points x,y all round the edge of the skin, in the picture's own pixels. Writes fit.jpg to look at."""
