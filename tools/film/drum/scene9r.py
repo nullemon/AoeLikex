@@ -217,6 +217,7 @@ def draw(todo,w,spp,d):
         q=os.path.join(os.environ['MH_SKIN'],os.path.basename(im.filepath.replace('\\','/')))
         if im.filepath and os.path.exists(q) and os.path.abspath(bpy.path.abspath(im.filepath))!=os.path.abspath(q): im.filepath=q; im.reload()
     import seat; seats={a:seat.Seat(a) for a in men}; ups=[(lambda t,bl,u=u,q=q,lag=x[3]: (u(t,bl),q.put(run(t)-lag,bl))) for u,q,x in zip(ups,seats.values(),X)]+ups[len(men):]
+    import teethlight; teeth=[teethlight.Teeth(a) for i,a in enumerate(men) if k<2 or i in (0,7)]; who={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-who[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==2 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==2 else [])
     if k==2: unseen(ahead)
     c0=actor.Actor.cloth
     for a in men: a._full={o_[1]:M.full(a,*o_) for o_ in a.cl if o_[0].name.split('.')[0]=='fin_trousers'}
@@ -230,7 +231,9 @@ def draw(todo,w,spp,d):
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
         t1=time.time(); t=T_(f); o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
         for h in (-.25,0,.25): h*=.25 if f>=HIT else 1.; p,q,l=camera(min(max(t+h/24,T_(SHOTS[k][0])),T_(SHOTS[k][1]))); common.look(cam,tuple(p),tuple(q)); bpy.context.view_layer.update(); Ms.append(np.array(Matrix.LocRotScale(cam.location,cam.rotation_euler,None)))
-        shoot.key(cam,*Ms,blur); p,q,l=camera(t); cam.data.lens=l; v=(q-p)/np.linalg.norm(q-p); g=np.r_[at(*X[0][:4],t),1.45]; cam.data.dof.focus_distance=float((g-p)@v); cam.data.dof.aperture_fstop=4. if k<2 else 5.6; sc.cycles.seed=f+500; sc.render.filepath=os.path.abspath(o)+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',f,'seconds',round(time.time()-t1),flush=True)
+        shoot.key(cam,*Ms,blur); p,q,l=camera(t)
+        for L_,i in zip(fills,(0,7)): L_.put(p,np.r_[at(*X[i][:4],t),1.55])
+        cam.data.lens=l; v=(q-p)/np.linalg.norm(q-p); g=np.r_[at(*X[0][:4],t),1.45]; cam.data.dof.focus_distance=float((g-p)@v); cam.data.dof.aperture_fstop=4. if k<2 else 5.6; sc.cycles.seed=f+500; sc.render.filepath=os.path.abspath(o)+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',f,'seconds',round(time.time()-t1),flush=True)
 def unseen(cams):
     """stones, pebbles and leaves that no picture of this shot sees are taken away (memory)"""
     import bmesh
