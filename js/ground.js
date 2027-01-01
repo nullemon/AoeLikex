@@ -101,6 +101,13 @@ export function groundFields(map) {
     }
     F.wood[k] = Math.min(1, s); F.shore[k] = w; F.dirt[k] = T[k] === T_DIRT && w < 0.2 ? 1 : 0;
   }
+  if (map.battle) { // a battlefield is not bare: grass has grown over the half of its earth, except round the camps and where the real country says what lies there. Only for the eye
+    const L = map.land || {}, homes = map.starts || [];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i; if (!F.dirt[k] || L.kind && !'.^'.includes(L.kind(i + 0.5 - map.off, j + 0.5 - map.off)) || homes.some((s) => Math.hypot(s.x - i, s.y - j) < 8)) continue;
+      if (bumps((i - j) / 5.5 + 140, (i + j) / 5.5 + 33) * 0.7 + bumps((i - j) / 2.3 + 17, (i + j) / 2.3 + 71) * 0.3 > 0.47) F.dirt[k] = 0;
+    }
+  }
   map.ground = F;
   F.roads = roads(map); F.by = byTile(F.roads, N);
   for (const f of F.fields) for (let j = f.y; j < f.y + f.h; j++) for (let i = f.x; i < f.x + f.w; i++) taken[j * N + i] = 1;
@@ -220,7 +227,7 @@ function scatter(map, F, taken) {
     if (tree(i, j)) { if (r < 0.40) add(one('fern', 'fern', 'fern', 'shrub'), x, y); else if (r < 0.43) add('log1', x, y); if (h < 0.7) grow(TWIG, x, y, 2, 0.7, any); continue; }
     if (onRoad(x, y)) { if (r < 0.06) grow(DUNG, x, y, 1, 0.3, any); continue; }
     if (woods) { const g1 = group(i, j, 4, 31); if (g1 > 0.6) grow(r < 0.35 ? KANS : HERB, x, y, 2 + Math.floor(h * 2), 0.6, dry); else if (r < 0.22) add(one('shrub', 'fern'), x, y); if (h < 0.4) grow(TWIG, x, y, 1, 0.5, any); continue; }
-    if (F.dirt[k]) { const g1 = group(i, j, 3.4, 5); if (g1 > 0.60) grow(CLOD, x, y, 2 + Math.floor(h * 3), 0.7, dry); else if (g1 < 0.34) grow(STRAW, x, y, 2 + Math.floor(h * 2), 0.5, dry); if (r < 0.012) add('rocks1', x, y); continue; }
+    if (F.dirt[k]) { const g1 = group(i, j, 3.4, 5); if (g1 > 0.60) grow(CLOD, x, y, 2 + Math.floor(h * 3), 0.7, dry); else if (g1 < (map.battle ? 0.46 : 0.34)) grow(map.battle && r > 0.6 ? MEADOW : STRAW, x, y, 2 + Math.floor(h * 2), 0.5, dry); if (r < 0.012) add('rocks1', x, y); continue; }
     if (map.bank && map.bank[k] > 0.5) { // bare sand, now and then a stone or a stand of tall grass
       if (group(i, j, 5, 23) > 0.66 && r < 0.7) grow(KANS, x, y, 2, 0.65, dry); else if (r < 0.10) grow(CLOD, x, y, 1 + Math.floor(h * 3), 0.6, dry);
       continue;

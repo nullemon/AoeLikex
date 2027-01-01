@@ -24,6 +24,7 @@ const COUNTRY = {
   ganga: [1, MEADOW], sal: [1, MEADOW], mixed: [0.9, MEADOW], grove: [0.8, MEADOW], river: [1, MEADOW], coast: [0.9, MEADOW], south: [0.8, MEADOW], sahyadri: [0.9, MEADOW],
   plains: [0.82, STRAW], deccan: [0.55, STRAW], dry: [0.4, STRAW], hills: [0.3, STRAW], aravalli: [0.25, STRAW], snow: [0, STRAW],
 };
+const FIELD = 0.84; // a battlefield has it in every country but the snow
 const hash = (i, j, s) => { let h = Math.imul(i * 374761393 + j * 668265263 + s * 1442695041, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const soft = (x, y, wide, s) => { // hills of chance, 0..1, about `wide` tiles across
   x /= wide; y /= wide; const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
@@ -34,7 +35,7 @@ const soft = (x, y, wide, s) => { // hills of chance, 0..1, about `wide` tiles a
 // Cheap, because every game asks for it; the fine sieve (roads, fields, wells) is tallGrass().
 export function meadow(map) {
   if (map.meadow) return map.meadow;
-  const N = map.size, T = map.terrain, L = map.land || {}, [much, inland] = COUNTRY[L.woods] || [0.85, MEADOW], seed = (N * 131 + map.nodes.length * 7 + (L.stamp || 0)) | 0;
+  const N = map.size, T = map.terrain, L = map.land || {}, [own, inland] = COUNTRY[L.woods] || [0.85, MEADOW], much = own && map.battle ? Math.max(own, FIELD) : own, seed = (N * 131 + map.nodes.length * 7 + (L.stamp || 0)) | 0;
   const near = new Uint8Array(N * N).fill(9), row = [];
   for (let k = 0; k < N * N; k++) if (T[k] === T_WATER || T[k] === T_FORD) { near[k] = 0; row.push(k); }
   for (let at = 0; at < row.length; at++) { const k = row[at], d = near[k] + 1, i = k % N, j = (k - i) / N; if (d > 8) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < N && y < N && near[y * N + x] > d) { near[y * N + x] = d; row.push(y * N + x); } } }
@@ -58,13 +59,15 @@ export function tallGrass(map) {
   for (const o of map.nodes) { node[o.j * N + o.i] = 2; if (o.type === 'tree') for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = o.i + a, j = o.j + b; if (i >= 0 && j >= 0 && i < N && j < N && !node[j * N + i]) node[j * N + i] = 1; } }
   const ways = [...F.roads], marks = fl.marks.map((m) => [m.x, m.y, FLAT.has(m.name) ? 3.2 : m.holy ? 2.4 : m.name === 'pond' ? 3 : 1.5]);
   const onWay = (x, y, far) => { for (const [a, b, c, d] of ways) { if (x < Math.min(a, c) - 1.5 || x > Math.max(a, c) + 1.5 || y < Math.min(b, d) - 1.5 || y > Math.max(b, d) + 1.5) continue; const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); if (Math.hypot(x - a - u * t, y - b - v * t) < far) return true; } return false; };
+  let may = 0, not = 0; if (L.keep && map.battle) for (let k = 0; k < N * N; k += 7) if (M.tiles[k]) { may++; if (L.keep(k % N + 0.5 - map.off, Math.floor(k / N) + 0.5 - map.off)) not++; }
+  const keep = not > may * 0.6 ? null : L.keep; // some battles want no wells and carts anywhere: that is not meant for the grass
   const free = (x, y, k, own) => { // own: the clump's own chance, 0..1. The rim of a stand is ragged: beside a road, bare earth or sand only some clumps stand
     if (node[k] || F.dirt[k] || F.shore[k] > 0.20 + own * 0.14 || onWay(x, y, 1.3 + own * 1.5)) return false;
     if (own > 0.4 && (F.dirt[k - 1] || F.dirt[k + 1] || F.dirt[k - N] || F.dirt[k + N])) return false;
     for (const f of fl.fields) if (x > f.x - 1.5 && y > f.y - 1.5 && x < f.x + f.w + 1.5 && y < f.y + f.h + 1.5 && within(f, x, y) > -0.8) return false;
     for (const [a, b, r] of marks) if (Math.abs(a - x) < r && Math.abs(b - y) < r && Math.hypot(a - x, b - y) < r) return false;
     for (const [x0, y0, x1, y1] of L.paved || []) if (x > x0 + map.off - 1 && y > y0 + map.off - 1 && x < x1 + map.off + 1 && y < y1 + map.off + 1) return false;
-    return !(L.keep && L.keep(x - map.off, y - map.off));
+    return !(keep && keep(x - map.off, y - map.off));
   };
   const S = 2; // places to a tile side: a loose grid, every place pushed about by chance, so that no rows show
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
