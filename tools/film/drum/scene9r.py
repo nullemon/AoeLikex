@@ -213,6 +213,9 @@ def draw(todo,w,spp,d):
                 if m.type=='SUBSURF' and not (A_ is men[0] or (k==2 and A_ is men[7])): m.render_levels=0
     if k==2:      # the blow: sparks, a few chips of brass from the bosses, a little dust; they fly from the very place where the shields touch
         spot=clash()['spot']; w0=_K['rider9']; spot=np.r_[spot[:3]]; sun=S.SUN; G1=M.HITS([(T_(HIT),spot,230),(T_(HIT)+.006,spot+[0,0,.05],110)],sun,S.CFG,True); G1.s[:]*=1.9; G1.v[:]*=1.25; G2=M.HITS([(T_(HIT),spot,46)],sun,S.CFG); G2.s[:]=np.random.default_rng(3).uniform(.0020,.0052,len(G2.s)); N=skin_NT('brasschips'); G2.ob.data.materials.clear(); G2.ob.data.materials.append(N); G3=M.HITS([(T_(HIT),spot,500)],sun,S.CFG); G3.s[:]=np.minimum(G3.s,.0012); ups+=[lambda t,bl,g=g: g.put(t,bl) for g in (G1,G2,G3)]
+    for im in bpy.data.images:      # the skin pictures lie in this checkout, wherever that is
+        q=os.path.join(os.environ['MH_SKIN'],os.path.basename(im.filepath.replace('\\','/')))
+        if im.filepath and os.path.exists(q) and os.path.abspath(bpy.path.abspath(im.filepath))!=os.path.abspath(q): im.filepath=q; im.reload()
     import seat; seats={a:seat.Seat(a) for a in men}; ups=[(lambda t,bl,u=u,q=q,lag=x[3]: (u(t,bl),q.put(run(t)-lag,bl))) for u,q,x in zip(ups,seats.values(),X)]+ups[len(men):]
     if k==2: unseen(ahead)
     c0=actor.Actor.cloth
@@ -226,7 +229,7 @@ def draw(todo,w,spp,d):
     for f in todo:
         if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
         t1=time.time(); t=T_(f); o=os.path.join(d,'%04d.png'%(f+1000)); sc.frame_set(f); [u(t,1. if blur else 0.) for u in ups]; Ms=[]
-        for h in (-.25,0,.25): p,q,l=camera(min(max(t+h/24,T_(SHOTS[k][0])),T_(SHOTS[k][1]))); common.look(cam,tuple(p),tuple(q)); bpy.context.view_layer.update(); Ms.append(np.array(Matrix.LocRotScale(cam.location,cam.rotation_euler,None)))
+        for h in (-.25,0,.25): h*=.25 if f>=HIT else 1.; p,q,l=camera(min(max(t+h/24,T_(SHOTS[k][0])),T_(SHOTS[k][1]))); common.look(cam,tuple(p),tuple(q)); bpy.context.view_layer.update(); Ms.append(np.array(Matrix.LocRotScale(cam.location,cam.rotation_euler,None)))
         shoot.key(cam,*Ms,blur); p,q,l=camera(t); cam.data.lens=l; v=(q-p)/np.linalg.norm(q-p); g=np.r_[at(*X[0][:4],t),1.45]; cam.data.dof.focus_distance=float((g-p)@v); cam.data.dof.aperture_fstop=4. if k<2 else 5.6; sc.cycles.seed=f+500; sc.render.filepath=os.path.abspath(o)+'.part.png'; bpy.ops.render.render(write_still=True); os.replace(o+'.part.png',o); print('PICTURE',f,'seconds',round(time.time()-t1),flush=True)
 def unseen(cams):
     """stones, pebbles and leaves that no picture of this shot sees are taken away (memory)"""
