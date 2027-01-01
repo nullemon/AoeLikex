@@ -7,6 +7,7 @@ import fabric
 def co(o,M):
     n=len(o.data.vertices); V=np.empty(n*3,'f'); o.data.vertices.foreach_get('co',V); M=np.array(M); return V.reshape(-1,3)@M[:3,:3].T+M[:3,3]
 def sm(x): x=np.clip(x,0,1); return x*x*(3-2*x)
+TIME=None      # film second: then the end lives in the morning wind, hangs in softer folds and is of the same cloth as the turban (scene6c)
 def mend(c,W,ln=.27,w=.088):
     O=[o for o in c.all_objects if o.type=='MESH']; old=[o for o in O if o.name.startswith('necktail')]
     if not old: return None
@@ -16,6 +17,7 @@ def mend(c,W,ln=.27,w=.088):
     for o in body: o.data.calc_loop_triangles(); tr.append(BVHTree.FromPolygons(co(o,W(o)).tolist(),[list(t.vertices) for t in o.data.loop_triangles]))
     def behind(p):      # how far back the clothes stand here
         r=[h[0] for t in tr for h in [t.ray_cast(Vector(p+b*(.40)),Vector(-b),.55)] if h[0] is not None]; return max([(np.array(q)-mid)@b for q in r],default=-1.)
+    if TIME is not None and c.name.startswith('man_youth'): s0-=.016      # covers the dark fold at the neck of the white coat
     m,n=120,64; t=np.linspace(0,1,m); x=np.linspace(-1,1,n); up=.034; z=rim+up-t*(ln+up); below=np.clip((rim-z)/ln,0,1)
     lie=np.array([max(behind(mid+s*(s0+dx)+np.array([0,0,zz-mid[2]])) for dx in (-.03,0,.03)) for zz in z]); lie[z>rim-.02]=-1.
     d=np.maximum(dr-.016+0*z,-1); d=np.where(z<rim,np.maximum(d-.030*sm(below/.30),lie+.010),d); g=np.hanning(23); g/=g.sum(); q=np.convolve(np.r_[[d[0]]*11,d,[d[-1]]*11],g,'valid'); d=np.where(z<rim,np.maximum(q,lie+.008),q)
@@ -29,5 +31,11 @@ def mend(c,W,ln=.27,w=.088):
             for j in range(0,n,3):
                 e=behind(P[i,j]-b*((P[i,j]-mid)@b)+b*0)+.004; cur=(P[i,j]-mid)@b
                 if e>cur: P[i,max(0,j-1):j+2]+=b*(e-cur)
-    o=fabric.band_mesh('turbanend',P,.13,old.data.materials[0],False); [u.objects.unlink(o) for u in list(o.users_collection)]; old.users_collection[0].objects.link(o); md=o.modifiers.new('thick','SOLIDIFY'); md.thickness=.0011; old.hide_render=True; old.hide_viewport=True
+    stuff=old.data.materials[0]
+    if TIME is not None:
+        ph0=(who%97)*.7; B=below[:,None]; X_=x[None,:]; gust=.55+.45*math.sin(.9*TIME+ph0)
+        out=(.016*B**1.3*(1+np.sin(2.3*TIME+ph0-3.2*B+.5*X_))*gust+.010*B*np.maximum(0,np.sin(X_*2.2+ph0+2.6*B-1.7*TIME))+.006*np.sin(X_*6.+2.*B+ph0)*np.clip(B*3,0,1)); side=.020*B**1.6*np.sin(1.7*TIME+ph0*1.3-1.5*B)+.006*B*np.sin(4.1*TIME+ph0-4*B)-.10*w*X_*np.sin(B*3.1)*.9
+        P=P+b*(out+.0045*np.abs(X_)**5*np.clip(B*4,0,1))[:,:,None]+s*side[:,:,None]; P[:,:,2]+=.030*B**2*(out/.05)*.6
+        q=[u.data.materials[0] for u in O if u.name.startswith('wind') and u.data.materials]; stuff=q[0] if q else stuff
+    o=fabric.band_mesh('turbanend',P,.13,stuff,False); [u.objects.unlink(o) for u in list(o.users_collection)]; old.users_collection[0].objects.link(o); md=o.modifiers.new('thick','SOLIDIFY'); md.thickness=.0011; old.hide_render=True; old.hide_viewport=True
     print('turban end',c.name,'rim',round(rim,3),'hangs',round(float(z[-1]),3),'body parts',[q.name for q in body]); return o

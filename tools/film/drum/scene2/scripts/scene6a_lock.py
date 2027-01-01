@@ -1,12 +1,12 @@
 """Scene 6a with living locks: the match cord hangs free beside the gun with a loose end (it was wound round the neck of the stock and seemed to grow out of the fist), the arm with the match falls into the pan at the shot and rises again,
 the glowing end glows, the notch that floated behind the sight is gone. Everything else is scene6a.py, same seed.   PART=x0,x1,y0,y1 (0..1, y from below) draws only that part.
-LOCKS=b does the same for scene 6b.
+LOCKS=b does the same for scene 6b, LOCKS=c for its new version scene6c.py.
 python scene6a_lock.py first last width samples folder [step]"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, math, time, numpy as np
 from mathutils import Matrix, Vector
 import common, gun, scene6a as A
-if os.environ.get('LOCKS')=='b': import scene6b as S; FIRE=S.FIRE[1:]
+if os.environ.get('LOCKS') in ('b','c'): S=__import__('scene6'+os.environ['LOCKS']); FIRE=S.FIRE[1:]
 else: S=A; FIRE=A.FIRE
 T=[0.]; old=common.render; PIV=Vector((0,-.352,.012)); a_=np.linspace(0,1,30); TIP=np.array([-.016,-.355-.03*math.sin(2.4)*1.2-.012,.012+.047*math.sin(1.75)])
 def W(o):
@@ -36,6 +36,7 @@ def render():
         for n,loc in L: q=D[n].copy(); q.hide_render=False; q.parent=None; sc.collection.objects.link(q); q.matrix_world=X@R@loc
         for q in gun.rope('cordfree',gun.spline(cordline(th,d,i),80),.0032,bpy.data.materials[mat]): q.matrix_world=X
     import turban_end
+    if os.environ.get('LOCKS')=='c': turban_end.TIME=T[0]
     for c in [q for q in bpy.data.collections if q.name.startswith('man')]: turban_end.mend(c,W)
     for m in bpy.data.materials:      # softer rims for the flames
         if m.name.startswith(('muzzle','pan')) and m.node_tree:

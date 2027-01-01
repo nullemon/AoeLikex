@@ -33,8 +33,8 @@ def way(z,k0,k1):
 # ---- who is where ---------------------------------------------------------------------------------------------------------------
 # foremost: man, place at 29.0 s (x,y), rate (1 = as recorded, about 4 m/s), coat and turban
 BLUE,SLATE,GREY,GREEN,CHAR,TEAL,RUST,SAND,WHITE,MUST=(.035,.060,.170),(.10,.13,.18),(.20,.21,.22),(.045,.085,.050),(.035,.035,.042),(.03,.11,.12),(.20,.045,.025),(.33,.25,.15),(.55,.53,.48),(.40,.22,.04)
-FRONT=[('E1',4.15,-5.3,1.46,BLUE,RUST),('E4',5.9,-6.7,1.40,SLATE,WHITE),('E2',3.0,-7.4,1.43,GREEN,BLUE),('E5',7.6,-8.0,1.37,CHAR,MUST),('E3',5.0,-9.2,1.39,TEAL,GREY),('E1',9.1,-9.9,1.35,RUST,CHAR),('E4',2.7,-10.9,1.42,GREY,RUST),('A2',6.9,-10.9,1.34,BLUE,SAND),('E2',11.6,-9.0,1.38,SLATE,BLUE),('A1',4.3,-12.6,1.36,SAND,BLUE),('E5',9.0,-13.0,1.33,GREY,WHITE),('A3',14.6,-11.2,1.37,CHAR,SLATE)]
-DOWN=[('A2',1.9,-5.6,1.36,SAND,BLUE,26.62),('E5',8.7,-5.9,1.40,BLUE,WHITE,26.70),('A3',6.7,-4.2,1.33,GREY,RUST,26.88),('E3',11.3,-7.0,1.38,RUST,GREY,26.80),('A1',3.5,-3.4,1.35,SLATE,MUST,27.02),('E2',13.4,-7.4,1.41,GREEN,SAND,26.95),('E4',7.9,-10.4,1.30,WHITE,BLUE,27.20)]      # where they would be at 29.0 s, and when they go down
+FRONT=[('E1',4.35,-3.1,1.30,BLUE,RUST),('E4',6.1,-5.0,1.36,SLATE,WHITE),('E2',3.0,-5.9,1.38,GREEN,BLUE),('E5',7.9,-6.3,1.34,CHAR,MUST),('E3',5.1,-7.5,1.30,TEAL,GREY),('E1',9.6,-8.1,1.33,RUST,CHAR),('E4',2.6,-9.2,1.40,GREY,RUST),('A2',7.0,-9.2,1.34,BLUE,SAND),('E2',11.6,-7.2,1.36,SLATE,BLUE),('A1',4.2,-10.9,1.36,SAND,BLUE),('E5',9.2,-11.2,1.33,GREY,WHITE),('A3',14.6,-9.4,1.35,CHAR,SLATE)]
+DOWN=[]      # nobody is seen dying (the lead, 2 January 2027)
 COATS=[BLUE,SLATE,GREY,GREEN,CHAR,TEAL,RUST,SAND,WHITE,BLUE,SLATE]; TURBANS=[WHITE,BLUE,RUST,GREY,MUST,CHAR,SAND,TEAL]
 MEN=[]
 def cast(many=66):
@@ -42,14 +42,14 @@ def cast(many=66):
     r=np.random.default_rng(41); P=[]
     def add(n,xy,rate,coat,tur,fall,lean,trip=None):
         z=load(n); k0=float(r.uniform(z['i']-6,z['i']+30)) if not P else float(z['i']-6+(len(P)*13.7+r.uniform(0,5))%36); P.append(dict(n=n,end=np.array(xy,float),rate=rate,k0=k0,turn=r.uniform(-.10,.10),size=r.uniform(.94,1.07),coat=coat,tur=tur,fall=fall,lean=lean,trip=trip,mirror=bool(r.random()<.35 and xy[1]<-22),aim=math.radians(r.uniform(2,24)),shade=float(r.uniform(.5,1.3)),beat=(r.uniform(.4,1.3),r.uniform(0,6.28))))
-    for j,(n,x,y,rate,c,u) in enumerate(FRONT): add(n,(x,y),rate,c,u,None,math.radians(r.uniform(8,14)),trip=27.0 if j==6 else None)
+    for j,(n,x,y,rate,c,u) in enumerate(FRONT): add(n,(x,y),rate,c,u,None,math.radians(r.uniform(8,14)),trip={2:26.72,7:26.95,10:27.10}.get(j))
     for n,x,y,rate,c,u,f in DOWN: add(n,(x,y),rate,c,u,f,math.radians(r.uniform(8,13)))
     k=0
     while len(P)<many and k<6000:      # the others: a torn swarm, no rows; ends = where they would be at 29.0 s
-        k+=1; d=r.uniform(0,1)**.8; y=-7.5-31*d; x=r.uniform(-1+.0*y,9-1.15*y); 
+        k+=1; d=r.uniform(0,1)**.8; y=-6.-31*d; x=r.uniform(-1+.0*y,9-1.15*y); 
         if min(np.hypot(*((q['end']-[x,y])*[1,.55])) for q in P)<1.05: continue
-        if y>-11 and x<12: fall=float(r.uniform(26.60,27.25))      # these never get there
-        else: fall=float(r.uniform(26.56,27.6)) if (r.random()<.55 and y>-26) else None
+        if y>-12.5 and x<15: continue      # the foremost have room
+        fall=None
         j=len(P); add(WHO[(j*5+int(r.integers(0,3)))%8],(x,y),float(r.uniform(1.18,1.46)),COATS[int(r.integers(len(COATS)))],TURBANS[int(r.integers(len(TURBANS)))],fall,math.radians(r.uniform(6,15)),trip=float(r.uniform(26.3,28.2)) if fall is None and r.random()<.12 else None)
     T=np.arange(26.,29.01,.125); G=np.array([[where(m,t) for t in T] for m in P]); fixed=len(FRONT)+len(DOWN); keep=list(range(fixed))
     for i in range(fixed,len(P)):
@@ -66,10 +66,10 @@ def level(z,X,m):
     if 'pole' not in z:
         names=[str(q) for q in z['mats']]; ids=[i for i,q in enumerate(names) if q in('wood','blade','socketiron')]; z['pole']=None
         if 'socketiron' in names:
-            v=np.unique(z['F'][np.isin(z['MI'],ids)]); w=np.unique(z['F'][z['MI']==names.index('wood')]); z['pole']=(v,w)
+            v=np.unique(z['F'][np.isin(z['MI'],ids)]); w=np.unique(z['F'][z['MI']==names.index('wood')]); X0=z['V'][z['i']].astype('f')/8000; A_=X0[w].mean(0); D_=np.linalg.svd(X0[w]-A_,full_matrices=False)[2][0]; r_=np.unique(z['F'][np.isin(z['MI'],[i for i,q in enumerate(names) if q.startswith(('brass','strapl','leather'))])]); q_=X0[r_]-A_; near=np.linalg.norm(q_-np.outer(q_@D_,D_),axis=1)<.035; v=np.union1d(v,r_[near & (np.abs(q_@D_)>.35)]); z['pole']=(v,w)      # its rings go with it
     if z['pole'] is None: return
     v,w=z['pole']; W_=X[w]; c=W_.mean(0); d=np.linalg.svd(W_-c,full_matrices=False)[2][0]; d=d if d[2]>0 or d[1]>.8 else -d; a=(W_-c)@d; g=c+d*(a.min()+.39*(a.max()-a.min()))      # the hand
-    el=math.atan2(d[2],math.hypot(d[0],d[1])); want=min(el,m['aim']+.10*math.sin(el*9)); h=np.array([d[0]*.35,max(d[1],.3),0]); h/=np.linalg.norm(h); n=h*math.cos(want)+np.array([0,0,math.sin(want)]); k=np.cross(d,n); q=float(d@n); K=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]]); R=np.eye(3)+K+K@K/(1+q); X[v]=(X[v]-g)@R.T+g
+    el=math.atan2(d[2],math.hypot(d[0],d[1])); want=min(el,m['aim']+.10*math.sin(el*9)); h=np.array([math.copysign(.05,g[0])+.10*math.sin(m['aim']*40),1.,0]); h/=np.linalg.norm(h); n=h*math.cos(want)+np.array([0,0,math.sin(want)]); k=np.cross(d,n); q=float(d@n); K=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]]); R=np.eye(3)+K+K@K/(1+q); X[v]=(X[v]-g)@R.T+g
 def where(m,t):
     """his place on the field"""
     z=load(m['n']); D=way(z,clock({**m,'fall':None},29.),clock(m,t))*([-1,1] if m['mirror'] else [1,1]); c,w=math.cos(m['turn']),math.sin(m['turn']); return m['end']+np.array([c*D[0]-w*D[1],w*D[0]+c*D[1]])*m['size']
@@ -112,7 +112,8 @@ def materials():
     N=S['hide'].node_tree; b=next(q for q in N.nodes if q.type=='BSDF_PRINCIPLED')
     for k in ('Base Color','Roughness','Normal'):
         for l in list(b.inputs[k].links): N.links.remove(l)
-    b.inputs['Base Color'].default_value=(.05,.03,.02,1); b.inputs['Roughness'].default_value=.46
+    b.inputs['Base Color'].default_value=(.014,.009,.006,1)
+    g_=N.nodes.new('ShaderNodeAttribute'); g_.attribute_name='rest'; w_=N.nodes.new('ShaderNodeTexNoise'); w_.inputs['Scale'].default_value=46.; w_.inputs['Detail'].default_value=5.; N.links.new(g_.outputs['Vector'],w_.inputs['Vector']); f_=N.nodes.new('ShaderNodeMapRange'); f_.inputs[1].default_value=.35; f_.inputs[2].default_value=.68; f_.inputs[3].default_value=.38; f_.inputs[4].default_value=.74; N.links.new(w_.outputs[0],f_.inputs[0]); N.links.new(f_.outputs[0],b.inputs['Roughness']); u_=N.nodes.new('ShaderNodeBump'); u_.inputs['Distance'].default_value=.0022; u_.inputs['Strength'].default_value=.7; N.links.new(w_.outputs[0],u_.inputs['Height']); N.links.new(u_.outputs[0],b.inputs['Normal'])      # grained, worn leather
     def dye(m,prop,share):      # cloth in the colour of the man who wears it
         N=m.node_tree; b=next(q for q in N.nodes if q.type=='BSDF_PRINCIPLED'); i=b.inputs['Base Color']; a=N.nodes.new('ShaderNodeAttribute'); a.attribute_type='OBJECT'; a.attribute_name=prop; h=N.nodes.new('ShaderNodeMix'); h.data_type='RGBA'; h.inputs[0].default_value=share
         if i.links: N.links.new(i.links[0].from_socket,h.inputs[6])
@@ -122,7 +123,7 @@ def materials():
         for w,prop,share in (('coat_cloth','own_coat',.80),('turban_cloth','own_turban',.85),('trouser_cloth','own_legs',.75),('sash_cloth','own_sash',.75),('hide','own_hide',.55)):
             if isinstance(k,str) and k==w: dye(m,prop,share)
     return S
-LEGS=[(.42,.39,.33),(.20,.19,.17),(.10,.11,.14),(.30,.22,.13),(.50,.47,.40),(.07,.06,.055),(.24,.09,.05)]; SASH=[(.30,.06,.02),(.40,.20,.03),(.05,.07,.16),(.40,.37,.30),(.06,.11,.06)]; HIDE=[(.050,.026,.014),(.030,.031,.034),(.10,.045,.022),(.018,.015,.014),(.07,.05,.035)]
+LEGS=[(.42,.39,.33),(.20,.19,.17),(.10,.11,.14),(.30,.22,.13),(.50,.47,.40),(.07,.06,.055),(.24,.09,.05)]; SASH=[(.30,.06,.02),(.40,.20,.03),(.05,.07,.16),(.40,.37,.30),(.06,.11,.06)]; HIDE=[(.020,.010,.006),(.011,.012,.014),(.050,.014,.007),(.007,.006,.006),(.030,.019,.011)]
 def put(t,cam,near=17.,blur=.055):
     """all men into the scene at film second t; the near ones with the blur of their own movement"""
     import bpy; sc=bpy.context.scene; S=materials(); fr=sc.frame_current; cam=np.asarray(cam,float); n_=[0,0]
@@ -133,7 +134,8 @@ def put(t,cam,near=17.,blur=.055):
         if m['mirror']: F=np.where(tri[:,None],F[:,[2,1,0,0]],F[:,::-1]); uv=np.where(tri[:,None,None],uv[:,[2,1,0,0]],uv[:,::-1])
         num=order.sum(1); me=bpy.data.meshes.new('foe%d'%j); me.vertices.add(len(X)); me.vertices.foreach_set('co',X.astype('f').ravel()); me.loops.add(int(num.sum())); me.loops.foreach_set('vertex_index',F[order].astype('i4')); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.r_[0,np.cumsum(num)[:-1]].astype('i4'))
         used=[str(q) for q in z['mats']]; [me.materials.append(S.get((m['n'],q)) or S.get(q)) for q in used]; me.polygons.foreach_set('material_index',mi.astype('i4')); me.update(calc_edges=True); me.shade_smooth(); u=me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv',uv[order].astype('f').ravel())
-        for k in ('rest','polar','eyeco'): a=me.attributes.new(k,'FLOAT_VECTOR','POINT'); a.data.foreach_set('vector',shrink(z[k]).astype('f').ravel())
+        if 'rest_all' not in z: q=z['rest'].copy(); e=np.abs(q).sum(1)==0; q[e]=z['V'][z['i']][e].astype('f')/8000; z['rest_all']=q
+        for k in ('rest','polar','eyeco'): a=me.attributes.new(k,'FLOAT_VECTOR','POINT'); a.data.foreach_set('vector',shrink(z['rest_all' if k=='rest' else k]).astype('f').ravel())
         for k in ('mask','lines'): a=me.attributes.new(k,'FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[shrink(z[k]),np.ones(len(X))].astype('f').ravel())
         o=bpy.data.objects.new('foe%d'%j,me); sc.collection.objects.link(o); o.location=(*p,0); o['own_coat']=list(m['coat']); o['own_turban']=list(m['tur']); o['own_legs']=list(LEGS[(j*3+1)%7]); o['own_sash']=list(SASH[(j*2+1)%5]); o['own_hide']=list(HIDE[(j*3)%5]); n_[far]+=1
         if blur and not far:

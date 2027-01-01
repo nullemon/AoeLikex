@@ -43,11 +43,23 @@ def runner(i,k):
 def camera(t):
     g=(t-26)/3; return np.array([env('BX',1.30)+.10*g,env('BY',1.75)-.10*g,env('BZ',1.86)+.10*g]),np.array([env('TX',7.0),env('TY',-10.0),env('TZ',1.15)-.12*g]),env('LENS',38)
 def open_(x,y): return abs(x-3-.45*(-y))<9+.25*(-y) and y>-44 and not(y>-9 and x<1.2)
-def trod(x,y):
-    """trodden where the row stands; before it knee-high, so that one sees the men run, not only their heads"""
+def _old(x,y):
     if y>-1.0: return .16
-    u=min(1.,.16+(-1.0-y)*.45)
-    return min(u,.50+.16*math.sin(x*.9+1.3*math.sin(y*.5))) if open_(x,y) and y>-38 else u if y>-14 else .7
+    f=-17.5-.10*x+1.5*math.sin(x*.4); u=min(1.,.16+(-1.0-y)*.45); return u if y>f+3 else max(.24,u*(y-f)/3) if y>f else .24 if y>f-25 else .7
+def trod(x,y):
+    """trodden where the row stands; before it knee-high, so that one sees the men run. Outside that as in scene6b.py: the same bushes and trees as before, which fit 6a"""
+    u=_old(x,y); return min(u,.50+.16*math.sin(x*.9+1.3*math.sin(y*.5))) if open_(x,y) and y>-38 else u
+def bend(N,P,t):
+    """the men who run through the smoke drag it along and leave two curls behind them"""
+    V=lambda op,a,b: N.add('ShaderNodeVectorMath',{0:a,1:b},operation=op).outputs[0]; n=0
+    for m in charge.cast()[:12]:
+        for ago,k in ((0.,1.),(.16,.85),(.34,.6)):
+            c=charge.where(m,t-ago); v=(c-charge.where(m,t-ago-.05)); v/=max(np.linalg.norm(v),1e-6)
+            if not -7.4<c[1]<-.6: continue
+            d=V('SUBTRACT',P,(*c,1.05)); l=N.add('ShaderNodeVectorMath',{0:V('MULTIPLY',d,(1/.85,1/.85,1/1.25))},operation='LENGTH').outputs[1]; g=N.rng(l,0.,1.,k,0,True); side=N.add('ShaderNodeVectorMath',{0:d,1:(v[1],-v[0],0)},operation='DOT_PRODUCT').outputs[1]; cu=N.math('MULTIPLY',side,g)
+            curl=N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeVectorMath',{0:d,1:(0,0,1)},operation='CROSS_PRODUCT').outputs[0],'Scale':cu},operation='SCALE').outputs[0]; drag=N.add('ShaderNodeVectorMath',{0:tuple(-.75*q for q in (*v,-.25)),'Scale':g},operation='SCALE').outputs[0]
+            P=V('ADD',V('ADD',P,V('MULTIPLY',curl,(2.6,2.6,0))),drag); n+=1
+    return P
 def jet(p,d,ln,w,e,seed,name):
     """the fire before the barrel: a torn tongue without any skin (fire as light in the air, not as a shell), and sparks"""
     r=np.random.default_rng(seed); d=np.asarray(d,float)/np.linalg.norm(d); N=NT(bpy.data.materials.new(name)); P=N.add('ShaderNodeNewGeometry').outputs[0]; V_=lambda op,a,b=None: N.add('ShaderNodeVectorMath',{0:a,**({1:b} if b is not None else {})},operation=op)
@@ -55,7 +67,7 @@ def jet(p,d,ln,w,e,seed,name):
     rel0=V_('SUBTRACT',P,tuple(p)).outputs[0]; s0=N.math('DIVIDE',V_('DOT_PRODUCT',rel0,tuple(d)).outputs[1],ln); k=N.rng(s0,.02,.35,0,1,True); off=N.t.nodes.new('ShaderNodeVectorMath') if 0 else off
     sc_=N.add('ShaderNodeVectorMath',{0:off,'Scale':1.},operation='SCALE'); N.t.links.new(k.outputs[0] if hasattr(k,'outputs') else k,sc_.inputs['Scale']); rel=V_('ADD',rel0,sc_.outputs[0]).outputs[0]; s_=N.math('DIVIDE',V_('DOT_PRODUCT',rel,tuple(d)).outputs[1],ln); axis=N.add('ShaderNodeVectorMath',{0:tuple(d),'Scale':1.},operation='SCALE'); N.t.links.new(s_.outputs[0] if hasattr(s_,'outputs') else s_,axis.inputs['Scale']); q=N.add('ShaderNodeVectorMath',{0:axis.outputs[0],'Scale':ln},operation='SCALE').outputs[0]; rho=V_('LENGTH',V_('SUBTRACT',rel,q).outputs[0]).outputs[1]
     R=N.math('MULTIPLY',N.math('ADD',N.rng(s_,0,.42,.30,1.,True),N.rng(s_,.42,1.0,0,-.95,True)),w); body=N.rng(N.math('DIVIDE',rho,R),.15,1.,1,0,True); body=N.math('MULTIPLY',body,N.rng(s_,-.01,.02,0,1,True)); body=N.math('MULTIPLY',body,N.rng(s_,.80,1.02,1,0,True)); body=N.math('POWER',body,1.6)
-    hot=N.math('MULTIPLY',body,N.rng(s_,.0,.9,1.,.30,True)); col=N.mix(N.rng(hot,.10,.75,0,1,True),(1,.20,.022),(1,.66,.26)); em=N.add('ShaderNodeEmission',{0:col,1:N.math('MULTIPLY',hot,e*10.)}); o=N.add('ShaderNodeOutputMaterial'); N.t.links.new(em.outputs[0] if hasattr(em,'outputs') else em,o.inputs['Volume'])
+    hot=N.math('MULTIPLY',body,N.rng(s_,.0,.9,1.,.30,True)); col=N.mix(N.rng(hot,.22,.95,0,1,True),(1,.17,.014),(1,.58,.19)); em=N.add('ShaderNodeEmission',{0:col,1:N.math('MULTIPLY',hot,e*5.5)}); o=N.add('ShaderNodeOutputMaterial'); N.t.links.new(em.outputs[0] if hasattr(em,'outputs') else em,o.inputs['Volume'])
     bpy.ops.mesh.primitive_cube_add(size=1); b=bpy.context.object; b.name=name; b.matrix_world=Matrix.Translation(tuple(np.asarray(p)+d*ln*.5))@Vector(d).to_track_quat('Z','Y').to_matrix().to_4x4()@Matrix.Diagonal((w*4.2,w*4.2,ln*1.12,1)); b.data.materials.append(N.m); b.visible_shadow=False
     V=[];F=[]      # sparks, drawn out along their way
     for j in range(26):
@@ -68,7 +80,7 @@ def _smoke():
     assert W in q and "},operation='SCALE').outputs[0]; W=N.add" not in q
     q=q.replace("    n=0\n","    w2=N.add('ShaderNodeTexNoise',{'Vector':air,'Scale':7.5,'Detail':6.,'Roughness':.70}).outputs[1]; W2=N.add('ShaderNodeVectorMath',{0:w2,1:(.5,.5,.5)},operation='SUBTRACT').outputs[0]\n    n=0\n",1)
     q=q.replace("{0:P,1:N.add('ShaderNodeVectorMath',{0:W,"+W+"}","{0:N.add('ShaderNodeVectorMath',{0:P,1:N.add('ShaderNodeVectorMath',{0:W2,'Scale':.95*math.exp(-d*3.2)+.10},operation='SCALE').outputs[0]},operation='ADD').outputs[0],1:N.add('ShaderNodeVectorMath',{0:W,"+W+"}",1)
-    q=q.replace("r*(1.35 if d<.25 else 1.15)","r*(1.15+1.1*math.exp(-d*6))",1).replace("N.rng(l,.55,1.0,1,0,True),mass)","N.rng(l,.55-.40*math.exp(-d*5),1.0,1,0,True),mass*min(1.,.35+d*3.))",1); G=dict(A.__dict__); exec(q,G); return G['smoke']
+    q=q.replace("r*(1.35 if d<.25 else 1.15)","r*(1.15+1.1*math.exp(-d*6))",1).replace("N.rng(l,.55,1.0,1,0,True),mass)","N.rng(l,.55-.40*math.exp(-d*5),1.0,1,0,True),mass*min(1.,.35+d*3.))",1); k_="P=N.add('ShaderNodeNewGeometry').outputs[0]; dens=None"; assert k_ in q; q=q.replace(k_,k_+'; P=BEND(N,P,t)',1); G=dict(A.__dict__); G['BEND']=bend; exec(q,G); return G['smoke']
 smoke=_smoke()
 def draw(t,w,spp,out):
     common.reset(); sc=bpy.context.scene; M=[A.load(k) for k in A.WHO]; muz=[];pans=[]
