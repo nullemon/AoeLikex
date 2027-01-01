@@ -76,7 +76,7 @@ def bright_eye(OS):
     a = "wet=.55 * np.exp(-(u / .05))"; assert a in q; q = q.replace(a, "wet=1.0 * np.exp(-(u / .16) ** 2)").replace('pale=.25 * (1 - u)', 'pale=0 * u')      # dark wet lids round it
     exec(q, FM.__dict__); FM.Tusker.look_out = FM.__dict__.pop('look_out'); q = inspect.getsource(FM.eye_mat); q = q.replace("'#8a4a14', '#c07a28'", "'#8a3f0c', '#d07a1c'").replace("'#2a1408'", "'#2a1206'"); exec(q, FM.__dict__)
     q = inspect.getsource(FM.ear_mat)      # skin, not red cloth: less light through it, deeper veins
-    for a, b in (("'#c0603c', '#6a2416'", "'#a5603f', '#4f1d12'"), ('1, .26, .62)', '1, .12, .34)'), ("n.f('MULTIPLY', ve, .006)", "n.f('MULTIPLY', ve, .013)")): assert a in q, a; q = q.replace(a, b)
+    for a, b in (("'#c0603c', '#6a2416'", "'#8c6650', '#4a281c'"), ('1, .26, .62)', '1, .09, .25)'), ("n.f('MULTIPLY', ve, .006)", "n.f('MULTIPLY', ve, .013)"), ("'#a98577'", "'#8f7a6a'"), ("'#c0958a'", "'#9c8677'")): assert a in q, a; q = q.replace(a, b)
     exec(q, FM.__dict__)
     q = textwrap.dedent(inspect.getsource(OS.Beast.look_out))
     for a, b in (('R0 = .043', 'R0 = .053'), ('-.0135 *', '-.0190 *'), ('- .0225 *', '- .0250 *')): assert a in q, a; q = q.replace(a, b)

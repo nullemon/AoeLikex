@@ -36,7 +36,27 @@ def heap(name, k, mat, xw, sel=None):
 def eye_way(f, xw):
     """the camera of the giant: lower and nearer with every picture after the second blow"""
     sh = float(sm(f, BLOW[1], f1_ := 118)); return V3(xw + 11.2 - 1.75 * sh, -2.3 - .10 * sh, 1.15 - .33 * sh), V3(xw - .2, .10 + .10 * sh, 3.0 + .10 * sh)
+ODD = (763, 885, 1156, 1157)      # splinters that come to rest on an edge and look as if they hung in the air, and one lone chip before the sky
 def track(f): u = float(np.clip(f, 0, 110)); a = int(u); return TT[a]
+
+
+def far_hill(xw):
+    """one soft range far behind the opening"""
+    import bpy
+    old = set(bpy.data.objects); LA.ridge(0., 90., 62., -420., 420., 4, n=(360, 60))
+    for o in set(bpy.data.objects) - old: o.rotation_euler = (0, 0, math.pi / 2); o.location = (xw - 420., 0, 0)
+def edge_light(s, xw):
+    """the low sun behind the opening: it catches the torn edges and the outline of the giant, not the dust"""
+    import bpy, mathutils
+    for y in (-3.4, 3.6): l = bpy.data.lights.new('edge', 'AREA'); l.size = 2.2; l.energy = 1500; l.color = (1., .78, .48); o = bpy.data.objects.new('edge', l); s.collection.objects.link(o); o.matrix_world = mathutils.Matrix(look(V3(xw - 7.5, y, 8.5), V3(xw + 1.2, -y * .35, 2.2)).tolist()); o.visible_camera = False; o.visible_volume_scatter = False
+def crumbs(f, xw, n=240):
+    """grains and small splinters that run down from the torn edges after the third blow; they lie still where they land"""
+    if f < BLOW[2] + 3: return
+    h = np.random.RandomState(77); t0 = BLOW[2] + 2 + 50 * h.rand(n) ** 1.3; sd = h.choice([-1, 1], n); z0 = h.uniform(2.2, 8.4, n); y0 = .1 + sd * (2.45 + .055 * z0); x0 = h.uniform(-.7, .05, n); v = np.stack([h.uniform(.1, .7, n), -sd * h.uniform(.05, .5, n), h.uniform(-.4, .3, n)], 1); r = np.minimum(.007 * h.gamma(1.6, 1., n) + .006, .038); R_ = OS.rocks(); k = h.randint(12, size=n)
+    def at(f_):
+        t = np.maximum(f_ - t0, 0) / FPS; land = (v[:, 2] + np.sqrt(v[:, 2] ** 2 + 19.62 * z0)) / 9.81; t = np.minimum(t, land); c = np.stack([xw + x0, y0, z0], 1) + v * t[:, None]; c[:, 2] = np.maximum(c[:, 2] - 4.905 * t * t, .006); c[f_ < t0] = (xw - 30., 0, -5.); return (np.stack([R_[i][0] for i in k]) * r[:, None, None] + c[:, None]).reshape(-1, 3)
+    o = flat_mesh('crumbs', at(f), np.concatenate([R_[0][1] + 8 * i for i in range(n)]), plain('crumb', '#a98a60', .95), {}, smooth=False)
+    started = np.repeat(f >= t0, 8); a, b = at(f), at(f + 1); b[~started] = a[~started]; mv = Mover(o); mv.to(a, b)
 
 
 def scene_wall(frames, tmp):
@@ -49,7 +69,7 @@ def scene_wall(frames, tmp):
     if (f < brk).any(): heap('whole', 'orig', sm_, xw, np.flatnonzero(f < brk))
     heap('skin', 'in', sm_, xw, np.flatnonzero(~whole('in'))); heap('outer', 'out', sm_, xw); heap('corestay', 'stc', sm_, xw); n1, n2 = int(ST['nfr']), int(ST['ncore']); A, B = track(f), track(f + 1)
     for nm, kk, a, z in (('fall', 'fr', 0, n1), ('core', 'core', n1, n1 + n2), ('splinter', 'spl', n1 + n2, len(A))):
-        i_ = np.flatnonzero(~whole(kk) & ((kk != 'spl') | (f >= ST['rel'][a:z] - 2))); i_ = i_ if len(i_) else np.array([0]); o, V = heap(nm, kk, sm_, 0., i_); mv = Mover(o); at = lambda q: (np.einsum('nij,nmj->nmi', quat(q[a:z, 3:][i_]), V) + q[a:z][i_, None, :3] + [xw, 0, 0]).reshape(-1, 3); mv.to(at(A), at(B))
+        i_ = np.flatnonzero(~whole(kk) & ((kk != 'spl') | (f >= ST['rel'][a:z] - 2))); i_ = i_[~np.isin(i_ + a, ODD)]; i_ = i_ if len(i_) else np.array([0]); o, V = heap(nm, kk, sm_, 0., i_); mv = Mover(o); at = lambda q: (np.einsum('nij,nmj->nmi', quat(q[a:z, 3:][i_]), V) + q[a:z][i_, None, :3] + [xw, 0, 0]).reshape(-1, 3); mv.to(at(A), at(B))
     mo = plain('mortar', '#6d5a42', .95, .02, 22); E_ = lambda y, z: np.abs(y - .1) - 2.55 - .055 * z; dark = plain('dark', '#0b0806', 1.)
     for x_, sgn in ((-.055, 1),):      # old mortar deep in the joints of what stands
         y, z = np.arange(-11, 11.01, .10), np.arange(0, 9.3, .10); Y, Z = np.meshgrid(y, z, indexing='ij'); q = np.stack([0 * Y + xw + x_, Y, Z], -1); q[..., 0] += .035 * (speck(q.reshape(-1, 3), 6.).reshape(Y.shape) - .5); F = OC.grid_faces(len(y), len(z)); mid = q.reshape(-1, 3)[F].mean(1); F = F[((E_(mid[:, 1], mid[:, 2]) > .25) | (f < BLOW[1])) & ~((np.abs(mid[:, 1:2] - np.array([[-6.4, -4.05, 4.35, 6.7]])).min(1) < .14) & (mid[:, 2] > 5.2) & (mid[:, 2] < 6.7))]; flat_mesh('mortar', q, F, mo)
@@ -80,6 +100,7 @@ def scene_wall(frames, tmp):
     for w_, C in watch.MEN.items():
         a = C['act']; x_, y_, phi = a['place'][:3]
         if not have(w_) or (a['kind'] == 'watch') != (f < 67) and not (a['kind'] == 'come' and f >= 53): continue
+        if GIANT and w_ in ('a1', 'a3'): continue      # their way at the left lies under the fallen blocks
         if a['kind'] == 'come': x_, y_ = a['place'][0] - a['v'] * 57 / FPS, a['place'][1]
         if GIANT and a['kind'] == 'come': y_ += .32 if y_ > 0 else -.32; y_ += .16 * (y_ > 0)
         P = np.array(move((xw + x_, y_, .012)) @ rot('z', phi + 90)); mn = newmen.Moving(w_, P); mn.to(f)
@@ -94,7 +115,7 @@ def scene_wall(frames, tmp):
                 q = g.randint(9) if g.rand() > .07 else 9 + g.randint(8); o = bpy.data.objects.new('stand', None); o.instance_type = 'COLLECTION'; o.instance_collection = men[q]; o.location = (x + g.normal() * .15 - LA.Column.OWN[q] * f / FPS, y + g.normal() * .12, 0); bpy.context.scene.collection.objects.link(o)
         Kq = unpack('horses'); rd = riders(Kq, dressed=False)
         for i, (x, y) in enumerate(((-5.0, 3.55), (-6.6, -1.75), (-7.9, 4.45), (-9.8, -1.35))): r = rd[i + 1]; e = min(f, 90); tr = LA.Troupe(r, M, 'rd%d' % i); tr.to(e); hx = r.gait.x0 + r.gait.v * (e / FPS - r.gait.t0); [o.__setattr__('location', (xw + x - hx + .9 * (f - 95) / FPS, y - r.gait.y0, 0)) for o in tr.ob]
-    G_ = LA.Grove(); [G_.put(('khejri', 'neem')[i % 2], -g.uniform(50, 260), g.uniform(-90, 90), g.uniform(.9, 1.3), g.uniform(0, 6.28), i % 9, 0) for i in range(40)]; LA.haze(sun, clear=24., low=70., far=500.)
+    G_ = LA.Grove(); [G_.put(('khejri', 'neem')[i % 2], -g.uniform(50, 260), g.uniform(-90, 90), g.uniform(.9, 1.3), g.uniform(0, 6.28), i % 9, 0) for i in range(40)]; (far_hill(xw), edge_light(s, xw), crumbs(f, xw)) if GIANT else None; LA.haze(sun, clear=45. if GIANT else 24., low=150. if GIANT else 70., far=900. if GIANT else 500.)
     q = f / N; sh = float(sm(f, BLOW[1], N + 10)); at = V3(xw + 11.2 - 1.2 * sh, -2.3 + .6 * sh, 1.15 - .15 * sh); to = V3(xw - .2, .10, 3.0 - .25 * sh); cam.data.lens = 28; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 11. - 2.8 * sh; 
     if GIANT:      # lower, and up to him, so that he fills the picture
         at, to = eye_way(f, xw); cam.data.dof.focus_distance = 11. - 3.9 * sh

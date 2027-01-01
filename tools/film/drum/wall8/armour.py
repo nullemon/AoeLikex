@@ -11,10 +11,10 @@ unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
 def steel():
     """old steel: bright where hands polish it, brown in the low places"""
     n = FM.Mat('plate'); r = n.attr('rest'); e = n.attr('edge', False); k = n.attr('own', False); f = n.noise(r, 22., 6, .68); g = n.noise(r, 120., 3, .6); s = n.noise(n.v('MULTIPLY', r, (9., 9., 160.)), 1., 3)
-    c = n.mix(n.map(k, 0, 1), '#8f8c87', '#b5b0a6'); c = n.mix(n.map(f, .50, .72, 0, .75), c, '#5a4030'); c = n.mix(n.map(e, .55, 1., 0, .55), c, '#d9d3c6')
+    c = n.mix(n.map(k, 0, 1), '#55565a', '#a09d97'); c = n.mix(n.map(f, .50, .72, 0, .75), c, '#5a4030'); c = n.mix(n.map(e, .55, 1., 0, .70), c, '#e4dfd3')
     # battle: long scratches, and the dust of the wall where it can lie
-    up = n.node('SeparateXYZ', n.node('NewGeometry', out=1)).node.outputs[2]; cut = n.map(n.noise(n.v('MULTIPLY', r, (26., 26., 5.)), 1.6, 4, .7), .60, .66); c = n.mix(n.f('MULTIPLY', cut, .55), c, '#e6e1d6'); du = n.f('MULTIPLY', n.map(up, -.1, .85, .10, .85), n.map(n.noise(r, 7., 5, .68), .36, .62)); c = n.mix(du, c, '#b39870')
-    return n.set(Base_Color=c, Metallic=n.f('MULTIPLY', n.map(f, .5, .72, 1., .55), n.map(du, 0., 1., 1., .15)), Roughness=n.f('ADD', n.f('ADD', n.map(f, .3, .7, .24, .55), n.f('MULTIPLY', du, .4)), n.f('MULTIPLY', s, .10)), Normal=n.bump(n.f('ADD', n.f('MULTIPLY', g, .0006), n.f('MULTIPLY', f, .0020)), 1., .7))
+    up = n.node('SeparateXYZ', n.node('NewGeometry', out=1)).node.outputs[2]; cut = n.map(n.noise(n.v('MULTIPLY', r, (26., 26., 5.)), 1.6, 4, .7), .60, .66); c = n.mix(n.f('MULTIPLY', cut, .55), c, '#e6e1d6'); du = n.f('MULTIPLY', n.map(up, .05, .90, .04, .60), n.map(n.noise(r, 7., 5, .68), .36, .62)); c = n.mix(du, c, '#b39870')
+    return n.set(Base_Color=c, Metallic=n.f('MULTIPLY', n.map(f, .5, .72, 1., .55), n.map(du, 0., 1., 1., .15)), Roughness=n.f('ADD', n.f('ADD', n.map(f, .3, .7, .17, .50), n.f('MULTIPLY', du, .4)), n.f('MULTIPLY', s, .10)), Normal=n.bump(n.f('ADD', n.f('MULTIPLY', g, .0006), n.f('MULTIPLY', f, .0020)), 1., .7))
 def gilt():
     n = FM.Mat('gilt'); r = n.attr('rest'); f = n.noise(r, 30., 6, .66); g = n.noise(r, 90., 3); return n.set(Base_Color=n.mix(n.map(f, .44, .70), '#d8a03c', '#6d441a'), Metallic=1., Roughness=n.map(f, .3, .7, .22, .50), Normal=n.bump(n.f('ADD', n.f('MULTIPLY', g, .0006), n.f('MULTIPLY', f, .002)), 1., .7))
 def mail():
@@ -85,10 +85,30 @@ class Armour:
         prof = [(1., 0), (1.02, .05), (.96, .10), (.86, .11), (.82, .17), (.62, .24), (.56, .23), (.52, .32), (.30, .44), (.26, .43), (.20, .60)] + ([(.13, .95), (.06, 1.45), (.004, 1.85)] if point else [(.10, .64), (.004, .66)]); m = 48; x = unit(np.cross(n, (0, 1, .1))); y = np.cross(n, x); a = np.arange(m) * 2 * math.pi / m; ram = unit(np.array((1., 0., -.10)) + .18 * n); V = np.concatenate([p + n * min(h, .50) * R + ram * max(h - .50, 0) * R * 1.15 + (np.outer(np.cos(a), x) + np.outer(np.sin(a), y)) * r * R for r, h in prof]); i, j = np.meshgrid(np.arange(len(prof) - 1), np.arange(m), indexing='ij'); k = (j + 1) % m; F = np.stack([i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j], -1).reshape(-1, 4); s.add('gilt', V, F, p)
         for a in np.arange(18 if point else 10) * 2 * math.pi / (18 if point else 10): s.rivet(p + n * .13 * R + (math.cos(a) * x + math.sin(a) * y) * R * .91, n, R * .055)
         for a in np.arange(12 if point else 7) * 2 * math.pi / (12 if point else 7): s.rivet(p + n * .25 * R + (math.cos(a) * x + math.sin(a) * y) * R * .68, n, R * .07)
+    def band(s, c, fw, side, u, r, half, far):
+        """one smooth ring of brass across the trunk, with a rolled edge above and below and a row of studs; every point follows the hide under it"""
+        A = np.linspace(-86, 86, 45); T = np.linspace(-1, 1, 7); G = np.full((45, 7, 3), np.nan); N = np.zeros((45, 7, 3)); W = np.zeros((45, 7, s.W.shape[1]))
+        for i, a in enumerate(A):
+            dr = fw * math.cos(math.radians(a)) + side * math.sin(math.radians(a))
+            for j, t in enumerate(T):
+                h = s.ray(c + u * t * half + dr * .8, -dr)
+                if h is None or np.linalg.norm(h[0] - c - u * t * half) > far * r: continue
+                G[i, j] = h[0]; N[i, j] = h[1]; W[i, j] = s.W[s.kd.query(h[0], k=8)[1]].mean(0)
+        ok = np.isfinite(G[:, :, 0]).all(1); i0 = i1 = 22
+        if not ok[22]: return
+        while i0 > 0 and ok[i0 - 1]: i0 -= 1
+        while i1 < 44 and ok[i1 + 1]: i1 += 1
+        G, N, W = G[i0:i1 + 1], N[i0:i1 + 1], W[i0:i1 + 1]; m = len(G)
+        for _ in range(3): G[1:-1] = (G[:-2] + 2 * G[1:-1] + G[2:]) / 4; N[1:-1] = (N[:-2] + 2 * N[1:-1] + N[2:]) / 4
+        N /= np.linalg.norm(N, axis=2)[..., None]; C = G + N * (.021 + .007 * (1 - T ** 2))[None, :, None]; q = np.arange(m * 7).reshape(m, 7); f = np.stack([q[:-1, :-1], q[1:, :-1], q[1:, 1:], q[:-1, 1:]], -1).reshape(-1, 4); s.addw('gilt', C.reshape(-1, 3), f, W.reshape(-1, W.shape[2]))
+        for j in (0, 6): P = G[:, j] + N[:, j] * .021; X, F, _ = FM.pipe(P, np.full(m, .0075), 10); s.addw('gilt', X, F, np.repeat(W[:, j], 10, 0))
+        for i in range(2, m - 1, 4): s.rivet(C[i, 3], N[i, 3], .0075, w=W[i, 3])
+    def addw(s, kind, X, F, w): q = s.P[kind]; q['V'].append(X); q['F'].append(np.asarray(F) + q['n']); q['n'] += len(X); q['w'].append(w); q['rest'].append(X); q['edge'].append(np.zeros(len(X))); q['own'].append(np.zeros(len(X)))
     def trunk(s, end=.74):
         d = TIP - TB; L = np.linalg.norm(d); u = unit(d); fw = unit(np.cross((0, 1, 0), u)); fw = fw if fw[0] > 0 else -fw; side = V3(0, 1, 0)
-        t = -.175; k = 2; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); ey = np.min([np.linalg.norm(s.V - e, axis=1) for e in s.eyes], 0); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (ey > .238) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.24) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
+        t = -.175; k = 2; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); ey = np.min([np.linalg.norm(s.V - e, axis=1) for e in s.eyes], 0); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (ey > .238) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .30) & (q > -.24) & (q < end + .015) & (abs(ang) < np.where(q < .30, 112, 88)), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
         while t < end:
+            if k % 5 == 4: s.band(TB + d * t, fw, side, u, EL.TR(t), (.080 - .058 * t) * .60, 1.45 if t > .16 else 1.9 if t > -.085 else 2.3); t += (.080 - .058 * t) * .82 / L; k += 1; continue
             r = EL.TR(t); m = 7 if t < .45 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .080 - .058 * t
             for a in (np.arange(m) - (m - 1) / 2) * 172 / m:
                 dr = fw * math.cos(math.radians(a)) + side * math.sin(math.radians(a)); h = s.ray(TB + d * t + dr * .8, -dr)
