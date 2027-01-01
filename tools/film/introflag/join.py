@@ -8,7 +8,8 @@ if what=='storm':
         p=S+'ft/fort/%04d.png'%q
         if not os.path.exists(p): continue
         n=cv2.imread(p,-1).astype(np.float32)/257; f=film(270+q); m=cv2.imread('fortmask/%04d.png'%q,0); in_=(n.max(2)>0).astype(np.uint8); y,x=np.where(in_); box=np.zeros_like(in_); box[y.min():y.max()+1,x.min():x.max()+1]=1; core=cv2.erode(box,np.ones((13,13),np.uint8),borderType=cv2.BORDER_REPLICATE)
-        a=cv2.GaussianBlur((m>0).astype(np.float32)*core,(0,0),5)[...,None]*box[...,None]; a[a<.004]=0; put(270+q,f*(1-a)+n*a)
+        g=lambda s_: cv2.GaussianBlur((cv2.imread('fortmask/%04d_%s.png'%(q,s_),0)>0).astype(np.float32)*core,(0,0),2.5)[...,None]*box[...,None]; new,old=g('new'),g('old'); soft=cv2.GaussianBlur(n,(0,0),1.5); soft=cv2.GaussianBlur(n,(0,0),9)*.35+soft*.65          # the film's own rain is softer than a fresh picture
+        o=f*(1-old)+soft*old; o=o*(1-new)+n*new; put(270+q,np.where((old+new)>.004,o,f))
 elif what=='gallop':
     import comp2
     for k in rg or range(96): put(414+k,comp2.both(k))
