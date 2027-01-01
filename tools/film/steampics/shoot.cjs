@@ -32,7 +32,7 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
     for (const channel of ['chrome', 'msedge']) try { b = await chromium.launch({ channel, args: [...flags, '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] }); say('graphics card:', channel); break; } catch (e) { say(channel, 'is not here'); }
   }
   if (!b) b = await chromium.launch({ args: flags });
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: opt.loop ? 0.642 : opt.small ? 0.5 : 1 }); p.setDefaultTimeout(400000);
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: opt.loop ? (opt.wide ? 1 : 0.642) : opt.small ? 0.5 : 1 }); p.setDefaultTimeout(400000);
   p.on('console', (m) => { if (/^(no tree|no room|in the water)/.test(m.text())) say(m.text()); }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 500)));
   await p.addInitScript(([len]) => {
     const mk = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647; window.mk = mk; window.RB = mk(99); Math.random = window.RB; // chance is the same every time: a shot filmed twice is the same film
