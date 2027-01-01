@@ -9,7 +9,7 @@ The running game, staged and filmed for the tall picture, without panel and bars
 name "LEGENDS|OF INDIA" 16 .84 · hold "HOLD|THE LINE" 1 .8 · one "ONE SHOT" 1 .8 · gram "GRAM AGE" 1 .7 · nagar "NAGAR AGE" 1 .78 · kila "KILA AGE" 1 .66 · shahi "SHAHI AGE" 1 .74 · s1 "ABOUT 300 MEN|CLIMBED THIS FORT|BY NIGHT" 1 .84 · s2 "TANAJI MALUSARE|LED THEM, AND FELL" 1 .88 · s3 "THEN THE GATE|WAS OPENED" 1 .8
 
 ## Lengths for filming
-1_burst 1.6, 1_shields 2.5, 1_charge 8.4 (one stage, three moments) · 2_wall_a 1.44 and 2_wall_c 9.6 (with `ALL=1` before the command: 60 pictures a second, for the slow fall) · 3_ages 14.4 · 4_monsoon 16.2 (whole, rain: `node film.cjs 4_monsoon --nosound --out O/out`) · 5_story 15. The clips lie in O/out, the words in O/words. Sounds: `sound1.py O/e1a.json O/e1c.json O/1.wav` (burst and charge), `sound4.py O/4.wav O/e4.json` (both need `--events`), the others `soundN.py O/N.wav`.
+1_burst 1.6, 1_shields 2.5, 1_charge 8.4 (one stage, three moments) · 2_wall_a 1.44 and 2_wall_c 9.6 (with `ALL=1` before the command: 60 pictures a second, for the slow fall) · 3_ages 14.4 · 4_monsoon 16.2 (whole, rain: `node film.cjs 4_monsoon --nosound --out O/out`) · 5_climb 7.4, and the gate from 6.4 s on: `./shoot2.sh 5_story 6.4 15 O/out`. The clips lie in O/out, the words in O/words. Sounds: `sound1.py O/e1a.json O/e1c.json O/1.wav` (burst and charge), `sound4.py O/4.wav O/e4.json` (both need `--events`), the others `soundN.py O/N.wav`.
 The end of each film melts into its first picture. Where the cut asks for a little more than was filmed, the last picture stands still, hidden in that melting.
 
 ## Where the words of film 5 come from
