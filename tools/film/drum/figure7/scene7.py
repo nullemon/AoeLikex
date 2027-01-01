@@ -30,7 +30,11 @@ def arm(t,S):
     c=_A(t,S); f=(t-swing.H2)*24; w=ease((f+5.)/4.5)*(1-ease((f-1.)/9.)); _U[0]=w
     if w>0:
         s=1 if S=='L' else -1; d=c['dir'].normalized(); p=Vector(c['palm']); p.rotate(Quaternion(d,math.radians(-s*ROLL*w))); b=Vector((s*.2,-.05,1.42)); e=(Vector(c['elbow'])-b).normalized(); g=Vector((s*math.sin(math.radians(OUT)),BACK,-math.cos(math.radians(OUT)))).normalized(); c['palm'],c['elbow']=p,b+10*e.lerp(g,w)
+    r=ease((f-10.3)/REST['n'])      # from 731 he holds the sticks a little higher and the hands a little inwards, away from his hips: at rest the wrist is straight too
+    if r>0:
+        s=1 if S=='L' else -1; z=Quaternion((0,0,1),math.radians(s*REST['yaw']*r)); _U[0]=max(w,REST['grip']*ease((f-10.3)/REST['ng'])); b=Vector((s*.2,-.05,1.42)); e=(Vector(c['elbow'])-b).normalized(); o=math.radians(REST['out']); c['dir']=z@Vector(c['dir']).normalized(); c['palm']=z@Vector(c['palm']); c['tip']=np.array(c['tip'])+np.array([s*REST['x'],-REST['y'],REST['z']])*r; c['elbow']=b+10*e.lerp(Vector((s*math.sin(o),.1,-math.cos(o))).normalized(),r)
     return c
+REST=dict(n=7.,ng=5.,yaw=11.,x=.03,y=0.,z=.055,out=62.,grip=1.)
 ROLL,OUT,BACK=(float(os.environ.get(k,d)) for k,d in (('FIST',20),('ELBOW',45),('ELBACK',.1))); swing.arm=arm
 def mix(t,K): a=np.array(K,float); from scipy.interpolate import PchipInterpolator as PI; return PI(a[:,0],a[:,1:],axis=0)(min(a[-1,0],max(a[0,0],t)))
 def camera(t):
