@@ -11,9 +11,18 @@ MID=np.array(d_pose.skinpt('R',0,0)); TILT=math.radians(swing.TILT); UP=np.array
 on=lambda x,y,z: MID+np.array([x,0,0])+FW*y+UP*z
 # time, place, aim (skin axes), lens: it creeps on over the skin and falls to it with the second blow
 KEYS=[(-1,-.620,-.235,.098, .03,.020,.090, 30),(1.25,-.598,-.228,.095, .03,.020,.092, 30),(1.62,-.590,-.225,.094, .03,.020,.150, 30),(1.84,-.586,-.223,.093, .03,.020,.155, 30),(2.03,-.580,-.221,.090, .03,.020,.078, 30),(3.0,-.545,-.208,.086, .03,.018,.082, 30),(3.25,-.537,-.206,.085, .03,.017,.084, 30),(3.62,-.524,-.201,.083, .03,.016,.142, 30),(3.84,-.515,-.198,.082, .03,.016,.146, 30),(4.05,-.500,-.192,.074, .02,.012,.062, 30),(5.1,-.440,-.170,.060, .02,.005,.070, 30)]
-from scipy.interpolate import PchipInterpolator as _PI
-_W=np.array([(-1,-1),(.35,.35),(1.20,.80),(1.47,1.20),(1.83,1.83),(2.,2.),(2.70,2.70),(3.20,2.83),(3.47,3.20),(3.83,3.83),(4.,4.),(9,9)],float); _T=_PI(_W[:,0],_W[:,1])
-tau=lambda t: float(_T(t))      # he waits longer and raises the sticks later and faster: they are out of the picture for fewer pictures; from just before each blow on everything is as in swing.py
+from scipy.interpolate import CubicHermiteSpline as _CH
+_U=[(1.0,.870,.12),(1.2,.915,.40),(1.4,1.10,1.60),(1.6,1.47,1.95)]; _W=np.array([(-1,-1,1),(.35,.35,1)]+_U+[(1.84,1.84,1),(2.70,2.70,1)]+[(a+2,b+2,c) for a,b,c in _U]+[(3.84,3.84,1),(9,9,1)],float); _T=_CH(_W[:,0],_W[:,1],_W[:,2])
+def tau(t):
+    """he waits longer, then raises the sticks gently at first and faster and faster: they are out of the picture for eleven pictures only; from just before each blow on everything is as in swing.py"""
+    return float(_T(t))
+_right=swing.right
+def _soft(t):
+    """the stroke of swing.py without the small kick with which the hands left their rest"""
+    w=max(ease((t-h+1.35)/.15)*(1-ease((t-h+.80)/.15)) for h in (2.,4.))
+    if w<=0: return _right(t)
+    q=[_right(t+d*w) for d in np.linspace(-.12,.12,13)]; g=np.hanning(15)[1:-1]; g/=g.sum(); return sum(a*o for a,(o,_) in zip(g,q)),float(sum(a*p for a,(_,p) in zip(g,q)))
+swing.right=_soft
 def camera(t): k=mix(KEYS,t); return on(*k[:3]),on(*k[3:6]),float(k[6]),on(-.085,.0,.02),E('STOP',5.0)
 B.camera=camera
 def shine():
@@ -40,7 +49,7 @@ def veil(t,n=5200):
     if d<=0: return
     r=np.random.default_rng(91); a,b,ln,_,_=camera(5.0); f=(b-a)/np.linalg.norm(b-a); q=np.cross(f,[0,0,1.]); q/=np.linalg.norm(q); u=np.cross(q,f); z=.045+.42*r.random(n)**1.25; x,y=r.uniform(-1.15,1.15,n)*z*18/ln,r.uniform(-.75,1.25,n)*z*18/ln*9/16; G=a+f*z[:,None]+q*x[:,None]+u*y[:,None]
     k=np.array([greatdrum.SPOT[s] for s in 'RL'])[r.integers(0,2,n)]+r.normal(0,.05,(n,2)); S0=MID+k[:,:1]*[1,0,0]+k[:,1:]*FW; c=r.uniform(2.6,6.,n); w=(1-np.exp(-c*d))/(1-np.exp(-c*.98)); P=S0+(G-S0)*w[:,None]; P+=np.c_[.006*np.sin(2.1*t+x*40),.006*np.sin(1.7*t+y*50),-.05*(d*d-.96)*r.uniform(.3,1.5,n)]*np.minimum(1,d/.4)
-    h=(P-MID)@UP; ok=(h>.001)&(((P-camera(t)[0])@f)>.02); P=P[ok]; s=np.minimum(.0011,r.lognormal(math.log(.00036),.5,n))[ok]; o=np.random.default_rng(6).normal(size=(len(P),6,3)); o/=np.linalg.norm(o,axis=2)[...,None]; base=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]); V=(P[:,None]+s[:,None,None]*(base+.35*o)).reshape(-1,3); T=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
+    h=(P-MID)@UP; ok=(h>.001)&(((P-camera(t)[0])@f)>.02); P=P[ok]; s=np.minimum(.0011,r.lognormal(math.log(.00036),.5,n)); fewer=(z<.24)&(r.random(n)<.38); s=np.where(fewer,s*max(.02,ease((t-4.84)/.11)),s)[ok]; o=np.random.default_rng(6).normal(size=(len(P),6,3)); o/=np.linalg.norm(o,axis=2)[...,None]; base=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]); V=(P[:,None]+s[:,None,None]*(base+.35*o)).reshape(-1,3); T=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
     me=bpy.data.meshes.new('veil'); me.from_pydata(V.tolist(),[],(np.arange(len(P))[:,None,None]*6+T).reshape(-1,3).tolist()); m=shine(); e=[q for q in m.node_tree.nodes if q.type=='EMISSION'][0]; e.inputs[1].default_value=E('VEIL',.20); e.inputs[0].default_value=(1,.50,.20,1); me.materials.append(m); common.link(bpy.data.objects.new('veil',me)).visible_shadow=False
 def draw(t,w,spp,out,seed,strands=.4,sh=.5):
     common.reset(); strong.ARM=1.0; strong.FLESH=swing.flesh(t); strong.FORE=.84; strong.SINEW=max(math.exp(-((t-h)/.13)**2) for h in (2.,4.)); strong.on(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['waist']=os.path.join(_h,'waist1one.npz')
@@ -55,18 +64,20 @@ def draw(t,w,spp,out,seed,strands=.4,sh=.5):
     if os.environ.get('PART'): r=sc.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['PART'].split(','))
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.transparent_max_bounces=64; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=E('EXPO',.6); sc.cycles_curves.shape='RIBBONS'; sc.render.filepath=os.path.abspath(out); common.render()
 if __name__=='__main__':
-    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(E('BLUR',14))
+    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(E('BLUR',24))
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=max(np.linalg.norm(swing.tip(tau(t+.25/24),S)-swing.tip(tau(t-.25/24),S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.026)))) if v>1.1 and blur>1 else 1
-        if blur>1 and min(abs(t-h-.10) for h in (2.,4.))<.17: n=max(n,8)      # flying sand draws lines, not dots
+        v=max(np.linalg.norm(swing.tip(tau(t+.25/24),S)-swing.tip(tau(t-.25/24),S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.010)))) if v>.45 and blur>1 else 1
+        if blur>1 and (min(abs(t-h-.10) for h in (2.,4.))<.17 or t>4.2): n=max(n,8)
+        if blur>8 and min(abs(t-h-.05) for h in (2.,4.))<.07: n=max(n,20)      # the first moments of the sand: fast, so many
+        # flying sand draws lines, not dots
         if n==1: draw(t,w,spp,o+'.part.png',i+500); os.replace(o+'.part.png',o)
         else:
             import moments; md=os.path.join(d,'moments','%04d'%(i+1000)); os.makedirs(md,exist_ok=True)
             for k in range(n):
                 p=os.path.join(md,'%03d.png'%k)
                 c={48:2.0+.2*.5/24*2,95:swing.HIT['R'][1]+.2/24}.get(i,t)      # at the blow the shutter opens with the stick in the skin: it stands solid
-                if not os.path.exists(p): draw(c+(k/(n-1)-.5)*.8*.5/24,w,max(24,spp*2//n),p+'.part.png',i*10+k,sh=.4/n); os.replace(p+'.part.png',p)
+                if not os.path.exists(p): draw(c+(k/(n-1)-.5)*.8*.5/24,w,max(16,spp*2//n),p+'.part.png',i*10+k,sh=.4/n); os.replace(p+'.part.png',p)
             moments.join(md,o)
         print('PICTURE',i,'speed',round(v,1),'camera mm',round(B.cammove(t),1),'moments',n,'seconds',round(time.time()-t0),flush=True)
