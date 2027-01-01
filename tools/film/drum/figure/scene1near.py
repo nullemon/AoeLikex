@@ -1,0 +1,56 @@
+"""Scene 1 of The Drum, version B: only the skin of the great drum from very near, fists, sticks, sand; no face.   python scene1near.py first last width samples folder [step]
+Movement and beat of swing.py: blows at 2.0 s (48) and 4.0 s (96, right a hair before left). Nearness, light and grain after tools/film/opening2/shot1.py, but from his right side, lower, both sticks."""
+import sys,os; _h=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,_h)
+import scene1side as B
+import bpy, math, time, copy, numpy as np
+from mathutils import Vector, Matrix
+import common, men, d_pose, drummer, swing, day, greatdrum, strong, backdrop
+ease,mix,ring=B.ease,B.mix,B.ring; backdrop.CALM,backdrop.WIDE=.93,1.75
+E=lambda k,d: float(os.environ.get(k,d))
+MID=np.array(d_pose.skinpt('R',0,0)); TILT=math.radians(swing.TILT); UP=np.array(d_pose.DR['n']); FW=np.array([0,math.cos(TILT),-math.sin(TILT)])      # the skin's own axes: x to his left, FW towards him, UP
+on=lambda x,y,z: MID+np.array([x,0,0])+FW*y+UP*z
+# time, place, aim (skin axes), lens: it creeps on over the skin and falls to it with the second blow
+KEYS=[(-1,-.620,-.235,.098, .03,.020,.090, 30),(1.6,-.590,-.225,.094, .03,.020,.092, 30),(2.03,-.580,-.221,.090, .03,.020,.078, 30),(3.0,-.545,-.208,.086, .03,.018,.082, 30),(3.75,-.520,-.200,.083, .03,.016,.092, 30),(4.05,-.500,-.192,.074, .02,.012,.062, 30),(5.1,-.440,-.170,.060, .02,.005,.070, 30)]
+def camera(t): k=mix(KEYS,t); return on(*k[:3]),on(*k[3:6]),float(k[6]),on(-.085,.0,.02),E('STOP',5.0)
+B.camera=camera
+def shine():
+    """grains let the light behind them through: they glitter instead of standing dark before the bright skin"""
+    m=bpy.data.materials.new('dust'); m.use_nodes=True; T=m.node_tree; n=T.nodes; n.clear(); a,b,x,e,y,o=[n.new('ShaderNode'+k) for k in ('BsdfDiffuse','BsdfTranslucent','MixShader','Emission','AddShader','OutputMaterial')]; a.inputs[0].default_value=b.inputs[0].default_value=(.95,.82,.64,1); x.inputs[0].default_value=.7; e.inputs[0].default_value=(1,.60,.30,1); e.inputs[1].default_value=.07; L=T.links
+    L.new(a.outputs[0],x.inputs[1]); L.new(b.outputs[0],x.inputs[2]); L.new(x.outputs[0],y.inputs[0]); L.new(e.outputs[0],y.inputs[1]); L.new(y.outputs[0],o.inputs[0]); return m
+def sand(t,n=26000,G=6.0):
+    """sand strewn on the skin: each blow throws it up, it falls back, hops, lies, and is thrown again; every grain keeps its own way through the whole scene"""
+    r=np.random.default_rng(77); S=np.array([greatdrum.SPOT[k] for k in 'RL']); m=n*3//4; p=np.r_[S[r.integers(0,2,m)]+r.normal(0,.085,(m,2)),r.uniform(-.48,.48,(n-m,2))]; p=p[np.hypot(*p.T)<.470]; n=len(p); z=np.zeros(n); s=np.minimum(.0014,r.lognormal(math.log(E('GRAIN',.00036)),.55,n)); shown=r.random(n)<.35; flew=np.zeros(n,bool)
+    for h in range(2):
+        d=np.stack([np.linalg.norm(p-S[k],axis=1) for k in (0,1)],1); k=d.argmin(1); near=d.min(1); th=np.array([swing.HIT['R'][h],swing.HIT['L'][h]])[k]+near/9.; dt=t-th
+        vz=(1.,1.5)[h]*(.10+1.75*np.exp(-(near/.12)**2))*r.lognormal(-.35,.55,n); out=(p-S[k])/np.maximum(near,.02)[:,None]; a=r.normal(0,.8,n); c,q=np.cos(a),np.sin(a); out=np.c_[out[:,0]*c-out[:,1]*q,out[:,0]*q+out[:,1]*c]; vh=out*(vz*r.uniform(.05,.40,n))[:,None]
+        fl=2*vz/G; x=np.clip(dt,0,fl); z=np.where((dt>0)&(dt<fl),vz*x-.5*G*x*x,z); q=p+vh*x[:,None]; v2=vz*.25; f2=2*v2/G; y=np.clip(dt-fl,0,f2); hop=(dt>fl)&(dt<fl+f2); z=np.where(hop,v2*y-.5*G*y*y,z); z=np.where(dt>=fl+f2,0,z); p=q+vh*.3*y[:,None]
+    P=np.array([on(0,0,0)])+p[:,:1]*[1,0,0]+p[:,1:]*FW+(z+.0004)[:,None]*UP; P=P[(np.hypot(*p.T)<.485)|(z>0)]; s=s[(np.hypot(*p.T)<.485)|(z>0)]
+    o=np.random.default_rng(5).normal(size=(len(P),6,3)); o/=np.linalg.norm(o,axis=2)[...,None]; base=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]); V=(P[:,None]+s[:,None,None]*(base+.35*o)).reshape(-1,3); T=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
+    me=bpy.data.meshes.new('sand'); me.from_pydata(V.tolist(),[],(np.arange(len(P))[:,None,None]*6+T).reshape(-1,3).tolist()); me.materials.append(shine()); common.link(bpy.data.objects.new('sand',me)).visible_shadow=False
+def draw(t,w,spp,out,seed,strands=.4,sh=.5):
+    common.reset(); strong.ARM=1.0; strong.FLESH=swing.flesh(t); strong.FORE=1.05; strong.SINEW=.35+.65*max(math.exp(-((t-h)/.13)**2) for h in (2.,4.)); strong.on(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['waist']=os.path.join(_h,'waist1one.npz')
+    drummer.build(C,B.stance(t),strands=strands,hit={S:max(swing.press(t,S),0)+B.ring(t,swing.HIT[S][0],.011)+B.ring(t,swing.HIT[S][1],.015) for S in 'RL'}); drummer.night(); old=set(bpy.data.objects); a,b,ln,f,fs=camera(t)
+    R=Matrix.Translation(Vector(MID))@Matrix.Rotation(math.radians(E('ARMY',-80)),4,'Z')@Matrix.Translation(-Vector(MID)); inv=R.inverted(); backdrop.army(t,(np.array(inv@Vector(a)),)); bpy.context.view_layer.update(); new=set(bpy.data.objects)-old
+    for o in new: o.matrix_world=R@o.matrix_world
+    sand(t); fl=sum(math.sin(t*k+p)*q for k,p,q in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2)))
+    common.light('AREA',E('KEY',17.)*(1+.04*fl),(1,.56,.27),tuple(on(.90,.02,.20)),tuple(on(0,0,0)),.10)      # a torch beyond the drum: it grazes the skin and shines through the sand
+    common.light('AREA',E('SKY',9.),(.38,.56,1),tuple(on(-.2,-1.3,1.1)),tuple(on(0,0,0)),1.2); common.light('AREA',E('NEAR',2.),(1,.66,.40),tuple(on(-.8,-.75,.45)),tuple(on(-.1,0,0)),.3)
+    c_=common.camera(tuple(a),tuple(b),ln,fstop=fs,focus=tuple(f)); c_.data.clip_start=.005; sc=common.setup((w,round(w*9/16/2)*2),spp,.012)
+    if B.cammove(t)>1.2: B.camblur(c_,t,sh)
+    if os.environ.get('PART'): r=sc.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['PART'].split(','))
+    sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.transparent_max_bounces=64; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=E('EXPO',.6); sc.cycles_curves.shape='RIBBONS'; sc.render.filepath=os.path.abspath(out); common.render()
+if __name__=='__main__':
+    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(E('BLUR',14))
+    for i in range(a,b+1,st):
+        o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
+        if os.path.exists(o): continue
+        v=max(np.linalg.norm(swing.tip(t+.25/24,S)-swing.tip(t-.25/24,S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.026)))) if v>1.1 and blur>1 else 1
+        if blur>1 and min(abs(t-h-.10) for h in (2.,4.))<.17: n=max(n,8)      # flying sand draws lines, not dots
+        if n==1: draw(t,w,spp,o+'.part.png',i+500); os.replace(o+'.part.png',o)
+        else:
+            import moments; md=os.path.join(d,'moments','%04d'%(i+1000)); os.makedirs(md,exist_ok=True)
+            for k in range(n):
+                p=os.path.join(md,'%03d.png'%k)
+                if not os.path.exists(p): draw(t+(k/(n-1)-.5)*.8*.5/24,w,max(24,spp*2//n),p+'.part.png',i*10+k,sh=.4/n); os.replace(p+'.part.png',p)
+            moments.join(md,o)
+        print('PICTURE',i,'speed',round(v,1),'camera mm',round(B.cammove(t),1),'moments',n,'seconds',round(time.time()-t0),flush=True)
