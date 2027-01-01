@@ -24,7 +24,9 @@ def pics(src,a,b):
         for i,im in enumerate(G.read(f,0,9999)):
             if a<=x+i<=b: yield x+i,im
 def put(k,x): cv2.imwrite(O+'%04d.png'%(k+1),np.clip(x+.5,0,255).astype(np.uint8))
+GW=next(f for f in (R+'intro-mend/gate-whole-clouds.mp4',R+'intro-mend/gate-whole.mp4') if os.path.exists(f))
 def main(out):
+    print('gate from',os.path.basename(GW))
     shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
     fe=source('festive',[BT+'festive-gate-whole.mp4',BT+'festive-whole.mp4'],BT+'parts/*gate_[0-9]*.mp4',48,143,48); ho=source('horses',[BT+'horses-whole.mp4',BT+'mac_horses-whole.mp4'],BT+'parts/mac_horses_[0-9]*.mp4',0,95); el=source('elephant',[BT+'war-elephant-whole.mp4'],BT+'parts/elephant_*.mp4',0,95)
     F={}
@@ -33,7 +35,7 @@ def main(out):
             if 174+j-48<204: cv2.imwrite(O+'fe%d.png'%(174+j-48),x)
             else: put(174+j-48,x.astype(np.float32))
     G.old()
-    for k,x in pics([(R+'intro-mend/gate-whole.mp4',0)],0,203):
+    for k,x in pics([(GW,0)],0,203):
         q=S+'full/gate/%04d.png'%k; n=(cv2.imread(q) if k<36 else x).astype(np.float32)
         if k<12: n=n*(k/12)
         if k>=174: w=(k-174)/30; n=(1-w)*n+w*(cv2.imread(O+'fe%d.png'%k).astype(np.float32) if fe else cv2.imread(S+'og/%04d.png'%k).astype(np.float32)-np.array((.75,1.35,.75),np.float32))

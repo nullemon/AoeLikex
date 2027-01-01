@@ -19,7 +19,7 @@ def main():
         p=T+'s%d.mp4'%a; L.append(p)
         if new:
             Y=segment(a,b); Y.tofile(T+'%d.yuv'%a); X='ref=5:bframes=3:keyint=48:min-keyint=4:b-adapt=1:b-pyramid=normal:direct=auto:me=hex:subme=8:trellis=2:rc-lookahead=48:psy-rd=1.00,0.15:deblock=-1,-1:chroma-qp-offset=0:aq-mode=1:open-gop=0'
-            run('ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','yuv420p','-s','1920x1080','-r',24,*COL,'-i',T+'%d.yuv'%a,'-c:v','libx264','-profile:v','high','-level','5.0','-preset','slow','-crf','18' if a==0 else '16','-maxrate','16M','-bufsize','28M','-x264-params',X,*COL,'-video_track_timescale',12288,p)
+            run('ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','yuv420p','-s','1920x1080','-r',24,*COL,'-i',T+'%d.yuv'%a,'-c:v','libx264','-profile:v','high','-level','5.0','-preset','slow','-crf','19' if a==0 else '17','-maxrate','16M','-bufsize','28M','-x264-params',X,*COL,'-video_track_timescale',12288,p)
         else: run('ffmpeg','-v','error','-y','-ss','%.6f'%(a/24),'-i',SRC,'-map','0:v','-c','copy','-frames:v',b-a,'-avoid_negative_ts','make_zero',p)
     open(T+'l.txt','w').write(''.join("file '%s'\n"%p for p in L)); o=OUT+'/intro-new.mp4'
     run('ffmpeg','-v','error','-y','-f','concat','-safe',0,'-i',T+'l.txt','-i',SRC,'-map','0:v','-map','1:a','-c','copy','-map_metadata','-1','-movflags','+faststart',o); print(os.path.getsize(o))
