@@ -6,7 +6,7 @@ Python with `bpy==5.3.1 numpy pillow scipy`, and `ffmpeg` on the path. Commands 
 
     python tools/film/drum/figure7/ranks.py                                   once, for scene 7: six spearmen, ranks.blend (112 MB) in HERO_TMP
     python tools/film/drum/figure7/scene7.py   684  751 1920 128 <folder>     44 pictures of the film, 696..739, and 12 more before and after
-    python tools/film/drum/figure7/scene10a.py 948 1007 1920 128 <folder>     36 pictures of the film, 960..995, and 12 more before and after
+    python tools/film/drum/figure7/scene10a_new.py 960 995 1920 128 <folder>  36 pictures of the film, 960..995 (the old scene10a.py is out)
 
 - File number = picture + 1000 (picture 720 is 1720.png). A picture that exists is not drawn again: use an empty folder, above all for scene 7, which is an entirely new picture.
 - Files: the whole folder `tools/film/drum/figure7`, `tools/film/drum/ground.py` (grass), and the whole folder `tools/film/men/scripts`. Nothing of the rider's folder is needed.
@@ -26,7 +26,18 @@ The camera stands at the rim of the drum, at his left side, a hand above the ski
 - `army`: the six men of `ranks.blend`, each in three dresses (`DRESS`) with a full turban (`wound`), at mixed distances from 7.6 to 32 m. They, `GRASS` and the wind count from `EYE` and `LOOK`, two fixed values near the camera. Change them when the camera is moved far, never let them follow it, or men and grass jump.
 - `sand`: every grain keeps its own way through the whole scene.
 
-## Scene 10a
+## Scene 10a, made new: this one goes into the film
+
+    python tools/film/drum/figure7/scene10a_new.py 960 995 1920 128 <folder>     36 pictures; ranks.py once before, as for scene 7
+
+- Place, light, grass and army of scene 7 (`scene7.py`, unchanged), nearer to the skin, the camera sinks slowly. The blow falls at 957, just before the cut (`BLOW`). The sand lies from about 980, only single grains fall later; the sticks sink (`DOWN`) and rest with their heads on the rim from 983 (far) and 986 (near).
+- See `docs/trailers/drum/stills/scene10a-new.jpg` (980, 48 samples) and `docs/trailers/drum/scene10a-new-test.mp4` (640 wide, 12 samples, one moment for each picture, a third of the hair: the real pictures 960 to 963 and 965 to 975 have true blur).
+- `python tools/film/drum/figure7/scene10a_new.py check 960 995 5` gives numbers instead of pictures: what of him is in the picture, how the wrists bend, how high the sticks are over the skin. Run it after every change of camera or arms.
+- **Do not turn the camera further to the right:** belly and cloth stand just outside the edge, and so does the left hand, whose wrist is bent much too far at rest (about 116 degrees). Only its stick is seen. The right wrist, which is seen, is at 3 degrees at rest and 34 at most.
+- 960 to 967: gold grains fly before the far stick, as in scene 7.
+- `HERO_GPU=metal` comes from `common.py`, as in scene 7; not tried here. `HERO_GPU=0` was used for still and clip. On 4 processor threads the still took 6 minutes, scene building included.
+
+## Scene 10a, the old one: out, not to be drawn
 He lays the right stick down with about two thirds of it on the drum, and it stays there; the left hand keeps hold of its stick. Tall grass behind him (`meadow.py`), trodden down where he stands.
 - **Changed: short trodden grass now covers the bare earth (`SHORT` in scene10a.py, `trodden` in meadow.py): standing and lying tufts, straw, small stones, stirred by the same wind.** All pictures 948 to 1007 drawn before it must be drawn again, in an empty folder. Hands, sticks, drum and light are the same.
 - **Changed after that: pictures 960 to 966 (the right wrist while he lowers the stick; it was bent 30 degrees at 960, now 18 at most).** The film uses 960 to 995; 967 on keeps its pose, so 968 and 969 join. Draw 960 to 968 with this version; 969 to 995 drawn with the grass (31c3b50d or later) stay as they are. `EARLY` in scene10a.py: between these times the stick goes from lying slanting across the palm into the grip for laying down.
