@@ -73,3 +73,9 @@ Why it can look different in the clip: the camera goes along. A fixed point of t
 
 - **Seen:** all 96 pictures looked at as enlarged sheets, and every step from picture to picture measured. No cloth goes through a leg, nothing jumps, forehead one broad dome, eyes alive, petals calm, no dust, no people, no sudden flicker in ivy, moss or grass. The feet are in the picture only in the first few pictures, so sliding can hardly be judged there; no slip was seen.
 - **Mended:** the light grew from picture to picture within one run (the sun was multiplied and the lamps added again before every picture, until the face was white). It is now set once. Stills of one picture were never touched by this.
+
+### Drawing the gate at full size on several machines
+
+- Shares: 48-83, 84-119, 120-143, in dozens: `parts/gate_0048-0059.mp4` and so on. `git fetch` before each dozen; `GPU=0 W=1920 SAMPLES=48`.
+- Fetch before you start: commit 3cd8464 must be in, or the pictures grow brighter within each run. Do not change `opening_better_gate.py` or `opening_head.py` any more.
+- Convert the clip to bt709, do not only label it, or the colours differ at the joins: `-vf scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int -c:v libx264 -crf 10 -preset slow -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1`.
