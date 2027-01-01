@@ -1,15 +1,15 @@
 # The five tall films (1080x1920, 30 pictures a second) in docs/promo/vertical
 The running game, staged and filmed for the tall picture, without panel and bars. No game file is changed.
-1. `node film.cjs 1_elephants --at 0,5,9 --out O` pictures; `--quick` a small clip; `./shoot.sh 1_elephants 13.4 3 O` the film in three parts at the same time (not for rain); `--events e1.json` when something is heard.
+1. `node film.cjs 1_charge --at 0,2.4,5 --out O` pictures; `--quick` a small clip; `./shoot.sh 1_charge 8.4 2 O/out` the film in three parts at the same time (not for rain); `--events e1.json` when something is heard.
 2. `python letters.py O/words name "LEGENDS|OF INDIA" 16 .84` words in the golden letters (Blender: `pip install bpy`).
-3. `python sound1.py O/e1.json O/1.wav` the sound (`noise.py` holds the tools). 4. `python cut1.py O out.mp4` joins all (`join.py`).
+3. `python soundN.py ...` the sound (see below) (`noise.py` holds the tools). 4. `python cut1.py O out.mp4` joins all (`join.py`).
 `kit2.js`: drawn ways for everybody (nobody pushes or slides), trees that shiver and fall, ground that shakes, birds.
 
 ## All words
 name "LEGENDS|OF INDIA" 16 .84 · hold "HOLD|THE LINE" 1 .8 · one "ONE SHOT" 1 .8 · gram "GRAM AGE" 1 .7 · nagar "NAGAR AGE" 1 .78 · kila "KILA AGE" 1 .66 · shahi "SHAHI AGE" 1 .74 · s1 "ABOUT 300 MEN|CLIMBED THIS FORT|BY NIGHT" 1 .84 · s2 "TANAJI MALUSARE|LED THEM, AND FELL" 1 .88 · s3 "THEN THE GATE|WAS OPENED" 1 .8
 
 ## Lengths for filming
-1_elephants 13.4 · 2_wall_a 1.8 and 2_wall_b 10.6 · 3_ages 14.4 · 4_monsoon 16.2 (whole, rain: `node film.cjs 4_monsoon --nosound --out O/out`) · 5_story 15. The clips lie in O/out, the words in O/words. Sounds: `sound1.py O/e1.json O/1.wav`, `sound4.py O/4.wav O/e4.json` (both need `--events`), the others `soundN.py O/N.wav`.
+1_burst 1.6, 1_shields 2.5, 1_charge 8.4 (one stage, three moments) · 2_wall_a 1.44 and 2_wall_c 9.6 (with `ALL=1` before the command: 60 pictures a second, for the slow fall) · 3_ages 14.4 · 4_monsoon 16.2 (whole, rain: `node film.cjs 4_monsoon --nosound --out O/out`) · 5_story 15. The clips lie in O/out, the words in O/words. Sounds: `sound1.py O/e1a.json O/e1c.json O/1.wav` (burst and charge), `sound4.py O/4.wav O/e4.json` (both need `--events`), the others `soundN.py O/N.wav`.
 The end of each film melts into its first picture. Where the cut asks for a little more than was filmed, the last picture stands still, hidden in that melting.
 
 ## Where the words of film 5 come from

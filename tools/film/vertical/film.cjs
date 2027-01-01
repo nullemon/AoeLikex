@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), http = require('http'), { spaw
 const load = () => { for (const n of ['playwright', 'playwright-core']) for (const at of [__dirname, process.cwd(), ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean).map((d) => path.join(d, '..'))]) try { return require(require.resolve(n, { paths: [at] })); } catch (e) { /* the next place */ } return require('playwright'); };
 const args = process.argv.slice(2), name = args[0], opt = {}; for (let i = 1; i < args.length; i++) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
 if (!name) { console.log('node film.cjs 1_elephants [--stills | --quick | --from S --to S] [--at S,S] [--png] [--gpu] [--out FOLDER] [--crf N] [--nosound]'); process.exit(1); }
-const ROOT = path.join(__dirname, '..', '..', '..'), OUT = path.resolve(opt.out || path.join(__dirname, 'out')), FPS = 60, SHOW = 2, LEAD = 20, SHOT = require(path.join(__dirname, name + '.js'));
+const ROOT = path.join(__dirname, '..', '..', '..'), OUT = path.resolve(opt.out || path.join(__dirname, 'out')), FPS = 60, SHOW = process.env.ALL ? 1 : 2, LEAD = 20, SHOT = require(path.join(__dirname, name + '.js'));
 const TYPE = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', woff2: 'font/woff2', mp4: 'video/mp4' };
 // What the film shows otherwise than the game. The files on the disk stay as they are: only the copy that this server hands to the browser of the film is changed. A place that is not found any more is named, and filming goes on without that change.
 const FILM = {

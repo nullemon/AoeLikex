@@ -1,17 +1,22 @@
-"""The sound of 1_elephants: treads first, alone; the wood breaks and the music comes with the first elephant."""
+"""The sound of 1_elephants, second cut (1_burst, 1_shields, 1_charge): steps in the ground from the first picture, leaves and birds, the trees; shields that close up; the charge with the music; the line breaks.   sound1.py burst.json charge.json out.wav"""
 import sys,json; from noise import *
-E=json.load(open(sys.argv[1])); t=Track(13.4); STEPS=[.3,1.5,2.5,3.2,3.75,4.2,4.6,4.95,5.3]
-t.put(wind(13.4,250,900),0,-34); t.put(snd('dove_1'),.02,-30,-.5) 
-for k,s in enumerate(STEPS): t.put(thud(100,36,.9,5),s,-9+k*.7,(-1)**k*.12); t.put(snd('tread_%d'%(k%5+1),.8),s,-13+k*.6)
-for a,n,v in ((.34,9,-22),(1.56,7,-24),(2.55,5,-25)):           # wings
-    for k in range(n*5): t.put(end(unit(band(rng.normal(0,1,2600),500,3800)*np.hanning(2600))),a+k*.022+rng.uniform(0,.05),v-rng.uniform(0,8)-k*.12,rng.uniform(-.7,.7))
-F=sorted(a+d for a,d in E['falls']); last=-9; n=0
-for f in F:
-    if f<3.4: t.put(low(snd('treefall_%d'%(n%3+1),.8),500),max(0,f-1.2),-20); n+=1; continue
-    if f-last<.12: continue
-    t.put(snd('treefall_%d'%(n%3+1),1.,start=.35),f-.75,-9,(-1)**n*.4); t.put(thud(120,42,.6,7,.6),f,-9,(-1)**n*.3,duck=3); n+=1; last=f
-for k in range(27): s=5.62+k*.3; t.put(thud(105,40,.5,8,.35),s,-8.5+(.0 if s<9.6 else -(s-9.6)*1.3),(-1)**k*.2); t.put(snd('tread_%d'%(k%5+1)),s,-12-(0 if s<9.6 else (s-9.6)*1.3),(-1)**k*.3)
-t.put(snd('elephant_trumpet_1'),4.75,-5,.1,duck=5); t.put(snd('elephant_trumpet_3'),7.7,-9,-.35,duck=3); t.put(snd('elephant_trumpet_2',.92),10.2,-12,.4)
-t.put(riser(1.3),10.2,-20); t.put(thud(110,33,1.4,3,.3),11.5,-3,duck=2); pass
-t.music('tuskers',21.58-.02,4.3,13.4,1.5,rise=.02,fall=.45)       # its strong strokes fall on 4.3, 6.7, 9.1 and 11.5: the wood, the charge, the line breaks, the name
-t.write(sys.argv[2])
+M=[json.load(open(f)) for f in sys.argv[1:3]]; B,C=1.6,4.1; L=12.8; t=Track(L); t.put(wind(L,250,900),0,-34)
+def step(a,v,k): t.put(thud(108,36,.7,6,.35),a,v,(-1)**k*.15); t.put(snd('tread_%d'%(k%5+1),.85),a,v-4,(-1)**k*.2)
+for k,a in enumerate([.12,.5,.86,1.2,1.5]): step(a,-7+k*.6,k)
+for k,a in enumerate([.1,.62,1.1,1.52,1.9,2.25]): step(B+a,-12+k*1.3,k)
+for k in range(28): a=.05+k*.29; step(C+a,-8.5-max(0,a-5)*1.6,k)
+for k in range(75): t.put(end(unit(band(rng.normal(0,1,2600),500,3800)*np.hanning(2600))),.12+k*.019+rng.uniform(0,.04),-17-rng.uniform(0,8)-k*.07,rng.uniform(-.8,.8))      # wings
+n=0
+for base,m in ((0,M[0]),(C,M[1])):
+    last=-9
+    for h in sorted(m['marks']['hear']):
+        h+=base
+        if h-last<.16 or h<.1: continue
+        t.put(snd('treefall_%d'%(n%3+1),1.,start=.35),max(0,h-.7),-8 if h<1.6 else -12,(-1)**n*.4); t.put(thud(120,42,.6,7,.6),h,-8,(-1)**n*.3); n+=1; last=h
+t.put(snd('elephant_trumpet_1'),.72,-3,-.1,duck=4); t.put(snd('elephant_trumpet_3'),C+3,-9,.35); t.put(snd('elephant_trumpet_2',.92),C+5.6,-13,-.3)
+for k in range(26): t.put(snd(('shield_%d','spear_%d')[k%2]%(k%3+1),rng.uniform(.8,1),.5),B+.75+k*.035+rng.uniform(0,.03),-15+rng.uniform(-5,2),rng.uniform(-.8,.8))      # the shields close up
+BR=C+M[1]['marks']['brk']; print('breaks at',round(BR,2)); t.put(snd('charge_1'),BR-.1,-10); t.put(thud(130,38,1.,4,.8),BR+.04,-3,duck=3)
+for k in range(30): t.put(snd(('shield_%d','sword_%d','spear_%d')[k%3]%(k%3+1),rng.uniform(.75,1),.5),BR+.1+k*.07,-17-k*.35,rng.uniform(-.8,.8))
+for k in range(10): t.put(snd('march_%d'%(k%4+1),1.25),BR+.3+k*.4,-13-k*.7,(-1)**k*.5)
+t.put(riser(1.1),10.,-20); t.put(thud(110,33,1.4,3,.3),11.1,-3,duck=2)
+t.music('tuskers',21.57,3.9,L,1.5,rise=.02,fall=.45); t.write(sys.argv[3])

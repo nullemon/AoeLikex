@@ -5,8 +5,8 @@ import subprocess,numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 W,H,F=1080,1920,30
-def clip(f,a,b):
-    n=round((b-a)*F); p=subprocess.Popen(['ffmpeg','-v','error','-ss',f'{a:.5f}','-i',f,'-frames:v',str(n),'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE); last=None
+def clip(f,a,b,slow=1):      # slow=2: half as fast, from a clip that was filmed with ALL=1
+    n=round((b-a)*F*slow); p=subprocess.Popen(['ffmpeg','-v','error','-ss',f'{a:.5f}','-i',f,'-vf',f'setpts={slow}*(PTS-STARTPTS),fps={F}','-frames:v',str(n),'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE); last=None
     for _ in range(n):
         q=p.stdout.read(W*H*3)
         if len(q)==W*H*3: last=np.frombuffer(q,np.uint8).reshape(H,W,3)
@@ -19,7 +19,7 @@ def plate(f,big,y,blur):
         s=Image.fromarray(np.uint8(al*255)).resize((W//8,H//8),Image.BILINEAR); g=np.asarray(s).astype(np.float32)/255; g=gaussian_filter(g,9)*2.1+gaussian_filter(g,26)*1.6; sh=np.asarray(Image.fromarray(np.uint8(np.clip(g,0,1)*255)).resize((W,H),Image.BICUBIC)).astype(np.float32)/255
     return a[...,:3],al,sh
 def film(out,clips,words=(),loop=.4,crf=17,sound=None,rate=14):
-    n=sum(round((b-a)*F) for _,a,b in clips); enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(F),'-i','-']+(['-i',sound,'-map','0:v','-map','1:a','-c:a','aac','-b:a','256k'] if sound else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-profile:v','high','-preset','slow','-crf',str(crf),'-maxrate',f'{rate}M','-bufsize',f'{rate*1.4:.0f}M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart','-t',f'{n/F:.4f}',out],stdin=subprocess.PIPE)
+    n=sum(round((c[2]-c[1])*F*(c[3] if len(c)>3 else 1)) for c in clips); enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(F),'-i','-']+(['-i',sound,'-map','0:v','-map','1:a','-c:a','aac','-b:a','256k'] if sound else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-profile:v','high','-preset','slow','-crf',str(crf),'-maxrate',f'{rate}M','-bufsize',f'{rate*1.4:.0f}M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart','-t',f'{n/F:.4f}',out],stdin=subprocess.PIPE)
     base={}; k=0; first=None
     for c in clips:
         for p in clip(*c):
