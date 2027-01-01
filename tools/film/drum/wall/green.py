@@ -73,3 +73,12 @@ class Plants:
     def __init__(s,sun,cfg,dist):
         G=leafmat('grass',((.20,.215,.055),(.34,.27,.085)),sun,cfg,dist,(.62,.43,.16)); L=leafmat('leaf',((.055,.095,.025),(.12,.15,.040)),sun,cfg,dist,trans=.35); D=leafmat('dryleaf',((.13,.135,.045),(.24,.19,.070)),sun,cfg,dist,trans=.35); B=barkmat(sun,cfg,dist)
         s.tall=[tuft('tall%d'%i,G,i,52,.62,.13,.55) for i in range(4)]; s.short=[tuft('short%d'%i,G,20+i,40,.20,.10,.8,.0034) for i in range(3)]; s.trod=[tuft('trod%d'%i,G,40+i,26,.13,.10,.7,.0032,1.) for i in range(3)]; s.bush=[bush('bush%d'%i,[B,(L,D,L)[i]],60+i,(.9,.75,1.15)[i]) for i in range(3)]; s.neem=[tree('neem%d'%i,[B,L],70+i,'neem',10.,34000) for i in range(2)]; s.babul=[tree('babul%d'%i,[B,D],80+i,'babul',6.5,20000) for i in range(2)]; s.palm=[tree('palm%d'%i,[B,L],90+i,'palm',9.5) for i in range(2)]
+def grown(sun,cfg,dist,through=.62):
+    """the leafy trees of scenes 3 and 11 (ground.py) in this light, for scene 9: warm green, the sun shines through the rim; a leaf without close neighbours is taken away, so none floats in the sky, and the crown is opened a little. Gives (round crowns, flat crowns)"""
+    import ground; from scipy.spatial import cKDTree
+    N=NT(bpy.data.materials.new('foliage')); r=N.add('ShaderNodeObjectInfo').outputs['Random']; c=N.add('ShaderNodeHueSaturation',{'Hue':N.rng(r,0,1,.484,.504),'Saturation':N.rng(r,0,1,.95,1.15),'Value':N.rng(N.math('FRACT',N.math('MULTIPLY',r,13.7)),0,1,1.45,1.75),'Color':N.mix(1,N.attr('c').outputs[0],(1.22,1.05,.80),'MULTIPLY')}).outputs[0]
+    N.out(world.haze(N,N.add('ShaderNodeMixShader',{0:through,1:N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.55,'Specular IOR Level':.3}),2:N.add('ShaderNodeBsdfTranslucent',{0:N.mix(1,c,(1.9,1.7,.75),'MULTIPLY')})}),sun,cfg,dist))
+    def one(kind,seed,size):
+        V,F,C=ground.tree(kind,seed); C=C*((.46,.66,.60) if kind=='babul' else 1); n=ground.TREES[kind]['n']; L=V[-4*n:].reshape(n,4,3); m=L.mean(1); d=cKDTree(m).query(m,13)[0][:,12]; l=ground.TREES[kind]['l']; keep=np.ones(len(F),bool); keep[-n:]=(d<min(1.5*np.median(d),1.6*l))&(np.random.default_rng(seed).random(n)<.72); print('tree',kind,seed,'leaves taken away',int((~keep).sum()),'of',n)
+        import field; return bpy.data.objects.new('%s%d_'%(kind,seed),field.mesh(kind,np.asarray(V)*size,F[keep],[N.m],False,c=C))
+    return [one('neem',1,.85),one('neem',2,.9),one('neem',3,.85)],[one('babul',1,1.),one('babul',2,1.)]
