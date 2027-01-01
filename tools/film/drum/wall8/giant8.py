@@ -12,13 +12,13 @@ def line(f, K):
     from scipy.interpolate import PchipInterpolator
     a = np.array(sorted(K.items()), float); return float(PchipInterpolator(a[:, 0], a[:, 1])(np.clip(f, a[0, 0], a[-1, 0])))
 # metres in his own small measure: how far the body leans over the feet; degrees: brow down; how wide the ears; the trunk
-LEAN = {-12: -.30, 2: -.42, 8: -.02, 11: .0, 17: -.22, 24: -.38, 30: .12, 33: .14, 38: -.05, 44: -.22, 50: .10, 56: .11, 72: .03, 86: 0, 109: 0}
+LEAN = {-12: -.30, 2: -.42, 8: -.02, 11: .0, 17: -.22, 24: -.42, 30: .0, 33: .04, 37: -.12, 44: -.46, 50: .10, 57: .22, 72: .06, 86: 0, 109: 0}
 NOD = {-12: 6, 2: 2, 8: 15, 12: 13, 24: 3, 30: 15, 34: 12, 43: 4, 50: 15, 56: 12, 68: 3, 82: 0, 96: 1, 109: 1}
 YAW = {-12: 0, 50: 0, 62: -3, 76: 0, 92: 5, 109: 7}
 DOWN = {-12: 0, 62: 0, 78: 4, 92: 9, 109: 10}      # the neck carried lower at the end, the brow towards us, so that driver and seat rise behind it
 EARS = {-12: 8, 50: 10, 56: 22, 68: 58, 78: 50, 90: 70, 109: 74}
-TRUNK = {-12: (6, 2, -6, -22, -40), 50: (6, 2, -6, -22, -40), 60: (18, 20, 24, 34, 50), 76: (14, 16, 44, 84, 130), 90: (15, 18, 64, 124, 190), 104: (17, 24, 88, 168, 255), 109: (17, 25, 90, 172, 262)}
-OUT = {-12: 0, 56: 0, 76: -14, 104: -40, 109: -42}
+TRUNK = {-12: (6, 0, -18, -60, -110), 50: (6, 0, -18, -60, -110), 60: (20, 22, 24, 34, 50), 76: (41, 47, 68, 99, 130), 90: (60, 63, 93, 137, 190), 104: (62, 69, 110, 177, 255), 109: (62, 70, 112, 181, 262)}      # lifted first, so that it swings over the tusks and not through them (trunk8.py measures the gap)
+OUT = {-12: 0, 92: 0, 109: -30}
 def rate(f): return float(EL.smooth((f - 38.) / 7.))
 _f = np.arange(F0 - 200, F1 + 30, .125); _c = np.cumsum([rate(x) for x in _f]) * .125 / FPS
 START = .19 * T_      # where in the stride he stands while he pushes
@@ -92,6 +92,7 @@ def darker(o, tone, name=None):
         else: x.inputs[6].default_value = q.default_value
         if name: a = N.new('ShaderNodeAttribute'); a.attribute_name = name; L.new(a.outputs['Fac'], x.inputs[0])
         L.new(x.outputs[2], q)
+def tusk_size(f): return .30 + .70 * float(EL.smooth((f - 31.) / 16.))      # the points stay behind the stones until the hole is open
 class Shown:
     """him in the scene: at(f) sets the picture"""
     def __init__(s, OS, M, xw, fine=.0085):
@@ -116,10 +117,30 @@ class Shown:
             if o not in old and o is not c: o.parent = c
         c.location = (s.x, 0, 0)
     def to(s, f):
-        k = int(f) - F0; a, b = s.b.rec[k], s.b.rec[k + 1]; blink = lambda q: 1.02 - .97 * math.exp(-((q - 72.5) / 1.9) ** 2); s.T.open = (blink(f), blink(f + 1)); s.T.to(a, b); [m.to(sk(a['B']), sk(b['B'])) for m, sk in s.pl]; s.crew.to(k)
+        k = int(f) - F0; a, b = s.b.rec[k], s.b.rec[k + 1]; blink = lambda q: 1.02 - .97 * math.exp(-((q - 72.5) / 1.9) ** 2); s.T.open = (blink(f), blink(f + 1)); s.T.to(a, b); h = s.b.J.index('head'); ks = tusk_size(f), tusk_size(f + 1)
+        for (o, j), sd in zip([(o, j) for o, j in s.T.stiff if o.name.split('.')[0] == 'tusk'], (1, -1)):
+            r0 = EL.tusk(sd)[0][0]; M = []
+            for r, q in zip((a, b), ks): m_ = np.array(r['B'][j], float); m_[:3, 3] = (m_ @ np.append((1 - q) * r0, 1))[:3]; M.append(m_)
+            FM.rail(o, M); o.scale = (ks[0],) * 3
+        for m, sk in s.pl:
+            X = [sk(a['B']), sk(b['B'])]
+            if m.o.name.split('.')[0] == 'gilt' and ks[0] < 1:
+                n0, n1 = s.A.tusk_part; n2 = (n0 + n1) // 2
+                for i_, r, q in ((0, a, ks[0]), (1, b, ks[1])):
+                    X[i_] = np.array(X[i_])
+                    for sd, u, w in ((1, n0, n2), (-1, n2, n1)): c = (r['B'][h] @ np.append(EL.tusk(sd)[0][0], 1))[:3]; X[i_][u:w] = c + q * (X[i_][u:w] - c)
+            m.to(*X)
+        s.crew.to(k)
     def eye(s, f, sd=-1): r = s.b.rec[int(f) - F0]; return (r['B'][s.b.J.index('head')] @ np.append(EL.hp(EL.EYE[0], (EL.EYE[1] + .03) * sd, EL.EYE[2]), 1))[:3] * BIG + [s.x, 0, 0]
 def keep_way(b):
-    J = b.J.index('ribs'); br = np.array([(r['B'][J] @ np.array((1.15, 0, 0, 1.)))[:3] for r in b.rec]) * BIG; br[:, 0] += shift(b); br[:, 2] = 0; np.savez(os.path.join(HERE, 'giant_way.npz'), brow=way(b), breast=br)
+    n = EL.NT; N = b.nodes if hasattr(b, 'nodes') else np.linspace(EL.TB, EL.TIP, n + 1); jt = b.J.index; X = lambda P: P * BIG + [shift(b), 0, 0]; H = [r['B'][jt('head')] for r in b.rec]; h_ = lambda M, p: (M @ np.append(p, 1))[:3]
+    tr = X(np.array([[h_(r['B'][jt('t%d' % min(k, n - 1))], N[k]) for k in range(n + 1)] for r in b.rec])); tk = []
+    for i, M in enumerate(H):
+        L = []
+        for sd in (1, -1): c = EL.tusk(sd)[0]; q = tusk_size(i + F0); L += [h_(M, c[0] + q * (c[int(u * (len(c) - 1))] - c[0])) for u in (.35, .6, .8, 1.)]
+        tk.append(L)
+    ea = X(np.array([[np.asarray(r['ears'][k]).mean(0) for k in (0, 1)] for r in b.rec])); es = np.array([[np.ptp(np.asarray(r['ears'][k]), axis=0) for k in (0, 1)] for r in b.rec]) * BIG / 2
+    J = b.J.index('ribs'); br = np.array([(r['B'][J] @ np.array((1.15, 0, 0, 1.)))[:3] for r in b.rec]) * BIG; br[:, 0] += shift(b); br[:, 2] = 0; np.savez(os.path.join(HERE, 'giant_way.npz'), brow=way(b), breast=br, trunk=tr, tusk=X(np.array(tk)), ear=ea, earsize=es)
 if __name__ == '__main__':
     'move' in sys.argv and run(); b = load(); keep_way(b); P = way(b); print('brow', [(f, P[f - F0].round(2).tolist()) for f in (-12, 0, 8, 20, 30, 40, 50, 56, 62, 70, 80, 95, 107)]); J = b.J.index; print('fore foot', [(f, round(float(b.rec[f - F0]['B'][J('handL')][0, 3] * BIG + .93 * BIG + shift(b)), 2)) for f in (30, 50, 70, 90, 107)])
     for leg in ('handL', 'handR', 'pesL', 'pesR'):

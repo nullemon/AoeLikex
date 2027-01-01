@@ -103,19 +103,21 @@ for i,P in enumerate(stay):
         V,_,_=P.mesh(G3,0); o=body('s%d'%i,V,'PASSIVE',friction=.7,restitution=.05); o.location=P.c
 sm=lambda x,a,b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 import json; SP_=OUT[:-4]+'_slow.json'; SLOW={int(a):b for a,b in json.load(open(SP_)).items()} if os.path.exists(SP_) else {}
+HP_=OUT[:-4]+'_hang.json'; HANG=set(json.load(open(HP_))) if os.path.exists(HP_) else set()
 ob=[]; rel=[]
 W_=np.load(os.path.join(os.path.dirname(OUT),'giant_way.npz')); HZ=float(W_['brow'][30+12][2])-.12; print('brow strikes at',HZ)
-hole=lambda y,z: math.hypot(y/(.80 if z>HZ-.3 else .92),(z-HZ+.42)/1.36)<1      # brow, trunk and tusks break out together
+hole=lambda y,z: HZ-2.60<z<HZ+.85 and abs(y)<(.95 if z<HZ-.3 else .95-.5*max(0,(z-HZ)/.85)**2)      # brow, trunk and tusks break out together
 AIM=(3.3,6.6); BACK=.66      # where the big stones come down beside him, and how many fall outside, behind him
 zig=lambda z: .10+.55*math.sin(2.1*z+.6)+.20*math.sin(5.3*z)
 for i,P in enumerate(mov):
     y,z=P.c[1]-.1,P.c[2]; d=math.hypot(y,z-HZ); wt=math.exp(-(d/2.5)**2); vol=np.prod(P.h*2); V,_,_=P.mesh(G3,0); small=P.kind=='splinter'; V=V*(.78 if P.kind=='core' else .93)
     o=body('m%d'%i,V,'ACTIVE',friction=.80,restitution=.08 if small else .03,mass=max(.05,2400*vol),linear_damping=.04,angular_damping=.42); r=o.rigid_body; r.kinematic=True; o.rotation_mode='QUATERNION'
     second=(small and g.random()<.35 and d<2.6) or (P.kind!='splinter' and vol<.045 and abs(P.c[1]-zig(z))<.24 and .9<z<4.6) or (abs(P.c[1]-zig(z))<.20 and abs(z-2.7)<.45 and vol<.16)
-    second=second or (hole(y,z) and (not small or g.random()<.6)); deep=P.lay==2 and abs(y)<1.15 and P.kind=='core'
-    first=small and P.c[0]>-.2 and g.random()<.10 and d<2.4
+    second=second or (hole(y,z) and (not small or g.random()<.6)); deep=P.lay in (1,2) and abs(y)<1.5 and z<HZ+(2.7 if abs(y)<1. else 1.7) and not small
+    first=small and P.c[0]>-.2 and g.random()<.24 and abs(y)<1.3 and abs(z-HZ)<1.6
     f0=(BLOW[0] if first else BLOW[1] if second else BLOW[2])+(1.5*min(max(d-.8,0),3.2) if not (first or second) else 1.2*d)*(1.) + 0*np.clip(z-4.0,0,9)*(0 if first or second else 1)+abs(g.normal())*1.0; rl=int(round(f0))+2
     if deep: P.c=P.c-[0,0,40.]; first=second=False; f0=107; rl=109      # the core where he stands is gone from the beginning: he has dug it out from behind
+    if not (first or second or small) and abs(y)<.9 and HZ+.5<z<HZ+2.4: f0=min(f0,BLOW[2]+1.); rl=int(round(f0))+2      # out of the way before the driver comes
     if hole(y,z) and second and not small: f0=28.6+.5*abs(g.normal()); rl=int(round(f0))+2
     if P.kind=='stone' and vol>.1 and 5.0<z<6.6 and y<-1.5 and not globals().get('late'): late=i; rl=82; f0=80; print('late stone',P.c,vol)
     if not (first or second): sp=max(.5,4.3-.62*d)*g.uniform(.6,1.2); v=np.array([sp*(1. if P.lay in (0,3) else .95 if P.lay==2 else .9),(1 if y>0 else -1)*(2.0+1.7*max(0,1.9-abs(y)))*g.uniform(.75,1.3),max(-1.6,2.3-.75*d)*g.uniform(.6,1.2)])
@@ -128,13 +130,16 @@ for i,P in enumerate(mov):
         if z>1.2 and g.random()<BACK:      # falls outside, behind him: meets ground and other fallen stones, not his unseen bodies, which would throw it forward again
             v[0]=-g.uniform(3.2,6.)/max(tf,.35); r.collision_collections=[False,True]+[False]*18
     else: tf=(v[2]+math.sqrt(max(0,v[2]**2+19.6*max(z-.3,0))))/9.8; v[0]=min(v[0],5.5/max(tf,.3)*g.uniform(.55,1.))
+    if not (first or second or small or deep) and z>HZ+.7 and abs(y)<1.4: v[1]*=1.8; v[2]=max(v[2],.6)      # past the riders, to both sides
+    if first: v[1]*=.4
     if i in SLOW: v[:2]*=.35**min(SLOW[i],2); v[2]=min(v[2],.2)
+    if i in HANG: r.collision_collections=[False,True]+[False]*18; v[0]=max(v[0],2.4); v[2]=min(v[2],.3)      # got stuck in the hole and hung there: now it falls free of its neighbours
     if SLOW.get(i,0)>=2: v[0]=-1.5; r.collision_collections=[False,True]+[False]*18      # keeps coming at the lens: falls outside instead
     if i==globals().get('late'): v=np.array([.5,.15,-.4])
     ax=g.normal(size=3)*(.3,1.,.6); ax/=np.linalg.norm(ax); wsp=g.uniform(.6,2.6)*(2.2 if small else 1); r1=g.normal(size=3); q=Quaternion((1,0,0,0))
     def at(f):
-        b1=1-math.exp(-max(0,f-BLOW[0])*.75); b2=1-math.exp(-max(0,f-BLOW[1])*.6); p=P.c+[wt*(.020*b1+.115*b2)*(.7+.5*abs(r1[0])),wt*b2*(.045*y+.012*r1[1]),wt*b2*.012*max(0,z-2)]; an=math.radians(wt*(.5*b1+2.6*b2)*r1[2]); return p,Quaternion(ax.tolist(),an)
-    for f in sorted({0,7,8,9,10,12,15,20,29,30,31,32,34,37,42,49,*range(rl-1-1,rl+1)}):
+        b1=1-math.exp(-max(0,f-BLOW[0])*.75); b2=1-math.exp(-max(0,f-BLOW[1])*.6); p=P.c+[wt*(.055*b1+(.20*math.exp(-((f-9.2)/1.3)**2) if f>=8 else 0)+.115*b2)*(.7+.5*abs(r1[0])),wt*b2*(.045*y+.012*r1[1]),wt*b2*.012*max(0,z-2)]; an=math.radians(wt*(1.6*b1+2.6*b2)*r1[2]); return p,Quaternion(ax.tolist(),an)
+    for f in sorted({0,7,8,9,10,11,12,13,15,20,29,30,31,32,34,37,42,49,*range(rl-1-1,rl+1)}):
         if f>rl: continue
         p,q=at(min(f,rl-2))
         if f>rl-2: t=(f-rl+2)/FPS; p=p+v*t-[0,0,4.9*t*t]; q=Quaternion(ax.tolist(),wsp*t)@q
@@ -171,7 +176,21 @@ def part(name,V,key):
 bx=lambda x0,x1,hw,z0,z1: [(x,y,z) for x in (x0,x1) for y in (-hw,hw) for z in (z0,z1)]
 part('head',bx(-1.5,-.12,.50,-1.1,.80)+[(.04,y,z) for y in (-.28,.28) for z in (-.7,.35)]+[(.38,0,-.25),(-1.5,0,1.7),(-.35,0,1.25)],'brow')
 part('crew',[(x,y,z) for x in (-5.2,-1.3) for y,z in ((-.9,.1),(.9,.1),(-.55,2.0),(.55,2.0),(0,3.1))],'brow')
+for o_ in col.objects:
+    if o_.name=='crew': o_.rigid_body.collision_collections=[True,True]+[False]*18
 part('trunk',[(x,y,z) for x in (-.9,-.1) for y,z in ((-.42,-1.9),(.42,-1.9),(-.42,-1.0),(.42,-1.0),(0,-.6))]+[(.35,0,-1.9),(.2,0,-.7),(-.3,0,-2.9)],'brow')
+def chain(name,keys,hull):      # trunk, tusks and ears as they really move
+    o=body(name,np.array(hull,float),'PASSIVE',friction=.02,restitution=.05); o.rigid_body.kinematic=True; o.rigid_body.collision_collections=[True,True]+[False]*18
+    for f in range(0,111): o.location=keys[min(f+12,len(keys)-1)].tolist(); o.keyframe_insert('location',frame=f)
+    from bpy_extras import anim_utils as au
+    ad=o.animation_data
+    for c in au.action_get_channelbag_for_slot(ad.action,ad.action_slot).fcurves:
+        for k in c.keyframe_points: k.interpolation='LINEAR'
+ball=lambda r,s=(1,1,1): [(r*s[0]*math.cos(a)*math.cos(e),r*s[1]*math.sin(a)*math.cos(e),r*s[2]*math.sin(e)) for a in np.arange(8)*math.pi/4 for e in (-1.2,-.5,.3,1.2)]
+Kt=W_['trunk']; nk=Kt.shape[1]
+for k in range(1,nk): chain('tr%d'%k,(Kt[:,k-1]+Kt[:,k])/2,ball(.46-.27*k/nk))
+for k in range(W_['tusk'].shape[1]): chain('tk%d'%k,W_['tusk'][:,k],ball(.17))
+for k in (0,1): chain('ear%d'%k,W_['ear'][:,k],[(x,y,z) for x in (-.42,.42) for y in (-.38,.38) for z in (-.8,.8)]+[(0,0,1.15)])
 part('breast',bx(-4.2,-.35,1.05,1.35,3.7)+[(.05,y,z) for y in (-.55,.55) for z in (1.7,3.2)]+[(-4.2,0,4.75),(-.6,0,4.3)],'breast')
 part('feet',[(x,y,z) for x in (-4.2,-.35) for y,z in ((-.98,.03),(.98,.03),(-.98,.4),(.98,.4),(0,1.9))]+[(.75,-.12,.03),(.75,.12,.03),(.35,0,1.2)],'breast')
 T=np.zeros((111,len(ob),7),'f'); t0=time.time(); dg=bpy.context.evaluated_depsgraph_get()
@@ -184,4 +203,5 @@ def pack(L,m,rough=1.):
 out={}
 for nm,L,m in (('in',[p for p in stay if p.lay==0],19),('out',[p for p in stay if p.lay==1 and abs(p.c[1])<5],9),('stc',stc,8),('fr',fr,19),('core',core,8),('spl',spl,4),('orig',[p for p in origs if p.lay==0],19)):
     for k,v in pack(L,m).items(): out[nm+'_'+k]=v
+half_=np.concatenate([out[k_+'_V'] for k_ in ('fr',)]); mx=np.abs(half_).max(1).max(1); T_=T[:,:len(fr),2]; R_=np.array(rel)[:len(fr)]; stuck=[int(i) for i in range(len(fr)) if R_[i]<46 and mx[i]>.16 and T_[min(R_[i]+11,110),i]>T_[R_[i],i]-1.0 and T_[R_[i],i]>1.6]; HANG|=set(stuck); json.dump(sorted(HANG),open(HP_,'w')); print('stuck in the hole',stuck)
 np.savez(OUT,T=T,rel=np.array(rel),nfr=len(fr),ncore=len(core),**out); e=T[108,:,:3]; big=np.arange(len(ob))<len(fr); cam=np.array([10.2,-1.95,.85]); allc=np.linalg.norm(T[:,:,:3]-cam,axis=2).min(0); bad=[int(i) for i in np.flatnonzero(allc<np.where(np.arange(len(ob))<len(fr)+len(core),3.0,1.4))]; [SLOW.__setitem__(i,SLOW.get(i,0)+1) for i in bad]; json.dump(SLOW,open(SP_,'w')); print('too near',len(bad)); dc=np.linalg.norm(T[:,:len(fr),:3]-cam,axis=2).min(0); print('nearest to the lens',np.sort(dc)[:6],'stones beyond x 5 at the end',int((T[108,:len(fr),0]>5).sum()),'still moving at 104',int((np.linalg.norm(T[106,:,:3]-T[104,:,:3],axis=1)[:len(fr)]>.05).sum()),'above 2.5 m at 95',int((T[95,:len(fr),2]>2.5).sum())); print('in the lane at 108 (big, |y|<.8, x -4..2):',int((big&(np.abs(e[:,1])<.8)&(e[:,0]>-4)&(e[:,0]<2)).sum()),'highest',e[:,2].max(),'farthest x',e[big,0].max(),'y',e[big,1].min(),e[big,1].max(),'saved',round(time.time()-t0))

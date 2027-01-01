@@ -157,7 +157,7 @@ class Armour:
             c, r = EL.tusk(sd); q = np.linspace(0, 1, len(c)); k = np.linspace(.80, 1, 22); P = np.stack([np.interp(k, q, c[:, i]) for i in range(3)], 1); rr = np.interp(k, q, r); e = P[-1] - P[-2]; e = unit(e); P = np.r_[P, [P[-1] + e * .05, P[-1] + e * .12]]; rr = np.r_[np.maximum(rr + .005, .020 * (1 - (k - .80) / .20) + .012), .010, .0012]; V, F, _ = FM.pipe(P, rr, 26); s.add('gilt', V, F, c[-1], w=w, own=.9)
             p = P[0]; t = unit(P[1] - P[0]); z = np.array((-.030, -.030, -.018, -.010, .0, .010, .018, .030, .030)); R0 = rr[0]; V, F, _ = FM.pipe(p + t * z[:, None], R0 + np.array((-.006, .008, .013, .008, .010, .008, .013, .008, -.004)), 30); s.add('gilt', V, F, p, w=w)
     def build(s):
-        s.head(); s.cheek(); s.trunk(); s.breast(); s.tusks(); s.ankles()
+        s.head(); s.cheek(); s.trunk(); s.breast(); n0 = s.P['gilt']['n']; s.tusks(); s.tusk_part = (n0, s.P['gilt']['n']); s.ankles()
         for k, q in s.P.items():
             V = np.concatenate(q['V']); o = FM.flat_mesh(k, V, np.concatenate(q['F']), s.M[k], dict(rest=np.concatenate(q['rest']), edge=np.concatenate(q['edge']), own=np.concatenate(q['own']))); s.done.append((o, EL.Skin(V, np.concatenate(q['w'])))); print('armour', k, len(q['V']), flush=True)
         return s
