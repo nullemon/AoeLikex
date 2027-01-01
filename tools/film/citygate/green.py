@@ -33,7 +33,7 @@ def tufts(P,tall,many,g,mat,name,wide=.0035):
 def weeds(P,g,mat):
     """Low rosettes of broad leaves, some with a small white or yellow flower."""
     k=np.repeat(np.arange(len(P)),g.randint(6,13,len(P))); n=len(k); a=g.uniform(0,6.283,n); el=g.uniform(.15,1.,n); l=(g.uniform(.035,.085,len(P))[k]*g.uniform(.7,1.2,n))[:,None]; d=np.stack([np.cos(a)*np.cos(el),np.sin(a)*np.cos(el),np.sin(el)],1); s=np.stack([-np.sin(a),np.cos(a),0*a],1); r=P[k]; V=np.stack([r,r+d*l*.55-s*l*.24+[0,0,.004],r+d*l+[0,0,-.006],r+d*l*.55+s*l*.24+[0,0,.004]],1); pal=np.array([lin(q)[:3] for q in ('#55702f','#48622a','#6b7d38')]); C=np.repeat((pal[g.randint(3,size=n)]*g.uniform(.75,1.2,(n,1)))[:,None],4,1)
-    f=np.flatnonzero(g.rand(len(P))<.35); f=np.repeat(f,3); t=P[f]+np.c_[g.normal(size=(len(f),2))*.03,g.uniform(.05,.11,len(f))]; q=g.uniform(.007,.012,len(f))[:,None]; W=np.stack([t-[1,0,0]*q,t-[0,1,0]*q,t+[1,0,0]*q,t+[0,1,0]*q],1); cf=np.repeat(np.array([(.80,.76,.62),(.78,.52,.10)])[g.randint(2,size=len(f))][:,None],4,1); V,C=np.concatenate([V,W]).reshape(-1,3),np.concatenate([C,cf]).reshape(-1,3); return flat_mesh('weeds',V,np.arange(len(V)).reshape(-1,4),mat,cols=dict(c=C),smooth=False)
+    f=np.flatnonzero(g.rand(len(P))<.62); f=np.repeat(f,4); t=P[f]+np.c_[g.normal(size=(len(f),2))*.03,g.uniform(.07,.17,len(f))]; q=g.uniform(.011,.019,len(f))[:,None]; W=np.stack([t-[1,0,0]*q,t-[0,1,0]*q,t+[1,0,0]*q,t+[0,1,0]*q],1); cf=np.repeat(np.array([(.80,.76,.62),(.78,.52,.10)])[g.randint(2,size=len(f))][:,None],4,1); V,C=np.concatenate([V,W]).reshape(-1,3),np.concatenate([C,cf]).reshape(-1,3); return flat_mesh('weeds',V,np.arange(len(V)).reshape(-1,4),mat,cols=dict(c=C),smooth=False)
 
 
 def grow(folder,rise,near=26000,far=12000,seed=5):
@@ -42,8 +42,8 @@ def grow(folder,rise,near=26000,far=12000,seed=5):
     for name,N in (('near',near),('far',far)):
         z=np.load(folder+'/%s.npz'%name); px=float(z['px'])*int(z['q']); G=z['G'].astype(np.float32)/255; H=z['H']; x0=float(z['x0'])
         if name=='far': n_=int(330/px); G,H=G[:n_],H[:n_]; G=G*np.linspace(1,.15,len(G))[:,None]
-        p=np.where(G>.16,G,0).ravel()**1.3; c=np.cumsum(p); i=np.searchsorted(c,g.rand(N)*c[-1]); a,b=np.unravel_index(i,G.shape); x=x0+(a+g.rand(N))*px; y=-PV.SIDE+(b+g.rand(N))*px; A=abs(y); P=np.stack([x,y,H[a,b]+rise(x)-.006],1); q=G[a,b]; road=(A<PV.ROAD)|((x<5.6)&(A<4.9)); tall=np.where(road,g.uniform(.022,.05,N),(.045+.11*q*g.rand(N)**1.2+.07*np.exp(-((A-PV.KERB-.12)/.16)**2)*g.rand(N)+.05*np.exp(-((A-6.1)/.5)**2)*g.rand(N))); tufts(P,tall,np.where(road,9,17) if name=='near' else np.full(N,9),g,m,'grass_'+name,.0032 if name=='near' else .008)
-        if name=='near': j=g.choice(N,1100,replace=False); j=j[~road[j]]; weeds(P[j]+np.c_[g.normal(size=(len(j),2))*.05,np.zeros(len(j))],g,m)
+        x_=x0+np.arange(len(G))*px; p=(np.where(G>.14,G,0)**1.2*(np.exp(-np.maximum(x_-4,0)/24)+.16)[:,None]).ravel(); c=np.cumsum(p); i=np.searchsorted(c,g.rand(N)*c[-1]); a,b=np.unravel_index(i,G.shape); x=x0+(a+g.rand(N))*px; y=-PV.SIDE+(b+g.rand(N))*px; A=abs(y); P=np.stack([x,y,H[a,b]+rise(x)-.006],1); q=G[a,b]; road=(A<PV.ROAD)|((x<5.6)&(A<4.9)); tall=np.where(road,g.uniform(.03,.075,N),(.045+.11*q*g.rand(N)**1.2+.10*np.exp(-((A-PV.KERB-.18)/.24)**2)*g.rand(N)+.05*np.exp(-((A-6.1)/.5)**2)*g.rand(N))); tufts(P,tall,np.where(road,10,15) if name=='near' else np.full(N,9),g,m,'grass_'+name,.0032 if name=='near' else .008)
+        if name=='near': j=g.choice(N,3600,replace=False); j=j[~road[j]]; weeds(P[j]+np.c_[g.normal(size=(len(j),2))*.05,np.zeros(len(j))],g,m)
 
 
 def trees(rise,H6,P6,seed=8):
@@ -56,13 +56,26 @@ def trees(rise,H6,P6,seed=8):
         T=sorted((a,c) for a,c,e,f in H6.TAKEN if (e if sy>0 else -f)<9.5 and (f if sy>0 else -e)>6.); last=-9.
         for (a0,a1),(b0,b1) in zip(T,T[1:]):
             x=(a1+b0)/2
-            if b0-a1>-.9 and x-last>(27 if x<160 else 34) and x<480: last=x; k=('neem','leafy','neem','mango')[g.randint(4)]; spots.append((x,sy*g.uniform(7.3,7.9),k,g.uniform(.72,.92)))
+            if b0-a1>-.9 and x-last>(27 if x<160 else 34) and x<480: last=x; k=('neem','leafy','neem','mango')[g.randint(4)]; spots.append((x,sy*(g.uniform(8.3,8.8) if x<40 else g.uniform(7.3,7.9)),k,g.uniform(.72,.92)*(.66 if x<40 else 1)))
     for i,(x,y,k,s) in enumerate(spots): G.put('s_'+k,x,y,s,g.uniform(0,6.28),i,float(rise(x)))
     n=0
     for _ in range(2600):
         x=g.uniform(18,620); y=g.uniform(-1,1)*(x*.50+16)
         if abs(y)>13 and not H6.built(x,y,1.1) and n<430: G.put(('s_neem','s_leafy','s_mango','s_neem')[g.randint(4)],x,y,g.uniform(.5,.85),g.uniform(0,6.28),g.randint(3),float(rise(x))); n+=1
     print('street trees',len(spots),'others',n,flush=True); return spots
+
+
+def beams(n=7,seed=3):
+    """A few soft shafts of morning light that fall between the roofs across the far street: thin veils that only add light, seen by the eye alone."""
+    import bpy
+    g=np.random.RandomState(seed); a,e=math.radians(33.),math.radians(19.); d=V3(math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)); up=np.cross(d,(1.,0,0)); up/=np.linalg.norm(up); up*=np.sign(up[2]); V,Fa,U=[],[],[]
+    for i in range(n):
+        x=44+i*17+g.uniform(-5,5); foot=V3(x,g.uniform(-3.4,-1.2),0.); w=g.uniform(1.3,2.9); L=g.uniform(30,38); k=len(V); nu,nv=14,9
+        for p in np.linspace(0,1,nu):
+            for q in np.linspace(-1,1,nv): V.append(foot+d*L*p+up*w*q*(1-.25*p)); U.append((p,q,g.rand() if 0 else i*.37))
+        Fa+=[(k+r*nv+c,k+r*nv+c+1,k+(r+1)*nv+c+1,k+(r+1)*nv+c) for r in range(nu-1) for c in range(nv-1)]
+    m=Mat('dustbeam'); q=m.node('SeparateXYZ',m.attr('u')).node.outputs; side=m.f('SUBTRACT',1.,m.f('MULTIPLY',q[1],q[1])); side=m.f('POWER',m.f('MAXIMUM',side,0.),2.2); al=m.f('MULTIPLY',m.map(q[0],0.,.18,.0,1.,'SMOOTHERSTEP'),m.map(q[0],.55,1.,1.,0.,'SMOOTHERSTEP')); no=m.map(m.noise(m.node('NewGeometry',out=0),.35,3),.3,.7,.55,1.); ad=m.N.new('ShaderNodeAddShader'); m.L.new(m.node('BsdfTransparent'),ad.inputs[0]); m.L.new(m.node('Emission',(1.,.80,.52),m.f('MULTIPLY',m.f('MULTIPLY',side,al),m.f('MULTIPLY',no,.085))),ad.inputs[1]); m.L.new(ad.outputs[0],m.o.inputs[0]); o=flat_mesh('beams',np.array(V),Fa,m.m,dict(u=np.array(U)))
+    for v in ('visible_diffuse','visible_glossy','visible_transmission','visible_volume_scatter','visible_shadow'): setattr(o,v,False)
 
 
 def heaven(path,strength=1.,tint=(1,1,1)):
