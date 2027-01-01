@@ -632,7 +632,7 @@ export class AI {
   spot(type, town) {
     const plan = this.g.map.land.towns && Math.hypot(town.x - this.g.map.starts[this.owner].x, town.y - this.g.map.starts[this.owner].y) < 3 && type !== 'wonder' && type !== 'town' && type !== 'lookout' && this.g.map.land.towns[this.owner];
     return type === 'lookout' ? this.outlook(town) : (plan && this.laid(plan, type)) || (type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5))
-      || (type === 'house' && !this.g.mission ? this.site(type, town.x, town.y, 17, 30, false) : null); // a great kingdom needs twenty houses and more: the last ones stand before the town
+      || ((type === 'house' || type === 'market') && !this.g.mission ? this.site(type, town.x, town.y, 17, 30, false) : null); // a great kingdom needs twenty houses and more: the last ones stand before the town; and so does the market when the town has no room left, for without it no caravan goes out
   }
   build(type, town, vills) {
     const at = this.spot(type, town);
