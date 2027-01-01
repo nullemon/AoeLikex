@@ -41,6 +41,7 @@ class Scene(S4.Scene):
                 for x in np.arange(-34 - 1.5 * y, -11.5 - .45 * y, 1.2):
                     if r.random() < .12 or ground.noise(x, y, 14, 77) < .36: continue
                     o = bpy.data.objects.new('man', None); o.instance_type = 'COLLECTION'; o.instance_collection = s.kinds[r.integers(9)][1]; s.s.collection.objects.link(o); s.inst.append(o); k = r.uniform(.96, 1.05); o.location = (x + r.normal(0, .16), y + r.normal(0, .2), 0); o.rotation_euler = (0, 0, r.normal(0, .06)); o.scale = (k, k, k)
+            s.front(Soft)
         for o in s.inst: o.location.z = float(G.high(o.location.x, o.location.y))
         s.ranks = None
         if os.environ.get('ARMY', '1') == '1':
@@ -57,6 +58,28 @@ class Scene(S4.Scene):
         air.veil(list(bpy.data.materials)); L.light(s, air, OF, S4.SUN, ENV('POWER', 7.5), (1, .68, .38), ENV('EXPO', 0.)); 
         from mathutils import Matrix; l = bpy.data.lights.new('eyes', 'AREA'); l.energy, l.color, l.size = ENV('EYES', 26.), (1, .80, .56), .7; o = bpy.data.objects.new('eyes', l); s.s.collection.objects.link(o); o.matrix_world = Matrix(OF.look((2.3, -1.3, 4.05), (.05, -.15, 4.72)).tolist()); o.visible_glossy = o.visible_camera = False      # the bright land before him, from below into his eyes
         print('land built', flush=True)
+    def front(s, Soft):
+        """the nearest rows: coats with sleeves in white, red and saffron; every man of his own height, looking his own way"""
+        bpy = s.bpy; r = np.random.default_rng(21); new = []; M = S4.OD.stuffs(S4.LA.stuffs()); HEAD = ('head', 'eyes', 'moustache', 'beard', 'helmet', 'mail', 'turban', 'tail', 'hair')
+        class Front(S4.Waiter):
+            def __init__(q, i):
+                q.f = Soft.dress(Soft(i + 31, 0., 0., 1e-4), i); q.f.T_ = 3.2 + .21 * i; q.f.how = ('upright', 'slant', 'upright')[i % 3]; q.turn = (-34, 14, 26, -12, 42, -4, -24, 20)[i]; q.ph = 1.7 * i; c0 = np.array(((.62, .56, .46), (.34, .040, .026), (.60, .27, .045), (.55, .50, .42), (.29, .032, .040), (.58, .22, .035), (.64, .60, .52), (.40, .060, .030))[i]); P = q.f.m.parts
+                for k, p_ in enumerate(P):
+                    V, c = p_[1], np.array(p_[5], float)
+                    if p_[0] in ('tunic', 'coat_'): g = c.mean(1, keepdims=True); c = c0 * np.clip(g / np.median(g), .55, 1.35)
+                    elif p_[0] == 'body': y = np.abs(V[:, 1]); m = (L.sm(.13, .15, y) * L.sm(.462, .452, y) * (V[:, 2] > 1.))[:, None]; c = c * (1 - m) + c0 * (.86 + .14 * np.sin(y * 90))[:, None] * m      # sleeves to the wrist
+                    else: continue
+                    P[k] = (*p_[:5], c, *p_[6:])
+                q.hd = [k for k, d in enumerate(q.f.static()) if d['name'] in HEAD]
+            def at(q, k):
+                a = [np.asarray(v, float) for v in super().at(k)]; w = R(q.turn + 5 * math.sin(.9 * k / 24 + q.ph)); c, n = math.cos(w), math.sin(w); m = a[q.hd[0]].mean(0)
+                for j in q.hd: v = a[j] - m; a[j] = np.stack([v[:, 0] * c - v[:, 1] * n, v[:, 0] * n + v[:, 1] * c, v[:, 2]], 1) + m
+                return a
+        for i in range(8):
+            old = set(bpy.data.objects); T_ = S4.LA.Troupe(Front(i), M, 'front%d' % i); q = bpy.data.collections.new('front%d' % i); [(q.objects.link(o), s.s.collection.objects.unlink(o)) for o in set(bpy.data.objects) - old]; new.append((T_, q))
+        s.kinds += new; last = -1
+        for o in sorted((o for o in s.inst if o.location.y < 16.5 or r.random() < .45 * (o.location.y < 27)), key=lambda o: (round(o.location.y / 1.5), o.location.x)):
+            j = int(r.integers(8)); j = (j + 3) % 8 if j == last else j; last = j; o.instance_collection = new[j][1]; k = r.uniform(.90, 1.07); o.scale = (k, k, k); o.rotation_euler = (0, 0, r.normal(0, .16)); o.location.x += r.normal(0, .16)
     def drive(s): super().drive(); S4.HOOK = act.HOOK
     def to(s, pic):
         if s.ranks: s.ranks.go(pic - S4.K0)
