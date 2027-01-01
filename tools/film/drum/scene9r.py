@@ -38,9 +38,9 @@ B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('
 # shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
 C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-2.35,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A4',ME-2.9,2.5,0.,None),('A4',ME-1.65,4.7,9/24,OCH),('A3',ME-3.7,1.3,11/24,PAL),
    ('E1',ME+1.075,0.,0.,None),('E5',ME+2.35,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.0,2.7,0.,None),('E4',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.4,6/24,GRY)]
-# the same men one cut later: closer together, closer to the camera
-A2=[('rider9',4.60,-.05,0.,None),('A1',3.80,-1.25,0.,None),('A2',3.60,1.10,0.,None),('A4',2.75,-.55,0.,None),('A3',2.50,1.95,0.,None),('A4',1.70,.55,9/24,OCH),('A3',1.30,-1.55,11/24,PAL)]
-B2=[('E1',5.60,-.05,0.,None),('E5',6.50,1.15,0.,None),('E2',6.45,-1.25,0.,None),('E4',7.50,.50,0.,None),('E3',7.70,-1.95,0.,None),('E3',8.50,2.00,6/24,BLU),('E4',8.90,-.60,10/24,GRY),('E3',10.0,.90,13/24,GRY)]
+# the same men one cut later: closer together, closer to the camera (the two leaders with an earlier stretch of their run: later the sword arm points at the camera and looks cut off)
+A2=[('rider9',4.60,-.05,42/24,None),('A1',3.80,-1.25,0.,None),('A2',3.60,1.10,0.,None),('A4',2.75,-.55,0.,None),('A3',2.50,1.95,0.,None),('A4',1.70,.55,9/24,OCH),('A3',1.30,-1.55,11/24,PAL)]
+B2=[('E1',5.60,-.05,37/24,None),('E5',6.50,1.15,0.,None),('E2',6.45,-1.25,0.,None),('E4',7.50,.50,0.,None),('E3',7.70,-1.95,0.,None),('E3',8.50,2.00,6/24,BLU),('E4',8.90,-.60,10/24,GRY),('E3',10.0,.90,13/24,GRY)]
 LINES=(A,B,A2,B2); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
