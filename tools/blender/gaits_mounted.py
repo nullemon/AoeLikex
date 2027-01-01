@@ -3,13 +3,14 @@
     python3 tools/blender/gaits_mounted.py <outdir> <kind>:<dir>        draws the new pictures of one direction (0-7)
     python3 tools/blender/gaits_mounted.py <outdir> prove:<kind>        way of the hooves and feet that stand, measured on the model
     python3 tools/blender/gaits_mounted.py <outdir> join:<kind>         puts them into the game: a sheet of its own, <kind>_gait.png, beside the finished ones
+    python3 tools/blender/gaits_mounted.py <outdir> dye:<kind>          the same for a rider who is the Afghan one in another coat (DYES in mewar.py); join lodihorse first
 
 Elephants get `march` only: longer steps than their old walk, so that they put down their feet more slowly at the same speed. Horses get `march` (a trot, below PACE_AT) and `run` (the gallop).
 The last steps of a charge (`lift`, `rush`: js/charge.js) stay the 8 pictures they are; `rush` in `pace` says how many of those go to a tile.
 """
 import sys, os, re, math
 if len(sys.argv) != 3: sys.exit(__doc__)
-WHAT_ = sys.argv[2]; JOB = WHAT_.split(':')[0] if WHAT_.startswith(('prove:', 'join:')) else ''; KIND = WHAT_.split(':')[1 if JOB else 0]; HERE = os.path.dirname(os.path.abspath(__file__)); OUTDIR = os.path.abspath(sys.argv[1])
+WHAT_ = sys.argv[2]; JOB = WHAT_.split(':')[0] if WHAT_.startswith(('prove:', 'join:', 'dye:')) else ''; KIND = WHAT_.split(':')[1 if JOB else 0]; HERE = os.path.dirname(os.path.abspath(__file__)); OUTDIR = os.path.abspath(sys.argv[1])
 import importlib, json
 def home(kind):
     for f in ('heroes', 'mewar', 'maratha'):
@@ -109,7 +110,24 @@ def join():
     gaits.manifest_(put); save_png(sheet, os.path.join(SPR, name)); print(KIND, sheet.size, os.path.getsize(os.path.join(SPR, name)) // 1024, 'KB', pace)
 
 
+def dye():
+    import colorsys; sys.argv[2] = 'lodihorse:0'; import mewar
+    hue, sat, light = mewar.DYES[KIND]; name = '%s_gait.png' % KIND; im = Image.open(os.path.join(SPR, 'lodihorse_gait.png')); pal = im.mode == 'P'; a = np.array(im.getpalette(), int).reshape(-1, 3) if pal else np.array(im.convert('RGBA')); flat = a.reshape(-1, a.shape[-1]); was = flat[:, :3].copy(); n = 0
+    for c in np.unique(was, axis=0):
+        h, s, v = colorsys.rgb_to_hsv(*(c / 255))
+        if 195 < h * 360 < 240 and s > .38: flat[(was == c).all(1), :3] = [round(min(1, x) * 255) for x in colorsys.hsv_to_rgb(hue / 360, min(1, s * sat / .73), min(1, v * light))]; n += 1
+    def put(man):
+        m, o = man['units'][KIND], man['units']['lodihorse']; files = [f for f in m['files'] if f != name]; full = len(m['frames']) // 8; per = m['anims'].get('march', [full])[0]; first, all_ = o['anims']['march'][0], len(o['frames']) // 8; assert m['dirs'] == o['dirs']
+        m['frames'] = [f for d in range(8) for f in [*m['frames'][d * full:d * full + per], *([*q[:-1], len(files)] for q in o['frames'][d * all_ + first:(d + 1) * all_])]]
+        m['files'] = [*files, name]; m['anims'].update({g: [per + o['anims'][g][0] - first, N] for g in ('march', 'run')}); m['pace'] = {k: v for k, v in o['pace'].items() if k != 'rush' or 'rush' in m['anims']}
+    gaits.manifest_(put)
+    if pal: im.putpalette(a.astype(np.uint8).flatten().tolist()); im.save(os.path.join(SPR, name), optimize=True, **({'transparency': im.info['transparency']} if 'transparency' in im.info else {}))
+    else: Image.fromarray(a.astype(np.uint8)).save(os.path.join(SPR, name), optimize=True)
+    print(KIND, n, 'colours turned', os.path.getsize(os.path.join(SPR, name)) // 1024, 'KB')
+
+
 if JOB == 'prove': prove()
+elif JOB == 'dye': dye()
 elif JOB == 'join': join()
 else: new = add(); patched(); os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.OUT = OUTDIR; X.render_dir(KIND, int(WHAT_.split(':')[1]))
 if os.path.exists(X.TMP): os.remove(X.TMP)
