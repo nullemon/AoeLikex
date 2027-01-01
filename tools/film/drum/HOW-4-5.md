@@ -1,4 +1,4 @@
-scene 4 ready (the commit that wrote this line, or later). FIRST the preparation below, in a new folder. Compare with stills/scene4.jpg, picture 406; movement: ../../../docs/trailers/drum/scene4-test.mp4, every fourth picture
+scene 4 ready (the commit that wrote this line, or later). FIRST the preparation below, in a new folder. Compare with stills/scene4.jpg, picture 406 (there the tip of the trunk is already curled: the trunk is slower now); movement: ../../../docs/trailers/drum/scene4-test.mp4, every fourth picture
 
     python scene4b.py 324 419 1920 128 <new folder>      in tools/film/drum; HERO_TMP = folder W4; film 336..407
 
@@ -12,7 +12,7 @@ File number = picture + 1000; a picture that exists is not drawn again; a sixth 
 `export PYTHONHASHSEED=0 SCENE2=<scene2/scripts> HERO_GPU=0`. Two NEW folders of their own: both keep files of the same name, and files of the older making do not fit. Work in `tools/film/drum/scene45`. Seconds on four slow cores.
 
     export HERO_TMP=W4                                              export HERO_TMP=W5
-    python ../../opening2/act.py bull               258 s           copy horse.blend and horse_0.0019.npz (scene 2)
+    python ../scene4b.py bull                       150 s           copy horse.blend and horse_0.0019.npz (scene 2)
     python commander2.py                            590 s           python horse5.py                                        29 s
     python commander2.py finish                      10 s           python ride2.py                                       1005 s
     python driver2.py                               311 s           LOOKS="<below>" python ../../opening2/act6.py finish    10 s
