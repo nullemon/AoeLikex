@@ -4,7 +4,7 @@ import * as healing from './healing.js';
 import * as trade from './trade.js';
 import { IMPROVEMENTS, costNow, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
 import { edge, shoots } from './highground.js'; import { swift } from './missions/village_life.js'; import { again } from './again.js';
-import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
+import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll, heavy, leads } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
 import { ride } from './scout.js';
 import { serve } from './fortworks.js';
@@ -1519,25 +1519,34 @@ export class Game {
   }
 
   // ------------------------------------------------------------ combat
+  // Where a heavy shot at somebody comes down: where he stands; or, when the gunners have learnt to reckon (`lead`), where he will be after `secs` if he goes straight on.
+  landsAt(t, secs) {
+    const w = secs && t.path && t.anim === 'walk' ? t.path[t.pathI] : null; if (!w) return { x: t.x, y: t.y };
+    const d = Math.hypot(w.x - t.x, w.y - t.y) || 1, go = Math.min(d, this.speedOf(t) * secs); return { x: t.x + (w.x - t.x) / d * go, y: t.y + (w.y - t.y) / d * go };
+  }
   shoot(src, t, def, wait = 0, man = 0) { // wait: seconds until this arrow leaves; man: which archer of a building shoots it
     if (src.def && src.def.boat && src.def.arc < 4) src = { ...src, ...bow(src) }; // the gun stands in the bows
     const d = Math.hypot(t.x - src.x, t.y - src.y);
+    const dur = Math.max(0.12, d / (def.lob ? 6.5 : def.projectile === 'ball' ? 24 : 13)), at = !this.mission && t.kind === 'unit' && heavy(def) ? this.landsAt(t, leads(this.players[src.owner], def) ? dur : 0) : null; // at: a ball or a stone flies to a place, not after a man
     this.projectiles.push({
       sx: src.x, sy: src.y, sz: src.kind === 'building' ? 1.6 : 0.8, x: src.x, y: src.y, z: 1,
-      tx: t.x, ty: t.y, id: t.id, t: -wait, dur: Math.max(0.12, d / (def.lob ? 6.5 : def.projectile === 'ball' ? 24 : 13)), def, owner: src.owner, srcId: src.id, man,
+      tx: at ? at.x : t.x, ty: at ? at.y : t.y, id: t.id, t: -wait, dur, ...(at && { fixed: 1 }), def, owner: src.owner, srcId: src.id, man,
     });
     if (!wait) this.events.push({ type: 'shoot', by: src.id, sound: def.sound, x: src.x, y: src.y, many: src.kind === 'building' });
   }
   updateProjectiles(dt) {
     for (const p of this.projectiles) {
-      const t = this.byId.get(p.id);
-      if (t && !t.dead) { p.tx = t.x; p.ty = t.y; }
+      let t = this.byId.get(p.id);
+      if (t && !t.dead && !p.fixed) { p.tx = t.x; p.ty = t.y; }
       p.t += dt;
       const k = Math.max(0, Math.min(1, p.t / p.dur));
       p.x = p.sx + (p.tx - p.sx) * k; p.y = p.sy + (p.ty - p.sy) * k;
       p.z = p.sz * (1 - k) + 0.5 * k + Math.sin(k * Math.PI) * Math.min(1.6, p.dur * 2.2);
       if (k < 1) continue;
       p.done = true; const src = this.byId.get(p.srcId);
+      if (p.fixed) { // whoever stands where it comes down is struck, he or another; those close by half as hard; and often nobody
+        let near = 0.45; const was = t; t = null; this.forUnitsNear(p.tx, p.ty, 2, (v) => { if (v.dead || !this.foe(v.owner, p.owner)) return; const off = Math.hypot(v.x - p.tx, v.y - p.ty) - v.def.radius - (v === was ? 0.1 : 0); if (off < near) { near = off; t = v; } });
+      }
       if (t && !t.dead) this.damage(p.def, p.owner, src, t);
       if (p.def.splash) this.forUnitsNear(p.tx, p.ty, p.def.splash + 1, (v) => { // a cannon ball ploughs on through whoever stands close
         if (v !== t && !v.dead && this.foe(v.owner, p.owner) && Math.hypot(v.x - p.tx, v.y - p.ty) <= p.def.splash * Game.wide) this.damage(p.def, p.owner, src, v, 0.5);

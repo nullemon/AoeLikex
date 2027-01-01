@@ -3,13 +3,14 @@
 // Left the shelf, one row of tiles for each age; right the living picture (js/almanacstage.js) and what is to be known. The stone of the page is that of the age one looks at.
 import { UNITS, BUILDINGS, AGES, RES } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
+import { STUDIES } from './vidya.js';
 import { almanac, book, kingdoms } from './almanac.js';
 import { Stage } from './almanacstage.js';
 import { portrait } from './flags.js';
 import { stamped, pic } from './fresh.js';
 
 const $ = (id) => document.getElementById(id), esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), LEAFS = [['soldiers', 'Soldiers'], ['buildings', 'Buildings'], ['studies', 'Studies']];
-const YEARS = { 1: 'about 600 to 320 BCE', 2: '320 BCE to 550 CE', 3: '550 to 1200', 4: '1200 to 1707' }, sign = (k) => pic(`assets/ui/i_${(IMPROVEMENTS[k] || {}).pic || k}.png`);
+const YEARS = { 1: 'about 600 to 320 BCE', 2: '320 BCE to 550 CE', 3: '550 to 1200', 4: '1200 to 1707' }, sign = (k) => pic(`assets/ui/i_${(IMPROVEMENTS[k] || STUDIES[k] || {}).pic || k}.png`);
 
 export function allPage(app) {
   const at = document.createElement('section'); at.id = 'menu-all'; at.className = 'sheet'; at.hidden = true; at.setAttribute('aria-label', 'All buildings, soldiers and studies');

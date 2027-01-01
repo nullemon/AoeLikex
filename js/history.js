@@ -82,6 +82,7 @@ export const HISTORY = {
     ghati: 'A copper bowl with a small hole sank in about 24 minutes, and so measured the time.',
     geometry: 'Aryabhata, who was 23 years old in 499 CE, wrote about geometry, numbers and the shadow of an upright rod.',
     calendar: 'Between 1724 and 1735 Maharaja Sawai Jai Singh II built great stone instruments to follow the sun and the stars.',
+    lead: 'Aryabhata taught the rule of three: from three known numbers it finds the fourth.',
     siege: 'At Ranthambore in 1301 the army of Delhi shot stones with great engines called maghrabis.',
     fort: 'The Arthashastra asks for three ditches filled with water round a fort.',
     slits: 'Megasthenes wrote that the wooden wall of Pataliputra had openings for archers.',

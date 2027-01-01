@@ -5,7 +5,7 @@
 //   BASE=<folder of the game before the Vidyapitha> node tools/tests/vidya.mjs same <seed> [seconds]   a match in which nobody builds it goes exactly as it did before
 import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { freeze, thaw } from '../../js/save.js'; import { UNITS, BUILDINGS, BUILD_MENU, reachOf, hpOf } from '../../js/data.js';
 import { learn, force, health, range, IMPROVEMENTS } from '../../js/improve.js'; import { feeOf } from '../../js/market.js';
-import { STUDIES, ROWS, MOST, begin, drop, stateOf, running, timeOf, sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending } from '../../js/vidya.js';
+import { STUDIES, ROWS, MOST, begin, drop, stateOf, running, timeOf, sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, heavy, leads } from '../../js/vidya.js';
 
 let bad = 0; const ok = (what, yes, more = '') => { console.log((yes ? 'ok   ' : 'BAD  ') + what + (yes || !more ? '' : '  ' + more)); if (!yes) bad++; }, end = () => { console.log(bad ? bad + ' BAD' : 'all well'); process.exit(bad ? 1 : 0); };
 const [part = 'rules', ...args] = process.argv.slice(2), near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -19,6 +19,7 @@ function measure(p) {
   for (const k of TRAINED) { const d = UNITS[k]; Object.assign(m, { [`reach ${k}`]: range(p, d), [`sight ${k}`]: sight(p, d), [`far sight ${k}`]: sight(p, d, true), [`armour ${k}`]: plate(p, d), [`force ${k}`]: force(p, d), [`breach ${k}`]: breach(p, d), [`health ${k}`]: health(p, d), [`speed ${k}`]: stride(p, d), [`reload ${k}`]: reload(p, d) }); }
   for (const k in BUILDINGS) { const d = BUILDINGS[k]; Object.assign(m, { [`strength ${k}`]: sturdy(p, d), [`shoots ${k}`]: slits(p, k), [`sees ${k}`]: sight(p, d, true) }); }
   Object.assign(m, { drill: drill(p), raise: raise(p), reap: reap(p), fee: feeOf(p), 'mending at home': mending(p, true), 'mending away': mending(p, false) });
+  for (const k of TRAINED) if (heavy(UNITS[k])) m[`ahead ${k}`] = leads(p, UNITS[k]) ? 2 : 1;
   for (const k in STUDIES) m[`time ${k}`] = timeOf(p, k);
   return m;
 }
@@ -43,6 +44,7 @@ const SAYS = {
   ghati: Object.fromEntries(Object.keys(STUDIES).filter((k) => k !== 'ghati').map((k) => [`time ${k}`, 0.85])),
   geometry: { raise: 1.25 },
   calendar: { reap: 1.15 },
+  lead: each('ahead', of(heavy), 2),
   siege: each('breach', of((d) => d.cls === 'gun' && d.projectile), 1.15),
   fort: each('strength', Object.keys(BUILDINGS).filter((k) => BUILDINGS[k].line || BUILDINGS[k].door || ['tower', 'fort'].includes(k)), 1.2),
   slits: each('shoots', ['tower', 'town', 'fort'], [1]),

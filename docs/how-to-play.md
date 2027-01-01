@@ -47,6 +47,8 @@ The buttons are in the panel at the bottom when soldiers are chosen. When only v
 | Stop | X | They stop, and forget guard and patrol. |
 | Go inside | | Into the nearest hall or tower (open matches). |
 
+**Cannon and stone throwers** (open matches): the ball or the stone comes down where the enemy stood when it was let off. Whoever keeps moving is often missed, above all by the slow stones. Arrows and bullets do not miss. *Rule of Three*, studied in the Vidyapitha, lets the gunners aim ahead.
+
 ### Formations
 Choose two or more soldiers and press one of the six buttons. They form at once where they stand, keep the formation on the march, turn as one body towards the way they go, and all walk at the pace of the slowest. The men remember it until told otherwise; it is saved with the game.
 

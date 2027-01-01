@@ -439,7 +439,7 @@ export class UI {
       else if (st.state === 'age') line = `<em class="lock">${needs(AGES[s.age].name)}</em>`;
       else if (st.state === 'full') line = `<em class="lock">${MOST} at once is the most</em>`;
       else if (st.state === 'needs') line = `<em class="lock">Needs ${esc(STUDIES[s.needs].name)}</em>`;
-      return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
+      return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${kept(`assets/ui/i_${STUDIES[k].pic || k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
     };
     this.setHtml(box.lastChild, ROWS.map((r) => `<div class="col"><div class="sub"><b>${esc(r.name)}</b> <span>${esc(r.says)}</span></div>${Object.keys(STUDIES).filter((k) => STUDIES[k].row === r.key).map(one).join('')}</div>`).join(''), vals);
   }

@@ -38,6 +38,7 @@ export const STUDIES = {
   geometry: { name: 'Builders’ Geometry', row: 'stars', age: 2, cost: { food: 100, stone: 50 }, time: 60, short: 'Building 25% faster', does: 'Villagers build 25% faster', desc: 'Cord, peg and numbers: a right angle at the first try.' },
   calendar: { name: 'Season Calendar', row: 'stars', age: 2, cost: { food: 100, wood: 75 }, time: 45, short: 'Fields 15% faster', does: 'Fields are harvested 15% faster', desc: 'Sun and stars tell when the rains come and when to sow.' },
   siege: { name: 'Siege Reckoning', row: 'stars', age: 3, cost: { wood: 200, iron: 150 }, time: 90, short: 'Siege hits +15%', does: 'Stone throwers and cannon hit buildings 15% harder', desc: 'How far, how high, how heavy: worked out before the shot.' },
+  lead: { name: 'Rule of Three', pic: 'pursue', row: 'stars', age: 3, cost: { wood: 150, iron: 100 }, time: 75, short: 'Heavy shots aim ahead', does: 'Stone throwers and cannon aim at where a marching enemy will be', desc: 'So many steps in one breath, so many in three: worked out before the shot.' },
 
   fort: { name: 'Fortification', row: 'craft', age: 3, cost: { wood: 150, stone: 200 }, time: 75, short: 'Walls 20% stronger', does: 'Walls, gates, towers and forts are 20% stronger', desc: 'Deep footings, sloped faces, and no wood where fire can reach it.' },
   slits: { name: 'Arrow Slits', row: 'craft', age: 4, needs: 'fort', cost: { stone: 250, iron: 150 }, time: 90, short: 'Towers +1 tile', does: 'Towers, forts and the Royal Hall shoot 1 tile farther', desc: 'Narrow openings high in the wall, wide inside.' },
@@ -59,6 +60,8 @@ export const sight = (p, d, far = false) => d.los + reach(p, d) + (far && d.cls 
 export const plate = (p, d) => (d.cls === 'inf' && knows(p, 'ranks')) || (d.cls === 'cav' && knows(p, 'mail')) ? 1 : 0; // armour
 export const powderForce = (p, d) => (powder(d) && knows(p, 'founding') ? 1.1 : 1);
 export const breach = (p, d) => (d.cls === 'gun' && d.projectile && knows(p, 'siege') ? 1.15 : 1); // against buildings
+export const heavy = (d) => d.projectile === 'ball' && !!(d.splash || d.lob); // cannon balls and thrown stones: in an open match they come down where the enemy stood (shoot in js/game.js); arrows and bullets are sure
+export const leads = (p, d) => heavy(d) && knows(p, 'lead');
 export const vigour = (p, d) => (d.cls === 'villager' && knows(p, 'physician') ? (d.hp + 10) / d.hp : (d.cls === 'cav' || d.cls === 'chariot') && knows(p, 'horsecare') ? 1.1 : 1); // health
 export const stride = (p, d) => (d.cls === 'elephant' && knows(p, 'elephantcare') ? 1.1 : walks(d) && knows(p, 'roads') ? 1.12 : 1);
 export const reload = (p, d) => (d.projectile === 'ball' && d.cls === 'archer' && !d.camel && knows(p, 'volley') ? 0.85 : 1); // of the pause between two shots
@@ -114,11 +117,11 @@ export function studied(game, b, dt) {
 
 // ---- the rival: what it would begin next with what it can spare, or null. It runs only `most` at a time, so that soldiers can still be paid.
 // It takes first what pays early: the fields, the bows and the ranks of the army it has, then building and roads; what only helps to see or to trade comes last.
-const FIRST = ['calendar', 'reach1', 'ranks', 'horsecare', 'geometry', 'roads', 'muster', 'reach2', 'ghati', 'fort', 'elephantcare', 'surgeons', 'herbs', 'slits', 'siege', 'mail', 'founding', 'volley', 'physician', 'measures', 'scouts', 'drums'];
+const FIRST = ['calendar', 'reach1', 'ranks', 'horsecare', 'geometry', 'roads', 'muster', 'reach2', 'ghati', 'fort', 'elephantcare', 'surgeons', 'herbs', 'slits', 'lead', 'siege', 'mail', 'founding', 'volley', 'physician', 'measures', 'scouts', 'drums'];
 // Each study is worth beginning when the army or the town has what it is for: [what is counted, how many at least].
 const FOR = {
   reach1: ['arrow', 4], reach2: ['arrow', 6], ranks: ['inf', 6], volley: ['matchlockman', 3], physician: ['villager', 12], surgeons: ['army', 10], herbs: ['army', 14], horsecare: ['cav', 4], elephantcare: ['elephant', 2],
-  drums: ['tower', 1], scouts: ['cav', 5], measures: ['market', 1], muster: ['army', 8], roads: ['villager', 12], ghati: ['villager', 0], geometry: ['villager', 12], calendar: ['farm', 3], siege: ['gun', 2], fort: ['wall', 8], slits: ['tower', 2], mail: ['cav', 5], founding: ['powder', 3],
+  drums: ['tower', 1], scouts: ['cav', 5], measures: ['market', 1], muster: ['army', 8], roads: ['villager', 12], ghati: ['villager', 0], geometry: ['villager', 12], calendar: ['farm', 3], siege: ['gun', 2], lead: ['gun', 2], fort: ['wall', 8], slits: ['tower', 2], mail: ['cav', 5], founding: ['powder', 3],
 };
 // It never lays out more for learning than a twelfth of all it has gathered: soldiers come first. What pays (the first eight) is saved for.
 export function wishStudy(game, blds, units, spare, most) {
