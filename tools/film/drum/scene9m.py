@@ -59,6 +59,19 @@ def grit(hits,sun,cfg,spark=False):
     return HITS([(TP,sw('E1',TP,.63),22),(TH,sw('rider9',TH,.52),34)] if spark else [(TP,sw('E1',TP,.63),500),(TH,sw('rider9',TH,.52),900),(37.25,mid('A2',37.25),500),(37.45,mid('A3',37.45),300)],sun,cfg,spark)
 S.Grit=grit
 import dress9; dress9.put_on(S)      # wall, ground and trees: one place with scene 8
+_build=S.build
+def build(strands=1.):
+    """as scene 9, but lighter: the men far behind without the fine cut of cloth and skin (3 GB less); before each picture the memory of the last one is handed back"""
+    up=_build(strands); bpy.ops.outliner.orphans_purge(do_recursive=True)
+    for c in S.COL:
+        for o in c.objects:
+            for m in o.modifiers:
+                if m.type=='SUBSURF': m.render_levels=0
+    def up_(t,blur):
+        if sys.platform.startswith('linux'): import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)
+        return up(t,blur)
+    return up_
+S.build=build
 def report():
     """feet, hands, blades, distances: numbers before pictures"""
     L=men_(); T=np.arange(848,972)/24
@@ -90,4 +103,10 @@ if __name__=='__main__':
         import cast
         for n in sys.argv[2:] or list(men_()):
             if not os.path.exists(common.TMP+f'act_{n}.npz'): cast.cast(n,people.MEN[n],men_()[n].motion,T0-1/24,T1+1/24,near=n in ('rider9','A1','E1','E5'))
-    else: import shoot; shoot.film(9)
+    else:
+        import subprocess; A=sys.argv[1:]; st=int(A[5]) if len(A)>5 else 1; todo=[i for i in range(int(A[0]),int(A[1])+1,st) if not os.path.exists(os.path.join(A[4],'%04d.png'%(i+1000)))]; n=int(os.environ.get('PORTION',16))
+        if len(todo)<=n: import shoot; shoot.film(9)
+        else:      # the renderer's memory grows a little with every picture: a fresh process after every 16
+            for k in range(0,len(todo),n):
+                r=subprocess.run([sys.executable,os.path.abspath(__file__),str(todo[k]),str(todo[min(k+n,len(todo))-1]),*A[2:5],str(st)])
+                if r.returncode: raise SystemExit('stopped near picture %d, code %d (the same command goes on from here)'%(todo[k],r.returncode))
