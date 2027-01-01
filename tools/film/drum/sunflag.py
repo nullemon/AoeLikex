@@ -87,11 +87,14 @@ def paint():
     for q in (p,p[:-4]+'_a.png'): im=Image.open(q); Image.merge(im.mode,[c.resize((1890,1190),Image.LANCZOS) for c in im.split()]).save(q,optimize=True)      # each channel alone: the fourth is no mask
 class Show:
     """the flag in Blender. place(t): 4x4 from the pole's frame into the scene. foot: how far the pole goes down (in the flag's measure); pole: thickness below and above"""
-    def __init__(s,air,place,foot,pole,veil=True):
+    def __init__(s,air,place,foot,pole,tone=(.47,.34,.34),through=.5,gain=1.,veil=True):
         import bpy; F=film(); OC=F.OC; s.F=F; s.k=3; s.place=place; old=set(bpy.data.materials); a,b=(NU-1)*3+1,(NV-1)*3+1; z=load(); uv=OC.finer(np.c_[z['uv'],0*z['uv'][:,:1]].astype(float),NU,NV,3).reshape(-1,3); met=OC.finer(z['rest'].astype(float),NU,NV,3).reshape(-1,3)[:,[0,2,1]]
         M=F.flag_mat(os.path.join(_h,'sunflag.png')); g=dict(at=np.c_[uv[:,0],1-uv[:,1],0*uv[:,0]],metre=met); s.cloth=F.flat_mesh('sunflag',np.zeros((a*b,3)),OC.grid_faces(a,b),M,g)
         # under this low sun the colours are taken down, so that the sun on it stays gold and the linen warm red
-        T=M.node_tree; im=next(n for n in T.nodes if n.type=='TEX_IMAGE' and n.image.name.startswith('sunflag.png')); to=[l.to_socket for l in im.outputs[0].links]; mx=T.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; mx.inputs[7].default_value=(.47,.34,.34,1); T.links.new(im.outputs[0],mx.inputs[6]); [T.links.new(mx.outputs[2],q) for q in to]
+        T=M.node_tree; im=next(n for n in T.nodes if n.type=='TEX_IMAGE' and n.image.name.startswith('sunflag.png')); to=[l.to_socket for l in im.outputs[0].links]; mx=T.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; mx.inputs[7].default_value=(*tone,1); T.links.new(im.outputs[0],mx.inputs[6]); [T.links.new(mx.outputs[2],q) for q in to]
+        for n in T.nodes:
+            if n.type=='MIX_SHADER' and not n.inputs[0].is_linked: n.inputs[0].default_value=through
+            if n.type=='MAP_RANGE' and abs(n.inputs[3].default_value-1.35)<1e-3: n.inputs[3].default_value*=gain; n.inputs[4].default_value*=gain      # how much light comes through the cloth
         # the sleeve goes round the pole, drawn together at the ties
         n,k=150,24; zz=np.linspace(-.095,-.12-HIGH*.988-.025,n); w=np.arange(k+1)*2*np.pi/k; ties=np.linspace(-.13,-.11-HIGH*.988,6); near=np.exp(-((zz[:,None]-ties)/.045)**2).max(1); r=(.0385-.005*near)[:,None]+.0022*np.sin(w*5+zz[:,None]*11)*(1-near)[:,None]+.0015*np.sin(zz[:,None]*47+w*2); V=np.stack([r*np.cos(w),r*np.sin(w),np.broadcast_to(zz[:,None],r.shape)],-1).reshape(-1,3); v_=np.broadcast_to(((-.12-zz)/HIGH)[:,None],r.shape).ravel(); u_=np.broadcast_to(.006+.018*np.abs(np.sin(w)),r.shape).ravel(); sl=F.flat_mesh('sleeve',V,OC.grid_faces(n,k+1),M,dict(at=np.c_[u_,1-np.clip(v_,0,1),0*u_],metre=np.c_[np.broadcast_to(w*.034,r.shape).ravel(),V[:,2],0*u_]))
         # pole and knob as in the intro

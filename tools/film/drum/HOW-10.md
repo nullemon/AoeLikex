@@ -1,7 +1,7 @@
-# ready: scene 10 (to picture 1031), second making: `scene10b.py`
+# in work (clip being looked at): scene 10 (to picture 1031), second making: `scene10b.py`
 
 Kept from `scene10.py` (not changed, it is the library): the rider, his pose, the climb, the man with the shield, the near broken stones, the camera.
-New, all from scene 11: the flag (deep red, two long tails, double gold border; its state at 1031 fits the first picture 1032 of scene 11), the long wall of single rough stones with worn pointed teeth and round towers, mountains, mist without a line, leafy trees, the army in white, red and saffron walking on. The great fort is not in it: this camera looks out over the plain, and the fort of scene 11 stands behind it.
+New: the flag of the game's intro (below); from scene 11 the long wall of single rough stones with worn pointed teeth and round towers, mountains, mist without a line, leafy trees, the army in white, red and saffron walking on. The great fort is not in it: this camera looks out over the plain, and the fort of scene 11 stands behind it.
 
     export HERO_TMP=<work folder> PYTHONHASHSEED=0       (HERO_GPU=0: processor only; SCENE2 as in HOW-3-11.md)
     python scene10.py cast                               once, about 5 minutes here
@@ -10,12 +10,24 @@ New, all from scene 11: the flag (deep red, two long tails, double gold border; 
     python scene10b.py 996 1031 1920 72 <out>            first, last, width, samples, folder, step
 
 File number = picture + 1000; what exists is not drawn again. `PART=x0,x1,y0,y1` (0 to 1, y from below) draws only that part.
-Still: `docs/trailers/drum/stills/scene10b.jpg` (1031; flag and far wall were drawn in a second pass with `PART` and laid in). Clip: `docs/trailers/drum/scene10b-test.mp4` (every 2nd picture from 995, 640 wide, 16 samples, so it is grainy).
+Still: `docs/trailers/drum/stills/scene10b-sunflag.jpg` (1031, accepted). Clip across the cut: `docs/trailers/drum/scene10b-11-test.mp4` (every 2nd picture 996 to 1070, 640 wide, 24 samples, so it is grainy).
 
-# The flag of scene 11: draw again 1157 to 1179, only a part
+# The flag: `sunflag.py`, for scene 10b and scene 11
 
-The folded tail sank through the cloth from 1160 to 1174. It now stays before the cloth (`flag11.npz`, read by `scene11.py`); at 1156 and 1180 the cloth is exactly the old one. Seed, light and camera are the same.
+The flag of the intro (`tools/blender/opening_film.py`, its own painter, stuff, pole lacquer, knob and cords; that folder must be in the checkout). Everything it needs is baked and lies beside the scripts: nothing is calculated anew for drawing.
 
-    PART=.28125,.40625,.30,.50 python scene11.py 1157 1179 1920 <samples as before> <out>
+    sunflag.npz                      cloth and two cords, pictures 990 to 1201, ONE run for both scenes, in the frame of the pole's top
+    sunflag.png, sunflag_a.png       the painted cloth and its holes
+    python sunflag.py bake | paint | check       only if something is to be changed (about 2 minutes)
 
-At 1920 x 1080 the part is 240 x 216 and belongs at x 540 and, from above, y 540. The cloth moves only inside .31 to .38 and .34 to .43; the rest is room for the seam. Looked at beside the old film at 1160, 1164, 1168, 1172 and 1176: the gold line runs through unbroken and the tail hangs before the cloth.
+`check` counts for every picture 994 to 1200: cloth through itself 0, cord through the cloth 0, cloth nearer to the pole than its surface 0. Nearest to the man in 996 to 1031: cloth 0.41 m, cord 1.1 m; in scene 11 the flag hangs more than 4 m above him and the stones.
+The wind comes up while he sets the pole; from 1032 on the same cloth goes on. Pole with knob is as high as before; the flag begins a little lower, because the intro's knob is taller.
+In scene 11 the sun stands behind the cloth: there it has lighter colours, and a soft light from the eye's side falls on the flag alone (`flaglight` in `scene11.flag`; it does not touch land, wall or men), so that it looks the same on both sides of the cut and does not flare up when it turns to the sun.
+
+# ready: scene 11 is to be drawn again as WHOLE pictures, 1032 to 1199, no parts
+
+Shadow and light of the cloth fall on the pole and the land. Only the flag is new; seed, camera, light, name, fort and host are untouched.
+
+    python scene11.py 1032 1199 1920 <samples as before> <NEW empty folder>
+
+An earlier note here named a part (`PART`, 1157 to 1179): that is void, and `flag11.npz` is gone.

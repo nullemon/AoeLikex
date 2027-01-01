@@ -194,7 +194,9 @@ def host(air,t):
 # ---- the flag
 def flag(air,t):
     """the flag of the game's intro; its cloth goes on from scene 10 without a break (sunflag.py)"""
-    import sunflag; K=sunflag.K11; M=np.diag([-K,-K,K,1.]); up=HIGH+.42-.45*K; M[:3,3]=[POLE[0],POLE[1],TOPZ+up]; s=sunflag.Show(air,lambda t: M,(up+.3)/K,(.036/K,.026/K)); s.put(t)
+    import sunflag; K=sunflag.K11; M=np.diag([-K,-K,K,1.]); up=HIGH+.42-.45*K; M[:3,3]=[POLE[0],POLE[1],TOPZ+up]; s=sunflag.Show(air,lambda t: M,(up+.3)/K,(.036/K,.026/K),(.80,.58,.56),.60); s.put(t)
+    # the sun stands behind the cloth here: a soft light of the open sky from the eye's side, on the flag alone, so that it looks the same as in scene 10
+    fill=bpy.data.collections.new('flaglight'); [fill.objects.link(o) for o in [s.cloth]+s.cords+s.stiff]; l=common.light('SUN',float(os.environ.get('FILL',3.4)),(1,.86,.70),(-20,60,38),(0,0,0),math.radians(50)); l.light_linking.receiver_collection=fill; l.visible_glossy=False
     # his footing: stones wedged round the pole
     r=np.random.default_rng(3); C=np.array([(POLE[0]+.34*math.cos(q_),POLE[1]+.30*math.sin(q_),TOPZ+.10) for q_ in (.4,1.6,2.9,4.1,5.4)]); 
     return C
