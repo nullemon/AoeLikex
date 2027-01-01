@@ -150,7 +150,7 @@ class Fighter(soldier.Soldier):
     """shield, turn, hand, way: keys as in Soldier, but seen from the CHEST (x to his left, -y before him, z above the ground when he stands upright), so they go with every turn and bend of the recorded trunk; free: how much of the recorded arm is added (shield arm, weapon arm). sword: 'rec' = the sword hand is the recorded hand. touch(t,P) may correct the sword."""
     def __init__(s,name,parts,way,face,look,shield=[(0,.16,-.34,1.18)],turn=[(0,.15,-1,.05)],hand=[(0,-.36,-.10,1.16)],wood=[(0,-.05,-.26,1)],free=(.35,.35),drop=None,fall=(1.,0.),throw=(0.,0.),sword=False,t0=35.1,t1=40.7,face_=None,gaze=.8,shield_lag=.10,tilt=[(0,0)],lower=[(0,0)],palm=(.87,-.50,0),elbow=(-.60,.80,-.40),late=(0.,.05,.11),soft=.34,tip=[(0,0,0)]):
         v=mh.shape(**people.MEN[name]['shape']); L=body.landmarks(v); s.name=name; r=s.rig=move.Rig(v); r.eye=(L['leye']+L['reye'])/2; s.ft=Foot(r); s.stand=r.H[r.i['upperleg01.L']][2]; s.sc=Score(parts,way,face,s.ft.leg,t0,t1,soft,late); s.sc.lock(r,s.ft); s.walk=Way(s); s.t0=t0; s.sh,s.tn,s.ha,s.wa,s.ti,s.lo,s.tp=(Keys(k) for k in (shield,turn,hand,wood,tilt,lower,tip)); s.look=look; s.drop=drop; s.fall=np.array([*fall,0.])/np.hypot(*fall); s.throw=np.array([*throw,0.]); s.sword=sword; s.palm=palm; s.elb=elbow; s.lag=shield_lag; s.mimic=face_ or (lambda t:{}); s.miss=[]; s.k=r.eye[2]/1.66; s.fr=free; s.gaze=gaze; s._w=s._f=None; s.kick=[]; s._c={}; s.mend=None; s._as=None; s.open=1.
-        m=lambda b: np.array([r.sub[r.i[b],j] for j in range(len(r.names))]); s.mR,s.mL=m('upperarm01.R'),m('upperarm01.L'); s.fing=np.array([n.startswith(('finger','metacarpal')) for n in r.names]); s.mean=s.sc.c['wr'].mean(0); s.al=sum(np.linalg.norm(r.H[r.i[b]]-r.H[r.i[a]]) for a,b in (('upperarm01.L','lowerarm01.L'),('lowerarm01.L','wrist.L')))
+        m=lambda b: np.array([r.sub[r.i[b],j] for j in range(len(r.names))]); s.mR,s.mL=m('upperarm01.R'),m('upperarm01.L'); s.fing=np.array([n.startswith(('finger','metacarpal')) for n in r.names]); s.mean=s.sc.c['wr'].mean(0); s.stands=smooth(s.sc.down.astype(float),9,axis=0); s.al=sum(np.linalg.norm(r.H[r.i[b]]-r.H[r.i[a]]) for a,b in (('upperarm01.L','lowerarm01.L'),('lowerarm01.L','wrist.L')))
         w=np.zeros(len(s.sc.T))      # where the take is true sword play the blade is the recorded one, elsewhere it follows the keys 'wood'
         for j,q in enumerate(parts): k=ease((s.sc.T-q[0]-late[2])/(q[5] if len(q)>5 else soft)) if j else 1.; w=w*(1-k)+k*(q[1].startswith('02_'))
         s.true=w
@@ -163,11 +163,13 @@ class Fighter(soldier.Soldier):
         for b,q,g in (('spine05',mx('Hips','Spine',.35),.2),('spine04',mx('Hips','Spine',.7),.45),('spine03',Q['Spine'],.7),('spine02',mx('Spine','Spine1',.5),.9),('spine01',Q['Spine1'],1.)): P.set(b,qmul(np.array(Quaternion(Vector(side),math.radians(ti*g))),q))
         s1=qmul(TT,Q['Spine1']); P.set('neck01',slerp(s1[None],Q['Neck1'][None],np.array([[.3]]))[0]); P.set('neck02',slerp(s1[None],Q['Neck1'][None],np.array([[.7]]))[0]); P.set('neck03',Q['Neck1']); P.set('head',Q['Head'])
         for i,S in enumerate('LR'):
-            a=s.val(s.sc.foot,t)[i]; fy=float(s.val('fy',t)[i]); pi=float(s.val('pitch',t)[i]); hp=np.array(P.head('upperleg01.'+S)); kn=rot2z(np.array(yaw),s.val('knee',t)[i])+np.r_[h[:2],0]-np.r_[0,0,0]; m=(hp+a)/2; kn[2]=m[2]; fo=np.r_[rot2(fy+(.10 if S=='L' else -.10),[0,-1.]),0]; bend=kn-m; bend=bend-(a-hp)*((a-hp)@bend)/((a-hp)@(a-hp)); k=.95*fo+.55*bend/max(.05,np.linalg.norm(bend))*min(1,np.linalg.norm(bend)/.10); k=k if k@fo>.35 else k+fo; limb=lambda: P.limb('upperleg01.'+S,'lowerleg01.'+S,'foot.'+S,tuple(a),tuple(hp+k*8)); limb(); wring(P,S,k/np.linalg.norm(k),fo,limb); P.set('foot.'+S,move.rz(fy)@move.rx(pi))
+            a=s.val(s.sc.foot,t)[i]; fy=float(s.val('fy',t)[i]); pi=float(s.val('pitch',t)[i]); hp=np.array(P.head('upperleg01.'+S)); kn=rot2z(np.array(yaw),s.val('knee',t)[i])+np.r_[h[:2],0]-np.r_[0,0,0]; m=(hp+a)/2; kn[2]=m[2]; fo=np.r_[rot2(fy+(.10 if S=='L' else -.10),[0,-1.]),0]; bend=kn-m; bend=bend-(a-hp)*((a-hp)@bend)/((a-hp)@(a-hp)); ax=(a-hp)/np.linalg.norm(a-hp); dw=float(s.val(s.stands,t)[i]); fp=fo-ax*(fo@ax); be=bend/max(.05,np.linalg.norm(bend))*min(1,np.linalg.norm(bend)/.10); k=fp*(.95*dw+.12*(1-dw))+be*(.55*dw+1.*(1-dw)); limb=lambda: P.limb('upperleg01.'+S,'lowerleg01.'+S,'foot.'+S,tuple(a),tuple(hp+k*8)); limb(); wring(P,S,k/np.linalg.norm(k),fo,limb); P.set('foot.'+S,move.rz(fy)@move.rx(pi))
             dn=bool(s.sc.down[s.x(t)[0],i])
             if pi>0:
                 for j in range(1,6): P.set(f'toe{j}-1.{S}',move.rz(fy)@move.rx(pi*(.10 if dn else .7)))
-        a=np.asarray(s.look(t),float); b=np.asarray(s.look(t-.12),float); move.look(P,.35*a+.65*b,s.gaze); return P,yaw,s1
+        a=np.asarray(s.look(t),float); b=np.asarray(s.look(t-.12),float); aim=.35*a+.65*b; f=turned(s1,[0,-1.,0]); e=aim-np.array(P.at('head',s.rig.eye)); back=abs(math.degrees(math.atan2(f[0]*e[1]-f[1]*e[0],f[0]*e[0]+f[1]*e[1]))); g=s.gaze*float(ease((128-back)/55))      # nobody looks at what is behind him: there the recorded head rules
+        if g>.01: move.look(P,aim,g)
+        return P,yaw,s1
     def chest(s,P,yaw,t):
         """the frame the arms live in: turns with the breast, leans half with it"""
         f=turned(s._s1,[0,-1.,0]); cy=s._cy=math.atan2(f[0],-f[1]); j=s.rig.i['spine01']; c0=s.rig.H[s.rig.i['clavicle.L']]*[0,1,1]; c=np.array(P.at('spine01',c0)); le=slerp(qz(cy)[None],np.asarray(s._s1)[None],np.array([[.45]]))[0]; return c,le,c0
@@ -282,11 +284,20 @@ class Baked:
     def shield_at(s,t): return s._mat(s.S,t)
     def spear(s,t): return s._mat(s.W,t)
     def arms(s,t): return s.motion(t),0.,s.shield_at(t),s.spear(t)
+def calm(s,L,wide=2.3):
+    """necks over time: a head needs half a second to turn round, never one picture"""
+    Q=np.array([x[1] for x in L])
+    for b in ('neck01','neck02','neck03','head'):
+        j=s.rig.i[b]; q=Q[:,j].copy()
+        for i in range(1,len(q)):
+            if q[i]@q[i-1]<0: q[i]=-q[i]
+        Q[:,j]=unit(smooth(q,wide,axis=0))
+    return [(x[0],q) for x,q in zip(L,Q)]
 def bake(file,men,a,b):
     """our own men's key frames (24 a second; shield and weapon 96) into one file"""
     n=round((b-a)*24); O=dict(t0=a)
     for k,s in men.items():
-        L=[s.motion(a+i/24).local() for i in range(n+1)]; SW=[(s.shield_at(t),s.spear(t)) for t in (a+i/96 for i in range(4*n+1))]; O.update({k+'_root':np.array([x[0] for x in L],'f'),k+'_q':np.round(np.array([x[1] for x in L])*32000).astype('i2'),k+'_shield':np.array([x[0][:3] for x in SW],'f'),k+'_wood':np.array([x[1][:3] for x in SW],'f'),k+'_drop':-1. if s.drop is None else s.drop,k+'_sword':bool(s.sword),k+'_way':np.array([[*s.walk.path(a+i/24),s.walk.cr(a+i/24)] for i in range(n+1)],'f')})
+        L=[s.motion(a+i/24).local() for i in range(n+1)]; L=calm(s,L); SW=[(s.shield_at(t),s.spear(t)) for t in (a+i/96 for i in range(4*n+1))]; O.update({k+'_root':np.array([x[0] for x in L],'f'),k+'_q':np.round(np.array([x[1] for x in L])*32000).astype('i2'),k+'_shield':np.array([x[0][:3] for x in SW],'f'),k+'_wood':np.array([x[1][:3] for x in SW],'f'),k+'_drop':-1. if s.drop is None else s.drop,k+'_sword':bool(s.sword),k+'_way':np.array([[*s.walk.path(a+i/24),s.walk.cr(a+i/24)] for i in range(n+1)],'f')})
     np.savez_compressed(file,**O); print('written',file,os.path.getsize(file)//1024,'kB')
 def baked(file,looks):
     z=np.load(file); L={}
