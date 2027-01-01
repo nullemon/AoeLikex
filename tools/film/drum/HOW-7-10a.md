@@ -1,4 +1,4 @@
-ready
+10a ready, 7 wait
 
 # Scene 7 (0:29 to 0:30.833) and scene 10a (0:40 to 0:41.5), the drummer by day
 
