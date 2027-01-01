@@ -64,13 +64,15 @@ def draw(t,w,spp,out,seed,strands=.4,sh=.5):
     if os.environ.get('PART'): r=sc.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['PART'].split(','))
     sc.cycles.seed=seed; sc.cycles.max_bounces=6; sc.cycles.transparent_max_bounces=64; sc.cycles.sample_clamp_indirect=4; sc.cycles.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=E('EXPO',.6); sc.cycles_curves.shape='RIBBONS'; sc.render.filepath=os.path.abspath(out); common.render()
 if __name__=='__main__':
-    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(E('BLUR',24))
+    a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True); blur=int(E('BLUR',16))
+    sys.modules['scene1near']=sys.modules['__main__']; import near_count; SEEN=near_count.seen
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=max(np.linalg.norm(swing.tip(tau(t+.25/24),S)-swing.tip(tau(t-.25/24),S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.010)))) if v>.45 and blur>1 else 1
+        v=max(np.linalg.norm(swing.tip(tau(t+.25/24),S)-swing.tip(tau(t-.25/24),S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.014)))) if v>.45 and blur>1 else 1
         if blur>1 and (min(abs(t-h-.10) for h in (2.,4.))<.17 or t>4.2): n=max(n,8)
-        if blur>8 and min(abs(t-h-.05) for h in (2.,4.))<.07: n=max(n,20)      # the first moments of the sand: fast, so many
+        if blur>8 and min(abs(t-h-.05) for h in (2.,4.))<.07: n=max(n,16)      # the first moments of the sand: fast, so many
+        elif n>3 and not any(x for u in (-.4,0,.4) for x in SEEN(t+u/24).values()): n=3      # hands and sticks are out of the picture: only the camera moves
         # flying sand draws lines, not dots
         if n==1: draw(t,w,spp,o+'.part.png',i+500); os.replace(o+'.part.png',o)
         else:
