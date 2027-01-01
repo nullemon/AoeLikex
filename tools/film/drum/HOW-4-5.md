@@ -1,4 +1,4 @@
-scene 4: wait (still is shown: stills/scene4.jpg, picture 406; clip is being drawn)
+scene 4 ready (the commit that wrote this line, or later). FIRST the preparation below, in a new folder. Compare with stills/scene4.jpg, picture 406; movement: ../../../docs/trailers/drum/scene4-test.mp4, every fourth picture
 
     python scene4b.py 324 419 1920 128 <new folder>      in tools/film/drum; HERO_TMP = folder W4; film 336..407
 
