@@ -24,9 +24,9 @@ if not TALL:
     drone(.5, w, 4.8, .30); harp('0 . . 2 . . 3 . . . 5', 1.6, .26); harp('3 . 2', 7.4, .20)
     drone(w, at('s09', 1), 2.4, .30)
     s.sing([(3, 1), (4, .5), (5, 3, 'sway'), (4, .5), (3, 1), (2, 2.5, 'meend'), (_, 1)], sec(w - .3), .34, .2)      # it rises over the water
-    v = at('s03', .1); harp('0 2 3 5 3 2 3 . 0 2 3 5 7 5 3 .', v, .25, .3); harp('0 2 3 5 3 2 3 . 1 2 4 5 4 2 1 .', v + 4.8, .27, .3); harp('0 2 3 5 3 2 3 . 0 2 3 5 7 5 3 .', v + 9.6, .29, .3)
+    v = at('s03', .1); harp('0 2 3 5 3 2 3 . 0 2 3 5 7 5 3 .', v, .25, .3); harp('0 2 3 5 3 2 3 . 1 2 4 5 4 2 1 .', v + 4.8, .27, .3)
     s.beats('D..tN...G.t.N..t', sec(v + 2.4), sec(at('s06')), .30, .35)
-    s.sing([(5, 1.5, 'kan'), (4, .5), (3, 2, 'sway'), (2, 1), (3, 1), (1, 2, 'shake'), (_, 1), (2, .5), (3, .5), (5, 2, 'sway'), (4, 1, 'kan'), (3, 1), (2, 2, 'meend'), (_, 1)], sec(v + 2.4), .34, .22)
+    s.sing([(5, 1.5, 'kan'), (4, .5), (3, 2, 'sway'), (2, 1), (3, 1), (1, 2, 'shake'), (_, 1), (2, .5), (3, .5), (5, 2, 'sway'), (3, 1, 'meend')], sec(v + 2), .34, .22)
     m = at('s06', .1)                                    # noon: the tune of the game, all together
     s.sing(C.TUNE, sec(m), .42, .2); s.follow(C.TUNE, sec(m), .36); s.beats('X.tDN.tt G.tTN.TT', sec(m), sec(m + 7.2), .50); s.beats('D...N...G...N...', sec(m + 7.2), sec(at('s09')), .34)
     for k in range(6): s.put(s.tala(k % 2 == 0), sec(m + 1.2 * k), .42, .4)
@@ -39,6 +39,7 @@ if not TALL:
     d = at('s12', .2); drone(d, at('s13', 1), 3.6, .30)   # dusk: a string for every window
     for k, q in enumerate((3, 5, 2, 7, 3, 8, 5, 10, 7, 12)): s.put(s.pluck(s.hz(q), 4, .9), sec(d + .9 + k * .56), .26, (-1) ** k * .4, 1.4)
     s.sing([(5, 1, 'kan'), (4, .5), (3, 1.5, 'sway'), (2, 1), (1, 1, 'shake'), (2, 1), (0, 4, 'meend')], sec(d + 1.6), .32, .2); harp('0 . 3 . 5', at('s13', .3), .24, dur=5)
+if TALL: PART = 'music'; exec(open(os.path.join(HERE, 'score_tall.py')).read())
 LAST = END - 4.0                                          # the name stands there with this note
 call = [(SA, 1.5), (SA * 1.5, .5), (SA * 2.5, 1.), (SA * 32 / 15, .5), (SA * 2, 4.)]; q = LAST - 3.5 * .78
 for k, (f, b) in enumerate(call):
@@ -105,8 +106,7 @@ if not TALL:
     for k, v in enumerate((.6, 1.7, 2.8, 3.9)): call_('hoe_%d' % (k % 3 + 1), g('s04', v), -29, .3)
     for k, v in enumerate((.9, 1.35, 2.7, 3.2, 4.3)): hit(bell(980 if k % 2 else 1130), g('s04', v), -31, .5)
     call_('cow_1', g('s04', 2.2), -31, .5, 3500); call_('crow_1', g('s04', 3.6), -34, -.6, 3500)
-    for k in range(5): call_('new/chop_%d' % (k % 6 + 1), g('s05', 1.05 - 1.1 + 1.1 * k), -24.5, -.3); call_('new/chop_%d' % ((k + 3) % 6 + 1), g('s05', .5 + 1.1 * k), -26, .4)
-    call_('parakeet_1', g('s05', 1.8), -29, -.3); call_('langur_1', g('s05', 3.2), -34, -.5, 3500)
+    for k in range(9): v = g('s03', .4) + 1.1 * k; v < g('s04', 3.2) and call_('new/chop_%d' % (k % 6 + 1), v, -27 - max(0, k - 4), .45, 5000)
     call_('coins_1', g('s06', 1.9), -29, .1); call_('coins_2', g('s06', 4.4), -30, -.3); call_('parakeet_2', g('s06', 3.4), -30, .4); [hit(bell(1240), g('s06', v), -32, -.5) for v in (2.6, 2.95, 5.4)]; call_('creak_2', g('s06', 3.7), -32, -.5)
     call_('elephant_rumble_1', g('s07', .5), -25, -.1); call_('elephant_rumble_2', g('s07', 4.6), -28, -.2)
     for k in range(13): call_('new/tread_%d' % (k % 5 + 1), g('s07', .25 + .5 * k), -31, -.15 + .02 * k); k < 9 and hit(oar(), g('s07', .3 + .5 * k), -33, -.15 + .02 * k)
@@ -116,7 +116,7 @@ if not TALL:
     for v, a in ((g('s11', 5.2), -33), (g('s12', 1.2), -29), (g('s12', 2.0), -31), (g('s12', 3.7), -30), (g('s13', 1.1), -29), (g('s13', 2.4), -31), (g('s13', 5.2), -33)): call_('frog_%d' % rng.integers(1, 4), v, a, rng.uniform(-.7, .7))
     call_('dove_2', g('s12', 2.9), -31, -.4); [hit(bell(1050), g('s12', v), -34, .5) for v in (4.4, 4.75, 6.2)]
     for k in range(4): hit(oar(), g('s13', .5 + 1.2 * k), -31 - 1.5 * k, .4 - .08 * k, 2400)
-else: exec(open(os.path.join(HERE, 'score_tall.py')).read())
+else: PART = 'land'; exec(open(os.path.join(HERE, 'score_tall.py')).read())
 
 # ---------------------------------------------------------------- together
 def rms(x): return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
