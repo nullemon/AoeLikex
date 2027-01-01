@@ -297,7 +297,7 @@ def smooth_stones(fn):
 def front(m, ms):
     import inspect, textwrap
     q = textwrap.dedent(inspect.getsource(real['front']))
-    for a, b in (('cell = .022', 'cell = .0135'), ('1 - np.exp(-joint / .014)) + .02 * own', '1 - np.exp(-joint / .006)) + .012 * own'), ('extra(o, lambda P: (np.stack([P[:, 1] + 30, P[:, 2], 0 * P[:, 0]], 1), pick2(P, U, V, bare)))', 'extra(o, lambda P: (np.stack([np.where(pick2(P, U, V, vou), pick2(P, U, V, s_ / .33 + 300 * (U > 0)), (P[:, 1] + 30) / .72), np.where(pick2(P, U, V, vou), .5, P[:, 2] / .40), 0 * P[:, 0]], 1), pick2(P, U, V, np.where(vou, 0., np.clip(carve[..., 0] * 1.5, 0, 1)))))')): assert q.count(a) == 1, a; q = q.replace(a, b)
+    for a, b in (('cell = .022', 'cell = .0135'), ('1 - np.exp(-joint / .014)) + .02 * own', '1 - np.exp(-joint / .006)) + .012 * own'), ('vou * (.055', '(sm(.095, .130, a) * sm(.440, .400, a)) * (.055'), ('extra(o, lambda P: (np.stack([P[:, 1] + 30, P[:, 2], 0 * P[:, 0]], 1), pick2(P, U, V, bare)))', 'extra(o, lambda P: (np.stack([np.where(pick2(P, U, V, vou), pick2(P, U, V, s_ / .33 + 300 * (U > 0)), (P[:, 1] + 30) / .72), np.where(pick2(P, U, V, vou), .5, P[:, 2] / .40), 0 * P[:, 0]], 1), pick2(P, U, V, np.where((np.abs(a - .11) < .030) | (np.abs(a - .42) < .030) | (vou & (np.abs(U) < .022)), 1., np.where(vou, 0., np.clip(carve[..., 0] * 1.5, 0, 1))))))')): assert q.count(a) == 1, a; q = q.replace(a, b)
     d = dict(vars(OG)); d['blocks'] = lambda u, v, *a, **k: (np.ones(u.shape), np.full(u.shape + (3,), .5)); d['noisy'] = lambda *a, **k: .35 * real['noisy'](*a, **k); exec(q, d); d['front'](m, ms)
 
 
