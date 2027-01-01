@@ -6,13 +6,13 @@
 
 | | length | GIF | what is seen |
 |---|---|---|---|
-| `1_elephants_charge` | 4.0 s | 4.7 MB | four war elephants go after running spearmen; no seam, one band after the other |
+| `1_elephants_charge` | 4.4 s | 3.9 MB | five war elephants walk into the line of spears, and it breaks round them; men spring aside, nobody falls |
 | `2_wall_breaks` | 5.2 s | 2.8 MB | two siege guns fire, the wall falls, the men run for the gap |
 | `3_rain_comes` | 5.6 s | 3.3 MB | clouds, rain, puddles, one house after the other lights its lamps |
 | `4_village_grows` | 6.0 s | 3.2 MB | one village through the four ages |
-| `5_tall_grass` | 4.6 s | 4.1 MB | riders; the grass lies flat behind them |
+| `5_tall_grass` | 4.4 s | 4.6 MB | a tight wedge of seventeen riders; the grass lies flat behind it |
 
-Hurried for the short picture: in 3 the weather and the lamps, in 4 the change of the houses. In the game rain takes minutes and an age takes work. In 2 to 5 the last picture melts softly into the first.
+Hurried for the short picture: in 3 the weather and the lamps, in 4 the change of the houses. In the game rain takes minutes and an age takes work. At the end the last picture melts softly into the first.
 
 **Still weak:** the GIFs have at most 255 colours and look a little rougher than WebM and MP4; take those wherever Steam allows them. In 3 the rain itself is fine lines, seen better in WebM. In 4 the new houses simply stand there, without their building site.
 

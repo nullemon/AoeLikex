@@ -11,7 +11,7 @@ ease = lambda u: u * u * (3 - 2 * u); Q = [P[k] * ease((k + 1) / (F + 1)) + P[k 
 out = os.path.normpath(f'{here}/../../../docs/steam/moving' + ('/sharp' if WIDE else '')); os.makedirs(out, exist_ok=True); name = {'m_charge': '1_elephants_charge', 'm_wall': '2_wall_breaks', 'm_rain': '3_rain_comes', 'm_ages': '4_village_grows', 'm_grass': '5_tall_grass'}[name]
 raw = b''.join(q.tobytes() for q in Q); inp = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W0}x{H}', '-r', str(fps), '-i', '-']; col = ['-vf', 'scale=out_range=tv:out_color_matrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 subprocess.run(inp + col + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '21' if WIDE else '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', f'{out}/{name}.mp4'], input=raw, check=True)
-subprocess.run(inp + col + ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '27', '-row-mt', '1', '-pix_fmt', 'yuv420p', f'{out}/{name}.webm'], input=raw, check=True)
+subprocess.run(inp + col + ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '33' if WIDE and 'clash' in t else '27', '-row-mt', '1', '-pix_fmt', 'yuv420p', f'{out}/{name}.webm'], input=raw, check=True)
 if WIDE: print({e: round(os.path.getsize(f'{out}/{name}.{e}') / 1e6, 2) for e in ('webm', 'mp4')}, len(Q), 'pictures'); sys.exit() # 1170 wide, as Steam likes them for sharp screens: no GIF
 # GIF: one palette; a point that hardly changes keeps the colour it has, so that the still parts of the picture cost nothing
 def gif(step, colours, still):
