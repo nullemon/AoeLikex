@@ -55,7 +55,7 @@ def bend(N,P,t):
     for m in charge.cast()[:12]:
         for ago,k in ((0.,1.),(.16,.85),(.34,.6)):
             c=charge.where(m,t-ago); v=(c-charge.where(m,t-ago-.05)); v/=max(np.linalg.norm(v),1e-6)
-            if not -7.4<c[1]<-.6: continue
+            if not -10.5<c[1]<-.6: continue
             d=V('SUBTRACT',P,(*c,1.05)); l=N.add('ShaderNodeVectorMath',{0:V('MULTIPLY',d,(1/.85,1/.85,1/1.25))},operation='LENGTH').outputs[1]; g=N.rng(l,0.,1.,k,0,True); side=N.add('ShaderNodeVectorMath',{0:d,1:(v[1],-v[0],0)},operation='DOT_PRODUCT').outputs[1]; cu=N.math('MULTIPLY',side,g)
             curl=N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeVectorMath',{0:d,1:(0,0,1)},operation='CROSS_PRODUCT').outputs[0],'Scale':cu},operation='SCALE').outputs[0]; drag=N.add('ShaderNodeVectorMath',{0:tuple(-.75*q for q in (*v,-.25)),'Scale':g},operation='SCALE').outputs[0]
             P=V('ADD',V('ADD',P,V('MULTIPLY',curl,(2.6,2.6,0))),drag); n+=1
@@ -74,13 +74,20 @@ def jet(p,d,ln,w,e,seed,name):
         a=d+r.normal(0,.16,3); a/=np.linalg.norm(a); c=np.asarray(p)+a*ln*r.uniform(.5,1.9)**1.; L=a*r.uniform(.015,.06); u=np.cross(a,[0,.2,1.]); u/=np.linalg.norm(u); z=np.cross(a,u); h=r.uniform(.0012,.0028); i=len(V); V+=[tuple(c-L),tuple(c+u*h),tuple(c+z*h),tuple(c-u*h),tuple(c-z*h),tuple(c+L)]; F+=[(i,i+1,i+2),(i,i+2,i+3),(i,i+3,i+4),(i,i+4,i+1),(i+5,i+2,i+1),(i+5,i+3,i+2),(i+5,i+4,i+3),(i+5,i+1,i+4)]
     K=NT(bpy.data.materials.new(name+'_sparks')); K.out(K.add('ShaderNodeEmission',{0:(1,.42,.10,1),1:26.})); me=bpy.data.meshes.new(name+'s'); me.from_pydata(V,[],F); me.materials.append(K.m); common.link(bpy.data.objects.new(name+'s',me)).visible_shadow=False
     l=bpy.data.lights.new(name,'POINT'); l.energy=e*env('GLOW',16); l.color=(1,.56,.24); l.shadow_soft_size=.16; q=common.link(bpy.data.objects.new(name,l)); q.location=tuple(np.array(p)+d*ln*.55)
+def thin(N,P,t):
+    """when they burst out, the smoke before the nearest men opens by half and stays thick behind them"""
+    k=ease((t-27.95)/.45)
+    if k<=0: return 1.
+    y=min(charge.where(m,t)[1] for m in charge.cast()[:5]); d=N.add('ShaderNodeVectorMath',{0:P,1:(0,1,0)},operation='DOT_PRODUCT').outputs[1]; return N.rng(d,y-1.1,y-.1,1+.5*k,1-.58*k,True)
+BACK=[(np.array([x,-6.2-.5*math.sin(x*2.1),1.25]),27.42+.06*((i*5)%7)) for i,x in enumerate((1.2,3.1,5.2,7.1,9.3,11.6,14.0))]      # smoke that hangs farther out, behind those who break through; it grows while the near smoke hides it
 def _smoke():
     """scene6a.smoke, but a young cloud is torn from its first picture on and never one round ball"""
     import inspect; q=inspect.getsource(A.smoke); W="'Scale':min(1.,r*1.1)},operation='SCALE').outputs[0]"
     assert W in q and "},operation='SCALE').outputs[0]; W=N.add" not in q
     q=q.replace("    n=0\n","    w2=N.add('ShaderNodeTexNoise',{'Vector':air,'Scale':7.5,'Detail':6.,'Roughness':.70}).outputs[1]; W2=N.add('ShaderNodeVectorMath',{0:w2,1:(.5,.5,.5)},operation='SUBTRACT').outputs[0]\n    n=0\n",1)
     q=q.replace("{0:P,1:N.add('ShaderNodeVectorMath',{0:W,"+W+"}","{0:N.add('ShaderNodeVectorMath',{0:P,1:N.add('ShaderNodeVectorMath',{0:W2,'Scale':.95*math.exp(-d*3.2)+.10},operation='SCALE').outputs[0]},operation='ADD').outputs[0],1:N.add('ShaderNodeVectorMath',{0:W,"+W+"}",1)
-    q=q.replace("r*(1.35 if d<.25 else 1.15)","r*(1.15+1.1*math.exp(-d*6))",1).replace("N.rng(l,.55,1.0,1,0,True),mass)","N.rng(l,.55-.40*math.exp(-d*5),1.0,1,0,True),mass*min(1.,.35+d*3.))",1); k_="P=N.add('ShaderNodeNewGeometry').outputs[0]; dens=None"; assert k_ in q; q=q.replace(k_,k_+'; P=BEND(N,P,t)',1); G=dict(A.__dict__); G['BEND']=bend; exec(q,G); return G['smoke']
+    q=q.replace("r*(1.35 if d<.25 else 1.15)","r*(1.15+1.1*math.exp(-d*6))",1).replace("N.rng(l,.55,1.0,1,0,True),mass)","N.rng(l,.55-.40*math.exp(-d*5),1.0,1,0,True),mass*min(1.,.35+d*3.))",1); k_="P=N.add('ShaderNodeNewGeometry').outputs[0]; dens=None"; assert k_ in q; q=q.replace(k_,k_+'; P=BEND(N,P,t)',1); k_="    dens=N.math('MULTIPLY',dens,N.rng(n1,.40,.60,.02,1.7,True));"; assert k_ in q; q=q.replace(k_,k_+" dens=N.math('MULTIPLY',dens,THIN(N,P0,t));",1).replace("; P=BEND(N,P,t)","; P0=P; P=BEND(N,P,t)",1); k_="location=(STEP*4.5,-3.0,1.75),scale=(STEP*15,7.4,3.5)"; assert k_ in q; q=q.replace(k_,"location=(STEP*4.5,-5.2,1.75),scale=(STEP*15,11.8,3.5)",1)
+    G=dict(A.__dict__); G['BEND']=bend; G['THIN']=thin; exec(q,G); return G['smoke']
 smoke=_smoke()
 def draw(t,w,spp,out):
     common.reset(); sc=bpy.context.scene; M=[A.load(k) for k in A.WHO]; muz=[];pans=[]
@@ -95,7 +102,8 @@ def draw(t,w,spp,out):
     loc,at,lens=camera(t); g=ease((t-27.5)/.9); first=charge.where(charge.cast()[0],t); fo=np.array([3.0,-1.7,1.5])*(1-g)+np.array([*first,1.35])*g; common.camera(tuple(loc),tuple(at),lens,fstop=env('F',4.),focus=tuple(fo)); LC=dict(haze=(.90,.60,.33),top=(.13,.29,.60),away=(.26,.36,.52),cool=.45,sky=env('SKY',.70),dist=env('DIST',105),tufts=46); LC['from']=3.2
     mats=[m for m in bpy.data.materials if not m.name.startswith(('ember','pan','muzzle','Dots')) and m.node_tree and any(n.type=='OUTPUT_MATERIAL' and n.inputs[0].links for n in m.node_tree.nodes)]; world.veil(mats,SUN,LC); world.world(SUN,LC); meadow.meadow(SUN,LC,t,*camera(27.5),trod,nearest=62.,bushes=110,front=((2.72,.62,1.62,9),),clear=open_); world.sun(SUN,env('KEY',8.),(1,.60,.29)); common.light('AREA',env('FILL',90),(.86,.88,1),(-1.5,4.2,3.6),(2.5,0,1.3),3.)
     old=[(np.array([STEP*i,-1.75,1.5]),23.0+.058*i) for i in range(9)] if t<27.2 else []      # what is left of the first volley
-    n=0 if os.environ.get('LITE') else smoke(t,old+muz,pans); sc=common.setup((w,round(w*9/16/2)*2),spp,.015); c=sc.cycles; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.11; c.max_bounces=7; c.volume_bounces=2; c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); common.render(); return n
+    n=0 if os.environ.get('LITE') else smoke(t,old+muz+BACK,pans); sc=common.setup((w,round(w*9/16/2)*2),spp,.015); c=sc.cycles; sc.render.use_motion_blur=True; c.volume_biased=env('VOLSTEP',.5)>0; c.volume_step_rate=max(.05,env('VOLSTEP',.5));      # the quicker way through the smoke (VOLSTEP=0: the slow one)
+     sc.render.motion_blur_shutter=.11; c.max_bounces=7; c.volume_bounces=2; c.transparent_max_bounces=16; c.sample_clamp_indirect=5; c.denoising_prefilter='ACCURATE'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=env('EXPO',.0); c_=sc.cycles_curves; c_.shape='RIBBONS'; c_.subdivisions=2; sc.render.filepath=os.path.abspath(out); common.render(); return n
 if __name__=='__main__':
     a,b,w,spp,d=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),min(int(sys.argv[4]),64),sys.argv[5]; st=int(sys.argv[6]) if len(sys.argv)>6 else 1; os.makedirs(d,exist_ok=True)
     for i in range(a,b+1,st):

@@ -20,3 +20,5 @@ LOCKS=c is a must: without it another scene is drawn. A picture that is already 
 To check: compare with `kit-688-small.png` here: picture 688, 320 wide, 4 samples, processor (`... 688 688 320 4 test`).
 
 `man_*`, `run9`: our own figures. The runs come from CMU recordings (see ../HOW-MOCAP.md for the credit line); no recorded file is in the kit.
+
+**Since 07:15 (laptop): quicker smoke.** scene6c.py now draws smoke with fixed steps (VOLSTEP=.5, the default). The picture is nearly the same (641: 1.3 of 255 on average). Pictures 624..639 were drawn the slow way (VOLSTEP=0), everything from 640 on the quick way: use the newest scene6c.py and do not set VOLSTEP.
