@@ -20,8 +20,8 @@ def mail():
     n = FM.Mat('mail'); x = n.node('SeparateXYZ', n.attr('rest')).node.outputs; W = .017; row = n.f('FLOOR', n.f('DIVIDE', x[2], W * .72)); a = n.f('ADD', x[1], n.f('MULTIPLY', x[0], .8)); cell = lambda v, w: n.f('SUBTRACT', n.f('FRACT', n.f('DIVIDE', v, w)), .5)
     u, v = cell(n.f('ADD', a, n.f('MULTIPLY', n.f('FLOORED_MODULO', row, 2.), W / 2)), W), cell(x[2], W * .72); d = n.f('SQRT', n.f('ADD', n.f('MULTIPLY', u, u), n.f('MULTIPLY', v, v))); ring = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', d, .36)), .06, .16, 1., 0.); f = n.noise(n.attr('rest'), 9., 5, .7); c = n.mix(n.map(f, .4, .65), '#8d8a86', '#5f4a38')
     return n.set(Base_Color=n.v('SCALE', c, n.map(ring, 0, 1, .06, .95)), Metallic=n.map(ring, 0, 1, .2, .95), Roughness=n.map(f, .3, .7, .32, .55), Normal=n.bump(n.f('MULTIPLY', ring, .004), 1., 1.))
-def quilt(name='redhem', col='#7a1a14'):
-    n = FM.Mat(name); r = n.attr('rest'); g = n.noise(r, 30., 5, .65); w = n.noise(n.v('MULTIPLY', r, (300., 300., 900.)), 1., 2); return n.set(Base_Color=n.mix(n.map(g, .3, .7), col, '#4d0f0c'), Roughness=.9, Sheen_Weight=.3, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', g, .004), n.f('MULTIPLY', w, .0008)), 1., .9))
+def quilt(name='redhem', col='#7a1a14', low='#4d0f0c'):
+    n = FM.Mat(name); r = n.attr('rest'); g = n.noise(r, 30., 5, .65); w = n.noise(n.v('MULTIPLY', r, (300., 300., 900.)), 1., 2); return n.set(Base_Color=n.mix(n.map(g, .3, .7), col, low), Roughness=.9, Sheen_Weight=.3, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', g, .004), n.f('MULTIPLY', w, .0008)), 1., .9))
 
 
 class Armour:
@@ -59,7 +59,7 @@ class Armour:
                 a = k * step; q = at(a, el)
                 if q is None or not ok(q[0]): continue
                 p, nn = q; q2 = at(a, el - 4); down = unit(q2[0] - p); s.plate(p, nn, down, wide * 1.02, .088, 'gilt' if k == 0 else 'plate')
-        d = s.V - c; az = np.degrees(np.arctan2(d[:, 1], d[:, 0])); el = np.degrees(np.arctan2(d[:, 2], np.hypot(d[:, 0], d[:, 1]))); ey = np.min([np.linalg.norm(s.V - e, axis=1) for e in s.eyes], 0); s.hpick = (abs(az) < lim(el) + 3) & (el > -36) & (el < 70) & (ey > .185) & (s.b.S['head'] + s.b.S['trunk'] > .6); s.layer(s.hpick, .007, mail(), 'mailhead')
+        d = s.V - c; az = np.degrees(np.arctan2(d[:, 1], d[:, 0])); el = np.degrees(np.arctan2(d[:, 2], np.hypot(d[:, 0], d[:, 1]))); ey = np.min([np.linalg.norm(s.V - e, axis=1) for e in s.eyes], 0); s.hpick = (abs(az) < lim(el) + 3) & (el > -36) & (el < 70) & (ey > .185) & (s.b.S['head'] + s.b.S['trunk'] > .6); s.leather = quilt('leatherhead', '#2e1c11', '#170d08'); s.layer(s.hpick, .007, s.leather, 'mailhead')
         for sd in (1, -1):      # rolled edge: from the crown round the temple, about the eye, to the cheek
             L = []
             for el_ in np.arange(68, -35, -4.): q = at(sd * (lim(el_) + 2), el_); L.append(q[0])
@@ -75,12 +75,12 @@ class Armour:
         for a in np.arange(12 if point else 7) * 2 * math.pi / (12 if point else 7): s.rivet(p + n * .25 * R + (math.cos(a) * x + math.sin(a) * y) * R * .68, n, R * .07)
     def trunk(s, end=.66):
         d = TIP - TB; L = np.linalg.norm(d); u = unit(d); fw = unit(np.cross((0, 1, 0), u)); fw = fw if fw[0] > 0 else -fw; side = V3(0, 1, 0)
-        t = .06; k = 0; pick = np.zeros(len(s.V), bool); q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] > .5) & (q > .03) & (q < end + .015) & (abs(ang) < 88), .006, s.done[0][0].data.materials[0], 'mailtrunk'); edges = {1: [], -1: []}
+        t = .005; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.16) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
         while t < end:
             r = EL.TR(t); m = 7 if t < .30 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .078 - .020 * t
             for a in (np.arange(m) - (m - 1) / 2) * 172 / m:
                 dr = fw * math.cos(math.radians(a)) + side * math.sin(math.radians(a)); h = s.ray(TB + d * t + dr * .8, -dr)
-                if h is None or np.linalg.norm(h[0] - TB - d * t) > 1.45 * r: continue
+                if h is None or np.linalg.norm(h[0] - TB - d * t) > (1.45 if t > .16 else 1.9) * r: continue
                 s.plate(h[0], h[1], u, wide, high * 1.25, 'gilt' if k % 5 == 4 else 'plate', .010, .09, rivets=t < .45)
             t += high * .82 / L; k += 1
         for sd in (1, -1):
@@ -95,7 +95,7 @@ class Armour:
         c = lambda z: V3(.62, 0, z); D = math.radians; lo = lambda a: 1.50 + .10 * (abs(a) / 100) ** 2; hi = lambda a: 2.10 + .45 * min(1, abs(a) / 70); wide = .092
         hd = s.b.S['head'] + s.b.S['trunk']
         def at(a, z):      # from inside outwards, so that jaw and trunk before the breast are not met; None where the head begins
-            d = V3(math.cos(D(a)), math.sin(D(a)), 0); q = s.ray(c(z), d); return None if q is None or hd[s.kd.query(q[0], k=6)[1]].mean() > .22 else q
+            d = V3(math.cos(D(a)), math.sin(D(a)), 0); q = s.ray(c(z), d); return None if q is None or hd[s.kd.query(q[0], k=6)[1]].mean() > .38 else q
         rows = np.arange(2.52, 1.50, -.098)
         for j, z in enumerate(rows):
             a = -104. + (j % 2) * 3.
@@ -105,7 +105,7 @@ class Armour:
                 r = np.hypot(*(q[0] - c(z))[:2]); inc = max(.35, abs(q[1] @ V3(math.cos(D(a)), math.sin(D(a)), 0)))
                 if lo(a) + .03 < z < hi(a): s.plate(q[0], q[1], V3(0, 0, -1), wide, .128, 'plate', .016, .07)
                 a += math.degrees(wide * .98 * inc / r)
-        x = s.V - c(0); a = np.degrees(np.arctan2(x[:, 1], x[:, 0])); sel = (abs(a) < 106) & (s.V[:, 2] > np.vectorize(lo)(a)) & (s.V[:, 2] < np.vectorize(hi)(a) + .04) & (hd < .22); s.layer(sel, .012, s.done[0][0].data.materials[0], 'mailbreast')
+        x = s.V - c(0); a = np.degrees(np.arctan2(x[:, 1], x[:, 0])); sel = (abs(a) < 106) & (s.V[:, 2] > np.vectorize(lo)(a)) & (s.V[:, 2] < np.vectorize(hi)(a) + .04) & (hd < .40); s.layer(sel, .012, mail(), 'mailbreast')
         P = [at(a, lo(a)) for a in np.linspace(-104, 104, 40)]; P = [p[0] for p in P if p]; s.trim(P, .026, 'hem', .014); s.trim([p + V3(0, 0, .035) for p in P], .010, 'gilt', .020)
         for i in range(0, 40, 1):      # brass drops along the hem
             a = -98 + i * 5.; q = at(a, lo(a) - .045)
