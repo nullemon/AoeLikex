@@ -81,12 +81,12 @@ def compose(path,which):
     t=lambda c: np.clip(1-np.exp(-1.55*c),0,1)**(1/2.2); from PIL import Image; Image.fromarray((t(O)*255).astype(np.uint8)).save(path[:-4]+'.png')
 def hills(O,az,e):
     """Far hills and woods, one behind the other, each dissolving in the haze towards its foot. Under the horizon the haze simply goes on: no line."""
-    haze=np.array((.80,.68,.63),np.float32)*.98; O=np.where((e<0)[...,None],haze,O); g=np.random.RandomState(5); a=az[0]
+    edge=np.where(e[:,0]>=0)[0][-1]; O=np.where((e<0)[...,None],O[edge][None],O); g=np.random.RandomState(5); a=az[0]
     for k,(top,var,col,thick) in enumerate(((1.75,.75,(.50,.53,.66),.45),(1.15,.50,(.42,.45,.52),.55),(.62,.26,(.30,.34,.33),.62))):
         x=np.zeros_like(a)
         for o in range(7): x+=np.interp(a*(.055*2**o)*(1+.3*k)+g.uniform(0,300),np.arange(-400,1000),g.normal(size=1400))*.62**o
         if k==2: x+=.35*np.abs(np.interp(a*7+50,np.arange(-800,1400),g.normal(size=2200)))          # crowns of trees
-        ridge=np.maximum(top+var*x*.55,.05)[None]; m=np.clip((ridge-e)/.05+.5,0,1); body=np.clip((e+.25)/np.maximum(ridge+.25,.2),0,1)**.9*thick; O=O*(1-(m*body)[...,None])+np.array(col,np.float32)*(m*body)[...,None]
+        ridge=np.maximum(top+var*x*.55,.05)[None]; m=np.clip((ridge-e)/.05+.5,0,1); body=np.clip((e+.9)/np.maximum(ridge+.9,.2),0,1)**1.6*thick; O=O*(1-(m*body)[...,None])+np.array(col,np.float32)*(m*body)[...,None]
     return O
 def noise2(n,beta,g):
     k=np.fft.fftfreq(n)*n; r=np.hypot(k[:,None],(np.fft.rfftfreq(n)*n)[None]); r[0,0]=1; q=np.fft.irfft2(np.fft.rfft2(g.normal(size=(n,n)))*r**(-beta/2)*(r>2),(n,n)); return (q/q.std()).astype(np.float32)
