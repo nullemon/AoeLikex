@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `1_elephants_charge` | 4.0 s | 4.7 MB | four war elephants go after running spearmen; no seam, one band after the other |
 | `2_wall_breaks` | 5.2 s | 2.8 MB | two siege guns fire, the wall falls, the men run for the gap |
-| `3_rain_comes` | 5.6 s | 4.6 MB | clouds, rain, puddles, one house after the other lights its lamps |
+| `3_rain_comes` | 5.6 s | 3.3 MB | clouds, rain, puddles, one house after the other lights its lamps |
 | `4_village_grows` | 6.0 s | 3.2 MB | one village through the four ages |
 | `5_tall_grass` | 4.6 s | 4.1 MB | riders; the grass lies flat behind them |
 

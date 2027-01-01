@@ -1,6 +1,6 @@
 // What the scenes of the Steam pictures share beyond kit.js. Runs in the page, before a scene is laid out.
 module.exports = async () => {
-  const K = window.K, { g, R, M } = K, { PICS } = await import('/js/grove.js');
+  const K = window.K, { g, R, M, W } = K, { PICS } = await import('/js/grove.js');
   // trees by name (assets/sprites/manifest.json, nodes), at places of the picture: [name, l, w]
   const wood = (n) => (R.sprites.man.nodes[n] ? n : null);
   K.trees = async (list) => {
@@ -41,4 +41,10 @@ module.exports = async () => {
   K.noPrints = () => { R.bits.track = () => {}; for (const k in R.bits) { const q = R.bits[k]; if (q && q !== R.bits && typeof q === 'object' && typeof q.mark === 'function' && typeof q.trodden === 'function') q.mark = () => {}; } }; // prints of feet would lie there when the picture begins anew
   // every look of these kinds of buildings in every age is fetched before the first picture
   K.ages = async (kinds) => { const S = R.sprites, F = new Set(); for (const k of kinds) for (let a = 1; a < 5; a++) for (const n of S.looks(k, a)) for (const grp of ['buildings', 'rises', 'grows']) if (S.man[grp] && S.man[grp][n]) F.add(S.man[grp][n].file); for (let n = 0; n < 200; n++) { let left = 0; for (const f of F) if (f && !S.sheet(f)) left++; if (!left) break; await new Promise((k) => setTimeout(k, 120)); } return F.size; };
+  // earth trodden bare where many feet have been, in patches: where(l, w) above 0 is bare
+  K.trodden = (where) => { const N = M.size; for (let k = 0; k < N * N; k++) { const [l, w] = K.Q({ x: k % N + 0.5, y: Math.floor(k / N) + 0.5 }); if (M.terrain[k] === 0 && where(l, w) > 0) M.terrain[k] = 1; } M.ground = null; if (M.shifted) M.shifted(); R.chunkMap = null; R.wornMap = null; };
+  // riders and men who keep their place in a moving body: all go to the right at v tiles a second
+  K.march = (U, v) => { for (const u of U) { const [l, w] = K.I(u); u.climb = { dir: K.dir, f: (s) => [l + v * s, w] }; } return U; };
+  // the same dusk with the same colour and lights, but laid under the falling rain in place of over it, so that the drops catch the light and are seen in a still picture
+  K.duskUnder = (n) => { const over = W.over.bind(W), W0 = app.weather; W0.over = (c, game, list) => { const d = typeof n === 'function' ? n(window.now) : n; if (d > 0) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = d * 0.72; c.fillStyle = '#36498c'; c.fillRect(0, 0, R.canvas.width, R.canvas.height); c.restore(); if (K.fires) R.lights(c, K.fires(), Math.min(1, d * 1.25), game.time); } over(c, game, list); }; };
 };

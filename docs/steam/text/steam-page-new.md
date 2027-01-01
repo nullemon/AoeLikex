@@ -69,7 +69,7 @@ Legends of India is for one player. There is no multiplayer. The interface is in
 ---
 
 ## Order of the screenshots
-From `docs/steam/screenshots-new/`, in the order of their numbers. The first four (elephants, great town, siege guns, monsoon) must stand first: they are what most people see.
+From `docs/steam/screenshots-new/`, in the order of their numbers. The first four (elephants, hill fort, monsoon, great town) must stand first: they are what most people see.
 
 ## Genres and tags
 Genre: Strategy, Indie. *(Simulation taken out: it is not one.)*
