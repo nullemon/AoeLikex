@@ -9,13 +9,32 @@ How to read it: numbers are game minutes. "open 60" means undecided at the cap, 
 ## Mended
 
 - Three Kings (threekings): a king who was carried off on the road left his army standing there, the storm on the city never came and the first battle had no end (idle, seed 1: still none at minute 100). Now his men count as arrived, and the city is stormed. Afterwards on seeds 1 to 3: idle setback in the first battle 3 of 3, practised won 3 of 3. The table shows the mended state.
+- Umrani (umrani): the army starts beside the water, and without any order it sometimes held until evening with 8 to 13 men left; it then got a fresh army for Nesari and won the first battle (Medium 2 of 8 seeds, Easy 2 of 4). Now the lake is lost with fewer than 15 men on Easy and Medium (before 7; Hard stays at 7). Afterwards idle has a setback on 12 of 12; whoever gives orders, even the slow hand, still has 40 or more men there and wins as before. The table shows the mended state.
+- The same fault as at the Three Kings in two more battles, found by reading the code and with a probe that has the leaders of the other side carried off early: Kanchi (kanchi), where a king who was kept could never be freed by his people, and Puri (puri), where the clock until the lord sails away stood still. Both could still be won or lost before.
 
-Nothing else was clearly broken by the rule (idle wins the round; practised loses 3 of 3 seeds).
+## The 13 rounds still open at 60: long, not stuck
 
-## Worth a look, not changed
+Played again with a cap of 120 minutes, Easy and Medium, seeds 1 and 2: **all 52 games were won**, the slowest at 86.5 minutes. No goal failed to fire, and the enemy does not rebuild without end: about half an hour into the war he runs short of men, and in the end he gives up his camps by himself.
 
-- Umrani: the idle player won the first battle on 2 of 8 seeds (1 and 7), at 33.9 minutes. He did not win the round on any of them (seed 1 to minute 60, the others to minute 38). Why it goes so on these two was not looked into.
-- The open rounds of the practised player: only one seed was played, and only up to the cap. Whether they are too hard or only long is not known.
+| battle | Easy, seeds 1 / 2 | Medium, seeds 1 / 2 | Medium, seed 1, more patient player | longest time without a camp falling (Medium) | target length | over 45 minutes for a human? |
+|---|---|---|---|---|---|---|
+| gudapura | 47.1 / 44.5 | 65.8 / 50.4 | 49.8 | 34 | 40 | yes |
+| lastgate | 49.9 / 46 | 68.1 / 78.3 | 71.8 | 43 | 45 | yes, much |
+| udayagiri | 82.4 / 47.4 | 83.1 / 51.2 | 74.6 | 39 | 50 | yes; on Easy too |
+| khatoli | 44.1 / 43.8 | 68.4 / 47.7 | 67.1 | 38 | 45 | yes |
+| kumbhalgarh | 51.6 / 51.5 | 74.5 / 71.4 | 68.3 | 47 | 45 | yes, much |
+| purandar | 62.5 / 82.1 | 80 / 79.2 | 84 | 63 | 45 | yes, much; on Easy too |
+| pratapgad | 51.3 / 75.6 | 63.6 / 78 | 50.6 | 60 | 45 | yes, much; on Easy too |
+| panhala | 45.1 / 52.2 | 81.5 / 77.7 | 81.5 | 60 | 45 | yes, much |
+| pavankhind | 48.4 / 47.5 | 70.8 / 64 | 70.6 | 44 | 50 | yes |
+| chakan | 50.4 / 71.2 | 80.9 / 75.3 | 83.3 | 44 | 45 | yes, much; on Easy too |
+| purandar1665 | 84.9 / 84.1 | 81.9 / 82.6 | 81.9 | 39 | 45 | yes, much; on Easy too |
+| vellore | 44.3 / 49.2 | 86.5 / 76.5 | 86.5 | 65 | 50 | yes, much |
+| ahmednagar | 44 / 45.2 | 75.2 / 45.1 | 66.1 | 38 | 45 | yes |
+
+Numbers are minutes. The target is a proposal: the end of the historic battle and about 32 minutes of war, as in the rounds that go well. Nothing was changed for it.
+
+Why they are long: the time goes before one main house. In the two games followed step by step (purandar on Medium, seed 2; udayagiri on Easy, seed 1) the practised player sends 12 to 20 men, one band after another, at a house with two to four towers as soon as its guard is beaten, loses them, and has no food left for a real army. That is a fault of the computer player. But it is not the whole reason: with a player who waits for 7 men more for each tower (column "more patient"), four rounds became 8 to 16 minutes shorter (gudapura, pratapgad, ahmednagar, udayagiri) and nine stayed about as long. So the camps themselves may also be hard for a human; only a game by a person can say that. The practice player uses no siege engines there.
 
 ## porus
 
@@ -134,7 +153,7 @@ Nothing else was clearly broken by the rule (idle wins the round; practised lose
 | dindori | won 49.3 | won 15.5 | 7/7 | open 60 | setback 23.4 |  |
 | salher | won 47.9 | won 13.2 | 6/6 | open 60 | setback 31.5 |  |
 | panhala1673 | won 53.8 | setback 18.2 | 3/3 | open 60 | setback 32.0 | practised: first battle a setback |
-| umrani | won 50.4 | won 18.2 | 6/6 | open 60 | won 33.9 | idle won the first battle; on 2 of 8 seeds so, never the round |
+| umrani | won 50.4 | won 18.2 | 6/6 | open 60 | setback 23.9 | mended, see above |
 | ponda | won 53 | won 13.4 | 7/7 | lost 59.1 | setback 25.6 |  |
 | vellore | open 60 | won 15.8 | 1/3 | open 60 | setback 35.5 | practised: 1/3 camps at the cap |
 | lastride | won 48.5 | won 13.1 | 10/10 | lost 59.1 | setback 26.7 |  |
