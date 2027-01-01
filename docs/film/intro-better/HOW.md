@@ -68,3 +68,8 @@ Files: `tools/blender/opening_better.py` (start), `opening_better_gate.py`, `ope
 Measured in the scene itself, on the points of the skin under each of the four soles, for all 96 pictures. The ground does not move. While the whole sole lies on the ground (from 7 to 80 in a hundred of each standing; after that the heel lifts and the foot rolls over its front edge), its middle drifts **0.00 cm** forward, sideways and in height. That holds for all nine standings seen over more than a few pictures, and for the tenth, which is cut off by the beginning of the scene.
 
 Why it can look different in the clip: the camera goes along. A fixed point of the ground right at the feet moves 2.3 (far side) to 2.4 (near side) points a picture at 640 wide, just as the standing ankle does (2.0 to 2.3). Grass that moves 2.7 points stands nearer to the camera than the feet.
+
+## The gate in motion: `A-small.mp4` (all 96 pictures, 640 wide, 10 samples, no sound)
+
+- **Seen:** all 96 pictures looked at as enlarged sheets, and every step from picture to picture measured. No cloth goes through a leg, nothing jumps, forehead one broad dome, eyes alive, petals calm, no dust, no people, no sudden flicker in ivy, moss or grass. The feet are in the picture only in the first few pictures, so sliding can hardly be judged there; no slip was seen.
+- **Mended:** the light grew from picture to picture within one run (the sun was multiplied and the lamps added again before every picture, until the face was white). It is now set once. Stills of one picture were never touched by this.
