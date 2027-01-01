@@ -5,7 +5,6 @@ import { TILE_W, TILE_H } from './data.js';
 import { groundFields, survey, bumps, STEP, WET, SHORE, BARE, WOOD, TRACK, FIELD, PAVE } from './ground.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, C = 256, UNIT = 170, KEEP = 72; // a piece in map pixels, one pixel each; steps of height to a unit; pieces kept
-const EVEN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47); // evens out the few steps of tone
 const canvas = (w = C, h = C) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 
@@ -46,7 +45,7 @@ export class Puddles {
   sky(sun) {
     let t = this.skies.get(sun); if (t) return t; const c = canvas(), x = c.getContext('2d'), id = x.createImageData(C, C), d = id.data;
     for (let n = 0; n < C * C; n++) {
-      const q = n % C, y = n >> 8, e = EVEN[(y & 3) * 4 + (q & 3)], m = this.mirror[n] / 255, l = clamp(Math.round((m * 1.05 - 0.12 + e * 0.08) * 8) / 8), w = sun, i = n * 4; // grey heaps in the rain; blue with white, a little warm, after it
+      const m = this.mirror[n] / 255, l = clamp(m * 1.05 - 0.12), w = sun, i = n * 4; // grey heaps in the rain; blue with white, a little warm, after it
       d[i] = (48 + 112 * l) * (1 - w) + (62 + 148 * l) * w; d[i + 1] = (62 + 110 * l) * (1 - w) + (106 + 106 * l) * w; d[i + 2] = (80 + 104 * l) * (1 - w) + (148 + 62 * l) * w; d[i + 3] = 255 * clamp(0.62 + 0.36 * l);
     }
     x.putImageData(id, 0, 0); this.skies.set(sun, (t = this.pen.createPattern(c, 'repeat'))); return t;
@@ -57,12 +56,12 @@ export class Puddles {
     let any = false;
     for (let y = 0, n = 0; y < C; y++) {
       for (let q = 0; q < C; q++, n++) {
-        const low = D[y * 512 + ((q + ox) & 511)] / 255, e = EVEN[(y & 3) * 4 + (q & 3)], i = n * 4; // e: evens out the few steps of tone
-        let a = wet ? clamp((wet * 1.55 - low) * 2.4 + e * 0.35) * (0.08 + 0.10 * wet + 0.05 * (0.5 - low) + 0.05 * blue) /* only a little darker: more of it looks like land nobody has seen (the owner, 27 December) */ : 0, r = 26 - 6 * blue, g = 23 + 3 * blue, b = 31 + 25 * blue; // blue: the dark of a storm
+        const low = D[y * 512 + ((q + ox) & 511)] / 255, i = n * 4; // the tones run into each other: steps with a pattern of points between them showed as a grid on a large screen
+        let a = wet ? clamp((wet * 1.55 - low) * 2.4) * (0.08 + 0.10 * wet + 0.05 * (0.5 - low) + 0.05 * blue) /* only a little darker: more of it looks like land nobody has seen (the owner, 27 December) */ : 0, r = 26 - 6 * blue, g = 23 + 3 * blue, b = 31 + 25 * blue; // blue: the dark of a storm
         if (pool > 0) {
           const dep = (H[n] - L) / UNIT;
-          if (dep > 0) { const k = clamp(dep * 3.2), s = dep < 0.012 ? 0 : clamp(Math.round((0.30 + k * 0.95 + e * 0.12) * 8) / 8); r = 33; g = 27; b = 23; a = Math.max(a, 0.36) + 0.16 * k; z[i + 3] = 222 * s; any = true; }
-          else if (dep > -0.17) { const k = 1 + dep / 0.17, m = Math.round((k * k * 0.40 + e * 0.05) * 14) / 14; if (m > 0) { const v = m / (m + a); r += (40 - r) * v; g += (29 - g) * v; b += (20 - b) * v; a = a + m * (1 - a) * 0.75; } } // soaked mud, softly into the dry
+          if (dep > 0) { const k = clamp(dep * 3.2), s = dep < 0.012 ? 0 : clamp(0.30 + k * 0.95); r = 33; g = 27; b = 23; a = Math.max(a, 0.36) + 0.16 * k; z[i + 3] = 222 * s; any = true; }
+          else if (dep > -0.17) { const k = 1 + dep / 0.17, m = k * k * 0.40; if (m > 0) { const v = m / (m + a); r += (40 - r) * v; g += (29 - g) * v; b += (20 - b) * v; a = a + m * (1 - a) * 0.75; } } // soaked mud, softly into the dry
         }
         if (sun > 0 && wet > 0.2 && H[n] > 122 && !z[i + 3] && ((q * 73 + y * 151 + (q * y >> 3)) & 63) === 0 && this.mirror[(n * 5 + 77) & 65535] > 130) { r = 214; g = 184; b = 132; a = Math.max(a, 0.26 * sun); } // wet earth glints in the low sun
         d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = clamp(a) * 255;

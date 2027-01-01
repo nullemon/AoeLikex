@@ -462,7 +462,7 @@ img[data-pic]:not([src]), img[data-pic][src=""] { visibility: hidden; } /* a fac
 /* Keys on the page of controls: small stones. */
 kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 4px; border: 6px solid transparent; border-image: var(--plate) 22 fill / 8px round; font: 700 13px/15px var(--body); text-align: center; color: var(--light); text-shadow: var(--cut); vertical-align: middle; white-space: nowrap; }
 kbd[data-ours][role] { cursor: pointer; } kbd[data-ours][role]:hover, kbd.asks { color: var(--amber); } .rekey { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; color: var(--pale); } .rekey p { margin: 0; } .rekey [hidden] { display: none; } @media (hover: none) { .rekey { display: none; } }
-.keys { display: grid; grid-template-columns: var(--k, 206px) 1fr; align-items: center; gap: 1px 10px; margin: 0 0 4px; line-height: 19px; } .keys .all { grid-column: 1 / -1; font-weight: 400; color: var(--pale); } .keys kbd { margin: 0 1px 0 0; } @media (min-width: 901px) { .keyring { grid-template-columns: 1fr 1fr; } }
+.keys { display: grid; grid-template-columns: var(--k, 206px) 1fr; align-items: center; gap: 7px 10px; margin: 0 0 8px; line-height: 19px; } .keys .all span { white-space: nowrap; } .keys .all { grid-column: 1 / -1; font-weight: 400; color: var(--pale); } .keys kbd { margin: 0 1px 0 0; } @media (min-width: 901px) { .keyring { grid-template-columns: 1fr 1fr; } }
 .dye-say { display: none; }
 @media (min-width: 561px) and (min-height: 521px) {
   /* letters a little larger */
@@ -546,3 +546,5 @@ kbd[data-ours][role] { cursor: pointer; } kbd[data-ours][role]:hover, kbd.asks {
 }
 @media (min-width: 901px) and (max-width: 1240px) and (min-height: 521px) { #panel { grid-template-columns: 286px minmax(0, 1fr) 264px; } }
 @media (min-width: 1560px) and (min-height: 521px) { #top .quick, .march #top .quick#btn-army { width: 104px; } #top .quick span { display: block; left: 47px; right: auto; bottom: auto; top: 11px; font-size: 16px; line-height: 16px; } #top .quick:is(#btn-box, #btn-home) span { left: 42px; } }
+#tasks p, .toast { text-wrap: pretty; } /* no lonely number on a line of its own */
+.tight #screen-menu > .closed:first-child { width: 620px; max-width: none; } .tight #screen-menu > .closed:first-child .stack { grid-template-columns: 1fr 1fr 1fr; } .tight #screen-menu > .closed:first-child .stack .plain:last-child:nth-child(even) { grid-column: auto; } /* large letters in a low window: the menu goes into the breadth, so that all of it is seen */

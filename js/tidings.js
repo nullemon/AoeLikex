@@ -85,7 +85,7 @@ export class Tidings {
   }
   // A battle speaks for itself: what one of its messages has just told is not told again.
   told(g, name) { const w = name.split(' ').pop().toLowerCase(); return !!g.mission && this.app.ui.news.some((m) => !m.ours && Math.abs(m.t - g.time) < 5 && !/under attack/.test(m.text) && m.text.toLowerCase().includes(w)); }
-  say(g, text, kind, at, keep, stay = 7000) { const ui = this.app.ui; text = proper(text); if (keep) ui.keep(text, kind, at, true); ui.toast(text, kind, stay, at, true); }
+  say(g, text, kind, at, keep, stay = 7000) { const ui = this.app.ui; text = proper(text); if (/[.!?] /.test(text) && !/[.!?:)”"]$/.test(text)) text += '.'; /* whoever says two sentences ends the second one too */ if (keep) ui.keep(text, kind, at, true); ui.toast(text, kind, stay, at, true); }
 
   hear(g, list) { try { for (const ev of list) this.event(g, ev); this.tick(g); } catch (e) { if (!this.fault) console.error('tidings', this.fault = e); } }
   // After the bell: nobody is near any more, and the villagers still sit inside. Said once for each bell.

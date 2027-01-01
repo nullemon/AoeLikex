@@ -218,7 +218,7 @@ const app = {
   // menus, css/game.css --ui), so that buttons and letters keep their size in the hand on a great screen; "Text: large" in the menu adds a fifth. Phones keep their own layout.
   fit() {
     const w = innerWidth, h = innerHeight, phone = w <= 560 || h <= 520, k = phone ? 1 : Math.min(Math.max(1, Math.min(2, w / 1536, h / 864)) * (this.large ? 1.2 : 1), Math.max(1, w / 1100));
-    this.scale = Math.round(k * 20) / 20; document.documentElement.style.setProperty('--ui', this.scale);
+    this.scale = Math.round(k * 20) / 20; document.documentElement.style.setProperty('--ui', this.scale); document.documentElement.classList.toggle('tight', !phone && h / this.scale < 660);
     const high = (id) => $(id).getBoundingClientRect().height || 0; this.renderer.padBottom = high('panel'); this.renderer.padTop = high('top'); this.renderer.grown = this.scale; // in pixels of the screen, as the renderer counts
     if (this.ui) this.ui.dirty = true;
   },

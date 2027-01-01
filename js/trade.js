@@ -70,7 +70,8 @@ export function step(g, dt) {
     } else if (u.def.inn) {
       const near = new Set(); g.forUnitsNear(u.x, u.y, HOLD.near + 1, (v) => { if (!v.dead && !v.fled && !v.housed && v.owner >= 0 && fighter(v) && Math.hypot(v.x - u.x, v.y - u.y) <= HOLD.near) near.add(v.owner); });
       const all = [...near], one = all.length && all.every((o) => !g.foe(o, all[0])) ? (all.includes(u.keeper) ? u.keeper : all[0]) : -1;
-      if (one !== (u.keeper ?? -1)) { const was = u.keeper ?? -1; u.keeper = one; u.kept = 0; if (one === 0 && !(g.time < (u.said || 0))) { u.said = g.time + 60; g.events.push({ type: 'say', text: `Your men hold the rest house. It brings ${HOLD.gold * 60 / HOLD.every} gold a minute as long as they alone stand beside it.`, bad: false }); } else if (was === 0 && !(g.time < (u.lostT || 0))) { u.lostT = g.time + 60; g.events.push({ type: 'say', text: one > 0 ? `Soldiers of ${g.players[one].realm} hold the rest house now.` : 'You no longer hold the rest house.', bad: true, x: u.x, y: u.y }); } }
+      if (one !== (u.keeper ?? -1)) { const was = u.keeper ?? -1; u.keeper = one; u.kept = u.since = 0; if (was === 0 && u.ours) { u.ours = false; g.events.push({ type: 'say', text: one > 0 ? `Soldiers of ${g.players[one].realm} hold the rest house now.` : 'You no longer hold the rest house.', bad: true, x: u.x, y: u.y }); } }
+      if (one === 0 && !u.ours && (u.since = (u.since || 0) + 0.4) > 5 && !(g.time < (u.said || 0))) { u.said = g.time + 60; u.ours = true; g.events.push({ type: 'say', text: `Your men hold the rest house. It brings ${HOLD.gold * 60 / HOLD.every} gold a minute as long as they alone stand beside it.`, bad: false }); } // who only walks past hears nothing of it
       if (one >= 0 && (u.kept = (u.kept || 0) + 0.4) >= HOLD.every) { u.kept -= HOLD.every; const p = g.players[one]; p.res.iron += HOLD.gold; if (p.got) p.got.iron += HOLD.gold; }
     }
   }

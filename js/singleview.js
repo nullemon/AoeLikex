@@ -28,7 +28,7 @@ export class SingleView {
     this.size = make('output', { id: 'size-name' }); order.querySelector('.lands').before(make('span', { className: 'dye-say', id: 'size-say' }, 'Land', this.size)); for (const b of order.querySelectorAll('[data-size]')) b.addEventListener('click', () => this.changed());
     this.rules = make('div', { id: 'rules' }); order.insertBefore(this.rules, order.querySelector('.lay').nextSibling);
     this.land = make('div', { id: 'where' }); order.insertBefore(this.land, order.querySelector('.ages'));
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !this.list.hidden && !app.game) { e.stopImmediatePropagation(); this.shut(); } }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !this.list.hidden && this.list.checkVisibility() && !app.campmap?.on && !app.game) { e.stopImmediatePropagation(); this.shut(); } }, true);
     import('./ownmap.js').then((m) => { this.maps = m; }, () => { /* the map builder is not there yet */ });
     this.simple(court, order);
     this.draw();

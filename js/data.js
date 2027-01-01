@@ -101,7 +101,7 @@ export const UNITS = {
   caravan: {
     name: 'Caravan', age: 2, openly: true, art: 'supplycart', sight: 'cart', unarmed: true, caravan: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.7, los: 5, pop: 1,
     cls: 'villager', cost: { wood: 120, iron: 40 }, time: 25, radius: 0.60, space: 1.1,
-    brief: 'Goes to far markets and rest houses, brings gold.',
+    brief: 'Brings gold from far places.',
     desc: 'Goes by itself to a rest house or a far market and brings gold home. The longer the way, the more gold. Enemies take its goods, but the oxen run off unhurt.',
   },
   // openly: only in open matches. A beam under a roof, pushed by men, no animal draws it. walls: it strikes only buildings. sheds: so much of an arrow, javelin or bullet gets through the roof; hewn: so much harder men on foot strike it.
@@ -1505,7 +1505,7 @@ export const BUILDINGS = {
   },
   house: {
     name: 'House', size: 2, room: 5, hp: 250, cost: { wood: 30 }, time: 16, los: 3, pop: 5, /* larger families in larger houses, by age */ pops: { 2: 7, 3: 9, 4: 10 }, armor: 1,
-    brief: 'Room for more people, and more in each new age.',
+    brief: 'More room in each new age.',
     desc: 'Room for more people: 5 in the first age, 7, 9 and 10 in the later ones.',
   },
   storehouse: {
@@ -1596,7 +1596,7 @@ export const BUILDINGS = {
     name: 'Fort', age: 3, size: 7, dropsite: true, room: 20, aids: 10, most: 3, hp: 6400, sturdy: { 3: 1, 4: 1.2 }, cost: { stone: 650 }, time: 200, los: 11, armor: 6, unseen: true,
     pop: 20, trains: ['guardsman', 'longbowman', 'khandait', 'pattabaz', 'ownmavala', 'rajput', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati'],
     atk: 8, range: 8, cooldown: 2, volley: { 3: 5, 4: 5 },
-    brief: 'Shoots five arrows at once, more with archers inside.',
+    brief: 'Archers inside add arrows.',
     desc: 'The strongest building. It shoots five arrows at once, and more when archers are inside. Villagers can bring wood, food, stone and gold here. It shelters twenty people, makes room for twenty more in your kingdom, and trains its best soldiers. Stone throwers, cannon and elephants break it.',
   },
   // It only sees. lowly: soldiers and the rival's waves turn to it last, and it does not keep a beaten kingdom alive. watch: it tells its owner when enemies come into sight (js/game.js, lookouts).
