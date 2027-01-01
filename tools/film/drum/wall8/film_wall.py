@@ -10,7 +10,7 @@ Alive = next(v for v in vars(OS).values() if isinstance(v, type) and issubclass(
 GIANT = os.environ.get('GIANT', '1') == '1'      # the giant of 2 January 2027 (giant8.py)
 if GIANT: import giant8
 HZ = float(np.load(os.path.join(HERE, 'giant_way.npz'))['brow'][42][2]) - .12 if GIANT else 2.2      # where the blows sit
-ST = dict(np.load(os.path.join(HERE, os.environ.get('STONES') or ('stones8n.npz' if GIANT else 'stones.npz')), allow_pickle=False)); TT = ST['T'].astype(float)
+ST = dict(np.load(os.path.join(HERE, os.environ.get('STONES') or ('stones8o.npz' if GIANT else 'stones.npz')), allow_pickle=False)); TT = ST['T'].astype(float)
 def calm(T, f0=90, k=.80):
     """what lies in the heap comes to rest before the end (each step a little shorter than the last); what still falls goes on falling"""
     hh_ = np.concatenate([np.ptp(ST[k_ + '_V'], axis=1).min(1) / 2 for k_ in ('fr', 'core', 'spl')]); T = T.copy(); S = T.copy(); g_ = np.ones(T.shape[1])

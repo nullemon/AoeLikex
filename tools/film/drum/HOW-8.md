@@ -24,6 +24,7 @@ If pip does not find bpy, it is on Blender's own index: `--extra-index-url https
 cat tools/film/drum/giant-data/giant8.tar.0* > giant8.tar
 sha256sum -c tools/film/drum/giant-data/giant8.sha256
 tar xf giant8.tar
+cp tools/film/drum/giant-data/stones8n.npz giant/wall8/stones8n.npz      # MUST: newer stones (no saw teeth on the edges); sha256 9c52e35d44aff4d1...
 PY=$PWD/v/bin/python THREADS=4 SAMPLES=48 bash giant/draw.sh out 38,42,46
 ```
 Result: `out/wall/0038.png` and so on, 1920x1080. Pictures that exist are skipped; one that is being drawn is called `.part.png` until it is finished.
