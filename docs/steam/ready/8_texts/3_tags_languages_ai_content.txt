@@ -1,0 +1,40 @@
+## Genres and tags
+Genre: Strategy, Indie. (Simulation taken out: it is not one.)
+
+Tags, the most important first: RTS, Strategy, Historical, Base Building, Singleplayer, War, Medieval, Resource Management, Isometric, Tactical, 2D, Level Editor, Story Rich, Narration, Atmospheric, City Builder, Education, Combat, Military, Indie.
+
+Changed from the old list: Pixel Graphics is out, because nobody who looks for it means pictures like these; Real Time Tactics is out, because that means games without a base. Combat and Military came in. Whether every one of these is offered can only be seen behind the Steamworks login.
+
+## Features to tick
+Single-player. Includes level editor. (Not: achievements, cloud saves, controller, workshop. The game has none of them today.)
+
+## Languages
+English: interface, full audio, subtitles. (Battle cries are in Sanskrit, Hindavi, Tamil, Persian and Greek. Do not tick Hindi: the interface is not in Hindi.)
+
+## System requirements (to be tested again with the Windows program)
+| | Minimum | Recommended |
+|---|---|---|
+| System | Windows 10, 64 bit | Windows 10 or 11, 64 bit |
+| Processor | dual core, 2.5 GHz | quad core, 3 GHz |
+| Memory | 8 GB | 16 GB |
+| Graphics | Intel UHD 620 or like it | Intel Arc, NVIDIA GTX 1650 or better |
+| Storage | 2 GB | 2 GB |
+
+Only two graphics cards were really measured: Intel Arc and NVIDIA RTX 4060 Laptop. The rest is a careful guess.
+
+## AI statement
+Steam shows this to the players. It must be true and complete, because you confirm it.
+
+Pre-generated: yes. Made while the game runs: no.
+
+> This game was made by Kang Way Games, a small independent studio, with the help of generative AI tools. AI wrote much of the program code and of the scripts from which the pictures are modelled and rendered in Blender. The music and many of the sounds are made by program code that was written with AI. The narrator and the battle cries are computer voices. The texts were drafted with AI and checked against historical sources. Nothing is generated while you play.
+
+## Content questions: how to answer
+| Question | Answer |
+|---|---|
+| Violence | Yes, mild. Small figures fight with swords, bows and guns, seen from above. Small patches of blood stay on the ground for a while. No torn bodies. Buildings burn. |
+| Real people and history | Yes. Real battles and rulers. The true stories tell of deaths, of siege and of war, soberly. |
+| Suicide or self-harm | To be named: true stories tell that Rani Durgavati took her own life in battle, and that the women of Chittor died by jauhar. Told in words, not shown. |
+| Sex, nudity, drugs, gambling, bad language | No. |
+| Chat, purchases in the game, data collected | None. |
+

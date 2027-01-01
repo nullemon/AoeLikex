@@ -4,6 +4,9 @@
 
 The thread "Heroes, film, and report" on the second account leads this too. The owner: "including readying STEAM acc n files n all now in other acc". Go through `START-HERE.txt` with the owner, **one step at a time, in plain words**, and wait until each is done.
 
+## 2 January 2027: the set that counts
+`docs/steam/START-HERE.txt` (new) and `docs/steam/ready/`: film covers, 12 screenshots and 5 moving pictures (together 13.6 MB; Valve wants under 15), texts ready to paste. Shop and library pictures: `docs/steam/pictures/`. Films in this order: The Drum (`docs/trailers/drum/`), gameplay (`docs/trailers/gameplay2/gameplay.mp4`), One Day (`docs/trailers/one-day/one-day.mp4`), rain. The table below is the old list of 31 December.
+
 ## Where every file is (each one checked, the same as in the ZIP the owner has)
 | what | where |
 |---|---|

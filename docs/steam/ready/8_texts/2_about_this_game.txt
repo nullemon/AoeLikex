@@ -1,0 +1,50 @@
+[b]It is night on the river Jhelum. Alexander is on the other bank. King Porus holds this side, and his elephants are waiting. So are you.[/b]
+
+(PUT HERE the moving picture 1_elephants_charge from the folder 7_moving_pictures, then delete this line)
+
+Legends of India is a real-time strategy game about the history of India, for one player. You begin with a few villagers and a hall of bamboo and thatch. They gather food, cut wood, and dig stone and gold. You build houses, walls and barracks, and you train an army. Then somebody comes over the hill.
+
+[h2]69 battles, 16 legends[/h2]
+From 326 BCE to 1737 CE. Hold the river at the side of King Porus. March on Kalinga with Samrat Ashoka, and learn what the victory cost. Stand with Maharana Pratap from Chittor to Dewair. Ride with Shivaji Maharaj through 17 battles, from his first fort to the years after 6 June 1674, when he was Chhatrapati.
+
+You are never the legend. You lead the men at their side.
+
+The sixteen: King Porus, Samrat Chandragupta Maurya, Samrat Ashoka, Samrat Samudragupta, Pulakeshin II, Rani Naiki Devi, Prithviraj Chauhan, Hammir Dev Chauhan, Emperor Krishnadevaraya, Maharana Sanga, Rani Durgavati, Padshah Akbar, Maharana Pratap, Sultana Chand Bibi, Shivaji Maharaj and Peshwa Bajirao.
+
+[h2]Then hear what truly happened[/h2]
+Before and after each battle there is a drawn story with a narrator. It tells who won, who fell, and what historians do not agree on. Where a tale is only a legend, it says so. Nobody is simply the villain.
+
+[h2]Four ages[/h2]
+(PUT HERE the moving picture 4_village_grows from the folder 7_moving_pictures, then delete this line)
+Your town grows from bamboo and mud, to brick and timber, to pale stone, to red sandstone and domes. Your whole town changes with it.
+
+[h2]A land that lives[/h2]
+(PUT HERE the moving picture 3_rain_comes from the folder 7_moving_pictures, then delete this line)
+Rain comes over the hills, the earth turns dark, and puddles stand in the hollows. Lamps light up in the houses. When the rain is over, everything dries again.
+
+(PUT HERE the moving picture 5_tall_grass from the folder 7_moving_pictures, then delete this line)
+Tall grass parts for riders and elephants and lies flat behind them. Moss grows on old roofs. Houses that burn leave ruins, and villagers can build them again.
+
+[h2]Armies and walls[/h2]
+(PUT HERE the moving picture 2_wall_breaks from the folder 7_moving_pictures, then delete this line)
+Spearmen stop horses. Elephants break a line. Against stone you need the Wall Breaker or a cannon. The land is laid out after the real place, with its rivers, fords and hills.
+
+[h2]Single Player matches[/h2]
+[list]
+[*]8 real regions of India, each in 3 sizes
+[*]93 kingdoms, up to 3 computer rivals, alone or in teams
+[*]5 kinds of rival, from the Builder to the Elephant lord
+[*]29 kinds of soldiers and war machines, from archers and spearmen to war elephants and cannon; some belong to single kingdoms only
+[*]Start in any of the 4 ages, on Easy, Medium or Hard
+[*]Lines, columns and other formations
+[*]A map builder: draw your own land and play on it
+[/list]
+
+[h2]The enemy has a village too[/h2]
+His people cut wood, dig stone and gold, work the fields and put up new buildings while you play. Send a raid, or be raided. A battle can take the better part of an hour, and you can save at any time.
+
+[h2]Accessibility[/h2]
+Captions for cries and alarms, a light on the side where you are attacked, messages read aloud, large letters and buttons, clear colours, less movement, a very slow pace, and orders while time stands still. All of it can be switched on in the options.
+
+[h2]Good to know[/h2]
+Legends of India is for one player. There is no multiplayer. The interface is in English. Eight more legends can be seen on the campaign map as "Coming soon"; they cannot be played yet.
