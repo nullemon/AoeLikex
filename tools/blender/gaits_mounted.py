@@ -13,7 +13,7 @@ if len(sys.argv) != 3: sys.exit(__doc__)
 WHAT_ = sys.argv[2]; JOB = WHAT_.split(':')[0] if WHAT_.startswith(('prove:', 'join:', 'dye:')) else ''; KIND = WHAT_.split(':')[1 if JOB else 0]; HERE = os.path.dirname(os.path.abspath(__file__)); OUTDIR = os.path.abspath(sys.argv[1])
 import importlib, json
 def home(kind):
-    for f in ('heroes', 'mewar', 'maratha'):
+    for f in ('scoutrider', 'heroes', 'mewar', 'maratha'):
         if any(re.search(r"\b%s='" % kind, t) for t in re.findall(r'^KIN(?: = dict|\.update)\((.*?)\)\s', open(os.path.join(HERE, f + '.py'), encoding='utf-8').read(), re.M | re.S)): return f
     return 'pixel_art'
 sys.argv[2] = KIND + ':0'; HOME = importlib.import_module(home(KIND))
