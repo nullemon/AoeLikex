@@ -12,10 +12,10 @@ def blur(a, r):
 def art(n): return Image.open(os.path.join(A, n + '.png')).convert('RGB')
 def cover(im, w, h, x=.5, y=.5, zoom=1.):
     k = max(w / im.width, h / im.height) * zoom; W, H = w / k, h / k; a, b = (im.width - W) * x, (im.height - H) * y; return im.resize((w, h), Image.LANCZOS, box=(a, b, a + W, b + H))
-def grade(im, contrast=.34, sat=1.16, edge=.30, left=.10):
+def grade(im, contrast=.22, sat=1.04, edge=.24, left=.12):
     """deeper shadows, warmer light, corners a little darker, the glow of the sun from the left; it is seen small among many others"""
     a = f32(im); h, w = a.shape[:2]; l = a @ np.array([.3, .59, .11], np.float32); s = l * l * (3 - 2 * l); k = (l + (s - l) * contrast * 2) / np.maximum(l, 1e-3); a = a * k[..., None]; g = (a @ np.array([.3, .59, .11], np.float32))[..., None]; a = g + (a - g) * sat
-    a = a * (np.array([.93, .95, 1.05]) * (1 - g) + np.array([1.03, 1.0, .84]) * g); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); X = X / w * 2 - 1; Y = Y / h * 2 - 1; v = 1 - edge * np.clip((X * .8) ** 2 + (Y * .9) ** 2 - .35, 0, 1.2); a = a * v[..., None]
+    a = a * (np.array([.93, .95, 1.05]) * (1 - g) + np.array([1.02, 1.0, .95]) * g); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); X = X / w * 2 - 1; Y = Y / h * 2 - 1; v = 1 - edge * np.clip((X * .8) ** 2 + (Y * .9) ** 2 - .35, 0, 1.2); a = a * v[..., None]
     glow = left * np.exp(-((X + 1.1) / .75) ** 2 - ((Y + .15) / .9) ** 2); a = 1 - (1 - np.clip(a, 0, 1)) * (1 - glow[..., None] * np.array([1., .62, .25])); b = np.stack([blur(np.clip(a[..., i] - .80, 0, 1), max(2, w * .012)) for i in range(3)], -1); return np.clip(a + b * .7, 0, 1).astype(np.float32)
 def letter(n):
     im = Image.open(os.path.join(L, n + '.png')).convert('RGBA'); a = np.asarray(im)[..., 3] > 40; ys, xs = np.nonzero(a); return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
@@ -30,8 +30,8 @@ has = lambda n: os.path.exists(os.path.join(A, n + '.png'))
 if has('head'):
     w, h = 920, 430; a = grade(cover(art('head'), w, h)); t = title(w * .37); a = lay(a, t, w * .03, h * .09); save(a, 'header_capsule', (w, h)); save(a, 'library_header', (w, h))
 if has('small'):
-    w, h = 462, 174; a = grade(cover(art('small'), w, h), .40, 1.2); t = title(h * .93 * 1280 / 566 * .94); X = np.linspace(0, 1, w)[None, :, None]; a = a * (1 - .45 * np.clip(1.5 - X * 2.0, 0, 1)); save(lay(a, t, w * .015, (h - t.height) / 2, .5), 'small_capsule', (w, h))
-if has('wide'):
+    w, h = 462, 174; a = grade(cover(art('small'), w, h), .28, 1.06); t = title(h * .93 * 1280 / 566 * .94); X = np.linspace(0, 1, w)[None, :, None]; a = a * (1 - np.array([.52, .44, .30]) * np.clip(1.5 - X * 2.0, 0, 1)); save(lay(a, t, w * .015, (h - t.height) / 2, .5), 'small_capsule', (w, h))
+if has('wide'):      # also news cover, page background, wallpaper
     p = art('wide'); w, h = 1232, 706; a = grade(cover(p, w, h)); save(lay(a, title(w * .37), w * .035, h * .085), 'main_capsule', (w, h))
     w, h = 800, 450; a = grade(cover(p, w, h)); save(lay(a, title(w * .37), w * .035, h * .085), 'news_cover', (w, h))
     w, h = 1438, 810; a = f32(cover(p, w, h)); a = np.stack([blur(a[..., i], 3) for i in range(3)], -1); g = a.mean(-1, keepdims=True); a = (g + (a - g) * .60) * .36 + np.array([.030, .020, .014]); save(a, 'page_background', (w, h))

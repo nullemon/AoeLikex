@@ -1,13 +1,14 @@
-# where things stand in each picture (read by keyart.py). size: only the shape, the width is given on the command line. The elephant walks towards us (+Y), a little to the left.
-AIR = dict(far=1900., mist=.0021, high=11., foot=0., low=(1.30, .80, .24), mid=(.82, .50, .17), top=(.25, .145, .085), glow=2.4, sky=.80, disc=0, cloud=.28, start=6., mistcol=(1., .90, .62))
-LAMPS = [(6400, (1, .72, .42), (8.5, 6.6, 5.4), (0, .6, 2.5), 2.2, True), (260, (1., .84, .66), (-3., 9, 3.), (0, 1, 2.4), 5., True), (9, (1, .88, .7), (-.2, 3.6, 2.6), (-.33, 1.5, 2.55), .25, False)]      # a second morning on its face, light from the bright land before it, a spark for its eye
+# where things stand in each picture (read by keyart.py). size: only the shape, the width is given on the command line. The elephant walks towards us, to the left.
+AIR = dict(far=5200., mist=.0030, high=5.0, foot=0., low=(1.50, .93, .42), mid=(.66, .60, .56), top=(.085, .175, .37), glow=1.25, sky=.95, disc=0, cloud=.8, start=14., mistcol=(1., .94, .86))
+KEY = lambda e=7000.: [(e, (1, .76, .50), (9., 6.0, 5.6), (0, .6, 2.3), 1.8, True), (620, (.86, .92, 1.), (-4., 8, 3.), (0, 1, 2.2), 5., True)]      # the morning on its face; the cool of the sky in the shade
 GROVES = [(-60, -95, 20, 7, {'neem': 3, 'mango': 2, 'palmyra': 2}, 1.), (150, -170, 26, 8, {'neem': 3, 'banyan': 2}, 1.)]
-BASE = dict(size=(16, 9), eye=(1.1, 5.0, .85), aim=(.95, 0, 2.66), lens=21., yaw=68, fort=(228., -570., -19.5, 200., 1.5), sun=(.93, -.30, .24), power=13., suncol=(1, .66, .34), lamps=LAMPS, wisps=[(150, -300, -5, 620, 30, .4)], groves=GROVES, grass=.85, stop=8.)
-LAYOUTS['g'] = BASE
-LAYOUTS['wide'] = dict(BASE, eye=(1.1, 5.2, .85), aim=(1.72, 0, 2.68), lens=20., fort=(345., -570., -19.5, 200., 1.5))      # room for the name at the left
-LAYOUTS['head'] = dict(LAYOUTS['wide'], size=(920, 430), aim=(1.88, 0, 2.98), lens=20.5)
-LAYOUTS['small'] = dict(LAYOUTS['wide'], size=(462, 174), aim=(2.50, 0, 3.02), lens=25., fort=(420., -570., -19.5, 200., 1.5))
-LAYOUTS['tall'] = dict(BASE, size=(2, 3), eye=(1.1, 5.6, .85), aim=(.42, 0, 3.55), lens=34., fort=(130., -570., -19.5, 200., 1.5))
-LAYOUTS['vert'] = dict(LAYOUTS['tall'], size=(748, 896), aim=(.42, 0, 3.72), lens=28.5, fort=(170., -570., -19.5, 200., 1.5))
-LAYOUTS['phone'] = dict(LAYOUTS['tall'], size=(1440, 3200), eye=(1.1, 6.0, .85), aim=(.42, 0, 3.2), lens=42.)
-LAYOUTS['hero'] = dict(BASE, size=(3840, 1240), eye=(1.5, 7.4, .95), aim=(.62, 0, 2.62), lens=16.6, fort=(345., -570., -19.5, 200., 1.5))
+ARMY = [(13, 44, 27, 36), (20, 70, 44, 56), (-34, -14, 34, 44), (-60, -20, 52, 66), (30, 110, 74, 92)]
+FORT = lambda x, y=-430., k=1.5: (x, y, -13 * k, 200., k)
+BASE = dict(size=(16, 9), eye=(1.0, 5.6, .80), aim=(1.62, 0, 2.86), lens=19.8, yaw=60, fort=FORT(245.), sun=(.95, -.10, .30), power=12., suncol=(1, .78, .52), lamps=KEY(), wisps=[(150, -240, -6, 620, 20, .35)], groves=GROVES, army=ARMY, grass=.52, stop=9.)
+LAYOUTS['wide'] = BASE
+LAYOUTS['head'] = dict(BASE, size=(920, 430), aim=(1.78, 0, 3.06), lens=20.2)
+LAYOUTS['small'] = dict(BASE, size=(462, 174), aim=(3.55, 0, 2.85), lens=23., fort=FORT(330.))
+LAYOUTS['tall'] = dict(BASE, size=(2, 3), eye=(1.0, 6.2, .80), aim=(.50, 0, 3.75), lens=33.5, fort=FORT(165.), groves=GROVES[:1])
+LAYOUTS['vert'] = dict(LAYOUTS['tall'], size=(748, 896), aim=(.50, 0, 3.80), lens=28.5, fort=FORT(185.))
+LAYOUTS['phone'] = dict(LAYOUTS['tall'], size=(1440, 3200), eye=(1.0, 6.8, .80), aim=(.50, 0, 3.4), lens=41.)
+LAYOUTS['hero'] = dict(BASE, size=(3840, 1240), eye=(1.3, 8.0, .90), aim=(.55, 0, 2.62), lens=16., fort=FORT(330.))

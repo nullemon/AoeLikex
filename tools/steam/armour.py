@@ -50,7 +50,7 @@ class Armour:
         P = EL.spline(np.asarray(P), 6); i = s.kd.query(P, k=8)[1]; n = np.array([unit(s.N[q].mean(0)) for q in i]); X, F, t = FM.pipe(P + n * off, np.full(len(P), r), 10); w = s.W[i].mean(1); q = s.P[kind]; q['V'].append(X); q['F'].append(F + q['n']); q['n'] += len(X); q['w'].append(np.repeat(w, 10, 0)); q['rest'].append(X); q['edge'].append(np.zeros(len(X))); q['own'].append(np.zeros(len(X)))
 
     def head(s):
-        c = hp(1.66, 0, 2.42); D = math.radians; eye = lambda p: min(np.linalg.norm(p - e) for e in s.eyes); ok = lambda p: eye(p) > .205 and p[2] > 1.93
+        c = hp(1.66, 0, 2.42); D = math.radians; eye = lambda p: min(np.linalg.norm(p - e) for e in s.eyes); ok = lambda p: eye(p) > .205 and p[2] > 1.86
         def at(az, el): d = V3(math.cos(D(el)) * math.cos(D(az)), math.cos(D(el)) * math.sin(D(az)), math.sin(D(el))); return s.ray(c + d * 1.2, -d)
         lim = lambda el: np.interp(el, [-34, -20, 0, 14, 30, 50, 66], [24, 34, 46, 62, 66, 66, 60])      # how far round to the temples
         for el in np.arange(66, -36, -5.6):
@@ -73,11 +73,11 @@ class Armour:
         prof = [(1., 0), (1.02, .05), (.96, .10), (.86, .11), (.82, .17), (.62, .24), (.56, .23), (.52, .32), (.30, .44), (.26, .43), (.20, .60)] + ([(.13, .95), (.06, 1.45), (.004, 1.85)] if point else [(.10, .64), (.004, .66)]); m = 48; x = unit(np.cross(n, (0, 1, .1))); y = np.cross(n, x); a = np.arange(m) * 2 * math.pi / m; V = np.concatenate([p + n * h * R + (np.outer(np.cos(a), x) + np.outer(np.sin(a), y)) * r * R for r, h in prof]); i, j = np.meshgrid(np.arange(len(prof) - 1), np.arange(m), indexing='ij'); k = (j + 1) % m; F = np.stack([i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j], -1).reshape(-1, 4); s.add('gilt', V, F, p)
         for a in np.arange(18 if point else 10) * 2 * math.pi / (18 if point else 10): s.rivet(p + n * .13 * R + (math.cos(a) * x + math.sin(a) * y) * R * .91, n, R * .055)
         for a in np.arange(12 if point else 7) * 2 * math.pi / (12 if point else 7): s.rivet(p + n * .25 * R + (math.cos(a) * x + math.sin(a) * y) * R * .68, n, R * .07)
-    def trunk(s, end=.66):
+    def trunk(s, end=.74):
         d = TIP - TB; L = np.linalg.norm(d); u = unit(d); fw = unit(np.cross((0, 1, 0), u)); fw = fw if fw[0] > 0 else -fw; side = V3(0, 1, 0)
-        t = .005; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.16) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
+        t = -.085; k = 0; q = (s.V - TB) @ u / L; ang = np.degrees(np.arctan2((s.V - TB) @ side, (s.V - TB - np.outer(q * L, u)) @ fw)); s.layer((s.b.S['trunk'] + s.b.S['head'] > .5) & (s.V[:, 0] > 1.98) & (np.abs(s.V[:, 1]) < .24) & (q > -.24) & (q < end + .015) & (abs(ang) < 88), .006, s.leather, 'mailtrunk'); edges = {1: [], -1: []}
         while t < end:
-            r = EL.TR(t); m = 7 if t < .30 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .078 - .020 * t
+            r = EL.TR(t); m = 7 if t < .45 else 5; wide = math.pi * r * 1.02 / m * 1.04; high = .080 - .058 * t
             for a in (np.arange(m) - (m - 1) / 2) * 172 / m:
                 dr = fw * math.cos(math.radians(a)) + side * math.sin(math.radians(a)); h = s.ray(TB + d * t + dr * .8, -dr)
                 if h is None or np.linalg.norm(h[0] - TB - d * t) > (1.45 if t > .16 else 1.9) * r: continue
