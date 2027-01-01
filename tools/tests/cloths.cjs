@@ -46,7 +46,7 @@ for (const a of ['', '_a2', '_a3', '_a4']) {
         app.view.placing = place ? { type: e.type, tx: e.tx, ty: e.ty, ok: place > 0 } : null; // or is only about to be placed
         Object.assign(W, { cloud: 0, rain: 0, storm: 0, wind: 0, haze: 0, heat: 0, light: 0, flap: 0, drift: 0, pool: 0, run: 0, wet, q: 1 });
         for (let n = 0; n < 60; n++) { // until all of it has come, then four times more, for what is made one in a frame
-          R.zoomTo = null; R.cam.zoom = z; R.centerOn(e.x, e.y); t += 1000; Math.random = rnd(77); W.last = n; W.t = 1e4 + n; R.draw(g, app.view, 1, 0); const late = [...app.sprites.sheets.values()].some((q) => !q.s && !q.bad); await wait(late ? 60 : 8); if (!late && n > 12) break; }
+          R.zoomTo = null; R.cam.zoom = z; R.centerOn(e.x, e.y); t += 1000; Math.random = rnd(77); W.last = n; W.t = 1e4 + n; R.draw(g, app.view, 1, 0); R.town.waves.length = 0; /* here the ages leap to and fro and the clock stands: no slow change from one age to the next (js/town.js) */ const late = [...app.sprites.sheets.values()].some((q) => !q.s && !q.bad); await wait(late ? 60 : 8); if (!late && n > 12) break; }
         t = 9e7 + age * 1e5; Math.random = rnd(77); W.t = 2e4; for (const f of W.films.values()) f.at = 0; R.centerOn(e.x, e.y); R.draw(g, app.view, 1, 0); R.draw(g, app.view, 1, 0);
         const d = c.getContext('2d').getImageData(0, 0, c.width, c.height); return { d: d.data, w: c.width, url: c.toDataURL() };
       };

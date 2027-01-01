@@ -1,7 +1,6 @@
 // node tools/tests/freedom.mjs [part/parts] [battle ...]: in every battle, at several moments: an enemy with a weapon who stands on the field can be struck by whoever is sent at him, also by men who hold their ground;
 // a leader sent somewhere goes there and stays there, and left alone strikes whoever comes near. Towers shoot at every enemy who shoots at them.
-// A great gun of the story cannot be broken, but it must not go on shooting for ever: at the end of the test, with its guard beaten and men beside it, it has to be silent. (Narrai: its shots end with the battle's own story. The nailing itself is not tried here.)
-// OPEN at Purandar (purandar1665 is red for good reason): the nails belong to the battle's own story, which ends at second 540; in the free war after it the three guns go on shooting, and nobody can strike or nail them. A line for everything that does not hold.
+// A great gun of the story cannot be broken, but it must not go on shooting for ever: at the end of the test, with its guard beaten and men beside it, it has to be silent. (Narrai: its shots end with the battle's own story. The nailing itself is not tried here.) At Purandar, too: nailed while the story lasts, silent after it (js/missions/goon.js, rout). A line for everything that does not hold.
 import { Game } from '../../js/game.js'; import { CAMPAIGNS, summon } from '../../js/campaigns.js';
 const args = process.argv.slice(2), sh = (args[0] || '').match(/^(\d+)\/(\d+)$/), all = CAMPAIGNS.flatMap((c) => c.chapters.map((x) => x.id)), ids = sh ? all.filter((_, i) => i % +sh[2] === +sh[1] - 1) : args.length ? args : all;
 let bad = 0; const no = (...a) => { bad++; console.log('NO', ...a); }, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

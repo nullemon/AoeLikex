@@ -76,16 +76,17 @@ export class Input {
   // ---------------------------------------------------------------- picking
   entityAt(px, py, touch) {
     const g = this.game, R = this.app.renderer, z = R.cam.zoom, pad = touch ? 10 : 3;
-    let best = null, by = -1e9;
+    let best = null, by = -1e9, edge = null, off = 1; // edge: who is only brushed at his side; whoever has his body under the pointer goes before him, even if he stands further back
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y);
       if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
       const w = (e.def.great ? e.def.wide * 0.42 : 9 + e.def.radius * 24) * z + pad, // of a great siege machine its whole body
          h = this.app.sprites.unitTop(e.type) * z;
-      if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + (e.def.great ? 18 : 8) * z + pad && sy > by) { by = sy; best = e; }
+      const d = Math.abs(px - sx) / w; if (d > 1 || py < sy - h - pad || py > sy + (e.def.great ? 18 : 8) * z + pad) continue;
+      if (e.def.great || d <= 0.6) { if (sy > by) { by = sy; best = e; } } else if (d < off || !edge) { off = d; edge = e; }
     }
-    if (best) return best;
+    if (best || edge) return best || edge;
     for (const e of g.ents) { // deer and sheep (js/herds.js). The other animals are only a picture: nobody can choose or harm them
       if (e.kind !== 'beast' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y), h = e.body ? 16 : e.def.family === 'deer' ? 46 : 32;
@@ -105,6 +106,12 @@ export class Input {
       if (dy <= tall) return e;
     }
     return this.peep(px, py);
+  }
+  // A click on bare ground a few pixels beside one of our own people is meant for him: he walks while the hand comes down. Only for choosing, never for an order.
+  beside(px, py) {
+    const R = this.app.renderer, z = R.cam.zoom; let best = null, low = 8;
+    for (const e of this.game.ents) { if (e.kind !== 'unit' || e.owner !== 0 || e.dead || e.housed || e.def.boat || e.def.great || !this.game.shown(e)) continue; const [sx, sy] = R.project(e.x, e.y), w = (9 + e.def.radius * 24) * z + 3, h = this.app.sprites.unitTop(e.type) * z + 3, d = Math.hypot(Math.max(0, Math.abs(px - sx) - w), Math.max(0, sy - h - py, py - sy - 8 * z - 3)); if (d < low) { low = d; best = e; } }
+    return best;
   }
   // Rocks, gold and fruit that look out over a roof: only their upper edge is seen, and that must be enough for a click.
   peep(px, py) {
@@ -284,7 +291,7 @@ export class Input {
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
     if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner >= 0 && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
-    if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey, p.x, p.y);
+    if (touch) this.tap(p.x, p.y, ent); else this.click(ent || this.beside(p.x, p.y), e.ctrlKey || e.metaKey, p.x, p.y);
   }
 
   // The second click of a double click: soon after the first, on one of the same kind and at the same place. Two people chosen quickly one after the other are no double click.

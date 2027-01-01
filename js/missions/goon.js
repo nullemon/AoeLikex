@@ -87,9 +87,10 @@ export function goOn(g, V, title, won, K = {}) {
 }
 // A leader of the enemy lives in this camp from now on. firm: he keeps his place beside the main house and rides at nobody who is far off, or he would go to and fro without end; when the camp is in danger he fights with the others.
 function lodge(u, C) { u.base = C.base; u.post = { x: C.at.x, y: C.at.y }; u.firm = 1; }
-// Whoever is wounded or was beaten in the first battle goes home, to the nearest camp, and leaves the field there or as soon as nobody sees it. Guns, carts and all that a battle has set down stay.
+// Whoever is wounded or was beaten in the first battle goes home, to the nearest camp, and leaves the field there or as soon as nobody sees it. Guns, carts and all that a battle has set down stay, but nothing shoots that cannot be fought.
 function rout(g, S) {
   let n = 0; for (const u of g.active) {
+    if (u.kind === 'unit' && u.owner === 1 && u.fled && !u.dead && u.def.cls === 'gun' && !u.prize && !(u.cooldown > 1e8)) { u.order = null; u.path = null; u.swing = null; u.cooldown = 1e9; } // a gun of the first battle that nobody can strike (Purandar): its men have gone home, and it is silent from now on
     if (u.kind !== 'unit' || u.owner !== 1 || !u.fled || u.dead || u.housed || u.prize || u.machine || u.def.unarmed || u.def.boat || !['inf', 'archer', 'cav'].includes(u.def.cls)) continue;
     if (u.order && ['attack', 'amove', 'guard'].includes(u.order.t)) { u.order = null; u.path = null; u.swing = null; } // whoever gave up strikes nobody any more: nobody could strike back
     const C = S.camps.filter((c) => !c.fell).sort((a, b) => far(a.at, u) - far(b.at, u))[0];
