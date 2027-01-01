@@ -10,7 +10,7 @@ SKIES=dict(
  # the same clouds for the climb, cut off flat by their true bottoms (last number: how high over the old foot), so that haze and far hills are seen beneath them
  G=dict(sun=(62.,21.),clouds=[(13.5,92,43,39,7,31,11.5),(-18,98,50,24,7,32,13.),(41,80,42,25,7,33,11.),(-49,84,46,28,7,34,12.),(-2,165,60,17,9,35,9.),(-32,150,40,16,10,36,9.),(9.5,66,8,4.,13,37,0.),(-7.5,60,5,2.3,15,38,0.)]),
  # one sky for the whole flight (the owner, 1 January 2027: the clouds could be better): great heads with smaller ones on them, sun from the side, flat bottoms, more blue
- J=dict(sun=(112.,30.),big=1,clouds=[(14.,92,31,39,7,61,12.5),(29.5,104,24,21,7,62,13.),(-17.5,98,31,28,7,63,13.),(-36,92,32,30,7,64,12.5),(47,88,34,31,7,65,12.),(-3.5,165,44,15,9,66,8.5),(24,160,40,16,9,67,8.5),(-29,150,36,15,10,68,8.5)]),
+ J=dict(sun=(112.,30.),big=1,clouds=[(14.,92,28,33,7,61,12.5),(29.5,104,24,21,7,62,13.),(-17.5,98,31,28,7,63,13.),(-36,92,32,30,7,64,12.5),(47,88,34,31,7,65,12.),(-3.5,165,44,15,9,66,8.5),(24,160,40,16,9,67,8.5),(-29,150,36,15,10,68,8.5)]),
  E=dict(sun=(70.,24.),clouds=[(-21,88,46,33,7,41),(26,100,56,24,7,42),(-53,84,40,24,7,43),(54,82,42,31,7,44),(8,160,48,15,10,45),(-4,180,60,10,11,46),(-11,64,8,4,16,47),(14,60,7,3.4,21,48)]),
  F=dict(sun=(50.,18.),clouds=[(17,110,40,26,7,51),(38,84,44,36,7,52),(-18,104,44,31,7,53),(-44,84,48,27,7,54),(0,175,70,12,10,55),(60,86,36,22,7,56),(-61,90,36,30,7,57),(6,62,7,3.,18,58)]))
 VOX=float(os.environ.get('VOX',.14))
@@ -49,7 +49,7 @@ def heap(w,h,seed,NO,base=0.,big_=0):
     X1=g.uniform(-1,1)
     for i in range(n[0]):          # knobs of two sizes push the skin out, fine noise frays it
         p=np.stack(np.meshgrid([i*VOX+lo[0]],np.arange(n[1])*VOX+lo[1],np.arange(n[2])*VOX+lo[2],indexing='ij')); q=lambda A,size: map_coordinates(A,[(p[c]/size*m+o[c])%m for c in range(3)],order=1,mode='grid-wrap')[0]
-        zz=p[2][0]; k=np.clip(zz/2.5,.25,1); f=F[i]+(k*(1.9*(q(W1,30.)-.42)+1.15*(q(W2,19.)-.42)+.62*(q(W1,7.4)-.42)+.34*(q(W2,4.3)-.42)+.15*(q(W1,1.9)-.42)+.10*q(N1,5.)) if big_ else 0) if big_ else F[i]+k*(1.15*(q(W1,7.)-.42)+.55*(q(W2,3.6)-.42)+.16*q(N1,5.)); foot=np.clip((zz-.25*q(N1,9.))/.35,0,1) if not base else np.clip((zz-base-.55*q(N1,11.)-.7*(q(W2,5.)-.42))/.9,0,1); out[i]=np.clip(f/(.30 if big_ else .20),0,1)*foot
+        zz=p[2][0]; k=np.clip(zz/2.5,.25,1); f=F[i]+(k*(1.9*(q(W1,30.)-.42)+1.15*(q(W2,19.)-.42)+.92*(q(W1,7.4)-.42)+.62*(q(W2,4.3)-.42)+.30*(q(W1,1.9)-.42)+.10*q(N1,5.)) if big_ else 0) if big_ else F[i]+k*(1.15*(q(W1,7.)-.42)+.55*(q(W2,3.6)-.42)+.16*q(N1,5.)); foot=np.clip((zz-.25*q(N1,9.))/.35,0,1) if not base else np.clip((zz-base-.55*q(N1,11.)-.7*(q(W2,5.)-.42))/.9,0,1); out[i]=np.clip(f/(.18 if big_ else .20),0,1)*foot
     return out,lo
 
 
@@ -65,7 +65,9 @@ def sky(path,which,W,samples,threads):
         D,lo=heap(w,h,seed,NO,*(base or [0.]),big_=K.get('big',0)); g_=vdb.FloatGrid(); g_.copyFromArray(D,tolerance=.002); g_.name='density'; g_.gridClass=vdb.GridClass.FOG_VOLUME; g_.transform=vdb.createLinearTransform(VOX); f=os.path.join(tmp,'%d.vdb'%i); vdb.write(f,grids=[g_]); o_=bpy.data.volumes.new('c'); o_.filepath=f; o_.materials.append(n.m); ob=bpy.data.objects.new('c%d'%i,o_); s.collection.objects.link(ob); r=math.radians(b); ca,sa=math.cos(r),math.sin(r)
         # the cloud's breadth lies across the line of sight
         M=np.array([[sa,ca,0,far*ca],[-ca,sa,0,far*sa],[0,0,1,foot-9.+far*.0],[0,0,0,1.]])@np.array([[1,0,0,lo[0]],[0,1,0,lo[1]],[0,0,1,lo[2]],[0,0,0,1.]]); ob.matrix_world=__import__('mathutils').Matrix(M.tolist()); print('cloud',i,D.shape,flush=True)
-    s.render.film_transparent=True; im=s.render.image_settings; im.file_format='OPEN_EXR'; im.color_depth='16'; im.color_mode='RGBA'; s.render.filepath=path[:-4]+'_clouds.exr'; bpy.ops.render.render(write_still=True)
+    s.render.film_transparent=True
+    if os.environ.get('SEEN'): s.render.use_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=.5-38/WIDE,.5+38/WIDE,0.,31/(HIGH-LOW)          # only what the flight sees
+    im=s.render.image_settings; im.file_format='OPEN_EXR'; im.color_depth='16'; im.color_mode='RGBA'; s.render.filepath=path[:-4]+'_clouds.exr'; bpy.ops.render.render(write_still=True)
 
 
 def read(p):
@@ -78,11 +80,12 @@ def compose(path,which):
     C=read(path[:-4]+'_clouds.exr'); h,w=C.shape[:2]; az=np.radians(np.linspace(WIDE/2,-WIDE/2,w,dtype=np.float32))[None]; el=np.radians(np.linspace(HIGH,LOW,h,dtype=np.float32))[:,None]; e=np.degrees(el); up=np.maximum(e,0)
     K=np.array([(0,1.04,.74,.44),(1.5,.94,.70,.48),(3,.74,.64,.56),(5,.48,.55,.66),(7,.35,.48,.67),(10,.29,.44,.64),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)] if which in 'GJ' else [(0,.92,.70,.50),(3,.80,.68,.56),(7,.42,.51,.65),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)],np.float32); B=np.stack([np.interp(np.broadcast_to(up,(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1).astype(np.float32); d=np.hypot((np.degrees(az)-16)/34,(e-1)/13); B+=np.exp(-d**2*1.1)[...,None]*np.array((.42,.25,.10),np.float32)
     x,y=np.cos(az)/np.maximum(np.tan(np.maximum(el,.03)),.05)*.5,np.sin(az)/np.maximum(np.tan(np.maximum(el,.03)),.05)*.5; g=np.random.RandomState(77); N=noise2(512,2.6,g); q=lambda a,b,o: map_coordinates(N,[(a*40+o)%512,(b*40+2*o)%512],order=1,mode='grid-wrap'); wx=x+.25*q(x*.5,y*.5,11)*.4; s_=.6*q(wx*1.1+.5*y,y*.35-.2*x,40)+.4*q(wx*3.2+1.4*y,y*.8-.5*x,90); m=np.clip((s_+.55)/1.9,0,1)**1.5*np.clip((e-9)/12,0,1)*(.62+.25*np.exp(-((np.degrees(az)-2)/16)**2)); B=B*(1-m[...,None])+np.array((.98,.80,.66),np.float32)*m[...,None]
-    if which=='J': from scipy.ndimage import gaussian_filter,median_filter; C=np.stack([gaussian_filter(median_filter(C[...,i],5),.9) for i in range(4)],-1)          # no grain at the soft undersides
+    if which=='J': from scipy.ndimage import gaussian_filter,median_filter; C=np.stack([gaussian_filter(median_filter(C[...,i],3),.55) for i in range(4)],-1)          # no grain at the soft undersides
     a=np.clip(C[...,3:],0,1); rgb=C[...,:3]; B*=np.array((.80,.90,1.22),np.float32)
     # the low sun gilds what it meets; the shade keeps lilac and rose from the sky and the land, never grey
     if which=='J':
-        l=(rgb@np.array((.3,.5,.2),np.float32))[...,None]/np.maximum(a,.05); hi=np.percentile(l[a>.9],97); q=np.clip(l/hi,0,1.1); s=np.clip((q-.12)/.86,0,1)**1.25; shade,sun_=np.array((.43,.53,.80),np.float32)*float(os.environ.get('SHADE',1.)),np.array((2.05,1.74,1.34),np.float32)*float(os.environ.get('LIT',1.)); rgb=a*(shade*(1-s)+sun_*s)*(.60+.48*q)
+        l=(rgb@np.array((.3,.5,.2),np.float32))[...,None]/np.maximum(a,.05); hi=np.percentile(l[a>.9],97); q=np.clip(l/hi,1e-3,1.1); px=w/WIDE; lq,wt=np.log(q[...,0]),a[...,0]+1e-4; far_=lambda s_: gaussian_filter(lq*wt,s_*px)/(gaussian_filter(wt,s_*px)+1e-6); gain=np.exp(np.clip(float(os.environ.get('FORM',.25))*(lq-far_(1.1))+float(os.environ.get('FORM',.25))*.7*(lq-far_(.28)),-.9,.9))[...,None]; q=np.clip(q*gain,0,1.15)          # the forms in the shade too: what is darker or lighter than the cloud around it is drawn a little stronger
+        s=np.clip((q-.12)/.86,0,1)**1.25; shade,sun_=np.array((.43,.53,.80),np.float32)*float(os.environ.get('SHADE',1.)),np.array((2.12,1.72,1.20),np.float32)*float(os.environ.get('LIT',1.)); rgb=a*(shade*(1-s)+sun_*s)*(.60+.48*q)*(1+.35*(np.clip(gain,.6,1.5)-1)*(1-s))
     l=(rgb@np.array((.3,.5,.2),np.float32))[...,None]/np.maximum(a,.05); hi=np.percentile(l[a>.9],98); q=np.clip(l/hi,0,1.15); g_=np.clip((q-.12)/.95,0,1); tone=np.array((.74,.76,1.10),np.float32)*(1-g_)+np.array((1.34,1.04,.66),np.float32)*g_; rose=np.exp(-((g_-.42)/.24)**2); tone=tone+np.array((.20,-.01,-.07),np.float32)*rose; rgb=rgb if which=='J' else a*tone*(.06+1.16*q**1.05)*float(os.environ.get('CLOUD',1.38)); air=(.10+.62*np.exp(-np.maximum(e,0)/4.6))[...,None]*(.75 if which=='J' else 1); low=np.stack([np.interp(np.broadcast_to(np.minimum(up,9),(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1); O=B*(1-a)+(rgb*(1-air)+low*a*air); ground=e<0; O=(hills(O,np.degrees(az),e) if which in 'GJ' else np.where(ground[...,None],np.array((.30,.24,.18),np.float32),O)).astype(np.float32); OpenEXR.File({'compression':OpenEXR.DWAB_COMPRESSION,'type':OpenEXR.scanlineimage},{'RGB':O.astype(np.float16)}).write(path)
     t=lambda c: np.clip(1-np.exp(-1.55*c),0,1)**(1/2.2); from PIL import Image; Image.fromarray((t(O)*255).astype(np.uint8)).save(path[:-4]+'.png')
 def hills(O,az,e):
