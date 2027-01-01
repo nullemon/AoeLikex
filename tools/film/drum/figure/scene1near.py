@@ -5,12 +5,15 @@ import scene1side as B
 import bpy, math, time, copy, numpy as np
 from mathutils import Vector, Matrix
 import common, men, d_pose, drummer, swing, day, greatdrum, strong, backdrop
-ease,mix,ring=B.ease,B.mix,B.ring; backdrop.CALM,backdrop.WIDE=.93,1.75
+ease,mix,ring=B.ease,B.mix,B.ring; backdrop.CALM,backdrop.WIDE,backdrop.TORN=.80,1.75,True
 E=lambda k,d: float(os.environ.get(k,d))
 MID=np.array(d_pose.skinpt('R',0,0)); TILT=math.radians(swing.TILT); UP=np.array(d_pose.DR['n']); FW=np.array([0,math.cos(TILT),-math.sin(TILT)])      # the skin's own axes: x to his left, FW towards him, UP
 on=lambda x,y,z: MID+np.array([x,0,0])+FW*y+UP*z
 # time, place, aim (skin axes), lens: it creeps on over the skin and falls to it with the second blow
-KEYS=[(-1,-.620,-.235,.098, .03,.020,.090, 30),(1.6,-.590,-.225,.094, .03,.020,.092, 30),(2.03,-.580,-.221,.090, .03,.020,.078, 30),(3.0,-.545,-.208,.086, .03,.018,.082, 30),(3.75,-.520,-.200,.083, .03,.016,.092, 30),(4.05,-.500,-.192,.074, .02,.012,.062, 30),(5.1,-.440,-.170,.060, .02,.005,.070, 30)]
+KEYS=[(-1,-.620,-.235,.098, .03,.020,.090, 30),(1.25,-.598,-.228,.095, .03,.020,.092, 30),(1.62,-.590,-.225,.094, .03,.020,.150, 30),(1.84,-.586,-.223,.093, .03,.020,.155, 30),(2.03,-.580,-.221,.090, .03,.020,.078, 30),(3.0,-.545,-.208,.086, .03,.018,.082, 30),(3.25,-.537,-.206,.085, .03,.017,.084, 30),(3.62,-.524,-.201,.083, .03,.016,.142, 30),(3.84,-.515,-.198,.082, .03,.016,.146, 30),(4.05,-.500,-.192,.074, .02,.012,.062, 30),(5.1,-.440,-.170,.060, .02,.005,.070, 30)]
+from scipy.interpolate import PchipInterpolator as _PI
+_W=np.array([(-1,-1),(.35,.35),(1.20,.80),(1.47,1.20),(1.83,1.83),(2.,2.),(2.70,2.70),(3.20,2.83),(3.47,3.20),(3.83,3.83),(4.,4.),(9,9)],float); _T=_PI(_W[:,0],_W[:,1])
+tau=lambda t: float(_T(t))      # he waits longer and raises the sticks later and faster: they are out of the picture for fewer pictures; from just before each blow on everything is as in swing.py
 def camera(t): k=mix(KEYS,t); return on(*k[:3]),on(*k[3:6]),float(k[6]),on(-.085,.0,.02),E('STOP',5.0)
 B.camera=camera
 def shine():
@@ -24,12 +27,16 @@ def sand(t,n=26000,G=6.0):
         d=np.stack([np.linalg.norm(p-S[k],axis=1) for k in (0,1)],1); k=d.argmin(1); near=d.min(1); th=np.array([swing.HIT['R'][h],swing.HIT['L'][h]])[k]+near/9.; dt=t-th
         vz=(1.,1.5)[h]*(.10+1.75*np.exp(-(near/.12)**2))*r.lognormal(-.35,.55,n); out=(p-S[k])/np.maximum(near,.02)[:,None]; a=r.normal(0,.8,n); c,q=np.cos(a),np.sin(a); out=np.c_[out[:,0]*c-out[:,1]*q,out[:,0]*q+out[:,1]*c]; vh=out*(vz*r.uniform(.05,.40,n))[:,None]
         fl=2*vz/G; x=np.clip(dt,0,fl); z=np.where((dt>0)&(dt<fl),vz*x-.5*G*x*x,z); q=p+vh*x[:,None]; v2=vz*.25; f2=2*v2/G; y=np.clip(dt-fl,0,f2); hop=(dt>fl)&(dt<fl+f2); z=np.where(hop,v2*y-.5*G*y*y,z); z=np.where(dt>=fl+f2,0,z); p=q+vh*.3*y[:,None]
+    # before each blow the skin hums with the far drum of the waiting army: the grains tremble, a few begin to dance
+    q=max(ease((t-T0)/.75)*min(1,max(0,(T1-t)/.05)) for T0,T1 in ((1.05,1.985),(3.10,3.955)))
+    if q>0:
+        r=np.random.default_rng(31); w,f,u=r.uniform(6.5,10.5,n),r.random(n),(r.random(n)<.30); beat=.55+.45*math.cos(2*math.pi*t*3)**2; x=(t*w+f)%1; z=z+(z<1e-5)*u*q*beat*np.minimum(.011,r.exponential(.0032,n))*4*x*(1-x); a=r.uniform(0,6.283,n); p=p+(.00035*q*np.sin(2*np.pi*t*w+a))[:,None]*np.c_[np.cos(a),np.sin(a)]
     P=np.array([on(0,0,0)])+p[:,:1]*[1,0,0]+p[:,1:]*FW+(z+.0004)[:,None]*UP; P=P[(np.hypot(*p.T)<.485)|(z>0)]; s=s[(np.hypot(*p.T)<.485)|(z>0)]
     o=np.random.default_rng(5).normal(size=(len(P),6,3)); o/=np.linalg.norm(o,axis=2)[...,None]; base=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]); V=(P[:,None]+s[:,None,None]*(base+.35*o)).reshape(-1,3); T=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
     me=bpy.data.meshes.new('sand'); me.from_pydata(V.tolist(),[],(np.arange(len(P))[:,None,None]*6+T).reshape(-1,3).tolist()); me.materials.append(shine()); common.link(bpy.data.objects.new('sand',me)).visible_shadow=False
 def draw(t,w,spp,out,seed,strands=.4,sh=.5):
-    common.reset(); strong.ARM=1.0; strong.FLESH=swing.flesh(t); strong.FORE=1.05; strong.SINEW=.35+.65*max(math.exp(-((t-h)/.13)**2) for h in (2.,4.)); strong.on(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['waist']=os.path.join(_h,'waist1one.npz')
-    drummer.build(C,B.stance(t),strands=strands,hit={S:max(swing.press(t,S),0)+B.ring(t,swing.HIT[S][0],.011)+B.ring(t,swing.HIT[S][1],.015) for S in 'RL'}); drummer.night(); old=set(bpy.data.objects); a,b,ln,f,fs=camera(t)
+    common.reset(); strong.ARM=1.0; strong.FLESH=swing.flesh(t); strong.FORE=.84; strong.SINEW=max(math.exp(-((t-h)/.13)**2) for h in (2.,4.)); strong.on(); day.flanks(); C=copy.deepcopy(men.MEN['drummer']); day.beard(C); C['waist']=os.path.join(_h,'waist1one.npz')
+    drummer.build(C,B.stance(tau(t)),strands=strands,hit={S:max(swing.press(t,S),0)+B.ring(t,swing.HIT[S][0],.011)+B.ring(t,swing.HIT[S][1],.015) for S in 'RL'}); drummer.night(); old=set(bpy.data.objects); a,b,ln,f,fs=camera(t)
     R=Matrix.Translation(Vector(MID))@Matrix.Rotation(math.radians(E('ARMY',-80)),4,'Z')@Matrix.Translation(-Vector(MID)); inv=R.inverted(); backdrop.army(t,(np.array(inv@Vector(a)),)); bpy.context.view_layer.update(); new=set(bpy.data.objects)-old
     for o in new: o.matrix_world=R@o.matrix_world
     sand(t); fl=sum(math.sin(t*k+p)*q for k,p,q in ((7.1,0,.5),(12.3,1,.3),(23.7,2,.2)))
@@ -44,7 +51,7 @@ if __name__=='__main__':
     for i in range(a,b+1,st):
         o=os.path.join(d,'%04d.png'%(i+1000)); t0=time.time(); t=i/24
         if os.path.exists(o): continue
-        v=max(np.linalg.norm(swing.tip(t+.25/24,S)-swing.tip(t-.25/24,S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.026)))) if v>1.1 and blur>1 else 1
+        v=max(np.linalg.norm(swing.tip(tau(t+.25/24),S)-swing.tip(tau(t-.25/24),S)) for S in 'RL')/(.5/24); n=int(min(blur,max(3,math.ceil(v*.5/24/.026)))) if v>1.1 and blur>1 else 1
         if blur>1 and min(abs(t-h-.10) for h in (2.,4.))<.17: n=max(n,8)      # flying sand draws lines, not dots
         if n==1: draw(t,w,spp,o+'.part.png',i+500); os.replace(o+'.part.png',o)
         else:
