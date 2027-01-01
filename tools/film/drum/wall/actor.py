@@ -2,7 +2,7 @@
 import base, bpy, json, math, numpy as np
 from mathutils import Matrix, Vector, Quaternion
 import common, move, mh, cloth
-FACE={'blink':('eye-left-closure','eye-right-closure'),'slit':('eye-left-slit','eye-right-slit'),'wide':('eye-left-opened-up','eye-right-opened-up'),'frown':('eyebrows-left-down','eyebrows-right-down'),'worry':('eyebrows-left-inner-up','eyebrows-right-inner-up'),'raise':('eyebrows-left-up','eyebrows-right-up'),'open':('mouth-open',),'press':('mouth-compression',),'teeth':('mouth-retraction',),'down':('mouth-depression',)}
+FACE={'blink':('eye-left-closure','eye-right-closure'),'slit':('eye-left-slit','eye-right-slit'),'wide':('eye-left-opened-up','eye-right-opened-up'),'frown':('eyebrows-left-down','eyebrows-right-down'),'worry':('eyebrows-left-inner-up','eyebrows-right-inner-up'),'raise':('eyebrows-left-up','eyebrows-right-up'),'open':('mouth-open',),'press':('mouth-compression',),'teeth':('mouth-retraction',),'down':('mouth-depression',),'nose':('nose-compression','nose-left-elevation','nose-right-elevation')}
 _Z={}
 def opened(name):
     """the movement of his clothes stays on the disk; only the picture that is wanted is read"""
