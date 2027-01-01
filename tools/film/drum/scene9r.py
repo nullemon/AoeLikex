@@ -17,8 +17,8 @@ from mathutils import Matrix
 from mocap import Fighter
 FILE=os.path.join(HERE,'scene9r_men.npz'); SHOTS=((860,886),(887,911),(912,935),(936,959)); SLOW=1.; HIT=99999; F0,F1,G0=846,961,870; T_=lambda f: f/24
 #      recordings one after the other, speed, seconds he begins later
-RUN=dict(rider9=(['16_46+','09_06+','16_45+m','09_01+','16_46+m','09_11+'],1.06,.395),A1=(['09_11+','16_45+','09_04+m','16_46+','09_01+m'],1.17,.31),A2=(['16_45+m','09_10+','16_46+','09_06+m','16_45+'],1.03,.17),A3=(['09_04+','16_46+m','09_01+','09_11+m','16_45+'],1.10,.42),
- E1=(['16_45+','09_04+','16_46+m','09_11+'],1.01,.225),E2=(['09_01+m','16_46+','09_06+','16_45+m'],1.13,.07),E3=(['16_46+','09_11+m','16_45+','09_10+'],1.05,.36),E4=(['09_06+m','16_45+m','09_04+','16_46+'],1.16,.13),E5=(['16_45+','09_01+','16_46+m','09_06+'],1.09,.28),
+RUN=dict(rider9=(['16_46+','09_06+','16_45+m','09_01+','16_46+m','09_11+'],1.18,.395),A1=(['09_11+','16_45+','09_04+m','16_46+','09_01+m'],1.17,.31),A2=(['16_45+m','09_10+','16_46+','09_06+m','16_45+'],1.03,.17),A3=(['09_04+','16_46+m','09_01+','09_11+m','16_45+'],1.10,.42),
+ E1=(['16_45+','09_04+','16_46+m','09_11+'],1.24,.225),E2=(['09_01+m','16_46+','09_06+','16_45+m'],1.13,.07),E3=(['16_46+','09_11+m','16_45+','09_10+'],1.05,.36),E4=(['09_06+m','16_45+m','09_04+','16_46+'],1.16,.13),E5=(['16_45+','09_01+','16_46+m','09_06+'],1.09,.28),
  A4=(['09_10+m','16_45+','09_06+','16_46+m','09_04+'],1.20,.24))
 FRONT=('A1','A2','E2','E5')      # they carry the spear levelled; the men behind keep it up
 people.MEN['A4']=people.m('gunner',shape=people.face('youth',{'nose/nose-hump-incr':.8,'head/head-square':.5},age=.42,weight=.52),hair=dict(grey=.05,beard=people.B(16000,.030,.015)),coat_col=(.36,.060,.040),pattern=('stripes',dict(col=(.56,.40,.22),col2=(.20,.03,.02))),turban_col=(.43,.25,.06),sash_col=(.46,.40,.28),trim_col=(.50,.36,.12),skin=dict(dark=.8),skirt=dict(hem=.57,seed=61,flutes=25))
@@ -38,9 +38,9 @@ B=[('E1',7.2,-.05,0.,None),('E5',8.25,1.40,0.,None),('E2',8.45,-1.50,0.,None),('
 # shot C: the leaders are foremost and nearest to the camera; everybody else is behind his leader and deeper in the picture
 C=[('rider9',ME-1.075,0.,0.,None),('A1',ME-2.60,.95,0.,None),('A2',ME-2.35,1.6,0.,None),('A3',ME-1.95,3.3,0.,None),('A4',ME-2.9,2.5,0.,None),('A4',ME-1.65,4.7,9/24,OCH),('A3',ME-3.7,1.3,11/24,PAL),
    ('E1',ME+1.075,0.,0.,None),('E5',ME+2.35,1.9,0.,None),('E2',ME+2.65,1.0,0.,None),('E3',ME+1.90,3.5,0.,None),('E4',ME+3.0,2.7,0.,None),('E4',ME+1.90,4.9,10/24,BLU),('E3',ME+3.75,1.4,6/24,GRY)]
-# the same men one cut later: closer together, closer to the camera (the two leaders with an earlier stretch of their run: later the sword arm points at the camera and looks cut off)
-A2=[('rider9',4.60,-.05,42/24,None),('A1',3.80,-1.25,0.,None),('A2',3.60,1.10,0.,None),('A4',2.75,-.55,0.,None),('A3',2.50,1.95,0.,None),('A4',1.70,.55,9/24,OCH),('A3',1.30,-1.55,11/24,PAL)]
-B2=[('E1',5.60,-.05,37/24,None),('E5',6.50,1.15,0.,None),('E2',6.45,-1.25,0.,None),('E4',7.50,.50,0.,None),('E3',7.70,-1.95,0.,None),('E3',8.50,2.00,6/24,BLU),('E4',8.90,-.60,10/24,GRY),('E3',10.0,.90,13/24,GRY)]
+# the same men one cut later: closer together, closer to the camera
+A2=[('rider9',4.60,-.05,0.,None),('A1',3.80,-1.25,0.,None),('A2',3.60,1.10,0.,None),('A4',2.75,-.55,0.,None),('A3',2.50,1.95,0.,None),('A4',1.70,.55,9/24,OCH),('A3',1.30,-1.55,11/24,PAL)]
+B2=[('E1',5.60,-.05,0.,None),('E5',6.50,1.15,0.,None),('E2',6.45,-1.25,0.,None),('E4',7.50,.50,0.,None),('E3',7.70,-1.95,0.,None),('E3',8.50,2.00,6/24,BLU),('E4',8.90,-.60,10/24,GRY),('E3',10.0,.90,13/24,GRY)]
 LINES=(A,B,A2,B2); TC=T_(958)      # second of the run in which the shields meet
 def chain(t,end,names,sp,late):
     """recordings one after the other; each leaves and enters where feet, knees and their speed are most alike"""
@@ -51,7 +51,7 @@ def chain(t,end,names,sp,late):
         o.append((t,n,x,sp,False,.13)); m=names[(i+1)%len(names)]; X,V=feat(n); Y,W=feat(m); a0=max(int(x*120)+50,len(X)-62); a=np.arange(a0,len(X)-14,2); b=np.arange(8,62,2); d=((X[a][:,None]-Y[b][None])**2).sum(2)+((V[a][:,None]-W[b][None])**2).sum(2); j=np.unravel_index(d.argmin(),d.shape); lead=.065*sp      # the mixing is centred on the best moment
         t=t+(a[j[0]]/120-lead-x)/sp; x=b[j[1]]/120-lead; x=max(x,.0); n=m; i+=1
     return o
-LEAN=dict(rider9=14,A1=18,A2=11,A3=16,A4=20,E1=15,E2=19,E3=12,E4=17,E5=14)      # degrees the trunk is bent forward beyond the recording, each man another
+LEAN=dict(rider9=19,A1=18,A2=11,A3=16,A4=20,E1=18,E2=19,E3=12,E4=17,E5=14)      # degrees the trunk is bent forward beyond the recording, each man another
 def men_():
     if _R: return _R
     if os.path.exists(FILE) and not os.environ.get('LIVE'): 
@@ -65,11 +65,14 @@ def men_():
         if n=='rider9': kw.update(sword=True,hand=[(t0,-.37,-.16,1.22),(T_(900),-.37,-.15,1.25),(T_(912),-.33,.32,1.52),(T_(938),-.33,.33,1.55),(c1,-.33,.33,1.58),(t1,-.33,.34,1.59)],wood=[(t0,-.14,-.42,1),(T_(900),-.14,-.34,1),(T_(912),-.49,.44,1),(c1,-.49,.45,1),(t1,-.49,.46,1)])
         elif sw: kw.update(shield=[(t0,.30,-.30,1.06),(T_(923),.27,-.32,1.06),(T_(935),.11,-.31,1.22),(c1,.11,-.31,1.24),(t1,.11,-.31,1.24)],turn=[(t0,.55,-1,.05),(T_(923),.5,-1,.05),(T_(935),.05,-1,.20),(t1,.05,-1,.20)],sword=True,hand=[(t0,-.29,-.24,1.40),(T_(905),-.28,-.22,1.47),(T_(925),-.28,-.21,1.48),(T_(937),-.33,.26,1.55),(c1,-.32,.31,1.60),(t1,-.32,.32,1.61)],wood=[(t0,-.08,.12,1),(T_(905),-.06,.35,1),(T_(925),-.06,.36,1),(T_(937),-.44,.34,1),(t1,-.48,.36,1)])
         else: d0,d1=(T_(858+6*k),T_(884+5*k)) if mine else (T_(G0)-.2,T_(900+6*k)); e=.42+.22*k; kw.update(hand=[(t0,-.31,-.24,1.26),(d1,-.31,-.20,1.19+.05*k),(t1,-.31,-.20,1.21+.05*k)],wood=[(t0,-.03,-.62,1),(d0,-.02,-.80,1),(d1,.02,-1,e),(T_(938),.02,-1,e),(T_(950),.02,-1,2.1+.4*k),(t1,.02,-1,2.1+.4*k)],elbow=(-.50,.90,-.45))
-        if n in FRONT: e=.06+.16*k; kw.update(hand=[(t0,-.30,-.17,1.10+.05*k),(t1,-.30,-.17,1.10+.05*k)],wood=[(t0,-.04,-1,e),(t1,-.04,-1,e+.03)])      # levelled at the enemy
+        if sw: kw.update(hand=[(t0,-.43,.11,1.60)],wood=[(t0,.0,-.70,1)],free=(.40,.05))      # the sword arm does not follow the recording: fist beside the ear, elbow out, blade up and a little forward
+        if n in FRONT: e=.12+.10*k; kw.update(hand=[(t0,-.25,-.06,.98+.04*k)],wood=[(t0,.03 if n in ('A1','E5') else -.06,-1,e)],free=(.40,.12))      # fist at the hip, elbow behind      # levelled at the enemy
         q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h)],**kw); d=q.walk.path(T_(F1))-q.walk.path(T_(F0 if mine else G0)); w=U if mine else -U; off=math.degrees(math.atan2(d[0]*w[1]-d[1]*w[0],d@w)); q=Fighter(n,p,[(T_(909),0.,0.)],[(T_(909),h+off)],**kw); q.keyed=sw; _R[n]=q
     for n,(lk,fc) in look_().items(): _R[n].look,_R[n].mimic=lk,fc
     for q in _R.values(): q.natural=True
-    _R['rider9'].seed=[(T_(895),26,-8),(T_(910),63,-203)]; _R['E1'].seedL=(94.,20.); _R['A2'].seedL=(82.,20.); _R['E1'].seed=[(T_(925),82,4),(T_(934),72,-185)]      # the fist closes from the other side when the sword is raised; nobody sees him change
+    _R['E1'].seedL=(94.,20.); _R['A2'].seedL=(82.,20.)
+    _R['rider9'].seed=[(0.,80.,-150.)]; _R['E1'].seed=[(0.,87.,-137.)]
+    for n in FRONT: _R[n].seed=[(0.,-39.,20.)]
     return _R
 _R={}; _K={}
 def blow(s,w):
@@ -109,8 +112,8 @@ def look_():
     LEAD=(0,4*1.7)
     def ahead(n,w,side,z): return lambda t: (lambda p: np.r_[p+w*9.+V*side,z])(_R[n].walk.path(t) if n in _R else np.zeros(2))
     grit_=lambda o,d,t: (lambda q: {x:d[x]*(1-q)+o.get(x,d[x])*q for x in d})(ease((t-T_(930))/.25))      # in shot C the leaders' teeth are shut
-    def face(c,o): return lambda t: grit_((dict(frown=2.6,slit=.36,nose=1.1,press=0.,down=1.2,teeth=.10,open=.62) if c==0 else dict(frown=2.6,slit=.38,nose=1.25,press=0.,down=1.3,teeth=.30,open=.10)) if c in LEAD else {},shout(c,o,t),t)
-    def shout(c,o,t): w=int(round(c/1.7)); set_=w%3==1; return dict(frown=2.5,slit=.34,nose=1.05,press=0.,down=1.15,teeth=.28 if set_ else .08,open=.10+.04*math.sin(t*5+c) if set_ else .50+.16*math.sin(t*3.6+c*2),blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2))      # every third has his teeth set, the others shout; nobody smiles
+    def face(c,o): return lambda t: shout(c,o,t)
+    def shout(c,o,t): w=int(round(c/1.7)); return dict(frown=2.5,slit=.34,nose=1.0,press=.45,down=1.0,teeth=0.,open=0.,blink=.9*math.exp(-((((t+c*.37)%1.9)-.9)/.045)**2))      # every third has his teeth set, the others shout; nobody smiles
     R={}
     for i,n in enumerate(RUN): mine=n[0]!='E'; R[n]=(ahead(n,U if mine else -U,(0,.3,-.3,-.6,0,-.3,-.5,.2,.4,.1)[i],1.55),face(i*1.7,1.))
     return R
@@ -122,8 +125,9 @@ def camera(t):
     """A and B: low before the line, drawing back slower than it comes; C: low in the grass at the side, long lens, pushing in while the gap closes"""
     k=shot(t); f0,f1=SHOTS[k]; q=(t-T_(f0))/T_(f1-f0)
     w=1 if k%2==0 else -1; n,e,b_=LINES[k][0][:3]
-    if k<2: c=e+w*(1.05 if k==0 else 1.40); a=np.array([*(U*(c-w*1.9*(1-q))+V*(-.66-.22*q*q)),.66+.12*q*q]); g=at(*LINES[k][0][:4],t); b=np.array([*(g*.8+(U*(e-w*2.4)+V*.75)*.2),1.16+.34*q*q*q]); return a,b,27.-2.*q*q
-    c=e+w*(1.62 if k==2 else 1.38); g=at(*LINES[k][0][:4],t); a=np.array([*(U*(c-w*2.5*(1-q))+V*(-.58-.10*q)),.42+.13*q]); b=np.array([*(g*.85+(U*(e-w*2.)+V*.5)*.15),1.02+(.36 if k==2 else .34)*q*q]); return a,b,27.
+    near,back,z0=((3.45,1.9,.52),(3.45,1.9,.50),(3.15,2.3,.46),(1.52,2.9,.46))[k]; c=e+w*near; g=at(*LINES[k][0][:4],t); f=t*24
+    sh=lambda p,s_: s_*(math.sin(f*.83+p)+.6*math.sin(f*1.57+p*2.3)+.35*math.sin(f*2.9+p*.7))      # carried by hand
+    a=np.array([*(U*(c-w*back*(1-q))+V*(-.62-.12*q)),z0]); b=np.array([*(g*.85+(U*(e-w*2.4)+V*.6)*.15),1.06+(.28*q*q if k==3 else .0)]); return a+[sh(1,.006),sh(2,.006),sh(3,.009)],b+[sh(4,.010),sh(5,.010),sh(6,.014)],27.
     x=t*24-924; y=max(0.,x-33); g0,g1=gap_(); G=g0+(g1-g0)*min(x,33)/33-.20*(1-math.exp(-y/1.2)); w=1.35+.95*G; l=70.+15.*min(1,max(0,x/35)); D=w*l/36      # as wide as the gap asks for
     lo=np.polyval(_LO,w); z=lo+w*9/32; j=(1-math.exp(-3.*y))*math.exp(-y/1.3)*.018*w; g=np.array([*(U*j*math.cos(5.2*y)),j*.9*math.sin(4.1*y+.6)*(y>0)])      # the blow goes through the camera, 1 to 2 in a hundred of the picture, and dies away
     return np.array([*(U*ME-V*D),.30])+g,np.array([*(U*ME),z])+g,l
@@ -205,7 +209,7 @@ def draw(todo,w,spp,d):
     """the pictures of ONE shot: only its men are built"""
     import actor, shoot, dress9, time; M.SHUTTER=.20; actor.LONG=(*actor.LONG,*('r_'+n for n in RUN)); k=shot(T_(todo[0])); X=LINES[k]; t0=time.time(); common.reset(); os.makedirs(d,exist_ok=True); blur=os.environ.get('BLUR','1')!='0'
     path=[camera(T_(f))[0][:2] for f in range(SHOTS[k][0],SHOTS[k][1]+1,3)]; ahead=[camera(T_(f)) for f in range(SHOTS[k][0],SHOTS[k][1]+1,5)]
-    dress9.CLEAR[:]=[(*p,.75) for p in path]+[(*(a+(b-a)/np.linalg.norm(b-a)*g)[:2],.30+.10*g) for a,b,l in ahead for g in (.8,1.4,2.1,3.)]
+    dress9.CLEAR[:]=[(*p,.45) for p in path]+[(*(a+(b-a)/np.linalg.norm(b-a)*g)[:2],.16+.05*g) for a,b,l in ahead for g in (.8,1.4)]
     if k==9: dress9.EXTRA[:]=[(i,a,b,z,-d) for i,a,b,z,d in ((1,-1.5,16.5,.95,2.4),(0,1.6,15.2,.80,3.0),(1,4.4,15.,.85,2.3),(3,7.2,15.6,.72,3.4),(1,10.,16.2,.95,2.4),(0,13.,17.,.85,3.1))]      # a wall of leaves behind the blow: crowns that begin at the ground, no trunks
     if k%2==1: dress9.EXTRA[:]=[(1,27.,-3.5,1.1),(0,31.,5.5,1.15),(3,36.,-11.,1.2),(4,39.,12.,1.25),(2,24.5,10.5,1.),(5,44.,1.,1.3),(1,48.,-20.,1.4),(0,50.,20.,1.4)]
     def calm(P): a,b=P@U,P@V; o=np.maximum(np.maximum(np.abs(b-.9)-2.9,0),np.maximum(a-17,0)); return np.clip(o/1.6,0,1)
@@ -258,7 +262,7 @@ def draw(todo,w,spp,d):
         q=os.path.join(os.environ['MH_SKIN'],os.path.basename(im.filepath.replace('\\','/')))
         if im.filepath and os.path.exists(q) and os.path.abspath(bpy.path.abspath(im.filepath))!=os.path.abspath(q): im.filepath=q; im.reload()
     import seat; seats={a:seat.Seat(a) for a in men}; ups=[(lambda t,bl,u=u,q=q,lag=x[3]: (u(t,bl),q.put(run(t)-lag,bl))) for u,q,x in zip(ups,seats.values(),X)]+ups[len(men):]
-    import teethlight; teeth=[teethlight.Teeth(a) for i,a in enumerate(men) ]+([teethlight.Teeth(men[i],low=True) for i in (0,7)] if k==9 else []); lag_of={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-lag_of[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==9 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==9 else [])
+    import teethlight; teeth=[]; lag_of={id(a):x[3] for a,x in zip(men,X)}; ups+=[(lambda t,bl,q=q: q.put(run(t)-lag_of[id(q.A)],bl)) for q in teeth]; FP=float(os.environ.get('FILL',42)); fills=[teethlight.Fill([men[0]] if k==9 else men,FP)]+([teethlight.Fill([men[7]],FP)] if k==9 else [])
     if k==9: unseen(ahead)
     for m in bpy.data.materials:      # low sun: less light goes through ears and noses
         if m.node_tree and any(m.name.startswith(q) for q in ('skin','face')):
