@@ -73,7 +73,7 @@ def compose(path,which):
     import OpenEXR
     from scipy.ndimage import map_coordinates
     C=read(path[:-4]+'_clouds.exr'); h,w=C.shape[:2]; az=np.radians(np.linspace(WIDE/2,-WIDE/2,w,dtype=np.float32))[None]; el=np.radians(np.linspace(HIGH,LOW,h,dtype=np.float32))[:,None]; e=np.degrees(el); up=np.maximum(e,0)
-    K=np.array([(0,1.0,.76,.52),(1.5,.90,.74,.58),(4,.60,.62,.66),(7,.38,.50,.67),(10,.29,.44,.64),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)] if which=='G' else [(0,.92,.70,.50),(3,.80,.68,.56),(7,.42,.51,.65),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)],np.float32); B=np.stack([np.interp(np.broadcast_to(up,(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1).astype(np.float32); d=np.hypot((np.degrees(az)-16)/34,(e-1)/13); B+=np.exp(-d**2*1.1)[...,None]*np.array((.42,.25,.10),np.float32)
+    K=np.array([(0,1.04,.74,.44),(1.5,.94,.70,.48),(3,.74,.64,.56),(5,.48,.55,.66),(7,.35,.48,.67),(10,.29,.44,.64),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)] if which=='G' else [(0,.92,.70,.50),(3,.80,.68,.56),(7,.42,.51,.65),(13,.21,.37,.62),(22,.130,.275,.53),(34,.070,.185,.43),(52,.040,.125,.34)],np.float32); B=np.stack([np.interp(np.broadcast_to(up,(h,w)),K[:,0],K[:,i]) for i in (1,2,3)],-1).astype(np.float32); d=np.hypot((np.degrees(az)-16)/34,(e-1)/13); B+=np.exp(-d**2*1.1)[...,None]*np.array((.42,.25,.10),np.float32)
     x,y=np.cos(az)/np.maximum(np.tan(np.maximum(el,.03)),.05)*.5,np.sin(az)/np.maximum(np.tan(np.maximum(el,.03)),.05)*.5; g=np.random.RandomState(77); N=noise2(512,2.6,g); q=lambda a,b,o: map_coordinates(N,[(a*40+o)%512,(b*40+2*o)%512],order=1,mode='grid-wrap'); wx=x+.25*q(x*.5,y*.5,11)*.4; s_=.6*q(wx*1.1+.5*y,y*.35-.2*x,40)+.4*q(wx*3.2+1.4*y,y*.8-.5*x,90); m=np.clip((s_+.55)/1.9,0,1)**1.5*np.clip((e-9)/12,0,1)*(.62+.25*np.exp(-((np.degrees(az)-2)/16)**2)); B=B*(1-m[...,None])+np.array((.98,.80,.66),np.float32)*m[...,None]
     a=np.clip(C[...,3:],0,1); rgb=C[...,:3]; B*=np.array((.80,.90,1.22),np.float32)
     # the low sun gilds what it meets; the shade keeps lilac and rose from the sky and the land, never grey
@@ -87,7 +87,7 @@ def hills(O,az,e):
         for o in range(7): x+=np.interp(a*(.055*2**o)*(1+.3*k)+g.uniform(0,300),np.arange(-400,1000),g.normal(size=1400))*.62**o
         if k==2: x+=.35*np.abs(np.interp(a*7+50,np.arange(-800,1400),g.normal(size=2200)))          # crowns of trees
         ridge=np.maximum(top+var*x*.55,.05)[None]; m=np.clip((ridge-e)/.05+.5,0,1); body=np.clip((e+.9)/np.maximum(ridge+.9,.2),0,1)**1.6*thick; O=O*(1-(m*body)[...,None])+np.array(col,np.float32)*(m*body)[...,None]
-    return O
+    k=np.clip((.25-e)/.9,0,1); k=(k*k*(3-2*k))[...,None]; return O*(1-k)+np.array((.52,.43,.355),np.float32)*k          # towards the colour of the last land, so that its end does not show
 def noise2(n,beta,g):
     k=np.fft.fftfreq(n)*n; r=np.hypot(k[:,None],(np.fft.rfftfreq(n)*n)[None]); r[0,0]=1; q=np.fft.irfft2(np.fft.rfft2(g.normal(size=(n,n)))*r**(-beta/2)*(r>2),(n,n)); return (q/q.std()).astype(np.float32)
 
