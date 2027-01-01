@@ -79,8 +79,8 @@ def ground(x0, x1, y0, y1, step=.05, far=True):
     x, y = axis(x0, x1, .10), axis(-10, 16, .10); X, Y = np.meshgrid(x, y, indexing='ij'); Z = land(X, Y); d = np.hypot(X, Y); Z = Z * np.clip(1 - (d - 400) / 800, 0, 1); flat_mesh('ground', np.stack([X, Y, Z], -1), OC.grid_faces(len(x), len(y)), turf_mat())
 
 
-def sow_field(M, x0, x1, lanes, eye, g, low=.33, tall=(-99., 999.), much=lambda y: 1.):
-    """Who grows where. tall: y from, to where high grass may stand; much: how high the rest grows at y. lanes: y from, to of the ground on which horses run: lower grass, so that legs and hooves are seen. eye: y of the camera."""
+def sow_field(M, x0, x1, lanes, eye, g, low=.33, tall=(-99., 999.), much=lambda y: 1., thin=1.):
+    """Who grows where. tall: y from, to where high grass may stand; much: how high the rest grows at y; thin: how much of the eared grass stands before the first horse. lanes: y from, to of the ground on which horses run: lower grass, so that legs and hooves are seen. eye: y of the camera."""
     def scatter(per, a, b, c, d): n = int(per * (b - a) * (d - c)); return g.uniform(a, b, n), g.uniform(c, d, n)
     def patch(x, y, f, k): return speck(np.stack([x, y, 0 * x + k], 1), f)
     def add(kind, x, y, size, ok, live=True): ok = ok & ((kind not in ('tall', 'plume')) | ((y > tall[0]) & (y < tall[1]))); M.sow(kind, x[ok], y[ok], (np.broadcast_to(size, x.shape) * much(y) ** (.45 if kind in ('tall', 'plume') else 1.))[ok], live)
@@ -88,7 +88,7 @@ def sow_field(M, x0, x1, lanes, eye, g, low=.33, tall=(-99., 999.), much=lambda 
     y0, y1 = eye + 1.3, 20.
     x, y = scatter(20, x0, x1, y0, y1); add('turf', x, y, g.uniform(.7, 1.25, len(x)), g.rand(len(x)) < .55 + .7 * patch(x, y, .9, 1))
     x, y = scatter(13, x0, x1, y0, y1); q = patch(x, y, .55, 2); add('meadow', x, y, (.55 + .75 * q) * (1 - low * lane(y)), q > .34)
-    x, y = scatter(8, x0, x1, y0, y1); q = patch(x, y, .42, 7); add('dry', x, y, (.60 + .7 * q) * (1 - low * lane(y)), q > .50)
+    x, y = scatter(8, x0, x1, y0, y1); q = patch(x, y, .42, 7); add('dry', x, y, (.60 + .7 * q) * (1 - low * lane(y)), (q > .50) & ((y > .6) | (g.rand(len(x)) < thin)))
     x, y = scatter(4.5, x0, x1, y0, y1); q = patch(x, y, .33, 12); add('tall', x, y, .45 + .65 * q, (q > .47) & (lane(y) < .15) & ((y > lanes[1]) | (y > eye + 3.)) & ((y > 0) | (q > .60)))
     x, y = scatter(1.1, x0, x1, y0, y1); q = patch(x, y, .22, 21); add('plume', x, y, .55 + .5 * q, (q > .52) & (lane(y) < .1) & (y > lanes[1]))
     x, y = scatter(1.6, x0, x1, y0, y1); add('herb', x, y, g.uniform(.6, 1.4, len(x)), patch(x, y, .8, 30) > .55)
@@ -102,10 +102,10 @@ def sow_field(M, x0, x1, lanes, eye, g, low=.33, tall=(-99., 999.), much=lambda 
 # ------------------------------------------------------------------ turf that flies
 class Clods:
     """Bits of turf and blades of grass that a hoof throws up when it leaves the ground; no dust. Takes the place of opening_film.Dust: every piece flies its own curve and lies where it falls."""
-    def __init__(s, puffs, *a, earth=11, blades=34, power=1., **k):
+    def __init__(s, puffs, *a, earth=18, blades=55, power=1., **k):
         g = np.random.RandomState(6); E = [p for p in sorted(puffs) if p[4] < 0]; n = len(E); nc, nb = n * earth, n * blades; e = np.array([p[:3] for p in E], float); f = lambda m: np.repeat(e, m, 0)
-        def start(m, up, side): q = f(m); c = len(q); s_ = g.rand(c) ** .6 * power; return q[:, 0] + g.uniform(0, .05, c), np.c_[q[:, 1:] + g.normal(size=(c, 2)) * .06, np.full(c, .03)], np.c_[g.normal(size=c) * .5 - .7, g.normal(size=c) * side, up * s_ + .3]
-        s.c, s.b = start(earth, 2.5, .65), start(blades, 2.9, .8); u, F = ball((0, 0, 0), 1., 8); s.u = u; m = len(u); k_ = .007 + .027 * g.rand(nc) ** 2.2; s.shape = (u[None] * (1 + .55 * (g.rand(nc, m, 1) - .5))) * k_[:, None, None] * g.uniform(.6, 1.2, (nc, 1, 3)); s.spin = g.normal(size=(nc, 3)) * 9; s.bspin = g.normal(size=(nb, 3)) * 7; l = g.uniform(.03, .11, nb)[:, None]; w = .0019; s.blade = np.stack([np.c_[-l, 0 * l - w, 0 * l], np.c_[-l, 0 * l + w, 0 * l], np.c_[0 * l, 0 * l + w, .18 * l], np.c_[0 * l, 0 * l - w, .18 * l], np.c_[l, 0 * l + w * .2, 0 * l], np.c_[l, 0 * l - w * .2, 0 * l]], 1) * .5; s.w = a[0] if a else None
+        def start(m, up, side): q = f(m); c = len(q); s_ = g.rand(c) ** .6 * power; return q[:, 0] + g.uniform(0, .05, c), np.c_[q[:, 1:] + g.normal(size=(c, 2)) * .06, np.full(c, .03)], np.c_[g.normal(size=c) * .5 - .7, g.normal(size=c) * side, up * s_ + .45]
+        s.c, s.b = start(earth, 3.0, .7), start(blades, 3.3, .9); u, F = ball((0, 0, 0), 1., 8); s.u = u; m = len(u); k_ = .007 + .027 * g.rand(nc) ** 2.2; s.shape = (u[None] * (1 + .55 * (g.rand(nc, m, 1) - .5))) * k_[:, None, None] * g.uniform(.6, 1.2, (nc, 1, 3)); s.spin = g.normal(size=(nc, 3)) * 9; s.bspin = g.normal(size=(nb, 3)) * 7; l = g.uniform(.03, .11, nb)[:, None]; w = .0019; s.blade = np.stack([np.c_[-l, 0 * l - w, 0 * l], np.c_[-l, 0 * l + w, 0 * l], np.c_[0 * l, 0 * l + w, .18 * l], np.c_[0 * l, 0 * l - w, .18 * l], np.c_[l, 0 * l + w * .2, 0 * l], np.c_[l, 0 * l - w * .2, 0 * l]], 1) * .5; s.w = a[0] if a else None
         q = Mat('clod'); p = q.attr('c'); q.set(Base_Color=q.col('c'), Roughness=.95); pal = np.array([lin(c) for c in ('#4d3c27', '#5f4a30', '#3f3220', '#57602c')]); C = np.repeat(pal[g.randint(4, size=nc)] * g.uniform(.7, 1.2, (nc, 1)), m, 0); s.mc = Mover(flat_mesh('clods', s.at(s.c, s.shape, s.spin, 0., 9.81), (F[None] + m * np.arange(nc)[:, None, None]).reshape(-1, 4), q.m, cols=dict(c=C), smooth=False))
         q = Mat('flying'); q.set(Base_Color=q.col('c'), Roughness=.6); t = q.node('BsdfTranslucent', q.col('c')); x = q.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .4; q.L.new(q.b.outputs[0], x.inputs[1]); q.L.new(t, x.inputs[2]); q.L.new(x.outputs[0], q.o.inputs[0]); pal = np.array([lin(c) for c in ('#7f8c42', '#a89a55', '#c2a866', '#61742f')]); C = np.repeat(pal[g.randint(4, size=nb)], 6, 0); F = (np.array([(0, 1, 2, 3), (3, 2, 4, 5)])[None] + 6 * np.arange(nb)[:, None, None]).reshape(-1, 4); s.mb = Mover(flat_mesh('flying', s.at(s.b, s.blade, s.bspin, 0., 6.), F, q.m, cols=dict(c=C), smooth=False))
     def at(s, S, Q, spin, t, G):
@@ -180,11 +180,20 @@ def draw(what, frames):
         s.render.motion_blur_shutter = float(os.environ.get('SHUTTER', .10 if what == 'horses' else .4))
     sh = shutter(OF, air=air)
     if what == 'horses':
+        import opening_rideflags as RF; team = []
+        def riders(*a, **k):      # the old poles and flags of the two flag riders go, new ones of true cloth come
+            team[:] = OF.riders(*a, **k)
+            for i in RF.DOWN: team[i].th.p = [q for q in team[i].th.p if q[0]['name'] not in ('pole', 'knob')]
+            return team
+        def mesh(name, *a, **k):
+            o = OF.flat_mesh(name, *a, **k); o.hide_render = name == 'riderflag'; return o
+        class Field(Meadow):
+            def to(s, t): super().to(t); [x.to(round(t * FPS)) for x in s.flags]
         def grass(spots, wind, **k):
-            m = Meadow(); sow_field(m, -14., 50., (-.2, 9.6), -8.6, np.random.RandomState(6), low=.40, tall=(-5.2, 999.), much=lambda y: np.interp(y, [-7.5, -4, -1.2, 0, 9, 12], [.50, .58, .72, .92, 1., 1.15]))
+            m = Field(); m.flags = RF.both(team); sow_field(m, -14., 50., (-.2, 9.6), -8.6, np.random.RandomState(6), low=.40, tall=(10.5, 999.), much=lambda y: np.interp(y, [-7.5, -4, -1.2, 0, 2.5, 9, 12], [.30, .34, .44, .66, .88, 1., 1.15]), thin=.45)
             for i, (_, _, y, _, _) in enumerate(OF.HORSES): r = OF.gait_of(i); m.bodies.append(lambda t, r=r, y=y: (r.x0 + r.v * (t - r.t0) + .9, y, .42, 1.1, r.v, 1.))
             return m
-        with_these(OF.draw_horses, ground=ground, Grass=grass, Dust=Clods, stones=few_stones, country=country(True), shoot=sh)(frames)
+        with_these(OF.draw_horses, riders=riders, flat_mesh=mesh, ground=ground, Grass=grass, Dust=Clods, stones=few_stones, country=country(True), shoot=sh)(frames)
     else:
         import opening_head; opening_head.everywhere(); b = OF.bull_for(what).walk
         def grass(spots, wind, **k):
