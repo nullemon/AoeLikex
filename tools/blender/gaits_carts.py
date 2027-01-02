@@ -18,7 +18,8 @@ KINDS = dict(
     caravan=dict(home='newcarts', wheel=.49, at=1.25, moves=dict(march=dict(n=16, strides=1, turn=1 / 3), run=dict(n=28, strides=2, turn=1))),
     jinjicart=dict(home='carts2', wheel=.40, at=1.25, moves=dict(march=dict(n=16, strides=1, turn=1 / 2), run=dict(n=16, strides=1, turn=1 / 2))),
     stonethrower=dict(home='siege', wheel=.364 * 1.36, moves=dict(march=dict(n=16, strides=1, turn=1 / 4))),
-    packload=dict(home='packox', moves=dict(march=dict(n=24, strides=1, way=1.15))))
+    packload=dict(home='packox', at=1.25, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))),
+    trader=dict(home='wayfolk', at=1.25, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))))      # he walks with long steps and runs at a light trot, each as long as a stride of his ox
 K = KINDS[KIND]; MOVES = K['moves']; WAY = {m: v.get('way') or v['turn'] * PI2 * K['wheel'] for m, v in MOVES.items()}
 sys.argv[2] = ('sheet:%s' if K['home'] == 'carts2' else '%s:0') % KIND; HOME = importlib.import_module(K['home'])
 import pixel_art as X, people as pe, core, beasts
@@ -60,9 +61,16 @@ def made(kind):
     M = OLD(kind); was = M.pose
     if KIND == 'camelgun':      # a camel moves both legs of a side nearly together: in its quick pace quite together
         def pose(m, i, n, d): M.stride = dict(march=(.60, 2.00, .17, .16, .085, .022, .05), run=(.43, 3.10, .24, .04, .115, .030, .215))[m]; was(m, i, n, d)
-    elif KIND == 'packload':
-        M.gait.stride = WAY['march']
-        def pose(m, i, n, d): was('walk', 8 * i / n, 8, d)
+    elif KIND in ('packload', 'trader'):
+        import moves_beasts as mb; KIND == 'trader' and men(HOME); S = lambda m: Steps(m, WAY[m])
+        if KIND == 'trader':
+            arms, hers = M.man, {}
+            def man_(p, anim, i, d): arms({**S(hers['m'])[i], 'hy': 0}, 'walk', i, d)
+        def pose(m, i, n, d):
+            M.gait = mb.cattle_gait('walk' if m == 'march' else 'trot'); M.gait.stride = WAY[m]; M.gait.body = M.gait.body if m == 'march' else lambda t: yoked(t, 0)
+            if KIND == 'trader': hers['m'] = m; M.man = man_; frame, pe.frame_pose = pe.frame_pose, lambda *a: {}
+            was('walk', 8 * i / n, 8, d)
+            if KIND == 'trader': M.man = arms; pe.frame_pose = frame
     elif KIND in ('supplycart', 'caravan'):
         import moves_beasts as mb
         def pose(m, i, n, d):
@@ -75,7 +83,7 @@ def made(kind):
         own = HOME.own; men(own)
         def pose(m, i, n, d):
             S = Steps(m, WAY[m]); keep, walk_ = own.push, pe.walk; own.push = lambda i_, late=0, sp=24: {**S[i_ + late], 'sp': sp, 'head': -14, **HOME.ELB}; pe.walk = lambda _: S; was('walk', 8 * i / n, 8, d); own.push, pe.walk = keep, walk_; rolled(M, m, i / n)
-    folk = (M.men if KIND == 'stonethrower' else M.J if KIND == 'jinjicart' else {}).values()
+    folk = (M.men if KIND == 'stonethrower' else M.J if KIND == 'jinjicart' else {'man': M.J} if KIND == 'trader' else {}).values()
 
     def pose_(anim, i, n, d):
         (pose if anim in MOVES else was)(anim, i, n, d)
@@ -85,9 +93,9 @@ def made(kind):
     M.pose = pose_; return M
 
 
-def yoked(t):
+def yoked(t, pull=1):
     """The trunk of an ox that trots under the yoke: the spring of the trot, but neck and back as it pulls, so that the cloth lies as in the walk; the tail hangs, clear of the cart."""
-    import moves_beasts as mb; a, b = mb.cow_walk(0, 1), mb.cow_trot(t); return {**b, **{k: a[k] for k in ('neck', 'arch', 'bend', 'chest') if k in a}, 'head': a['head'] + 2 * math.cos(2 * PI2 * (t - .34)), 'tail': 8 + 4 * math.cos(2 * PI2 * (t - .3)), 'x': a['x'], 'z': a['z'] - .004 + .012 * math.cos(2 * PI2 * (t - .22)), 'pitch': a['pitch'] + .5 * math.cos(2 * PI2 * (t - .1)), 'roll': b['roll'] * .65, 'yaw': 0, 'flick': b['flick'] * .4, 'swish': b['swish'] * .5}
+    import moves_beasts as mb; a, b = mb.cow_walk(0, pull), mb.cow_trot(t); return {**b, **{k: a[k] for k in ('neck', 'arch', 'bend', 'chest') if k in a}, 'head': a['head'] + 2 * math.cos(2 * PI2 * (t - .34)), 'tail': 8 + 4 * math.cos(2 * PI2 * (t - .3)), 'x': a['x'], 'z': a['z'] - .004 - .010 * (1 - pull) + .012 * math.cos(2 * PI2 * (t - .22)), 'pitch': a['pitch'] + .5 * math.cos(2 * PI2 * (t - .1)), 'roll': b['roll'] * .65, 'yaw': 0, 'flick': b['flick'] * .4, 'swish': b['swish'] * .5}
 
 
 def rolled(M, m, t):
@@ -118,7 +126,7 @@ def prove():
             P.append(np.concatenate(Q))
             for w in wheels:
                 c = np.concatenate([np.array([o.matrix_world @ q.co for q in o.data.vertices]) for o in w.children_recursive if o.type == 'MESH']); low.append(c[:, 2].min())
-        G = [feet(p) for p in P]; back = []; crew = getattr(M, 'men', None) if KIND == 'stonethrower' else getattr(M, 'J', None) if KIND == 'jinjicart' else None
+        G = [feet(p) for p in P]; back = []; crew = getattr(M, 'men', None) if KIND == 'stonethrower' else getattr(M, 'J', None) if KIND == 'jinjicart' else {'man': M.J} if KIND == 'trader' else None
         if crew:      # men roll over their soles: heel and ball of the foot are followed each by itself, as in gaits.py
             G = []
             for i in range(n + 1):

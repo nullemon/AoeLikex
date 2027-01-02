@@ -18,7 +18,7 @@ import numpy as np
 def home(kind):
     """the file in which the kind is dressed: it readies picture, size and movements when it is loaded for that kind"""
     here = os.path.dirname(os.path.abspath(__file__))
-    for f in ('people', 'maratha', 'soldiers', 'newfolk', 'footheroes'):
+    for f in ('people', 'maratha', 'soldiers', 'newfolk', 'footheroes', 'wayfolk'):
         if re.search(r"GEAR\['%s'\]|GEAR\.update\([^\n]*\b%s=" % (kind, kind), open(os.path.join(here, f + '.py'), encoding='utf-8').read()): return f
     return {'robber': 'footheroes'}.get(kind, 'people')
 
