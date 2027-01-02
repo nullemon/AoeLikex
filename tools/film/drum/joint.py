@@ -2,8 +2,8 @@
 import subprocess, sys
 sys.argv, A = ['x', 'none'], sys.argv
 from trans import SRC, TR
-tr = sorted(((a, b, n) for n, (f, a, b, s) in TR.items())); own = 'DCENSAWGUVRLQFT'
-cut = dict(D=0, C=262, E=442, N=522, S=646, A=742, W=838, G=886, U=958, V=1054, R=1126, L=1170, Q=1294, F=1330, T=1366); END = 1534
+tr = sorted(((a, b, n) for n, (f, a, b, s) in TR.items())); own = 'DCENSAWGUVRLFQT'
+cut = dict(D=0, C=262, E=442, N=522, S=646, A=742, W=838, G=886, U=958, V=1054, R=1126, L=1170, F=1294, Q=1330, T=1366); END = 1534
 segs = []; t = 0
 while t < END:
     x = next((q for q in tr if q[0] == t), None)
