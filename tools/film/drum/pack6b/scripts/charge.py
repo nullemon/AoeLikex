@@ -34,6 +34,7 @@ def way(z,k0,k1):
 # foremost: man, place at 29.0 s (x,y), rate (1 = as recorded, about 4 m/s), coat and turban
 BLUE,SLATE,GREY,GREEN,CHAR,TEAL,RUST,SAND,WHITE,MUST=(.035,.060,.170),(.10,.13,.18),(.20,.21,.22),(.045,.085,.050),(.035,.035,.042),(.03,.11,.12),(.20,.045,.025),(.33,.25,.15),(.55,.53,.48),(.40,.22,.04)
 FRONT=[('E1',4.35,-3.1,1.30,BLUE,RUST),('E4',6.1,-5.0,1.36,SLATE,WHITE),('E2',3.0,-5.9,1.38,GREEN,BLUE),('E5',7.9,-6.3,1.34,CHAR,MUST),('E3',5.1,-7.5,1.30,TEAL,GREY),('E1',9.6,-8.1,1.33,RUST,CHAR),('E4',2.6,-9.2,1.40,GREY,RUST),('A2',7.0,-9.2,1.34,BLUE,SAND),('E2',11.6,-7.2,1.36,SLATE,BLUE),('A1',4.2,-10.9,1.36,SAND,BLUE),('E5',9.2,-11.2,1.33,GREY,WHITE),('A3',14.6,-9.4,1.35,CHAR,SLATE)]
+MARK={}
 DOWN=[]      # nobody is seen dying (the lead, 2 January 2027)
 COATS=[BLUE,SLATE,GREY,GREEN,CHAR,TEAL,RUST,SAND,WHITE,BLUE,SLATE]; TURBANS=[WHITE,BLUE,RUST,GREY,MUST,CHAR,SAND,TEAL]
 MEN=[]
@@ -84,18 +85,39 @@ def raised(z,X,m,k):
     a=(X-S)@ua; b=(X-E)@fa; da=np.linalg.norm(X-S-np.outer(np.clip(a,0,la),ua),axis=1); db=np.linalg.norm(X-E-np.outer(np.clip(b,0,lf+.13),fa),axis=1); g=(X-G)@B; dg=np.linalg.norm(X-G-np.outer(g,B),axis=1); sword=np.zeros(len(X),bool); sword[np.unique(z['F'][np.isin(z['MI'],[i for i,q in enumerate(z['mats']) if str(q).startswith(('sword','hilt'))])])]=True; sword|=(dg<.075)&(g>-.16)&(g<.25)
     w2=np.where(db<.10,sm((b+.035)/.07),0.)*(db<=da+.03); w2[sword]=1.; w1=np.where((da<.105)|(db<.10),sm((a+.02)/.11),0.); w1=np.maximum(w1,w2)
     R1=turn(E-S,np.array([.17,.02,.17])+.25*(E-S)); R2=turn(H-E,np.array([.06,.10,.23])+.20*(H-E)); E2=S+R1@(E-S); Y=S+(X-S)@R1.T; Z=E2+(X-E)@R2.T; M_=X*(1-w1[:,None])+Y*w1[:,None]; X[:]=M_*(1-w2[:,None])+Z*w2[:,None]
+def face(z,X):
+    """the leader's face from near: two brows instead of one bar, set higher and drawn down towards the nose, open eyes, no skin shining through the beard; all in the frame of his own head, so it goes with every step. Returns the middle of the eyes"""
+    if 'face' not in z:
+        names=[str(q) for q in z['mats']]; of=lambda k: np.unique(z['F'][np.isin(z['MI'],[i for i,q in enumerate(names) if q.startswith(k)])]); z['face']=dict(eye=of('eyeball'),tur=of('turban'),hair=of('hair'),skin=of('skin')); z['face']['new']=True
+    g=z['face']; E=X[g['eye']]; c0=E.mean(0); d=np.linalg.svd(E-c0,full_matrices=False)[2][0]; w=(E-c0)@d; l,r_=E[w<0].mean(0),E[w>=0].mean(0); e0=(l+r_)/2; r=r_-l; r/=np.linalg.norm(r); r=r*(1. if r[0]>0 else -1.)
+    v=X[g['tur']].mean(0)-e0; v-=r*(v@r); v/=np.linalg.norm(v); q=np.cross(v,r); th=math.radians(51); u=v*math.cos(th)+q*math.sin(th); f=q*math.cos(th)-v*math.sin(th)
+    if g.pop('new',False):      # which hairs are brows: fixed once, they stay the same in all pictures
+        S=X[g['hair']].reshape(-1,8,3)-e0; m=S.mean(1); a,b,c=m@r,m@u,m@f; k=(b>.004)&(b<.045)&(np.abs(a)<.062)&(c>-.005); rr=np.random.default_rng(5).random(len(k)); g['brow']=k; e_=np.abs(b-np.median(b[k]))/max(1e-4,np.ptp(np.percentile(b[k],[10,90]))/2); g['out']=k&((np.abs(a)<.013)|(rr<.40+.35*np.clip(e_-.3,0,1)+.35*np.clip((.019-np.abs(a))/.006,0,1)+.35*np.clip((np.abs(a)-.040)/.012,0,1))); g['a']=a[:,None]; print('BROW hairs',int(k.sum()),'taken out',int(g['out'].sum()),'height',np.percentile(b[k],[0,50,100]).round(3) if k.any() else None,flush=True)
+    H=X[g['hair']].reshape(-1,8,3); k=g['brow']; a=np.abs(g['a'][k]); mid=H[k].mean(1,keepdims=True); up=.0020+.0060*np.clip((a-.013)/.035,0,1)
+    L=H[k]-e0; H[k]=mid+(H[k]-mid)*.9+up[...,None]*u-.0010*f
+    H[g['out']]=H[g['out']].mean(1,keepdims=True); X[g['hair']]=H.reshape(-1,3)
+    for side in (l,r_):      # the lids make room, the eye comes out between them
+        P=X[g['skin']]-side; b,a,c=P@u,P@r,P@f; n=np.exp(-(a/.014)**2)*(c>-.012)*(c<.022); X[g['skin']]+=((.0060*n*np.exp(-((b-.008)/.006)**2))[:,None]-(.0030*n*np.exp(-((b+.010)/.006)**2))[:,None])*u
+        k=np.linalg.norm(X[g['eye']]-side,axis=1)<.02; o=g['eye'][k]; Q=(X[o]-side)*1.05; w=math.radians(float(os.environ.get('GAZE','9'))); y,h=Q@f,Q@u; X[o]=side+Q+np.outer(y*math.cos(w)+h*math.sin(w)-y,f)+np.outer(h*math.cos(w)-y*math.sin(w)-h,u)+.0030*f
+    return e0
 def at(m,t):
     """the moving points of one man at film second t, in the world"""
     z=load(m['n']); k=clock(m,t); X=pose(z,k).copy(); D=way(z,clock({**m,'fall':None},29.),k); s=m['size']; e=0.
     level(z,X,m)
-    if m.get('first'): raised(z,X,m,k)
+    if m.get('first'):
+        e_=face(z,X) if os.environ.get('OLDFACE')!='1' else None; raised(z,X,m,k); sw=z.setdefault('swpts',np.unique(z['F'][np.isin(z['MI'],[i for i,q in enumerate(z['mats']) if str(q).startswith(('sword','hilt'))])])); MARK['n']=(len(X),sw,z.setdefault('turpts',np.unique(z['F'][np.isin(z['MI'],[i for i,q in enumerate(z['mats']) if str(q).startswith(('turban','hair','eyeball'))])])))
+        MARK['hide']=t<27.25      # so long he runs far off behind the white turban, and his blade would stand on it like a thread
     X[:,1]+=math.tan(m['lean'])*X[:,2]*(1-.25*X[:,2]/2)                     # the body lies forward, the soles stay where they are
     if m['trip'] is not None:      # he stumbles, goes deep and comes up again
         q=math.exp(-((t-m['trip'])/.20)**2); c,w=math.cos(.42*q),math.sin(.42*q); y,h=X[:,1].copy(),X[:,2].copy(); up=np.clip((h-.45)/.5,0,1); X[:,1]=y+up*((h-.45)*w*.9); X[:,2]=h-up*((h-.45)*(1-c))-.20*q*np.clip(h/.9,0,1)
     if m['fall'] is not None and t>m['fall']:
         u=(t-m['fall'])/.72; e=min(1.,u)**1.9; u2=min(1.,u); th=math.radians(87)*e; f=1-.62*ease(u2); y=(X[:,1]-.30)*f; h=X[:,2]*(1-.0*u2); c,w=math.cos(th),math.sin(th); X[:,1]=.30+y*c+h*w; X[:,2]=np.maximum((-y*w+h*c)*(1-.35*e)+.10*e,.015+.05*np.clip(h*.3,0,.5)*e); X[:,2]*=1-.80*ease((t-m['fall']-.38)/.45)*np.clip((1.02-h)/.35,0,1); g=m['beat'][1]%1-.5; X[:,0]+=g*1.1*e*np.clip(h/1.7,0,1.3)
     if m['mirror']: X[:,0]*=-1; D=D*[-1,1]
-    c,w=math.cos(m['turn']),math.sin(m['turn']); R=np.array([[c,-w],[w,c]]); X*=s; X[:,:2]=X[:,:2]@R.T; p=m['end']+(R@D)*s; return X,p
+    c,w=math.cos(m['turn']),math.sin(m['turn']); R=np.array([[c,-w],[w,c]]); X*=s; X[:,:2]=X[:,:2]@R.T; p=m['end']+(R@D)*s
+    if m.get('first'):
+        n_,sw,tu=MARK['n']; MARK['sword']=X[sw]+[*p,0]; MARK['head']=X[tu]+[*p,0]
+        if MARK['hide']: X[sw]=X[sw[np.argmin(X[sw][:,2])]]
+    return X,p
 def faces(z,mirror): F=z['F']; return F[:,::-1] if mirror else F
 
 # ---- into Blender ---------------------------------------------------------------------------------------------------------------
@@ -118,7 +140,8 @@ def materials():
     import common      # shield, spear and sword were made outside those files: their stuff anew
     for k in sorted(q for q in common_ if q not in S and not q.startswith(own)):
         c,ro,me=next((v for w,v in (('brass',((.62,.40,.13),.34,1.)),('hilt',((.60,.42,.18),.35,1.)),('blade',((.50,.50,.52),.26,1.)),('swordsteel',((.86,.86,.88),.36,.75)),('socketiron',((.16,.16,.17),.42,1.)),('wood',((.17,.085,.038),.55,0.)),('hide',((.05,.03,.02),.46,0.))) if k.startswith(w)),((.10,.05,.028),.6,0.)); S[k]=common.plain('foe_'+k,c,ro,me); print('made',k)
-    S['chin_dark']=common.plain('foe_chin',(.016,.010,.007),.62)
+    S['brow_brown']=common.plain('foe_brow',(.050,.028,.017),.85); next(q for q in S['brow_brown'].node_tree.nodes if q.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=.04
+    S['chin_dark']=common.plain('foe_chin',(.020,.012,.008),.85); next(q for q in S['chin_dark'].node_tree.nodes if q.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=.04      # no shine: flat hairs flashed white in the low sun
     for m in S.values():      # relief made for a shield that lies still in its own place would boil here: the big one goes, and the leather of the shields is laid anew
         for o in [q for q in m.node_tree.nodes if q.type=='OUTPUT_MATERIAL']:
             for l in list(o.inputs['Displacement'].links): m.node_tree.links.remove(l)
@@ -141,12 +164,14 @@ def put(t,cam,near=17.,blur=.055):
     """all men into the scene at film second t; the near ones with the blur of their own movement"""
     import bpy; sc=bpy.context.scene; S=materials(); fr=sc.frame_current; cam=np.asarray(cam,float); n_=[0,0]
     for j,m in enumerate(cast()):
-        z=load(m['n']); X,p=at(m,t); far=float(np.hypot(*(p-cam[:2])))>near; F=z['F']; idx=slice(None); mi=z['MI']; uv=z['UV']; shrink=lambda Y: Y
+        z=load(m['n']); X,p=at(m,t); far=float(np.hypot(*(p-cam[:2])))>near; F=z['F']; idx=slice(None); mi=z['MI']
+        if m.get('first') and 'face' in z: b_=np.zeros(len(X),bool); b_[z['face']['hair'].reshape(-1,8)[z['face']['brow']].ravel()]=True; mi=np.where(b_[F[:,0]],len(z['mats']),mi)      # the brows have a brown of their own
+        uv=z['UV']; shrink=lambda Y: Y
         if far: inv,cnt,F,k=coarse(z); mi=mi[k]; uv=uv[k]; shrink=lambda Y: np.stack([np.bincount(inv,Y[:,q],len(cnt)) for q in range(Y.shape[1])],1)/cnt[:,None]
         X=shrink(X); tri=(F[:,2]==F[:,3]); order=np.arange(4)[None]<np.where(tri,3,4)[:,None]
         if m['mirror']: F=np.where(tri[:,None],F[:,[2,1,0,0]],F[:,::-1]); uv=np.where(tri[:,None,None],uv[:,[2,1,0,0]],uv[:,::-1])
         num=order.sum(1); me=bpy.data.meshes.new('foe%d'%j); me.vertices.add(len(X)); me.vertices.foreach_set('co',X.astype('f').ravel()); me.loops.add(int(num.sum())); me.loops.foreach_set('vertex_index',F[order].astype('i4')); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.r_[0,np.cumsum(num)[:-1]].astype('i4'))
-        used=[(('chin_dark' if m.get('first') else 'hair_mid') if str(q)=='hair_grey' else str(q)) for q in z['mats']]; [me.materials.append(S.get((m['n'],q)) or S.get(q)) for q in used]; me.polygons.foreach_set('material_index',mi.astype('i4')); me.update(calc_edges=True); me.shade_smooth(); u=me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv',uv[order].astype('f').ravel())
+        used=[('chin_dark' if m.get('first') and str(q).startswith('hair') else 'hair_mid' if str(q)=='hair_grey' else str(q)) for q in z['mats']]+(['brow_brown'] if m.get('first') else []); [me.materials.append(S.get((m['n'],q)) or S.get(q)) for q in used]; me.polygons.foreach_set('material_index',mi.astype('i4')); me.update(calc_edges=True); me.shade_smooth(); u=me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv',uv[order].astype('f').ravel())
         if 'rest_all' not in z: q=z['rest'].copy(); e=np.abs(q).sum(1)==0; q[e]=z['V'][z['i']][e].astype('f')/8000; z['rest_all']=q
         for k in ('rest','polar','eyeco'): a=me.attributes.new(k,'FLOAT_VECTOR','POINT'); a.data.foreach_set('vector',shrink(z['rest_all' if k=='rest' else k]).astype('f').ravel())
         for k in ('mask','lines'): a=me.attributes.new(k,'FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[shrink(z[k]),np.ones(len(X))].astype('f').ravel())

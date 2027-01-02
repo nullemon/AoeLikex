@@ -96,7 +96,7 @@ def bare_trunk(sc):
     print('BARE TRUNK',[o.name for o in hit],flush=True); assert len(hit)==1,'bare trunk: %d trees at that place'%len(hit)
     o=hit[0]; o.hide_render=True
     if env('PATCH',0):
-        q=[see(sc,sc.camera,o.matrix_world@Vector(c)) for c in o.bound_box]; r=sc.render; mx,my=16/1920,16/1080
+        q=[see(sc,sc.camera,Vector(c)) for c in ([o.matrix_world@Vector(c) for c in o.bound_box] if env('PATCH',0)==1 else charge.MARK['sword' if env('PATCH',0)==2 else 'head'].tolist())]; r=sc.render; mx,my=16/1920,16/1080
         r.use_border=True; r.use_crop_to_border=False; r.border_min_x=max(0,min(v.x for v in q)-mx); r.border_max_x=min(1,max(v.x for v in q)+mx); r.border_min_y=max(0,min(v.y for v in q)-my); r.border_max_y=min(1,max(v.y for v in q)+my)
         print('STRIP',[round(v) for v in (r.border_min_x*1920,(1-r.border_max_y)*1080,r.border_max_x*1920,(1-r.border_min_y)*1080)],flush=True)
 
