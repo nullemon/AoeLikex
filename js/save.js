@@ -53,12 +53,14 @@ export function freeze(game, ai) {
   const text = before + '[' + ents + ']' + after; last = { text, head: headOf(JSON.parse(before + '[]' + after)) }; return text;
 }
 
+// Why a saved game cannot be opened: Older, when the game has changed since; every other fault means that the saved game itself is damaged.
+export class Older extends Error {}
 export function thaw(text) {
   const s = JSON.parse(text);
-  if (s.v !== VERSION || !!s.court !== !!BUILDINGS.town.plan) throw new Error('made by another version of the game'); // 3: the Royal Hall has a court (court: whether its pictures were there)
-  for (const e of s.ents.flatMap((q) => [q, ...(q.guests || [])])) if (!DEFS[e.kind] || !DEFS[e.kind][e.type]) throw new Error('holds something this version does not know: ' + e.type);
+  if (s.v !== VERSION || !!s.court !== !!BUILDINGS.town.plan) throw new Older('made by another version of the game'); // 3: the Royal Hall has a court (court: whether its pictures were there)
+  for (const e of s.ents.flatMap((q) => [q, ...(q.guests || [])])) if (!DEFS[e.kind] || !DEFS[e.kind][e.type]) throw new Older('holds something this version does not know: ' + e.type);
   const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size, age: s.began || 1 });
-  if ((s.land || 0) !== (game.map.land.stamp || 0)) throw new Error('its battlefield has been laid out anew since'); // men would stand in the rocks
+  if ((s.land || 0) !== (game.map.land.stamp || 0)) throw new Older('its battlefield has been laid out anew since'); // men would stand in the rocks
   game.plantFar(new Set([...(s.gone || []).map((k) => k + FAR), ...s.ents.filter((e) => e.far).map((e) => e.id)]));
   if (s.dried) { game.map.dried = s.dried; for (const k of s.dried) game.map.terrain[k] = T_DIRT; } // where a battle has laid firm ground under a wall (js/missions/hammir.js)
   else if (game.mission) for (const e of s.ents) if (e.kind === 'building' && DEFS.building[e.type].line) { const k = game.map.idx(e.tx, e.ty); if (game.map.terrain[k] === T_WATER || game.map.terrain[k] === T_FORD) game.map.terrain[k] = T_DIRT; } // an older game
@@ -161,19 +163,19 @@ export function forgetMatch(game) { for (const slot of AUTOS) { const s = look(s
 export function forget(slot) { try { localStorage.removeItem(KEY + slot); } catch (e) { /* storage unavailable */ } }
 // A game that could not be opened is put aside, not thrown away: a later version, or one whole again after a half-finished update, may read it.
 export function aside(slot) { const text = raw(slot); if (!text || slot === 'aside') return; forget(slot); if (!raw('aside', text)) raw(slot, text); } // no room: it stays where it was
-// What lies in a slot, without the game itself: null when it is empty; fits: this version can open it.
+// What lies in a slot, without the game itself: null when it is empty; fits: this version can open it; broken: nobody can, for it is damaged.
 export function look(slot) {
   let text = null; try { text = localStorage.getItem(KEY + slot); } catch (e) { /* storage unavailable */ }
   if (!text) return null;
-  try { const cut = text.indexOf('\n'), head = text === last.text ? last.head : cut < 0 ? headOf(JSON.parse(text)) : JSON.parse(text.slice(0, cut)); if (cut < 0) last = { text, head }; return { ...head, slot, fits: head.v === VERSION }; } catch (e) { return { slot, fits: false }; }
+  try { const cut = text.indexOf('\n'), head = text === last.text ? last.head : cut < 0 ? headOf(JSON.parse(text)) : JSON.parse(text.slice(0, cut)); if (cut < 0) last = { text, head }; return { ...head, slot, fits: head.v === VERSION, broken: !(head.v > 0) }; } catch (e) { return { slot, fits: false, broken: true }; }
 }
 // The same with the text of the game, for thaw; null when it cannot be read.
 export function fetchSlot(slot) {
   const head = look(slot); if (!head || !head.fits) return null;
   try { const text = localStorage.getItem(KEY + slot), cut = text.indexOf('\n'); return { ...head, text: cut < 0 ? text : unsqueeze(text.slice(cut + 1)) }; } catch (e) { return null; }
 }
-// Is there a game that this version cannot open any more? Then the player is told so.
-export function outdated() { return SLOTS.some((slot) => { const s = look(slot); return s && !s.fits; }); }
+// Is there a game that this version cannot open? Then the player is told so, and why: 'older' or 'broken' (damaged), else null.
+export function outdated() { const bad = SLOTS.map(look).filter((s) => s && !s.fits); return !bad.length ? null : bad.some((s) => !s.broken) ? 'older' : 'broken'; }
 export function newest() {
   const all = SLOTS.map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at);
   for (const s of [...all, look('aside')]) { const got = s && s.fits && fetchSlot(s.slot); if (got) return got; } // one that cannot be read does not hide the others

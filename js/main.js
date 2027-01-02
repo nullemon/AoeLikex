@@ -39,7 +39,7 @@ import { Tidings } from './tidings.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
-import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
+import { freeze, thaw, Older, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
 import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
@@ -486,8 +486,8 @@ const lay = (saved) => {
   const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {
     if (!saved || !saved.text) throw e;
-    if (app.game === before && (before || !AUTOS.includes(saved.slot) && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
-    app.ended = false; aside(saved.slot); if (saved.mission) app.play = saved.mission; app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000);
+    if (app.game === before && (before || !AUTOS.includes(saved.slot) && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, e instanceof Older ? 'This saved game does not fit this version of the game any more.' : 'This saved game cannot be opened. It may be damaged.'); return; } // it stays in its place, and so does the match that is being played
+    app.ended = false; aside(saved.slot); if (saved.mission) app.play = saved.mission; app.start(null); app.ui.toast(e instanceof Older ? 'Sorry, your saved game does not fit this version of the game any more, so a new match has begun.' : 'Sorry, your saved game cannot be opened, so a new match has begun.', 'bad', 7000);
   }
   app.renderer.resize();
 };
@@ -507,8 +507,8 @@ if (kept && many > 1 && !matchMedia('(min-width: 901px) and (min-height: 521px)'
   $('btn-continue').textContent = `Continue: ${kept.mission ? titleOf(kept) : 'Single Player'}, ${clockText(kept.time)} played`;
   $('btn-continue').addEventListener('click', () => begin(fetchSlot(kept.slot) || kept));
 } else if (outdated()) { // no crash and no silence: say why there is nothing to go on with
-  $('btn-continue').textContent = 'Your last game is from an older version'; $('btn-continue').disabled = true;
-  $('btn-continue').title = 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.';
+  const old = outdated() === 'older'; $('btn-continue').textContent = old ? 'Your last game is from an older version' : 'Your last game cannot be opened'; $('btn-continue').disabled = true;
+  $('btn-continue').title = old ? 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.' : 'The saved game is damaged. Please begin a new one.';
 }
 $('btn-save').addEventListener('click', () => app.showSaves(true));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('menu-saves').hidden) app.showSaves(false); });
