@@ -407,7 +407,7 @@ export const UNITS = {
     name: 'Cristovão de Figueiredo', short: 'Figueiredo', art: 'matchlockman', hp: 320, atk: 28, armor: 1, range: 9.5, cooldown: 3.2, speed: 2, los: 11, pop: 1, hero: true, flees: 0.3,
     cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.25 },
     brief: 'A Portuguese horse trader with a long gun.',
-    desc: 'A Portuguese horse trader from Goa. He came to sell horses, and he asked to see the fort. His long gun shoots further than any bow.',
+    desc: 'A Portuguese horse trader from Goa. He came to sell horses, and he asked to see the fort. His long gun shoots farther than any bow.',
   },
   ismailadil: {
     name: 'Sultan Ismail Adil Shah of Bijapur', short: 'Sultan Ismail Adil Shah', art: 'warelephant', hp: 900, atk: 14, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: 0.5,
@@ -1164,7 +1164,7 @@ export const UNITS = {
     name: 'Hammir Dev Chauhan', short: 'Hammir Dev', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
     brief: 'King of Ranthambore. Wounded, he gets well at home.',
-    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. Badly wounded, he gets well at home while the Royal Hall stands.',
+    desc: 'King of Ranthambore, the last Chauhan to rule there. Whoever is his guest is safe with him. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   delhihorse: {
     name: 'Horseman of Delhi', art: 'ghuridlancer', hp: 125, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 7, pop: 1,
@@ -1588,7 +1588,7 @@ export const BUILDINGS = {
     name: 'Archer Tower', age: 2, was: 1, size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     brief: 'Shoots arrows at enemies inside the ring.',
-    desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
+    desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot farther.',
   },
   // The strongest house a player builds himself (docs/buildings/fort.md). aids: so many more arrows at most from those inside; most: so many on each side. Open matches only (js/kingdoms.js barred).
   // unseen: nobody builds it before its pictures are there (js/sprites.js).

@@ -199,3 +199,6 @@ export const health = (u) => (u ? ` (${Math.min(100, Math.ceil((u.def.hero ? str
 //   night: (g) => 1 for a battle in the dark; night: (g) => over(g, -99, 300) for a dawn after five minutes; storm: (g) => over(g, 120, 400) for a shower.
 export const over = (g, from, to, soft = 60) => Math.max(0, Math.min(1, (g.time - from) / soft, (to - g.time) / soft));
 
+// What the hall of a camp is called in words, as on its card in the bar: one name for one thing. C: a camp ({ hall, roof }); roof is written down when it is laid out, for the hall itself is gone when it has fallen.
+export const hallName = (h) => (h && h.type === 'camp' ? 'great tent' : h && String(h.pitched).startsWith('tentcourt') ? 'Royal Tent' : 'Royal Hall');
+export const roofOf = (g, C) => C.roof || hallName(g.byId.get(C.hall));

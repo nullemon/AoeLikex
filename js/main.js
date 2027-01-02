@@ -39,11 +39,11 @@ import { Tidings } from './tidings.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
-import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
+import { freeze, thaw, Older, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
 import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
-import { FirstSteps } from './firststeps.js'; import { ready as dawn, rouse } from './alive.js';
+import { FirstSteps } from './firststeps.js'; import { ready as dawn, rouse, alive } from './alive.js';
 import { giveUp, forget } from './giveup.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
@@ -106,6 +106,7 @@ const app = {
     const eye = saved && this.game.eye; if (eye) { [R.cam.x, R.cam.y] = eye; R.cam.zoom = Math.max(R.zoomMin(), eye[2]); R.clampCam(); } // as it was left; a window of another size may need to be nearer
     else if (king && !builds) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     if (mission && !saved && !builds) R.opening(this.game, king, !kept);
+    R.clampCam(); this.muster = builds && !saved && !mission.lesson && !kept && alive() ? R.armyAway(this.game) : null; // the army first, for two seconds: see frame()
     this.ui.dirty = true;
 
     const land = !saved && !mission && LINES[(this.game.map.land.key || '').replace('~', '')], now = this.game;
@@ -396,7 +397,9 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game !== g) return; this.cover(false); if (!this.fromSave) rouse(this, g); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } 
+      const R = this.renderer, at = this.muster; if (at && !at.home) { at.home = { x: R.cam.x, y: R.cam.y }; R.centerOn(at.x, at.y); R.clampCam(); R.laying = null; return; } // the ground round the village is painted: now that round the army
+      const greet = this.greet; this.greet = null; this.muster = null; R.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game !== g) return; this.cover(false); if (at) R.fromArmy(at, at.home); if (!this.fromSave) rouse(this, g); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
     if (!this.paused && !g.over) {
       this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
@@ -421,7 +424,8 @@ app.music = new Music(app.audio); app.cries = new Cries(app.audio); app.around =
 // Browsers allow sound only after a click, a key or a finger lifted again (a finger set down is not enough), so every one of them is tried until the sound runs.
 const WAKE = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], wake = () => {
   app.audio.start(); if (!app.game && !app.music.want) app.music.play('title');
-  const c = app.audio.ctx; if (!c || c.state === 'running') for (const ev of WAKE) window.removeEventListener(ev, wake, true);
+  const c = app.audio.ctx; if (c && !c.watched) { c.watched = true; c.addEventListener('statechange', () => { if (c.state !== 'running') for (const ev of WAKE) window.addEventListener(ev, wake, true); }); } // the sound was taken away (a telephone call, another program): the next touch brings it back
+  if (!c || c.state === 'running') for (const ev of WAKE) window.removeEventListener(ev, wake, true);
 };
 for (const ev of WAKE) window.addEventListener(ev, wake, true);
 setTimeout(wake, 0); // back at the menu after a match the browser lets it play at once; if not, it waits for the first touch
@@ -483,8 +487,8 @@ const lay = (saved) => {
   const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {
     if (!saved || !saved.text) throw e;
-    if (app.game === before && (before || !AUTOS.includes(saved.slot) && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
-    app.ended = false; aside(saved.slot); if (saved.mission) app.play = saved.mission; app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000);
+    if (app.game === before && (before || !AUTOS.includes(saved.slot) && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, e instanceof Older ? 'This saved game does not fit this version of the game any more.' : 'This saved game cannot be opened. It may be damaged.'); return; } // it stays in its place, and so does the match that is being played
+    app.ended = false; aside(saved.slot); if (saved.mission) app.play = saved.mission; app.start(null); app.ui.toast(e instanceof Older ? 'Sorry, your saved game does not fit this version of the game any more, so a new match has begun.' : 'Sorry, your saved game cannot be opened, so a new match has begun.', 'bad', 7000);
   }
   app.renderer.resize();
 };
@@ -504,8 +508,8 @@ if (kept && many > 1 && !matchMedia('(min-width: 901px) and (min-height: 521px)'
   $('btn-continue').textContent = `Continue: ${kept.mission ? titleOf(kept) : 'Single Player'}, ${clockText(kept.time)} played`;
   $('btn-continue').addEventListener('click', () => begin(fetchSlot(kept.slot) || kept));
 } else if (outdated()) { // no crash and no silence: say why there is nothing to go on with
-  $('btn-continue').textContent = 'Your last game is from an older version'; $('btn-continue').disabled = true;
-  $('btn-continue').title = 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.';
+  const old = outdated() === 'older'; $('btn-continue').textContent = old ? 'Your last game is from an older version' : 'Your last game cannot be opened'; $('btn-continue').disabled = true;
+  $('btn-continue').title = old ? 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.' : 'The saved game is damaged. Please begin a new one.';
 }
 $('btn-save').addEventListener('click', () => app.showSaves(true));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('menu-saves').hidden) app.showSaves(false); });

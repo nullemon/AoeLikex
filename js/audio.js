@@ -200,7 +200,7 @@ export class Audio {
     try { this.muted = localStorage.getItem('aoi-muted') === '1'; } catch (e) { /* storage may be unavailable */ }
   }
   start() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume()?.catch?.(() => {}); return; } // also 'interrupted': so an iPhone calls it after a telephone call
     try { this.wire(new (window.AudioContext || window.webkitAudioContext)()); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { this.ctx = null; }
   }
   // The mixing desk. Blows, tools and signals: fx, pressed together when there are many (so a hundred men are not louder than ten). Animals and places: wild. Both, and the

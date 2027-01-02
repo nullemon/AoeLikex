@@ -187,10 +187,26 @@ export class Renderer {
     this.way = { stops: stay ? stops : [...stops, home], n: 0, t: 0, from: home, x: this.cam.x, y: this.cam.y, ping: true };
     const stop = () => { this.way = null; for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, stop, true); }; for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, stop, true);
   }
+  // A battle that opens on the village, while the army stands outside the picture: first the army for two seconds, then over to the village, where the view would have begun. Gives the army's place, or null when it is seen from the village anyway.
+  armyAway(g) {
+    const men = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && !e.keeps && !e.def.unarmed && e.type !== 'villager' && !e.def.fishes && !e.def.caravan); if (men.length < 3) return null;
+    let best = null, most = 0; for (const m of men) { const n = men.filter((e) => Math.hypot(e.x - m.x, e.y - m.y) < 8).length + (m.def.hero ? 0.5 : 0); if (n > most) { most = n; best = m; } }
+    const near = men.filter((e) => Math.hypot(e.x - best.x, e.y - best.y) < 8), seen = near.filter((e) => { const [x, y] = this.project(e.x, e.y); return x > 30 && x < this.vw - 30 && y > (this.padTop || 0) + 30 && y < this.vh - (this.padBottom || 0) - 20; }).length;
+    return seen * 3 > near.length ? null : { x: near.reduce((s, e) => s + e.x, 0) / near.length, y: near.reduce((s, e) => s + e.y, 0) / near.length };
+  }
+  // The view stands over the army already (js/main.js). A key, a click, a finger or the wheel ends it at once: then the village is there. A press on the land does nothing more than that, for the land under it is another one now.
+  fromArmy(at, home) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, w = this.way = { stops: [{ x: this.cam.x, y: this.cam.y, at }, home], n: 0, t: 1.1, from: { x: this.cam.x, y: this.cam.y }, x: this.cam.x, y: this.cam.y, ping: true, stay: 2, leap: calm }, kinds = ['pointerdown', 'keydown', 'wheel'];
+    const stop = (e) => {
+      for (const k of kinds) removeEventListener(k, stop, true); if (this.way !== w) return; this.way = null; this.cam.x = home.x; this.cam.y = home.y; this.clampCam();
+      if (e.type === 'pointerdown' ? e.target === this.canvas : ['Escape', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    for (const k of kinds) addEventListener(k, stop, true);
+  }
   travel(dt) {
-    const w = this.way, GO = 1.1, STAY = 1; if (!w) return;
+    const w = this.way, GO = 1.1, STAY = (w && w.stay) || 1; if (!w) return;
     if (Math.abs(this.cam.x - w.x) + Math.abs(this.cam.y - w.y) > 1) { this.way = null; return; } // the player moves the view himself
-    w.t += Math.min(dt, 0.1); const s = w.stops[w.n], k = Math.min(1, w.t / GO), e = k * k * (3 - 2 * k);
+    w.t += Math.min(dt, 0.1); const s = w.stops[w.n], k = w.leap ? 1 : Math.min(1, w.t / GO), e = k * k * (3 - 2 * k);
     this.cam.x = w.from.x + (s.x - w.from.x) * e; this.cam.y = w.from.y + (s.y - w.from.y) * e; this.clampCam(); w.x = this.cam.x; w.y = this.cam.y;
     if (s.at && k === 1 && w.ping) { w.ping = false; this.ping(s.at.x, s.at.y, '#ffd23c'); }
     if (w.t > GO + (s.at ? STAY : 0)) { w.n++; w.t = 0; w.ping = true; w.from = { x: this.cam.x, y: this.cam.y }; if (w.n >= w.stops.length) this.way = null; }
@@ -455,6 +471,7 @@ export class Renderer {
         const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
         const f = q.f = (eyes && eyes.on && this.sprites.unitFrame(faceOf(e), e.owner, eyes.dir, eyes.steps ? 'walk' : 'idle', eyes.steps ? eyes.d : game.time - eyes.from, 1, e, game.time)) || this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
+        if (!f) { const r = e.def.radius; ctx.fillStyle = 'rgba(18,12,8,0.34)'; ctx.beginPath(); ctx.ellipse(e.sx, e.sy, 10 + r * 24, 5 + r * 12, 0, 0, 7); ctx.fill(); } // no picture of him or of anybody like him yet: only a shadow
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.town.old(e.yard) || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
         this.bits.load(ctx, e, f); this.feats.man(ctx, e, f); this.more.man(ctx, e, f);
@@ -982,14 +999,15 @@ export class Renderer {
     const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = line; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? hue('#ffb39a') : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
   }
   // The names on the small map stand over, under or beside their rings, where no other name and no other ring is; one that finds no room is left out, for the land shows it too.
-  placeNames(ctx, names) {
-    const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
+  placeNames(ctx, names, rings = names) {
+    const rim = rings.map(([, x, y, rx, ry]) => Array.from({ length: 40 }, (_, k) => [x + Math.cos(k * Math.PI / 20) * rx, y + Math.sin(k * Math.PI / 20) * ry])), took = []; // the line of each ring, point by point: a word may stand inside a great ring, but no line goes through it
+    const hits = (a) => rim.reduce((n, r) => n + (r.some(([x, y]) => x > a[0] && x < a[2] && y > a[1] && y < a[3]) ? 1 : 0), 0) + took.reduce((n, b) => n + (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 3 : 0), 0);
     const size = Math.round(13 * Math.max(1, (this.grown || 1) * 0.9)), up = size * 0.64; // 13 on the small map of 1280 by 720, 15 at 1920, 20 at 2560: the small map grows as well
     ctx.save(); ctx.font = `600 ${size}px "Bharat Text", sans-serif`;
     const said = []; for (const [q, x, y, rx, ry] of names) { if (said.some(([t, a, b]) => t === q.name && Math.hypot(a - x, b - y) < 48)) continue; // one word for rings of the same name that lie close together
       const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
       // always right beside its ring: a word farther off is taken for the place itself
-      for (const [cx, cy] of [[x, y - ry - up], [x, y + ry + up], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 2 * up], [x - rx - w, y + 2 * up], [x + rx + w, y - 2 * up], [x - rx - w, y - 2 * up]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < up + 1 || cy > this.mh - up - 1) continue; const n = hits([X - w, cy - up, X + w, cy + up]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+      for (const [cx, cy] of [[x, y - ry - up], [x, y + ry + up], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 2 * up], [x - rx - w, y + 2 * up], [x + rx + w, y - 2 * up], [x - rx - w, y - 2 * up], ...[0.5, -0.5, 0.9, -0.9].flatMap((k) => [[x + k * w, y - ry - up], [x + k * w, y + ry + up]])]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < up + 1 || cy > this.mh - up - 1) continue; const n = hits([X - w, cy - up, X + w, cy + up]); if (!best || n < best[0]) best = [n, X, cy, w]; }
       if (best && best[0] < 2) { said.push([q.name, x, y]); this.word(ctx, q.name, best[1], best[2], size, 3, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - up, best[1] + best[3], best[2] + up]); } }
     ctx.restore();
   }
@@ -1152,7 +1170,7 @@ export class Renderer {
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
-    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
+    const names = [], rings = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); rings.push([q, x, y, rx, ry]); if (q.name) names.push(rings.at(-1)); }
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);
       ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();
@@ -1161,8 +1179,8 @@ export class Renderer {
     // what the player sees now, inside a gold wire
     const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * kx, fy = top + (ax + ay) * ky;
     bits.frame(ctx, fx, fy, cx + (zx - zy) * kx - fx, top + (zx + zy) * ky - fy, 'wire');
-    if (names.length) this.placeNames(ctx, names); // above the wire: it would cut through the letters
     for (const pg of this.pings) { pg.t += 0.2; const long = pg.stay > 4; if (long && pg.t > 4 && Math.floor(pg.t * 2.5) % 3 === 2) continue; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * (long ? 0.85 : 0.55); ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
+    if (names.length) this.placeNames(ctx, names, rings); // above the wire and the marks: they would cut through the letters
     this.pings = this.pings.filter((pg) => pg.t < (pg.stay || 4));
   }
   // minimap CSS px -> world tile coordinates

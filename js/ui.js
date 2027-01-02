@@ -12,7 +12,7 @@ import { IMPROVEMENTS, costNow, offers, range } from './improve.js';
 import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
-import { PLACES, SLOTS, AUTOS, look, store, forget, fetchSlot } from './save.js';
+import { PLACES, SLOTS, AUTOS, look, store, forget, fetchSlot, outdated } from './save.js';
 import { LEVEL_NAME } from './levels.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
@@ -360,7 +360,7 @@ export class UI {
       const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><i class="fold" role="button" tabindex="0"></i><div class="does"></div>'; box.sig = null; }
       if (box.classList.contains('brief') !== !!this.brief || !box.querySelector('.fold').title) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show the goals' : 'Hide the goals'; f.setAttribute('aria-label', f.title); }
       this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + tapped(this.taskLines(g)), {});
-      this.setHtml(box.lastChild, this.places(g, (g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" ${a.off ? 'disabled style="visibility: hidden"' : `data-do="${a.key}"`}>${esc(a.label)}</button>`).join(''), {});
+      this.setHtml(box.lastChild, this.places(g, (g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" ${a.off ? 'disabled style="visibility: hidden"' : `data-do="${a.key}"`}>${esc(a.label)}</button>${a.says && !a.off ? `<p class="how">${esc(a.says)}</p>` : ''}`).join(''), {});
       const asks = box.firstChild, key = g.mission.title + this.brief + innerWidth; if (this.stood?.key !== key || !box.lastChild.firstChild) { this.stood = { key, tall: 0 }; asks.style.minHeight = ''; } // while there is a button it never jumps up under the pointer when a line above it goes
       const end = asks.lastElementChild; if (box.lastChild.firstChild && end) { const tall = end.offsetTop + end.offsetHeight - asks.offsetTop, now = performance.now(); if (tall >= this.stood.tall || (now - this.stood.t > 6000 && !box.lastChild.matches(':hover'))) { this.stood.tall = tall; this.stood.t = now; asks.style.minHeight = tall + 'px'; } } // and closes the gap six seconds later, but never while the pointer is on a button
     }
@@ -680,6 +680,10 @@ export class UI {
     if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
     const side = this.el.info.querySelector('.side .owner'); if (side && !side.fit) { side.fit = true; for (let px = 13; px > 10 && side.scrollWidth > side.clientWidth; px--) side.style.fontSize = px + 'px'; }
     this.fitDesc(this.el.info.querySelector('.desc'));
+    for (const n of this.el.info.querySelectorAll('.meta > .nums:not(.side)')) { // on a phone the figures stand in one line beside who is inside: a line too long for the tablet is written shorter and smaller, never cut off
+      if (n.fit || !n.lastChild || getComputedStyle(n).flexWrap !== 'nowrap') continue; n.fit = true; const box = n.closest('.card'), over = () => n.lastChild.getBoundingClientRect().right > box.getBoundingClientRect().right - 2; if (!over()) continue;
+      n.classList.add('least'); if (over()) for (const q of n.children) q.firstChild.data = q.firstChild.data.replace('Attack', 'Att.').replace('Armour', 'Arm.'); for (let px = 12; px > 9 && over(); px -= 0.5) n.style.fontSize = px + 'px';
+    }
   }
   // The description under the numbers is never cut through a line. All of it if there is room, else a little smaller, else as many whole sentences as fit, and only a long first sentence ends with dots. The tooltip has it all.
   fitDesc(p) {
@@ -709,11 +713,11 @@ export function savesPanel(app, { freeze, open, close }) {
   const box = $('menu-saves'), list = box.querySelector('.tale'), note = box.querySelector('.note'), b = Object.fromEntries(['keep', 'open', 'drop', 'yes', 'no'].map((k) => [k, $('saves-' + k)]));
   let at = 'auto', ask = null, last = null; // the place that is chosen; the question that is open; where this match was saved last
   const label = (slot) => OWN[slot] || 'Place ' + (PLACES.indexOf(slot) + 1);
-  const usual = () => (app.game ? 'Choose a place, then save or open.' : SLOTS.map(look).some((s) => s && s.fits) || !SLOTS.some(look) ? 'Choose a saved game, then open it.' : 'The game has changed since these were saved, so they cannot be opened any more. Please begin a new one.');
+  const usual = () => (app.game ? 'Choose a place, then save or open.' : SLOTS.map(look).some((s) => s && s.fits) || !SLOTS.some(look) ? 'Choose a saved game, then open it.' : outdated() === 'broken' ? 'The saved game is damaged and cannot be opened. Please begin a new one.' : 'The game has changed since these were saved, so they cannot be opened any more. Please begin a new one.');
   const show = (text) => {
     const top = list.scrollTop, own = AUTOS.map((slot) => [slot, look(slot)]).filter(([slot, s]) => s || slot === 'auto').sort((x, y) => (y[1]?.at || 1e15) - (x[1]?.at || 1e15)), all = [...own, ...PLACES.map((slot) => [slot, look(slot)])], mine = all.find(([slot]) => slot === at)?.[1]; // those the game keeps by itself first, the newest on top
-    list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
-      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || (s.mission === 'firststeps' ? 'A lesson' : 'Battle')) : 'Single Player'}, ${LEVEL_NAME[s.level] ? LEVEL_NAME[s.level] + ', ' : ''}${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
+    list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : s.broken ? 'a damaged game' : 'an older game'}</b>` +
+      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? (s.broken ? 'It cannot be opened' : 'This version of the game cannot open it') : `${s.mission ? esc(find(s.mission)?.campaign.legend || (s.mission === 'firststeps' ? 'A lesson' : 'Battle')) : 'Single Player'}, ${LEVEL_NAME[s.level] ? LEVEL_NAME[s.level] + ', ' : ''}${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
     list.scrollTop = top;
     note.textContent = ask ? ask.text : text || usual();
     for (const k of ['keep', 'open', 'drop']) b[k].hidden = !!ask || (k === 'keep' && !app.game);
@@ -726,13 +730,13 @@ export function savesPanel(app, { freeze, open, close }) {
     show(!why ? `Saved in ${label(at).toLowerCase()}.` : why === 'full' ? 'Not saved: there is no room left on this device. Delete a saved game, then try again.' : 'Not saved: this browser does not let games be saved.');
   };
   const go = () => {
-    const s = fetchSlot(at); if (!s) { show('This saved game cannot be read.'); return; }
+    const s = fetchSlot(at); if (!s) { show('This saved game is damaged and cannot be opened.'); return; }
     show('Opening\u2026'); setTimeout(() => open(s), 30); // the word is seen first
   };
   list.addEventListener('click', (e) => { const row = e.target.closest('[data-slot]'); if (!row) return; at = row.dataset.slot; ask = null; show(); list.querySelector(`[data-slot="${at}"]`).focus({ focusVisible: false }); });
   b.keep.addEventListener('click', () => { const s = look(at); s ? question(`${label(at)} is taken${s.fits ? ` by ${titleOf(s)}` : ''}. Save over it?`, 'Save over it', keep) : keep(); });
   b.open.addEventListener('click', () => { app.game ? question('Leave this match and open the saved one? What you have not saved is lost.', 'Open it', go) : go(); });
-  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : 'the older game'} ${OWN[at] ? '' : `in ${label(at).toLowerCase()} `}for good?`, 'Delete it', () => { forget(at); if (OWN[at]) at = 'auto'; show('Deleted.'); app.stay?.(); }); });
+  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : s.broken ? 'the damaged game' : 'the older game'} ${OWN[at] ? '' : `in ${label(at).toLowerCase()} `}for good?`, 'Delete it', () => { forget(at); if (OWN[at]) at = 'auto'; show('Deleted.'); app.stay?.(); }); });
   b.yes.addEventListener('click', () => { const run = ask && ask.run; ask = null; if (run) run(); }); b.no.addEventListener('click', () => { ask = null; show(); });
   $('btn-saves-back').addEventListener('click', close);
   return {

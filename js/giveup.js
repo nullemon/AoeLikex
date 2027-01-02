@@ -11,7 +11,7 @@ function make() {
 // What is lost with him, true to the rules of this battle.
 export function price(g, u) {
   const ruler = g.ruler(u) || (!g.mission && u.def.hero && (g.homes?.() === false)); if (!ruler) return `Badly wounded, ${u.def.name} leaves the field and does not come back in this battle.`;
-  return !g.task?.village || mortal(g) || !housed(g) ? 'With this leader the battle is lost at once.' : 'Badly wounded, your leader leaves the field and does not come back. If your main house falls after that, the battle is lost.';
+  return !g.task?.village || mortal(g) || !housed(g) ? 'With this leader the battle is lost at once.' : 'Badly wounded, your leader leaves the field and does not come back. If your ' + (g.mission.village?.hall === 'camp' ? 'camp' : 'Royal Hall') + ' falls after that, the battle is lost.';
 }
 export function giveUp(app, lords) {
   if (!page) make(); const g = app.game, was = app.paused, u = lords.find((e) => g.ruler(e)) || lords[0], names = lords.map((e) => e.def.name), all = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];

@@ -235,7 +235,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
     if (V.t0 === null || g.time < V.t0) return full * up(g.time - (V.grace - soon)); return full * Math.max(up(V.t0 - (V.grace - soon)), up(g.time - V.t0));
   };
   out.risks = (g) => (waiting(g) ? [] : free(g) ? dangers(g) : m.risks ? under(g, () => m.risks(g)) : []);
-  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? 'Begin the battle now?' : 'The army is ready' }, ...lifeActs(g)] : free(g) ? [] : m.acts ? under(g, () => m.acts(g)) : []);
+  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? 'Begin the battle now?' : 'The army is ready', says: asked(g) ? 'Press again to start it.' : 'Press to start the battle.' }, ...lifeActs(g)] : free(g) ? [] : m.acts ? under(g, () => m.acts(g)) : []);
   out.sure = (g, key) => { // asked by the button (js/ui.js) before it does anything: with more than a minute left it asks once, in its own place
     if (key !== 'village' || !waiting(g)) return true; const V = g.task.village, left = V.grace - g.time, thin = short(g, K); if (asked(g) || (left <= 60 && !thin)) return true;
     if (thin) say(g, `${K.needs.why} ${thin} Press again to begin all the same.`, true);

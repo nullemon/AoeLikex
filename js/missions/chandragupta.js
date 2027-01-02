@@ -353,7 +353,7 @@ export const seleucus = {
     T.anger = Math.max(0, Math.min(100, T.anger)); if (T.anger >= 50) once('bitter', 'Too many have died. Another fight like this, and nobody will want to talk.', null, true); if (T.anger >= 100) return done('bitter', 'defeat');
 
     // ---- elephants tire on the march and rest where they stand
-    for (const u of us) if (u.type === 'elephant') { u.wind = Math.max(0, Math.min(100, (u.wind ?? 100) + (u.path ? -WEARY[lvl] * 1.9 : 1.1))); u.weary = u.weary ? u.wind < SPENT + 20 : u.wind < SPENT; u.breath = u.wind; pace(u, u.weary ? 1.15 : 0); if (u.weary) once('weary', 'The elephants are tired. A tired one frightens nobody. Let them stand and drink, and do not march them further than you must.', u, true); }
+    for (const u of us) if (u.type === 'elephant') { u.wind = Math.max(0, Math.min(100, (u.wind ?? 100) + (u.path ? -WEARY[lvl] * 1.9 : 1.1))); u.weary = u.weary ? u.wind < SPENT + 20 : u.wind < SPENT; u.breath = u.wind; pace(u, u.weary ? 1.15 : 0); if (u.weary) once('weary', 'The elephants are tired. A tired one frightens nobody. Let them stand and drink, and do not march them farther than you must.', u, true); }
 
     // ---- the ferrymen say in time where he will try next: so the elephants can walk slowly and rest before he is there. On Hard nobody says it
     if (lvl !== 'hard' && !T.talk && !T.cols.length && T.step < 5 && T.told !== T.step + 1 && g.time > T.next - GAP[lvl] + 4) {

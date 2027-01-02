@@ -96,6 +96,14 @@ const KINDS = new Set('villager spearman swordsman archer guardsman horseman sco
 const faced = (type) => BUSTS.has(type) || KINDS.has(type);
 const BUSTS = new Set(['husainmirza', 'ikhtiyar', 'azizkoka', 'ramya', 'shadikhan', 'shahbazkhan', 'dewaircommander', 'jalaluddin', 'chhatrasal', 'krishnadevaraya', 'krishnadevarayafoot', 'timmarasu', 'mahmudbahmani', 'yusufadil', 'ismailadil', 'virabhadra', 'rautaraya', 'figueiredo', 'prataprao', 'ikhlaskhan', 'daudkhan', 'suryajikakde', 'kondaji', 'annajidatto', 'chandragupta', 'chandraguptaking', 'chanakya', 'bhaddasala', 'seleucus', 'surjanhada', 'shaistakhan', 'ranamalla', 'duda', 'akbarboy', 'bhoj', 'akbar', 'bairamkhan', 'samrathemu', 'aliquli', 'rustamzaman', 'ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides', 'shivajiraja', 'hambirrao', 'anandrao', 'bahlolkhan', 'muhammadkhan',
   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nilaraja', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
+// Whose pictures may stand in for this one, the likest first (meanwhile, unitFrame): those he is made after (`art`), then the plain ones of his kind.
+const CARTS = new Set(['supplycart', 'jinjicart', 'litter']), KIN = { cav: ['horseman'], elephant: ['elephant', 'warelephant'], chariot: ['chariot'], villager: ['villager'] };
+export function likeHim(type) {
+  const out = [type], d = UNITS[type] || {}; if (d.cls === 'gun') return [...new Set([type, ...(d.lob ? ['stonethrower', 'mahashila'] : []), 'thrower', 'mahashila', 'cannon', 'rathamusala'])];
+  let k = type; while (!CARTS.has(k) && (k = (UNITS[k] || {}).art) && !out.includes(k)) out.push(k);
+  return CARTS.has(out.at(-1)) ? out : [...new Set([...out, ...(KIN[d.cls] || ['spearman'])])];
+}
+
 export class Sprites {
   constructor() {
     this.man = null;
@@ -372,7 +380,7 @@ export class Sprites {
     let m = this.man.units[type];
     const bow = u && u.type === 'villager' && u.order && u.order.bow && anim !== 'die'; // out hunting with his bow
     if (bow && !m.anims.shoot) m = this.man.units.archer; // until the villagers' own pictures of it are there
-    if ((m.files || [m.file]).some((f) => !/_gait\./.test(f) && (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
+    if ((m.files || [m.file]).some((f) => !/_gait\./.test(f) && (this.sheets.get(f) || {}).bad)) m = this.man.units[likeHim(type).slice(1).find((k) => this.man.units[k] && !(this.sheets.get(this.man.units[k].file) || {}).bad) || 'spearman']; // his pictures cannot be had
     let flip = false, d = dir;
     if (u && anim === 'idle' && t > 1.5 && u.def && !u.def.hero && !u.machine) { // a troop that waits is no parade: some stand turned a little, and a man on foot looks round now and then (only the picture)
       const foot = u.def.cls === 'inf' || u.def.cls === 'archer', k = (u.id * 31 + (foot ? Math.floor(now / (8 + (u.id % 6)) + u.id * 0.37) * 17 : 0)) % 11;
@@ -425,10 +433,10 @@ export class Sprites {
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
   }
   // Whoever comes into a battle from one moment to the next, while his sheets are still on their way: until then he stands there as in his portrait, whose picture is always at hand (minis); if even that has never been cut,
-  // as somebody like him. Nobody is ever not to be seen.
+  // as somebody like him: a rider as a rider, an elephant as an elephant, never a chariot or a cart as a man on foot. If there is nobody like him either, only his shadow is drawn (js/render.js).
   meanwhile(type, owner) {
     const d = UNITS[type] || {}; if (d.boat) return null; // js/boatview.js
-    for (const k of [type, d.art, ...(d.cls === 'gun' ? ['thrower', 'mahashila', 'cannon', 'rathamusala'] : d.cls === 'cav' ? ['horseman'] : []), 'spearman']) {
+    for (const k of likeHim(type)) {
       const m = k && this.man.units[k]; if (!m || !m.frames) continue; const x = (CROPS[k] || CROPS.villager)[0], f = m.frames[m.dirs.indexOf(x) * (m.frames.length / m.dirs.length) + m.anims.idle[0]]; if (!f) continue;
       const file = this.fileOf(m, f); if (!(this.sheets.get(file) || {}).s && !this.minis.has(file + '|' + f[0] + ',' + f[1])) continue;
       const [sx, sy, sw, sh, ax, ay] = f, img = this.tintFrame(file, owner, sx, sy, sw, sh, m.pixel, true); if (img) return { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel, row: m.dirs.indexOf(x) };
