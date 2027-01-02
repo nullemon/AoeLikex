@@ -64,6 +64,29 @@ Four beats, each hoof by itself, two or three always on the ground, the head nod
 In the game: four lines of `stride()` in `js/render.js`, one in `js/sprites.js`. Who has no `amble` behaves as before. **For Threads 3 and 4:** take these two files, `gaits_mounted.py`, `gait_film.js`, `gait_riders.sh` and `gait_riders.py` from here. `gaits_mounted.py` now draws all three movements by itself; `tools/film/gaitfolk.js` does not know the walk and gives wrong numbers for it, so `gait_riders.sh land` uses `tools/blender/gait_film.js`.
 The 70 finished riders have no walk and trot at every slow speed.
 
+## Pack ox and stone thrower (drawn for Thread 4)
+Drawn with Thread 4's `gaits_carts.py`, **without `QUICK=1`**. Pictures: `loi-riders-1/packload.png`, `.gif`, `loi-riders-1/stonethrower.png`, `.gif`.
+
+| | packload | stonethrower |
+|---|---|---|
+| New steps | walk (24 pictures), light trot from 1.0 tiles a second (20) | the crew walks, all wheels turn (16) |
+| Model against today's picture, 4 pictures in each of 2 directions | the same, point for point | the same, point for point |
+| On the model: feet / wheels | 0.2 % / none | 0.0 % / 0.00 % |
+| In the real game | walk 0.6 %, trot 1.7 % | one machine alone, seven directions: 0.0 to 0.2 % |
+| Roughness in the owner's colour, today / new | 5.1 / walk 5.1, trot 5.0 | 7.8 / 7.8 |
+| Roughness of the whole figure, today / new | 19.2 / 19.2, 19.3 | 13.6 / 13.6 |
+| Saved by the game of before, opened with the new one | well | well |
+| Old pictures, size, load | the same | the same; the new sheet (2.0 MB) is its sixth |
+
+With both in, and with everything merged from `claude/loi-wheels` at b98d71a: bigsiege, ages, herds, memory, saves all 0. Nothing CLIPPED, no flag, no dust.
+
+- **Roughness** is the mean step between neighbouring points, old walk against new steps. The first ox, drawn with `QUICK=1`, had 6.1 against 5.1; it was drawn again. Stone throwers drawn with `QUICK=1` had a speckled front shield and were never put into the game.
+- The same measure for six of the riders, all drawn with `QUICK=1` (azizkoka, mahdi, bahirji, humayun, jalaluddin, ikhtiyar): the whole figure within 0.6; the owner's colour within 0.7, but humayun's walk has 18.1 against 16.9. The other five riders were not measured.
+- **Stone throwers in a crowd:** sixteen packed together in the film push each other. Those that roll on have 0.0 % (`FINE=1`); two had about 20 %, because the game pushes a standing machine aside without its wheels turning. It did that before as well.
+- One machine sent alone to the north-east from one place did not start at all. The game of before does the same there: it is not from the pictures. The cause was not looked for.
+- **jalnaload:** the one in the game is Thread 4's. `loi-riders-1/jalnaload.png` and `.gif` show one drawn here that is not used.
+- Untested: a siege or a mission with these two played by hand; the loading of the sixth sheet on a slow line.
+
 ## Open
 - The owner has not seen the walk.
 - The change of the 70 finished riders to a walk is not part of this work.
