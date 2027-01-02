@@ -127,11 +127,11 @@ class Morning(field.Air):
         for n,k,q in ((160,.16*GLOW,(1.,.50,.16)),(1500,.30*GLOW,(1.,.52,.16)),(9000,.40*GLOW,(1.,.56,.18))): c=N.mix(1,c,N.mix(1,q,N.math('MULTIPLY',N.math('POWER',dt,n),k*s.glow),'MULTIPLY'),'ADD')
         return c
     def world(s):
-        """the sun itself: a golden disc, darker and redder at its rim and below, that comes out of the haze over the hills; no white coin, no cut"""
+        """the sun itself: a golden disc, darker and redder at its rim and below, that comes out of the haze over the hills; no white coin. The true hills cut it (FLATSUN: it faded out a little above them, which looked like a flat edge in open sky)"""
         disc,s.disc=s.disc,0; w=super().world(); s.disc=disc; N=field.NT.__new__(field.NT); N.m=w; N.t=w.node_tree; N.n=w.node_tree.nodes; bg=next(n for n in N.n if n.type=='BACKGROUND'); c=bg.inputs[0].links[0].from_socket
         d=N.add('ShaderNodeTexCoord').outputs[0]; c=s.near(N,c,d); off=N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='CROSS_PRODUCT').outputs[0]},operation='LENGTH').outputs[1]; r=math.radians(.58); front=N.math('GREATER_THAN',N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='DOT_PRODUCT').outputs[1],.9)
         az=math.radians(S.AZ); edge=max(math.atan2(float(S.ridge(q,h,k,np.array(q*math.tan(az))))-2,q/math.cos(az)) for q,h,k in S.HILLS); e=N.add('ShaderNodeSeparateXYZ',{0:d}).outputs[2]; u=N.rng(e,math.sin(edge-.0006),math.sin(edge+math.radians(.62)),0,1,True)
-        k=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(off,r*1.10,r*.72,0,1,True),front),N.math('MULTIPLY',N.rng(u,0,.30,.0,1,True),N.add('ShaderNodeLightPath').outputs[0])); col=N.mix(u,tuple(DISC*q for q in (1.9,.70,.11)),tuple(DISC*q for q in (2.7,1.38,.24))); N.set(bg,0,N.mix(k,c,col)); return w
+        k=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(off,r*1.10,r*.72,0,1,True),front),N.math('MULTIPLY',N.rng(u,0,.30,.0,1,True) if os.environ.get('FLATSUN') else N.rng(e,math.sin(edge-math.radians(1.6)),math.sin(edge-math.radians(1.4)),0,1,True),N.add('ShaderNodeLightPath').outputs[0])); col=N.mix(u,tuple(DISC*q for q in (1.9,.70,.11)),tuple(DISC*q for q in (2.7,1.38,.24))); N.set(bg,0,N.mix(k,c,col)); return w
 import inspect
 # the plain: short green-olive grass with a few worn patches of earth (it was bare brown)
 _g=dict(S.__dict__); exec(C3.put(inspect.getsource(C3._ground),("(.150,.115,.060),(.105,.105,.045)","(.032,.125,.018),(.058,.160,.026)"),("N.rng(n2,.42,.68,0,.75),c,(.215,.165,.088)","N.rng(n2,.62,.80,0,.45),c,(.150,.120,.062)"),("(.060,.052,.026)","(.018,.060,.010)")),_g); C3._ground=_g['ground']
