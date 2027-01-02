@@ -231,7 +231,7 @@ export class Renderer {
   gait(game, e) {
     const now = game.time, x = e.sx, y = e.sy; let q = this.gaits.get(e);
     if (!q || now < q.at || now - q.at > 1) this.gaits.set(e, (q = { x, y, d: 0, dir: e.dir, want: e.dir, since: now, turned: now, moved: now }));
-    const l = Math.hypot((x - q.x) / TILE_W, (y - q.y) / TILE_H) * 1.4142, past = now - q.at; if (l < 1.2) { q.d += l; this.stride(e, q, l, past); } q.x = x; q.y = y; q.at = now; // on the screen a tile is TILE_W wide and TILE_H high
+    const l = Math.hypot((x - q.x) / TILE_W, (y - q.y) / TILE_H) * 1.4142, past = now - q.at; if (e.def.great && e.anim === 'idle' && Math.hypot(e.x - e.px, e.y - e.py) * 30 > 0.03) q.shoved = now; /* a great machine that stands and is pushed aside by another: it rolls, it does not slide */ if (l < 1.2) { q.d += l; this.stride(e, q, l, past); } q.x = x; q.y = y; q.at = now; // on the screen a tile is TILE_W wide and TILE_H high
     if (Math.hypot(e.x - e.px, e.y - e.py) * 30 > game.speedOf(e) * 0.2) q.moved = now;
     if (e.dir !== q.dir) {
       if (e.anim === 'attack' || e.swing) q.dir = q.want = e.dir; // a blow goes where it is aimed
@@ -251,7 +251,7 @@ export class Renderer {
     const runs = m.anims.run ? pace.at || RUNS : Infinity; // an elephant only walks; a horse trots, and gallops from pace.at on
     const walks = m.anims.amble ? pace.slow : 0; // and some horses have a true walk as well, below pace.slow (`amble`: tools/blender/gaits_mounted.py)
     let s = S.get(e); const v = Math.hypot(e.x - e.px, e.y - e.py) * 30; if (!s) S.set(e, (s = { at: (e.id * 0.618) % 1, run: v > runs, slow: v < walks, v, still: true }));
-    s.v += (v - s.v) * Math.min(1, past / 0.15); const load = m.anims.haulrun && !m.anims.haulmarch && e.carry && e.carry.n >= 1, run = load || s.v > (s.run ? runs - 0.12 : runs + 0.12); if (e.anim !== 'walk') { s.still = true; return; } // with a load on the head there is only the light trot
+    s.v += (v - s.v) * Math.min(1, past / 0.15); const load = m.anims.haulrun && !m.anims.haulmarch && e.carry && e.carry.n >= 1, run = load || s.v > (s.run ? runs - 0.12 : runs + 0.12); if (e.anim !== 'walk') { s.still = true; if (v > 0.03 && e.def.great && e.anim === 'idle') { const a = e.dir * Math.PI / 4; s.at = (s.at + l * (Math.cos(a) * (e.x - e.px) + Math.sin(a) * (e.y - e.py)) * 30 / v * pace.march / m.anims.march[1] + 2) % 1; } return; } // with a load on the head there is only the light trot. shoved: its wheels turn as far as it is pushed forwards, or back
     if (s.still) { s.run = load || v > runs; s.slow = v < walks; s.v = v; s.still = false; }
     const part = pace.once || 2, was = Math.floor(s.at * part), g = s.run ? 'run' : s.slow ? 'amble' : 'march'; s.at += pace.rush && charging(e) ? l * pace.rush / 8 : l * pace[g] / m.anims[g][1]; if (Math.floor(s.at * part) !== was) { s.run = run; s.slow = s.v < walks + (s.slow ? 0.1 : -0.1); } s.at %= 1;
   }
@@ -452,9 +452,10 @@ export class Renderer {
       else if (e.kind === 'unit') {
         const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
         const eyes = this.town.looks(e); if (eyes) { e.sx += eyes.sx; e.sy += eyes.sy; this.sprites.steps.delete(e); } // he stops and looks: js/town.js
+        const shoved = e.anim === 'idle' && game.time - q.shoved < 0.2 && this.sprites.steps.has(e); // gait, stride
         const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
-        const f = q.f = (eyes && eyes.on && this.sprites.unitFrame(faceOf(e), e.owner, eyes.dir, eyes.steps ? 'walk' : 'idle', eyes.steps ? eyes.d : game.time - eyes.from, 1, e, game.time)) || this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
+        const f = q.f = (eyes && eyes.on && this.sprites.unitFrame(faceOf(e), e.owner, eyes.dir, eyes.steps ? 'walk' : 'idle', eyes.steps ? eyes.d : game.time - eyes.from, 1, e, game.time)) || this.sprites.unitFrame(faceOf(e), e.owner, q.dir, shoved || (rolls && !walks && e.anim !== 'attack') ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks || shoved ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.town.old(e.yard) || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
         this.bits.load(ctx, e, f); this.feats.man(ctx, e, f); this.more.man(ctx, e, f);
