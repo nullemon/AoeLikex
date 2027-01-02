@@ -49,8 +49,7 @@ No wrong year, place, winner or death was found.
 ### Files that are sent but that nobody needs (nothing deleted)
 | What | Size |
 |---|---|
-| Stories and voices of legends that are not in the game (26 names, among them `maski`, `sondani`, `srivijaya`, `pollilur`, `saraighat`). Anyone who looks into the folder sees what is planned. | 31 MB |
-| `shivaji_nr1` to `shivaji_nr18` in the story folders: I found no mention in the program. Look again before taking them out. | about 30 MB |
+| Stories and voices of legends that are not in the game (28 names, among them `maski`, `sondani`, `srivijaya`, `pollilur`, `saraighat`). Anyone who looks into the folder sees what is planned. (`shivaji_nr1` to `nr18` look unused too, but are needed, only `nr17` seems not to be.) | 33 MB |
 | `assets/sprites/cholasailor.png`, `assets/ui/parchment.webp` | 0.5 MB |
 | Four pictures `haldighati_1920_*.png` in the top folder: not in the program, but on the web page if the whole folder is put there | 17 MB |
 | Films twice (`.webm` and `.mp4`): the browser needs them, the program leaves `.webm` out | 39 MB |
