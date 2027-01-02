@@ -27,16 +27,17 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
 
   // ---------------------------------------------------------------- places
   const put = (e, x, y) => { e.style.left = `${x / W * 100}%`; e.style.top = `${y / H * 100}%`; return e; };
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w) return; unit = Math.min(w / W, h / H) / 1.025; host.style.setProperty('--u', unit + 'px'); look(); };
+  const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w) return; unit = Math.min(w / W, h / H) / 1.025; host.style.setProperty('--u', unit + 'px'); for (const v of sheets.values()) if (!v.img.src.includes(drawn(v.view) + '.webp')) v.img.src = stamped(AT + drawn(v.view) + '.webp'); look(); };
   // Every drawing is laid so that the point `at` of the whole map lies in the middle and the whole map is `zoom` times as large.
   const lay = (e, at, own) => { const k = eye.zoom / own; e.style.transform = `translate(${(MID[0] + (at[0] - eye.at[0]) * eye.zoom - MID[0] * k) * unit}px, ${(MID[1] + (at[1] - eye.at[1]) * eye.zoom - MID[1] * k) * unit}px) scale(${k})`; };
   const look = () => { lay(whole, MID, 1); for (const v of sheets.values()) if (!v.el.hidden) lay(v.el, v.view.mid, v.view.zoom); };
 
   const picture = (img, name) => { if (!img.src) img.src = stamped(AT + name + '.webp'); return img.decode().catch(() => {}); };
+  const drawn = (v) => `map_${v.id}${unit < 0.76 ? '_s' : ''}`; // on a small screen the same sheet with larger names of rivers and towns (tools/blender/campsmall.py)
   const sheet = (v) => {
     let s = sheets.get(v.id); if (s) return s;
     const el = make('div', 'cm-sheet'), img = make('img', 'cm-map'); img.alt = ''; img.draggable = false; el.hidden = true; el.append(img); ink.append(el);
-    s = { view: v, el, img, ready: picture(img, 'map_' + v.id) }; sheets.set(v.id, s); drawWay(s); return s;
+    s = { view: v, el, img, ready: picture(img, drawn(v)) }; sheets.set(v.id, s); drawWay(s); return s;
   };
   // Every piece of the way is a picture; a mask shows as much of it as has been gone.
   const NS = 'http://www.w3.org/2000/svg', svg = (tag, set) => { const e = document.createElementNS(NS, tag); for (const k in set) e.setAttribute(k, set[k]); return e; };
