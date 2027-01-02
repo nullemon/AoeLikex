@@ -308,8 +308,10 @@ export class Input {
     if (ent && ent.owner === 0) {
       if (this.again(ent, x, y, 380, 30)) { this.selectSameType(ent); return; }
       const vill = units.some((u) => u.type === 'villager');
-      const needsWork = ent.kind === 'building' && (!ent.built || ent.hp < ent.maxHp || ent.type === 'farm' || units.some((u) => u.carry && takes(ent.def, u.carry.res)));
-      if (vill && needsWork && !this.view.selected.has(ent.id)) { this.command(x, y, ent); return; }
+      const needsWork = ent.kind === 'building' && (!ent.built || ent.hp < ent.maxHp || ent.type === 'farm'), brings = ent.kind === 'building' && !needsWork && units.some((u) => u.carry && takes(ent.def, u.carry.res));
+      const now = performance.now(), sent = brings && this.brought?.id === ent.id && now - this.brought.t < 12000; // he has just been told to bring his load there: a second tap means the house itself. Else whoever carries something at every tap never gets to the buttons of his hall
+      if (vill && (needsWork || (brings && !sent)) && !this.view.selected.has(ent.id)) { this.brought = brings ? { id: ent.id, t: now } : null; this.command(x, y, ent); return; }
+      this.brought = null;
       this.setSelection([ent]);
       return;
     }
