@@ -47,3 +47,19 @@ This was the state the owner approved, before the walk was added; today's number
 - No whole battle was played through by hand; the riders were filmed in the real game, and the four tests play by themselves.
 - The old-save test was made with The Last Ride (Sidhoji) only.
 - The few light points in the old standing shadow of the lancers (see above) are still there.
+
+## Hunter and trader, drawn for Thread 4
+The models are Thread 4's (`tools/blender/wayfolk.py`); `claude/loi-wheels` (e4a43e4) is merged into this branch: in the manifest each figure from its own branch, `js/render.js` in Thread 4's form. Drawn with the commands in `loi-wheels.md`.
+
+| figure | new movements | slip on the model | slip in the real game | four tests | state |
+|---|---|---|---|---|---|
+| hunter | walk 16, run 16 pictures | 0.0 / 0.0 % | walk 1.6 %, run 0.7 % | all 0, `alive.cjs` 0 too | **done** |
+| trader | walk 24, trot 20 pictures | 0.0 / 0.0 % | walk 0.5 %, trot 0.8 % | all 0, `alive.cjs` 0 too | **done** |
+
+- Both: old pictures all the same, nothing cut off, looked at in 8 directions and in the real game: face, clothes, load and size as today, no flag, no dust.
+- The hunter's own speed is 1.68 tiles a second, so he runs when he goes by himself and walks below 1.25.
+- His model is made after the old picture, not the lost old one: outline differs 9 to 13 % (Thread 4's measure). Side by side the coil of cord at his hip is a little rounder and the blue band on the quiver a little lower. By eye he is the same man.
+- **Trader, mended after the first drawing:** (1) with `QUICK=1` (half the light samples) the top of the cloth on the load was speckled, today's is smooth; he is drawn with full light. The pack ox has the same cloth. (2) In the trot one looked into the open end of his trouser leg at the bent knee; `wayfolk.py` now has round cloth there, and his standing picture stays as near to today's as before (outline 4.5 to 6.7 %). (3) At his own speed (1.36) some walked and some trotted; with the change at 1.1 (`gaits_carts.py` of Thread 4, 294cab3) all trot alike.
+- Old save with both on the map (The Last Ride, made with the start manifest): opens with the new pictures, they go on, run or trot at their own speed, walk when slow, never missing.
+- `village_life.mjs` (the events in which both come, 10 battles, rules only): no fault.
+- Open: nobody played a village battle by hand to meet them.
