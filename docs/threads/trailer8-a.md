@@ -36,6 +36,7 @@ Every clip: 1920x1080, 24 pictures a second, H.264 crf 10, bt709, no sound, 12 p
 - Nothing of the game and no older film was changed.
 
 - `hand.js` (`hand: true` in a shot): a player's hand. Every click goes through the game's own `js/input.js`, so box, rings, orders and marks are the game's; the pointer is the game's own picture, drawn 1.9 times as large so that it is seen in a film. `K.panels` changes the panel with the choice, the small map is live.
+- `K.clock` (in `a10`: 358) lets the clock of the top bar run from that second of the match; the bar is drawn over the film, the match itself stands at 0:15. It shows 5:59 when the panel comes, 6:00 from picture 60, 6:06 at the end.
 - In `a10` the riders go by themselves when the wall is down; the player orders only the guns.
 
 ## Good to know
