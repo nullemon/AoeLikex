@@ -7,6 +7,7 @@ Written from the list that came with the recordings (December 2026). The older p
 - **Peafowl:** https://commons.wikimedia.org/wiki/File:Pavo_cristatus_(call).ogg . Its page was opened on 24 December 2026: "I, the copyright holder of this work, release this work into the public domain."
 - **161342 and 187767** are cut from films of the government of the United States (161342: the US Army), which are in the public domain; their pages say so and are marked CC0. The uploader once took other sounds out of the same series because somebody claimed they came from a library (note on opengameart.org, "Tiny Naval Battle Sounds Set"); these two are still there.
 - **The conch of the attack alarm** is calculated from nothing by `tools/sound/conch.py` (27 December 2026). The version before it rested on "Conch shell.ogg" by David Bolton (CC BY 2.5): copies of the game and films made before that day still hold it and must name him.
+- **The stroke of the great drum** at the beginning of a match (`greatdrum_1`) is calculated from nothing by `tools/sound/beginning.py` (1 January 2027).
 - **The tunes** were written for this game; no loops, no music generator. Nobody has compared them with existing tunes.
 
 ### Check of 25 December 2026

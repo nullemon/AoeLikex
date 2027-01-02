@@ -8,7 +8,7 @@ const ok = (what, yes, more = '') => { console.log((yes ? 'ok    ' : 'FAULT ') +
 
 // ---- is it the same game? Whatever stands on the game, on a person, a building or a rival is compared, whether it is known here or not: a new thing that js/save.js forgets is found by itself.
 const LOOK = ['sx', 'sy', 'wx', 'wy', 'still', 'bend', 'slack', 'yard', 'guests', 'def', 'togo', 'ground']; // of a person: where he is in the picture and how he leans among the others; found again in the next step
-const AGAIN = ['ents', 'byId', 'grid', 'map', 'mission', 'rnd', 'act', 'actOf', 'actLen', 'events', 'herds', 'trod', 'players', 'beset', 'warmed', 'match', 'groups', 'eye', 'task', 'damp']; // of the game: made anew, or looked at by itself below
+const AGAIN = ['ents', 'byId', 'grid', 'map', 'mission', 'rnd', 'act', 'actOf', 'actLen', 'events', 'herds', 'trod', 'players', 'beset', 'volley', 'warmed', 'match', 'groups', 'eye', 'task', 'damp']; // of the game: made anew, or looked at by itself below
 const CLOCKS = ['fogT', 'fogVersion', 'sweepT', 'watchT', 'tradeT', 'fishT', 'fishSaid', 'fishAgain', 'lastSaid', 'heard', 'homeT']; // clocks of less than a second, and what was said last
 const MIND = ['g', 'cfg', 'walls']; // of a rival
 const same = (g, ai, h, hi) => {
