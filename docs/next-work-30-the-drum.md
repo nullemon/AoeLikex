@@ -1,5 +1,7 @@
 # Order 30 (31 December 2026): "The Drum", an entirely new trailer, drawn on the laptop. It replaces order 29.
 
+**THE LONG CUT, 2 January 2027 (the owner: "our intro has so many good stuff ... include that in the trailer, a lot of it", "not randomly clipped videos together").** 1534 pictures, 63.9 s. One story, each scene causes the next: he strikes, the great gate opens, the city in peace, its festive elephant, night: the conch calls and the fort lights up lamp after lamp, the riders carry the news through the storm, the army marches at sunrise, war elephant, gallop, guns, drum, wall, quiet, flag, name. `tools/film/drum/cut_long.sh` (pictures up to the storm, soft dissolves), `score_long.py` (one piece of music), `join_long.sh`. Still to come in: the army marching at 0:31 (scene 3) and behind the drum (scenes 7 and 10a), as the owner asked.
+
 **FINISHED 2 January 2027: `docs/trailers/drum/the-drum-47s.mp4`, 1126 pictures, 46.9 seconds.** What is below is the plan of 31 December; the film differs from it by the owner's word:
 - Order now: sand drum with the name (1), riders in the storm, sunrise (3), walking elephant, gallop, gunmen 6a and 6b, drum in the sun (7), siege elephant breaks the wall (8), quiet drum (10a), flag (10b), title (11).
 - Out: the three faces (2), the commander (4), the old charge (5), the fight in the gap (9, 9m) and the running charge (9r). The owner on 9r, 2 January: "just remove this part". Do not draw them again unasked.

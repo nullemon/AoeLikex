@@ -1,0 +1,4 @@
+# the long cut: sound = finished opening 0-10 s, score4 to the dip after the giant (53.917 s), then from the quiet drum on, same beat
+cd /tmp/claude-0/s/198176702665/scratchpad/look/seg2; A='aformat=sample_rates=48000:channel_layouts=stereo'
+ffmpeg -v error -y -i ../o.mp4 -i ../score4.wav -filter_complex "[0:a]atrim=0:10.0,$A[a];[1:a]atrim=start=3.883:end=48.01,asetpts=PTS-STARTPTS,$A,afade=t=out:st=43.94:d=0.187[b];[1:a]atrim=start=51.98,asetpts=PTS-STARTPTS,$A[c];[a][b]acrossfade=d=0.2[ab];[ab][c]acrossfade=d=0.03[abc];[abc]alimiter=limit=0.82:level=0[s]" -map "[s]" -c:a aac -b:a 256k ../s7.m4a
+ffmpeg -v error -y -f concat -safe 0 -i list3.txt -i ../s7.m4a -map 0:v -map 1:a -c:v libx264 -preset ${P:-veryfast} -crf ${Q:-19} -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a copy -movflags +faststart -shortest ../drum7.mp4
