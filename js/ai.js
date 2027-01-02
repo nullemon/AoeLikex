@@ -76,27 +76,33 @@ export class AI {
     if (!this.seenWeak || g.time - this.seenWeak.at > 5) this.seenWeak = { at: g.time, yes: g.ents.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length < f.men };
     return this.seenWeak.yes;
   }
-  // steady (js/rivals.js, Medium): who was never attacked in his own town is not worn out. Only once the enemy has pulled down so many of its houses (worn), or has lost so many men against it (bled: he comes again and again), does it grow tired of a small kingdom, and then it stays so to the end.
-  get fresh() { const s = this.cfg.steady; return !!s && !!this.g.rules && this.hall !== 2 && this.g.time < this.cfg.last + 1800 && (this.g.time < this.cfg.tire || (this.g.stats[this.foe].razed < s.worn && this.g.stats[this.foe].lost < s.bled)); }
-  // So many people it then has by its own clock, whatever the player does: a little more every minute, and never out of all measure to a small player.
+  // steady (js/rivals.js, Medium): it never stops raising men by rule, as long as it has people and goods. Whoever has pulled down many of its houses (worn) or comes again and again and loses many men (bled) has worn it
+  // down: then it stays at a smaller size (thin) and raises more slowly (slow), and it is beaten by what it loses.
+  get worn() { const s = this.cfg.steady, g = this.g; return !!s && !!g.rules && ((this.hall === 2 && !(g.players[0].pop >= this.cfg.guard.strong && g.time < this.cfg.tire)) || (g.time > this.cfg.tire && g.players[0].pop < 80 && (g.stats[this.foe].razed >= s.worn || g.stats[this.foe].lost >= s.bled))); }
+  // So many soldiers it then still wants: a few less with every house that has fallen and after minute 50, and it goes on raising them however many villagers and elephants it has.
+  get least() { const s = this.cfg.steady; return Math.round(Math.max(s.few, s.men - 0.25 * Math.max(0, this.g.stats[this.foe].razed - s.worn) - Math.max(0, this.g.time - 3000) / 120) * (this.hall === 2 ? 0.6 : 1) * (this.cfg.mates || 1)); }
+  // So many people it then has by its own clock, whatever the player does: a little more every minute. Against a small kingdom less, but there too it grows (small: so many, and so many more in every minute from the 29th on).
   get clock() {
-    const s = this.cfg.steady, g = this.g; if (!s || !g.rules || g.time < s.from || !this.fresh) return 0;
-    return Math.round(Math.min(s.least + s.each * (g.time - s.from) / 60, s.over + s.part * g.players[0].pop) * (this.cfg.mates || 1));
+    const s = this.cfg.steady, g = this.g; if (!s || !g.rules || g.time < s.from) return 0;
+    const own = Math.min(s.least + s.each * (g.time - s.from) / 60, Math.max(s.over + s.part * g.players[0].pop, s.small[0] + s.small[1] * Math.max(0, g.time - s.from - 600) / 60));
+    return Math.round((this.worn ? s.thin : own) * (this.cfg.mates || 1));
   }
-  get tired() { return !this.weak && !!this.cfg.tire && !this.fresh && ((this.hall === 2 && !(this.cfg.guard && this.g.players[0].pop >= this.cfg.guard.strong && this.g.time < this.cfg.tire) && this.g.time < this.cfg.last + 900) || ((!this.final || this.cfg.steady) && this.g.time > this.cfg.tire && this.g.players[0].pop < (this.cfg.guard ? 80 : 70) && this.g.players[0].pop > 9) || (this.g.time > this.cfg.last + 600 && this.g.players[0].pop > 29)); } // ten minutes of the last fight, and the player still stands: now it is spent, and the match comes to an end
+  // and so many times as many seconds lie between two soldiers as before: more when worn down, and then, from minute 50 on, slowly more and more, so that the match comes to an end.
+  get slowly() { const s = this.cfg.steady; return s && this.worn ? s.slow * (1 + Math.max(0, this.g.time - 3000) / 400) : 1; }
+  get tired() { return !this.weak && !!this.cfg.tire && !(this.cfg.steady && this.g.rules && this.hall !== 2) && ((this.hall === 2 && !(this.cfg.guard && this.g.players[0].pop >= this.cfg.guard.strong && this.g.time < this.cfg.tire) && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < (this.cfg.guard ? 80 : 70) && this.g.players[0].pop > 9) || (this.g.time > this.cfg.last + 600 && this.g.players[0].pop > 29)); } // ten minutes of the last fight, and the player still stands: now it is spent, and the match comes to an end
   // Medium in Single Player: against a player whose kingdom has grown well (more than 40 people) it keeps so many more men in the first twenty minutes, and more of them come on a visit. A newcomer never notices.
   answers(part) { return this.cfg.follow ? Math.max(0, Math.round((this.g.players[0].pop - 40) * part)) : 0; }
   // guard (js/rivals.js): against a player whose kingdom has grown well its town grows with him: more men at home, more hands, more towers. What marches out does not grow by it (js/ai.js command, stay).
-  ward(what) { return this.cfg.guard && this.g.rules && !this.tired ? Math.max(0, Math.round((this.g.players[0].pop - this.cfg.guard.over) * (this.cfg.guard[what] || 0) / Math.sqrt(this.g.sides > 2 ? this.g.against[0].length : 1))) : 0; } // several rivals: each a little
+  ward(what) { return this.cfg.guard && this.g.rules && !this.tired && !this.worn ? Math.max(0, Math.round((this.g.players[0].pop - this.cfg.guard.over) * (this.cfg.guard[what] || 0) / Math.sqrt(this.g.sides > 2 ? this.g.against[0].length : 1))) : 0; } // several rivals: each a little
   get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
   get long() { return !!this.g.rules && this.g.time > 2400; } // Single Player after forty minutes, on every level: it builds up the places that raise soldiers again, or thousands would lie unused beside one barracks and nobody would win
   get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
-  get hands() { const most = this.hall === 2 && this.tired ? 8 : this.great ? this.cfg.moreHands : Math.min(this.cfg.moreHands, Math.max(this.cfg.villagers + this.ward('hands'), Math.round(this.clock * 0.45))); return this.cfg.follow && this.g.time > this.cfg.follow.from ? Math.min(most, Math.max(14, Math.round(this.people * (this.last ? 0.4 : 0.6)))) : most; }
+  get hands() { const most = this.hall === 2 && this.tired ? 8 : this.great ? this.cfg.moreHands : Math.min(this.cfg.moreHands, Math.max(this.cfg.villagers + this.ward('hands'), Math.round(this.clock * 0.45))); return this.cfg.follow && this.g.time > this.cfg.follow.from ? Math.min(most, Math.max(14, Math.round(this.people * (this.last ? 0.4 : this.clock ? 0.5 : 0.6)))) : most; }
   get last() { return !!this.cfg.mercy && !!this.g.rules && this.g.time > this.cfg.last + 300; } // Easy and Medium: the match has been open for more than an hour, now it shall end, one way or the other
   get people() {
     const most = Math.min(this.g.popMostOf(this.owner), this.great ? (this.cfg.grow ? Math.min(this.cfg.grow[1], Math.round(this.cfg.people + this.cfg.grow[0] * Math.max(0, this.g.time - this.cfg.late) / 60)) : this.cfg.people) : 60 + this.ward('people')), f = this.cfg.follow, n = f && this.g.players[0].pop;
     const own = !f || this.g.time < f.from ? most : Math.min(most, Math.max(f.least + (this.final ? 12 + (this.g.time - this.cfg.last) / 30 : 0), Math.round(n * (f.part + Math.max(0, Math.min(1 - f.part, (n - 60) / 210))))) + (this.soft ? this.answers(0.4) : 0));
-    if (this.clock > own) return Math.min(most, this.clock);
+    const clock = this.clock; if (clock && (this.worn || clock > own)) return Math.min(most, clock);
     return this.tired ? Math.min(own, this.hall === 2 ? 8 : Math.max(14, own - (this.g.time - this.cfg.tire) / 20)) : own;
   }
   // everything needed to carry on after loading a saved game
@@ -121,10 +127,14 @@ export class AI {
     g.fall(me); return true;
   }
 
-  // guard: its hall lies in ruins, it raises nobody any more and hardly a soldier stands: villagers alone do not hold out for a quarter of an hour behind their houses.
+  // guard: its hall lies in ruins and hardly a soldier stands: villagers alone do not hold out for a quarter of an hour behind their houses.
+  // steady: or it is beaten in the field: most of its town has been pulled down (beaten: so many buildings), and for a minute and a half it has had less than a third of the enemy's soldiers. Not before no prince can come any more (js/again.js).
   spent(top) {
-    const g = this.g; if (!this.cfg.guard || this.hall !== 2 || !this.tired || top < 24) return false;
-    if (!this.spentT || g.time - this.spentT.at > 5) { const own = g.active.filter((e) => e.owner === this.owner && !e.dead), yes = !own.some((e) => e.type === 'town' && e.built) && own.filter((e) => e.kind === 'unit' && e.type !== 'villager' && !e.def.boat && !e.def.heals && !e.def.caravan).length < 4; this.spentT = { at: g.time, since: yes ? this.spentT?.since || g.time : 0 }; }
+    const g = this.g, s = this.cfg.steady, beaten = !!s && this.worn && g.time > 2880 && g.stats[this.foe].razed >= s.beaten; if (!this.cfg.guard || !(beaten || (this.hall === 2 && this.tired)) || top < 24) return false;
+    if (!this.spentT || g.time - this.spentT.at > 5) {
+      const own = g.active.filter((e) => e.owner === this.owner && !e.dead), men = (who) => g.active.filter((e) => e.owner === who && !e.dead && e.kind === 'unit' && e.type !== 'villager' && !e.def.boat && !e.def.heals && !e.def.caravan).length, n = men(this.owner);
+      const yes = (!own.some((e) => e.type === 'town' && e.built) && n < 4) || (beaten && n * 3 < men(this.foe)); this.spentT = { at: g.time, since: yes ? this.spentT?.since || g.time : 0 };
+    }
     return !!this.spentT.since && g.time - this.spentT.since > 90;
   }
 
@@ -168,13 +178,13 @@ export class AI {
       else this.build(goal, town, vills);
     }
     if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= (this.pack ? 12 : 3) && (this.walls.crew = this.pack ? 1 : this.cfg.masons + (this.yard ? 1 : 0))) this.walls.update(town, blds, vills, this.pack && blds.filter((b) => b.def.passive && !b.def.sacred).length >= this.cfg.wallMost ? { ...keep, wood: 1e9, stone: 1e9 } : keep, !threat); // enough wall: only mended from then on
-    if (!threat && !this.tired) this.mend(blds, vills);
+    if (!threat && !this.tired && !this.worn) this.mend(blds, vills);
     if (!threat && !this.final && g.time > (this.ward('men') > 4 ? Math.min(480, this.cfg.gains) : this.cfg.gains) && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
     if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
     if (!threat && !this.final && healers.length < wants(army.length)) this.above('arogya', 'vaidya', blds, keep, p);
     if (!g.mission && !threat && army.length >= 10 && g.time > (this.cfg.ramAt || 0) && !army.some((u) => u.def.cls === 'gun' || u.def.cls === 'elephant')) this.above('siegeyard', 'ram', blds, keep, p); // somebody has to open the gates
     if (!g.mission) { merchants(this, blds, units, keep, p, !!threat || this.final); pickets(this, army, !!threat); }
-    this.train(blds, army, keep, p);
+    this.train(blds, army, keep, p, vills.length);
     if (!g.mission) helm(this, blds, army, goal && (goal.startsWith('age') || goal === 'wonder') ? price(goal) : {}, !!threat || ['house', 'town', 'barracks'].includes(goal));
 
     // --- defence: everyone at home responds to an attack on the base
@@ -294,7 +304,7 @@ export class AI {
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
     ];
-    const w = want.find(([k, yes]) => yes && open(k) && (!(this.pack || this.long) || !this.final || NEEDED.has(k) || RAISES.has(k)) && (!this.tired || NEEDED.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
+    const w = want.find(([k, yes]) => yes && open(k) && (!(this.pack || this.long) || !this.final || NEEDED.has(k) || RAISES.has(k)) && (!(this.tired || this.worn) || NEEDED.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
     return w ? w[0] : null;
   }
 
@@ -321,12 +331,13 @@ export class AI {
   }
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
-  train(blds, army, keep, p) {
+  train(blds, army, keep, p, hands = 0) {
     if (blds.some((b) => b.popBlocked && b.queue[0] && (UNITS[b.queue[0].type]?.walls || UNITS[b.queue[0].type]?.heals || UNITS[b.queue[0].type]?.caravan))) return; // a ram, a caravan or a Vaidya is ready and waits for a free place: the next one is theirs
     // The elephant lord has grown up without elephants: from the Kila Age on two of them may come above the number of people it keeps, or a small kingdom that is full would never have any.
     const herd = !this.g.mission && this.cfg.first === 'elephantpen' && !this.tired && this.g.players[this.owner].age >= BUILDINGS.elephantpen.age && army.filter((u) => u.def.cls === 'elephant').length < 2 ? 2 * UNITS.elephant.pop : 0, only = herd && p.pop >= this.people; // only: nobody but them
-    const many = this.soft ? this.soft.army + this.answers(0.7) : Math.max(this.clock && this.people - this.hands, (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0) + this.ward('men')); // with a clock of its own: everybody who is no villager
-    if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= many) return;
+    const many = this.worn ? this.least : this.soft ? this.soft.army + this.answers(0.7) : Math.max(this.clock && this.people - this.hands, (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0) + this.ward('men')); // with a clock of its own: everybody who is no villager
+    const idle = this.clock ? Math.max(0, hands - this.hands) : 0; // more villagers than it wants by now: they take no soldier's place
+    if (p.pop >= Math.min(p.popCap, this.worn ? 1e9 : this.people + herd + idle) || army.length >= many) return;
     if (this.cfg.follow && this.g.time < (this.nextMan || 0)) return;
     const g = this.g, seen = { inf: 0, archer: 0, cav: 0, chariot: 0, elephant: 0 };
     let all = 0;
@@ -362,7 +373,7 @@ export class AI {
       // rather save for what is missing than take whatever is cheap
       if (best && (short(best) > -1 || p.res.food > 500)) {
         g.cmdTrain(b, best);
-        if (this.cfg.follow) { this.nextMan = g.time + this.cfg.follow.pace * (UNITS[best].cls === 'elephant' ? 2 : 1) * Math.min(1, 40 / Math.max(1, g.players[0].pop)) ** (this.soft ? 2 : 1); return; } // losses are not made good while the fight still goes on
+        if (this.cfg.follow) { this.nextMan = g.time + this.cfg.follow.pace * this.slowly * (UNITS[best].cls === 'elephant' ? 2 : 1) * Math.min(1, 40 / Math.max(1, g.players[0].pop)) ** (this.soft ? 2 : 1); return; } // losses are not made good while the fight still goes on
       }
     }
   }
@@ -437,7 +448,7 @@ export class AI {
     }
     const herd = cfg.herd && !this.herded && !mark && g.time > (soft ? soft.visits[0][0] : 0) && home.some((u) => u.def.cls === 'elephant'); // the elephant lord does not wait long to show the first one he has
     const need = herd ? cfg.herd : visit ? (g.time > visit[0] ? visit[1] : 1e9) : pack && !mark && !own ? Math.max(still > 420 ? 15 : pack, this.clock && !final ? Math.round(home.length * cfg.steady.goes) : 0) : mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : final ? Math.min(full, g.time - this.lastAttack > 200 ? 18 : 32) : full; // its own wonder is not left alone
-    if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need + (mark || final ? 0 : this.ward('stay')) && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
+    if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need + (mark || final ? 0 : this.ward('stay')) && g.time - this.lastAttack > (late ? 25 : (cfg.rest || 60) * (this.worn && !final ? cfg.steady.calm : 1))) {
       if (herd) this.herded = true; this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       if (!cfg.shy || g.active.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
       const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(this.ward('stay'), Math.min(6, home.length - need)), kin = (u) => (u.def.walls ? -1 : cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
