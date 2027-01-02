@@ -1,5 +1,6 @@
 // What a long open match keeps in memory, in the real game in Chromium. Needs Playwright and the server on port 8123.
 //   node tools/tests/longmemory.cjs      MINUTES=50 (of the game) EVERY=5 SPEED=6 (times the normal speed; 1: a true match) SEED=7 URL=<address> JSON=<file> SHOT=<file.png> W=1280 H=720 CALM=1 (the view stays at home)  LOAD=<saved game: a text of js/save.js freeze> (goes on from there for MINUTES)  SHEETS=1 (which sheets lie unpacked at the end)
+//   LASTING=1 (the rival never marches for the end either: a match without an end)  DUMP=1 (in every line also what Chromium itself says its page is made of, by allocator)
 // A computer plays the player's side (js/ai.js) and never marches, so that the match lasts; the view goes round: home, the other town, the middle, anywhere, near and far.
 // A line every EVERY minutes, after the rubbish has been collected twice: the heap of the page; array buffers; canvases, bitmaps and pictures by themselves (counted from outside, with the line of the program that
 // made them); sound unpacked; what js/sprites.js says it keeps; and the memory of the browser's processes (Pss, and Private: what nobody else uses).
@@ -17,19 +18,27 @@ const COUNT = () => {
   const bytes = (o, k) => (k === 'sound' ? o.length * o.numberOfChannels * 4 : (o.naturalWidth || o.width || 0) * (o.naturalHeight || o.height || 0) * 4);
   window.COUNTED = () => { const sum = {}, by = {}; for (const q of live) { const o = q.r.deref(); if (!o) { live.delete(q); continue; } const b = bytes(o, q.kind), s = (sum[q.kind] ||= [0, 0]), w = (by[q.kind + ' ' + q.at] ||= [0, 0]); s[0]++; s[1] += b / 2 ** 20; w[0]++; w[1] += b / 2 ** 20; } return { sum, by }; };
 };
+// What Chromium's own memory dump says of the page's process, MB: `used` by each allocator, and what its heaps hold without using it.
+const dump = async (b) => {
+  const t = await b.newBrowserCDPSession(), got = []; t.on('Tracing.dataCollected', (e) => got.push(...e.value)); await t.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['disabled-by-default-memory-infra'], excludedCategories: ['*'], memoryDumpConfig: { triggers: [] } } });
+  await t.send('Tracing.requestMemoryDump', { deterministic: false, levelOfDetail: 'detailed' }); const end = new Promise((ok) => t.once('Tracing.tracingComplete', ok)); await t.send('Tracing.end'); await end; await t.detach();
+  const by = new Map(); for (const e of got) { const a = e.args?.dumps?.allocators; if (a) by.set(e.pid, { ...(by.get(e.pid) || {}), ...a }); }
+  const num = (q, k) => (q?.attrs?.[k] ? parseInt(q.attrs[k].value, 16) / 2 ** 20 : 0), out = []; for (const [pid, a] of by) { const o = {}; for (const [k, q] of Object.entries(a)) if (!k.includes('/') || /^(partition_alloc\/partitions\/\w+|malloc\/allocated_objects|v8\/main|skia\/\w+|gpu\/\w+|cc\/\w+|canvas\/\w+|shared_memory)$/.test(k)) { const v = num(q, 'size'), w = num(q, 'effective_size'); if (Math.max(v, w) > 2) o[k] = Math.round(v || w); } out.push([pid, o]); }
+  return out;
+};
 (async () => {
   const b = await chromium.launchServer({ args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] }), pid = b.process().pid, c = await chromium.connect(b.wsEndpoint()), p = await c.newPage({ viewport: { width: +(E.W || 1280), height: +(E.H || 720) } });
   let faults = 0; p.on('pageerror', (e) => { faults++; console.log('error', e.stack.slice(0, 300)); }); await p.addInitScript(COUNT); const cdp = await p.context().newCDPSession(p); await cdp.send('Performance.enable');
   await p.goto(at + '?seed=' + (E.SEED || 7)); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, null, { timeout: 120000 }); await p.mouse.click(5, 5);
   if (E.LOAD) { await p.evaluate((t) => localStorage.setItem('age-of-india-save-auto', t), fs.readFileSync(E.LOAD, 'utf8')); await p.reload(); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, null, { timeout: 120000 }); await p.mouse.click(5, 5); }
   await p.evaluate((id) => document.getElementById(id).click(), E.LOAD ? 'btn-continue' : 'btn-start'); await p.waitForFunction(() => app.game && !app.hold, null, { timeout: 120000 });
-  await p.evaluate(async ([speed, calm]) => {
+  await p.evaluate(async ([speed, calm, lasting]) => {
     const { AI } = await import(new URL('./js/ai.js', location.href)), g = app.game, me = new AI(g, 0); Object.assign(me.cfg = { ...me.cfg }, { firstAttack: 1e9, last: 1e9, raid: 0, soft: null, follow: null, tire: 0, steady: null, people: 110, wonder: 1e9 });
-    const was = AI.prototype.update; AI.prototype.update = function (dt) { was.call(this, dt); if (this.owner === 1 && app.game === g) was.call(me, dt); }; app.speed = speed;
+    const was = AI.prototype.update; AI.prototype.update = function (dt) { if (lasting && this.owner === 1 && this.cfg.last < 1e8) this.cfg = { ...this.cfg, last: 1e9, wonder: 1e9 }; was.call(this, dt); if (this.owner === 1 && app.game === g) was.call(me, dt); }; app.speed = speed;
     // nobody is missing: everybody who should be drawn and was not
     const s = app.sprites, f = s.unitFrame.bind(s), m = s.meanwhile.bind(s); let last = ''; window.GONE = {}; window.DRAWN = 0; s.unitFrame = (type, ...a) => { const r = f(type, ...a); last = ''; if (app.hold) return r; window.DRAWN++; if (!r && !s.frugal) { last = type; window.GONE[type] = (window.GONE[type] || 0) + 1; } return r; }; s.meanwhile = (type, ...a) => { const r = m(type, ...a); if (r && last === type && !--window.GONE[type]) delete window.GONE[type]; last = ''; return r; };
     let n = 0; const R = app.renderer, S = g.map.starts; setInterval(() => { if (calm || app.paused) return; n++; const N = g.map.size, q = n % 6, to = q < 2 ? S[0] : q === 2 ? S[1] : q === 3 ? { x: (S[0].x + S[1].x) / 2, y: (S[0].y + S[1].y) / 2 } : q === 4 ? { x: N * (0.2 + 0.6 * ((n * 0.37) % 1)), y: N * (0.2 + 0.6 * ((n * 0.61) % 1)) } : g.ents.find((e) => e.owner === 0 && e.lastHit && g.time - e.lastHit < 5) || S[0]; R.centerOn(to.x, to.y); if (n % 7 === 0) R.zoomTo = [0.7, 1, 1.5, 1][(n / 7) % 4]; }, 1500);
-  }, [SPEED, !!E.CALM]);
+  }, [SPEED, !!E.CALM, !!E.LASTING]);
   const from = E.LOAD ? await p.evaluate(() => app.game.time) : 0, t0 = Date.now(), rows = [], mb = (v) => Math.round(v);
   for (let next = 0; next <= MINUTES; next += EVERY) {
     await p.waitForFunction((t) => app.game.time >= t || app.game.over, from + next * 60 + 5, { timeout: 0, polling: 500 });
@@ -38,6 +47,7 @@ const COUNT = () => {
     const w = await p.evaluate(() => ({ ...COUNTED(), kept: app.sprites.kept(), time: app.game.time, over: app.game.over, pop: app.game.players.map((q) => q.pop), age: app.game.players.map((q) => q.age), ents: app.game.ents.length, sheets: [...app.sprites.sheets].filter(([, q]) => q.s).length, raw: Object.keys(app.sprites.raw).length, sound: [app.audio.weight / 2 ** 20, ...(app.audio.others || []).map((f) => f() / 2 ** 20)].map(Math.round), gone: window.GONE, drawn: window.DRAWN }));
     const P = procs(pid), all = Object.values(P).reduce((a, q) => a + q.pss, 0), row = { min: Math.round(w.time / 6) / 10, wall: Math.round((Date.now() - t0) / 1000), heap: M.JSHeapUsedSize / 2 ** 20, buffers: (u.backingStorageSize || 0) / 2 ** 20, sum: w.sum, by: w.by, kept: w.kept, sound: w.sound, procs: P, all, pop: w.pop, age: w.age, ents: w.ents, sheets: w.sheets, gone: w.gone, drawn: w.drawn, over: w.over }; rows.push(row);
     console.log(`${row.min} min (${row.wall} s): heap ${mb(row.heap)}, buffers ${mb(row.buffers)}; ${Object.entries(w.sum).map(([k, [n, v]]) => `${k} ${n}: ${mb(v)}`).join(', ')}; kept ${w.kept.map(mb)}; sound ${w.sound}; processes ${Object.entries(P).map(([k, v]) => `${k} ${mb(v.pss)}`).join(', ')}, all ${mb(all)} MB; people ${w.pop} age ${w.age} things ${w.ents}; missing ${JSON.stringify(w.gone)} of ${w.drawn}${w.over ? ' OVER ' + w.over : ''}`);
+    if (E.DUMP) { row.dump = await dump(c).catch((e) => String(e)); console.log('  chromium:', JSON.stringify(row.dump)); }
     if (w.over) break; await p.evaluate(() => { app.paused = false; });
   }
   const a = rows[1] || rows[0], z = rows.at(-1), keys = new Set([...Object.keys(a.by), ...Object.keys(z.by)]); console.log(`grown most from minute ${a.min} to ${z.min} (MB, pieces):`); for (const [k, d] of [...keys].map((k) => [k, (z.by[k] || [0, 0])[1] - (a.by[k] || [0, 0])[1]]).sort((x, y) => y[1] - x[1]).slice(0, 12)) console.log(`  ${d.toFixed(1).padStart(7)}  ${k}: ${(a.by[k] || [0, 0]).map(mb).join(' / ')} -> ${(z.by[k] || [0, 0]).map(mb).join(' / ')}`);
