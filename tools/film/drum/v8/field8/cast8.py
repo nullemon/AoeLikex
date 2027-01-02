@@ -201,7 +201,7 @@ def chariot(name):
             y=sd*.74; q=np.linspace(0,2*np.pi,37); K.add(*OA.tube(np.c_[X+R*.95*np.cos(q),np.full(37,y),R+R*.95*np.sin(q)],.038,8),'wood',rl); K.add(*OA.tube(np.c_[X+R*.985*np.cos(q),np.full(37,y),R+R*.985*np.sin(q)],.022,6),'iron','#4a4848'); K.add(*pole((X,y-.10,R),(X,y+.10,R),np.array([.06,.10,.10,.06]),4,12),'brass',gd)
             for s in range(12): a_=-i/12*11*(2*np.pi/12)-s*2*np.pi/12; K.add(*pole((X,y,R),(X+R*.94*math.cos(a_),y,R+R*.94*math.sin(a_)),.020,3,6),'wood','#c8862a')
         K.add(*pole((X-.45,-.50,bz),(X-.45,-.50,bz+2.9),.022,4,6),'wood','#5a2c16')      # a mast with a knot of streamers
-        for s in range(3): u=np.linspace(0,1,9); ph=2*math.pi*(t*2)+s*1.1; c=np.c_[X-.45-1.0*u,-.50+.10*u*np.sin(5*u-ph),bz+2.85-.16*s-.22*u*u+.07*u*np.sin(6*u-ph+1)]; V=np.r_[c,c-[0,0,.14]]; K.add(V,np.array([(j,j+1,9+j+1,9+j) for j in range(8)]),'cloth',('#e0401c','#f0a020','#f0e0b0')[s])
+        for s in range(3): u=np.linspace(0,1,9); ph=2*math.pi*(t*2)+s*1.1; c=np.c_[X-.45-1.0*u,-.50+.10*u*np.sin(5*u-ph),bz+2.85-.16*s-.22*u*u+.07*u*np.sin(6*u-ph+1)]; V=np.r_[c,c-[0,0,.14]]; K.add(V,np.array([(j,j+1,9+j+1,9+j) for j in range(8)]),'cloth','#c8381a')
         if first: ST+=[dict(F=F,mat=mt,rest=V,col=np.tile(c,(len(V),1))) for V,F,mt,c in K.p]; first=False
         AT[i]+=[q[0] for q in K.p]
     for A in AT: A[:]=[np.asarray(v) for v in A]
