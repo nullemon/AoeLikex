@@ -252,7 +252,7 @@ export class Renderer {
     let s = S.get(e); const v = Math.hypot(e.x - e.px, e.y - e.py) * 30; if (!s) S.set(e, (s = { at: (e.id * 0.618) % 1, run: v > runs, v, still: true }));
     s.v += (v - s.v) * Math.min(1, past / 0.15); const load = m.anims.haulrun && !m.anims.haulmarch && e.carry && e.carry.n >= 1, run = load || s.v > (s.run ? runs - 0.12 : runs + 0.12); if (e.anim !== 'walk') { s.still = true; return; } // with a load on the head there is only the light trot
     if (s.still) { s.run = load || v > runs; s.v = v; s.still = false; }
-    const was = Math.floor(s.at * 2); s.at += pace.rush && charging(e) ? l * pace.rush / 8 : l * pace[s.run ? 'run' : 'march'] / 16; if (Math.floor(s.at * 2) !== was) s.run = run; s.at %= 1;
+    const was = Math.floor(s.at * 2); s.at += pace.rush && charging(e) ? l * pace.rush / 8 : l * pace[s.run ? 'run' : 'march'] / m.anims[s.run ? 'run' : 'march'][1]; if (Math.floor(s.at * 2) !== was) s.run = run; s.at %= 1;
   }
 
   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
