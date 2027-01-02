@@ -14,6 +14,15 @@ Python with `bpy==5.3.1 numpy pillow scipy`, and `ffmpeg` on the path. Commands 
 - Trial: `BLUR=1` draws one moment only, `PART=x0,x1,y0,y1` a part, `STRANDS=0` no hair. Scene 7 has more, see there.
 - `figure7` is for these two scenes alone; other scenes load `figure`. Do not draw scene 1 from `figure7`: its `scene1.py` and `backdrop.py` only lend small functions.
 
+## The army marches (walk.py), scenes 7 and 10a
+
+    python tools/film/drum/figure7/walk.py        once, a quarter of a minute: walk.blend and walk.npz (160 MB) in HERO_TMP; then scene7.py and scene10a_new.py as before
+
+- The owner wanted the soldiers behind the drum to move. They turn their backs to us now and march away (before, they stood facing us). Only `army` in scene7.py is changed: it calls `walk.army`; `ARMY=stand` draws the old standing army. Drum, sand, sticks, hands, camera, sun and grass are the same.
+- `walk.py` builds the six men of ranks.py again with their bones and poses each at 24 moments of one true step loop (one second, two steps, 1.24 m): heel, sole, toes, hips, shoulders against the hips, free arm, the skirt pushed out by the legs. Between two moments the shape is mixed, so every picture and every moment of a blurred picture has its own pose.
+- The pace comes from the standing foot (`STEP`), so nothing slides. Everyone has his own start moment, pace (0.90 to 1.15) and way (5 degrees at most); `paces` draws again until nobody comes nearer than 0.72 m to another in both scenes (the log says MARCH).
+- `NEARER` (0.7 m): how much nearer they are in the middle of scene 7 than they stood. `AGAIN` (2.1 s of marching) and `CALM` (0.72): where scene 10a takes the march up, and how slow it is there.
+
 ## Scene 7: the daylight sister of scene 1 B
 The camera stands at the rim of the drum, at his left side, a hand above the skin. Low sun behind the army at the upper left: sand, grass, sticks and arm are lit from behind. Both sticks come in from the right; before the blow (704 to 717) they hang at the upper edge, then fall. Never his face. Both land on the beat (720), the right 4 ms before it, the left 4 ms after it.
 - `camera`: the keys. Turned to the right after the blow, or a shorter lens, his nose comes into the upper right corner at 721 to 723.

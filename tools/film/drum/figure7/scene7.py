@@ -56,6 +56,10 @@ def wound(i):
         a=math.atan2(v.co.y,v.co.x); k=1+.045*abs(math.sin(4.5*v.co.z+.9*s*v.co.x+.5*math.sin(a+i))); w=(1-abs(v.co.z)**3.2)**.42/max(1e-4,math.sqrt(max(1e-8,1-v.co.z**2))) if abs(v.co.z)<.999 else 1.; v.co=Vector((v.co.x*.143*k*w,v.co.y*.155*k*w,v.co.z*(.128 if v.co.z>0 else .080)+.030*v.co.x*s))
     bm.to_mesh(me); bm.free(); me.shade_smooth(); me.materials.append(None); return me
 def army(t):
+    """the army marches away from us (walk.py); ARMY=stand: as it stood before"""
+    if os.environ.get('ARMY')=='stand': return stand(t)
+    import walk; walk.army(t,sys.modules[__name__])
+def stand(t):
     """the army as soft shapes, some nearer, most farther, in loose groups with gaps, up to the thighs in the grass; behind them a thin wood of spears that never stands quite still"""
     ranks.FILE=os.path.join(common.TMP,'ranks.blend')
     if not os.path.exists(ranks.FILE): raise SystemExit('first: python ranks.py')
