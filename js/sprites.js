@@ -401,7 +401,7 @@ export class Sprites {
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
     const base = name === 'walk' ? '' : name === 'haul' && anim === 'walk' ? 'haul' : null, foot = base !== null && (m.anims[base + 'run'] || m.anims[base + 'march']) && m.pace && !!this.sheet(m.files[m.files.length - 1]), step = foot && u && this.steps.get(u); // true walk or true run; `steps` is kept by stride() in js/render.js. While that sheet is on its way he goes in his old walk: without a picture he would glide in the last one, standing
-    const way2 = m.anims[base + 'run'] && ((step ? step.run : speed > (m.pace.at || 1.25)) || !m.anims[base + 'march']) ? 'run' : 'march'; if (foot) name = base + way2;
+    const way2 = m.anims[base + 'run'] && ((step ? step.run : speed > (m.pace.at || 1.25)) || !m.anims[base + 'march']) ? 'run' : !base && m.anims.amble && (step ? step.slow : speed < m.pace.slow) ? 'amble' : 'march'; if (foot) name = base + way2;
     const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
     const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;
