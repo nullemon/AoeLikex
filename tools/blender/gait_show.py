@@ -16,7 +16,7 @@ def put(W, d, anim, i, x, y):
     s, n = U['anims'][anim]; q = U['frames'][d * N + s + i % n]; c = SHEETS[q[6] if len(q) > 6 else 0].crop((q[0], q[1], q[0] + q[2], q[1] + q[3])); W.paste(c, (x - q[4], y - q[5]), c)
 
 # the still picture: old on the left, new on the right
-w, h, z = 290, 210, 2; rows = [(7, 'march', 'Trot', 2, 4), (7, 'run', 'Gallop', 4, 8), (1, 'march', 'Trot', 2, 4), (1, 'run', 'Gallop', 4, 8)]; W = Image.new('RGB', (w * 4, h * 4), GRASS)
+w, h, z = 290, 210, 2; WALKS = 'amble' in U['anims']; rows = [(d, m, n, a, 0) for d in (7, 1) for m, n, a in ((('amble', 'Walk', 2),) if WALKS else ()) + (('march', 'Trot', 2), ('run', 'Gallop', 4))]; W = Image.new('RGB', (w * 4, h * len(rows)), GRASS)
 for r, (d, anim, _, a, _b) in enumerate(rows):
     for c, i in enumerate((a // 2, a // 2 + 4)): put(W, d, 'walk', i, c * w + 120, r * h + 170)
     for c, i in enumerate((a, a + 8)): put(W, d, anim, i, (c + 2) * w + 120, r * h + 170)
@@ -27,9 +27,9 @@ os.makedirs(OUT, exist_ok=True); W.save(os.path.join(OUT, K + '.png'), optimize=
 
 # the moving picture: 2.88 seconds that close without a jump
 T, FPS = 2.88, 25; F = round(T * FPS); pace = U['pace']; pics = []; w, h, L = 270, 210, 90.51      # L: points of a tile along the picture
-cols = [('walk', 5, 'Old walk', 8 / 4.5), ('march', 4, 'New: trot', 16 / pace['march']), ('run', 5, 'New: gallop', 16 / pace['run'])]
+cols = [('walk', 5, 'Old walk', 8 / 4.5), *([('amble', 3, 'New: walk', 16 / pace['amble'])] if WALKS else []), ('march', 4, 'New: trot', 16 / pace['march']), ('run', 5, 'New: gallop', 16 / pace['run'])]
 for f in range(F):
-    W = Image.new('RGB', (w * 3, h * 2), GRASS); D = ImageDraw.Draw(W)
+    W = Image.new('RGB', (w * len(cols), h * 2), GRASS); D = ImageDraw.Draw(W)
     for c, (anim, rounds, _, long) in enumerate(cols):
         G = Image.new('RGB', (w, h), GRASS); g = ImageDraw.Draw(G); way = f / F * rounds * long * L; m = round(rounds * long * L / 90); step = rounds * long * L / m
         for k in range(-1, 6):      # marks on the ground, in two rows

@@ -215,7 +215,6 @@ KIN.update(bahirji='rajput', sidhoji='rajput', ranmastkhan='savar', tiredrider='
 GEAR.update({k: vl.GEAR[k] for k in ('bahirji', 'sidhoji', 'ranmastkhan', 'tiredrider')}); SIZES.update(bahirji=.75, sidhoji=.77, ranmastkhan=.78, tiredrider=.73); SABRES = (*SABRES, 'ranmastkhan', 'tiredrider'); MORTAL = ('tiredrider',)      # a common rider: he can be struck down
 COATS.update(bahirji='#54331f', sidhoji='#8a8178', ranmastkhan='#3a241a', tiredrider='#7a5a3c'); CLOTHS.update(sidhoji=horse.rajput_cloth, ranmastkhan=steppe_cloth('leaf', 'gold'))
 GEAR.update(si.riders(court, mailed, plated, quilted, stars)); SIZES.update(si.SIZES); COATS.update(si.COATS); CLOTHS.update(si.cloths(horse, steppe_cloth)); GREYS.update(si.GREYS); WOUND.update(si.WOUND); PLUME.update(si.PLUME); SABRES = (*SABRES, *si.SABRES)
-KIN.update(makhan='ghuridlancer', maruf='ghuridlancer', murad='ghuridlancer', qaimkhan='ghuridlancer', rahim='ghuridlancer')      # as above already; named one by one, so that gaits_mounted.py finds them here
 for _k in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS):
     _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
     for _t, _l in CREW[_k].items():

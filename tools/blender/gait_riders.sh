@@ -13,9 +13,9 @@ $PY tools/blender/gait_riders.py same || exit 1
 $PY tools/blender/gait_riders.py $W/land.png "$@"
 curl -s -o /dev/null localhost:8123/ || { python3 -m http.server 8123 >/dev/null 2>&1 & SRV=$!; sleep 1; }
 while [ $# -gt 0 ]; do
-  KINDS=$(echo ${@:1:4}|tr ' ' ,) timeout 300 node tools/film/gameplay2/film.cjs ../gaitfolk --png --out $W/film > $W/film.log 2>&1
+  KINDS=$(echo ${@:1:4}|tr ' ' ,) timeout 300 node tools/film/gameplay2/film.cjs ../../blender/gait_film --png --out $W/film/a/b > $W/film.log 2>&1
   grep -o '"slip":\[[^]]*\]' $W/film.log|tail -n 1|grep -oE '"[a-z]+ [^"]*slip -?[0-9.]+%'|awk '{k=$1" "$4; v=$NF; sub("%","",v); v=v<0?-v:v; if(!(k in m)||v+0>m[k])m[k]=v+0} END{for(k in m)print k,m[k]"%"}'
-  cp $W/film/gaitfolk/00040.png $W/land_${1}.png 2>/dev/null || cp $W/gaitfolk/00040.png $W/land_${1}.png; shift $(( $#<4 ? $# : 4 ))
+  cp $W/film/blender/gait_film/00040.png $W/land_${1}.png; shift $(( $#<4 ? $# : 4 ))
 done
 for t in bigsiege.mjs ages.mjs herds.mjs memory.cjs; do timeout 300 node tools/tests/$t > $W/t_$t.log 2>&1; echo $t $?; done
 [ -n "${SRV:-}" ] && kill $SRV
