@@ -1,0 +1,12 @@
+// node tools/tests/second_match.mjs: a second match in the same page ("Start again", a save opened) hears its own news and nothing of the first (js/tidings.js); and a map of one's own that is too full is not called kept (js/ownmap.js). No browser.
+const box = new Map(); globalThis.localStorage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k), key: (n) => [...box.keys()][n], get length() { return box.size; } };
+const { Game } = await import('../../js/game.js'), { Tidings } = await import('../../js/tidings.js'), O = await import('../../js/ownmap.js');
+let faults = 0; const check = (ok, what, more = '') => { console.log(ok ? '  ok   ' : '  FAULT', what, ok ? '' : more); if (!ok) faults++; };
+const said = [], T = new Tidings({ ui: { news: [], keep() {}, toast: (t) => said.push(t) } }), hall = (g) => g.ents.find((e) => e.owner === 0 && e.type === 'town');
+const play = (time, secs, begin) => { said.length = 0; const g = new Game({ seed: 5, size: 161, place: 'ganges', difficulty: 'easy' }); g.time = time; begin(g); for (let n = 0; n < secs * 20; n++) { g.tick(1 / 20); T.hear(g, g.events.splice(0)); } return said.filter((t) => /only begun|badly damaged|is lost/.test(t)); };
+const trouble = (g) => { const h = hall(g); h.hp = h.maxHp * 0.4; h.lastHit = -99; for (let r = 6; r < 14; r++) for (let a = 0; a < 30; a++) { const x = Math.round(h.x + r * Math.cos(a)), y = Math.round(h.y + r * Math.sin(a)); if (g.map.areaFree(x, y, 2)) { g.addBuilding('house', 0, x, y, false); return; } } };
+const one = play(1500, 60, trouble), two = play(0, 60, trouble); check(one.length === 2 && two.length === 2, 'both hints come in the first match and again in the second', JSON.stringify([one, two]));
+play(0, 1, () => {}); T.ownHall = { t: 20, x: 1, y: 1, name: 'Royal Hall' }; const calm = play(0, 40, () => {}); check(!calm.length, 'a hall lost in the match before is not mourned in this one', JSON.stringify(calm));
+const s = new O.Sketch(161, 'ganges', 'Full'); let n = 0; for (const k of s.tiles()) if (n < O.MOST.goods) { s.thing[k] = 2; n++; } let id = O.newId(); check(O.keep(id, s) === null && !!O.ownMap(id), 'a map that is just full is kept and opens');
+for (const k of s.tiles()) if (!s.thing[k]) { s.thing[k] = 2; break; } id = O.newId(); const why = O.keep(id, s); check(!!why && !box.has('age-of-india-map-' + id), 'one that is too full is not called kept', String(why)); console.log('       ', why);
+console.log(faults ? `${faults} FAULTS` : 'all well'); process.exit(faults ? 1 : 0);

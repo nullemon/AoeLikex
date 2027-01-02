@@ -37,7 +37,7 @@ const USE = { vidya: 'Click it and choose what the scholars study.', market: 'Cl
 
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.passed = 0; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.ready = new Set(); this.dryT = 360; this.heapT = 420; }
+  begin(g) { this.of = g; this.passed = 0; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.ready = new Set(); this.bellT = this.calm = this.siteT = this.mendT = 0; this.siteAt = this.ownHall = null; this.dryT = 360; this.heapT = 420; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {

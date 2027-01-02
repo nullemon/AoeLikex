@@ -2,7 +2,7 @@
 
 2 January 2027. Branch `claude/loi-check-release`, made from `claude/festive-fermat-utoqjp` (77580e8). Nothing was published, nothing was deleted, no version number was raised.
 
-**In short:** the game is in good shape. Three real faults were found, proved and mended; two of them could cost saved games. Nothing found here stops the release by itself. Still to do before it: a try on a real Windows computer, the licences of 83 recordings, and a new Windows program, because the present one is older than this state.
+**In short:** the game is in good shape. Six real faults were found, proved and mended; two of them could cost saved games, one a map the player had drawn. Nothing found here stops the release by itself. Still to do before it: a try on a real Windows computer, the licences of 83 recordings, and a new Windows program, because the present one is older than this state.
 
 ## 1. What is okay
 - **The desktop program (tried with the Linux build, hidden screen, real window manager).** It builds. It starts in full screen, the film plays, the menu comes. A battle starts, saves and goes on after a restart. F11 and Alt+Enter change between window and full screen, and the choice is remembered. Alt+F4 in a battle asks first. Quit ends the program in 0.3 seconds. F5, F12, Ctrl+R, Ctrl+W, Ctrl+P and Ctrl+plus do nothing. A second copy closes by itself. After a hard kill ten seconds after a save, the save is there.
@@ -21,10 +21,12 @@
 | The same match open in two windows | The forgotten window wrote its old state over the newer save when it was closed. An hour of play was gone without a word. | `js/save.js`. A window that only stood open writes nothing. If both were played, both are kept. |
 | A save that cannot be opened, and a full store | The save was taken away first and put aside after that. Without room it was lost. | `js/save.js`. Without room it stays where it was. |
 | An error inside a battle | The picture stood still for ever, without a word. | `js/main.js`. Picture and menu go on, the player is told once what to do. |
+| Map Builder: painting gold or trees with the large brush | The brush ran past the limit. The map was "kept", but could never be opened again. | `js/mapmaker.js`, `js/ownmap.js`. The brush stops at the limit, and a map that could not be opened is never called kept. |
+| A second match without loading the page anew ("Start again", a save opened) | Hints and the warning of the watchtower stayed silent for a long time; after a defeat "A Royal Hall is lost" came while the hall stood. | `js/tidings.js`, `js/main.js` |
 | List of pictures for the battles out of date | Two kinds (`javelin`, `mahashila`) were not fetched beforehand. | `js/needs.js`, written by its own tool. |
 | "Right click on him!" | Everywhere else it is "Right-click". | `js/missions/samudragupta_far.js` |
 
-New test: `node tools/tests/two_windows.mjs` (10 faults before, none now). Green after the changes: `saves`, `older`, `holes_saved`, `texts`, `campaign`, `losing`, `goes_on`, `broken`. `broken` was red before my changes as well: it did not know the counter `volley`, which is counted anew in every moment and need not be saved. The test was corrected, not the game.
+New tests: `node tools/tests/two_windows.mjs` (10 faults before, none now) and `node tools/tests/second_match.mjs`. The brush was tried with a real mouse in the browser: it stops at exactly 1,200. The watchtower was proved in the browser before the change and not tried again after it. Green after the changes: `saves`, `older`, `holes_saved`, `texts`, `campaign`, `losing`, `goes_on`, `broken`, `mapmaker`. `broken` was red before my changes as well: it did not know the counter `volley`, which is counted anew in every moment and need not be saved. The test was corrected, not the game.
 
 ## 3. What is open
 
@@ -61,6 +63,7 @@ There is no debug menu. In the browser an address can hold `?all` (every battle 
 
 ### Smaller things, described only
 - A save that is damaged is called "from an older version". That is not quite true, but nothing is lost.
+- Suspected from reading, not proved: after a short network fault the music may stay away until the mood changes (`js/music.js`; not in the desktop program). On an iPhone the sound may stay off after a phone call (`js/audio.js`). A map named exactly `@ents@` would break its saves (`js/save.js`).
 - Only one save that could not be opened is kept aside. A second one takes its place.
 - Steam Cloud and achievements do not exist. The shop page does not promise them.
 
@@ -87,7 +90,7 @@ There is no debug menu. In the browser an address can hold `?all` (every battle 
 ## 5. What I did not check
 - **Windows and Mac:** the icon, loudspeakers, a real graphics card, two screens, the Steam overlay, the warning "Windows protected your PC", closing when Windows shuts down. A Mac program does not exist.
 - **Firefox and Safari** are not here. I only searched the code. Needed are Safari 16.4 or newer.
-- I read `save.js`, `main.js`, `desktop.js`, the desktop program and everything that changed since `claude/wizardly-curie-rkbddg`. I did **not** read every line of the other 200 scripts.
+- I read `save.js`, `main.js`, `desktop.js`, the desktop program and everything that changed since `claude/wizardly-curie-rkbddg`. A helper read some twenty more (bars, mouse, orders, sound, story, map builder, news, boats). `game.js`, the files of the single battles and the drawing were **not** read line by line.
 - History was checked mostly from knowledge, with three pages opened. Hindi texts, recordings against the text, and a few helper texts (`howto.js`, `tidings.js`, `nexttime.js`) were not read.
 - Old versions of files in the history of the repository were not searched for secrets.
 - Steam's own pages could not be opened from here.

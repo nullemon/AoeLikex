@@ -286,7 +286,8 @@ export function ownMaps() { // the newest first
 export function ownMap(id) { try { if (!ID.test(id)) return null; const text = localStorage.getItem(KEY + id); return write(read(text.slice(text.indexOf('\n') + 1))); } catch (e) { return null; } }
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export function keep(id, s, picture = '') { // null when it is kept, otherwise why not, in words; what was there before then stays
-  const head = { name: cleanName(s.name), size: s.size, sides: s.starts.length, at: Date.now(), picture: PICTURE.test(picture) ? picture : '' };
-  try { localStorage.setItem(KEY + id, JSON.stringify(head) + '\n' + JSON.stringify(write(s))); return null; } catch (e) { try { return localStorage.length ? 'No room is left in this browser. Delete an old map or a saved game first.' : 'This browser keeps nothing. Save the map as a file instead.'; } catch (f) { return 'This browser keeps nothing. Save the map as a file instead.'; } }
+  const head = { name: cleanName(s.name), size: s.size, sides: s.starts.length, at: Date.now(), picture: PICTURE.test(picture) ? picture : '' }, map = write(s);
+  try { read(map); } catch (e) { return e.message; } // what could not be opened again is not called kept
+  try { localStorage.setItem(KEY + id, JSON.stringify(head) + '\n' + JSON.stringify(map)); return null; } catch (e) { try { return localStorage.length ? 'No room is left in this browser. Delete an old map or a saved game first.' : 'This browser keeps nothing. Save the map as a file instead.'; } catch (f) { return 'This browser keeps nothing. Save the map as a file instead.'; } }
 }
 export function drop(id) { try { if (ID.test(id)) localStorage.removeItem(KEY + id); } catch (e) { /* storage unavailable */ } }
