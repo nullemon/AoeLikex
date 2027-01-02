@@ -19,7 +19,7 @@ KINDS = dict(
     jinjicart=dict(home='carts2', wheel=.40, at=1.25, moves=dict(march=dict(n=16, strides=1, turn=1 / 2), run=dict(n=16, strides=1, turn=1 / 2))),
     stonethrower=dict(home='siege', wheel=.364 * 1.36, moves=dict(march=dict(n=16, strides=1, turn=1 / 4))),
     packload=dict(home='packox', at=1.25, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))),
-    trader=dict(home='wayfolk', at=1.25, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))))      # he walks with long steps and runs at a light trot, each as long as a stride of his ox
+    trader=dict(home='wayfolk', at=1.15, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))))      # he walks with long steps and runs at a light trot, each as long as a stride of his ox; at 1.15, for his own speed is 1.36 and at 1.25 he would fall now into the one, now into the other
 K = KINDS[KIND]; MOVES = K['moves']; WAY = {m: v.get('way') or v['turn'] * PI2 * K['wheel'] for m, v in MOVES.items()}
 sys.argv[2] = ('sheet:%s' if K['home'] == 'carts2' else '%s:0') % KIND; HOME = importlib.import_module(K['home'])
 import pixel_art as X, people as pe, core, beasts

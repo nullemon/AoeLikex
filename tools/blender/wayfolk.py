@@ -27,6 +27,8 @@ def dress(J, role):
     far = .008 if role == 'trader' else .006; J['flap'].scale = (1, 1.4, 1.06); J['flap'].location.y -= .012
     for z, r, m in ((.041, .008, '#e6c8b0'), (.030, .009, TEAM), (.018, .008, '#e6c8b0'), (.006, .009, TEAM), (-.006, .008, '#e6c8a8'), (-.017, .009, TEAM), (-.029, .0105, '#e8b840')): tube(ringpts(.095 + far - max(0, .01 - z) * .2, .118 + far - max(0, .01 - z) * .2, z, .004), r, mat(m, .8), pel, closed=True)      # his sash is wound broad, with pale stripes, and its end is wide
     if role == 'trader': box(.016, .050, .060, (.136, .052, .034), mat('#f1ead8', .8), pel)      # folded papers tucked into the sash
+    if role == 'trader':
+        for sd in 'LR': ball(.0425, mat(GEAR['trader']['boot'][2], .85), J['kn' + sd], (.002, 0, .006), (1, .98, .95))      # the cloth of his trousers is round over the knee: at a trot one would look into its open end
     if role == 'hunter':
         bam, cord = mat('#c9a24a', .6), mat('#c9a24a', .9)
         a, b = Vector((-.118, .225, -.110)), Vector((-.129, -.249, .360)); n = (b - a).cross(Vector((1, 0, 0))).normalized(); q = [a.lerp(b, k / 14) for k in range(15)]; tube([tuple(p) for p in q], [.006 + .004 * math.sin(math.pi * k / 14) for k in range(15)], bam, sp, seg=7)      # the unstrung bow beside the quiver
