@@ -662,15 +662,15 @@ export class Renderer {
     const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
     // Painting a piece takes several frames' worth of time (each of its points is reckoned), so it is done as a work that can be laid down and taken up again.
     const begin = (ci, cj, low, away) => { // away: a second thread may reckon it (js/ground.js)
-      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
-      c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
+      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = BITMAPS ? new OffscreenCanvas((W + 2 * M) * d, (H + 2 * M) * d) : document.createElement('canvas'), x = c.getContext('2d');
+      if (!BITMAPS) { c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d; }
       return { ci, cj, low, c, x, map, go: groundWork(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low, away) };
     };
     const step = (job) => { // true: the piece is finished
       const q = job.go.next(); job.away = q.value === AWAY; if (!q.done) return false;
       job.x.globalCompositeOperation = 'destination-in';
       job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
-      (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
+      (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: BITMAPS ? job.c.transferToImageBitmap() : job.c /* a canvas also keeps a list of all that was ever painted on it: a tenth of a megabyte for each piece, and a wide land has seven hundred */, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
       if (job.low === true) this.roughs.delete(job.cj * 64 + job.ci); // the rough one has done its work
       job.done = true; return true;
     };

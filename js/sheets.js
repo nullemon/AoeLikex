@@ -7,6 +7,12 @@ import { unfold, fold, unfoldOne, T } from './unfold.js';
 // A phone or a small computer: there less is kept at hand, and what nobody looks at goes sooner.
 export const LEAN = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
 
+// A finished little picture as a bitmap. A canvas costs the browser about 20 kilobytes more than its points, whatever its size; in a long match there are two thousand of them. Where there is no such thing: null.
+let press = typeof OffscreenCanvas !== 'undefined' && typeof OffscreenCanvas.prototype.transferToImageBitmap === 'function' ? undefined : null;
+export function bitmap(id) { if (press === null) return null; try { press ||= new OffscreenCanvas(1, 1); press.width = id.width; press.height = id.height; (press.g ||= press.getContext('2d')).putImageData(id, 0, 0); return press.transferToImageBitmap(); } catch (e) { press = null; return null; } }
+// The points of a picture, be it a canvas or a bitmap.
+let glass = null;
+export function pointsOf(img, w = img.width, h = img.height) { if (img.getContext) return img.getContext('2d').getImageData(0, 0, w, h).data; glass ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true }); glass.canvas.width = w; glass.canvas.height = h; glass.drawImage(img, 0, 0); return glass.getImageData(0, 0, w, h).data; }
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 let tiny = null;
 // What a canvas makes of colours that are partly see-through (it rounds them), so that everything looks as if it had been drawn on one.

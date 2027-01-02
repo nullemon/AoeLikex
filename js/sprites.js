@@ -7,7 +7,7 @@ import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf, court } from './data.js';
 import { LOOK } from './looks.js';
-import { openSheet, LEAN } from './sheets.js';
+import { openSheet, LEAN, bitmap } from './sheets.js';
 import { forget } from './lately.js';
 import { flora } from './flora.js';
 import { PICS, aside, clearView } from './grove.js';
@@ -306,12 +306,11 @@ export class Sprites {
     if (this.frugal && this.spent > 3) return null; // enough new pictures were made for this frame (milliseconds): the caller shows the last one once more (js/render.js, the figures), so that a charge of a hundred men does not hold the game up
     const began = performance.now();
     const pad = owner === null ? 0 : 1, w = sw + 2 * pad, h = sh + 2 * pad, coat = file.startsWith('spearman'); // room for the dark edge
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
+    const id = new ImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
     from.s.lay(to, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(owner, coat), dye);
     if (from.under) this.fillIn(from, place, to, w, pad, sw, sh, owner, dye);
     if (blood >= 0) { const bare = new Uint32Array(w * h); from.s.lay(bare, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(null), null); clot(bare, to, w, h, blood); } // seen without the players' colours: some are red
-    if (edge) this.standOut(ctx, w, h, id); else ctx.putImageData(id, 0, 0);
+    if (edge) this.standOut(null, w, h, id); let c = bitmap(id); if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(id, 0, 0); }
     q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
     this.frames.set(key, q); this.full += w * h * 4;
     if (this.full > ROOM) this.thin();
@@ -335,7 +334,7 @@ export class Sprites {
         for (let c = 0; c < 3; c++) d[n + c] = (L + (d[n + c] - L) * 1.12) * lit + (up ? 3 : 14);
       } else if (up || (y < h - 1 && solid[i + w]) || (x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1])) { d[n] = 16; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = 235; }
     }
-    ctx.putImageData(id, 0, 0);
+    if (ctx) ctx.putImageData(id, 0, 0);
   }
 
   // Style pass: a dark outline around every sprite, for the looks that ask for one.
