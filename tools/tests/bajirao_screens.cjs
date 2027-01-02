@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), path = require('path'), SIZES = { w:
   const c = await b.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: touch ? 2 : 1 }), p = await c.newPage(); p.setDefaultTimeout(90000);
   p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 600)); }); p.on('response', (r) => { if (r.status() >= 400) console.log('MISSING', r.url()); });
   await p.goto(`http://localhost:${process.env.PORT || 8123}/?seed=7&bajirao`); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled);
-  await p.evaluate(async (id) => { const { summon } = await import('/js/campaigns.js'); await summon(id); window.robot = (await import('/tools/tests/bajirao_play.mjs')); app.play = id; document.getElementById('btn-start').click(); }, id);
+  await p.evaluate(async (id) => { const { summon } = await import('/js/campaigns.js'); await summon(id); app.told.add(id); window.robot = (await import('/tools/tests/bajirao_play.mjs')); app.play = id; document.getElementById('btn-start').click(); }, id);
   await p.waitForFunction(() => app.game && app.game.mission && !app.paused); await p.waitForTimeout(1500);
   for (const t of at) {
     const said = await p.evaluate(({ id, mode, t, look }) => {
