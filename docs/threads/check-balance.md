@@ -67,9 +67,9 @@ A table of all 69 battles on Medium was made on 1 January (`docs/balance-2027.md
 | Medium, slow hand | 14 | 14, after 43 to 89 | 0 | 0 |
 | Easy, slow hand | 14 | 14, after 45 to 89 | 0 | 0 |
 
-- **Every battle can be won**, on Medium. On Hard 41 battles were not played.
+- **Every battle can be won** on Medium, and all 28 that were played on Hard. The other 41 were not played on Hard.
 - **No battle is won by itself.** 22 are lost by itself within an hour. That is right.
-- **The four undecided ones on Hard** are Chittor, the last hunt, Pratapgad and Vellore. They are being played on, to see whether they end.
+- **The four undecided ones on Hard** were played on, and all four were won: Chittor after 91 minutes, Pratapgad 100, the last hunt 101, Vellore 107. They are long, not stuck.
 
 ### Does it get harder inside a campaign?
 
@@ -79,7 +79,7 @@ This is a question of taste, not a fault. Nothing was changed.
 
 ### The ones that stand out
 
-- **Too long:** Vellore (89 minutes, on Easy too), Purandar 1665 (78 on Easy, 82 on Medium), Chakan (82 on Medium), the last hunt (81 on Medium), Diwani (86 on Hard, only 46 on Medium). The time goes before one main house with its towers, above all where the enemy has only three, strong camps. The owner's rule asks for at least 50 to 60 minutes; these go far beyond.
+- **Too long:** Vellore (89 minutes, on Easy too; 107 on Hard), Purandar 1665 (78 on Easy, 82 on Medium), Chakan (82 on Medium), the last hunt (81 on Medium), Diwani (86 on Hard, only 46 on Medium). The time goes before one main house with its towers, above all where the enemy has only three, strong camps. The owner's rule asks for at least 50 to 60 minutes; these go far beyond.
 - **Gagron:** every practice player lost the first battle, on every level. That is no fault: the Sultan must be taken alive, and for that the soldiers must be led away and the Maharana sent alone. The practice player does not know this. The game gives the hint after a setback.
 - **Pune:** the same for practised and slow hand on Medium; on Easy and Hard it was won.
 - **The last hunt:** the practised player lost 3 to 4 halls. Whoever gives no order loses after 28 minutes, earlier than anywhere else. For a last battle that is fitting.
