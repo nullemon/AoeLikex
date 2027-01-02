@@ -5,7 +5,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); fro
 W, H = 1920, 1080
 TEXTS = [(36, 84, ['TWO THOUSAND YEARS', 'OF HISTORY'], 98, .47), (324, 378, ['KINGDOMS ROSE'], 128, .155), (424, 468, ['EMPIRES WERE FORGED'], 92, .885), (624, 678, ['POWER WAS', 'CHALLENGED'], 112, .18), (1644, 1740, ['NOW, HISTORY IS', 'YOURS TO COMMAND'], 100, .17)]
 NCAP, YCAP = 112, 74
-def name(n, y): a = GO.gold([(n, NCAP)], cy=.44, track=.10); b = GO.gold([(y, YCAP)], cy=.615, track=.12); return stack(a, b)
+def name(s, n, y):
+    a = stack(GO.gold([(n, NCAP)], cy=.46, track=.10), GO.gold([(y, YCAP)], cy=.632, track=.12)); return stack(a, GO.gold([(s, 56)], cy=.335, track=.30)) if s else a
 def stack(a, b): k = b[..., 3:]; o = k + a[..., 3:] * (1 - k); return np.concatenate([(b[..., :3] * k + a[..., :3] * a[..., 3:] * (1 - k)) / np.maximum(o, 1e-4), o], -1)
 ss = lambda x, a, b: float((lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1)))
 def push(l, z): return l if abs(z - 1) < 1e-4 else cv2.warpAffine(l, np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H * .48 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR if z < 1 else cv2.INTER_CUBIC)
@@ -32,9 +33,9 @@ def title(t):      # t: pictures since the last stroke
     l = once('logo', lambda: GO.logo(1560, .40, .8)); k = ss(t, -2, 12); l = push(l, z)
     if 14 < t < 62: u = np.linspace(0, W, W, dtype='f4')[None]; c = -200 + (t - 14) * 50; l = l.copy(); l[..., :3] += (1 - l[..., :3]) * (np.exp(-((u + .35 * np.arange(H)[:, None] - c) / 95) ** 2) * (l[..., :3].max(-1) > .35))[..., None] * .55
     x = GO.over(x, l, k)
-    a = ss(t, 30, 44); b = ss(t, 66, 80)
-    if a > 0: x = GO.over(x, once('l1', lambda: GO.gold([('TWO MILLENNIA. YOUR COMMAND.', 56)], cy=.572, track=.10)), a)
-    if b > 0: x = GO.over(x, once('l2', lambda: GO.gold([('KANG WAY GAMES', 46)], cy=.715, track=.22)), b)
+    a = ss(t, 24, 36); b = ss(t, 42, 54)
+    if a > 0: x = GO.over(x, once('l1', lambda: GO.gold([('TWO MILLENNIA. YOUR COMMAND.', 59)], cy=.570, track=.10)), a)
+    if b > 0: x = GO.over(x, once('l2', lambda: GO.gold([('A STRATEGY GAME BY KANG WAY GAMES', 47)], cy=.70, track=.10)), b)
     return np.round(x.astype('f4') * (1 - ss(t, 142, 165))).astype('u1')
 def frame(t, x):
     for a, b, lines, cap, cy in TEXTS:

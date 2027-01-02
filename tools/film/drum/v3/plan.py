@@ -9,7 +9,8 @@ SRC = dict(D=(K + '01.mp4', 0, 262, ''), C=(M + 'gate-whole-clouds.mp4', 0, 204,
 # (first picture in the film, one after the last, scene, its first picture) ; None = black
 CUT = [(0, 78, None, 0), (78, 206, 'D', 134), (206, 408, 'C', 0), (408, 492, 'E', 0), (492, 608, 'N', 0), (608, 724, 'S', 0), (724, 828, 'A', 0),
  (828, 864, 'G', 0), (864, 894, 'W', 0), (894, 918, 'G', 36), (918, 936, 'W', 30), (936, 996, 'U', 2), (996, 1068, 'V', 0), (1068, 1112, 'R', 0), (1112, 1232, 'L', 0), (1232, 1268, 'Q', 0), (1268, 1272, None, 0)]
-NAMES = [('PORUS', '326 BCE'), ('ASHOKA', 'ABOUT 261 BCE'), ('SAMUDRAGUPTA', 'ABOUT 350 CE'), ('NAIKI DEVI', '1178 CE'), ('KRISHNADEVARAYA', '1520 CE'), ('PRATAP', '1576 CE'), ('SHIVAJI', '1659 CE'), ('BAJIRAO', '1737 CE')]
+# as the game calls them: a small line, the name, the year of a battle in the game (js/campaigns.js). Shivaji was crowned in 1674, so he is no "Chhatrapati" in 1659
+NAMES = [('KING', 'PORUS', '326 BCE'), ('SAMRAT', 'ASHOKA', 'ABOUT 261 BCE'), ('SAMRAT', 'SAMUDRAGUPTA', 'ABOUT 350 CE'), ('RANI', 'NAIKI DEVI', '1178 CE'), ('EMPEROR', 'KRISHNADEVARAYA', '1520 CE'), ('MAHARANA', 'PRATAP', '1576 CE'), ('', 'SHIVAJI MAHARAJ', '1659 CE'), ('PESHWA', 'BAJIRAO', '1737 CE')]
 N0, NL = 1272, 36      # the names: one on each stroke, three beats long
 CUT += [(1560, 1596, 'F', 0), (1596, 1764, 'T', 0), (1764, END, None, 0)]
 STROKE = dict(night=(132, 180.7), gate=240, city=324, flash=684, charge=828, guns=(960, 1008), sun=1092, wall=(1132, 1154, 1176), quiet=1232, title=1788)

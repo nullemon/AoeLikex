@@ -33,9 +33,13 @@ The idea: not "look, war", but the weight of history. Mystery, riches, threat, w
 - KINGDOMS ROSE
 - EMPIRES WERE FORGED
 - POWER WAS CHALLENGED
-- PORUS 326 BCE. ASHOKA ABOUT 261 BCE. SAMUDRAGUPTA ABOUT 350 CE. NAIKI DEVI 1178 CE. KRISHNADEVARAYA 1520 CE. PRATAP 1576 CE. SHIVAJI 1659 CE. BAJIRAO 1737 CE.
+- Eight names. A small line above, the name large, the year below:
+  KING / PORUS / 326 BCE. SAMRAT / ASHOKA / ABOUT 261 BCE. SAMRAT / SAMUDRAGUPTA / ABOUT 350 CE. RANI / NAIKI DEVI / 1178 CE. EMPEROR / KRISHNADEVARAYA / 1520 CE. MAHARANA / PRATAP / 1576 CE. SHIVAJI MAHARAJ / 1659 CE. PESHWA / BAJIRAO / 1737 CE.
 - NOW, HISTORY IS YOURS TO COMMAND
-- LEGENDS OF INDIA. TWO MILLENNIA. YOUR COMMAND. KANG WAY GAMES
+- LEGENDS OF INDIA. TWO MILLENNIA. YOUR COMMAND. A STRATEGY GAME BY KANG WAY GAMES
+
+Shivaji was crowned in 1674. So the card for 1659 does not say "Chhatrapati".
+The last line of the title is fully there for 3.6 seconds (76.8 to 80.4).
 
 The years are those of battles in the game (`js/campaigns.js`): the Hydaspes, Kalinga, Kanchi, Kasahrada, Raichur, Haldighati, Pratapgad, Delhi and Bhopal.
 The owner changed the first number of the plan to two thousand, because the game runs from 326 BCE to 1737 CE.
@@ -82,7 +86,7 @@ The music is calculated, note by note: war drums, hand drum, horns, conch, low s
 ## Not checked, and weak places
 
 - Nobody has heard the film yet. Sound was only measured. Please listen to: the voice (is every word clear, is the accent natural?), the gate, the chains, the bells of the elephant, and the balance in the battle.
-- The words of the voice were checked by their sound signs, their length and their clean ends. No speech recogniser was at hand.
+- A speech recogniser (Whisper base.en) understood all 13 lines of the voice alone, word for word. In the finished film it also understood them when it heard whole sentences. Cut into very short pieces it sometimes wrote "No" for "Now", "Do" for "To", "Army's" for "Armies", and "Kingdoms rolls" for "Kingdoms rose". A recogniser is not an ear.
 - The sand leaps only in two different ways in the finished material. So each way is seen four times under the eight names.
 - The festive elephant is only 4 seconds long; there is no more material.
 - The elephant in the battle walks; it does not charge. Therefore its pieces are short.
