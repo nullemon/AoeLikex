@@ -2,9 +2,9 @@
 
 The owner asked for all 70 ("Redraw all 70"). In work.
 
-**Done and pushed (50):** scout, pratap, prithviraj, pulakeshin, ashoka, samudragupta, akbar, krishnadevaraya, shivajirides, prataprao, bajirao, amarsingh, alexander, sanga, chandragupta, hammira, jhala, netaji, hambirrao, muizz, babur, akbarboy, anandrao, asafkhan, aliquli, bahlolkhan, bairamkhan, bangash, bazbahadur, bhoj, bhamashah, birnarayan, daudkhan, dilerkhan, duda, fazlkhan, hakimkhan, ikhlaskhan, jagannath, kartalabkhan, kelhana, kirtipala, mahmudbahmani, malharrao, mangalesha, medini, muhammadshah, mirhasankhan, mujahidbeg, nagarjuna.
+**Done and pushed (53):** scout, pratap, prithviraj, pulakeshin, ashoka, samudragupta, akbar, krishnadevaraya, shivajirides, prataprao, bajirao, amarsingh, alexander, sanga, chandragupta, hammira, jhala, netaji, hambirrao, muizz, babur, akbarboy, anandrao, asafkhan, aliquli, bahlolkhan, bairamkhan, bangash, bazbahadur, bhoj, bhamashah, birnarayan, daudkhan, dilerkhan, duda, fazlkhan, hakimkhan, ikhlaskhan, jagannath, kartalabkhan, kelhana, kirtipala, mahmudbahmani, malharrao, mangalesha, medini, muhammadshah, mirhasankhan, mujahidbeg, nagarjuna, nagasena, nusratkhan, raibagan.
 
-**To do (20), in this order:** nagasena nusratkhan raibagan ramshah ranojishinde shivsingh seleucus udal suhail skanda yusufadil ugrasena ulughkhan virama mahmudkhalji sangascars hasankhan ibrahimlodi ajja rustamzaman
+**To do (17), in this order:** ramshah ranojishinde shivsingh seleucus udal suhail skanda yusufadil ugrasena ulughkhan virama mahmudkhalji sangascars hasankhan ibrahimlodi ajja rustamzaman
 
 A rider is done when `assets/sprites/<kind>_gait.png` is there. Until then he keeps his old walk; nothing is half in the game.
 
