@@ -1,5 +1,13 @@
 # Order 30 (31 December 2026): "The Drum", an entirely new trailer, drawn on the laptop. It replaces order 29.
 
+**FINISHED 2 January 2027: `docs/trailers/drum/the-drum-47s.mp4`, 1126 pictures, 46.9 seconds.** What is below is the plan of 31 December; the film differs from it by the owner's word:
+- Order now: sand drum with the name (1), riders in the storm, sunrise (3), walking elephant, gallop, gunmen 6a and 6b, drum in the sun (7), siege elephant breaks the wall (8), quiet drum (10a), flag (10b), title (11).
+- Out: the three faces (2), the commander (4), the old charge (5), the fight in the gap (9, 9m) and the running charge (9r). The owner on 9r, 2 January: "just remove this part". Do not draw them again unasked.
+- In 6b nobody lies on the ground: the line runs on through the smoke, its leader breaks out with raised sword (`parts/s6b_final_624-695.mp4` on the laptop's branch, then `tools/film/drum/steel.py`).
+- Sound and joining: `tools/film/drum/HOW-SOUND.md`. Steam copy: the same film with 60 pictures a second, 20 Mbps (too large for the repository; made with `fps=60`).
+- Known small weaknesses: some far men in 6b run rather upright; the leader's pupils are faint when enlarged.
+- Not on Steam. That needs the owner's own yes.
+
 **The owner, 31 December:** "You can go ahead and make anything. It's all right. And it should be really proper. And when I said the prahar and all, you don't need that word. … When I said that make the entire new trailer, I meant entirely new trailer, everything in our laptop. You already have the laptop thread as Legends of India handover, so you can go ahead and work on that. And everything should follow properly. It's a mess right now."
 
 So: **no picture from the opening film, the old trailer or any other film. No spoken or shouted word.** Making it needs no further yes. Putting it on Steam does.
