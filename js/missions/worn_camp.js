@@ -3,7 +3,7 @@
 // has fought there for some time the camp finds new men again, one after the other, slowly. Whoever comes to its help comes out of another camp and is missing there, and troops that were out in the country come back in ever smaller numbers.
 // It is seen in the goals (so many of so many are left), in the news, and in the camp: its tents are hit one after the other and burn.
 // Fields of a camp's notes: held: when somebody last fought there; had: how many men it had when that began; cap; step: how often it has been told; slow: seconds since the last new man
-import { say } from './kit.js';
+import { say, hallName, roofOf } from './kit.js';
 
 const NEAR = 24, QUIET = 45, AFTER = { easy: 100, standard: 75, hard: 60 }; // steps from the camp; seconds without a blow until the attack is over; seconds until the camp can hold one man more again
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), big = (s) => s[0].toUpperCase() + s.slice(1), nameOf = (C) => C.name || 'the camp of the enemy';
@@ -23,7 +23,7 @@ export function press(g, C, men, base) {
   if (C.held === undefined) return;
   if (held(g, C)) {
     C.cap = Math.min(C.cap, men.length); const lost = 1 - C.cap / C.had, step = lost >= 0.99 ? 3 : lost >= 0.66 ? 2 : lost >= 0.33 ? 1 : 0;
-    if (step > C.step) { C.step = step; burn(g, C, base); if (C.had > 2 && step !== 2) say(g, step === 3 ? `Nobody of the guard is left in ${nameOf(C)}. Strike the main house!` : `${big(nameOf(C))} grows weaker: ${C.cap} of ${C.had} men are left, and a tent is burning.`, false, C.at); }
+    if (step > C.step) { C.step = step; burn(g, C, base); if (C.had > 2 && step !== 2) say(g, step === 3 ? `Nobody of the guard is left in ${nameOf(C)}. Strike the ${roofOf(g, C)}!` : `${big(nameOf(C))} grows weaker: ${C.cap} of ${C.had} men are left, and a tent is burning.`, false, C.at); }
   } else if ((C.slow = (C.slow || 0) + 1) >= (AFTER[g.difficulty] || 75)) { C.slow = 0; C.cap++; if (!g.task.wornBack) { g.task.wornBack = 1; say(g, `Nobody attacks ${nameOf(C)} any more, and it finds new men again. It takes them a long time.`, false, C.at); } }
 }
 // One more tent of the camp is hit: it burns, and stands there hurt for all to see.
@@ -33,7 +33,7 @@ function burn(g, C, base) {
 }
 // The line of the goals. all: its men now.
 export function lineOf(g, C, all) {
-  const b = g.byId.get(C.hall); if (!b || b.dead) return null; const house = `main house ${Math.ceil(b.hp / b.maxHp * 100)}%`;
+  const b = g.byId.get(C.hall); if (!b || b.dead) return null; const house = `${hallName(b)} ${Math.ceil(b.hp / b.maxHp * 100)}%`;
   const bows = !all && g.active.some((e) => e.kind === 'building' && e.owner === 1 && !e.dead && !e.fled && e.type === 'tower' && e.built && far(e, b) < 14);
   return held(g, C) ? `${big(nameOf(C))} under attack: ${house}, ${all} of ${Math.max(all, C.had)} men left${C.more > 0 ? `, ${C.more} small troop${C.more > 1 ? 's' : ''} still on the way` : ''}` : `${big(nameOf(C))}: ${house}, ${bows ? 'no men, but its tower still shoots' : `${all} men`}`;
 }

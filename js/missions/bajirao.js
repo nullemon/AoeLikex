@@ -131,7 +131,7 @@ export const palkhed = {
   truth: '<b>What happened in 1728:</b> Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. In the last days of February he was surrounded near Palkhed, without water or food. There was, by most accounts, little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. The Peshwa’s riders took their food from the land, and the Nizam’s army destroyed the country around Pune.',
   ending(g) {
     if (g.over === 'victory') return ['The Nizam asks for peace', 'Nizam Asaf Jah asked for peace, and there was hardly a battle. The Peshwa’s men gave his soldiers water.'];
-    return [{ peshwa: 'Peshwa Bajirao must leave the field', men: 'Too few are left' }[g.task.end] || 'The Nizam has found water', g.task.phase === 'ride' && g.task.end !== 'river' ? 'Nizam Asaf Jah’s army caught the riders in the open. Next time: ride off as soon as it comes near, and never halt before it.' : 'Nizam Asaf Jah was not shut in at Palkhed, and the plan had failed. Next time: ride further, and turn later.'];
+    return [{ peshwa: 'Peshwa Bajirao must leave the field', men: 'Too few are left' }[g.task.end] || 'The Nizam has found water', g.task.phase === 'ride' && g.task.end !== 'river' ? 'Nizam Asaf Jah’s army caught the riders in the open. Next time: ride off as soon as it comes near, and never halt before it.' : 'Nizam Asaf Jah was not shut in at Palkhed, and the plan had failed. Next time: ride farther, and turn later.'];
   },
 };
 
@@ -426,7 +426,7 @@ export const bhopal = {
     lasting(g, HOLD.bhopal, true); const own = soldiers(g, 0), go = orders(g, 28), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; }, all = mine(g, 1);
     if (!P) return done('peshwa', 'defeat'); if (own.length < 10) return done('men', 'defeat');
     if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'He is in Bhopal. Close the roads.'); for (const r of ROADS) ping(g, spot(...r.way[1])); }
-    if (T.said < 2 && g.time > 13) { T.said = 2; say(g, 'Not so near! His guns reach further than our spears.'); say(g, 'Your men fight best beside a captain: the Peshwa, Malhar Rao Holkar or Ranoji Shinde.'); }
+    if (T.said < 2 && g.time > 13) { T.said = 2; say(g, 'Not so near! His guns reach farther than our spears.'); say(g, 'Your men fight best beside a captain: the Peshwa, Malhar Rao Holkar or Ranoji Shinde.'); }
 
     const lead = own.filter((u) => u.def.hero); for (const u of own) if (u.type === 'marathahorse') { const d = lead.some((h) => far(h, u) < 12) ? at(u.type, UNITS[u.type].speed, 1.4) : UNITS[u.type]; if (u.def !== d) u.def = d; } // near a captain they ride like ten
 

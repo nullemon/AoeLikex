@@ -60,7 +60,7 @@ export const panhala = {
   judge(g) {
     const T = g.task, us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande', true);
     const box = T.litters.map((id) => { const u = g.byId.get(id); return u && !u.dead ? u : null; }), king = box[T.king], R = sees(g), riders = foes.filter((u) => u.rider);
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides your men. In light rain they see further. Send Shiva Kashid’s palanquin out by the western gate first: the riders follow whoever they find.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides your men. In light rain they see farther. Send Shiva Kashid’s palanquin out by the western gate first: the riders follow whoever they find.'); }
     if (!T.lull && pour(g) < 0.6) { T.lull = 1; say(g, 'The rain slackens for a moment. Keep away from their lamps until it pours again.'); }
     if (!T.left && box.some((u) => u && !T.taken && Math.min(far(u, tiles(A.Fort)), 99) > 19)) T.left = 1; // now nobody can change places any more
 
@@ -131,7 +131,7 @@ export const panhala = {
     out.push(`Bring Shivaji Maharaj to the road in the west. He ${(T.out ||= king && far(king, T.sat ||= { x: king.x, y: king.y }) > 6) ? 'is on his way' : `sits in the palanquin at the ${DOORS[T.king]} gate`}`);
     if (king) { const d = wayTo(g, king); T.whole ||= d; out.push({ text: `Still to go: ${(Math.max(0, d - 5) * 0.045).toFixed(1)} km by the shortest way`, bar: 1 - Math.min(1, d / T.whole) }); }
     if (king && king.to && !king.order) out.push({ text: 'The bearers have stopped: enemies stand in their way', bar: 1, bad: true });
-    out.push(pour(g) > 0.85 ? 'It pours: the guards see only three steps' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
+    out.push(pour(g) > 0.85 ? 'It pours: the guards see only three steps' : { text: 'The rain slackens: they see farther', bar: 1, bad: true });
     out.push(T.taken && !T.known ? { text: 'They believe that they have caught the Maharaj. The riders are away', bar: Math.max(0, (T.until - g.time) / (FOOLED[g.difficulty] || 145)) } : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'the Maharaj' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for the Maharaj' : 'The riders wait on the ridge');
     T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / (GRIP[g.difficulty] || 8), bad: true }); });
     out.push(`Morning in ${clock(Math.max(0, DAWN - g.time))}`); return out;
@@ -264,7 +264,7 @@ export const chakan = {
     if (!T.blown && g.time > 70) {
       if (!T.dig) { T.told = 0; T.dig = 0.01; } T.dig += dt / span; const at = { x: SHAFT.x + (TOWER.x - SHAFT.x) * Math.min(1, T.dig), y: SHAFT.y + (TOWER.y - SHAFT.y) * Math.min(1, T.dig) };
       if (g.time > (T.puff || 0)) { T.puff = g.time + 7; g.events.push({ type: 'collapse', x: at.x, y: at.y, owner: 1, size: 1 }); }
-      if (T.dig > 0.3 && !T.told) { T.told = 1; ping(g, at); say(g, T.foiled ? 'Dust again, a little further to the side. They have begun a new tunnel.' : 'Dust rises in the north-east, but nobody walks there. They are digging a tunnel towards the tower!', true); }
+      if (T.dig > 0.3 && !T.told) { T.told = 1; ping(g, at); say(g, T.foiled ? 'Dust again, a little farther to the side. They have begun a new tunnel.' : 'Dust rises in the north-east, but nobody walks there. They are digging a tunnel towards the tower!', true); }
       if (T.dig > 0.3 && T.foiled < 2 && by >= 4) { T.meet += dt; if (T.meet > 1 && !T.dug) { T.dug = 1; say(g, 'Your men put their ears to the ground, and dig.'); } if (T.meet > 20) { T.foiled++; T.dig = -0.25; T.meet = 0; T.dug = 0; ping(g, TOWER); say(g, 'You have broken into their tunnel and let water in. They must begin again.'); } } else T.meet = Math.max(0, T.meet - dt / 2);
       if (T.dig > 0.86 && !T.fuse) { T.fuse = 1; say(g, 'It is quiet under the ground. They have stopped digging. Away from the tower!', true); ping(g, TOWER); }
       if (T.dig < 0.5) T.fuse = 0;

@@ -153,7 +153,7 @@ export const vatapi = {
   village: { standard: { war: { tire: 700 } }, most: 90, foe: 'The Pallava army', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
   story: '<b>Pulakeshin II</b> had been king for more than thirty years. He had once driven the Pallavas back to the walls of Kanchi. Then he marched there again, and three times they threw him back. Now they had followed him home. Their general Paranjothi stood on the plain before Vatapi, the king’s capital, with more men than the king had left. The town lay at the mouth of a narrow valley between two rocky hills, and behind it was the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night the men of Vatapi know the paths, and his do not.',
-  hint: 'Gather, build and train soldiers first. Archers shoot further from the hills. Hold both. After dark, go down from the southern hill to his camp.',
+  hint: 'Gather, build and train soldiers first. Archers shoot farther from the hills. Hold both. After dark, go down from the southern hill to his camp.',
 
   setup(g) {
     begin(g, { blow: 0, lost: [0, 0, 0], held: [0, 0], woke: 0, said: 0 });
