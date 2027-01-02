@@ -1164,7 +1164,7 @@ export const UNITS = {
     name: 'Hammir Dev Chauhan', short: 'Hammir Dev', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
     brief: 'King of Ranthambore. Wounded, he gets well at home.',
-    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. Badly wounded, he gets well at home while the Royal Hall stands.',
+    desc: 'King of Ranthambore, the last Chauhan to rule there. Whoever is his guest is safe with him. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   delhihorse: {
     name: 'Horseman of Delhi', art: 'ghuridlancer', hp: 125, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 7, pop: 1,
