@@ -7,7 +7,7 @@ M = 'docs/film/intro-mend/'; WG = 'colorbalance=rs=.02:bs=-.03:rm=.03:bm=-.05:rh
 SRC = dict(D=('docs/trailers/drum/kit/01.mp4', 0, 262, 0, ''), C=(M + 'gate-whole-clouds.mp4', 0, 204, 256, WG), E=('docs/trailers/drum/kit/E.mp4', 0, 96, 430, WG),
  N=(M + 'intro-new.mp4', 720, 132, 514, ''), S=(M + 'intro-new.mp4', 290, 124, 618, ''), A=('docs/trailers/drum/kit/03m.mp4', 0, 104, 734, ''), W=('docs/trailers/drum/kit/04w.mp4', 0, 48, 838, ''),
  G=('docs/trailers/drum/kit/05w.mp4', 0, 72, 886, ''), U=('docs/trailers/drum/kit/06.mp4', 0, 96, 958, ''), V=('docs/trailers/drum/kit/07n.mp4', 0, 72, 1054, ''), R=('docs/trailers/drum/kit/08m.mp4', 0, 44, 1126, ''),
- L=('docs/trailers/drum/kit/09.mp4', 0, 120, 1170, ''), Q=('docs/trailers/drum/kit/11m.mp4', 0, 36, 1294, ''), F=('docs/trailers/drum/kit/12.mp4', 0, 36, 1330, ''), T=('docs/trailers/drum/kit/13.mp4', 0, 168, 1366, ''))
+ L=('docs/trailers/drum/kit/09.mp4', 0, 120, 1170, ''), Q=('docs/trailers/drum/kit/11m.mp4', 0, 36, 1330, ''), F=('docs/trailers/drum/kit/12.mp4', 0, 36, 1294, ''), T=('docs/trailers/drum/kit/13.mp4', 0, 168, 1366, ''))
 LIN = (np.arange(256) / 255.).astype('f4') ** 2.2
 cache = {}
 def load(n, a, b):                          # film pictures a..b of a scene, linear light
@@ -129,21 +129,13 @@ def T10(t):     # he runs right at us: cut on the beat into the drum
 def T11(t):     # the same warm light carries on from the drum to the wall
     if t < 1170: return zoomblur(g('R', t), 1 + .10 * np.clip((t - 1162) / 8, 0, 1) ** 2.2, 1 + .10 * np.clip((t + .6 - 1162) / 8, 0, 1) ** 2.2, .45, .55, 6)
     k = 1 - ss(t, 1170, 1184); return zoom(warm(g('L', t), k, (1.28, 1.22, 1.10)), 1 + .05 * k, .5, .5)
-def T12(t):     # the light behind the giant floods everything; silence; out of the same light the quiet drum
+def T12(t):     # the light behind the giant floods everything; out of the same light the man sets the flag on the broken wall
     w = col(255, 240, 216)
     if t < 1294: return bloom(g('L', t), ss(t, 1274, 1293) ** 1.3, .52, .30, w, .10)
-    return bloom(g('Q', t), (1 - ss(t, 1292, 1308)) ** 1.3, .33, .05, w, .10)
-def T13(t):     # a breath of sunlight, very soft
-    w = col(250, 240, 224)
-    return bloom(g('Q', t), (.52 * ss(t, 1314, 1331)), .33, .03, w, .10) if t < 1330 else bloom(g('F', t), (.52 * (1 - ss(t, 1329, 1348))), .36, .10, w, .10)
-def T14(t):     # the flag stays where it is, the world behind it opens
-    u = ss(t, 1352, 1366) ** 1.4; x = g('F', t) if t < 1366 else None
-    f1, f2, z = (.545, .155), (.365, .33), 1.5
-    if t < 1366: x = cv2.warpAffine(x, np.float32([[1 + (z - 1) * u, 0, W * ((f1[0] + (f2[0] - f1[0]) * u) - f1[0] * (1 + (z - 1) * u))], [0, 1 + (z - 1) * u, H * ((f1[1] + (f2[1] - f1[1]) * u) - f1[1] * (1 + (z - 1) * u))]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
-    else: x = g('T', t)
-    return x
+    return bloom(g('F', t), (1 - ss(t, 1292, 1310)) ** 1.3, .50, .30, w, .10)
+# after that only clean cuts on the beat: flag on the wall (1294), the last stroke of the drum (1330), the land and the name (1366). Never again two flags one after the other (the owner)
 TR = dict(T1=(T1, 246, 278, 'DC'), T2=(T2, 424, 462, 'CE'), T3=(T3, 492, 530, 'EN'), T4=(T4, 634, 654, 'NS'), T5=(T5, 724, 764, 'SA'), T6=(T6, 816, 858, 'AW'), T7=(T7, 879, 893, 'WG'), T8=(T8, 950, 984, 'GU'),
- T9=(T9, 1034, 1070, 'UV'), T10=(T10, 1116, 1138, 'VR'), T11=(T11, 1161, 1186, 'RL'), T12=(T12, 1272, 1311, 'LQ'), T13=(T13, 1314, 1329 + 19, 'QF'), T14=(T14, 1350, 1368, 'FT'))
+ T9=(T9, 1034, 1070, 'UV'), T10=(T10, 1116, 1138, 'VR'), T11=(T11, 1161, 1186, 'RL'), T12=(T12, 1272, 1311, 'LF'))
 def run(n):
     f, a, b, s = TR[n]
     for c in s: load(c, a, b)
