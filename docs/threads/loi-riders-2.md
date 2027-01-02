@@ -9,7 +9,7 @@ Branch `claude/loi-riders-2`. The owner approved Sidhoji on 2 January ("Sidhoji 
 
 | rider | old pictures: covered by the model | slip in the real game: walk / trot / gallop | four tests | state |
 |---|---|---|---|---|
-| 12 makhan | 99.4 to 99.6 % | | | being drawn |
+| 12 makhan | 99.4 to 99.6 % | 0.6 / 1.1 / 3.2 (5.2*) % | all 0 | **done** |
 | 13 maruf | 99.3 to 99.6 % | | | being drawn |
 | 14 murad | 99.3 to 99.6 % | | | being drawn |
 | 15 qaimkhan | 99.3 to 99.6 % | | | being drawn |
