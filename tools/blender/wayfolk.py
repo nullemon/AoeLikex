@@ -54,6 +54,11 @@ if WHO_ == 'trader':      # the ox is that of packox.py, point for point; he wal
             bpy.context.view_layer.update()
     X.MOUNTED = (*X.MOUNTED, 'trader'); X.Mounted = Trader; X.SIZE = .78; X.SW, X.SH, X.SAX, X.SAY = fit(290, 270, 140, 175)
 
+if WHO_ == 'jalnaload':      # the load from Jalna: a pack horse led by a man. The model is that of vellore.py; these are its lines from the heroes.py of the branch claude/figures-1
+    import vellore as vl
+    pe.GEAR['jalnaload'] = vl.GEAR['jalnaload']; pe.KIN['jalnaload'] = 'villager'; pe.SETS['jalnaload'] = [('idle', 1, '', None), ('walk', 8, '', None), ('left', 1, '', None)]; pe.TWIN['jalnaload'] = {}; pe.TIMES.pop('jalnaload', None)
+    pe.OWN = (*pe.OWN, 'jalnaload'); ma.SIZES['jalnaload'] = X.SIZE = .74; X.MOUNTED = (*X.MOUNTED, 'jalnaload'); X.Mounted = lambda kind: vl.Pack(); X.SW, X.SH, X.SAX, X.SAY = fit(400, 330, 200, 230)
+
 if __name__ == '__main__':
     if len(JOB) > 2: os.environ['FR'] = JOB[2]
     X.render_dir(WHO_, int(JOB[1])); print('done', ':'.join(JOB))

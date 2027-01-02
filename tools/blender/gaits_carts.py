@@ -20,6 +20,7 @@ KINDS = dict(
     jinjicart=dict(home='carts2', wheel=.40, at=1.05, moves=dict(march=dict(n=16, strides=1, turn=1 / 2), run=dict(n=16, strides=1, turn=1 / 2))),
     stonethrower=dict(home='siege', wheel=.364 * 1.36, moves=dict(march=dict(n=16, strides=1, turn=1 / 4))),
     packload=dict(home='packox', at=1.0, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))),
+    jalnaload=dict(home='wayfolk', moves=dict(march=dict(n=32, strides=1, way=1.00))),      # .36 tiles a second, and never faster: short heavy steps, a round in two seconds
     trader=dict(home='wayfolk', at=1.1, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))))      # he walks with long steps and runs at a light trot, each as long as a stride of his ox
 K = KINDS[KIND]; MOVES = K['moves']; WAY = {m: v.get('way') or v['turn'] * PI2 * K['wheel'] for m, v in MOVES.items()}
 sys.argv[2] = ('sheet:%s' if K['home'] == 'carts2' else '%s:0') % KIND; HOME = importlib.import_module(K['home'])
@@ -72,6 +73,12 @@ def made(kind):
             if KIND == 'trader': hers['m'] = m; M.man = man_; frame, pe.frame_pose = pe.frame_pose, lambda *a: {}
             was('walk', 8 * i / n, 8, d)
             if KIND == 'trader': M.man = arms; pe.frame_pose = frame
+    elif KIND == 'jalnaload':      # the four-beat walk of gaits_mounted.py with a shorter stride; neck, head and tail as in the old walk
+        import re, moves_horse as mh; men(HOME); G = dict(mh=mh, gaits=gaits, math=math); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gaits_mounted.py'), encoding='utf-8').read(); exec(re.search(r'^def amble\(.*?(?=^\S)', src, re.M | re.S).group(), G); b = M.b; G.update(STEP=WAY['march'] / b.scale, REST_=.66); steps, M.walk_ = Steps('march', WAY['march']), M.walk
+        def pose(m, i, n, d):
+            bp = b.pose; M.walk = type('W', (), {'__getitem__': lambda _, k: steps[k]})()
+            def horse_(**k): h = {**G['amble'](i / n), **{q: k[q] for q in ('neck', 'head', 'tail', 'swish', 'ears')}}; bp(**mh.planted(h)); bpy.context.view_layer.update(); b.root.location.z -= b.low(); bpy.context.view_layer.update()
+            b.pose = horse_; was('walk', 8 * i / n, 8, d); b.pose = bp; M.walk = M.walk_
     elif KIND in ('supplycart', 'caravan'):
         import moves_beasts as mb
         def pose(m, i, n, d):
@@ -84,7 +91,7 @@ def made(kind):
         own = HOME.own; men(own)
         def pose(m, i, n, d):
             S = Steps(m, WAY[m]); keep, walk_ = own.push, pe.walk; own.push = lambda i_, late=0, sp=24: {**S[i_ + late], 'sp': sp, 'head': -14, **HOME.ELB}; pe.walk = lambda _: S; was('walk', 8 * i / n, 8, d); own.push, pe.walk = keep, walk_; rolled(M, m, i / n)
-    folk = (M.men if KIND == 'stonethrower' else M.J if KIND == 'jinjicart' else {'man': M.J} if KIND == 'trader' else {}).values()
+    folk = (M.men if KIND == 'stonethrower' else M.J if KIND == 'jinjicart' else {'man': M.J} if KIND == 'trader' else {'man': M.man} if KIND == 'jalnaload' else {}).values()
 
     def pose_(anim, i, n, d):
         (pose if anim in MOVES else was)(anim, i, n, d)
@@ -121,13 +128,13 @@ def prove():
         for i in range(n + 1):
             M.pose(m, i, n, 2); Q = []; turns.append([w.matrix_world.to_3x3().normalized().copy() for w in wheels]); dg = bpy.context.evaluated_depsgraph_get()
             for o in bpy.data.objects:
-                if o.type != 'MESH' or o.hide_render or o in on_wheel or o.name.startswith(('ground', 'Plane')): continue
+                if o.type != 'MESH' or o.hide_render or o in on_wheel or KIND == 'jalnaload' and o not in M.b.meshes or o.name.startswith(('ground', 'Plane')): continue
                 e = o.evaluated_get(dg); me_ = e.to_mesh(); c = np.empty(len(me_.vertices) * 3, np.float32); me_.vertices.foreach_get('co', c); w = np.array(o.matrix_world); c = c.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]; e.to_mesh_clear(); c = c[c[:, 2] < .045]
                 if len(c) and np.ptp(c[:, 0]) < 1 and np.ptp(c[:, 1]) < 4: Q.append(c)
             P.append(np.concatenate(Q))
             for w in wheels:
                 c = np.concatenate([np.array([o.matrix_world @ q.co for q in o.data.vertices]) for o in w.children_recursive if o.type == 'MESH']); low.append(c[:, 2].min())
-        G = [feet(p) for p in P]; back = []; crew = getattr(M, 'men', None) if KIND == 'stonethrower' else getattr(M, 'J', None) if KIND == 'jinjicart' else {'man': M.J} if KIND == 'trader' else None
+        G = [feet(p) for p in P]; back = []; crew = getattr(M, 'men', None) if KIND == 'stonethrower' else getattr(M, 'J', None) if KIND == 'jinjicart' else {'man': M.J} if KIND == 'trader' else {'man': M.man} if KIND == 'jalnaload' and not os.environ.get('HOOVES') else None      # HOOVES=1: the horse of the jalnaload instead of its man
         if crew:      # men roll over their soles: heel and ball of the foot are followed each by itself, as in gaits.py
             G = []
             for i in range(n + 1):
