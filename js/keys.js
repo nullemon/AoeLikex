@@ -11,6 +11,7 @@ const keep = () => { try { if (MAP.size) localStorage.setItem(KEY, JSON.stringif
 export const given = (e) => { const k = e.shiftKey && e.code === 'Period' ? '.' : e.key.toLowerCase(); return MAP.get(k) ?? k; };
 export const shown = (k) => { for (const [p, ours] of MAP) if (ours === k) return p; return k; };
 export const keyed = (text) => (MAP.size ? text.replace(/\(([A-Z.,])\)/g, (a, k) => `(${shown(k.toLowerCase()).toUpperCase()})`) : text);
+export const tapped = (text) => (text && globalThis.matchMedia?.('(pointer: coarse)').matches ? text.replace(/\b(r)ight[- ]click(?: on\b)?/gi, (a, r) => (r === 'R' ? 'Tap' : 'tap')) : text); // a finger has no right button
 export const onKeys = (f) => { told.push(f); };
 export const ours = () => { MAP.clear(); keep(); };
 // Our key k is to lie on the key p. Returns our key that lay there and now lies on the old one of k, or ''.

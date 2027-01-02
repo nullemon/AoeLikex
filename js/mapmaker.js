@@ -267,7 +267,7 @@ export class Maker {
     }
     if (kind === 'wood' || kind === 'goods') {
       const wild = tool === 'mix' ? O.mixOf(S.country) : null, t = wild ? 0 : kind === 'wood' ? O.TREE + +tool.slice(1) : +tool[1], full = kind === 'goods' && this.count.goods >= O.MOST.goods || kind === 'wood' && this.count.trees >= O.MOST.trees; if (full) { this.word('There is no room for more of these on one map.'); return; }
-      round((a, b, k) => { if (!S.inner(a, b) || S.ground[k] >= O.WATER || (kind === 'goods' && S.ground[k] === O.ROCK) || home(a, b, FREE + 0.5) || this.held(a, b) || (r > 0.5 && this.chance(a, b) > (kind === 'goods' ? 0.72 : 0.62))) return; const v = wild ? O.TREE + O.wildTree(wild, a, b) : t; if (S.thing[k] !== v && !(wild && S.thing[k] >= O.TREE)) this.set(k, S.ground[k], v); });
+      round((a, b, k) => { if (!S.inner(a, b) || S.ground[k] >= O.WATER || (kind === 'goods' && S.ground[k] === O.ROCK) || home(a, b, FREE + 0.5) || this.held(a, b) || (r > 0.5 && this.chance(a, b) > (kind === 'goods' ? 0.72 : 0.62))) return; const v = wild ? O.TREE + O.wildTree(wild, a, b) : t; if (S.thing[k] === v || (wild && S.thing[k] >= O.TREE)) return; const has = this.count, what = kind === 'goods' ? 'goods' : 'trees'; if (has[what] >= O.MOST[what]) return; has[what]++; this.set(k, S.ground[k], v); }); // the count is up to 400 ms old: it goes on here, or a wide brush would run past the limit and the map could not be opened again
       if (first && r < 0.5 && land && !S.thing[k0]) this.word(home(i, j, FREE + 0.5) ? 'A start place needs firm, open ground.' : 'It cannot stand there.'); return;
     }
     if (kind === 'wipe') {

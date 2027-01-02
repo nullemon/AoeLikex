@@ -2,7 +2,7 @@
 // Pictures: tools/blender/moments/marks.py and holes.py (assets/moments). Only for the eye: nothing here changes the game; of all this only the holes are kept in a saved game (js/save.js, scars), and everything has a fixed upper number.
 import { TILE_W, TILE_H, BUILDINGS } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
-import { freshJson, freshImage, later, owe } from './fresh.js';
+import { freshJson, freshImage, spare } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, BASE = 'assets/moments/', TWO = Math.PI * 2;
 const MAX = { smoke: 70, rocks: 200, prints: 70, lights: 8, seeps: 10, lit: 8, pools: 2 }, DIM = 0.06; // lit: men and walls in the light of all the shots together; pools: how many lights lie on the land at once; DIM: weaker than this a light is out
@@ -21,8 +21,8 @@ const ROCK = { 1: 'cane', 2: 'brick', 3: 'gran', 4: 'red', 5: 'dark' };
 export class Marks {
   constructor(R) {
     this.R = R; this.cells = null; this.made = new Map(); this.puffs = {}; this.lamps = {}; this.clear();
-    owe(Promise.all([[freshJson, 'marks.json'], [freshImage, 'marks.png'], [freshImage, 'smoke.png'], [freshImage, 'pool.png'], [freshImage, 'round.png'], [freshImage, 'billow.png']].map(([get, f]) => later(4, (more) => get(BASE + f, more))))
-      .then(([cells, img, smoke, pool, round, billow]) => { this.loose = billow; this.img = img; this.smokes = smoke; this.pool = pool; this.round = round; this.cells = cells; this.ready = this.prepare(); }, () => { /* the game plays on without them */ }));
+    Promise.all([[freshJson, 'marks.json'], [freshImage, 'marks.png'], [freshImage, 'smoke.png'], [freshImage, 'pool.png'], [freshImage, 'round.png'], [freshImage, 'billow.png']].map(([get, f]) => spare(R.sprites, (more) => get(BASE + f, more))))
+      .then(([cells, img, smoke, pool, round, billow]) => { this.loose = billow; this.img = img; this.smokes = smoke; this.pool = pool; this.round = round; this.cells = cells; this.ready = this.prepare(); }, () => { /* the game plays on without them */ });
   }
   // Everything that is made from these pictures is made beforehand, one piece in each picture of a quiet moment (update), and never in the middle of a fight.
   * prepare() {

@@ -12,3 +12,5 @@
 /* the first 40 seconds of a match (js/alive.js): the goal and the first words stand larger, for the eye is still on the land */
 @media (min-width: 900px) and (min-height: 521px) { #tasks, .toast { transition: font-size .6s, line-height .6s, width .6s; } #hud.dawn #tasks { width: 300px; max-width: 300px; font-size: 16px; line-height: 21px; } #hud.dawn #tasks b { font-size: 21px; line-height: 26px; } #hud.dawn #toasts { max-width: 400px; } #hud.dawn .toast { font-size: 17px; line-height: 22px; } }
 @media (prefers-reduced-motion: reduce) { #tasks, .toast { transition: none !important; } }
+/* in the lesson the words of the task are the main thing: first and large, the buttons under them (after the first 40 seconds too) */
+@media (min-width: 561px) and (min-height: 521px) { #hud.lesson #tasks, #hud.lesson.dawn #tasks { width: 300px; max-width: 300px; font-size: 16px; line-height: 21px; } #hud.lesson #tasks b { font-size: 19px; line-height: 24px; } #hud.lesson #tasks:has(.does) .asks { display: block; min-height: 90px !important; } #hud.lesson #tasks .does { margin-top: 4px; } #hud.lesson #tasks .does button { min-height: 28px; } }

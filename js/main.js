@@ -26,6 +26,7 @@ import { Folk } from './folk.js';
 import { Around } from './around.js';
 import { Weather } from './weather.js';
 import { nextTime } from './nexttime.js';
+import { tapped } from './keys.js';
 import { statistics, leaf, endpage } from './endpage.js';
 import { Story } from './story.js';
 import { SingleView } from './singleview.js';
@@ -93,7 +94,7 @@ const app = {
     if (wait) wait.then(open); else open(); // the curtain stays down for the moment it takes to unpack the pictures of those who stand there
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
-    this.lastAlarm = this.toldFull = this.struck = this.horn = -99; this.trouble = [-99, -99]; this.music.begin(this.game); dawn(this); this.audio.prepare(this.game.mission?.sounds); this.around.begin(); this.weather.begin(this.game);
+    this.lastAlarm = this.toldFull = this.toldSeen = this.struck = this.horn = -99; this.trouble = [-99, -99]; this.music.begin(this.game); dawn(this); this.audio.prepare(this.game.mission?.sounds); this.around.begin(); this.weather.begin(this.game);
     const R = this.renderer;
     const kept = !!this.keepZoom; R.cam.zoom = this.keepZoom || R.homeZoom(); R.zoomTo = this.keepZoom = null;
     R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
@@ -364,7 +365,7 @@ const app = {
     if (g.rules) { $('end-text').textContent = proper($('end-text').textContent); $('end-title').textContent = proper($('end-title').textContent); }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told) told[1] = told[1].replace(/\b0 of /g, 'none of ').replace(/\b0 (?=men|riders|carts|soldiers)/g, 'no ').replace(/(^|[.!?] )n(?=o)/g, '$1N'); /* a count of nothing is said in words */ if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1].replace(/\s*Next time: [^]*$/, ''); /* the line of js/nexttime.js stands below */ $('end-history').innerHTML = g.mission.truth; }
-    const tip = nextTime(g), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
+    const tip = tapped(nextTime(g)), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
     $('end-history').hidden = !told || !won; truth.hidden = !told || won; // after a defeat the long history waits behind its button
     truth.onclick = () => { truth.hidden = true; $('end-history').hidden = false; this.story.tell($('end-history'), g.mission.id + '_truth'); };
     $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); if (g.rules) $('end-tally').querySelector('.head p').textContent += manners(g); leaf('day'); if (!g.mission && won) note(this.difficulty);
@@ -383,6 +384,11 @@ const app = {
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();
   },
+  // A moment of the battle that goes wrong must not stop the picture and the menu as well: it is noted once in the console, and once for each match the player is told what to do.
+  broke(g, what, e) {
+    const why = what + ': ' + (e && e.message); if (!(this.faults ||= new Set()).has(why)) { this.faults.add(why); console.error(why, e); }
+    if (what === 'battle' && this.broken !== g) { this.broken = g; this.ui.toast('Something has gone wrong in this match. If it stands still, leave it by the menu and open it again with Continue.', 'bad', 20000); }
+  },
   frame(now) {
     requestAnimationFrame((t) => this.frame(t));
     const dt = Math.min(0.1, (now - (this.lastT || now)) / 1000);
@@ -395,8 +401,8 @@ const app = {
       this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
       while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
-        g.tick(STEP);
-        if (this.ai) this.ai.update(STEP);
+        try { g.tick(STEP); } catch (e) { this.broke(g, 'battle', e); this.acc = 0; break; }
+        if (this.ai) try { this.ai.update(STEP); } catch (e) { this.broke(g, 'rival', e); }
         this.acc -= STEP;
       }
       if (steps >= 4 * Math.max(1, this.speed)) this.acc = 0;

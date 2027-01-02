@@ -84,7 +84,7 @@ export function thaw(text) {
   if (s.scars) game.scars = scarsAgain(s.scars, game);
   let ai = null;
   if (s.ai) { ai = rivalsOf(game); ai.restore(s.ai); }
-  return { game, ai, cloth: s.cloth || [0, 1] };
+  pen(game).time = game.time; return { game, ai, cloth: s.cloth || [0, 1] };
 }
 
 // A game kept by hand is packed (LZW): about a tenth of the letters, so that all the places fit into the little a phone allows. Only plain signs go in, and each step
@@ -132,11 +132,16 @@ export function store(slot, text) {
 // Gives { why, gone }. why: null when it is kept, else 'full' or 'closed' as in store; then everything is as it was before. gone: heads of what was let go, with because: 'many', 'full' or 'again'.
 const raw = (slot, text) => { try { if (text === undefined) return localStorage.getItem(KEY + slot); if (text === null) localStorage.removeItem(KEY + slot); else localStorage.setItem(KEY + slot, text); return true; } catch (e) { return text === undefined ? null : false; } };
 const oldest = (all) => all.reduce((a, b) => ((b.at || 0) < (a.at || 0) ? b : a));
+// The same match can stand open in two windows. Each window remembers when it opened the match and when it last wrote it (pens): a save of it that is newer was written by the other one and is never written over.
+// A window that only stood open has nothing to add; one that was played on goes on as a match of its own, and both are kept.
+const pens = new WeakMap(), pen = (game) => { let p = pens.get(game); if (!p) { const now = Date.now(); pens.set(game, (p = { opened: now, wrote: now, time: -1 })); } return p; };
 export function storeAuto(game, ai, text = freeze(game, ai)) { // text: when it was written down a moment ago
-  const all = AUTOS.map(look).filter(Boolean), was = all.find((s) => s.slot === 'auto'), mine = all.find((s) => s.match && s.match === game.match), gone = [];
+  const own = pen(game), all = AUTOS.map(look).filter(Boolean), was = all.find((s) => s.slot === 'auto'), gone = []; let mine = all.find((s) => s.match && s.match === game.match);
+  if (mine && mine.at > own.wrote) { if (game.time === own.time) return { why: null, gone }; mine = undefined; game.match = null; text = freeze(game, ai); }
+  const kept = () => { own.wrote = Date.now(); own.time = game.time; return { why: null, gone }; };
   const drop = (s, because) => { forget(s.slot); all.splice(all.indexOf(s), 1); gone.push({ ...s, because }); };
-  const again = game.mission && game.time >= 60 ? all.filter((s) => s !== mine && s.mission === game.mission.id) : [];
-  if (!again.length && (!was || was === mine) && !store('auto', text)) return { why: null, gone }; // so it is nearly always
+  const again = game.mission && game.time >= 60 ? all.filter((s) => s !== mine && s.mission === game.mission.id && !(s.at > own.opened)) : []; // not one that another window is playing now
+  if (!again.length && (!was || was === mine) && !store('auto', text)) return kept(); // so it is nearly always
   const before = AUTOS.map((slot) => [slot, raw(slot)]);
   for (const s of again) drop(s, 'again');
   let why = null; const put = (slot, make) => { while ((why = make())) { const rest = all.filter((s) => s !== mine && s.slot !== slot && s.slot !== 'auto'); if (why !== 'full' || !rest.length) return false; drop(oldest(rest), 'full'); } return true; };
@@ -147,15 +152,15 @@ export function storeAuto(game, ai, text = freeze(game, ai)) { // text: when it 
   } else if (mine && mine.slot !== 'auto') forget(mine.slot);
   if (!why) put('auto', () => store('auto', text));
   if (why) { for (const [slot] of before) forget(slot); for (const [slot, t] of before) if (t !== null) raw(slot, t); return { why, gone: [] }; }
-  return { why, gone };
+  return kept();
 }
 // The game of a battle that was left, for its page: the newest save the game made of it by itself. fits: it can be opened.
 export function leftOf(mission) { return AUTOS.map(look).filter((s) => s && s.mission === mission).sort((a, b) => b.fits - a.fits || b.at - a.at)[0] || null; }
 // A match that is over is not kept by itself any more; what was saved by hand stays.
-export function forgetMatch(game) { for (const slot of AUTOS) { const s = look(slot); if (s && game.match && s.match === game.match) forget(slot); } }
+export function forgetMatch(game) { for (const slot of AUTOS) { const s = look(slot); if (s && game.match && s.match === game.match && !(s.at > pen(game).wrote)) forget(slot); } }
 export function forget(slot) { try { localStorage.removeItem(KEY + slot); } catch (e) { /* storage unavailable */ } }
 // A game that could not be opened is put aside, not thrown away: a later version, or one whole again after a half-finished update, may read it.
-export function aside(slot) { try { const text = localStorage.getItem(KEY + slot); localStorage.removeItem(KEY + slot); if (text) localStorage.setItem(KEY + 'aside', text); } catch (e) { /* storage unavailable or full */ } }
+export function aside(slot) { const text = raw(slot); if (!text || slot === 'aside') return; forget(slot); if (!raw('aside', text)) raw(slot, text); } // no room: it stays where it was
 // What lies in a slot, without the game itself: null when it is empty; fits: this version can open it.
 export function look(slot) {
   let text = null; try { text = localStorage.getItem(KEY + slot); } catch (e) { /* storage unavailable */ }
