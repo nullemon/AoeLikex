@@ -88,7 +88,7 @@ export class Game {
     if (this.rules && this.rules.rich) for (const p of this.players) for (const r in STORES.rich) p.res[r] += STORES.rich[r];
     if (!this.mission) ((this.rules && this.rules.names) || realmsOf(this.map.land, age)).slice(0, sides).forEach((name, n) => { this.players[n].realm = name; });
     this.gridW = Math.ceil(size / CELL);
-    this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
+    this.grid = Array.from({ length: this.gridW * this.gridW }, () => []); this.manned = []; // manned: the squares where somebody stands, in order; a wide land has ten thousand, and nearly all are empty
     this.fogT = 0; this.checkT = 0; this.herds = new Herds(this); this.trod = new Trodden(this.map); // where feet have laid the tall grass flat: only for the eye
     this.map.tanks(); for (const m of flora(this.map).marks) if (m.name === 'hut') this.map.setBlock(m.tx, m.ty, 2, 0, true); else if (SOLID.has(m.name) || m.holy) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
     level(this); // what the level gives the player for the whole match: js/levels.js
@@ -853,15 +853,16 @@ export class Game {
     if (this.over) return;
     this.time += dt; this.map.now = this.time; this.map.work = 0;
     for (const p of this.players) settle(p, dt);
-    for (const c of this.grid) c.length = 0;
+    const grid = this.grid, manned = this.manned; for (const k of manned) grid[k].length = 0; manned.length = 0;
     this.beset.clear(); this.volley.clear();
     for (const e of this.active) {
       if (e.kind !== 'unit' || e.dead || e.housed) continue;
       const gx = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.x / CELL)));
       const gy = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.y / CELL)));
-      this.grid[gy * this.gridW + gx].push(e);
+      const k = gy * this.gridW + gx; if (!grid[k].length) manned.push(k); grid[k].push(e);
       if (!this.mission && e.order && e.order.t === 'attack') { if (!e.def.projectile) this.beset.set(e.order.id, (this.beset.get(e.order.id) || 0) + 1); else { const v = this.byId.get(e.order.id); if (v && v.kind === 'unit' && !v.dead) this.aimAt(e, v); } }
     }
+    manned.sort((a, b) => a - b); // the order of the squares, as if all were gone through
     if (this.vyuhas) orders.stepBodies(this, dt);
     const list = this.active;
     for (let n = 0, len = list.length; n < len; n++) {
@@ -1685,10 +1686,10 @@ export class Game {
   separate() {
     const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0, great = false; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
     const engaged = (u) => !u.path && (u.swing || u.anim === 'attack' || u.anim === 'guard') && u.order && u.order.t === 'attack';
-    for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
+    for (const k of this.manned) for (const u of grid[k]) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
       was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.def.great) great = true; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
     }
-    for (const cell of grid) for (let a = 0; a < cell.length; a++) {
+    for (const k of this.manned) for (let a = 0, cell = grid[k]; a < cell.length; a++) {
       const u = cell[a]; if (u.dead || u.def.boat) continue;
       const su = u.def.space, r = su + Math.min(great ? 1.75 : 1.25, big + 0.3), walks = u.anim === 'walk', foot = su < 0.55 && !u.def.hero, c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
       for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {

@@ -5,7 +5,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { T_WATER, T_FORD, T_GRASS } from './map.js';
 import { flora } from './flora.js';
 import { BEASTS } from './herds.js';
-import { freshJson, later, owe } from './fresh.js';
+import { freshJson, later, owe, spare } from './fresh.js';
 import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TALL = 39.2; // map pixels for one tile of height
@@ -33,12 +33,13 @@ const TAKES = { cow: 'cow', cow2: 'cow', cow3: 'cow', buffalo: 'buffalo', peafan
 export const WILD = { langur: ['langur', 'langur', 'langur'], buck: ['buck', 'doe', 'doe'], goat: ['goat', 'goat', 'goat', 'goat'] };
 const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5, pavilion: 0.72, pavilion_g: 0.72, lamp: 0.36 }; // what people walk round, as far as the eye can tell
 const NOTICE = 8, OVER = 60, STEP = 0.6; // tiles from which a fight is noticed; seconds of quiet before they come home; how far from a building they keep, so that nobody stands on its steps
+const TARRY = new Set(['cow_a', 'cow_b', 'cow_c', 'ox', 'goat_a', 'goat_b', 'goat_c', 'buck', 'doe', 'peacock']); // large sheets only for the eye, 7 MB: no match waits for them. Until they have come their animals are not there, and the sights of js/flora.js stand in their places
 const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide screen and on a phone
 
 export class Life {
   constructor(renderer, audio) {
-    this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = new WeakMap(); this.groups = []; this.air = []; this.off = new WeakMap();
-    owe(later(1, (more) => freshJson(BASE + 'life.json', more)).then((m) => Promise.all(Object.keys(m).map((n) => later(4, (more) => renderer.sprites.open('life_' + n + '.png', !LEAN, more)).then((q) => { if (q) this.raw[n] = true; }))).then(() => { this.man = m; renderer.sprites.wild = (game) => this.sheets(game); renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ }));
+    this.R = renderer; this.audio = audio; this.man = null; this.coming = new Set(); this.raw = {}; this.dark = new WeakMap(); this.groups = []; this.air = []; this.off = new WeakMap();
+    owe(later(1, (more) => freshJson(BASE + 'life.json', more)).then((m) => { const bring = (n, more) => renderer.sprites.open('life_' + n + '.png', !LEAN, more).then((q) => { if (q) this.raw[n] = true; }), names = Object.keys(m); for (const n of names) if (TARRY.has(n)) { this.coming.add(n); spare(renderer.sprites, (more) => bring(n, more)).finally(() => this.coming.delete(n)); } return Promise.all(names.filter((n) => !TARRY.has(n)).map((n) => later(4, (more) => bring(n, more)))).then(() => { this.man = m; renderer.sprites.wild = (game) => this.sheets(game); renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; }); }).catch(() => { /* the land stays still without them */ }));
   }
   get ready() { return !!this.man; }
   // The sheets of all animals there are in this match.
@@ -65,7 +66,7 @@ export class Life {
     const k = Math.floor((step - from) / 16), whole = (k + 1) * 16 + from <= Math.floor(left * 8) - from; // a clip begins only if there is time for all of it
     return whole ? play[wild(k + 1) % (play.length / 16) * 16 + (step - from) % 16] : play[0];
   }
-  takes(name) { const w = this.man && TAKES[name]; return w && this.has(w === 'peafowl' ? 'peacock' : w); } // without its sheet the still picture stays
+  takes(name) { const w = this.man && TAKES[name]; return w && !(this.coming.size && [...KINDS[w === 'peafowl' ? 'peacock' : w].sheets, 'ox'].some((n) => this.coming.has(n))) && this.has(w === 'peafowl' ? 'peacock' : w); } // without its sheet the still picture stays
   has(k) { return KINDS[k].sheets.some((n) => this.raw[n]); }
   // Animals whose sheet is not there stay away; peahens also while the old still peafowl are shown.
   only(g) { for (const c of g.all) if (!this.raw[c.sheet]) c.sheet = KINDS[c.kind].sheets.find((n) => this.raw[n]); g.all = g.all.filter((c) => c.sheet && (c.kind !== 'peahen' || this.has('peacock'))); g.sure = true; }
@@ -79,7 +80,7 @@ export class Life {
       const what = TAKES[m.name]; if (!what) continue;
       if (what === 'peafowl') this.group(m.x, m.y, m.name === 'peafan' ? ['peacock', 'peahen'] : ['peacock', 'peahen', 'peahen']);
       else if (what === 'buffalo') { const g = this.group(m.x, m.y, ['buffalo']); if (g && seat++ % 2 === 0) { const c = g.all[0]; g.all.push(this.creature('egret', c.x + 0.02, c.y - 0.02, g, { rider: c })); } }
-      else { const g = this.group(m.x, m.y, m.name === 'cow2' ? ['cow'] : ['cow', 'cow'], m.name === 'cow2' ? 0.8 : undefined); if (g && m.name === 'cow2') { g.all[0].lazy = true; g.all[0].sheet = this.raw.ox ? 'ox' : 'cow_b'; } }
+      else { const g = this.group(m.x, m.y, m.name === 'cow2' ? ['cow'] : ['cow', 'cow'], m.name === 'cow2' ? 0.8 : undefined); if (g && m.name === 'cow2') { g.all[0].lazy = true; g.all[0].sheet = this.raw.ox || this.coming.has('ox') ? 'ox' : 'cow_b'; } }
     }
     for (const [name, x, y] of map.land.wild || []) this.group(x, y, WILD[name]); // set out by hand on an own map (js/ownmap.js)
     const wood = new Uint8Array(N * N); for (const o of map.nodes) if (o.type === 'tree') wood[o.j * N + o.i] = 1; this.wood = wood;
@@ -243,7 +244,7 @@ export class Life {
       this.tick = 0.3; this.fights = this.fights.filter((f) => this.t - f[2] < 8); this.live = []; for (const [k, h] of this.hot) if (this.t - h[2] > OVER) this.hot.delete(k);
       if (this.hot.size) for (const g of this.groups) if (g.sure && !g.near && this.t - (g.planned || -9) > 6 && this.war(g.x, g.y, OVER / 2, NOTICE) < 99) { this.vanish(g); break; } // one group at a time
       if (this.air.length) this.air = this.air.filter((b) => this.raw[b.sheet || b.kind]);
-      const cost = []; for (const g of this.groups) { if (!g.sure) this.only(g); const near = g.all.length && seen(g.x, g.y, 170); if (near && !g.near) this.arrive(g); g.near = near; if (near) cost.push([Math.hypot((g.x - g.y) * HW - R.cam.x, (g.x + g.y) * HH - R.cam.y), g]); }
+      const cost = []; for (const g of this.groups) { if (!g.sure) { if (g.all.some((c) => this.coming.has(c.sheet))) continue; this.only(g); } const near = g.all.length && seen(g.x, g.y, 170); if (near && !g.near) this.arrive(g); g.near = near; if (near) cost.push([Math.hypot((g.x - g.y) * HW - R.cam.x, (g.x + g.y) * HH - R.cam.y), g]); }
       let men = 0; if (cost.length) for (const e of game.ents) if (e.kind === 'unit' && !e.dead && seen(e.x, e.y, 0)) men++; const room = men > 120 ? 0 : men > 60 ? most * 0.4 : most; // where many people are to be seen, most of the animals stand still
       cost.sort((a, b) => a[0] - b[0]); for (const [, g] of cost) { if (alive + g.all.length > room && !g.all.some((c) => c.goal)) continue; alive += g.all.length; this.live.push(g); }
       for (const g of this.live) this.alarm(g, game);
