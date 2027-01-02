@@ -183,7 +183,7 @@ def soldier(kind='swordsman', crew=False):
     foot = mat(G['boot'][0], .6) if has('boot') else mat('#%02x%02x%02x' % tuple(int(int(G['skin'][i:i + 2], 16) * .80) for i in (1, 3, 5)), .8)
     shade = mat('#7c4526', .8); T = TEAM; TD = TEAM + '*.45'
     team = mat(TEAM, .8); teamd = mat('#9c009c', .9); gold = mat('#f0b030', .3, .6); bronze = mat('#c4843a', .35, .5); steel = mat('#d2e4cc', .4, .15); red = mat('#a5281a', .4); gem = mat('#1fa39a', .2)
-    leather = mat(LEA, .7); tan = mat('#a56a35', .7); dark = mat('#32190c', .8); hair = mat('#8d867c' if has('grey') else '#1a110d', .6); cream = mat(CRM, .85); trim = mat(G['trim'], .7)
+    leather = mat(LEA, .7); tan = mat('#a56a35', .7); dark = mat('#32190c', .8); hair = mat(G['grey'] if isinstance(G.get('grey'), str) else '#8d867c' if has('grey') else '#1a110d', .6); cream = mat(CRM, .85); trim = mat(G['trim'], .7)
     J = {}; rags = []
     root = J['root'] = joint(); body = J['body'] = joint(root)
     pel = J['pel'] = joint(body, (0, 0, HIPZ)); sp = J['spine'] = joint(pel, (0, 0, .05))
@@ -249,9 +249,9 @@ def soldier(kind='swordsman', crew=False):
         ribbon(path, .066 if bare else .074, lambda x, d: C(G['trim']) if x < .13 or x > .87 else C(T) if (d / .052) % 1 > .26 or .32 < x < .68 else C(G['trim']), sp, .012, 3, closed=True, nx=15)
         rags.append(dyed([(.02, .010, .020, -.082, -.070), (-.06, .009, .028, -.108, -.074), (-.17, .008, .034, -.122, -.078)], edged(T, (.012, G['trim']), (.012, T), (.010, G['trim'])), pel, n=3, amp=.12, dark=.5, seg=30))
     if has('cloak'):     # a short riding cloak pinned at the right shoulder, falling down the back
-        edge = edged(T, (.016, GLD), (.010, T), (.008, GLD))
+        edge = G.get('cloakcloth') or edged(T, (.016, GLD), (.010, T), (.008, GLD))      # cloakcloth: a cloak of a fixed colour, not the owner's
         rags.append(dyed([(.272, .020, .070, -.050), (.225, .022, .118, -.088), (.10, .024, .138, -.118), (-.06, .026, .160, -.150), (-.20, .028, .180, -.175)], edge, sp, n=7, amp=.16, dark=.55, seg=60))
-        tube([on(a, z, .024) for a, z in ((-120, .245), (-70, .262), (-30, .235), (20, .238), (70, .262), (120, .245))], .016, team, sp); ball(.016, gold, sp, on(-42, .238, .036), (.7, 1, 1), seg=10)
+        tube([on(a, z, .024) for a, z in ((-120, .245), (-70, .262), (-30, .235), (20, .238), (70, .262), (120, .245))], .016, mat(G['cloakneck'], .85) if G.get('cloakneck') else team, sp); ball(.016, gold, sp, on(-42, .238, .036), (.7, 1, 1), seg=10)
     if has('baldric'): ribbon([on(-a, z, lift + .006) for a, z in ((-62, .035), (-28, .085), (10, .140), (40, .200), (68, .245), (92, .266), (122, .240), (152, .180), (190, .105), (232, .040))], .026, lambda x, d: C('#d8923c') if abs(x - .5) < .17 and (d / .030) % 1 < .5 else C('#4a1408') if x < .16 or x > .84 else C('#a5301a'), sp, .005, 0, nx=9)
     if has('straps'):     # two leather bands crossed over the chest, a gilt disc where they meet
         for m in (1, -1): ribbon([on(-a * m, z, .014) for a, z in ((-62, .050), (-28, .100), (0, .140), (30, .185), (62, .235), (92, .262), (122, .240), (150, .190), (180, .140), (212, .095), (250, .060))], .024, lambda x, d: C(GLD) if abs(x - .5) < .18 and (d / .034) % 1 < .35 else C('#3a1a0e') if .12 < x < .88 else C('#8a4a24'), sp, .005, 0, nx=7)
