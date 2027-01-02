@@ -999,14 +999,15 @@ export class Renderer {
     const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = line; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? hue('#ffb39a') : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
   }
   // The names on the small map stand over, under or beside their rings, where no other name and no other ring is; one that finds no room is left out, for the land shows it too.
-  placeNames(ctx, names) {
-    const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
+  placeNames(ctx, names, rings = names) {
+    const rim = rings.map(([, x, y, rx, ry]) => Array.from({ length: 40 }, (_, k) => [x + Math.cos(k * Math.PI / 20) * rx, y + Math.sin(k * Math.PI / 20) * ry])), took = []; // the line of each ring, point by point: a word may stand inside a great ring, but no line goes through it
+    const hits = (a) => rim.reduce((n, r) => n + (r.some(([x, y]) => x > a[0] && x < a[2] && y > a[1] && y < a[3]) ? 1 : 0), 0) + took.reduce((n, b) => n + (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 3 : 0), 0);
     const size = Math.round(13 * Math.max(1, (this.grown || 1) * 0.9)), up = size * 0.64; // 13 on the small map of 1280 by 720, 15 at 1920, 20 at 2560: the small map grows as well
     ctx.save(); ctx.font = `600 ${size}px "Bharat Text", sans-serif`;
     const said = []; for (const [q, x, y, rx, ry] of names) { if (said.some(([t, a, b]) => t === q.name && Math.hypot(a - x, b - y) < 48)) continue; // one word for rings of the same name that lie close together
       const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
       // always right beside its ring: a word farther off is taken for the place itself
-      for (const [cx, cy] of [[x, y - ry - up], [x, y + ry + up], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 2 * up], [x - rx - w, y + 2 * up], [x + rx + w, y - 2 * up], [x - rx - w, y - 2 * up]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < up + 1 || cy > this.mh - up - 1) continue; const n = hits([X - w, cy - up, X + w, cy + up]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+      for (const [cx, cy] of [[x, y - ry - up], [x, y + ry + up], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 2 * up], [x - rx - w, y + 2 * up], [x + rx + w, y - 2 * up], [x - rx - w, y - 2 * up], ...[0.5, -0.5, 0.9, -0.9].flatMap((k) => [[x + k * w, y - ry - up], [x + k * w, y + ry + up]])]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < up + 1 || cy > this.mh - up - 1) continue; const n = hits([X - w, cy - up, X + w, cy + up]); if (!best || n < best[0]) best = [n, X, cy, w]; }
       if (best && best[0] < 2) { said.push([q.name, x, y]); this.word(ctx, q.name, best[1], best[2], size, 3, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - up, best[1] + best[3], best[2] + up]); } }
     ctx.restore();
   }
@@ -1169,7 +1170,7 @@ export class Renderer {
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
-    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
+    const names = [], rings = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); rings.push([q, x, y, rx, ry]); if (q.name) names.push(rings.at(-1)); }
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);
       ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();
@@ -1178,8 +1179,8 @@ export class Renderer {
     // what the player sees now, inside a gold wire
     const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * kx, fy = top + (ax + ay) * ky;
     bits.frame(ctx, fx, fy, cx + (zx - zy) * kx - fx, top + (zx + zy) * ky - fy, 'wire');
-    if (names.length) this.placeNames(ctx, names); // above the wire: it would cut through the letters
     for (const pg of this.pings) { pg.t += 0.2; const long = pg.stay > 4; if (long && pg.t > 4 && Math.floor(pg.t * 2.5) % 3 === 2) continue; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * (long ? 0.85 : 0.55); ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
+    if (names.length) this.placeNames(ctx, names, rings); // above the wire and the marks: they would cut through the letters
     this.pings = this.pings.filter((pg) => pg.t < (pg.stay || 4));
   }
   // minimap CSS px -> world tile coordinates

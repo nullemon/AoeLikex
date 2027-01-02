@@ -680,6 +680,10 @@ export class UI {
     if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
     const side = this.el.info.querySelector('.side .owner'); if (side && !side.fit) { side.fit = true; for (let px = 13; px > 10 && side.scrollWidth > side.clientWidth; px--) side.style.fontSize = px + 'px'; }
     this.fitDesc(this.el.info.querySelector('.desc'));
+    for (const n of this.el.info.querySelectorAll('.meta > .nums:not(.side)')) { // on a phone the figures stand in one line beside who is inside: a line too long for the tablet is written shorter and smaller, never cut off
+      if (n.fit || !n.lastChild || getComputedStyle(n).flexWrap !== 'nowrap') continue; n.fit = true; const box = n.closest('.card'), over = () => n.lastChild.getBoundingClientRect().right > box.getBoundingClientRect().right - 2; if (!over()) continue;
+      n.classList.add('least'); if (over()) for (const q of n.children) q.firstChild.data = q.firstChild.data.replace('Attack', 'Att.').replace('Armour', 'Arm.'); for (let px = 12; px > 9 && over(); px -= 0.5) n.style.fontSize = px + 'px';
+    }
   }
   // The description under the numbers is never cut through a line. All of it if there is room, else a little smaller, else as many whole sentences as fit, and only a long first sentence ends with dots. The tooltip has it all.
   fitDesc(p) {
