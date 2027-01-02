@@ -23,6 +23,17 @@ Python with `bpy==5.3.1 numpy pillow scipy`, and `ffmpeg` on the path. Commands 
 - The pace comes from the standing foot (`STEP`), so nothing slides. Everyone has his own start moment, pace (0.90 to 1.15) and way (5 degrees at most); `paces` draws again until nobody comes nearer than 0.72 m to another in both scenes (the log says MARCH).
 - `NEARER` (0.7 m): how much nearer they are in the middle of scene 7 than they stood. `AGAIN` (2.1 s of marching) and `CALM` (0.72): where scene 10a takes the march up, and how slow it is there.
 
+Drawing with little memory, and 10a as it is in the film (five moments for every picture):
+
+    python tools/film/drum/figure7/moment.py 10 tools/film/drum/figure7 978 1920 48 <folder>        again and again while it ends with 7; the picture is there when it ends with 0
+
+(`7` instead of `10` for scene 7, with its own number of moments.) The army is the same on two computers when walk.npz gives these numbers (man: shape, mean of the absolute values):
+
+    skin   0: 24x10576x3 0.4356; 1: 24x10544x3 0.4480; 2: 24x10415x3 0.4847; 3: 24x10662x3 0.4099; 4: 24x10550x3 0.4475; 5: 24x10544x3 0.4481
+    coat   0: 24x2686x3 0.4743; 1: 24x2687x3 0.4915; 2: 24x2668x3 0.5373; 3: 24x2731x3 0.4440; 4: 24x2692x3 0.4920; 5: 24x2687x3 0.4913
+    skirt  0: 24x14400x3 0.3134; 1: 24x14400x3 0.3269; 2: 24x14400x3 0.3592; 3: 24x14400x3 0.2900; 4: 24x14400x3 0.3284; 5: 24x14400x3 0.3269
+    grip   0: 24x3 0.5794; 1: 24x3 0.5810; 2: 24x3 0.5854; 3: 24x3 0.5723; 4: 24x3 0.5768; 5: 24x3 0.5806
+
 ## Scene 7: the daylight sister of scene 1 B
 The camera stands at the rim of the drum, at his left side, a hand above the skin. Low sun behind the army at the upper left: sand, grass, sticks and arm are lit from behind. Both sticks come in from the right; before the blow (704 to 717) they hang at the upper edge, then fall. Never his face. Both land on the beat (720), the right 4 ms before it, the left 4 ms after it.
 - `camera`: the keys. Turned to the right after the blow, or a shorter lens, his nose comes into the upper right corner at 721 to 723.
