@@ -1,6 +1,6 @@
 # Trailer version 4: "The Wall"
 
-File: `version-4.mp4`. 52.0 seconds, 1248 pictures, 1920x1080, 24 pictures a second, H.264, AAC 256k.
+File: `version-4.mp4`. 53.5 seconds, 1284 pictures, 1920x1080, 24 pictures a second, H.264, AAC 256k.
 
 ## Who had the idea
 The owner sent no directions for version 4. The idea comes from the lead of this work. It is not an order of the owner.
@@ -30,7 +30,7 @@ Version 4 is short and fast. It says what you do in the game: build a city, rais
 | 39.5 - 40.25 | black | full silence |
 | 40.25 - 43.25 | the quiet drum, the flag | one soft stroke, flute, harp |
 | 43.25 - 50.25 | the land, the numbers, the name | strokes with each line, full stroke at 46.25 |
-| 50.25 - 52.0 | the land goes dark, the name comes to the middle | ringing out |
+| 50.25 - 53.5 | the land goes dark, the name comes to the middle, KANG WAY GAMES; the last half second goes to black | one last stroke, it rings out to the end |
 
 The beat is 12 pictures. It starts at picture 42, the second blow. The cuts stand on this beat. One cut stands on a half beat: the black at 39.5 s. So the raised trunk is seen to the end.
 
@@ -48,7 +48,7 @@ BUILD YOUR CITY / RAISE YOUR ARMY / LEAD THEM TO WAR / 16 LEGENDS / 69 BATTLES /
 
 - The first two come together with the spoken words. LEAD THEM TO WAR and the numbers come alone.
 - Each one is fully seen for 1.2 seconds or longer.
-- The name stands for 5 seconds.
+- The name stands for almost 6 seconds, KANG WAY GAMES for 2.3 seconds.
 
 ## Skipped
 - No new scene and no changed scene. Nothing was drawn.
@@ -71,14 +71,14 @@ The plan of all cuts is `tools/film/drum/v4/cut.py`.
 The voice: Kokoro-82M, a mix of am_onyx, bm_lewis and hm_psi, a little slower, with a larger throat and a light Indian accent. It starts from the old narrator "elder" and is deeper: middle pitch about 90 Hz, "elder" about 110 Hz. No recording of a person was used or copied.
 
 ## Measured
-- Loudness -14.9 LUFS, highest true peak -1.7 dB. File size 77.8 MB.
+- Loudness -15.0 LUFS, highest true peak -1.7 dB. File size 80.0 MB.
 - The voice stands 12 to 15 dB over music and effects between 200 and 4000 Hz. Over black at the start it is almost alone.
 - A speech program (Whisper) listened to the finished mix. It wrote down all five lines word for word.
 - Start of the sound against the picture: blows 20, 42, 870, 892 and strokes 126, 173, 1110 are right to half a picture.
 - Lightning (570) and the two volleys (774, 798) are set to the picture. Many shots and the rolling thunder start there, so their exact start cannot be measured well in the mix.
 - The quiet drum (966) starts with the wind, half a picture early.
 - Full silence at 2.1 to 2.5 s and at 39.6 to 40.2 s. Both are planned. At 5.0 s it is very quiet for a quarter of a second: the breath before his first stroke.
-- `check_film.py`: nothing stands still except the planned black at the start. All 11 sheets were looked at. All texts were read letter by letter.
+- `check_film.py`: nothing stands still except the planned black at the start and the last card (from 51 s). All 11 sheets were looked at. All texts were read letter by letter.
 
 ## Could not be checked
 - I cannot hear. I do not know if the voice is beautiful, or if the music moves you.

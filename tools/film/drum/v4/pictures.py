@@ -46,6 +46,7 @@ def film(work, land, out, small=False, a=0, b=END):
                 for l, t0, c in ((TI[0], 1110, 22), (TI[1], 1134, 12)):
                     if t >= t0: l = reveal(l, (t - t0 + 1) / c) if t - t0 < c else l; x = over(x, np.roll(l, dy, 0) if dy else l)
                 if t >= 1206: x = over(x, reveal(KW, (t - 1205) / 12) if t < 1217 else KW)
+            if t >= 1272: x = np.clip(x * (1 - ss(t + 1, 1272, END)) + .5, 0, 255).astype('u1')      # the last half second goes to black
             enc.stdin.write(x.tobytes())
     enc.stdin.close(); assert enc.wait() == 0
 if __name__ == '__main__':

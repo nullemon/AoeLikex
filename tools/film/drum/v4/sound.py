@@ -74,7 +74,7 @@ s.voices(s.choir(SA, 3.2, 'men', 'a', 7, .12), W3, .50); s.voices(s.choir(SA * 1
 stroke(77, .72); bed(77.5, 90, SA / 4, .42, 2, 2); s.sing([(4, 2, 'shake'), (3, .5), (2, .5), (3, 1), (4, 1.5)], 78, .46, .1); s.harp('0 . 4 . 7 . 4 . 0 . 4 .', 78, .28, dur=3.5)
 bed(82.5, 91, SA / 2, .36, 1.5, 2); s.blow([(0, 3.2), (4, 2.8)], 83, .20); stroke(83, .55, .5); heart((82, 86, 87), .30); stroke(84, .95, .3); stroke(85, .95, .3); s.harp('0+4 . 7 . 4 . 7 .', 84, .26, dur=3.); roll(86, 89, .08, .62)
 # --- the name
-stroke(89, 1.65, 1.3); s.put(s.war(1.35), 89, 1.1, .1, 1.4, 0); bed(89, 101, SA / 4, .62, .05, 4)
+stroke(89, 1.65, 1.3); s.put(s.war(1.35), 89, 1.1, .1, 1.4, 0); bed(89, 104, SA / 4, .62, .05, 4)
 for d, v, l in ((0, .42, 9), (4, .31, 8), (7, .24, 7)): s.blow([(d, l)], 89, v)
 s.harp('0+4+7', 89, .55, dur=6); s.voices(s.choir(SA, 4, 'men', 'o', 6, .3), 89, .26); stroke(91, .45); s.sing([(4, 1.5, 'kan'), (3, .5), (2, 1), (0, 4, 'meend')], 93, .36, .1); stroke(97, .55, .4)
 m = s.finish()[:, :END * MR // 24]; m = np.stack([resample_poly(c, 3, 2) for c in m]); m = np.pad(m, ((0, 0), (0, max(0, N - m.shape[1]))))[:, :N]
@@ -124,7 +124,7 @@ for c in range(2):
 # ------------------------------------------------------------------ the two silences, and the end
 T = np.arange(N) / SR * 24
 m *= np.interp(T, [0, 60, 120, 396, 430, 505, 534, 676, 678, 760, 809, 824, 860, 869, 948, 965, 1100, 1109, 1130, 1185, 1248], [1, 1, .80, .80, 1.25, 1.2, .80, .80, .88, 1., 1., .80, .80, 1.05, 1.05, 1., .95, .85, .85, 1.2, 1.25]); fx *= np.interp(T, [0, 60, 120, 860, 869, 948], [1, 1, .85, .85, 1.05, 1.05])      # nothing is as loud as the wall that falls
-gate = np.interp(T, [0, 42, 45, 50, 76, 79, 948, 950.5, 965.5, 965.9, 1216, 1240, 1247, 1248], [1, 1, .75, 0, 0, 1, 1, 0, 0, 1, 1, .45, .05, 0]); m = m * gate; fx = fx * gate
+gate = np.interp(T, [0, 42, 45, 50, 76, 79, 948, 950.5, 965.5, 965.9, 1248, 1266, 1278, 1283, 1284], [1, 1, .75, 0, 0, 1, 1, 0, 0, 1, 1, .6, .15, 0, 0]); m = m * gate; fx = fx * gate
 # ------------------------------------------------------------------ the voice: the 'elder' narrator, deeper and older (a mix of four Kokoro voices, nobody's own)
 from tell import Teller, level, SR as VR
 NARR = dict(tone='am_onyx*2+bm_lewis*2+hm_psi', way='bm_lewis*2+hm_psi+am_onyx', speed=.86, throat=.87, accent=1, land='gb')
@@ -133,7 +133,7 @@ tel = Teller(KOK, NARR); vo = np.zeros(N); where = []
 for w, f, db in SAY:
     tel.v['speed'] = .93 if w[0] == 'T' else .86; y, _, _ = tel.tell(w); y = resample_poly(level(y, -18), SR // VR, 1); on = np.flatnonzero(np.abs(y) > .02); i = int(f / 24 * SR) - on[0]; vo[i:i + len(y)] += y * 10 ** (db / 20); where.append((w, f, f + (on[-1] - on[0]) / SR * 24)); print('%-44s picture %.1f to %.1f' % where[-1])
 # ------------------------------------------------------------------ together
-ref = np.percentile(np.abs(m), 99.9); m = m / ref * .60; fx = fx * .62; vo = np.stack([vo, vo]) * .80
+ref = np.percentile(np.abs(m[:, :1248 * SR // 24]), 99.9); m = m / ref * .60; fx = fx * .62; vo = np.stack([vo, vo]) * .80
 env = np.zeros(N)
 for w, a, b in where: env = np.maximum(env, np.interp(T, [a - 7, a - 1, b, b + 9], [0, 1, 1, 0]))
 env = uniform_filter1d(env, int(.12 * SR)); m = m * 10 ** (-7.5 * env / 20); fx = fx * 10 ** (-7.5 * env / 20)

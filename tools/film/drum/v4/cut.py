@@ -1,7 +1,7 @@
 """The plan of "The Wall", trailer version 4: one table for the picture (pictures.py), the sound (sound.py) and the report. f = picture of the film, 24 a second.
 The beat is 12 pictures; beat b stands on picture 42 + 12 b (the second blow on the wall is beat 0)."""
 K = 'docs/trailers/drum/kit/'; M = 'docs/film/intro-mend/'; WG = 'colorbalance=rs=.02:bs=-.03:rm=.03:bm=-.05:rh=.03:bh=-.06,'
-END = 1248; F0 = 42
+END = 1284; F0 = 42
 beat = lambda f: (f - F0) / 12
 at = lambda b: F0 + 12 * b
 # first picture in the film, one after the last, file, first picture in the file, filter ('' none); file None = black; '@name' = a transition
