@@ -8,7 +8,45 @@ Branch `claude/loi-check-balance`, begun from `claude/festive-fermat-utoqjp`.
 
 Played by practice players (`tools/tests/levels_play.mjs`, `army.mjs`), not by people. Newcomer: one order in three seconds. Ordinary: two in three seconds. Able: one a second. Each match was stopped at 90 minutes. Numbers are game minutes.
 
-@@MATCHES@@
+### Who wins
+
+Four matches each (seeds 21 to 24), before my change:
+
+| | Newcomer | Ordinary | Able |
+|---|---|---|---|
+| Easy | 4 of 4 won, 37 to 42 minutes | 4 of 4, 24 to 29 | 4 of 4, 22 to 30 |
+| Medium | 3 of 4 won, 50 to 68 | 3 of 4, 50 to 66; one open | 4 of 4, 29 to 73 |
+| Hard | 0 of 4, lost after 27 to 56 | 1 of 4 | 4 of 4, 32 to 39 |
+
+- **Easy is easy.** Even the newcomer always wins.
+- **The step to Medium is fair** for the newcomer: he wins most matches, but needs 10 to 25 minutes more.
+- **The step to Hard is large but right** for newcomer and ordinary player.
+- **One thing was wrong:** the able player often needed longer on Medium than on Hard, and a fifth match (seed 25) he lost on Medium. In long matches, above all on the largest land, Medium gathered more and more people.
+
+### Medium made a little softer
+
+`least` 54 to 48 and `each` 0.7 to 0.5 (`steady` in `js/rivals.js`). These two numbers alone do nothing for a slow player: below about 57 people the number `small` decides. So that one was lowered too: from 40 and 0.9 a minute to 36 and 0.6.
+
+The same matches before and after:
+
+| Player | Seed 21 | 22 | 23 | 24 | 25 | 26 |
+|---|---|---|---|---|---|---|
+| Newcomer, before | won 56 | **lost 57** | won 68 | won 50 | won 53 | won 51 |
+| Newcomer, after | not played | **won 88** | **won 50** | won 50 | won 51 | won 50 |
+| Ordinary, before | won 50 | **open 90** | won 63 | won 66 | open 90 | |
+| Ordinary, after | won 50 | **won 66** | won 63 | won 66 | open 90 | |
+| Able, before | won 29 | won 73 | won 34 | won 52 | **lost 65** | |
+| Able, after | won 29 | **won 60** | won 34 | won 52 | **won 73** | |
+| Never marches, before | open 90 | | lost 66 | **lost 66** | | |
+| Never marches, after | open 90 | | lost 68 | **open 90** | | |
+
+In 18 pairs none became worse; 8 became better, 6 of them clearly (bold). Short matches are equal to the minute. Easy, Hard and the campaign do not use these numbers.
+
+**Is Medium too hard for a slow player?** No, not for one who marches. Whoever only builds and never marches still loses about half the time, after more than an hour. That is meant so.
+
+**The match that stays open** (ordinary, seed 25) is a fault of the practice player, not of the game: from minute 50 he has 36,000 food and three soldiers and raises no more. The rival stays quiet then. A person would end it.
+
+**Leaving the rule out altogether** (`steady` removed) was tried in 6 of the hardest matches: 1 won, 3 lost, 2 open. That is worse than with the softer rule, so the rule stays.
 
 ## 2. The campaign battles
 
