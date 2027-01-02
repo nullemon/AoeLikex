@@ -383,6 +383,11 @@ const app = {
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();
   },
+  // A moment of the battle that goes wrong must not stop the picture and the menu as well: it is noted once in the console, and once for each match the player is told what to do.
+  broke(g, what, e) {
+    const why = what + ': ' + (e && e.message); if (!(this.faults ||= new Set()).has(why)) { this.faults.add(why); console.error(why, e); }
+    if (what === 'battle' && this.broken !== g) { this.broken = g; this.ui.toast('Something has gone wrong in this match. If it stands still, leave it by the menu and open it again with Continue.', 'bad', 20000); }
+  },
   frame(now) {
     requestAnimationFrame((t) => this.frame(t));
     const dt = Math.min(0.1, (now - (this.lastT || now)) / 1000);
@@ -395,8 +400,8 @@ const app = {
       this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
       while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
-        g.tick(STEP);
-        if (this.ai) this.ai.update(STEP);
+        try { g.tick(STEP); } catch (e) { this.broke(g, 'battle', e); this.acc = 0; break; }
+        if (this.ai) try { this.ai.update(STEP); } catch (e) { this.broke(g, 'rival', e); }
         this.acc -= STEP;
       }
       if (steps >= 4 * Math.max(1, this.speed)) this.acc = 0;
