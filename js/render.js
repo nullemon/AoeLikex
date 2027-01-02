@@ -187,10 +187,26 @@ export class Renderer {
     this.way = { stops: stay ? stops : [...stops, home], n: 0, t: 0, from: home, x: this.cam.x, y: this.cam.y, ping: true };
     const stop = () => { this.way = null; for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, stop, true); }; for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, stop, true);
   }
+  // A battle that opens on the village, while the army stands outside the picture: first the army for two seconds, then over to the village, where the view would have begun. Gives the army's place, or null when it is seen from the village anyway.
+  armyAway(g) {
+    const men = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && !e.keeps && !e.def.unarmed && e.type !== 'villager' && !e.def.fishes && !e.def.caravan); if (men.length < 3) return null;
+    let best = null, most = 0; for (const m of men) { const n = men.filter((e) => Math.hypot(e.x - m.x, e.y - m.y) < 8).length + (m.def.hero ? 0.5 : 0); if (n > most) { most = n; best = m; } }
+    const near = men.filter((e) => Math.hypot(e.x - best.x, e.y - best.y) < 8), seen = near.filter((e) => { const [x, y] = this.project(e.x, e.y); return x > 30 && x < this.vw - 30 && y > (this.padTop || 0) + 30 && y < this.vh - (this.padBottom || 0) - 20; }).length;
+    return seen * 3 > near.length ? null : { x: near.reduce((s, e) => s + e.x, 0) / near.length, y: near.reduce((s, e) => s + e.y, 0) / near.length };
+  }
+  // The view stands over the army already (js/main.js). A key, a click, a finger or the wheel ends it at once: then the village is there. A press on the land does nothing more than that, for the land under it is another one now.
+  fromArmy(at, home) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, w = this.way = { stops: [{ x: this.cam.x, y: this.cam.y, at }, home], n: 0, t: 1.1, from: { x: this.cam.x, y: this.cam.y }, x: this.cam.x, y: this.cam.y, ping: true, stay: 2, leap: calm }, kinds = ['pointerdown', 'keydown', 'wheel'];
+    const stop = (e) => {
+      for (const k of kinds) removeEventListener(k, stop, true); if (this.way !== w) return; this.way = null; this.cam.x = home.x; this.cam.y = home.y; this.clampCam();
+      if (e.type === 'pointerdown' ? e.target === this.canvas : ['Escape', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    for (const k of kinds) addEventListener(k, stop, true);
+  }
   travel(dt) {
-    const w = this.way, GO = 1.1, STAY = 1; if (!w) return;
+    const w = this.way, GO = 1.1, STAY = (w && w.stay) || 1; if (!w) return;
     if (Math.abs(this.cam.x - w.x) + Math.abs(this.cam.y - w.y) > 1) { this.way = null; return; } // the player moves the view himself
-    w.t += Math.min(dt, 0.1); const s = w.stops[w.n], k = Math.min(1, w.t / GO), e = k * k * (3 - 2 * k);
+    w.t += Math.min(dt, 0.1); const s = w.stops[w.n], k = w.leap ? 1 : Math.min(1, w.t / GO), e = k * k * (3 - 2 * k);
     this.cam.x = w.from.x + (s.x - w.from.x) * e; this.cam.y = w.from.y + (s.y - w.from.y) * e; this.clampCam(); w.x = this.cam.x; w.y = this.cam.y;
     if (s.at && k === 1 && w.ping) { w.ping = false; this.ping(s.at.x, s.at.y, '#ffd23c'); }
     if (w.t > GO + (s.at ? STAY : 0)) { w.n++; w.t = 0; w.ping = true; w.from = { x: this.cam.x, y: this.cam.y }; if (w.n >= w.stops.length) this.way = null; }

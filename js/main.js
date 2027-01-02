@@ -43,7 +43,7 @@ import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, lo
 import { howto } from './howto.js';
 import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
-import { FirstSteps } from './firststeps.js'; import { ready as dawn, rouse } from './alive.js';
+import { FirstSteps } from './firststeps.js'; import { ready as dawn, rouse, alive } from './alive.js';
 import { giveUp, forget } from './giveup.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
@@ -106,6 +106,7 @@ const app = {
     const eye = saved && this.game.eye; if (eye) { [R.cam.x, R.cam.y] = eye; R.cam.zoom = Math.max(R.zoomMin(), eye[2]); R.clampCam(); } // as it was left; a window of another size may need to be nearer
     else if (king && !builds) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     if (mission && !saved && !builds) R.opening(this.game, king, !kept);
+    R.clampCam(); this.muster = builds && !saved && !mission.lesson && !kept && alive() ? R.armyAway(this.game) : null; // the army first, for two seconds: see frame()
     this.ui.dirty = true;
 
     const land = !saved && !mission && LINES[(this.game.map.land.key || '').replace('~', '')], now = this.game;
@@ -396,7 +397,9 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game !== g) return; this.cover(false); if (!this.fromSave) rouse(this, g); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } 
+      const R = this.renderer, at = this.muster; if (at && !at.home) { at.home = { x: R.cam.x, y: R.cam.y }; R.centerOn(at.x, at.y); R.clampCam(); R.laying = null; return; } // the ground round the village is painted: now that round the army
+      const greet = this.greet; this.greet = null; this.muster = null; R.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game !== g) return; this.cover(false); if (at) R.fromArmy(at, at.home); if (!this.fromSave) rouse(this, g); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
     if (!this.paused && !g.over) {
       this.acc += this.held ? 0 : dt * this.speed;
       let steps = 0;
