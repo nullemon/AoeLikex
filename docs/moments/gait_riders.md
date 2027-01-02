@@ -1,13 +1,10 @@
 # True trot and gallop for the 70 riders: where it stands and how to go on
 
-The owner asked for all 70 ("Redraw all 70"). Paused on 1 January 2027 so that the trailer can have the machine.
+The owner asked for all 70 ("Redraw all 70"). In work.
 
-**Done and pushed (44):** scout, pratap, prithviraj, pulakeshin, ashoka, samudragupta, akbar, krishnadevaraya, shivajirides, prataprao, bajirao, amarsingh, alexander, sanga, chandragupta, hammira, jhala, netaji, hambirrao, muizz, babur, akbarboy, anandrao, asafkhan, aliquli, bahlolkhan, bairamkhan, bangash, bazbahadur, bhoj, bhamashah, birnarayan, daudkhan, dilerkhan, duda, fazlkhan, hakimkhan, ikhlaskhan, jagannath, kartalabkhan, kelhana, kirtipala, mahmudbahmani, malharrao.
+**Done and pushed (47):** scout, pratap, prithviraj, pulakeshin, ashoka, samudragupta, akbar, krishnadevaraya, shivajirides, prataprao, bajirao, amarsingh, alexander, sanga, chandragupta, hammira, jhala, netaji, hambirrao, muizz, babur, akbarboy, anandrao, asafkhan, aliquli, bahlolkhan, bairamkhan, bangash, bazbahadur, bhoj, bhamashah, birnarayan, daudkhan, dilerkhan, duda, fazlkhan, hakimkhan, ikhlaskhan, jagannath, kartalabkhan, kelhana, kirtipala, mahmudbahmani, malharrao, mangalesha, medini, muhammadshah.
 
-**To do (26), in this order:**
-1. mangalesha medini muhammadshah mirhasankhan mujahidbeg nagarjuna nagasena
-2. nusratkhan raibagan ramshah ranojishinde shivsingh seleucus udal suhail skanda yusufadil
-3. ugrasena ulughkhan virama mahmudkhalji sangascars hasankhan ibrahimlodi ajja rustamzaman
+**To do (23), in this order:** mirhasankhan mujahidbeg nagarjuna nagasena nusratkhan raibagan ramshah ranojishinde shivsingh seleucus udal suhail skanda yusufadil ugrasena ulughkhan virama mahmudkhalji sangascars hasankhan ibrahimlodi ajja rustamzaman
 
 A rider is done when `assets/sprites/<kind>_gait.png` is there. Until then he keeps his old walk; nothing is half in the game.
 
