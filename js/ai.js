@@ -92,17 +92,15 @@ export class AI {
   get tired() { return !this.weak && !!this.cfg.tire && !(this.cfg.steady && this.g.rules && this.hall !== 2) && ((this.hall === 2 && !(this.cfg.guard && this.g.players[0].pop >= this.cfg.guard.strong && this.g.time < this.cfg.tire) && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < (this.cfg.guard ? 80 : 70) && this.g.players[0].pop > 9) || (this.g.time > this.cfg.last + 600 && this.g.players[0].pop > 29)); } // ten minutes of the last fight, and the player still stands: now it is spent, and the match comes to an end
   // Medium in Single Player: against a player whose kingdom has grown well (more than 40 people) it keeps so many more men in the first twenty minutes, and more of them come on a visit. A newcomer never notices.
   answers(part) { return this.cfg.follow ? Math.max(0, Math.round((this.g.players[0].pop - 40) * part)) : 0; }
-  // So many people the player has, as it measures itself by them. wane (js/rivals.js, Medium): late in a match it no longer keeps up with a very large kingdom: whoever is far ahead shall come to an end.
-  get rated() { const n = this.g.players[0].pop, w = this.cfg.wane, t = this.g.time; return w && this.g.rules && n > w.above && t > w.from ? w.above + (n - w.above) * Math.max(0, 1 - (t - w.from) / w.takes) : n; }
   // guard (js/rivals.js): against a player whose kingdom has grown well its town grows with him: more men at home, more hands, more towers. What marches out does not grow by it (js/ai.js command, stay).
-  ward(what) { return this.cfg.guard && this.g.rules && !this.tired && !this.worn ? Math.max(0, Math.round((this.rated - this.cfg.guard.over) * (this.cfg.guard[what] || 0) / Math.sqrt(this.g.sides > 2 ? this.g.against[0].length : 1))) : 0; } // several rivals: each a little
+  ward(what) { return this.cfg.guard && this.g.rules && !this.tired && !this.worn ? Math.max(0, Math.round((this.g.players[0].pop - this.cfg.guard.over) * (this.cfg.guard[what] || 0) / Math.sqrt(this.g.sides > 2 ? this.g.against[0].length : 1))) : 0; } // several rivals: each a little
   get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
   get long() { return !!this.g.rules && this.g.time > 2400; } // Single Player after forty minutes, on every level: it builds up the places that raise soldiers again, or thousands would lie unused beside one barracks and nobody would win
   get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
   get hands() { const most = this.hall === 2 && this.tired ? 8 : this.great ? this.cfg.moreHands : Math.min(this.cfg.moreHands, Math.max(this.cfg.villagers + this.ward('hands'), Math.round(this.clock * 0.45))); return this.cfg.follow && this.g.time > this.cfg.follow.from ? Math.min(most, Math.max(14, Math.round(this.people * (this.last ? 0.4 : this.clock ? 0.5 : 0.6)))) : most; }
   get last() { return !!this.cfg.mercy && !!this.g.rules && this.g.time > this.cfg.last + 300; } // Easy and Medium: the match has been open for more than an hour, now it shall end, one way or the other
   get people() {
-    const most = Math.min(this.g.popMostOf(this.owner), this.great ? (this.cfg.grow ? Math.min(this.cfg.grow[1], Math.round(this.cfg.people + this.cfg.grow[0] * Math.max(0, this.g.time - this.cfg.late) / 60)) : this.cfg.people) : 60 + this.ward('people')), f = this.cfg.follow, n = f && this.rated;
+    const most = Math.min(this.g.popMostOf(this.owner), this.great ? (this.cfg.grow ? Math.min(this.cfg.grow[1], Math.round(this.cfg.people + this.cfg.grow[0] * Math.max(0, this.g.time - this.cfg.late) / 60)) : this.cfg.people) : 60 + this.ward('people')), f = this.cfg.follow, n = f && this.g.players[0].pop;
     const own = !f || this.g.time < f.from ? most : Math.min(most, Math.max(f.least + (this.final ? 12 + (this.g.time - this.cfg.last) / 30 : 0), Math.round(n * (f.part + Math.max(0, Math.min(1 - f.part, (n - 60) / 210))))) + (this.soft ? this.answers(0.4) : 0));
     const clock = this.clock; if (clock && (this.worn || clock > own)) return Math.min(most, clock);
     return this.tired ? Math.min(own, this.hall === 2 ? 8 : Math.max(14, own - (this.g.time - this.cfg.tire) / 20)) : own;
@@ -375,7 +373,7 @@ export class AI {
       // rather save for what is missing than take whatever is cheap
       if (best && (short(best) > -1 || p.res.food > 500)) {
         g.cmdTrain(b, best);
-        if (this.cfg.follow) { this.nextMan = g.time + this.cfg.follow.pace * this.slowly * (UNITS[best].cls === 'elephant' ? 2 : 1) * Math.min(1, 40 / Math.max(1, this.rated)) ** (this.soft ? 2 : 1); return; } // losses are not made good while the fight still goes on
+        if (this.cfg.follow) { this.nextMan = g.time + this.cfg.follow.pace * this.slowly * (UNITS[best].cls === 'elephant' ? 2 : 1) * Math.min(1, 40 / Math.max(1, g.players[0].pop)) ** (this.soft ? 2 : 1); return; } // losses are not made good while the fight still goes on
       }
     }
   }
