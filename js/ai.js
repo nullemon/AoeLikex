@@ -129,11 +129,12 @@ export class AI {
 
   // guard: its hall lies in ruins and hardly a soldier stands: villagers alone do not hold out for a quarter of an hour behind their houses.
   // steady: or it is beaten in the field: most of its town has been pulled down (beaten: so many buildings), and for a minute and a half it has had less than a third of the enemy's soldiers. Not before no prince can come any more (js/again.js).
+  // broken: or a good player has killed so many of its men, and for a minute and a half it has had a dozen soldiers at the most and less than half of his. Two kingdoms only.
   spent(top) {
-    const g = this.g, s = this.cfg.steady, beaten = !!s && this.worn && g.time > 2880 && g.stats[this.foe].razed >= s.beaten; if (!this.cfg.guard || !(beaten || (this.hall === 2 && this.tired)) || top < 24) return false;
+    const g = this.g, s = this.cfg.steady, beaten = !!s && this.worn && g.time > 2880 && g.stats[this.foe].razed >= s.beaten, broken = !!s && g.sides <= 2 && g.time > 2880 && g.stats[this.owner].lost >= s.broken && g.stats[this.foe].razed >= 10; if (!this.cfg.guard || !(beaten || broken || (this.hall === 2 && this.tired)) || top < 24) return false;
     if (!this.spentT || g.time - this.spentT.at > 5) {
       const own = g.active.filter((e) => e.owner === this.owner && !e.dead), men = (who) => g.active.filter((e) => e.owner === who && !e.dead && e.kind === 'unit' && e.type !== 'villager' && !e.def.boat && !e.def.heals && !e.def.caravan).length, n = men(this.owner);
-      const yes = (!own.some((e) => e.type === 'town' && e.built) && n < 4) || (beaten && n * 3 < men(this.foe)); this.spentT = { at: g.time, since: yes ? this.spentT?.since || g.time : 0 };
+      const yes = (!own.some((e) => e.type === 'town' && e.built) && n < 4) || (beaten && n * 3 < men(this.foe)) || (broken && n <= 12 && n * 2 < men(this.foe)); this.spentT = { at: g.time, since: yes ? this.spentT?.since || g.time : 0 };
     }
     return !!this.spentT.since && g.time - this.spentT.since > 90;
   }
