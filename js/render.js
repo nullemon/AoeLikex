@@ -455,6 +455,7 @@ export class Renderer {
         const rolls = e.type === 'siegegun' && this.more.rollHome(e, q, game.time); // js/moments.js
         this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
         const f = q.f = (eyes && eyes.on && this.sprites.unitFrame(faceOf(e), e.owner, eyes.dir, eyes.steps ? 'walk' : 'idle', eyes.steps ? eyes.d : game.time - eyes.from, 1, e, game.time)) || this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rolls && !walks && e.anim !== 'attack' ? 'walk' : rests ? 'idle' : e.anim, rolls && !walks && e.anim !== 'attack' ? q.roll.d : rests ? game.time - q.moved : walks ? q.d : e.animT, walks || rolls ? 1 : game.speedOf(e), e, game.time) || q.f || this.sprites.meanwhile(faceOf(e), e.owner); this.sprites.frugal = false;
+        if (!f) { const r = e.def.radius; ctx.fillStyle = 'rgba(18,12,8,0.34)'; ctx.beginPath(); ctx.ellipse(e.sx, e.sy, 10 + r * 24, 5 + r * 12, 0, 0, 7); ctx.fill(); } // no picture of him or of anybody like him yet: only a shadow
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.town.old(e.yard) || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
         this.bits.load(ctx, e, f); this.feats.man(ctx, e, f); this.more.man(ctx, e, f);
