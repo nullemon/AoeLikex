@@ -31,11 +31,12 @@ if sys.argv[1]=='film':
         else: img=cv2.GaussianBlur(last,(0,0),6)
         t=(k-72)/24.; g=np.clip((t-.45)/1.15,0,1)
         for x,y,s,w,ro,kind,age in L:      # every cloud comes near at its own time: it grows, goes outward and closes the sight
-            u=(t-.25-.95*w)/1.1
+            u=(t-.42-.85*w)/1.05
             if u<=0: continue
-            u_=min(u,1.6); big=(260+1500*u_**1.3)*s; X=W/2+(x-W/2)*(1+.5*u_); Y=H*.55+(y-H*.55)*(1+.5*u_)+120*u_; C.stamp(img,C.sprite(kind,age+2*u_),X,Y,big,ro+.25*u_,min(.80,1.5*u)*(.75+.25*g),(.74,.62,.50),6)
+            u_=min(u,1.6); big=(620+1500*u_**1.3)*s; X=W/2+(x-W/2)*(1+.5*u_); Y=H*.55+(y-H*.55)*(1+.5*u_)+120*u_; C.stamp(img,C.sprite(kind,age+2*u_),X,Y,big,ro+.25*u_,min(.80,1.1*u)*(.75+.25*g),(.74,.62,.50),6)
         yy=np.linspace(0,1,H)[:,None,None]; fog=np.array([.50,.285,.15],'f4')*(1.15-.45*yy); a=.55*g**1.6; img=img*(1-a)+fog.astype('f4')*a
-        return C.grade(img,6,k)
+        o=C.grade(img,6,k); v=(k-71)/6.
+        return o if v>=1 else C.picture(d,6,k)*(1-v)+o*v      # the first moments glide from the still camera into the climb
     if one is not None: cv2.imwrite(sys.argv[4],C.bgr(picture(one)))
     else:
         p=C.encode(out)
