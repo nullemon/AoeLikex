@@ -87,6 +87,12 @@ r2 = np.random.default_rng(32)      # the army is heard marching where it is see
 def tread(a, b, db0, db1, every=.42):
     for k, u in enumerate(np.arange(a, b, every)): lay(f'new/march_{k % 4 + 1}', u + r2.uniform(0, .2), db0 + (db1 - db0) * (u - a) / max(b - a, .1) - r2.uniform(0, 3), r2.uniform(-.8, .8), r2.uniform(.72, .92))
 tread(24.9, 28.0, -19, -12); tread(40.6, 41.4, -19, -17, .3); tread(52.1, 53.2, -22, -25, .5)
+# the sound of the changes between the scenes: air that swells and passes, low under the music. f = picture of the change in the film, place from left to right
+def rush(f, up, down, db, p0, p1, lo, hi, seed):
+    n = int((up + down) * SR); t = np.arange(n) / SR; v = np.where(t < up, (t / up) ** 2.6, np.exp(-(t - up) / (down * .3))) * np.minimum(1, (up + down - t) / .12); w = np.random.default_rng(seed).normal(0, 1, n); W_ = np.fft.rfft(w); q = np.fft.rfftfreq(n, 1 / SR)
+    band = lambda a, b: np.fft.irfft(W_ * (q / (q + a)) ** 2 / (1 + (q / b) ** 2) / np.sqrt(1 + q / 300), n); d, h = band(lo, lo * 5), band(hi * .4, hi); x = d / d.std() * (1 - .6 * v) + h / h.std() * .6 * v; x = x * v; x = x / np.abs(x).max() * 10 ** (db / 20)
+    i = int((f / 24 - 5.917 - up) * SR); pan = (p0 + (p1 - p0) * t / t[-1] + 1) * np.pi / 4; fx[0, i:i + n] += x * np.cos(pan); fx[1, i:i + n] += x * np.sin(pan)
+for k, z in enumerate(((258, .45, .9, -12, 0, 0, 180, 5200), (442, .8, .8, -13, -.7, .7, 120, 3000), (644, .5, .6, -12, -.9, .9, 110, 2200), (838, 1.0, .9, -18, -.4, .2, 80, 1500), (886, .3, .35, -14, .7, -.7, 140, 3200), (958, .32, .4, -13, .7, -.7, 140, 3200), (1052, .7, .8, -17, .7, -.5, 90, 1200))): rush(*z, 100 + k)
 _lay = lay; lay = lambda n, t, *a: _lay(n, t + 12., *a)
 for k in range(26): lay(f'matchlock_{k % 3 + 1}', 23 + .5 * (k / 25) + r.normal(0, .008), -15 - r.uniform(0, 7), k / 13 - 1, r.uniform(.86, 1.12))
 for k in range(30): lay(f'matchlock_{k % 3 + 1}', 26.5 + abs(r.normal(0, .07)), -13 - r.uniform(0, 7), r.uniform(-.9, .9), r.uniform(.8, 1.05))
