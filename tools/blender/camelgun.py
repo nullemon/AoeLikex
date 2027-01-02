@@ -32,6 +32,9 @@ HFOLD = [(-.66, .54, .12, .20), (-.40, .38, .11, .16), (-.20, .25, .090, .110), 
 pe.GEAR['gunner'] = {**pe.GEAR['gunner'], **gu._coat('#2f4668'), 'cloth': '#efe6d0', 'trim': TEAM}      # dark blue, so that he stands out from the cloth of the saddle
 
 
+def spring(o, walk): return 0 if walk is None else -.050 + .018 * math.cos(2 * PI2 * (walk - .10)) if not o.stride else -o.stride[4] + o.stride[5] * math.cos(2 * PI2 * (walk - o.stride[6]))
+
+
 def eased(t): t = min(1, max(0, t)); return t * t * (3 - 2 * t)
 
 
@@ -51,13 +54,14 @@ def bent(L, foot, lift, ahead, go=0):
 
 
 class CamelGun:
+    stride = None      # other steps than the old walk, in metres: (share of the round a foot stands, way of a round, lift, how late the forefoot, how low the body, its spring, when it is highest); tools/blender/gaits_carts.py
     def __init__(self, kind='camelgun'):
         core.INK = .62; self.root = joint(); self.load = joint(self.root); self.skin = None; self.bits = []; self.J = pe.soldier('gunner', True); self.build(); self.old = None
 
     def body(self, a=0, b=0, walk=None, low=0, look=0, chew=0, tail=0):
         """a, b: how far fore and hind quarters are down (0 standing, 1 folded). walk: 0..1 of a stride. low: neck stretched forward."""
         sink = lambda x: DROP * (lambda w: a * w + b * (1 - w))(min(1.08, max(-.15, (x + .62) / 1.06)))
-        self.sink = sink; bob = 0 if walk is None else -.050 + .018 * math.cos(2 * PI2 * (walk - .10)); dn = lambda q, up=0: [(p[0], p[1] - sink(p[0]) + bob + up, *p[2:]) for p in q]
+        self.sink = sink; bob = spring(self, walk); dn = lambda q, up=0: [(p[0], p[1] - sink(p[0]) + bob + up, *p[2:]) for p in q]
         nod = 0 if walk is None else .035 * math.sin(2 * PI2 * walk); neck = [(p[0] + (r[0] - p[0]) * low + nod * i / 8, p[1] + (r[1] - p[1]) * low, *p[2:]) for i, (p, r) in enumerate(zip(NECK, LOW))]; s0 = sink(.55)
         neck = [(x, z - (sink(x) if x < .55 else s0) + bob, w, h) for x, z, w, h in neck]; hx, hz = neck[-1][0] - 1.38, neck[-1][1] - 2.07; head = [(x + hx, z + hz, w, h) for x, z, w, h in HEAD]; self.at = lambda x, z: (x + hx, z + hz)
         P_ = [solid(dn(TRUNK), seg=30), solid(dn(HUMP), seg=24), solid(neck, seg=22), solid(head, seg=20)]; hd = lambda x, y, z, *r: lump(x + hx, y, z + hz, *r)
@@ -66,7 +70,7 @@ class CamelGun:
             P_ += [lump(.50, y * .92, 1.44 - sink(.5) + bob, .27, .095, .17, 64), lump(.44, y * .92, 1.24 - sink(.44) + bob, .22, .085, .13, 80), lump(-.66, y * .95, 1.44 - sink(-.66) + bob, .27, .11, .22, 70), lump(-.56, y, 1.22 - sink(-.56) + bob, .24, .10, .16, 58)]
             for L, G, k, ahead, x0, late in ((FORE, FOLD, a, 1, .475, .12), (HINDL, HFOLD, b, -1, -.75, 0.)):
                 if walk is not None:
-                    q = (walk - late - (.5 if y < 0 else 0)) % 1; duty, st = .62, 1.5; foot, lift = (st * duty * (.5 - q / duty), 0) if q < duty else (st * duty * (-.5 + eased((q - duty) / (1 - duty))), .17 * math.sin(math.pi * (q - duty) / (1 - duty)) ** 1.3); leg = bent(L, foot, lift, ahead, 1)
+                    q = (walk - late - (.5 if y < 0 else 0)) % 1; duty, st, up, late = (.62, 1.5, .17, late) if not self.stride else (*self.stride[:3], self.stride[3] if ahead > 0 else 0.); q = (walk - late - (.5 if y < 0 else 0)) % 1; foot, lift = (st * duty * (.5 - q / duty), 0) if q < duty else (st * duty * (-.5 + eased((q - duty) / (1 - duty))), up * math.sin(math.pi * (q - duty) / (1 - duty)) ** 1.3); leg = bent(L, foot, lift, ahead, 1)
                 else: leg = bent(L, {(1, 1): .07, (1, -1): -.05, (-1, 1): -.09, (-1, -1): .04}[ahead, 1 if y > 0 else -1] * (1 - k), 0, ahead)
                 leg = [tuple(p + (r - p) * k for p, r in zip(u, v)) for u, v in zip(leg, G)]; yy = y * (1 + (.30 if ahead > 0 else .02) * k); P_ += [solid(leg, yy, seg=16), lump(leg[-1][0] + .025 - .03 * k, yy, max(.030, leg[-1][1] - .015), .115, .082, .034, 0)]
         v, f = [], []
@@ -116,13 +120,13 @@ class CamelGun:
     def pose(self, anim, i, n, d):
         a = b = low = tail = chew = 0; walk = None; el = 2; slump = 0; fire = 0; dip = 0
         if anim == 'idle': low, tail, chew = (0, .05, .10, .05)[i], (0, .08, 0, -.08)[i], (0, 1, 0, 1)[i]
-        if anim == 'walk': walk = i / 8; tail = .06 * math.sin(PI2 * i / 8)
+        if anim in ('walk', 'march', 'run'): walk = i / (8 if anim == 'walk' else n); tail = .06 * math.sin(PI2 * walk)
         if anim in ('guard', 'attack'): a = b = 1; low = 1; tail = (0, .06, 0, -.06)[i % 4] * (anim == 'guard')
         if anim == 'attack': fire = {1: 1, 2: 2}.get(i, 0); el = (3, 5, 9, 11, 8, 5, 3, 2)[i]; dip = (1, 1, .6, .2, 0, 0, 0, 0)[i]
         if anim in ('die', 'rot'):
             t = 1 if anim == 'rot' else i / (n - 1); a, b, slump = eased(t / .55), eased((t - .35) / .55), eased(t / .8); low = .25 * math.sin(math.pi * t); el = 2 + 22 * slump
         self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z') @ Matrix.Scale(CS, 4); self.body(a, b, walk, low, 0, chew, tail)
-        bob = 0 if walk is None else -.050 + .018 * math.cos(2 * PI2 * (walk - .10)); f, h = self.sink(.30), self.sink(-.52); tip = math.atan2(f - h, .82); mid = -(f + h) / 2 + bob; piv = Vector((-.11, 0, 1.8))
+        bob = spring(self, walk); f, h = self.sink(.30), self.sink(-.52); tip = math.atan2(f - h, .82); mid = -(f + h) / 2 + bob; piv = Vector((-.11, 0, 1.8))
         self.load.matrix_basis = Matrix.Translation(Vector((0, 0, mid)) + piv) @ Matrix.Rotation(tip + (0 if walk is None else R(1.2) * math.sin(2 * PI2 * walk)), 4, 'Y') @ Matrix.Translation(-piv)
         self.drape.scale = (1, 1 + .07 * max(a, b), 1)      # over the folded thighs the cloth lies wider
         kick = {2: -.07, 3: -.05, 4: -.02}.get(i, 0) if anim == 'attack' else 0; self.gun.location = (.36 + kick, 0, 2.56); self.gun.rotation_euler = (0, -R(el), 0); show = lambda g, on_: [setattr(o, 'hide_render', not on_) for o in g.children_recursive]

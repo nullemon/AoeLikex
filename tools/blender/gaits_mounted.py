@@ -1,12 +1,13 @@
 """A slow true walk for elephants, a gallop and a trot of 16 pictures for horses: like gaits.py, which does the same for men on foot.
 
     python3 tools/blender/gaits_mounted.py <outdir> <kind>:<dir>        draws the new pictures of one direction (0-7)
+                                                                        with ONLY=amble (or march, run): only that movement
     python3 tools/blender/gaits_mounted.py <outdir> prove:<kind>        way of the hooves and feet that stand, measured on the model
     python3 tools/blender/gaits_mounted.py <outdir> join:<kind>         puts them into the game: a sheet of its own, <kind>_gait.png, beside the finished ones
     python3 tools/blender/gaits_mounted.py <outdir> dye:<kind>          the same for a rider who is the Afghan one in another coat (DYES in mewar.py); join lodihorse first
 
 Elephants get `march` only: longer steps than their old walk, so that they put down their feet more slowly at the same speed. Horses get `march` (a trot, below PACE_AT), `run` (the gallop) and `amble`
-(a true walk in four beats, below SLOW_AT; `walk` is the name of the old pictures). Riders drawn before there was an `amble` have none and trot at every slow speed. `join` takes what is drawn.
+(a true walk in four beats, below SLOW_AT; `walk` is the name of the old pictures). Riders drawn before there was an `amble` have none and trot at every slow speed. `join` takes what is drawn. Chariots have all three too, with turning wheels: gaits_wheels.py.
 The last steps of a charge (`lift`, `rush`: js/charge.js) stay the 8 pictures they are; `rush` in `pace` says how many of those go to a tile.
 """
 import sys, os, re, math
@@ -29,6 +30,8 @@ STEP, REST_ = 1.34, .62         # the horse's walk: ground covered in one round,
 def beast(kind): return 'elephant' if mo.KIN.get(kind, kind) == 'elephant' or pe.KIN.get(kind) == 'elephant' else 'chariot' if mo.KIN.get(kind, kind) == 'chariot' else 'horse'
 WHICH = beast(KIND)
 def moves(): return ['march'] if WHICH == 'elephant' else ['march', 'run', 'amble']
+if WHICH == 'chariot': import gaits_wheels as gw
+def count(m): return gw.COUNT[m] if WHICH == 'chariot' else N      # pictures in a round
 
 
 def trot(t, neck=0):
@@ -68,6 +71,7 @@ def patched():
             if anim != 'march': return old(M, anim, i, n, d)
             who = M.who if M.who in me.SCORE else M.kind; keep = me.SCORE[who]; me.SCORE[who] = {**keep, 'walk': [k * 8 / N for k in range(N)]}; old(M, 'walk', i, n, d); me.SCORE[who] = keep
         me.pose = pose_
+    elif WHICH == 'chariot': gw.ready(globals())
     else:
         old_, was = mh.moment, mh.pose
         def moment(who, anim, i, n):
@@ -79,10 +83,11 @@ def patched():
 
 
 def add():
-    n = sum(c for _, c, _, _ in SETS[KIND]); item = next(it for a, _, it, _ in SETS[KIND] if a == 'walk'); SETS[KIND] = [*SETS[KIND], *((m, N, item, None) for m in moves())]; return list(range(n, n + N * len(moves())))
+    n = sum(c for _, c, _, _ in SETS[KIND]); item = next(it for a, _, it, _ in SETS[KIND] if a == 'walk'); SETS[KIND] = [*SETS[KIND], *((m, count(m), item, None) for m in moves())]; return list(range(n, n + sum(map(count, moves()))))
 
 
 def tiles(m, old=False):
+    if WHICH == 'chariot': return X.SIZE * gw.FIFTH * gw.FIFTHS[m]
     M = X.Mounted(KIND) if not hasattr(tiles, 'M') else tiles.M; tiles.M = M; s = M.beasts[0][0].scale * X.SIZE
     return s * ((elephant_old if old else WALK) if WHICH == 'elephant' else {'march': TROT, 'amble': STEP}.get(m, mh.STRIDE))
 
@@ -91,30 +96,31 @@ def prove():
     """the way every standing foot goes back from picture to picture, against the way of the body"""
     add(); patched(); scene(64, 64, 32, 32); J = tiles.M = X.Mounted(KIND)
     for m in moves():
-        P = []
+        P = []; N = count(m)
         for i in range(N):
             J.pose(m, i, N, 2); bpy.context.view_layer.update(); Q = []
-            for o in J.beasts[0][0].meshes:
+            for o in (o for b, _ in J.beasts for o in b.meshes):
                 if o.hide_render: continue
                 v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); w = np.array(o.matrix_world); Q.append(v.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3])
-            Q = np.concatenate(Q); P.append(Q[Q[:, 2] < (.030 if WHICH == 'horse' else .020)])
+            Q = np.concatenate(Q); P.append(Q[Q[:, 2] < (.020 if WHICH == 'elephant' else .030)])
         def feet(Q):
             out = []
             while len(Q): d = np.hypot(*(Q - Q[0])[:, :2].T) < .16; out.append((-Q[d][:, 1].mean(), Q[d][:, 0].mean(), len(Q[d]))); Q = Q[~d]
             return [f for f in out if f[2] > 4]
         way = tiles(m) / X.SIZE / N; back = [min((a[0] - b[0] for b in feet(P[(i + 1) % N]) if abs(a[1] - b[1]) < .07 and abs(a[0] - b[0] - way) < way), key=lambda v: abs(v - way), default=None) for i in range(N) for a in feet(P[i])]; back = [b for b in back if b]
         print('%s %s: %.2f tiles a round; body %.1f points a picture, feet %.1f in the middle; slip %.1f %% (%d steps measured)' % (KIND, m, tiles(m), way * 90.51 * X.SIZE, np.median(back) * 90.51 * X.SIZE, 100 * abs(np.median(back) - way) / way, len(back)), flush=True)
+        if WHICH == 'chariot': step, low = gw.rolled(J, m, lambda a, i: J.pose(a, i, N, 2)); print('%s %s: wheel rolls %.4f to %.4f a picture, body goes %.4f; slip %.2f %%; %.1f degrees a picture, spokes 36 apart; tyre %.3f to %.3f above the ground' % (KIND, m, min(step), max(step), way, 100 * max(abs(v - way) for v in step) / way, math.degrees(way / gw.RIM), min(low), max(low)), flush=True)
 
 
 def join():
-    new = add(); drawn = np.load(os.path.join(OUTDIR, KIND + '_0.npz')).files; new = [f for f in new if str(f) in drawn]; has = moves()[:len(new) // N]; pal = X.kept(KIND); cut = {}; ax, ay, w_, h_ = (round(v * X.SIZE) for v in (X.SAX, X.SAY, X.SW, X.SH)); un = HOME.keep_plum(X.unpink) if KIND in getattr(HOME, 'PLUM', ()) else X.unpink; calm = .5 if KIND in X.BAY else 0; pace = {m: round(N / tiles(m), 3) for m in has}
+    new = add(); drawn = np.load(os.path.join(OUTDIR, KIND + '_0.npz')).files; new = [f for f in new if str(f) in drawn]; has = [m for j, m in enumerate(moves()) if sum(map(count, moves()[:j + 1])) <= len(new)]; starts = [sum(map(count, has[:j])) for j in range(len(has))]; pal = X.kept(KIND); cut = {}; ax, ay, w_, h_ = (round(v * X.SIZE) for v in (X.SAX, X.SAY, X.SW, X.SH)); un = HOME.keep_plum(X.unpink) if KIND in getattr(HOME, 'PLUM', ()) else X.unpink; calm = .5 if KIND in X.BAY else 0; pace = {m: round(count(m) / tiles(m), 3) for m in has}
     for d in DIRS:
         z = np.load(os.path.join(OUTDIR, '%s_%d.npz' % (KIND, d)))
         for f in new:
             v = z[str(f)]; im = sprite(*X.settle(un(v[..., :3]), v[..., 3] > .5, v[..., 4], False, calm), pal); b = im.getchannel('A').getbbox(); cut[d, f] = (im.crop(b), ax - b[0], ay - b[1])
             if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', KIND, d, f, b)
     W = 2048; x = y = row = 0; pos = {}
-    for k in sorted(cut, key=lambda k: ((k[1] - new[0]) // N, -cut[k][0].height)):
+    for k in sorted(cut, key=lambda k: (sum(k[1] - new[0] >= v for v in starts), -cut[k][0].height)):
         w, h = cut[k][0].size
         if x + w > W: x, y, row = 0, y + row + 1, 0
         pos[k] = (x, y); x += w + 1; row = max(row, h)
@@ -123,8 +129,8 @@ def join():
         m = man['units'][KIND]; files = [f for f in (m.get('files') or [m['file']]) if f != name]; full = per = len(m['frames']) // 8
         if 'march' in m['anims']: per = m['anims']['march'][0]
         assert m['dirs'] == DIRS; old = [m['frames'][d * full:d * full + per] for d in range(8)]; files.append(name)
-        m['frames'] = [f for d in DIRS for f in [*old[d], *([*pos[d, k], *cut[d, k][0].size, *cut[d, k][1:], len(files) - 1] for k in new)]]; m['files'] = files; m['anims'].update({a: [per + j * N, N] for j, a in enumerate(has)})
-        m['pace'] = {**pace, **({'at': PACE_AT} if 'run' in pace else {}), **({'slow': SLOW_AT} if 'amble' in pace else {}), **({'rush': round(8 / tiles('run', True), 3)} if 'rush' in m['anims'] else {})}
+        m['frames'] = [f for d in DIRS for f in [*old[d], *([*pos[d, k], *cut[d, k][0].size, *cut[d, k][1:], len(files) - 1] for k in new)]]; m['files'] = files; m['anims'].update({a: [per + starts[j], count(a)] for j, a in enumerate(has)})
+        m['pace'] = {**pace, **({'at': PACE_AT} if 'run' in pace else {}), **({'once': 1} if WHICH == 'chariot' else {}), **({'slow': SLOW_AT} if 'amble' in pace else {}), **({'rush': round(8 / tiles('run', True), 3)} if 'rush' in m['anims'] else {})}
     gaits.manifest_(put); save_png(sheet, os.path.join(SPR, name)); print(KIND, sheet.size, os.path.getsize(os.path.join(SPR, name)) // 1024, 'KB', pace)
 
 
@@ -158,5 +164,5 @@ def quick():
 if JOB == 'prove': prove()
 elif JOB == 'dye': dye()
 elif JOB == 'join': join()
-else: new = add(); patched(); os.environ.get('QUICK') and quick(); os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.OUT = OUTDIR; X.render_dir(KIND, int(WHAT_.split(':')[1]))
+else: new = add(); new = [f for f, m in zip(new, [m for m in moves() for _ in range(count(m))]) if m in os.environ.get('ONLY', m).split(',')]; patched(); os.environ.get('QUICK') and quick(); os.environ['FR'] = os.environ.get('FR') or ','.join(map(str, new)); X.OUT = OUTDIR; X.render_dir(KIND, int(WHAT_.split(':')[1]))
 if os.path.exists(X.TMP): os.remove(X.TMP)
