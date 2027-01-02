@@ -12,7 +12,9 @@ def exr(s,out,z=True):
 def land(c,w,spp,out,quick=False):
     common.reset(); A=air(c); A.world(); G=lawn(c); t=time.time(); G.mesh(A,(0.,1.),-44*D,44*D,rmax=3800,near=70,nr=700 if not quick else 300,na=800 if not quick else 300); water(A); cliffs(c,A); plants(c,A,G,quick)
     if c>=4: T8.wall(A,gap=c==6)
-    lights(c); s=look(w,spp); print('built',round(time.time()-t),'s',flush=True); exr(s,out); print('LAND',c,round(time.time()-t),'s',field.peak(),'GB',flush=True)
+    lights(c); s=look(w,spp); print('built',round(time.time()-t),'s',flush=True)
+    if os.environ.get('PART'): r=s.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['PART'].split(',')); out=out[:-4]+'_part.exr'      # only a piece: patch8.py lays it into the whole
+    exr(s,out); print('LAND',c,round(time.time()-t),'s',field.peak(),'GB',flush=True)
 # ---- the people
 def folk(A):
     """the stuff of all figures: colour of each point, each man a little lighter or darker than his neighbour"""
@@ -31,7 +33,7 @@ class Field:
         for o in bpy.data.objects: o.pass_index=1; o.visible_camera=not floor
         if floor:      # the land takes their shadows
             a=np.linspace(-34*D,34*D,420); q=np.r_[np.linspace(22,80,260),np.geomspace(80.4,420,200)]; R,An=np.meshgrid(q,a,indexing='ij'); X,Y=-R*np.sin(An),-R*np.cos(An); g=common.link(bpy.data.objects.new('floor',field.mesh('floor',np.stack([X,Y,s.G.height(X,Y)],-1).reshape(-1,3),field.quads(460,420),[common.plain('floor',(.12,.10,.06),.95)]))); g.is_shadow_catcher=True; s.floor=g
-        lights(c); sc=look(w,spp,.05); sc.render.film_transparent=True; sc.cycles.max_bounces=3; sc.cycles.diffuse_bounces=1; sc.render.use_persistent_data=True; v=sc.view_layers[0]; v.use_pass_z=True; v.use_pass_object_index=True; sc.cycles.denoising_prefilter='FAST'; s.sc=sc; r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,0,.64
+        lights(c); sc=look(w,spp,.05); sc.render.film_transparent=True; sc.cycles.max_bounces=3; sc.cycles.diffuse_bounces=1; sc.render.use_persistent_data=True; v=sc.view_layers[0]; v.use_pass_z=True; v.use_pass_object_index=True; sc.cycles.denoising_prefilter='FAST'; sc.cycles.denoising_quality='BALANCED'; s.sc=sc; r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,0,.64
         if os.environ.get('PART'): r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['PART'].split(','))
     def shape(s,n,j):
         if (n,j) not in s.M:

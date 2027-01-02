@@ -125,7 +125,7 @@ def draw(c,a,b,w,spp,d,st=1):
     for k in range(a,b+1,st):
         o=os.path.join(d,'c%d_%03d.exr'%(c,k+100))
         if os.path.exists(o): continue
-        t0=time.time(); t=k/24.; br=math.sin(2*math.pi*t/3.4); stir(t,P0); root.matrix_world=Matrix.Translation((AT[0],AT[1],z))@Matrix.Rotation(math.radians(TURN+1.2*math.sin(t*.9+c)),4,'Z')@Matrix.Rotation(.006*math.sin(t*1.1+c),4,'Y')@Matrix.Diagonal((1+.002*br,1+.004*br,1+.0015*br,1)); D8.exr(sc,o+'.part.exr'); os.replace(o+'.part.exr',o); print('COMMANDER',c,k,round(time.time()-t0,1),'s',flush=True)
+        t0=time.time(); t=k/24.; br=math.sin(2*math.pi*t/3.4); stir(t,P0); root.matrix_world=Matrix.Translation((AT[0],AT[1],z))@Matrix.Rotation(math.radians(TURN+1.2*math.sin(t*.9+c)),4,'Z')@Matrix.Rotation(.006*math.sin(t*1.1+c),4,'Y')@Matrix.Diagonal((1+.002*br,1+.004*br,1+.0015*br,1)); S.fly(k) if os.environ.get('RISE') else None; D8.exr(sc,o+'.part.exr'); os.replace(o+'.part.exr',o); print('COMMANDER',c,k,round(time.time()-t0,1),'s',flush=True)
 if __name__=='__main__':
     if sys.argv[1]=='make': make(int(sys.argv[2]))
     else: draw(*[int(q) for q in sys.argv[2:7]],sys.argv[7],int(sys.argv[8]) if len(sys.argv)>8 else 1)

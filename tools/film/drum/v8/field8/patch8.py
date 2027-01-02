@@ -1,0 +1,4 @@
+"""Lays a newly drawn piece of a land into the whole.   python patch8.py <folder> <century> x0 x1 y0 y1 (from left, from below, 0 to 1)   : land<c>_part.exr -> land<c>.exr"""
+import sys,os,numpy as np,OpenEXR; from see8 import read
+d,c=sys.argv[1],sys.argv[2]; x0,x1,y0,y1=map(float,sys.argv[3:7]); A=read(f'{d}/land{c}.exr'); B=read(f'{d}/land{c}_part.exr'); h,w=A['z'].shape; s=(slice(int((1-y1)*h)+6,int((1-y0)*h)-6),slice(int(x0*w)+6,int(x1*w)-(6 if x1<1 else 0))); rgba,z=A['rgba'].copy(),A['z'].copy(); rgba[s]=B['rgba'][s]; z[s]=B['z'][s]
+os.rename(f'{d}/land{c}.exr',f'{d}/land{c}_before.exr'); h_={'compression':OpenEXR.ZIP_COMPRESSION,'type':OpenEXR.scanlineimage}; ch={'V.Combined.'+q:rgba[...,i].astype('f4').copy() for i,q in enumerate('RGBA')}; ch['V.Depth.Z']=z.astype('f4'); OpenEXR.File(h_,ch).write(f'{d}/land{c}.exr'); print('patched',c)

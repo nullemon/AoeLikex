@@ -6,7 +6,7 @@ from see8 import *; import lay8
 from set8 import D,EYE,PITCH,LENS,LIGHT,sun,bare,project,WALL
 import people8 as PP, things8 as T8, field; GAP=T8.GAP
 cv2.setNumThreads(2); W,H=1920,1080; sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((np.asarray(x,'f4')-a)/(b-a),0,1))
-EXPO={1:.38,2:.32,3:.02,4:.20,5:.34,6:.34}; SAT={1:1.16,2:1.18,3:1.18,4:1.20,5:1.18,6:1.22}; PUNCH={1:1.26,2:1.30,3:1.30,4:1.30,5:1.28,6:1.30}
+EXPO={1:.52,2:.44,3:.06,4:.20,5:.34,6:.34}; SAT={1:1.16,2:1.18,3:1.18,4:1.20,5:1.18,6:1.22}; PUNCH={1:1.26,2:1.30,3:1.30,4:1.30,5:1.28,6:1.30}
 AMB={1:(.34,.30,.33),2:(.30,.36,.44),3:(.36,.44,.56),4:(.34,.36,.42),5:(.42,.31,.24),6:(.30,.17,.14)}      # the light of the sky on smoke
 WARM={q:np.array(v,'f4') for q,v in {1:(1.02,1.,.98),2:(1.06,1.,.90),3:(1.08,1.,.87),4:(1.06,1.,.90),5:(1.02,1.,.97),6:(1.,1.,1.)}.items()}
 DUST=(.62,.47,.32); SMOKE=(.92,.90,.88)
@@ -39,7 +39,7 @@ class Puffs:
         if not s.L: return
         A=s.A; t=(k-A[:,0])/24.; q=(t>=0)&(t<A[:,9]); A=A[q]; t=t[q]
         if not len(A): return
-        dr=A[:,14]; e=(1-np.exp(-dr*t))/dr; u=t/A[:,9]; P=A[:,1:4]+A[:,4:7]*e[:,None]; P[:,0]+=wind[0]*t; P[:,1]+=wind[1]*t; P[:,2]+=A[:,15]*t; sz=A[:,7]+(A[:,8]-A[:,7])*(1-np.exp(-2.6*u))/(1-math.exp(-2.6)); P[:,2]=np.maximum(P[:,2],sz*.30); al=A[:,10]*np.minimum(t/.06,1)*(1-u)**1.25; X,Y,Z=project(P,W); px=sz*LENS/36*W/Z
+        dr=A[:,14]; e=(1-np.exp(-dr*t))/dr; u=t/A[:,9]; P=A[:,1:4]+A[:,4:7]*e[:,None]; P[:,0]+=wind[0]*t; P[:,1]+=wind[1]*t; P[:,2]+=A[:,15]*t; sz=A[:,7]+(A[:,8]-A[:,7])*(1-np.exp(-2.6*u))/(1-math.exp(-2.6)); P[:,2]=np.maximum(P[:,2],sz*.30); al=A[:,10]*np.minimum(.25+t/.22,1)*(1-u)**1.25; X,Y,Z=project(P,W); px=sz*LENS/36*W/Z
         for i in np.argsort(-Z):
             if Z[i]<6 or px[i]<2: continue
             stamp(img,sprite(int(A[i,16]*3)%3,(u[i]**.75*11+1.5*A[i,17])),X[i],Y[i],px[i]*1.25,(A[i,18]-.5)*2.2,al[i],A[i,11:14],c,zbuf,Z[i],max(.6,sz[i]*.45))
@@ -54,7 +54,7 @@ def build(c):
     for w in WH:
         if w.n=='ch1': trail(w,2,3.2,.7,3.6,1.7,.30)
         elif w.n[:3]=='bu2': trail(w,4,.5,1.2,4.5,2.2,.24)
-        elif w.n[:3] in ('ri3','re3'): trail(w,6,1.0,1.1,5.8,2.3,.38)
+        elif w.n[:3] in ('ri3','re3'): trail(w,6,1.0,1.1,5.8,2.2,.29)
         elif w.v and r.random()<.10: trail(w,24,0,.8,3.6,2.6,.10)
     def volley(src,to,t0,T,n,jit=6.,spread=5.):
         for i in range(n): p=src[int(r.integers(0,len(src)))]; q=np.array([to[0]+r.normal(0,spread),to[1]+r.normal(0,spread*.6),to[2]]); tt=T*r.uniform(.92,1.08); a=np.array([p[0],p[1],2.]); v=(q-a)/tt; v[2]+=4.905*tt; arrows.append((t0+r.normal(0,jit*.5),*a,*v,tt))
@@ -104,10 +104,10 @@ def glow(img,F,k,zbuf,c):
         if not 0<=q<3.: continue
         X,Y,Z=project(np.array([x,y,z]),W); R=s*LENS/36*W/Z
         if zbuf[int(np.clip(Y,0,H-1)),int(np.clip(X,0,W-1))]<Z-2: continue
-        for rr,e,col in (((.55,(16,8,2)[int(q)],(1.,.74,.36)),(3.0,(.50,.25,.08)[int(q)],(1.,.50,.18))) if s<1 else ((1.1,(26,15,4)[int(q)],(1.,.78,.42)),(4.0,(1.6,.9,.25)[int(q)],(1.,.50,.18)))):
+        for rr,e,col in (((.34,(4.2,2.2,.5)[int(q)],(1.,.62,.24)),(2.2,(.22,.12,.04)[int(q)],(1.,.50,.18))) if s<1 else ((1.1,(26,15,4)[int(q)],(1.,.78,.42)),(4.0,(1.6,.9,.25)[int(q)],(1.,.50,.18)))):
             n=int(R*rr*2.2)+2; x0,x1,y0,y1=max(0,int(X)-n),min(W,int(X)+n),max(0,int(Y)-n),min(H,int(Y)+n)
             if x1-x0<2 or y1-y0<2: continue
-            yy,xx=np.mgrid[y0:y1,x0:x1]; g=np.exp(-(((xx-X)/(R*rr))**2+((yy-Y)/(R*rr*.75))**2)); img[y0:y1,x0:x1]+=(g*e)[...,None].astype('f4')*np.array(col,'f4')
+            yy,xx=np.mgrid[y0:y1,x0:x1]; g=np.exp(-(((xx-X-(.35*R if s<1 else 0))/(R*rr*(1.7 if s<1 else 1)))**2+((yy-Y)/(R*rr*.75))**2)); img[y0:y1,x0:x1]+=(g*e)[...,None].astype('f4')*np.array(col,'f4')
 _L={}
 def sway(img,z,k):
     """the near grass moves in the wind"""

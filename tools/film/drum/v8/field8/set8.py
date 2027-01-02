@@ -70,3 +70,12 @@ def look(w,spp,noise_=.02):
 def project(P,w=1920):
     """from the field to the picture: column, row, depth"""
     P=np.asarray(P,float)-EYE; p=PITCH*D; f=-P[...,1]*math.cos(p)+P[...,2]*math.sin(p); u=P[...,2]*math.cos(p)+P[...,1]*math.sin(p); k=LENS/36*w; return w/2-P[...,0]/f*k,w*9/32-u/f*k,f
+
+FLY=80.      # the rise after the sixth century: the camera leaves the field at picture 72 and climbs
+def fly(k,cam=None):
+    """sets the camera of picture k of the rise (before 72 it stands still); also project() follows"""
+    global EYE,PITCH
+    t=max(0.,(k-72)/24.); q=t/2.; e=q**2.3; EYE=np.array([-6.*e,10.*e,12.15+FLY*e]); PITCH=-4.2-46.*q**1.9
+    o=cam or bpy.context.scene.camera
+    if o is not None:
+        p=PITCH*D; o.location=tuple(EYE); d=Vector((0,-math.cos(p),math.sin(p))); o.rotation_euler=d.to_track_quat('-Z','Y').to_euler()

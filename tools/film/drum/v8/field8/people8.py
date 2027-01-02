@@ -34,11 +34,11 @@ def crowd(c):
         n=0
         for f0 in np.arange(31,128,2.9):
             for q in range(5):
-                x=16+7.4*q+.05*abs(f0-52)+r.normal(0,1.5); f=f0+r.normal(0,.9)
+                x=20+7.4*q+.05*abs(f0-52)+r.normal(0,1.5); f=f0+r.normal(0,.9)
                 if x>34+f*.25 or r.random()<.10: continue
                 W.append(Who(('ri3a','ri3b','ri3c','ri3d')[int(r.integers(0,4))],x,-f,-83+r.normal(0,3)+4*(f>70),8*r.uniform(.93,1.05),int(r.integers(0,12)),r.uniform(.98,1.05),tint=(lambda g:(1.5*g,1.28*g,1.05*g))(r.uniform(.9,1.3)))); n+=1
         for f0 in np.arange(36,140,3.1):
-            for q in range(4): W.append(Who(('re3a','re3b','re3c')[int(r.integers(0,3))],-25-8.*q-.06*abs(f0-62)+r.normal(0,1.6),-(f0+r.normal(0,1.)),94+r.normal(0,3),7*r.uniform(.93,1.05),int(r.integers(0,12)),r.uniform(.98,1.05)))
+            for q in range(4): W.append(Who(('re3a','re3b','re3c')[int(r.integers(0,3))],-29-8.*q-.06*abs(f0-62)+r.normal(0,1.6),-(f0+r.normal(0,1.)),94+r.normal(0,3),7*r.uniform(.93,1.05),int(r.integers(0,12)),r.uniform(.98,1.05)))
         for x,f,wd,dp in ((48,92,14,8),(52,118,16,9)): block(W,r,['sp4a','sp4b','sp4c'],x,f,-80,wd,dp,1.28)
     if c==4:
         for x,f,wd,dp,nm in ((15,35,11,3,'a'),(17,47,14,4,'a'),(9,71,16,4,'a'),(13,116,20,5,'a')): block(W,r,['ar4a','ar4b'],x,f,-38,wd,dp,0,gap=(1.3,1.8),period=60,sync=lambda i,j: 20+(j*5+i*3)%7)

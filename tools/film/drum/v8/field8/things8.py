@@ -1,6 +1,7 @@
 """The great things of the field: the wall with its towers, the stone throwers, the ram, the guns. All forms are ours."""
 from set8 import *
 import field
+def flat(me): me.shade_flat(); return me      # stones have edges
 def tint(r,n): base=np.array([(.50,.35,.21),(.44,.30,.18),(.56,.42,.27),(.40,.27,.17),(.52,.38,.25)]); return base[r.integers(0,len(base),n)]*r.uniform(.80,1.18,(n,1))
 def stonemat(A):
     N=NT(bpy.data.materials.new('greatwall')); P=N.add('ShaderNodeTexCoord').outputs[3]; c=N.attr('c').outputs[0]; n=N.noise(P,.8,7,.68); n2=N.noise(P,6.,6,.7); run=N.noise(N.scale(P,(.9,.9,.12)),.7,6,.66); c=N.mix(1,c,N.mix(N.rng(n,.3,.7),(.72,.70,.68),(1.14,1.12,1.06)),'MULTIPLY'); c=N.mix(N.rng(run,.50,.70,0,.60),c,(.085,.062,.045)); c=N.mix(N.rng(n2,.52,.74,0,.5),c,(.13,.09,.06)); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':c,'Roughness':.9,'Specular IOR Level':.25,'Normal':N.bump(N.math('ADD',n,N.math('MULTIPLY',n2,.35)),.22,1.)})); A.veil([N.m]); return N.m
@@ -33,10 +34,10 @@ def crown(a,d,n,L,h,r,skip=None):
 def tower(x,y,rad,h,r):
     out=[]; z=-1.
     while z<h:
-        ch=COURSE*r.uniform(.92,1.08); R=rad*(1.13-.13*min(1,max(0,z)/h)**.7)+(.28 if h-2.4<z<h-1.2 else 0); m=int(2*np.pi*R/1.35); o=r.uniform(0,1)
+        ch=.62*r.uniform(.90,1.10); R=rad*(1.13-.13*min(1,max(0,z)/h)**.7)+(.28 if h-2.4<z<h-1.2 else 0); m=int(2*np.pi*R/1.15); o=r.uniform(0,1)
         for i in range(m):
-            g=(i+o)*2*np.pi/m; e=np.array([math.cos(g),math.sin(g)]); q=np.array([-e[1],e[0]]); out.append((*box(np.array([x+e[0]*(R-.35),y+e[1]*(R-.35),z+ch/2]),np.r_[q*(np.pi*R/m-.004),0],np.r_[e*(.36+r.normal(0,.008)),0],np.array([0,0,ch/2-.010])),tint(r,1)[0]))
-        g=np.linspace(0,2*np.pi,49)[:-1]; k=R-.045; V=np.r_[np.c_[x+k*np.cos(g),y+k*np.sin(g),np.full(48,z)],np.c_[x+k*np.cos(g),y+k*np.sin(g),np.full(48,z+ch)]]; out.append((V,np.array([(i,(i+1)%48,48+(i+1)%48,48+i) for i in range(48)]),np.array([.30,.21,.13])))      # the mortar behind the stones
+            g=(i+o)*2*np.pi/m; e=np.array([math.cos(g),math.sin(g)]); q=np.array([-e[1],e[0]]); out.append((*box(np.array([x+e[0]*(R-.35),y+e[1]*(R-.35),z+ch/2]),np.r_[q*(np.pi*R/m-.004),0],np.r_[e*(.36+r.normal(0,.004)),0],np.array([0,0,ch/2-.010])),tint(r,1)[0]))
+        g=np.linspace(0,2*np.pi,49)[:-1]; k=R-.010; V=np.r_[np.c_[x+k*np.cos(g),y+k*np.sin(g),np.full(48,z)],np.c_[x+k*np.cos(g),y+k*np.sin(g),np.full(48,z+ch)]]; out.append((V,np.array([(i,(i+1)%48,48+(i+1)%48,48+i) for i in range(48)]),np.array([.30,.21,.13])))      # the mortar behind the stones
         z+=ch
     m=int(2*np.pi*rad/2.0)
     for i in range(m): g=i*2*np.pi/m; e=np.array([math.cos(g),math.sin(g)]); q=np.array([-e[1],e[0]]); out.append((*box(np.array([x+e[0]*(rad-.1),y+e[1]*(rad-.1),h+.8]),np.r_[q*.5,0],np.r_[e*.3,0],np.array([0,0,.9])),tint(r,1)[0]))
@@ -52,7 +53,7 @@ def wall(A,gap=False,mat=None):
         o2=[]
     for i,(x,y) in enumerate(P): S+=tower(x,y,(5.0,4.2,4.4,4.8,4.4,4.6)[i],(17,15,15,16.5,15,16)[i],r)
     q=np.linspace(0,1,40)[:,None]; back=np.array(WALL[0])*(1-q)+np.array([-62.,-322.])*q; o,_,d,n,L=stones(back[0],back[-1],-1.,HI,r); S+=o; S+=crown(back[0],d,n,L,HI,r)
-    V,F,C=joinup(S); return common.link(bpy.data.objects.new('greatwall',field.mesh('greatwall',V,F,[m],False,c=C)))
+    V,F,C=joinup(S); return common.link(bpy.data.objects.new('greatwall',flat(field.mesh('greatwall',V,F,[m],False,c=C))))
 # ---- engines
 def plainmat(A,name,c,rough_=.75,metal=0.,bump=.1,scale=9.):
     N=NT(bpy.data.materials.new(name)); P=N.add('ShaderNodeTexCoord').outputs[3]; n=N.noise(P,scale,6,.68); N.out(N.add('ShaderNodeBsdfPrincipled',{'Base Color':N.mix(N.rng(n,.3,.7),tuple(.62*q for q in c),tuple(1.25*q for q in c)),'Roughness':rough_,'Metallic':metal,'Normal':N.bump(n,bump,.6)})); A.veil([N.m]); return N.m
@@ -133,7 +134,7 @@ def ram(M,x,y,z,turn):
 class Fall:
     """the stones of the breach, led by fall8.py"""
     def __init__(s,A):
-        z=np.load(os.path.join(field.TMP,'fall8.npz')); s.M=z['M']; m=stonemat(A); F=box(np.zeros(3),*np.eye(3))[1]; s.o=[common.link(bpy.data.objects.new('stone',field.mesh('stone',v,F,[m],False,c=np.tile(c,(8,1))))) for v,c in zip(z['V'],z['C'])]
+        z=np.load(os.path.join(field.TMP,'fall8.npz')); s.M=z['M']; m=stonemat(A); F=box(np.zeros(3),*np.eye(3))[1]; s.o=[common.link(bpy.data.objects.new('stone',flat(field.mesh('stone',v,F,[m],False,c=np.tile(c,(8,1)))))) for v,c in zip(z['V'],z['C'])]
     def to(s,k):
         k=min(max(k,0),len(s.M)-1)
         for o,m in zip(s.o,s.M[k]): o.matrix_world=Matrix(m.tolist())
