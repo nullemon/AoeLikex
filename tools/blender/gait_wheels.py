@@ -24,7 +24,8 @@ def game(m, I, d, f):
 
 def match():
     import pixel_art as X
-    HOME = importlib.import_module(os.environ.get("HOME_", "pixel_art")); m, I = sheets(KIND); pal = X.kept(KIND); un = HOME.keep_plum(X.unpink) if KIND in getattr(HOME, 'PLUM', ()) else X.unpink; ax, ay = round(X.SAX * X.SIZE), round(X.SAY * X.SIZE); rows = []
+    HOME = importlib.import_module(os.environ.get("HOME_", "pixel_art")); X.SIZE, room = {'supplycart': (.78, (330, 280, 158, 176)), 'jinjicart': (.76, (330, 290, 160, 198))}.get(KIND, (X.SIZE, None)); X.SW, X.SH, X.SAX, X.SAY = X.fit(*room) if room else (X.SW, X.SH, X.SAX, X.SAY)      # these two set their room only when they draw
+    m, I = sheets(KIND); pal = X.kept(KIND); un = HOME.keep_plum(X.unpink) if KIND in getattr(HOME, 'PLUM', ()) else X.unpink; ax, ay = round(X.SAX * X.SIZE), round(X.SAY * X.SIZE); rows = []
     for p in sorted(glob.glob(os.path.join(OUTDIR, KIND + '_[0-7].npz'))):
         d = int(p[-5]); z = np.load(p)
         for f in sorted(map(int, z.files)):
@@ -49,7 +50,7 @@ def show(ROWS={'march': ('trot', 4), 'run': ('gallop', 6)}, SECONDS=3.2, FPS=50,
         for gx, gy, tone, r in zip(rng.random(70) * P * 90.51, rng.random(70) * h, rng.random(70), rng.integers(1, 4, 70)):      # tufts and pebbles
             x, y = (gx - tiles_ * sx) % (P * 90.51) - 20, (gy - tiles_ * sy) % h; D.rectangle((x, y, x + 2 * r, y + r), fill=(92, 110, 56) if tone < .6 else (150, 148, 112))
         s, n = A[anim]; g, ax, ay = game(m, I, d, s + int(at * n + 1e-6) % n); g = coat(g); im.paste(g, (x0 - ax, y0 - ay), g); return im.resize((w * up, h * up), 0)
-    global LOOP; W, H = 330, 190; names = ('OLD', 'NEW'); LOOP = 6.
+    global LOOP; W, H = 330, 214; names = ('OLD (one walk for every speed)', 'NEW'); LOOP = 6.
     def board(make, up, head, rows):
         S = Image.new('RGB', (2 * W * up + 6, len(rows) * (H * up + 6) + head), (24, 26, 20)); D = ImageDraw.Draw(S)
         for c in (0, 1): D.text((c * (W * up + 6) + 8, 6), names[c], fill=(240, 232, 200), font=font(head - 14))
@@ -57,14 +58,14 @@ def show(ROWS={'march': ('trot', 4), 'run': ('gallop', 6)}, SECONDS=3.2, FPS=50,
             for c in (0, 1): S.paste(make(row, c), (c * (W * up + 6), head + r * (H * up + 6))); D.text((c * (W * up + 6) + 8, head + r * (H * up + 6) + 4), row[1], fill=(240, 240, 220), font=font(head - 18))
         return S
     still = lambda row, c: cell(('walk', row[0])[c], row[2], .0 + row[3], 0, W, H, *row[4], 3)
-    board(still, 3, 44, [(g, '%s, %s' % (ROWS[g][0], where), d, at, xy) for d, where, xy in ((7, 'to the right', (160, 160)), (0, 'towards us', (150, 120))) for g, at in (('march', 0.), ('run', .26))]).save(os.path.join(OUTDIR, KIND + '.png'))
-    film = []; n = round(SECONDS * FPS)
+    board(still, 3, 44, [(g, '%s, %s' % (ROWS[g][0], where), d, at, xy) for d, where, xy in ((7, 'to the right', (160, 184)), (0, 'towards us', (150, 146))) for g, at in (('march', 0.), ('run', .26))]).save(os.path.join(OUTDIR, KIND + '.png'))
+    W, H = 272, 164; film = []; n = round(SECONDS * FPS)
     for i in range(n):
         u = i / n
         def make(row, c):
-            g, _, d, rounds = row; way = rounds * A[g][1] / m['pace'][g]; global LOOP; LOOP = way; return cell(('walk', g)[c], d, u * (rounds if c else round(way / per)), u * way, W, H, 150, 160, UP)
+            g, _, d, rounds = row; way = rounds * A[g][1] / m['pace'][g]; global LOOP; LOOP = way; return cell(('walk', g)[c], d, u * (rounds if c else round(way / per)), u * way, W, H, 130, 138, UP)
         film.append(board(make, UP, 34, [(g, '%s, %.1f tiles a second' % (t, k * A[g][1] / m['pace'][g] / SECONDS), 7, k) for g, (t, k) in ROWS.items()]))
-    pal = film[7].quantize(96, dither=0); film = [f.quantize(palette=pal, dither=0) for f in film]; p = os.path.join(OUTDIR, KIND + '.gif'); film[0].save(p, save_all=True, append_images=film[1:], duration=1000 // FPS, loop=0, optimize=False); print(p, film[0].size, n, 'pictures', os.path.getsize(p) // 1024, 'KB')
+    pal = film[7].quantize(64, dither=0); film = [f.quantize(palette=pal, dither=0) for f in film]; p = os.path.join(OUTDIR, KIND + '.gif'); film[0].save(p, save_all=True, append_images=film[1:], duration=1000 // FPS, loop=0, optimize=False); import subprocess; q = p + '.small.gif'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-filter_complex', 'split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', q], check=True); os.replace(q, p); print(p, film[0].size, n, 'pictures', os.path.getsize(p) // 1024, 'KB')
 
 
 {'match': match, 'show': show}[JOB]()
