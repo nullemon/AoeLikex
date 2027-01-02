@@ -2,7 +2,14 @@
 
 Branch `claude/loi-check-balance`, begun from `claude/festive-fermat-utoqjp`.
 
-*Still being written: matches and battles are running (lines with @@ are filled in last).*
+## In short
+
+- **Balance:** Easy is easy, Hard is hard. Medium was too tough in long matches, for able players too. It is now a little softer; the same 19 matches show it: none worse, 9 better.
+- **Campaign:** every battle can be won, none wins itself. Some last too long, Vellore above all. Battles hardly get harder inside a campaign.
+- **Speed:** the three costliest places are mended. Late in a match our own code needs a third less time for a picture. Nothing looks different.
+- **Loading:** 11 MB less before a match: 39 instead of 47 seconds on a slow line (10 Mbit/s).
+- **Memory:** it does not grow without end. About 2.3 GB at most, late on the largest land. The unexplained part is mostly explained.
+- **Nothing found that stops the release.** Not checked: a real graphics card, phones, other browsers.
 
 ## 1. Open matches: Easy, Medium, Hard
 
@@ -32,7 +39,7 @@ The same matches before and after:
 | Player | Seed 21 | 22 | 23 | 24 | 25 | 26 |
 |---|---|---|---|---|---|---|
 | Newcomer, before | won 56 | **lost 57** | won 68 | won 50 | won 53 | won 51 |
-| Newcomer, after | not played | **won 88** | **won 50** | won 50 | won 51 | won 50 |
+| Newcomer, after | **won 50** | **won 88** | **won 50** | won 50 | won 51 | won 50 |
 | Ordinary, before | won 50 | **open 90** | won 63 | won 66 | open 90 | |
 | Ordinary, after | won 50 | **won 66** | won 63 | won 66 | open 90 | |
 | Able, before | won 29 | won 73 | won 34 | won 52 | **lost 65** | |
@@ -40,7 +47,7 @@ The same matches before and after:
 | Never marches, before | open 90 | | lost 66 | **lost 66** | | |
 | Never marches, after | open 90 | | lost 68 | **open 90** | | |
 
-In 18 pairs none became worse; 8 became better, 6 of them clearly (bold). Short matches are equal to the minute. Easy, Hard and the campaign do not use these numbers.
+In 19 pairs none became worse; 9 became better, 7 of them clearly (bold). Short matches are equal to the minute. Easy, Hard and the campaign do not use these numbers.
 
 **Is Medium too hard for a slow player?** No, not for one who marches. Whoever only builds and never marches still loses about half the time, after more than an hour. That is meant so.
 
@@ -50,7 +57,35 @@ In 18 pairs none became worse; 8 became better, 6 of them clearly (bold). Short 
 
 ## 2. The campaign battles
 
-@@BATTLES@@
+A table of all 69 battles on Medium was made on 1 January (`docs/balance-2027.md`). It was not played again. New here: 28 battles on Hard with a practised player, and 14 battles with a slow hand on Easy and on Medium. One seed each.
+
+| | Battles | Won | Lost | Undecided |
+|---|---|---|---|---|
+| Medium, practised (table of 1 January) | 69 | 56 by minute 60, the other 13 by minute 87 | 0 | 0 |
+| Medium, nobody gives an order (the same table) | 69 | 0 | 22 | 47 at minute 60 |
+| Hard, practised | 28 | 24, after 43 to 86 minutes | 0 | 4 at minute 90 |
+| Medium, slow hand | 14 | 14, after 43 to 89 | 0 | 0 |
+| Easy, slow hand | 14 | 14, after 45 to 89 | 0 | 0 |
+
+- **Every battle can be won**, on Medium. On Hard 41 battles were not played.
+- **No battle is won by itself.** 22 are lost by itself within an hour. That is right.
+- **The four undecided ones on Hard** are Chittor, the last hunt, Pratapgad and Vellore. They are being played on, to see whether they end.
+
+### Does it get harder inside a campaign?
+
+**Hardly.** On Medium the rounds of all campaigns take 40 to 60 minutes, the first as well as the last. The reason is the war after the historic battle: it measures itself against the player's own army. So a campaign gets new tasks, but not harder ones. The levels Easy, Medium and Hard do make a difference: several battles took 10 to 40 minutes longer on Hard.
+
+This is a question of taste, not a fault. Nothing was changed.
+
+### The ones that stand out
+
+- **Too long:** Vellore (89 minutes, on Easy too), Purandar 1665 (78 on Easy, 82 on Medium), Chakan (82 on Medium), the last hunt (81 on Medium), Diwani (86 on Hard, only 46 on Medium). The time goes before one main house with its towers, above all where the enemy has only three, strong camps. The owner's rule asks for at least 50 to 60 minutes; these go far beyond.
+- **Gagron:** every practice player lost the first battle, on every level. That is no fault: the Sultan must be taken alive, and for that the soldiers must be led away and the Maharana sent alone. The practice player does not know this. The game gives the hint after a setback.
+- **Pune:** the same for practised and slow hand on Medium; on Easy and Hard it was won.
+- **The last hunt:** the practised player lost 3 to 4 halls. Whoever gives no order loses after 28 minutes, earlier than anywhere else. For a last battle that is fitting.
+- **Too easy:** none was found.
+
+No clear fault was found, so no battle was changed.
 
 ## 3. Speed
 
@@ -129,4 +164,31 @@ All processes of the browser together, match from minute 50 to 90 on the largest
 
 **What is largest at minute 90:** pieces of ground 287 MB (at most 400 coarse ones are kept), sheets of soldiers in the store, sound 75 MB, figures in the colours of the realms 124 MB.
 
-@@REST@@
+## What was checked after the changes
+
+- Well: `memory` (11 of 11), `clicks`, `names`, `tallgrass`, `herds`, `wits`, `saves`, `older` (old saved games open), `boats`, `healing`, `stuck`, `inside`, `single`, `levels`; `tools/stamp.py --check`.
+- `freedom` was stopped by me after 66 of 69 battles, all well until then, because it took a whole processor.
+- All other tests are left to the other threads.
+- `memory` can report a fault when the computer is very busy. Alone it is well.
+
+## Improvements, the most useful first
+
+1. **Shorten the longest rounds** (Vellore, Purandar 1665, Chakan): one tower fewer at the last main house, or let the enemy run short of men earlier there.
+2. **Let an able player finish sooner on Medium.** He still needs 60 to 73 minutes on the largest land, on Hard only 34. Medium keeps more men at home (`guard`), Hard sends them out.
+3. **Let campaigns rise a little:** for example the war of the last battle 10 to 15 % stronger than that of the first.
+4. **A setting for weak computers** that paints less (smaller picture, fewer plants), because there the painting costs most.
+5. **Load the houses of later ages later:** about 5 MB less before a match.
+6. **Keep fewer pieces of ground ready** on computers with little memory: up to about 200 MB less, but then the view may wait a moment when it jumps.
+
+## What was not checked
+
+- No real graphics card, no phone, no tablet, no Firefox, no Safari. Only Chromium, with the processor doing the painting.
+- No people played. All players are programs; they know no story tasks and make mistakes no person makes.
+- Few seeds: 4 to 6 for a level, one for a battle. A single result can be chance.
+- The slow line was simulated. A real line with long delays may be slower.
+- Matches with several rivals, and the campaign on Hard with a slow hand, were not played.
+- Memory was measured for 40 minutes from a saved match at minute 50, not for 90 minutes in one piece.
+
+## Tools for next time
+
+`tools/tests/loading.cjs` (loading), `tools/tests/speed.cjs` (speed), `tools/tests/tenbattles.cjs` (ten battles in one window). How to call them is written at the top of each.
