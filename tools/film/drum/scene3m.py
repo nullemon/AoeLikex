@@ -96,4 +96,38 @@ class March(field.Host):
 _old=C3._host
 def _march(air,t): field.Host=March; _old(air,t); March.last.go(round(t*24),t)
 C3.Seen=March; C3._host=_march      # scene3c.host calls these: first the host, then the grass between the ranks (it keeps clear of the places at picture 335, so it stands still)
+LOW,HIGH,SIG=float(os.environ.get('LOW',.85)),float(os.environ.get('HIGH',3.2)),float(os.environ.get('SIG',.045))
+WARM,GLOW,DISC=(float(q) for q in os.environ.get('SUN','.85,.9,4.5').split(','))
+class Morning(field.Air):
+    """Mist and sun after the owner's word ("the fog looks a bit unrealistic?", "the sun too?"). No sheets any more: for every line of sight the mist is added up at several places between the eye and what it meets, so nothing has an edge.
+    Two layers on the plain: a low one (knee to waist, LOW metres, in patches with openings) and the old thin high one (HIGH). Far off one looks through more of both, so it closes towards the fort by itself."""
+    def through(s,N,shader,thin=1.,layer=True):
+        m=N.math; V=lambda op,a,b: N.add('ShaderNodeVectorMath',{0:a,1:b},operation=op).outputs[0]
+        P=N.add('ShaderNodeNewGeometry').outputs[0]; dist=N.add('ShaderNodeCameraData').outputs[2]; tau=m('DIVIDE',m('MAXIMUM',m('SUBTRACT',dist,s.start),0),s.far)
+        if layer:
+            C=N.add('ShaderNodeVectorTransform',{0:(0,0,0)},vector_type='POINT',convert_from='CAMERA',convert_to='WORLD').outputs[0]; zc=N.add('ShaderNodeSeparateXYZ',{0:C}).outputs[2]; zp=m('MAXIMUM',N.add('ShaderNodeSeparateXYZ',{0:P}).outputs[2],s.foot-1.); dz=m('SUBTRACT',zc,zp); up=m('SUBTRACT',m('MULTIPLY',m('GREATER_THAN',dz,0),2),1); dz=m('MULTIPLY',up,m('MAXIMUM',m('ABSOLUTE',dz),.06)); zp=m('SUBTRACT',zc,dz); way=V('SUBTRACT',P,C)
+            def part(H,sig,K,cloud):
+                ex=lambda z: m('EXPONENT',m('DIVIDE',m('SUBTRACT',s.foot,z),H)); e1,e0=ex(zp),ex(zc); mass=m('MULTIPLY',m('ABSOLUTE',m('DIVIDE',m('MULTIPLY',m('SUBTRACT',e1,e0),H),dz)),m('MULTIPLY',dist,sig)); total=None
+                for j in range(K):      # K places, each stands for the same share of the mist on this line
+                    q=(j+.5)/K; e=m('ADD',m('MULTIPLY',e1,q),m('MULTIPLY',e0,1-q)); z=m('SUBTRACT',s.foot,m('MULTIPLY',m('LOGARITHM',m('MAXIMUM',e,1e-9),math.e),H)); f=m('MINIMUM',m('MAXIMUM',m('DIVIDE',m('SUBTRACT',zc,z),dz),0),1); n=cloud(V('ADD',C,N.add('ShaderNodeVectorMath',{0:way,'Scale':f},operation='SCALE').outputs[0])); total=n if total is None else m('ADD',total,n)
+                return m('MULTIPLY',mass,m('DIVIDE',total,K))
+            at=lambda Q,k,o: V('ADD',N.scale(Q,k),o); t=s.t
+            def low(Q): a=N.rng(N.noise(at(Q,(.019,.023,0),(.009*t+3.1,.003*t,0)),1.,2,.5),.38,.64,.06,1.5,True); b=N.rng(N.noise(at(Q,(.10,.13,.35),(.034*t,.010*t,-.012*t)),1.,4,.55,.5),.30,.70,.30,1.5,True); return m('MULTIPLY',a,b)
+            def high(Q): return N.rng(N.noise(at(Q,(.011,.017,.05),(.012*t,.005*t,0)),1.,3,.5),.30,.70,.45,1.55,True)
+            tau=m('ADD',tau,m('ADD',part(LOW,SIG,6,low),part(HIGH,s.mist,3,high)))
+        f=m('SUBTRACT',1,m('EXPONENT',m('MULTIPLY',tau,-thin))); I=V('MULTIPLY',N.add('ShaderNodeNewGeometry').outputs[4],(-1,-1,0)); d=V('ADD',N.add('ShaderNodeVectorMath',{0:I},operation='NORMALIZE').outputs[0],(0,0,.03)); c=s.near(N,N.mix(1,s.colour(N,d),s.mistcol,'MULTIPLY'),N.scale(N.add('ShaderNodeNewGeometry').outputs[4],(-1,-1,-1))); f=m('MULTIPLY',f,N.add('ShaderNodeLightPath').outputs[0])
+        return N.add('ShaderNodeMixShader',{0:f,1:shader,2:N.add('ShaderNodeEmission',{0:c,1:s.sky})})
+    def near(s,N,c,d):
+        """the warm glow close about the sun, on sky, hills and mist alike; d: the true line of sight"""
+        dt=N.math('MAXIMUM',N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='DOT_PRODUCT').outputs[1],0)
+        c=N.mix(N.math('MULTIPLY',N.math('POWER',dt,34),WARM),c,N.mix(1,c,(1.08,.76,.40),'MULTIPLY'))      # the light about the sun is gold, not white
+        for n,k,q in ((160,.16*GLOW,(1.,.50,.16)),(1500,.30*GLOW,(1.,.52,.16)),(9000,.40*GLOW,(1.,.56,.18))): c=N.mix(1,c,N.mix(1,q,N.math('MULTIPLY',N.math('POWER',dt,n),k*s.glow),'MULTIPLY'),'ADD')
+        return c
+    def world(s):
+        """the sun itself: a golden disc, darker and redder at its rim and below, that comes out of the haze over the hills; no white coin, no cut"""
+        disc,s.disc=s.disc,0; w=super().world(); s.disc=disc; N=field.NT.__new__(field.NT); N.m=w; N.t=w.node_tree; N.n=w.node_tree.nodes; bg=next(n for n in N.n if n.type=='BACKGROUND'); c=bg.inputs[0].links[0].from_socket
+        d=N.add('ShaderNodeTexCoord').outputs[0]; c=s.near(N,c,d); off=N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='CROSS_PRODUCT').outputs[0]},operation='LENGTH').outputs[1]; r=math.radians(.58); front=N.math('GREATER_THAN',N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='DOT_PRODUCT').outputs[1],.9)
+        az=math.radians(S.AZ); edge=max(math.atan2(float(S.ridge(q,h,k,np.array(q*math.tan(az))))-2,q/math.cos(az)) for q,h,k in S.HILLS); e=N.add('ShaderNodeSeparateXYZ',{0:d}).outputs[2]; u=N.rng(e,math.sin(edge-.0006),math.sin(edge+math.radians(.62)),0,1,True)
+        k=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(off,r*1.10,r*.72,0,1,True),front),N.math('MULTIPLY',N.rng(u,0,.30,.0,1,True),N.add('ShaderNodeLightPath').outputs[0])); col=N.mix(u,tuple(DISC*q for q in (1.9,.70,.11)),tuple(DISC*q for q in (2.7,1.38,.24))); N.set(bg,0,N.mix(k,c,col)); return w
+if not os.environ.get('OLDMIST'): field.Air=Morning; field.wisps=lambda *a,**k: None
 if __name__=='__main__': field.film(S.draw)
