@@ -1,5 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
-import { given, shown as keyFor, keyed, onKeys } from './keys.js';
+import { given, shown as keyFor, keyed, tapped, onKeys } from './keys.js';
 import { slow, read } from './access.js';
 import { kindOf, royalTent } from './sprites.js';
 import { firstLine } from './missions/first_line.js';
@@ -163,7 +163,7 @@ export class UI {
   }
 
   untoast(end) { for (const c of [...this.el.toasts.children]) if (c.textContent.endsWith(end)) c.remove(); }
-  toast(text, kind = '', stay = 3200, at = null, told = false) { text = keyed(text); // told: it stands in the News already, or shall not
+  toast(text, kind = '', stay = 3200, at = null, told = false) { text = tapped(keyed(text)); // told: it stands in the News already, or shall not
     stay = slow(stay);
     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
@@ -359,7 +359,7 @@ export class UI {
     if (g.mission) { // the words change every second, the buttons must stay as they are, or nobody could press them
       const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><i class="fold" role="button" tabindex="0"></i><div class="does"></div>'; box.sig = null; }
       if (box.classList.contains('brief') !== !!this.brief || !box.querySelector('.fold').title) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show the goals' : 'Hide the goals'; f.setAttribute('aria-label', f.title); }
-      this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
+      this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + tapped(this.taskLines(g)), {});
       this.setHtml(box.lastChild, this.places(g, (g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" ${a.off ? 'disabled style="visibility: hidden"' : `data-do="${a.key}"`}>${esc(a.label)}</button>`).join(''), {});
       const asks = box.firstChild, key = g.mission.title + this.brief + innerWidth; if (this.stood?.key !== key || !box.lastChild.firstChild) { this.stood = { key, tall: 0 }; asks.style.minHeight = ''; } // while there is a button it never jumps up under the pointer when a line above it goes
       const end = asks.lastElementChild; if (box.lastChild.firstChild && end) { const tall = end.offsetTop + end.offsetHeight - asks.offsetTop, now = performance.now(); if (tall >= this.stood.tall || (now - this.stood.t > 6000 && !box.lastChild.matches(':hover'))) { this.stood.tall = tall; this.stood.t = now; asks.style.minHeight = tall + 'px'; } } // and closes the gap six seconds later, but never while the pointer is on a button
