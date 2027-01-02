@@ -15,7 +15,7 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 | prince | walk, trot, gallop | walk 1.0 %, trot 1.4 %, gallop 1.7 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | caravan | walk, light trot | walk 1.2 %, trot 2.6 % | 0.1 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | supplycart | walk | 0.9 % (only 6 footfalls counted: a round has three strides, the film counts two a round) | 0.0 % / 0.00 % | 0, 0, 0, 0 | in the game |
-| jinjicart | walk, light trot | not yet | 0.1 % / 0.00 % | not yet | being drawn here |
+| jinjicart | walk, light trot of the four men | walk 2.4 %, trot 1.3 % | 0.0 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | stonethrower, packload | walk; packload also a light trot | not yet | stonethrower 0.0 % / 0.00 %; packload 0.2 % | not yet | handed to Thread 2 |
 | hunter, trader | walk, and run (hunter) or trot (trader) | not yet | 0.0 % / none | not yet | new models passed the lead's look; handed to Thread 3 |
 | jalnaload | none | none | none | none | not tried |
