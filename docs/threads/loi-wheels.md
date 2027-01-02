@@ -1,6 +1,25 @@
 # Thread 4: true steps and turning wheels
 
-Branch `claude/loi-wheels`. **Waiting for the owner's yes to the chariot.** No other figure has been drawn anew.
+Branch `claude/loi-wheels`. The chariot passed on 2 January; the others follow one by one. Each finished figure is pushed by itself.
+
+## Where each figure stands
+Slip in the real game is the worst of 16 figures filmed at 60 pictures a second (limit 5 %). The model column is `prove`: feet / wheels against the ground.
+
+| Figure | Movements | Slip in the game | Model: feet / wheels | bigsiege, ages, herds, memory | State |
+|---|---|---|---|---|---|
+| chariot | walk, trot, gallop | walk 0.7 %, trot 0.9 %, gallop 1.7 %, and 3.7 % once while speeding up | 0.2 % / 0.00 % | 0, 0, 0, 0 (see memory below) | in the game |
+| achyuta | walk, trot, gallop | walk 0.7 %, trot 0.9 %, gallop 1.3 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
+| camelgun | walk, pace (both legs of a side together) | walk 1.4 %, pace 0.5 % | 0.8 % / none | 0, 0, 0, 0 | in the game |
+| bhaddasala, nilaraja, prince | walk, trot, gallop | not yet | 0.2 % / 0.00 % | not yet | being drawn |
+| caravan, supplycart, jinjicart, stonethrower, packload | walk; caravan, jinjicart and packload also a light trot | not yet | 0.2 % / 0.00 % | not yet | waiting to be drawn |
+| hunter, trader | walk, and run or trot | not yet | 0.0 % / none | not yet | new models passed the lead's look; drawn last |
+| jalnaload | none | none | none | none | not tried |
+
+**How the measuring differs:** `tools/blender/gait_film.js` has a small addition, `SPEEDS=1.1,2.8`, because achyuta's own speed (2.08) lies below the gallop (2.2): he gallops only when he is made faster. Camel and carts are filmed with `tools/film/gaitfolk.js`.
+
+**memory.cjs** once found a fault with the chariot's walk: 2 pictures of the supply cart came late. Repeated under the same load it was well 4 times of 4; the game as it was before this thread shows the same fault in 1 of 4. It comes from a busy computer, not from these figures.
+
+**Hunter and trader:** `tools/blender/wayfolk.py`, made after today's pictures. Compare `hunter-compare.png` and `trader-compare.png`. Outline differs 9 to 13 % (hunter) and 5 to 7 % (trader). Face, build, size, load and weapon agree. Left over: the blue band on the quiver sits a little lower and single points at the edges differ.
 
 ## Chariot: done
 See `loi-wheels/chariot.png` (old left, new right) and `loi-wheels/chariot.gif` (moving; the ground goes by at the true speed).
@@ -21,16 +40,18 @@ See `loi-wheels/chariot.png` (old left, new right) and `loi-wheels/chariot.gif` 
 **Differences seen:** the strides are a little longer than a rider's (trot 1.33 tiles instead of 1.22, gallop 1.77 instead of 1.75). In the gallop the pair goes 2 points further ahead and carries its tails lower than a rider's horse; otherwise tails and a hoof would go into the front of the car. The sheet `chariot_gait.png` has 3.1 MB (a rider: about 1.1; here two horses, a car and 40 pictures).
 
 **Open or not tested:**
-- When trot changes to gallop in the middle of a round, the spokes stay in their places but a cream and a red one change places for one picture.
+- Solved: the movement changes only at the start of a round (`once` in `pace`), where the spokes lie alike. So a change can come up to one round later than before.
 - Very fast play or a slow computer that shows fewer than about 30 pictures a second can still make spokes seem to jump. The pictures cannot prevent that.
 - The wheel is measured on the model and through the `pace` of the sheet, not point by point on the filmed picture.
-- Slow walk: Thread 2 builds it. For chariots its stride must again be whole fifths of the rim (one fifth is 0.443 tiles).
+- Slow walk: Thread 2's, with a stride of two fifths of the rim (0.89 tiles). It is a little shorter than a rider's.
 
 ## Changed files
 - `tools/blender/gaits_wheels.py` (new): steps, wheels and harness. `tools/blender/gaits_mounted.py`: small hooks, and rounds of other lengths than 16.
 - `tools/blender/gait_wheels.py` (new): `match` compares a model with the game, `show` makes the picture and the GIF.
 - `js/render.js`, one line in `stride()`: divides by the number of pictures in the round instead of by 16. Nothing changes for the others.
-- `assets/sprites/manifest.json`: only `chariot`.
+- `js/render.js`, `js/sprites.js`: Thread 2's walk (`amble`) merged from `claude/loi-riders-1`.
+- `tools/blender/gaits_carts.py` (new): camel, ox carts, hand cart, stone thrower, pack ox, trader. `tools/blender/camelgun.py`: a small hook.
+- `assets/sprites/manifest.json`: only the finished figures of the list above.
 
 ## The other figures: do the models still give today's pictures?
 Two or three pictures of each, one or two directions, compared point for point.
@@ -45,5 +66,5 @@ Two or three pictures of each, one or two directions, compared point for point.
 | stonethrower | `siege.py` with `siege_stonethrower.py` (not `stonethrower.py`, which is older) | the same |
 | packload | `packox.py` | the same |
 | jalnaload | `vellore.py` and an older `heroes.py`, in `claude/figures-1` | found, not tried |
-| **hunter** | none in any branch | needs a new model: the man of `people.py`, dressed after the picture |
-| **trader** | none in any branch | needs a new model: a man dressed after the picture, with the ox of `packox.py` |
+| **hunter** | none in any branch | new model in `wayfolk.py` |
+| **trader** | none in any branch | new model in `wayfolk.py`, with the ox of `packox.py`, which is the same one |
