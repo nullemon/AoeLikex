@@ -214,6 +214,7 @@ import vellore as vl, standins as si
 KIN.update(bahirji='rajput', sidhoji='rajput', ranmastkhan='savar', tiredrider='savar', shahbazkhan='rajput', jalaluddin='rajput', dewaircommander='savar', husainmirza='rajput', ikhtiyar='rajput', azizkoka='savar', ramya='rajput', shadikhan='savar')
 GEAR.update({k: vl.GEAR[k] for k in ('bahirji', 'sidhoji', 'ranmastkhan', 'tiredrider')}); SIZES.update(bahirji=.75, sidhoji=.77, ranmastkhan=.78, tiredrider=.73); SABRES = (*SABRES, 'ranmastkhan', 'tiredrider'); MORTAL = ('tiredrider',)      # a common rider: he can be struck down
 COATS.update(bahirji='#54331f', sidhoji='#8a8178', ranmastkhan='#3a241a', tiredrider='#7a5a3c'); CLOTHS.update(sidhoji=horse.rajput_cloth, ranmastkhan=steppe_cloth('leaf', 'gold'))
+KIN['jalnaload'] = 'rajput'; GEAR['jalnaload'] = vl.GEAR['jalnaload']; SIZES['jalnaload'] = .74; COATS['jalnaload'] = '#6a4226'; ROOM['jalnaload'] = (400, 330, 200, 230)
 GEAR.update(si.riders(court, mailed, plated, quilted, stars)); SIZES.update(si.SIZES); COATS.update(si.COATS); CLOTHS.update(si.cloths(horse, steppe_cloth)); GREYS.update(si.GREYS); WOUND.update(si.WOUND); PLUME.update(si.PLUME); SABRES = (*SABRES, *si.SABRES)
 for _k in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS):
     _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
@@ -738,6 +739,9 @@ if WHO_ in ELE:
     X.Mounted = elephant_rider
 
 if WHO_ in ('tiredrider', 'bahirji'): horse.Beast = lambda kind, coat, *a, **k: ma.Nag(kind, COATS[WHO_], *a, **k)      # plain leather on their horses: no beads, bells or plume
+
+if WHO_ == 'jalnaload':      # a pack horse led by a man
+    pe.KIN['jalnaload'] = 'villager'; pe.SETS['jalnaload'] = [('idle', 1, '', None), ('walk', 8, '', None), ('left', 1, '', None)]; pe.TWIN['jalnaload'] = {}; pe.TIMES.pop('jalnaload', None); X.Mounted = lambda kind: vl.Pack()
 
 if WHO_ == 'tiredrider':      # days in the saddle: the horse lets its head hang
     _fresh = horse.Beast
