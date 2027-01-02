@@ -307,7 +307,10 @@ export class GameMap {
       exact = { x: goal.x, y: goal.y };
       if (!this.passable(gi, gj, who)) {
         const p = this.nearestPassable(gi, gj, 12, who);
-        if (!p) return [];
+        if (!p) { // deep in a wood, in rock or in a lake. The player's people go as near to it as they can, and do not stand there as if nobody had heard the order
+          const q = me === 0 && !breach && this.nearestPassable(gi, gj, 80, who); if (!q) return [];
+          const way = this.seek(sx, sy, { x: q[0] + 0.5, y: q[1] + 0.5 }, who, null, tight); this.reached = false; return way;
+        }
         [gi, gj] = p; exact = { x: gi + 0.5, y: gj + 0.5 };
       }
       rx0 = rx1 = gi; ry0 = ry1 = gj;
