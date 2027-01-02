@@ -13,8 +13,9 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 | bhaddasala | walk, trot, gallop | walk 1.3 %, trot 1.0 %, gallop 2.0 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | nilaraja | walk, trot, gallop | walk 0.3 %, trot 0.9 %, gallop 6.6 %; measured finely 0.0 %, see below | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | prince | walk, trot, gallop | not yet | 0.2 % / 0.00 % | not yet | being drawn |
-| caravan, supplycart, jinjicart, stonethrower, packload | walk; caravan, jinjicart and packload also a light trot | not yet | 0.2 % / 0.00 % | not yet | waiting to be drawn |
-| hunter, trader | walk, and run or trot | not yet | 0.0 % / none | not yet | new models passed the lead's look; drawn last |
+| caravan, supplycart, jinjicart | walk; caravan and jinjicart also a light trot | not yet | 0.1 % / 0.00 % | not yet | being drawn here |
+| stonethrower, packload | walk; packload also a light trot | not yet | stonethrower 0.0 % / 0.00 %; packload 0.2 % | not yet | handed to Thread 2 |
+| hunter, trader | walk, and run (hunter) or trot (trader) | not yet | 0.0 % / none | not yet | new models passed the lead's look; handed to Thread 3 |
 | jalnaload | none | none | none | none | not tried |
 
 **How the measuring differs:** `tools/blender/gait_film.js` has a small addition, `SPEEDS=1.1,2.8`, because achyuta's own speed (2.08) lies below the gallop (2.2): he gallops only when he is made faster. Camel and carts are filmed with `tools/film/gaitfolk.js`.
@@ -24,6 +25,37 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 **memory.cjs** once found a fault with the chariot's walk: 2 pictures of the supply cart came late. Repeated under the same load it was well 4 times of 4; the game as it was before this thread shows the same fault in 1 of 4. It comes from a busy computer, not from these figures.
 
 **Hunter and trader:** `tools/blender/wayfolk.py`, made after today's pictures. Compare `hunter-compare.png` and `trader-compare.png`. Outline differs 9 to 13 % (hunter) and 5 to 7 % (trader). Face, build, size, load and weapon agree. Left over: the blue band on the quiver sits a little lower and single points at the edges differ.
+
+## To draw hunter, trader, stonethrower and packload elsewhere
+All scripts are on this branch. On 2 January one picture of each was drawn from a clean copy of it with the first command; that works. `join` has been used for camelgun, but not yet for these four.
+
+Run from the top of the repository. `PY` is a Python 3 with bpy 5.3.1, numpy, pillow and scipy; `OUT` is a folder outside the repository.
+
+```
+# one direction, 0 to 7 (at most 4 at a time); writes OUT/<kind>_<direction>.npz
+PY tools/blender/gaits.py OUT hunter:7
+QUICK=1 PY tools/blender/gaits_carts.py OUT trader:7
+QUICK=1 PY tools/blender/gaits_carts.py OUT stonethrower:7
+QUICK=1 PY tools/blender/gaits_carts.py OUT packload:7
+# only some pictures, to look first: FR=111,119 before the command
+# the way of the feet and the turn of the wheels, without drawing
+PY tools/blender/gaits.py OUT prove:hunter
+PY tools/blender/gaits_carts.py OUT prove:trader        (the same for stonethrower, packload)
+# when all 8 directions are there: into the game (assets/sprites/<kind>_gait.png and the kind's lines in manifest.json)
+PY tools/blender/gaits.py OUT join:hunter
+PY tools/blender/gaits_carts.py OUT join:trader         (the same for stonethrower, packload)
+# then, before the commit: PY tools/blender/gait_riders.py same      must say "old pictures all the same", and join must not print CLIPPED
+```
+
+| Kind | New pictures a direction | First new number | Movements |
+|---|---|---|---|
+| hunter | 32 | 111 | march 16, run 16 |
+| trader | 44 | 111 | march 24, run 20, changing at 1.25 tiles a second |
+| stonethrower | 16 | 27 | march 16 |
+| packload | 44 | 12 | march 24, run 20, changing at 1.25 tiles a second |
+
+`QUICK=1` halves the light samples, as for all figures of this thread; `gaits.py` does not know it. Slip in the game: `KINDS=trader node tools/film/gameplay2/film.cjs ../gaitfolk --png --out FOLDER` with a server on port 8123.
+**Look at with care:** stonethrower already has five sheets and a small stand-in until the great ones are loaded (`SMALL` in `js/sprites.js`, `js/bigsiege.js`); the new sheet is the sixth. Run `bigsiege.mjs` and look at it in the game. packload and trader share the same ox.
 
 ## Chariot: done
 See `loi-wheels/chariot.png` (old left, new right) and `loi-wheels/chariot.gif` (moving; the ground goes by at the true speed).
