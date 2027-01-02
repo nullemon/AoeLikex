@@ -34,4 +34,5 @@ The 70 finished horsemen have two gaits only: the trot below 2.2 tiles a second 
 - Slip in the real game, 16 of him at once: at most **0.9 % in the gallop** (3.12 tiles a second) and **1.2 % in the trot** (1.56).
 - `bigsiege.mjs` 0, `ages.mjs` 0, `herds.mjs` 0, `memory.cjs` 0.
 - Looked at by eye: legs, clothes, sword, shield and horse as before; no flag, no dust. The old "walk" was a gallop of 8 pictures already, so the new gallop looks much like it, only smoother and without sliding; the trot is the new thing to see.
-- Not tested: the whole battle of the last ride played through by hand; an old saved game loaded (the rules and saves are not touched, only pictures were added).
+- **Old saved game: good.** In the browser the battle "The Last Ride" was begun as at the start commit e624999 (its manifest, no new sheet; the program files are the same in both), Sidhoji was sent off and the game saved itself. The same page was then loaded with this branch and "Continue" pressed: the save opens, same time, same 162 people, same health, his order kept. He goes on and gallops at full speed, trots when slow, never missing from the screen, no error, and half a minute more of the battle runs on.
+- Not tested: the whole battle of the last ride played through by hand.
