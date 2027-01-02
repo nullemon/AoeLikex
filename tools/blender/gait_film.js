@@ -1,8 +1,9 @@
 // The proof that no horse slides, as tools/film/gait.js and gaitfolk.js, but for walk, trot and gallop together: behind eight at full speed, in front four at the slow walk of an army with a cannon (1.1 tiles a second) and four at the trot beside men on foot (1.84).
 //   KINDS=azizkoka,pratap node tools/film/gameplay2/film.cjs ../../blender/gait_film --png --out FOLDER/a/b        (the pictures are then in FOLDER/blender/gait_film: two steps back because of the way to this file)
 //   CHANGE=1: the four at the trot go slower and faster again, so that the change from trot to walk and back is seen; then the list `turns` says who changed when, and how far through the round
+//   SPEEDS=1.1,2.8: the two speeds of the eight in front, tiles a second: 2.8 shows the gallop of one whose own speed is below it until his stables have studied
 const base = require('../film/gait.js'), own = (process.env.KINDS || 'azizkoka').split(','), eight = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => own[k % own.length]); let src = base.lay.toString();
-const change = !!process.env.CHANGE, speed = change ? '(k < 4 ? 1.1 : t < 1 ? 1.84 : t < 2.3 ? 1.1 : 1.84)' : '(k % 4 > 1 ? 1.1 : 1.84)';
+const change = !!process.env.CHANGE, speed = change ? '(k < 4 ? 1.1 : t < 1 ? 1.84 : t < 2.3 ? 1.1 : 1.84)' : `(k % 4 > 1 ? ${+(process.env.SPEEDS || '1.1').split(',')[0]} : ${+(process.env.SPEEDS || '1.1,1.84').split(',')[1]})`;
 for (const [a, b] of [
   ["['spearman', 'swordsman', 'archer', 'guardsman', 'cholaguard', 'matchlockman', 'mavala', 'spearman']", JSON.stringify(eight)],
   ['K.steps.push(() => { for (const u of slow) if (u.order) u.order.pace = K.g.quick(u) * 0.5;', `K.steps.push((t) => { slow.forEach((u, k) => { if (u.order) u.order.pace = ${speed}; });`],
