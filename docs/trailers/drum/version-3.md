@@ -68,13 +68,32 @@ The voice is calculated by Kokoro-82M (Apache 2.0) with `tools/voice/tell.py`. I
 
 - No new pictures. The many periods are told with names and years, not with new scenes.
 - Slow motion at the third blow: tried with calculated pictures between the real ones. The edges of the stones broke into small blocks. So the blow plays at its real speed.
-- 2.39:1 and 4K: not in this film. The source is Full HD.
+- 4K: the source is Full HD. 2.39:1: only a page of stills (see below).
 - Of 05w, 12 pictures are not used; of 06, 36 (the long smoke); of 01, the studio sign.
 
 ## How it was made
 
-`tools/film/drum/v3/`: `plan.py` (all times), `picture.py` (cuts and changes), `letters.py` (gold letters, title), `voice.py`, `band.py` and `score.py` (music and sound), `gold.py`, `clean13.py`.
+`tools/film/drum/v3/`: `plan.py` (all times), `picture.py` (cuts and changes), `letters.py` (gold letters, title), `voice.py`, `band.py` and `score.py` (music and sound), `gold.py`, `clean13.py`; for the extras `short.py`, `short_score.py` and `extras.py`.
 The music is calculated, note by note: war drums, hand drum, horns, conch, low strings, harp, flute. The other sounds are the game's own (`assets/sound`; see `docs/sound-sources.md`). The sound elephant_trumpet is not used.
+
+## The extras (folder `version-3-extras`)
+
+| file | what it is |
+|---|---|
+| `version-3-clean.mp4` | the film without any letters. Where the names stand, you see the sand drum and then black. The end stays black. Voice and music are in it. |
+| `version-3-subtitled.mp4`, `version-3-subtitles.srt` | the spoken words at the foot of the picture. "Empires fell." comes half a second late, because gold letters stand there before. |
+| `version-3-30s.mp4` | its own cut and its own music, 30 seconds |
+| `version-3-15s.mp4` | its own cut and its own music, 15 seconds |
+| `version-3-vertical-30s.mp4` | 1080x1920 for phones. The crop was chosen for each shot; the letters were set anew. The lowest 20 % and the outer 12 % have no letters. |
+| `version-3-music.m4a`, `-effects.m4a`, `-voice.m4a` | the three sound tracks of the film. Together they are the whole sound. |
+| `version-3-wide-test.jpg` | a test page: how the film would look in 2.39:1 |
+
+Voice, 30 seconds (also upright): For two thousand years... / Kingdoms rose. / Empires fell. / Armies marched for conquest. / Their battles became history. / History is yours to command. / Legends of India.
+Letters, 30 seconds: TWO THOUSAND YEARS OF HISTORY. KINGDOMS ROSE. EMPIRES WERE FORGED. 16 LEGENDS 69 BATTLES. NOW, HISTORY IS YOURS TO COMMAND. Then the title card.
+Voice, 15 seconds: For two thousand years... / History is yours to command. / Legends of India.
+Letters, 15 seconds: TWO THOUSAND YEARS OF HISTORY. NOW, HISTORY IS YOURS TO COMMAND. Then the title card.
+
+Weak places of the extras: the upright film is enlarged 1.8 times from Full HD, so it is softer. In its first gun shot the fire at the muzzle is outside the picture. In 2.39:1 heads and letters come near the edge; the film should stay 16:9.
 
 ## Measured
 
