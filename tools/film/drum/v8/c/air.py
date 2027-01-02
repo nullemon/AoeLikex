@@ -130,7 +130,7 @@ def c2(src,out,k):
     for i,(x0,y0,z0) in enumerate(((5.5,122.,5.),(-4.4,106.,4.6),(15.5,115.,4.4))):      # smoke of the hearths
         q=(y0-E.e[1])/E.D[...,1]
         x=E.e[0]+E.D[...,0]*q; z=E.e[2]+E.D[...,2]*q-z0; zz=np.maximum(z,0); wd=.22+.17*zz; cx=x0+.22*zz+.5*np.sin(zz*.45-1.1*t+i)*zz*.12; n=sample(T[2],x/7+i*.3,-z/9+.10*t); A=np.exp(-((x-cx)/wd)**2)*S(-.1,.4,z)*S(15,2,z)*S(.25,.65,n)*.55*(q>0)*S(-4,-1,d2-q*E.R)*(.6 if k<M.CUT else 1); c=c*(1-A[...,None])+(fog*1.05+.03)*A[...,None]
-    tipof=M.arrow if k<M.CUT else M.arrow2; c=fire(c,E,t,tipof,d2,1. if k<M.CUT else 1.3)
+    tipof=M.arrow if k<M.CUT else M.arrow2; c=fire(c,E,t,tipof,d2,1.35 if k<M.CUT else 1.3)
     b=cv2.GaussianBlur(cv2.resize(np.maximum(c-.5,0),(w//4,h//4),interpolation=cv2.INTER_AREA),(0,0),w/4*.014); c=c+cv2.resize(b,(w,h))*.35; g=agx(c,.60,1.42,1.06); save(f'{out}/{k:04d}.png',finish(g,k))
 if __name__=='__main__':
     w,src,out,a,b=sys.argv[1:6]; os.makedirs(out,exist_ok=True)
