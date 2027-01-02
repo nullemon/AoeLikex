@@ -98,6 +98,7 @@ def _march(air,t): field.Host=March; _old(air,t); March.last.go(round(t*24),t)
 C3.Seen=March; C3._host=_march      # scene3c.host calls these: first the host, then the grass between the ranks (it keeps clear of the places at picture 335, so it stands still)
 LOW,HIGH,SIG=float(os.environ.get('LOW',.85)),float(os.environ.get('HIGH',3.2)),float(os.environ.get('SIG',.045))
 WARM,GLOW,DISC=(float(q) for q in os.environ.get('SUN','.85,.9,4.5').split(','))
+COOL=(1.00,1.05,1.10)
 class Morning(field.Air):
     """Mist and sun after the owner's word ("the fog looks a bit unrealistic?", "the sun too?"). No sheets any more: for every line of sight the mist is added up at several places between the eye and what it meets, so nothing has an edge.
     Two layers on the plain: a low one (knee to waist, LOW metres, in patches with openings) and the old thin high one (HIGH). Far off one looks through more of both, so it closes towards the fort by itself."""
@@ -114,8 +115,10 @@ class Morning(field.Air):
             at=lambda Q,k,o: V('ADD',N.scale(Q,k),o); t=s.t
             def low(Q): a=N.rng(N.noise(at(Q,(.019,.023,0),(.009*t+3.1,.003*t,0)),1.,2,.5),.38,.64,.06,1.5,True); b=N.rng(N.noise(at(Q,(.10,.13,.35),(.034*t,.010*t,-.012*t)),1.,4,.55,.5),.30,.70,.30,1.5,True); return m('MULTIPLY',a,b)
             def high(Q): return N.rng(N.noise(at(Q,(.011,.017,.05),(.012*t,.005*t,0)),1.,3,.5),.30,.70,.45,1.55,True)
-            tau=m('ADD',tau,m('ADD',part(LOW,SIG,6,low),part(HIGH,s.mist,3,high)))
-        f=m('SUBTRACT',1,m('EXPONENT',m('MULTIPLY',tau,-thin))); I=V('MULTIPLY',N.add('ShaderNodeNewGeometry').outputs[4],(-1,-1,0)); d=V('ADD',N.add('ShaderNodeVectorMath',{0:I},operation='NORMALIZE').outputs[0],(0,0,.03)); c=s.near(N,N.mix(1,s.colour(N,d),s.mistcol,'MULTIPLY'),N.scale(N.add('ShaderNodeNewGeometry').outputs[4],(-1,-1,-1))); f=m('MULTIPLY',f,N.add('ShaderNodeLightPath').outputs[0])
+            tl=part(LOW,SIG,6,low); th=part(HIGH,s.mist,3,high); tau=m('ADD',tau,m('ADD',tl,th)); share=m('DIVIDE',m('ADD',tl,m('MULTIPLY',th,.5)),m('MAXIMUM',tau,1e-6))
+        f=m('SUBTRACT',1,m('EXPONENT',m('MULTIPLY',tau,-thin))); I=V('MULTIPLY',N.add('ShaderNodeNewGeometry').outputs[4],(-1,-1,0)); d=V('ADD',N.add('ShaderNodeVectorMath',{0:I},operation='NORMALIZE').outputs[0],(0,0,.03)); c0=N.mix(1,s.colour(N,d),s.mistcol,'MULTIPLY'); c=s.near(N,c0,N.scale(N.add('ShaderNodeNewGeometry').outputs[4],(-1,-1,-1)))
+        if layer: g=N.add('ShaderNodeRGBToBW',{0:c0}).outputs[0]; cool=N.mix(1,N.mix(.72,c0,g),COOL,'MULTIPLY'); c=N.mix(m('MULTIPLY',share,.80),c,cool)      # what lies low is white morning mist, not the gold of the sky: gold over earth looked like dust
+        f=m('MULTIPLY',f,N.add('ShaderNodeLightPath').outputs[0])
         return N.add('ShaderNodeMixShader',{0:f,1:shader,2:N.add('ShaderNodeEmission',{0:c,1:s.sky})})
     def near(s,N,c,d):
         """the warm glow close about the sun, on sky, hills and mist alike; d: the true line of sight"""
@@ -129,5 +132,9 @@ class Morning(field.Air):
         d=N.add('ShaderNodeTexCoord').outputs[0]; c=s.near(N,c,d); off=N.add('ShaderNodeVectorMath',{0:N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='CROSS_PRODUCT').outputs[0]},operation='LENGTH').outputs[1]; r=math.radians(.58); front=N.math('GREATER_THAN',N.add('ShaderNodeVectorMath',{0:d,1:tuple(s.sun)},operation='DOT_PRODUCT').outputs[1],.9)
         az=math.radians(S.AZ); edge=max(math.atan2(float(S.ridge(q,h,k,np.array(q*math.tan(az))))-2,q/math.cos(az)) for q,h,k in S.HILLS); e=N.add('ShaderNodeSeparateXYZ',{0:d}).outputs[2]; u=N.rng(e,math.sin(edge-.0006),math.sin(edge+math.radians(.62)),0,1,True)
         k=N.math('MULTIPLY',N.math('MULTIPLY',N.rng(off,r*1.10,r*.72,0,1,True),front),N.math('MULTIPLY',N.rng(u,0,.30,.0,1,True),N.add('ShaderNodeLightPath').outputs[0])); col=N.mix(u,tuple(DISC*q for q in (1.9,.70,.11)),tuple(DISC*q for q in (2.7,1.38,.24))); N.set(bg,0,N.mix(k,c,col)); return w
+import inspect
+# the plain: short green-olive grass with a few worn patches of earth (it was bare brown)
+_g=dict(S.__dict__); exec(C3.put(inspect.getsource(C3._ground),("(.150,.115,.060),(.105,.105,.045)","(.032,.125,.018),(.058,.160,.026)"),("N.rng(n2,.42,.68,0,.75),c,(.215,.165,.088)","N.rng(n2,.62,.80,0,.45),c,(.150,.120,.062)"),("(.060,.052,.026)","(.018,.060,.010)")),_g); C3._ground=_g['ground']
+_h=C3.__dict__; exec(C3.put(inspect.getsource(C3.host),("np.array((1.30,1.02,.52))*.62","np.array((.56,1.15,.30))*.66")),_h); S.host=C3.host
 if not os.environ.get('OLDMIST'): field.Air=Morning; field.wisps=lambda *a,**k: None
 if __name__=='__main__': field.film(S.draw)
