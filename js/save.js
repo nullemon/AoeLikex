@@ -49,8 +49,8 @@ export function freeze(game, ai) {
     time: game.time, checkT: game.checkT, homeT: game.homeT, damp: game.damp, cleared: game.cleared, dried: game.map.dried, gone: goneOf(game), yards: game.yards, nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, shots: game.projectiles.map(shotOf).filter(Boolean), grass: game.trod.save(game.time),
     rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, kept: game.kept || undefined, lastFell: game.lastFell, burnt: game.burnt, scars: scarsOf(game), starts: game.again ? game.map.starts : undefined, own: game.map.land.own, bridges: game.map.bridges.length && !game.map.land.own ? game.map.bridges : undefined, // bridges: those of an open match (js/bridges.js); Single Player; own: a map of the player's own (js/ownmap.js)
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
-  }, digits).split(`"${ENTS}"`);
-  const text = before + '[' + ents + ']' + after; last = { text, head: headOf(JSON.parse(before + '[]' + after)) }; return text;
+  }, digits).split(`"ents":"${ENTS}"`); // with its key: a map of the player may bear any name, also this mark
+  const text = before + '"ents":[' + ents + ']' + after; last = { text, head: headOf(JSON.parse(before + '"ents":[]' + after)) }; return text;
 }
 
 // Why a saved game cannot be opened: Older, when the game has changed since; every other fault means that the saved game itself is damaged.
