@@ -1,0 +1,9 @@
+"""Trailer 10, "We were baiting you": the general who came to take India tells of it, the commander who waited for him answers. 24 pictures a second, a beat is 12."""
+NAME = 't10'
+SEG = [('black', 0, 12), ('gate', 12, 72), ('petals', 72, 120), ('wide', 120, 168), ('storm', 168, 234), ('ridge', 234, 294), ('conch', 294, 372), ('dawn', 372, 468), ('drummer', 468, 552), ('ring', 552, 624), ('ele', 624, 648), ('eye', 648, 672), ('cav', 672, 720), ('drumA', 720, 732), ('king', 732, 774), ('gun', 774, 816),
+ ('volley', 816, 840), ('smoke', 840, 876), ('drumB', 876, 888), ('field', 888, 936), ('guards', 936, 972), ('sticks', 972, 996), ('crack', 996, 1014), ('breach', 1014, 1086), ('legends', 1086, 1194), ('banner', 1194, 1230), ('army', 1230, 1278), ('card4', 1278, 1338), ('title', 1338, 1428), ('cta', 1428, 1494), ('studio', 1494, 1530), ('end', 1530, 1542)]
+END = 1542
+CLICK = []
+HIT = [1086, 1122, 1158]; LAST = 1194; NAMES = [('r2', 'y2', 1300), ('r4', 'y4', 1480), ('r6', 'y6', 1420)]
+SAY = [('general', 'they_told_us_india_was_gold_silk_and_div', 30), ('general', 'one_campaign_they_said', 176), ('general', 'march_through_the_storm', 226), ('general', 'take_the_throne', 268), ('general', 'then_the_hills_caught_fire', 318), ('general', 'and_the_ground_started_breathing', 390), ('general', 'they_werent_hiding_behind_their_walls', 462), ('me', 'we_were_baiting_you', 518), ('me', 'cut_their_supply', 558), ('me', 'close_the_ring', 594), ('me', 'crush_their_center_with_elephants', 620), ('me', 'break_their_flanks_with_steel', 678), ('me', 'outthink_every_king', 736), ('me', 'hold_fire', 784), ('me', 'command_every_battlefield', 890), ('me', 'and_if_they_hide_behind_stone', 942),
+ ('me', 'let_them_bring_empires', 1200), ('me', 'sixteen_legends', 1273), ('me', 'sixty_nine_battles', 1308), ('me', 'legends_of_india', 1356), ('me', 'wishlist_now_on_steam', 1442)]
