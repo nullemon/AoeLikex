@@ -83,6 +83,10 @@ lay('gate_open_1', 6.2, -12, 0., .72); lay('gate_open_2', 6.5, -16, .1, .6); lay
 x = rd('market_1')[SR:SR + int(8.2 * SR)]; x = x / np.abs(x).max() * 10 ** (-25 / 20) * np.interp(np.arange(len(x)) / SR, [0, 1.6, 6.6, 8.2], [0, 1, 1, 0]); i = int(7.6 * SR); fx[0, i:i + len(x)] += x * .7; fx[1, i:i + len(x)] += x * .7
 for nm, db, pan in (('rain_gust_1', -15, -.35), ('rain_patter_1', -19, .35)):      # rain only as long as the night riders are seen
     x = rd(nm)[3 * SR:int(7.6 * SR)]; x = x / np.abs(x).max() * 10 ** (db / 20) * np.interp(np.arange(len(x)) / SR, [0, .12, 3.8, 4.55], [0, 1, 1, 0]); i = int(20.95 * SR); a = (pan + 1) * np.pi / 4; fx[0, i:i + len(x)] += x * np.cos(a); fx[1, i:i + len(x)] += x * np.sin(a)
+r2 = np.random.default_rng(32)      # the army is heard marching where it is seen marching: several companies, never one step together
+def tread(a, b, db0, db1, every=.42):
+    for k, u in enumerate(np.arange(a, b, every)): lay(f'new/march_{k % 4 + 1}', u + r2.uniform(0, .2), db0 + (db1 - db0) * (u - a) / max(b - a, .1) - r2.uniform(0, 3), r2.uniform(-.8, .8), r2.uniform(.72, .92))
+tread(24.9, 28.0, -19, -12); tread(40.6, 41.4, -19, -17, .3); tread(52.1, 53.2, -22, -25, .5)
 _lay = lay; lay = lambda n, t, *a: _lay(n, t + 12., *a)
 for k in range(26): lay(f'matchlock_{k % 3 + 1}', 23 + .5 * (k / 25) + r.normal(0, .008), -15 - r.uniform(0, 7), k / 13 - 1, r.uniform(.86, 1.12))
 for k in range(30): lay(f'matchlock_{k % 3 + 1}', 26.5 + abs(r.normal(0, .07)), -13 - r.uniform(0, 7), r.uniform(-.9, .9), r.uniform(.8, 1.05))
