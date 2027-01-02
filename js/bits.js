@@ -1,6 +1,6 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
-import { kindOf } from './sprites.js';
+import { kindOf } from './sprites.js'; import { pointsOf } from './sheets.js';
 import { hoop, flank, surges } from './boatview.js'; import { Moments } from './moments.js';
 import { Town } from './town.js';
 import { blast, struck, muzzle } from './fortworks.js';
@@ -508,7 +508,7 @@ export class Bits {
     }
     if (f.head === undefined) {
       const img = f.img; if (!this.heads) this.heads = new WeakMap(); let h = this.heads.get(img);
-      if (h === undefined) { const d = img.getContext('2d').getImageData(0, 0, f.sw, 5).data; let a = 1e9, b = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const x = (i >> 2) % f.sw; a = Math.min(a, x); b = Math.max(b, x); } h = b < 0 ? 0 : (a + b) / 2 - f.ax; this.heads.set(img, h); }
+      if (h === undefined) { const d = pointsOf(img, f.sw, 5); let a = 1e9, b = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const x = (i >> 2) % f.sw; a = Math.min(a, x); b = Math.max(b, x); } h = b < 0 ? 0 : (a + b) / 2 - f.ax; this.heads.set(img, h); }
       f.head = h;
     }
     this.R.blit(ctx, this.cell(u.carry.res === 'food' ? 'food' : u.carry.res + '_load', 0), u.sx + f.head / f.pixel, u.sy - f.ay / f.pixel + 3);

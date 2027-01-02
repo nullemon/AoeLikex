@@ -24,6 +24,7 @@ const line = [], owed = []; let wide = 0, busy = 0, asked = 0, come = 0, heard =
 const pull = () => { while (busy < wide && line.length) { let k = 0; for (let n = 1; n < line.length; n++) if (line[n].turn < line[k].turn) k = n; const q = line.splice(k, 1)[0]; busy++; q.run(wide > 4 ? undefined : { priority: 'low' }).then(q.ok, q.no).finally(() => { busy--; come++; heard?.(come, asked); pull(); }); } };
 export const later = (turn, run) => new Promise((ok, no) => { asked++; line.push({ turn, run: async (more) => run(more), ok, no }); pull(); });
 export const owe = (p) => { owed.push(p); return p; }; // a match waits for this too
+export const spare = (sprites, run) => later(6, async (more) => { await sprites.calm(); return run(more); }); // what a match can begin without: last of all, no match waits for it, and it waits while one is being laid out (js/sprites.js calm)
 export const flow = (n) => { wide = Math.max(wide, n); pull(); };
 export const lain = () => Promise.allSettled(owed); // all of it has come, or could not be had
 // The same in a hurry. told(ready, all): how far it is. Fails when nothing at all has come for a minute.

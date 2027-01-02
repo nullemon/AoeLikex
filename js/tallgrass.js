@@ -119,7 +119,7 @@ export class Trodden {
   }
   // Once for every step of the game: everybody who has moved presses the grass under his feet, a narrow lane; an elephant, a chariot and a gun a broader one.
   step(game) {
-    const ents = game.ents, now = game.time, M = this.map.size;
+    const ents = game.active || game.ents, now = game.time, M = this.map.size; // active: without the thousands of trees and rocks
     for (let n = 0, len = ents.length; n < len; n++) {
       const e = ents[n]; if (e.dead || (e.kind !== 'unit' && e.kind !== 'beast') || e.px === undefined) continue;
       const dx = e.x - e.px, dy = e.y - e.py, d = Math.abs(dx) + Math.abs(dy); if (d < 1e-4 || d > 1.5) continue; // standing, or set down somewhere else

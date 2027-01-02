@@ -1,7 +1,7 @@
 // Three more great moments, each with a before, an act and an after, and with its marks on the subject, in the light and on the ground: a house that burns, matchlock men who fire, boats that shoot and sink.
 // Pictures: tools/blender/moments/fire3.py, tools/blender/boatlost.py (assets/moments/embers.png, assets/sprites/<boat>_lost.png). Only for the eye: nothing here changes the game, and everything has a fixed upper number.
 import { TILE_W, TILE_H, UNITS } from './data.js';
-import { freshJson, freshImage, later, owe } from './fresh.js';
+import { freshJson, freshImage, spare } from './fresh.js';
 import { smoke, holeFire, sheetOf } from './fx.js';
 import { splash, broken, surges } from './boatview.js';
 
@@ -14,8 +14,8 @@ const LOCK = { far: 0.21, up: 0.62 }, SHOT = 0.305, SWAY = 1.7, SINKS = 3.7, BAC
 export class Moments {
   constructor(R, marks) {
     this.R = R; this.M = marks; this.cells = null; this.clear();
-    owe(Promise.all([later(4, (m) => freshJson(BASE + 'embers.json', m)), later(4, (m) => freshImage(BASE + 'embers.png', m))])
-      .then(([cells, img]) => { this.img = img; this.cells = cells; }, () => { /* the game plays on without them */ }));
+    Promise.all([spare(R.sprites, (m) => freshJson(BASE + 'embers.json', m)), spare(R.sprites, (m) => freshImage(BASE + 'embers.png', m))])
+      .then(([cells, img]) => { this.img = img; this.cells = cells; }, () => { /* the game plays on without them */ });
   }
   clear() { this.house_ = new WeakMap(); this.glows = new Map(); this.fires = []; this.next = []; this.nearby = new Map(); this.looked = -9; this.flashes = []; this.singes = []; this.shot0 = new WeakMap(); this.swing = new WeakMap(); this.rings = []; this.glints = []; this.sunk = new WeakMap(); this.built = this.sparks = this.lits = 0; }
   cell(name, n) { const c = this.cells[name] && this.cells[name][n]; return c && { img: this.img, sx: c[0], sy: c[1], sw: c[2], sh: c[3], ax: c[4], ay: c[5], pixel: 2 }; }

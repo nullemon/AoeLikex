@@ -1,6 +1,6 @@
 // The light of the great men: a narrow golden line round the figure of a hero and a faint light on the ground under him, breathing slowly.
 // A leader of the enemy has the same in dim copper. Both lie behind the figure, so that its picture and its shadow stay as they are.
-import { faceOf } from './data.js';
+import { faceOf } from './data.js'; import { pointsOf } from './sheets.js';
 
 const RIM = 7, BREATH = 3.2; // width of the line in pixels of the picture; seconds of one breath
 const LIGHTS = {
@@ -13,7 +13,7 @@ export const shines = (e) => e.kind === 'unit' && e.def.hero && !e.dead;
 
 function rimOf(img, light) {
   let c = rims[light].get(img); if (c) return c;
-  const iw = img.width, ih = img.height, w = iw + 2 * RIM, h = ih + 2 * RIM, from = img.getContext('2d').getImageData(0, 0, iw, ih).data;
+  const iw = img.width, ih = img.height, w = iw + 2 * RIM, h = ih + 2 * RIM, from = pointsOf(img);
   c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d'), id = ctx.createImageData(w, h), d = id.data, far = new Uint8Array(w * h).fill(9);
   let edge = [];

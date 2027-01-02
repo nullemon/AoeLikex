@@ -248,7 +248,7 @@ function scatter(map, F, taken) {
   const steps = flora(map).marks.filter((m) => m.name === 'ghat'); // kept clear of reeds and lilies
   F.decor = F.decor.filter((o) => !steps.some((m) => Math.abs(o.sx - (m.x - m.y) * HW) < 108 && Math.abs(o.sy - (m.x + m.y) * HH + 14) < 62));
   for (const m of flora(map).marks) if (FLAT.has(m.name)) F.decor.push({ name: m.name, big: true, i: Math.floor(m.x), j: Math.floor(m.y), sx: Math.round((m.x - m.y) * HW), sy: Math.round((m.x + m.y) * HH) });
-  F.decor.sort((a, b) => a.sy - b.sy); F.rapids.sort((a, b) => a.sy - b.sy);
+  F.decor.sort((a, b) => a.sy - b.sy); F.ghats = F.decor.filter((o) => o.name === 'ghat'); /* few among thousands: asked for with every piece of ground */ F.rapids.sort((a, b) => a.sy - b.sy);
   F.shelf = new Map(); // the same by squares of the land, so that a piece finds its own at once
   for (const o of F.decor) { const k = Math.floor(o.sx / SHELF) * 4096 + Math.floor(o.sy / SHELF); if (!F.shelf.has(k)) F.shelf.set(k, []); F.shelf.get(k).push(o); }
 }
@@ -385,7 +385,7 @@ export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low, awa
   const F = groundFields(map), N = map.size, step = rough ? STEP * 2 : STEP, { G, gw, own } = yield* surveying(map, x0, y0, w, h, step);
   const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
   let id = ctx.createImageData(pw, ph), kinds = new Uint8Array(pw * ph), near; const d = id.data, midX = x0 + w / 2, midY = y0 + h / 2;
-  const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
+  const stairs = F.ghats.filter((o) => Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
   const glass = rough ? null : mirror(map, F, sprites, x0, y0, w, h, dens);
   const hill = F.hill && (rough ? swell(map, F, d, S, pw, ph, x0, y0, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }) : yield* raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) })); // the hills first: what they hide need not be painted
   yield;
@@ -416,7 +416,7 @@ export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low, awa
   }
   yield;
   // no foam along the old bank where steps cover it: the steps have a waterline of their own
-  const steps = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h).map((o) => [(o.sx - x0 - 92) * dens, (o.sx - x0 + 92) * dens, (o.sy - y0 - 60) * dens, (o.sy - y0 + 26) * dens]);
+  const steps = F.ghats.filter((o) => Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h).map((o) => [(o.sx - x0 - 92) * dens, (o.sx - x0 + 92) * dens, (o.sy - y0 - 60) * dens, (o.sy - y0 + 26) * dens]);
   if (!steps.length) return makeFoam(near, pw, ph);
   const kept = [];
   for (let n = 0; n < near.length; n += 4) { const x = near[n] % pw, y = Math.floor(near[n] / pw); if (!steps.some(([a, b, c, e]) => x > a && x < b && y > c && y < e)) kept.push(near[n], near[n + 1], near[n + 2], near[n + 3]); }

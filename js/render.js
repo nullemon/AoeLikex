@@ -662,15 +662,15 @@ export class Renderer {
     const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
     // Painting a piece takes several frames' worth of time (each of its points is reckoned), so it is done as a work that can be laid down and taken up again.
     const begin = (ci, cj, low, away) => { // away: a second thread may reckon it (js/ground.js)
-      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
-      c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
+      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = BITMAPS ? new OffscreenCanvas((W + 2 * M) * d, (H + 2 * M) * d) : document.createElement('canvas'), x = c.getContext('2d');
+      if (!BITMAPS) { c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d; }
       return { ci, cj, low, c, x, map, go: groundWork(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low, away) };
     };
     const step = (job) => { // true: the piece is finished
       const q = job.go.next(); job.away = q.value === AWAY; if (!q.done) return false;
       job.x.globalCompositeOperation = 'destination-in';
       job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
-      (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
+      (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: BITMAPS ? job.c.transferToImageBitmap() : job.c /* a canvas also keeps a list of all that was ever painted on it: a tenth of a megabyte for each piece, and a wide land has seven hundred */, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
       if (job.low === true) this.roughs.delete(job.cj * 64 + job.ci); // the rough one has done its work
       job.done = true; return true;
     };
@@ -1077,12 +1077,13 @@ export class Renderer {
     this.fogVersion = game.fogVersion;
     const N = this.N, p = game.players[0], OUT = 52; // land known but out of sight: only a light veil, so that the land is bright everywhere (the owner, 29 December)
     const id = this.fogCtx.createImageData(N, N), d = id.data;
-    const a = new Float32Array(N * N);
-    const told = this.told = this.round(game.map, p.explored);
+    const B = this.fogRoom && this.fogRoom.N === N ? this.fogRoom : (this.fogRoom = { N, a: new Float32Array(N * N), none: new Float32Array(N * N), dim: new Float32Array(N * N), row: new Float32Array(N * N), rowW: new Float32Array(N * N) }), { a, none, dim, row, rowW } = B; // four times a second: always the same room
+    let seen = 0; for (let n = 0; n < N * N; n++) seen += p.explored[n]; // what has been seen stays seen: only when there is more of it can another hole have been closed (and once in ten seconds, for the sake of bridges)
+    const R = this.rounded, told = this.told = R && R.map === game.map && R.seen === seen && R.ex === p.explored && performance.now() - R.at < 10000 ? R.told : this.round(game.map, p.explored); if (!R || R.told !== told) this.rounded = { map: game.map, ex: p.explored, seen, told, at: performance.now() };
     for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? OUT : 255; } // beyond the edge as at the edge
     // The edge is soft on the seen side only, over two tiles: ground nobody has seen is dark, for nothing can be built there. dim: how light the seen tiles near by are; dark: how much unseen land is near.
     // (1 4 6 4 1 along the rows, then the same down the columns, written out so that a very wide land costs little; at the edge of the land the last tile counts for those beyond it)
-    const none = new Float32Array(N * N), dim = new Float32Array(N * N), row = new Float32Array(N * N), rowW = new Float32Array(N * N); for (let k = 0; k < N * N; k++) { none[k] = a[k] === 255 ? 1 : 0; dim[k] = none[k] ? 0 : a[k]; }
+    for (let k = 0; k < N * N; k++) { none[k] = a[k] === 255 ? 1 : 0; dim[k] = none[k] ? 0 : a[k]; }
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
       const p = i > 0 ? k - 1 : k, pp = i > 1 ? k - 2 : p, q = i < N - 1 ? k + 1 : k, qq = i < N - 2 ? k + 2 : q;
       row[k] = (none[pp] + 4 * none[p] + 6 * none[k] + 4 * none[q] + none[qq]) / 16; rowW[k] = (dim[pp] + 4 * dim[p] + 6 * dim[k] + 4 * dim[q] + dim[qq]) / 16;
@@ -1103,14 +1104,14 @@ export class Renderer {
     if (fresh) this.miniData = { map, N, id: this.miniBase.getContext('2d').createImageData(N, N), row: 0 };
     const M = this.miniData, d = M.id.data, from = fresh ? 0 : M.row, to = fresh ? N : Math.min(N, from + rows); M.row = to >= N ? 0 : to;
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
-    const wood = [42, 88, 36], rock = [146, 122, 92];
+    const wood = [42, 88, 36], rock = [146, 122, 92], dust = map.land.soil ? col[T_DIRT].map((v, m) => v * map.land.soil[m]) : col[T_DIRT], half = [0, 0, 0];
     for (let q = from * N; q < to * N; q++) {
       const n = map.near[q], t = map.deck && map.deck[n] ? T_DIRT : map.terrain[n];
-      let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
+      let c = t === T_DIRT ? dust : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
       if (!p.explored[n] && !(this.told && this.told[n])) { d[q * 4 + 3] = 0; continue; } // the bare cloth shows
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
-        if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
+        if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) { for (let m = 0; m < 3; m++) half[m] = (c[m] + rock[m]) / 2; c = half; }
         if (map.land.track && map.land.track[n] && t !== T_FORD) c = [240, 214, 158]; else if (map.deck && map.deck[n]) c = [226, 206, 176]; // the high road of an open match, as far as it is known
         if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = hill && map.steep[n] ? [98, 100, 62] : wood; }
         if (hill) f *= 1 + (map.shade[n] - 1) * 1.7; // light and shadow of the hills
