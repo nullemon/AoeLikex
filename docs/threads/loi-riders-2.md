@@ -3,7 +3,7 @@
 Branch `claude/loi-riders-2`. The owner approved Sidhoji on 2 January ("Sidhoji is approved, draw the other ten"). Each gets a true walk, trot and gallop, 16 pictures each in 8 directions; the walk is Thread 2's (a2aefae), taken word for word.
 
 ## The models
-- The models came back from `claude/figures-1` (`standins.py`, `vellore.py`, byte by byte). `heroes.py` and `people.py` are those of Thread 2 (`claude/loi-riders-1`, 840a23f), which hold the same additions for my six as I had made myself; my only own line names makhan, maruf, murad, qaimkhan and rahim one by one, because `gaits_mounted.py` did not find them in that file and so they were thought to be without a model. After the change one old picture of each of the eleven was drawn again: the same point for point as before.
+- The models came back from `claude/figures-1` (`standins.py`, `vellore.py`, byte by byte). `heroes.py`, `people.py`, `gaits_mounted.py`, `gait_film.js`, `gait_riders.*`, `js/render.js` and `js/sprites.js` are those of Thread 2 (`claude/loi-riders-1`, a2aefae), word for word, so the two branches should join without a clash there. One old picture of each of the eleven was drawn again with them: the same point for point as before. My only own tool is `tools/blender/gait_show.py` (old and new side by side).
 - **Check against today's pictures** (two directions; standing, old walk, blow; 6 pictures each, 66 in all, laid point on point): the figures cover each other to 99.3 to 99.7 percent, and the mean difference in colour is 2.6 to 4.2 of 255. I also looked at all of them by eye: same face, dress, colours, weapon, shield, horse. Nothing had to be mended.
 - Only difference seen: in the old standing picture of the lancers a few light points lie in the shadow under the horse, left from taking off the pennon. The new steps have none; the old pictures are not touched.
 
@@ -30,11 +30,20 @@ Every rider marked **done**: "old pictures all the same", nothing cut off, `bigs
 - **tiredrider** goes 1.76 by himself and keeps the trot there: a walk at that speed would be 1.8 rounds of steps a second against 1.5 in the trot, so he would look hurried, not tired. His horse hangs its head in all three movements.
 - His gallop is never seen at his own speed, so it was measured by order (see * above).
 
-## Sidhoji (21), the first look with trot and gallop only
+## Sidhoji (21), the first look
+
+This was the state the owner approved, before the walk was added; today's numbers are in the table.
+
 - `assets/sprites/sidhoji_gait.png`, 1.1 MB, 16 pictures trot and 16 gallop in 8 directions. `loi-riders-2/sidhoji.png` and `sidhoji.gif` show old and new beside each other (made by `tools/blender/gait_show.py`, red put in for the owner's colour).
 - "old pictures all the same"; nothing cut off; in the manifest only he has changed.
 - Slip in the real game, 16 of him at once: at most **0.9 % in the gallop** (3.12 tiles a second) and **1.2 % in the trot** (1.56).
 - `bigsiege.mjs` 0, `ages.mjs` 0, `herds.mjs` 0, `memory.cjs` 0.
 - Looked at by eye: legs, clothes, sword, shield and horse as before; no flag, no dust. The old "walk" was a gallop of 8 pictures already, so the new gallop looks much like it, only smoother and without sliding; the trot is the new thing to see.
 - **Old saved game: good.** In the browser the battle "The Last Ride" was begun as at the start commit e624999 (its manifest, no new sheet; the program files are the same in both), Sidhoji was sent off and the game saved itself. The same page was then loaded with this branch and "Continue" pressed: the save opens, same time, same 162 people, same health, his order kept. He goes on and gallops at full speed, trots when slow, never missing from the screen, no error, and half a minute more of the battle runs on.
-- Not tested: the whole battle of the last ride played through by hand.
+- The old-save test was made again at the end with all eleven riders and the walk in: all well.
+
+## Open or not tested
+- **Nobody was skipped:** all eleven are done.
+- No whole battle was played through by hand; the riders were filmed in the real game, and the four tests play by themselves.
+- The old-save test was made with The Last Ride (Sidhoji) only.
+- The few light points in the old standing shadow of the lancers (see above) are still there.
