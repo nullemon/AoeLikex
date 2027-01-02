@@ -17,7 +17,7 @@ Branch `claude/loi-riders-2`. The owner approved Sidhoji on 2 January ("Sidhoji 
 | 17 ramya | 99.6 to 99.7 % | 1.0 / 1.1 / 0.6 % | all 0 | **done** |
 | 18 ranmastkhan | 99.5 to 99.7 % | | | being drawn |
 | 19 shadikhan | 99.5 to 99.7 % | | | being drawn |
-| 20 shahbazkhan | 99.6 % | | | being drawn |
+| 20 shahbazkhan | 99.6 % | 0.8 / 0.5 / 2.4 % | all 0 | **done** |
 | 21 sidhoji | 99.6 to 99.7 % | 0.8 / 1.1 / 2.2 % | all 0 | **done** |
 | 22 tiredrider | 99.3 to 99.7 % | 1.0 / 1.2 / 2.1 % | all 0 | **done** |
 
