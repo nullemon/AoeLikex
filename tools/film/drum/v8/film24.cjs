@@ -65,6 +65,7 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
     window.RA = mk(4711); Math.random = window.RA;
   });
   await p.evaluate(fs.readFileSync(path.join(GP, 'kit.js'), 'utf8')); await p.evaluate(fs.readFileSync(path.join(__dirname, 'look.js'), 'utf8'));
+  if (SHOT.hand) await p.evaluate(fs.readFileSync(path.join(__dirname, 'hand.js'), 'utf8'));
   if (RIVER) await p.evaluate(`(${RIVER.page.toString()})(${SHOT.wade !== false})`);
   say('laid out:', JSON.stringify(await p.evaluate(`(async()=>{window.BEFORE=${(SHOT.before ?? 2) - (SHOT.begins ?? 0) + EDGE};const S=${SHOT.lay.toString()};const r=await S(window.K);await K.ready();return r})()`)));
   if (sound) for (let i = 0; i < 160; i++) { if (!(await p.evaluate(() => app.audio.busy + app.audio.queue.length)) && i > 4) break; await p.waitForTimeout(500); }
@@ -94,11 +95,16 @@ const T0 = Date.now(), say = (...a) => console.log(Math.round((Date.now() - T0) 
   }, [LEAD, FPS]);
   const shot = async (t, q) => Buffer.from(await p.evaluate(([t, q]) => take(t, q), [t, q]), 'base64');
   if (opt.small) await p.evaluate(() => { window.HASTE = 1; }); const PRE = Math.round(((SHOT.before ?? 2) - (SHOT.begins ?? 0) + EDGE) * FPS); // so many seconds are played before the first picture: the event is already going on in it
-  if (SHOT.panel) { // the game's own panel, as it stands in the page, laid by as pictures without the land
-    await p.evaluate(() => { for (const u of K.chosen) app.view.selected.add(u.id); delete app.ui.update; const R = app.renderer; delete R.drawMinimap; delete R.miniRows; R.miniT = 0; app.ui.dirty = true; app.ui.t = 0; app.ui.update(0.3); R.draw(app.game, app.view, 1, 0.3); R.draw(app.game, app.view, 1, 0.3); for (const q of ['toasts', 'tasks', 'herald', 'hint', 'news']) { const e = document.getElementById(q); if (e) e.style.display = 'none'; } document.getElementById('hud').hidden = false; });
-    await p.waitForTimeout(1500); await p.evaluate(() => { document.getElementById('view').style.visibility = 'hidden'; for (const e of [document.documentElement, document.body, document.getElementById('app')]) e.style.background = 'transparent'; });
-    const all = []; for (const [id, way] of [['top', -1], ['panel', 1]]) { const b = await p.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }, id), up = Math.max(0, b[1] - 24), h = Math.min(1080, b[1] + b[3] + 24) - up, png = await p.screenshot({ omitBackground: true, clip: { x: 0, y: up, width: 1920, height: h } }); if (opt.at) fs.writeFileSync('/tmp/panel_' + id + '.png', png); all.push([png.toString('base64'), 0, up, h, way]); }
-    await p.evaluate(async (L) => { K.panel = []; for (const [b, ...r] of L) { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); K.panel.push([i, ...r]); } document.getElementById('view').style.visibility = ''; app.view.selected.clear(); app.ui.update = () => {}; app.renderer.drawMinimap = app.renderer.miniRows = () => {}; }, all);
+  if (SHOT.panel) { // the game's own panel, as it stands in the page, laid by as pictures without the land; K.panels: [second, who is chosen from then on], one picture for each
+    const sets = await p.evaluate(() => (K.panels || (K.panels = [[-99, K.chosen]])).length), all = [];
+    await p.evaluate(() => { const R = app.renderer; K.hide = [R.drawMinimap, R.miniRows]; delete app.ui.update; delete R.drawMinimap; delete R.miniRows; for (const q of ['toasts', 'tasks', 'herald', 'hint', 'news']) { const e = document.getElementById(q); if (e) e.style.display = 'none'; } });
+    for (let n = 0; n < sets; n++) {
+      await p.evaluate((n) => { const R = app.renderer; document.getElementById('view').style.visibility = ''; app.view.selected.clear(); for (const u of K.panels[n][1]) app.view.selected.add(u.id); R.miniT = 0; app.ui.dirty = true; app.ui.t = 0; app.ui.update(0.3); R.draw(app.game, app.view, 1, 0.3); R.draw(app.game, app.view, 1, 0.3); document.getElementById('hud').hidden = false; }, n);
+      await p.waitForTimeout(1500); await p.evaluate(() => { document.getElementById('view').style.visibility = 'hidden'; for (const e of [document.documentElement, document.body, document.getElementById('app')]) e.style.background = 'transparent'; });
+      for (const [id, way] of [['top', -1], ['panel', 1]]) { const b = await p.evaluate((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }, id), up = Math.max(0, b[1] - 24), h = Math.min(1080, b[1] + b[3] + 24) - up, png = await p.screenshot({ omitBackground: true, clip: { x: 0, y: up, width: 1920, height: h } }); all.push([png.toString('base64'), 0, up, h, way]); }
+    }
+    await p.evaluate(async (L) => { K.sheets = []; for (const [b, ...r] of L) { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); K.sheets.push([i, ...r]); } K.panel = K.sheets.slice(0, 2); K.each((s) => { let n = 0; K.panels.forEach((q, k) => { if (s >= q[0]) n = k; }); K.panel = K.sheets.slice(2 * n, 2 * n + 2); });
+      document.getElementById('view').style.visibility = ''; app.view.selected.clear(); app.ui.update = () => {}; const R = app.renderer, q = R.mini.getBoundingClientRect(); K.mini = [q.x, q.y, q.width, q.height]; if (!K.liveMap) [R.drawMinimap, R.miniRows] = K.hide; }, all);
   }
   let i = -PRE; const run = async (n) => { while (i < n) { const m = Math.min(n, i + 60); await p.evaluate(([a, b, F]) => { for (let k = a; k < b; k++) go(k / F, 0); }, [i, m, FPS]); i = m; } };
   const state = () => p.evaluate(() => JSON.stringify(K.count()));
