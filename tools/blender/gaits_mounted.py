@@ -111,7 +111,7 @@ def join():
         if 'march' in m['anims']: per = m['anims']['march'][0]
         assert m['dirs'] == DIRS; old = [m['frames'][d * full:d * full + per] for d in range(8)]; files.append(name)
         m['frames'] = [f for d in DIRS for f in [*old[d], *([*pos[d, k], *cut[d, k][0].size, *cut[d, k][1:], len(files) - 1] for k in new)]]; m['files'] = files; m['anims'].update({a: [per + starts[j], count(a)] for j, a in enumerate(moves())})
-        m['pace'] = {**pace, **({'at': PACE_AT} if 'run' in pace else {}), **({'rush': round(8 / tiles('run', True), 3)} if 'rush' in m['anims'] else {})}
+        m['pace'] = {**pace, **({'at': PACE_AT} if 'run' in pace else {}), **({'once': 1} if WHICH == 'chariot' else {}), **({'rush': round(8 / tiles('run', True), 3)} if 'rush' in m['anims'] else {})}
     gaits.manifest_(put); save_png(sheet, os.path.join(SPR, name)); print(KIND, sheet.size, os.path.getsize(os.path.join(SPR, name)) // 1024, 'KB', pace)
 
 

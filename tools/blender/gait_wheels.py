@@ -23,8 +23,7 @@ def game(m, I, d, f):
 
 
 def match():
-    import pixel_art as X
-    HOME = importlib.import_module(os.environ.get("HOME_", "pixel_art")); X.SIZE, room = {'supplycart': (.78, (330, 280, 158, 176)), 'jinjicart': (.76, (330, 290, 160, 198))}.get(KIND, (X.SIZE, None)); X.SW, X.SH, X.SAX, X.SAY = X.fit(*room) if room else (X.SW, X.SH, X.SAX, X.SAY)      # these two set their room only when they draw
+    HOME = importlib.import_module(os.environ.get("HOME_", "pixel_art")); import pixel_art as X; X.SIZE, room = {'supplycart': (.78, (330, 280, 158, 176)), 'jinjicart': (.76, (330, 290, 160, 198))}.get(KIND, (X.SIZE, None)); X.SW, X.SH, X.SAX, X.SAY = X.fit(*room) if room else (X.SW, X.SH, X.SAX, X.SAY)      # these two set their room only when they draw
     m, I = sheets(KIND); pal = X.kept(KIND); un = HOME.keep_plum(X.unpink) if KIND in getattr(HOME, 'PLUM', ()) else X.unpink; ax, ay = round(X.SAX * X.SIZE), round(X.SAY * X.SIZE); rows = []
     for p in sorted(glob.glob(os.path.join(OUTDIR, KIND + '_[0-7].npz'))):
         d = int(p[-5]); z = np.load(p)
