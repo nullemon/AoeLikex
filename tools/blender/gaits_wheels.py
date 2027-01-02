@@ -1,6 +1,6 @@
-"""The two-horse chariot for gaits_mounted.py (which loads this; it is not run by itself): a trot and a gallop for both horses, and wheels that turn by exactly the ground they cover.
+"""The two-horse chariot for gaits_mounted.py (which loads this; it is not run by itself): a walk, a trot and a gallop for both horses, and wheels that turn by exactly the ground they cover.
 
-The wheel looks the same again after a fifth of a turn (ten spokes of two colours, five pairs of painted panels). So a round of steps covers whole fifths of its rim: three in the trot, four in the gallop.
+The wheel looks the same again after a fifth of a turn (ten spokes of two colours, five pairs of painted panels). So a round of steps covers whole fifths of its rim: two in the walk, three in the trot, four in the gallop.
 The spokes stand 36 degrees apart. From picture to picture they go on by 13.5 degrees in the trot (16 pictures) and by 12 in the gallop (24 pictures): well under half the gap, so that no spoke seems to stand still or to go back. With 16 pictures the gallop would have 18 degrees, just half the gap.
 """
 import math
@@ -10,21 +10,21 @@ from core import *
 from people import P
 
 RIM = .470; FIFTH = 2 * math.pi * RIM / 5      # radius over the tyre, which is also the height of the axle; the way of a fifth of a turn
-FIFTHS = {'march': 3, 'run': 4}; COUNT = {'march': 16, 'run': 24}
-STEP = {'march': .06, 'run': .10}              # the right horse is this part of a round ahead: a pair, but not one horse twice
+FIFTHS = {'march': 3, 'run': 4, 'amble': 2}; COUNT = {'march': 16, 'run': 24, 'amble': 16}
+STEP = {'march': .06, 'run': .10, 'amble': .09}              # the right horse is this part of a round ahead: a pair, but not one horse twice
 YOKE = (1.80 - .66, .845)                      # where the yoke lies on a neck, from the middle of the horse; and how far ahead of the axle it is:
 POLE = 1.88
 
 
 def ready(G):
     """strides of the horses to fit the wheels; G: the names of gaits_mounted.py"""
-    G['TROT'] = FIFTHS['march'] * FIFTH; mh.STRIDE = FIFTHS['run'] * FIFTH; old = me.pose; oldcar, oldreins = me.car, me.reins; now = {}
+    G['TROT'], G['STEP'] = FIFTHS['march'] * FIFTH, FIFTHS['amble'] * FIFTH; mh.STRIDE = FIFTHS['run'] * FIFTH; old = me.pose; oldcar, oldreins = me.car, me.reins; now = {}
     def horses(M, anim, t, F):      # in the gallop the traces are tight and the tails low: otherwise hind hooves and tails would strike the front of the car
         up = []
         for n, (b, (x, y)) in enumerate(M.beasts):
-            assert abs(b.scale - 1) < 1e-6; q = (t + STEP[anim] * n) % 1; p = G['trot'](q, (1, -2)[n]) if anim == 'march' else mh.gallop(q, (1, -3)[n], .85); p['tail'] = p['tail'] if anim == 'march' else 20 + 5 * math.cos(2 * math.pi * (q - .55)); p.update(side=(3, -4)[n] + 2 * math.sin(2 * math.pi * (q + .3 * n))); b.root.matrix_basis = F @ Matrix.Translation((x + (.025 if anim == 'run' else 0), y, 0)); b.show(-1)
+            assert abs(b.scale - 1) < 1e-6; q = (t + STEP[anim] * n) % 1; p = G['trot' if anim == 'march' else 'amble'](q, (1, -2)[n]) if anim != 'run' else mh.gallop(q, (1, -3)[n], .85); p['tail'] = p['tail'] if anim != 'run' else 20 + 5 * math.cos(2 * math.pi * (q - .55)); p.update(side=(3, -4)[n] + 2 * math.sin(2 * math.pi * (q + .3 * n))); b.root.matrix_basis = F @ Matrix.Translation((x + (.025 if anim == 'run' else 0), y, 0)); b.show(-1)
             b.pose(**mh.planted(p)); bpy.context.view_layer.update(); low = b.low()
-            if anim == 'march' or low < 0 or q < .74 or q > .99: b.root.location.z -= low; bpy.context.view_layer.update()
+            if anim != 'run' or low < 0 or q < .74 or q > .99: b.root.location.z -= low; bpy.context.view_layer.update()
             up.append((b.tr.matrix_world @ Vector((YOKE[0], 0, YOKE[1]))).z - YOKE[1])
         return up
     def car(M, anim, k, step_, rot, dead, F):
@@ -36,7 +36,7 @@ def ready(G):
         for o in M.car: o.hide_render = False
         bpy.context.view_layer.update(); return pitch
     def reins(anim, k, tilt):
-        if not now or now['g'] == 'march': return oldreins(anim, k, tilt)
+        if not now or now['g'] != 'run': return oldreins(anim, k, tilt)
         c = lambda a: math.cos(2 * math.pi * (now['t'] - a)); return P(sp=17 + 4 * c(.95) - tilt, head=-4, aL=(64 + 7 * c(.55), 4, -14), eL=14 - 6 * c(.55), aR=(62 + 7 * c(.60), 4, -14), eR=14 - 6 * c(.60), hL=(20, 6), hR=(0, 6), kL=22 + 5 * c(.45), kR=16 + 5 * c(.45))
     def pose(M, anim, i, n, d):
         if anim not in FIFTHS: return old(M, anim, i, n, d)

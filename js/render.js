@@ -249,10 +249,11 @@ export class Renderer {
   stride(e, q, l, past) {
     const m = this.sprites.man.units[faceOf(e)], pace = m && m.anims.march && m.pace, S = this.sprites.steps; if (!pace) { S.delete(e); return; }
     const runs = m.anims.run ? pace.at || RUNS : Infinity; // an elephant only walks; a horse trots, and gallops from pace.at on
-    let s = S.get(e); const v = Math.hypot(e.x - e.px, e.y - e.py) * 30; if (!s) S.set(e, (s = { at: (e.id * 0.618) % 1, run: v > runs, v, still: true }));
+    const walks = m.anims.amble ? pace.slow : 0; // and some horses have a true walk as well, below pace.slow (`amble`: tools/blender/gaits_mounted.py)
+    let s = S.get(e); const v = Math.hypot(e.x - e.px, e.y - e.py) * 30; if (!s) S.set(e, (s = { at: (e.id * 0.618) % 1, run: v > runs, slow: v < walks, v, still: true }));
     s.v += (v - s.v) * Math.min(1, past / 0.15); const load = m.anims.haulrun && !m.anims.haulmarch && e.carry && e.carry.n >= 1, run = load || s.v > (s.run ? runs - 0.12 : runs + 0.12); if (e.anim !== 'walk') { s.still = true; return; } // with a load on the head there is only the light trot
-    if (s.still) { s.run = load || v > runs; s.v = v; s.still = false; }
-    const part = pace.once || 2, was = Math.floor(s.at * part); s.at += pace.rush && charging(e) ? l * pace.rush / 8 : l * pace[s.run ? 'run' : 'march'] / m.anims[s.run ? 'run' : 'march'][1]; if (Math.floor(s.at * part) !== was) s.run = run; s.at %= 1;
+    if (s.still) { s.run = load || v > runs; s.slow = v < walks; s.v = v; s.still = false; }
+    const part = pace.once || 2, was = Math.floor(s.at * part), g = s.run ? 'run' : s.slow ? 'amble' : 'march'; s.at += pace.rush && charging(e) ? l * pace.rush / 8 : l * pace[g] / m.anims[g][1]; if (Math.floor(s.at * part) !== was) { s.run = run; s.slow = s.v < walks + (s.slow ? 0.1 : -0.1); } s.at %= 1;
   }
 
   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
