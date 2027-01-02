@@ -66,7 +66,8 @@ stroke(W[0], 1.1, .3); stroke(W[1], 1.2, .4); stroke(W[2], 1.45, 1.1); s.put(s.w
 ost(70, 80, RIDE, .85, 1.); ost(71, 80, RIDE, .35, .5, 1); s.beats('X.tTN.tT D.D.NtTt', 71, 79.5, .80, .2); s.pound(71, 79.5, ((0, 1.1, 1), (.75, .55, 0), (1.5, .75, 1), (2, .85, 1), (2.75, .5, 0), (3.5, .7, 0)), .70)
 stroke(71, 1.1, .9); s.blow(BIG[:-1], 71, .42); s.follow(BIG[:-1], 71, .36, busy=False); stroke(75, .85, .5); stroke(80, 1.1, .8)
 # --- 10: quiet. One stroke. The tune once more, near
-s.sing([(4, 2, 'shake'), (3, .5), (2, .5), (3, 1), (4, 1.5), (6, 1), (4, 1.5, 'glide')], 80.6, .46, .1); s.harp('0 . 4 . 7 . 4 . 0 . 4 .', 81, .28, dur=3.5); stroke(82, .75); [s.put(s.war(1.1 if k % 4 else .9), 86 + k * .25, .12 + .05 * k, .1 * (-1) ** k, .9) for k in range(8)]
+s.sing([(4, 2, 'shake'), (3, .5), (2, .5), (3, 1), (4, 1.5), (6, 1), (4, 1.5, 'glide')], 80.6, .46, .1); s.harp('0 . 4 . 7 . 4 . 0 . 4 .', 81, .28, dur=3.5); stroke(83, 1.1, .5); [s.put(s.war(1.1 if k % 4 else .9), 84.5 + k * .25, .10 + .07 * k, .1 * (-1) ** k, .9) for k in range(6)]; stroke(86, 1.3, .9);   # on the cuts: last stroke of the drum (1330), the land (1366)
+[s.put(s.war(1.1 if k % 4 else .9), 86 + k * .25, .12 + .05 * k, .1 * (-1) ** k, .9) for k in range(8)]
 # --- 11: the name
 stroke(88, 1.5, 1.2); s.put(s.war(1.3), 88, 1., .1, 1.4, 0)
 for d, v, l in ((0, .36, 9.5), (4, .26, 8.5), (7, .20, 7.5)): s.blow([(d, l)], 88, v)      # they leave one after the other
