@@ -5,7 +5,7 @@ H_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H_); CUT, WK
 _s = importlib.util.spec_from_file_location('film6', H_ + '/../v6/film.py'); F = importlib.util.module_from_spec(_s); _s.loader.exec_module(F); import wide9; wide9.make(F)
 f1, pic, crop, zoom, shake, card, BL, X, col, embers, letter, U, VV, W, H, K, M, LIN, ss, once = (getattr(F, n) for n in 'f1 pic crop zoom shake card BL X col embers letter U VV W H K M LIN ss once'.split())
 C = F.CLIP; IN = M + 'intro-new.mp4'; L8 = K + '13-without-letters.mp4'; G = WK + '/gp/'
-C.update(drummer=(WK + '/night9.mp4', 36, 90, ''), conch=(IN, 767, 78, ''), gate=(M + 'gate-whole-clouds.mp4', 14, 70, X.WG), petals=(K + 'E.mp4', 34, 60, X.WG), dawn=(K + '03m.mp4', 10, 94, ''), storm=(IN, 296, 110, ''), ele=(K + '04w.mp4', 0, 48, ''), cav=(K + '05w.mp4', 0, 72, ''), gun=(K + '06.mp4', 0, 22, ''), volley=(K + '06.mp4', 22, 40, ''), smoke=(K + '07n.mp4', 10, 50, ''), day=(K + '08m.mp4', 0, 44, ''), wall=(K + '09.mp4', 0, 120, ''), legends=(K + '01.mp4', 6, 40, ''), banner=(K + '12.mp4', 0, 36, ''), army=(L8, 18, 150, ''), studio=(K + '01.mp4', 47, 38, ''), g1=(G + 'g1.mp4', 0, 124, ''), g4=(G + 'g4.mp4', 0, 96, ''), g8=(G + 'g8.mp4', 0, 180, ''))
+C.update(justme=(WK + '/v8/a11_justme.mp4', 28, 210, ''), play=(WK + '/v8/a10_order.mp4', 28, 180, ''), drummer=(WK + '/night9.mp4', 36, 90, ''), conch=(IN, 767, 78, ''), gate=(M + 'gate-whole-clouds.mp4', 14, 70, X.WG), petals=(K + 'E.mp4', 34, 60, X.WG), dawn=(K + '03m.mp4', 10, 94, ''), storm=(IN, 296, 110, ''), ele=(K + '04w.mp4', 0, 48, ''), cav=(K + '05w.mp4', 0, 72, ''), gun=(K + '06.mp4', 0, 22, ''), volley=(K + '06.mp4', 22, 40, ''), smoke=(K + '07n.mp4', 10, 50, ''), day=(K + '08m.mp4', 0, 44, ''), wall=(K + '09.mp4', 0, 120, ''), legends=(K + '01.mp4', 6, 40, ''), banner=(K + '12.mp4', 0, 36, ''), army=(L8, 18, 150, ''), studio=(K + '01.mp4', 47, 38, ''), g1=(G + 'g1.mp4', 0, 124, ''), g4=(G + 'g4.mp4', 0, 96, ''), g8=(G + 'g8.mp4', 0, 180, ''))
 # ---------------------------------------------------------------- the map of the game, and a hand that draws on it with ink
 SC = 2; RED, INK = (.055, .075, .42), (.05, .06, .085)      # blue, green, red: what the ink leaves of the light
 def curve(P, n=260):      # a soft line through points
@@ -61,7 +61,8 @@ def legend(t):
     x = letter(x, r, .485, wd, f1(i, -1, 2), 1 + .07 * np.exp(-i / 2.2) + .0014 * i, light=1.75 + 1.3 * hit, soft=34, dark=.9); return shake(letter(x, y, .655, 360, f1(i, 1, 4), 1 + .0014 * i, light=1.7, soft=24, dark=.9), t, T.HIT[k], 12 + 3 * k, .12)
 def frame(t):
     n, a, b = next(s for s in T.SEG if s[1] <= t < s[2]); i = t - a; L = b - a; fl = lambda g, d=1.4: 1 + g * np.exp(-i / d); nine = CUT == 'cut9'
-    if n in ('black', 'end'): return BL()
+    if n in ('black', 'end', 'end2'): return BL()
+    if n == 'justme': return pic(n, i) * f1(i, -2, 5) * (1 - f1(i, 205, 209))      # after the end: one villager against an army (helper A, a11_justme)
     if n == 'wide': x = F.wide9(i, L); return x if nine else shake(x / max(float(ss(i, -1, 7)), 1e-3), t, a, 8, .2)
     if n == 'drummer': return shake(pic(n, i), t, a + 42, 9, .14) * (f1(i, -2, 5) if nine else 1)
     if n == 'conch': return pic(n, i if L > 70 else 12 + i)
@@ -87,8 +88,7 @@ def frame(t):
     if n == 'crack': return shake(pic('wall', 46 + i), t, a, 6, .3)
     if n == 'breach': return shake(pic('wall', 64 + (i if i < 8 else 8 + (i - 8) * (46 / (L - 9)))), t, a, 20, .30)
     if n == 'banner': return pic(n, i * .85)
-    if n == 'play1': return pic('g8', 30 + i * .78)
-    if n == 'play2': return shake(pic('g8', 84 + i), t, a, 7, .15)
+    if n == 'play': return shake(pic(n, i), t, 1224, 8, .16)      # a player gives the order (helper A, a10_order): box 1178, order 1208, shots 1212, the wall falls 1223
     if n in ('king', 'field'): x = pic('g1' if n == 'king' else 'g8', (56 if n == 'king' else 92) + i); d = f1(i, 1, 6); hit = np.exp(-i / 3.2); return shake(letter(x * (1 - .55 * d * np.exp(-((VV - .5) / .17) ** 4))[..., None], n, .5, 1640 if n == 'king' else 1700, f1(i, -1, 2), 1 + .0011 * i, light=1.6 + 1.3 * hit, soft=30, dark=.9), t, a, 8, .2)
     if n == 'legends': return legend(t)
     if n == 'army': return pic(n, i * .5 if nine else 6 + i)

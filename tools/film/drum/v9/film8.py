@@ -23,7 +23,7 @@ def frame(t):
         if n == 'c2': x = x * (1 - f1(i, 45, 47))
         if n == 'c4': x = x * (1 - f1(i, 42, 53))
         if n in T.RULER: x = ruler(x, n, i)
-        if n == 'b7': x = x * (1 - f1(i, 12, 23)) + F.LIN[np.full((1, 1, 3), (206, 184, 160), 'u1')] * f1(i, 12, 23)
+        if n == 'b7': x = x * (1 - f1(i, 22, 35)) + F.LIN[np.full((1, 1, 3), (206, 184, 160), 'u1')] * f1(i, 22, 35)
         return shake(x, t, a, 7, .16) if n in ('b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'm5', 'm6', 'm8', 'c4') else x
     return old(t)
 N.frame = frame
