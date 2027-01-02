@@ -3,7 +3,7 @@
 Branch `claude/loi-riders-2`. First figure: **sidhoji**. The other ten wait for the owner's yes; no new step of theirs is drawn.
 
 ## The models
-- `standins.py` and `vellore.py` are word for word those of `claude/figures-1` (compared byte by byte). `heroes.py` got additions only: one block that names these eleven, and a few lines for dress, weapon and horse. `gaits_mounted.py` is unchanged: makhan, maruf, murad, qaimkhan and rahim were only thought to be without a model because it did not find their names in that file.
+- The models came back from `claude/figures-1` (`standins.py`, `vellore.py`, byte by byte). `heroes.py` and `people.py` are those of Thread 2 (`claude/loi-riders-1`, 840a23f), which hold the same additions for my six as I had made myself; my only own line names makhan, maruf, murad, qaimkhan and rahim one by one, because `gaits_mounted.py` did not find them in that file and so they were thought to be without a model. After the change one old picture of each of the eleven was drawn again: the same point for point as before.
 - **Check against today's pictures** (two directions; standing, old walk, blow; 6 pictures each, 66 in all, laid point on point): the figures cover each other to 99.3 to 99.7 percent, and the mean difference in colour is 2.6 to 4.2 of 255. I also looked at all of them by eye: same face, dress, colours, weapon, shield, horse. Nothing had to be mended.
 - Only difference seen: in the old standing picture of the lancers a few light points lie in the shadow under the horse, left from taking off the pennon. The new steps have none; the old pictures are not touched.
 
@@ -26,7 +26,7 @@ The 70 finished horsemen have two gaits only: the trot below 2.2 tiles a second 
 - With foot soldiers a horse goes about 1.84 tiles a second (1.5 rounds of the trot a second): a trot is right there.
 - With elephants about 1.4 (1.1 rounds a second), with cannons 1.1 (0.9), with the stone thrower 0.8 (0.6): there a true walk is needed.
 - `tiredrider` goes 1.76 on his own: he always trots and gallops only if something makes him quicker. A walk would suit him best of all.
-- A walk would mean 16 more pictures in 8 directions for each of the horsemen and a small change in `js/render.js` and `js/sprites.js` (a third gait below about 1.5 tiles a second). Not begun: the lead or the owner decides.
+- A walk would mean 16 more pictures in 8 directions for each of the horsemen and a small change in `js/render.js` and `js/sprites.js` (a third gait below about 1.5 tiles a second). Thread 2 builds it on `claude/loi-riders-1` (word of the lead, 2 January); this thread takes it over when the lead says so.
 
 ## Sidhoji (21)
 - `assets/sprites/sidhoji_gait.png`, 1.1 MB, 16 pictures trot and 16 gallop in 8 directions. `loi-riders-2/sidhoji.png` and `sidhoji.gif` show old and new beside each other (made by `tools/blender/gait_show.py`, red put in for the owner's colour).

@@ -209,14 +209,13 @@ GEAR.update(
 KIN.update(krishnadevaraya='rajput', mahmudbahmani='savar', yusufadil='savar', ismailadil='warelephant'); SIZES.update(krishnadevaraya=.80, mahmudbahmani=.79, yusufadil=.78, ismailadil=.82)
 COATS.update(krishnadevaraya='#ece4d4', mahmudbahmani='#c78d3c', yusufadil='#201c1e'); CLOTHS.update(krishnadevaraya=steppe_cloth('madder', 'gold'), mahmudbahmani=steppe_cloth('teal', 'gold'), yusufadil=steppe_cloth('indigo', 'gold'))
 ROOM.update(ismailadil=(400, 420, 190, 316), krishnadevaraya=(330, 306, 158, 208), mahmudbahmani=(330, 312, 158, 214)); SABRES = (*SABRES, 'mahmudbahmani', 'yusufadil'); TEAMS['ismailadil'] = ('#1f6f7a', '#123a44', '#d8a02c')
-# --- riders 12 to 22 (trot and gallop): their recipes stand in standins.py and vellore.py
-import standins as si, vellore as vl
-KIN.update(makhan='ghuridlancer', maruf='ghuridlancer', murad='ghuridlancer', qaimkhan='ghuridlancer', rahim='ghuridlancer', ramya='rajput', shahbazkhan='rajput', shadikhan='savar', sidhoji='rajput', ranmastkhan='savar', tiredrider='savar')      # named one by one, so that gaits_mounted.py finds them here
-_r = si.riders(court, mailed, plated, quilted, stars); _c = si.cloths(horse, steppe_cloth)
-for _k in ('ramya', 'shahbazkhan', 'shadikhan'):
-    GEAR[_k], SIZES[_k], COATS[_k], CLOTHS[_k] = _r[_k], si.SIZES[_k], si.COATS[_k], _c[_k]
-    if _k in si.PLUME: PLUME[_k] = si.PLUME[_k]
-GEAR.update({_k: vl.GEAR[_k] for _k in ('sidhoji', 'ranmastkhan', 'tiredrider')}); SIZES.update(sidhoji=.77, ranmastkhan=.78, tiredrider=.73); COATS.update(sidhoji='#8a8178', ranmastkhan='#3a241a', tiredrider='#7a5a3c'); CLOTHS.update(sidhoji=horse.rajput_cloth, ranmastkhan=steppe_cloth('leaf', 'gold')); SABRES = (*SABRES, 'shadikhan', 'ranmastkhan', 'tiredrider')
+# --- Brought back from the branch claude/figures-1 (additions only): the siege of Vellore and the last ride, vellore.py; those who were played by an ordinary soldier's picture, standins.py. Sources and what is ours stand there
+import vellore as vl, standins as si
+KIN.update(bahirji='rajput', sidhoji='rajput', ranmastkhan='savar', tiredrider='savar', shahbazkhan='rajput', jalaluddin='rajput', dewaircommander='savar', husainmirza='rajput', ikhtiyar='rajput', azizkoka='savar', ramya='rajput', shadikhan='savar')
+GEAR.update({k: vl.GEAR[k] for k in ('bahirji', 'sidhoji', 'ranmastkhan', 'tiredrider')}); SIZES.update(bahirji=.75, sidhoji=.77, ranmastkhan=.78, tiredrider=.73); SABRES = (*SABRES, 'ranmastkhan', 'tiredrider'); MORTAL = ('tiredrider',)      # a common rider: he can be struck down
+COATS.update(bahirji='#54331f', sidhoji='#8a8178', ranmastkhan='#3a241a', tiredrider='#7a5a3c'); CLOTHS.update(sidhoji=horse.rajput_cloth, ranmastkhan=steppe_cloth('leaf', 'gold'))
+GEAR.update(si.riders(court, mailed, plated, quilted, stars)); SIZES.update(si.SIZES); COATS.update(si.COATS); CLOTHS.update(si.cloths(horse, steppe_cloth)); GREYS.update(si.GREYS); WOUND.update(si.WOUND); PLUME.update(si.PLUME); SABRES = (*SABRES, *si.SABRES)
+KIN.update(makhan='ghuridlancer', maruf='ghuridlancer', murad='ghuridlancer', qaimkhan='ghuridlancer', rahim='ghuridlancer')      # as above already; named one by one, so that gaits_mounted.py finds them here
 for _k in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS):
     _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
     for _t, _l in CREW[_k].items():
@@ -226,7 +225,7 @@ for _k in CAR:
     CREW[_k] = {'villager': [_k + 'driver'], 'archer': [_k + 'king']}
     for _t, _q in (('villager', _k + 'driver'), ('archer', _k + 'king')): pe.KIN[_q] = _t; pe.OWN = (*pe.OWN, _q)
 for k, v in KIN.items():
-    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if q[0] not in ('die', 'rot') or k == 'tiredrider']
+    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if q[0] not in ('die', 'rot') or k in MORTAL]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
     n = sum(q[1] for q in pe.SETS[k]); pe.TWIN[k] = {a: b for a, b in pe.TWIN.get(k, {}).items() if a < n and b < n}
@@ -290,7 +289,7 @@ def great_lance(ha):
 
 
 REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
-REST.update(dict.fromkeys(('sidhoji', 'ramya', 'shahbazkhan'), REST['akbar']))
+REST.update({k: REST['akbar'] for k in (*si.SWORDS, 'bahirji', 'sidhoji')})
 if WHO_ in REST:      # at rest the axe leans on the shoulder and a sword points outwards, so that neither hides the face
     u_, _a = mh.UNIT[WHO_], dict(zip(('oR', 'ax'), REST[WHO_])); mh.UNIT[WHO_] = (lambda **k: u_[0](**{**_a, **k}), *u_[1:4], {**u_[4], **_a}, u_[5])
 
@@ -311,8 +310,8 @@ def larger(f, k):
 
 
 gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
+gu.ARMS.update(si.arms(gu, ma), bahirji={'sword': ma.firangi()}, sidhoji={'sword': ma.firangi(True)})
 
-gu.ARMS.update({k: v for k, v in si.arms(gu, ma).items() if k in KIN}, sidhoji={'sword': ma.firangi(True)})
 
 def breastplate(sp):
     """Akbar: a round-cornered plate of steel on the breast over the white coat, gold round the edge and a gold boss, held by straps."""
@@ -739,9 +738,12 @@ if WHO_ in ELE:
         return M
     X.Mounted = elephant_rider
 
-if WHO_ == 'tiredrider':      # days in the saddle: plain leather, and the horse lets its head hang
-    def _worn(kind, coat, *a, **k):
-        b = ma.Nag(kind, COATS[WHO_], *a, **k); pose = b.pose; b.pose = lambda **p: pose(**{**p, 'neck': p.get('neck', 0) * .6 - 13, 'head': p.get('head', 0) * .6 - 8, 'tail': p.get('tail', 0) * .5, 'ears': (34, 40)}); return b
+if WHO_ in ('tiredrider', 'bahirji'): horse.Beast = lambda kind, coat, *a, **k: ma.Nag(kind, COATS[WHO_], *a, **k)      # plain leather on their horses: no beads, bells or plume
+
+if WHO_ == 'tiredrider':      # days in the saddle: the horse lets its head hang
+    _fresh = horse.Beast
+    def _worn(*a, **k):
+        b = _fresh(*a, **k); pose = b.pose; b.pose = lambda **p: pose(**{**p, 'neck': p.get('neck', 0) * .6 - 13, 'head': p.get('head', 0) * .6 - 8, 'tail': p.get('tail', 0) * .5, 'ears': (34, 40)}); return b
     horse.Beast = _worn
 
 if WHO_ in LOW:      # a boy on a full-grown horse
