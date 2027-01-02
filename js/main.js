@@ -509,7 +509,7 @@ if (kept && many > 1 && !matchMedia('(min-width: 901px) and (min-height: 521px)'
 }
 $('btn-save').addEventListener('click', () => app.showSaves(true));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('menu-saves').hidden) app.showSaves(false); });
-for (const id of ['btn-title', 'btn-leave', 'btn-home2']) $(id).addEventListener('click', () => app.leave());
+for (const id of ['btn-title', 'btn-leave', 'btn-home2']) $(id).addEventListener('click', (e) => { if (e.detail > 1) return; app.leave(); }); // the second half of a double click was meant for the button that lay here before (Back, on the page of the saved games)
 $('btn-start').addEventListener('click', () => begin());
 $('btn-on').addEventListener('click', () => { const s = app.left && fetchSlot(app.left.slot); if (s) begin(s); }); // the battle that was left, js/chapters.js
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
