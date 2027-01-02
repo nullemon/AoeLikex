@@ -13,12 +13,15 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 | bhaddasala | walk, trot, gallop | walk 1.3 %, trot 1.0 %, gallop 2.0 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | nilaraja | walk, trot, gallop | walk 0.3 %, trot 0.9 %, gallop 6.6 %; measured finely 0.0 %, see below | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | prince | walk, trot, gallop | walk 1.0 %, trot 1.4 %, gallop 1.7 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
-| caravan, supplycart, jinjicart | walk; caravan and jinjicart also a light trot | not yet | 0.1 % / 0.00 % | not yet | being drawn here |
+| caravan | walk, light trot | walk 1.2 %, trot 2.6 % | 0.1 % / 0.00 % | 0, 0, 0, 0 | in the game |
+| supplycart, jinjicart | walk; jinjicart also a light trot | not yet | 0.1 % / 0.00 % | not yet | being drawn here |
 | stonethrower, packload | walk; packload also a light trot | not yet | stonethrower 0.0 % / 0.00 %; packload 0.2 % | not yet | handed to Thread 2 |
 | hunter, trader | walk, and run (hunter) or trot (trader) | not yet | 0.0 % / none | not yet | new models passed the lead's look; handed to Thread 3 |
 | jalnaload | none | none | none | none | not tried |
 
 **How the measuring differs:** `tools/blender/gait_film.js` has a small addition, `SPEEDS=1.1,2.8`, because achyuta's own speed (2.08) lies below the gallop (2.2): he gallops only when he is made faster. Camel and carts are filmed with `tools/film/gaitfolk.js`.
+
+**Where the oxen change from walk to trot:** first at 1.25 tiles a second. The caravan's own speed is 1.36, so in one group some walked and some trotted. Now 1.1 for caravan and trader, 1.0 for packload, 1.05 for jinjicart: at full speed all trot, slowed down with an army all walk.
 
 **Nilaraja's 6.6 %, over the limit, and why he is in the game all the same:** the film reads a foot at the last whole picture. In the gallop a picture lasts only two frames of the screen, so one frame early or late is already about 7 % of a footfall; eight figures at one speed gave between -5.2 and +2.9 %. With `FINE=1` (new in `gait_film.js`: the foot where the round really stands) nilaraja and chariot both have 0.0 % at walk, trot and gallop. That shows that the game moves the round exactly with the ground; that the drawn hooves do the same is the model's 0.2 %. What is left to the eye is half a picture (about 3 points) forward and back, as with every rider, and it does not add up. The same explains the chariot's single 3.7 %.
 
@@ -50,9 +53,9 @@ PY tools/blender/gaits_carts.py OUT join:trader         (the same for stonethrow
 | Kind | New pictures a direction | First new number | Movements |
 |---|---|---|---|
 | hunter | 32 | 111 | march 16, run 16 |
-| trader | 44 | 111 | march 24, run 20, changing at 1.25 tiles a second |
+| trader | 44 | 111 | march 24, run 20, changing at 1.1 tiles a second (corrected at midday: take the newest `gaits_carts.py` before `join`) |
 | stonethrower | 16 | 27 | march 16 |
-| packload | 44 | 12 | march 24, run 20, changing at 1.25 tiles a second |
+| packload | 44 | 12 | march 24, run 20, changing at 1.0 tiles a second (the same) |
 
 `QUICK=1` halves the light samples, as for all figures of this thread; `gaits.py` does not know it. Slip in the game: `KINDS=trader node tools/film/gameplay2/film.cjs ../gaitfolk --png --out FOLDER` with a server on port 8123.
 **Look at with care:** stonethrower already has five sheets and a small stand-in until the great ones are loaded (`SMALL` in `js/sprites.js`, `js/bigsiege.js`); the new sheet is the sixth. Run `bigsiege.mjs` and look at it in the game. packload and trader share the same ox.

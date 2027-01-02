@@ -12,14 +12,15 @@ if len(sys.argv) != 3: sys.exit(__doc__)
 WHAT_ = sys.argv[2]; JOB = WHAT_.split(':')[0] if WHAT_.startswith(('prove:', 'join:')) else ''; KIND, DIR = (WHAT_.split(':')[1], 0) if JOB else (WHAT_.split(':')[0], int(WHAT_.split(':')[1])); OUTDIR = os.path.abspath(sys.argv[1])
 PI2 = 2 * math.pi
 # home: the recipe. wheel: how far its tyre is from its axle. moves: name, pictures in a round, strides in a round, way of a round (ground units of the model) or part of a turn of the wheels
+# at: tiles a second from which he trots, well below his own full speed (1.36 caravan and trader, 1.2 packload, 1.28 jinjicart): else some of a group would trot and some walk
 KINDS = dict(
     camelgun=dict(home='camelgun', at=1.5, moves=dict(march=dict(n=24, strides=1, way=2.00 * .65), run=dict(n=20, strides=1, way=3.10 * .65))),
     supplycart=dict(home='pratap', wheel=.50, moves=dict(march=dict(n=36, strides=3, turn=1))),      # four dark joints in the tyre, every third spoke coloured: only a whole turn looks the same
-    caravan=dict(home='newcarts', wheel=.49, at=1.25, moves=dict(march=dict(n=16, strides=1, turn=1 / 3), run=dict(n=28, strides=2, turn=1))),
-    jinjicart=dict(home='carts2', wheel=.40, at=1.25, moves=dict(march=dict(n=16, strides=1, turn=1 / 2), run=dict(n=16, strides=1, turn=1 / 2))),
+    caravan=dict(home='newcarts', wheel=.49, at=1.1, moves=dict(march=dict(n=16, strides=1, turn=1 / 3), run=dict(n=28, strides=2, turn=1))),
+    jinjicart=dict(home='carts2', wheel=.40, at=1.05, moves=dict(march=dict(n=16, strides=1, turn=1 / 2), run=dict(n=16, strides=1, turn=1 / 2))),
     stonethrower=dict(home='siege', wheel=.364 * 1.36, moves=dict(march=dict(n=16, strides=1, turn=1 / 4))),
-    packload=dict(home='packox', at=1.25, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))),
-    trader=dict(home='wayfolk', at=1.25, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))))      # he walks with long steps and runs at a light trot, each as long as a stride of his ox
+    packload=dict(home='packox', at=1.0, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))),
+    trader=dict(home='wayfolk', at=1.1, moves=dict(march=dict(n=24, strides=1, way=1.15), run=dict(n=20, strides=1, way=1.50))))      # he walks with long steps and runs at a light trot, each as long as a stride of his ox
 K = KINDS[KIND]; MOVES = K['moves']; WAY = {m: v.get('way') or v['turn'] * PI2 * K['wheel'] for m, v in MOVES.items()}
 sys.argv[2] = ('sheet:%s' if K['home'] == 'carts2' else '%s:0') % KIND; HOME = importlib.import_module(K['home'])
 import pixel_art as X, people as pe, core, beasts
