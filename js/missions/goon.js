@@ -23,6 +23,7 @@ const STEEP = new Set(['pataliputra', 'uncle', 'puri', 'kondavidu', 'lasthunt', 
 const STRONG = [1, 1.35, 1.7], WALLS = [1.5, 2, 2.6]; // guard and strength of the main house: near camp, far camp, main camp
 const LONG = 2880, ARMIES = 5, BREAK = 240; // when all camps have fallen before minute 48, the next army of his comes after four minutes of quiet and pitches two more; five armies at the most, each a third stronger than the first
 const LATE = 2100; // whoever breaks the last camp between minute 35 and minute 48 has only a rearguard left to beat: one camp, no stronger than the second of the first three and after six minutes of quiet, and then the round is won. A whole new army at that hour made a round of 70 to 80 minutes
+const GIVES = { easy: 2900, standard: 2900, hard: 3500 }; // so many seconds after the beginning of the war he gives up a camp with hardly a man left, if one was broken before: a round then ends after 62 to 69 minutes (4000 and 4600 before: 80 to 107, spent before one house with three men in it)
 const FIELD = 99, GONE = 600; // the number of an army without a camp; after so many seconds whoever is left of it has gone home
 const NAMES = ['the near camp', 'the far camp', 'the third camp'], GIFT = { food: 500, wood: 500, stone: 150, iron: 250 };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), plan = (g) => ({ ...(PLAN[g.difficulty] || PLAN.standard), ...(g.difficulty === 'hard' && g.mission && STEEP.has(g.mission.id) ? GENTLER : {}), ...((((g.mission || {}).village || {})[g.difficulty] || {}).war) }), big = (s) => s[0].toUpperCase() + s.slice(1);
@@ -155,7 +156,7 @@ export function war(g, V) {
       N.cap = Math.min(N.cap ?? 1e9, keep); const u = men.length > keep && !held(g, N) && men.find((e) => !g.visibleAt(e.x, e.y) && (!e.order || e.order.t !== 'attack')); if (u) leave(g, u); } }
   if (S.second && g.time > S.second) second(g, S, h || to0(g));
   relief(g, S); turns(g, S, h, P); rout(g, S);
-  if (S.fell && g.time > S.t + (g.difficulty === 'hard' ? 4600 : 4000) && g.time > (S.gave || 0) + 240 && strong(g) >= 8) { // after a long war, and only when at least one camp was broken by force: a camp with hardly a man left is given up
+  if (S.fell && g.time > S.t + (GIVES[g.difficulty] || GIVES.standard) && g.time > (S.gave || 0) + 240 && strong(g) >= 8) { // after a long war, and only when at least one camp was broken by force: a camp with hardly a man left is given up
     const C = S.camps.filter((c) => !c.fell).find((c) => g.active.filter((e) => e.base === c.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length <= 5), b = C && g.byId.get(C.hall);
     if (b && !b.dead) { S.gave = g.time; say(g, `The enemy has hardly any men left. He gives up ${C.name} and marches away by night.`, false, C.at); g.kill(b); } }
   if (!S.open && !S.fell && g.time > S.t + (g.difficulty === 'hard' ? 4600 : 4000)) { // nobody has broken a camp in all this time: he has no men left for his towers and gates, so there is always a way in
