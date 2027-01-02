@@ -12,7 +12,7 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 | camelgun | walk, pace (both legs of a side together) | walk 1.4 %, pace 0.5 % | 0.8 % / none | 0, 0, 0, 0 | in the game |
 | bhaddasala | walk, trot, gallop | walk 1.3 %, trot 1.0 %, gallop 2.0 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | nilaraja | walk, trot, gallop | walk 0.3 %, trot 0.9 %, gallop 6.6 %; measured finely 0.0 %, see below | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
-| prince | walk, trot, gallop | walk 1.0 %, trot TROT, gallop 1.7 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
+| prince | walk, trot, gallop | walk 1.0 %, trot 1.4 %, gallop 1.7 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | caravan, supplycart, jinjicart | walk; caravan and jinjicart also a light trot | not yet | 0.1 % / 0.00 % | not yet | being drawn here |
 | stonethrower, packload | walk; packload also a light trot | not yet | stonethrower 0.0 % / 0.00 %; packload 0.2 % | not yet | handed to Thread 2 |
 | hunter, trader | walk, and run (hunter) or trot (trader) | not yet | 0.0 % / none | not yet | new models passed the lead's look; handed to Thread 3 |
