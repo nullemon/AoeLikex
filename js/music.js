@@ -36,7 +36,14 @@ export class Music {
     try { this.muted = localStorage.getItem('aoi-music') === '0'; } catch (e) { /* storage may be unavailable */ }
     this.pick = ''; try { const own = localStorage.getItem(PICK); if (PIECES.some(([k]) => k === own)) this.pick = own; } catch (e) { /* the game's own choice */ }
     this.turn = { title: 0, calm: 0, chosen: 0, battle: Math.floor(Math.random() * FIGHT.length) }; this.calm = CALM[1];
-    this.info = fetch(stamped(DIR + 'pieces.json')).then((r) => r.json()).catch(() => ({}));
+    this.facts();
+  }
+  // What is known of the pieces (pieces.json). If it could not be had, it is asked for again the next time.
+  facts() { return this.info ||= fetch(stamped(DIR + 'pieces.json')).then((r) => r.json()).catch(() => { this.info = null; return {}; }); }
+  // A piece could not be had, perhaps because the connection was gone for a moment: as long as it is wanted it is asked for again, after 8 seconds, then ever more seldom, once in two minutes at last.
+  later(name) {
+    clearTimeout(this.again); const n = this.missed = (this.missed || 0) + 1;
+    this.again = setTimeout(() => { if (this.want === name && !(this.now && this.now.name === name)) this.play(name); }, Math.min(120, 4 * 2 ** n) * 1000);
   }
   get ctx() { return this.audio.ctx; }
   get silent() { return this.muted || this.audio.muted; }
@@ -53,7 +60,7 @@ export class Music {
   async load(file) {
     if (!this.bufs.has(file)) {
       for (const k of this.bufs.keys()) if (this.bufs.size >= KEEP && !(this.now && this.now.file === k)) this.bufs.delete(k);
-      const q = Promise.all([this.fetch(file), this.info]).then(([b, info]) => new Tune(this.ctx, b, info[file], ONCE.has(file)).open()); q.then((t) => { q.tune = t; }, () => {}); this.bufs.set(file, q);
+      const q = Promise.all([this.fetch(file), this.facts()]).then(([b, info]) => new Tune(this.ctx, b, info[file], ONCE.has(file)).open()); q.then((t) => { q.tune = t; }, () => {}); this.bufs.set(file, q);
     }
     try { const t = await this.bufs.get(file); if (!t.first) t.first = await t.part(0, false); return t; } catch (e) { this.bufs.delete(file); return null; }
   }
@@ -82,9 +89,10 @@ export class Music {
     if (name === 'title' && this.want !== 'title') this.turn.title = 0; // the favourite always comes first
     this.want = name; this.then = then;
     if (!this.ctx || this.silent || (this.now && this.now.name === name)) return null;
-    const file = this.file(name), [buf, info] = await Promise.all([this.load(file), this.info]);
+    const file = this.file(name), [buf, info] = await Promise.all([this.load(file), this.facts()]);
     if (this.want !== name || this.silent || (this.now && this.now.name === name) || (name === 'chosen' && file !== this.pick)) return null; // something else was asked for meanwhile
-    if (!buf) { if (then) this.play(then); return null; }
+    if (!buf) { if (then) this.play(then); else if (!ONCE.has(name)) this.later(name); return null; }
+    this.missed = 0;
     return this.begun(name, file, buf, info[file] || {});
   }
   begun(name, file, buf, info) {
@@ -116,7 +124,7 @@ export class Music {
   }
   // The next piece of the same mood. The present one plays on until that is there.
   async change(name) {
-    const p = this.now, file = this.file(name, 1), [buf, info] = await Promise.all([this.load(file), this.info]);
+    const p = this.now, file = this.file(name, 1), [buf, info] = await Promise.all([this.load(file), this.facts()]);
     if (!buf) { setTimeout(() => { p.over = false; }, 8000); return; } // tried again later
     if (this.now !== p || this.want !== name || this.silent) return;
     this.turn[name] = (this.turn[name] + 1) % this.list(name).length;
@@ -134,7 +142,7 @@ export class Music {
   // A short signal over the music, which steps back meanwhile: age_nagar, age_kila, age_shahi. False if nothing can be heard of it.
   async sign(file) {
     if (!this.ctx || this.silent) return false;
-    const c = this.ctx, [buf, info] = await Promise.all([this.fetch(file).then((b) => unpack(c, b)).catch(() => null), this.info]); if (!buf || this.silent) return false;
+    const c = this.ctx, [buf, info] = await Promise.all([this.fetch(file).then((b) => unpack(c, b)).catch(() => null), this.facts()]); if (!buf || this.silent) return false;
     const t = c.currentTime + 0.05, s = c.createBufferSource(), g = c.createGain(), p = this.now; s.buffer = buf; g.gain.value = 10 ** ((LOUD.sign - ((info[file] || {}).lufs ?? -18)) / 20); s.connect(g); g.connect((this.audio.parts && this.audio.parts.music) || this.audio.roof || c.destination); s.start(t);
     if (p && t > p.start + 4.2) { p.back = t + buf.duration - 0.3; p.g.gain.setTargetAtTime(p.vol * 0.12, t, 0.12); p.g.gain.setTargetAtTime(p.vol, t + buf.duration - 0.6, 0.7); }
     return true;
