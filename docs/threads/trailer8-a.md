@@ -1,9 +1,38 @@
-# Trailer 8, part A: the real game
+# Trailer 8, part A: the real game (2 January 2027)
 
-24 pictures a second, 1920x1080, H.264 crf 10, no sound. Every clip has 12 pictures of handle before and after: **the cut is at picture 12**. Made with `tools/film/drum/v8/film24.cjs` (HOW: first lines of that file), pictures of all in `docs/trailers/drum/v8/`.
-The land is the real game's; over it lies light: sun, mist, soft far and near edge (`look.js`). Pictures counted from the first one in the file (0).
+Order: `docs/next-work-33-trailer-8.md`. Clips: `docs/trailers/drum/v8/`, each with a sheet of nine pictures. Scripts: `tools/film/drum/v8/`.
+Every clip: 1920x1080, 24 pictures a second, H.264 crf 10, bt709, no sound, 12 pictures of handle before and after.
+**Pictures are counted from 0 in the file; picture 12 is second 0 of the shot.**
 
-| Clip | Length (without handles) | Strokes and hits, at picture |
-|---|---|---|
-| `a7_ashoka` | 2.5 s | |
-| `a7_krishna` | 2.5 s | |
+| Clip | Length + handles | Pictures | What falls where |
+|---|---|---|---|
+| `a1_tree` | 3 s | 96 | axe lands at pictures 24 and 48; with the second blow the tree gives way, it strikes the ground at about 81 to 84 |
+| `a2_stone` | 2 s | 72 | no stroke; he is at the steps of the storehouse at the end |
+| `a3_farm` | 2.5 s | 84 | hoe of the nearer farmer lands at 24, 48, 72 |
+| `a4_dawn` | 5 s | 144 | quiet, no stroke. Its last 12 pictures already are the beginning of a5 (one take) |
+| `a5_grow` | 7 s | 192 | strokes at 12, 60 and 108; each change has run out after about 12 pictures. Picture 0 to 11 are the end of a4, the same camera |
+| `a6_1` gathering | 1.5 s | 60 | tree begins to fall at 6, strikes the ground at about 40 |
+| `a6_2` building | 1.5 s | 60 | finished house rises over its scaffold from 23 to 43 |
+| `a6_3` new age | 1.5 s | 60 | begins at the hall at 14, has reached the edge at about 44 |
+| `a6_4` barracks | 1.5 s | 60 | an even march, no hit |
+| `a6_5` riders | 1.5 s | 60 | first riders strike at about 18, then one after the other |
+| `a6_6` elephants | 1.5 s | 60 | first man is thrown at about 14, then all along the line |
+| `a6_7` great gun | 1.5 s | 60 | shot at 13 to 16, the wall gives way at 24 |
+| `a6_8` widest battle | 1.5 s | 60 | the fronts touch at about 12 |
+| `a7_ashoka` | 2.5 s | 84 | Kalinga |
+| `a7_krishna` | 2.5 s | 84 | Raichur |
+| `a7_pratap` | 2.5 s | 84 | Haldighati |
+| `a7_shivaji` | 2.5 s | 84 | the gate of Vajragad beside Purandar |
+| `a7_bajirao` | 2.5 s | 84 | riders |
+| `a8_play` | 5 s | 144 | picture full of smoke from 5 to about 42 (lay the end of B over it); two guns fire at about 65 and 73; the panel slides in from 84 to 97 |
+| `a9_haldighati` | 4 s | 120 | camera opens from 19 to 94 |
+
+## How
+- `film24.cjs NAME` films, `--at 0,1.2` makes stills; `clip.sh NAME ...` films, copies and makes the sheet; `run.sh` makes stills side by side (at most four).
+- a4 and a5 are one take (`a5_grow.js`, seconds -5 to 7); `split.sh` cuts it.
+- `look.js`: light, air, mist, dust at the feet, buildings that rise (`K.born`, `K.turn`), tools on the beat (`K.works`), ways (`K.walks`).
+- Nothing of the game and no older film was changed.
+
+## Good to know
+- The dark ovals on the ground behind elephants are the game's own footprints.
+- The axe is down 0.70 s after the beginning of its loop of 1.1 s in the pictures (the chips fly at 0.636).
