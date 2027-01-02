@@ -8,6 +8,7 @@ import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf, court } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
+import { forget } from './lately.js';
 import { flora } from './flora.js';
 import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
@@ -37,7 +38,7 @@ const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body,
 export const ROT_BONES = ROT[3], BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
 
 // Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
-const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 120e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
+const REST = 45, SEEN = LEAN ? 20 : REST, FRAME = 20, ROOM = LEAN ? 40e6 : 120e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
 
 // Blood in the pictures of the fallen is made less: the pool shrinks from its edge, darkens and soon dries into the ground.
 const bloody = (v) => { const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255; return v >>> 24 > 200 && r > 39 && g < 23 && b < 19 && r > 3.5 * Math.max(g, b); };
@@ -270,8 +271,8 @@ export class Sprites {
   sweep(now) {
     for (const [f, q] of this.sheets) if (!q.pin && now - q.used > REST && (q.s || q.bad)) this.sheets.delete(f);
     for (const [k, q] of this.tinted) if (now - q.used > SEEN) this.tinted.delete(k);
-    this.full = 0;
-    for (const [k, q] of this.frames) if (now - q.used > SEEN) this.frames.delete(k); else this.full += q.c.width * q.c.height * 4;
+    forget(now); this.full = 0;
+    for (const [k, q] of this.frames) if (now - q.used > FRAME) this.frames.delete(k); else this.full += q.c.width * q.c.height * 4;
     if (this.full > ROOM) this.thin();
   }
   // Too many single frames: those not seen for longest go first.
@@ -525,10 +526,10 @@ export class Sprites {
   }
   fillIn(q, place, to, W, pad, sw, sh, owner, dye) {
     const u = q.under.get(place), whole = u && this.sheet(u.file); if (!whole) return;
-    const { f, dx, dy } = u, S = whole.s, all = new Uint32Array(f[2] * f[3]), H = q.s;
+    const { f, dx, dy } = u, S = whole.s, all = new Uint32Array(f[2] * f[3]), H = q.s, own = H.raw(u.sx, u.sy, sw, sh);
     S.lay(all, f[2], 0, 0, f[0], f[1], f[2], f[3], this.dyeName(owner), dye);
     for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
-      const mark = H.points ? q.marks.has(H.points[H.from + (u.sy + j) * H.row + u.sx + i]) : H.full[(u.sy + j) * H.width + u.sx + i] >>> 24 === 2;
+      const mark = H.full ? own[j * sw + i] >>> 24 === 2 : q.marks.has(own[j * sw + i]);
       if (!mark) continue;
       const x = i - dx, y = j - dy; to[(j + pad) * W + i + pad] = x >= 0 && y >= 0 && x < f[2] && y < f[3] ? all[y * f[2] + x] : 0;
     }

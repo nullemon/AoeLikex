@@ -2,7 +2,7 @@
 // together would fill more than a gigabyte. Here a sheet stays as it is in its file, one byte a point and a list of its colours. Only the
 // single frames that are being shown become pictures (js/sprites.js), and dyeing one means dyeing its list of colours.
 import { freshBytes, freshImage } from './fresh.js';
-import { unfold } from './unfold.js';
+import { unfold, fold, unfoldOne, T } from './unfold.js';
 
 // A phone or a small computer: there less is kept at hand, and what nobody looks at goes sooner.
 export const LEAN = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
@@ -16,34 +16,39 @@ export function rounded(colours) {
   return tiny.getImageData(0, 0, 256, 1).data;
 }
 
+const open = new Uint8Array(T * T); // one square, unfolded
 export class Sheet {
-  // points: one byte each, rows `row` bytes apart, the first point at `from`; colours: 256 times red, green, blue, opacity. Or full: four bytes a point.
-  constructor(w, h, points, row, from, colours, full) { this.width = w; this.height = h; this.points = points; this.row = row; this.from = from; this.colours = colours; this.full = full; this.dyes = new Map(); }
-  get bytes() { return (this.points || this.full).byteLength; }
+  // points: one byte each, row by row. Or tiles: the same in folded squares (js/unfold.js). Or full: four bytes a point. colours: 256 times red, green, blue, opacity.
+  constructor(w, h, points, colours, full, tiles) { this.width = w; this.height = h; this.points = points; this.colours = colours; this.full = full; this.tiles = tiles; this.dyes = new Map(); }
+  get bytes() { const t = this.tiles; return t ? t.data.byteLength + t.at.byteLength + t.fill.byteLength : (this.points || this.full).byteLength; }
   // The list of colours after dye() has gone over it, as whole points. key says which dye it was.
   dyed(key, dye) {
     let p = this.dyes.get(key);
     if (!p) { const d = new Uint8ClampedArray(this.colours); if (dye) dye(d); if (this.dyes.size > 7) this.dyes.clear(); this.dyes.set(key, (p = new Uint32Array(rounded(d).slice().buffer))); }
     return p;
   }
+  // A part of it as it is kept: the numbers of its colours, or whole points.
+  raw(sx, sy, sw, sh) {
+    const s = this.full || this.points, out = s ? new s.constructor(sw * sh) : new Uint8Array(sw * sh), W = this.width;
+    if (s) { for (let j = 0; j < sh; j++) out.set(s.subarray((sy + j) * W + sx, (sy + j) * W + sx + sw), j * sw); return out; }
+    const { at, fill, data } = this.tiles, cols = Math.ceil(W / T);
+    for (let r = Math.floor(sy / T); r * T < sy + sh; r++) for (let c = Math.floor(sx / T); c * T < sx + sw && c < cols; c++) {
+      const k = r * cols + c, tw = Math.min(T, W - c * T), n = tw * Math.min(T, this.height - r * T), a = at[k], e = at[k + 1], x0 = Math.max(sx, c * T), x1 = Math.min(sx + sw, c * T + tw), y0 = Math.max(sy, r * T), y1 = Math.min(sy + sh, r * T + n / tw);
+      let q = open, o = 0; if (a === e) { if (fill[k]) for (let y = y0; y < y1; y++) out.fill(fill[k], (y - sy) * sw + x0 - sx, (y - sy) * sw + x1 - sx); continue; }
+      if (e - a === n) { q = data; o = a; } else unfoldOne(data, a, e, open);
+      for (let y = y0; y < y1; y++) for (let i = o + (y - r * T) * tw + x0 - c * T, b = (y - sy) * sw + x0 - sx, z = b + x1 - x0; b < z;) out[b++] = q[i++];
+    }
+    return out;
+  }
   // Copy a part into points `to` that are `W` wide, at x, y.
   lay(to, W, x, y, sx, sy, sw, sh, key, dye) {
-    if (this.full) {
-      const part = new Uint32Array(sw * sh);
-      for (let j = 0; j < sh; j++) part.set(this.full.subarray((sy + j) * this.width + sx, (sy + j) * this.width + sx + sw), j * sw);
-      if (dye) dye(new Uint8ClampedArray(part.buffer));
-      for (let j = 0; j < sh; j++) to.set(part.subarray(j * sw, j * sw + sw), (y + j) * W + x);
-      return;
-    }
-    const p = this.dyed(key, dye), q = this.points;
-    for (let j = 0; j < sh; j++) for (let i = 0, a = this.from + (sy + j) * this.row + sx, b = (y + j) * W + x; i < sw; i++) to[b++] = p[q[a++]];
+    const q = this.raw(sx, sy, sw, sh);
+    if (this.full) { if (dye) dye(new Uint8ClampedArray(q.buffer)); for (let j = 0; j < sh; j++) to.set(q.subarray(j * sw, j * sw + sw), (y + j) * W + x); return; }
+    const p = this.dyed(key, dye);
+    for (let j = 0, a = 0; j < sh; j++) for (let i = 0, b = (y + j) * W + x; i < sw; i++) to[b++] = p[q[a++]];
   }
   // A small sheet of its own with just this part.
-  part(sx, sy, sw, sh) {
-    const s = this.full || this.points, out = new s.constructor(sw * sh), row = this.full ? this.width : this.row, from = this.full ? 0 : this.from;
-    for (let j = 0; j < sh; j++) out.set(s.subarray(from + (sy + j) * row + sx, from + (sy + j) * row + sx + sw), j * sw);
-    return new Sheet(sw, sh, this.full ? null : out, sw, 0, this.colours, this.full ? out : null);
-  }
+  part(sx, sy, sw, sh) { const q = this.raw(sx, sy, sw, sh); return new Sheet(sw, sh, this.full ? null : q, this.colours, this.full ? q : null); }
 }
 
 // A second thread unpacks the sheets (js/unfold.js): a great machine has four or five files of up to eight million points each, and unpacked here they held the game up when the first one appeared. When the thread fails, or is not there, it is done here, bit by bit.
@@ -60,8 +65,8 @@ function hire() {
 async function unpack(file) {
   hire(); let q = null;
   if (helper) q = await new Promise((ok) => { const id = ++asked; waiting.set(id, ok); helper.postMessage({ id, file }); setTimeout(() => { if (waiting.delete(id)) ok(null); }, 20000); });
-  q ||= await unfold(file, true);
-  return q && new Sheet(q.w, q.h, q.points, q.row, q.from, rounded(q.colours).slice());
+  if (!q) { q = await unfold(file, true); q &&= await fold(q, true); }
+  return q && new Sheet(q.w, q.h, null, rounded(q.colours).slice(), null, q.tiles);
 }
 
 // Any other picture, by way of a canvas.
@@ -72,10 +77,10 @@ async function trace(url) {
   c.width = c.height = 0;
   for (let k = 0; k < px.length; k++) {
     let n = seen.get(px[k]);
-    if (n === undefined) { if (seen.size === 256) return new Sheet(w, h, null, 0, 0, null, px); seen.set(px[k], (n = seen.size)); list[n] = px[k]; }
+    if (n === undefined) { if (seen.size === 256) return new Sheet(w, h, null, null, px); seen.set(px[k], (n = seen.size)); list[n] = px[k]; }
     points[k] = n;
   }
-  return new Sheet(w, h, points, w, 0, new Uint8ClampedArray(list.buffer));
+  return new Sheet(w, h, points, new Uint8ClampedArray(list.buffer));
 }
 
 export async function openSheet(url, more) {

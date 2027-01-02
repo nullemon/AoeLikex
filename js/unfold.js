@@ -38,8 +38,56 @@ export async function unfold(file, calm) {
   return { w, h, points: wide, row: w, from: 0, colours };
 }
 
+// FOLDED TILES. An unpacked sheet lies there for as long as its people are on the map, and with every age more kinds come: 440 MB after three quarters of an hour. More than half of it is nothing at all (the room round the figures).
+// So the points are cut into squares of T by T. One that is all of the same colour costs nothing (fill), the others are folded: what has stood there before is only named (so many points, from so far back). That is about a quarter of the
+// whole, and a square is open again in a few millionths of a second (js/sheets.js). data: the folded squares one after the other, at: where each begins; one that could not be made smaller lies there as it is.
+export const T = 64;
+const last = new Int32Array(4096);
+// One square s of n points, folded into `to` from `o` on. Gives the end, or -1 when it does not get smaller. Each step: a byte (how many new points, 0-15; how many repeated, less 4, 0-15; 15 goes on in the next bytes), the new points, two bytes: how far back.
+function foldOne(s, n, to, o) {
+  const end = o + n - 1; let i = 0, from = 0; last.fill(-1);
+  const size = (v) => { for (v -= 15; v >= 255; v -= 255) to[o++] = 255; to[o++] = v; };
+  while (i + 4 <= n) {
+    const v = s[i] | s[i + 1] << 8 | s[i + 2] << 16 | s[i + 3] << 24, h = Math.imul(v, 0x9e3779b1) >>> 20, p = last[h]; last[h] = i;
+    if (p < 0 || s[p] !== s[i] || s[p + 1] !== s[i + 1] || s[p + 2] !== s[i + 2] || s[p + 3] !== s[i + 3]) { i++; continue; }
+    let m = 4; while (i + m < n && s[p + m] === s[i + m]) m++;
+    const fresh = i - from; if (o + fresh + 24 > end) return -1;
+    to[o++] = Math.min(15, fresh) << 4 | Math.min(15, m - 4); if (fresh > 14) size(fresh); to.set(s.subarray(from, i), o); o += fresh;
+    to[o++] = i - p & 255; to[o++] = i - p >> 8; if (m > 18) size(m - 4);
+    i += m; from = i;
+  }
+  const fresh = n - from; if (o + fresh + 24 > end) return -1;
+  if (fresh) { to[o++] = Math.min(15, fresh) << 4; if (fresh > 14) size(fresh); to.set(s.subarray(from, n), o); o += fresh; }
+  return o;
+}
+export function unfoldOne(b, i, end, to) {
+  let o = 0;
+  while (i < end) {
+    const k = b[i++]; let n = k >> 4, c;
+    if (n === 15) do n += c = b[i++]; while (c === 255);
+    while (n--) to[o++] = b[i++];
+    if (i >= end) return;
+    let p = o - (b[i] | b[i + 1] << 8); i += 2; n = (k & 15) + 4;
+    if (n === 19) do n += c = b[i++]; while (c === 255);
+    while (n--) to[o++] = to[p++];
+  }
+}
+export async function fold({ w, h, points, row, from, colours }, calm) {
+  const cols = Math.ceil(w / T), rows = Math.ceil(h / T), at = new Uint32Array(cols * rows + 1), fill = new Uint8Array(cols * rows), data = new Uint8Array(w * h), s = new Uint8Array(T * T); let o = 0, t = performance.now();
+  for (let r = 0, k = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++, k++) {
+      const tw = Math.min(T, w - c * T), th = Math.min(T, h - r * T), n = tw * th; let same = true;
+      for (let j = 0, a = from + r * T * row + c * T, q = 0; j < th; j++, a += row) for (let i = 0; i < tw; i++) if ((s[q++] = points[a + i]) !== s[0]) same = false;
+      at[k] = o; if (same) { fill[k] = s[0]; continue; }
+      const e = foldOne(s, n, data, o); if (e < 0) { data.set(s.subarray(0, n), o); o += n; } else o = e;
+    }
+    if (calm && performance.now() - t > 5) { await breath(); t = performance.now(); }
+  }
+  at[cols * rows] = o; return { w, h, colours, tiles: { at, fill, data: data.slice(0, o) } };
+}
+
 // The second thread: { id, file } in, { id, sheet } out (null: it could not be done), one after the other, so that several large ones do not lie unpacked twice at the same time.
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   let turn = Promise.resolve();
-  self.onmessage = ({ data: { id, file } }) => { turn = turn.then(() => unfold(file)).catch(() => null).then((sheet) => self.postMessage({ id, sheet }, sheet ? [sheet.points.buffer] : [])); };
+  self.onmessage = ({ data: { id, file } }) => { turn = turn.then(() => unfold(file)).then((q) => q && fold(q)).catch(() => null).then((sheet) => self.postMessage({ id, sheet }, sheet ? [sheet.tiles.data.buffer, sheet.tiles.at.buffer, sheet.tiles.fill.buffer] : [])); };
 }

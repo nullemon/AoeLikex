@@ -136,6 +136,7 @@ const lay = (corners, alpha) => { ctx.save(); ctx.globalAlpha = alpha; ctx.begin
 
 // Foam for one painted piece of land. near: [pixel, how far out (0 at the shore, 1 at the edge of the foam), beat, grain] for
 // every pixel close to the shore. Small waves run in, each stretch of shore at its own time. Only the cells that hold foam are kept.
+// Its pictures (a megabyte for each piece, and the whole river is painted in time) are made when it comes into view and let go when nobody has seen it for LINGER seconds; kept is only where it lies.
 export function makeFoam(near, pw, ph) {
   if (!near.length) return null;
   const bw = Math.ceil(pw / CELL), at = new Int16Array(bw * Math.ceil(ph / CELL)).fill(-1), cells = [];
@@ -143,7 +144,12 @@ export function makeFoam(near, pw, ph) {
     const p = near[n], b = Math.floor(Math.floor(p / pw) / CELL) * bw + Math.floor((p % pw) / CELL);
     if (at[b] < 0) { at[b] = cells.length; cells.push([(b % bw) * CELL, Math.floor(b / bw) * CELL]); }
   }
-  const cols = Math.min(cells.length, 40), rows = Math.ceil(cells.length / cols), c = document.createElement('canvas');
+  const cols = Math.min(cells.length, 40), rows = Math.ceil(cells.length / cols);
+  return { c: null, near: Float32Array.from(near), at, bw, pw, rows, cells, cols, step: rows * SPAN };
+}
+const LINGER = 20, filled = new Set(); let swept = 0;
+function fillFoam(foam) {
+  const { near, at, bw, pw, rows, cols } = foam, c = document.createElement('canvas');
   c.width = cols * SPAN; c.height = rows * LAPS * SPAN;
   const ctx = c.getContext('2d'), id = ctx.createImageData(c.width, c.height), px = new Uint32Array(id.data.buffer);
   for (let n = 0; n < near.length; n += 4) {
@@ -157,8 +163,7 @@ export function makeFoam(near, pw, ph) {
       if (a > 0.08) px[o + f * rows * SPAN * c.width] = ((a > 0.62 ? 150 : a > 0.34 ? 100 : 56) << 24) | (a > 0.5 ? 0xc6d8d6 : 0xa2b8b6);
     }
   }
-  ctx.putImageData(id, 0, 0);
-  return { c, cells, cols, step: rows * SPAN };
+  ctx.putImageData(id, 0, 0); foam.c = c; filled.add(foam);
 }
 
 // k, ox, oy: the view (map pixels to screen pixels). shores: [foam, map x, map y, density] of the pieces on screen.
@@ -167,7 +172,10 @@ export function drawShore(ctx, img, map, time, k, ox, oy, shores) {
   const vw = ctx.canvas.width, vh = ctx.canvas.height, lap = Math.floor(time * LAP_FPS) % LAPS, m = ctx.getTransform(), blend = ctx.imageSmoothingQuality;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'low'; // the finer way of shrinking cost half of every second at the rivers on a laptop's own graphics (station/v85_speed.md), and nobody sees it in foam
   const lies = still(map), N = map.size, quiet = (mx, my) => { const i = Math.floor((my / HH + mx / HW) / 2), j = Math.floor((my / HH - mx / HW) / 2); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && lies.on[(j + b) * N + i + a]) return true; return false; };
-  for (const [foam, x0, y0, d] of shores) foam.cells.forEach(([cx, cy], n) => {
+  const now = performance.now() / 1000; let more = 2; // so many are made in one picture of the game, so that a jump to another river does not halt it
+  if (now - swept > 3) { swept = now; for (const f of filled) if (now - f.used > LINGER) { f.c = null; filled.delete(f); } }
+  for (const [foam] of shores) { foam.used = now; if (!foam.c && more-- > 0) fillFoam(foam); }
+  for (const [foam, x0, y0, d] of shores) if (foam.c) foam.cells.forEach(([cx, cy], n) => {
     if (lies.tiles.length) { if (foam.calm !== lies) { foam.calm = lies; foam.hush = foam.cells.map(([a, b]) => quiet(x0 + (a + CELL / 2) / d, y0 + (b + CELL / 2) / d)); } if (foam.hush[n]) return; }
     const x = Math.round(ox + k * (x0 + cx / d)), y = Math.round(oy + k * (y0 + cy / d)), x1 = Math.round(ox + k * (x0 + (cx + CELL) / d)), y1 = Math.round(oy + k * (y0 + (cy + CELL) / d));
     if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * SPAN, lap * foam.step + Math.floor(n / foam.cols) * SPAN, CELL, CELL, x, y, x1 - x, y1 - y);

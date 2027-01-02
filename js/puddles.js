@@ -114,6 +114,8 @@ export class Puddles {
     } while (performance.now() < end);
     if (this.pieces.size > KEEP) for (const [id, p] of this.pieces) if (p.seen < this.count - 60) this.pieces.delete(id);
   }
+  // The land is dry again: its pictures go, 20 to 50 MB; how the ground lies (H) is kept for the next rain.
+  dry() { this.work = null; for (const p of this.pieces.values()) { p.base = p.mask = p.dark = p.c = null; p.key = ''; p.any = p.old = false; } }
   // Does water stand here (map pixels)?
   at(x, y) { const i = Math.floor(x / C), j = Math.floor(y / C), p = this.pieces.get(i + ',' + j); return !!(p && p.any && p.H[Math.floor(y - j * C) * C + Math.floor(x - i * C)] > this.level(p.pool)); }
 }

@@ -21,7 +21,10 @@ function parts(img, m) {
     const p = out[src[k] > 128 ? Math.max(0, Math.min(3, Math.floor(3 - u))) : src[k + 1] > 128 ? (u < -2.5 ? 4 : 5) : 6];
     p.d.data[k + 3] = 255; p.any = true;
   }
-  return out.filter((p) => p.any).map((p) => { const q = document.createElement('canvas'); q.width = w; q.height = h; q.getContext('2d').putImageData(p.d, 0, 0); return { z: p.z, c: q, wing: p.wing }; });
+  return out.filter((p) => p.any).map((p) => { // cut close: each is a small part of the whole picture, and there are seven of them for every age
+    let x0 = w, y0 = h, x1 = 0, y1 = 0; const d = p.d.data; for (let y = 0, k = 3; y < h; y++) for (let x = 0; x < w; x++, k += 4) if (d[k]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+    const q = document.createElement('canvas'); q.width = x1 - x0 + 1; q.height = y1 - y0 + 1; q.getContext('2d').putImageData(p.d, -x0, -y0); return { z: p.z, c: q, wing: p.wing, x: x0, y: y0 };
+  });
 }
 function front(sprites, name) {
   if (!masks.has(name)) {
@@ -53,7 +56,7 @@ export function inCourt(sprites, f, sx, sy, z, b, age) {
   const g = pad.getContext('2d'), pu = f.pixel || 2, pm = q.m.pixel, s = pu / pm; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pad.width, pad.height);
   g.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh); g.globalCompositeOperation = 'destination-out'; g.imageSmoothingEnabled = false;
   const X = ((b.x - b.y) * HW - q.m.ax / pm - (sx - f.ax / pu)) * pu, Y = ((b.x + b.y) * HH - q.m.ay / pm - (sy - f.ay / pu)) * pu;
-  for (const p of hide) g.drawImage(p.c, X, Y, p.c.width * s, p.c.height * s);
+  for (const p of hide) g.drawImage(p.c, X + p.x * s, Y + p.y * s, p.c.width * s, p.c.height * s);
   return { ...f, img: pad, sx: 0, sy: 0 };
 }
 // Does the pointer (px, py) lie on the open floor of a court? Not where the right wing is seen before it: that is the hall itself (js/input.js). The gateway and the stands do not count: one looks through them into the court.
@@ -61,5 +64,5 @@ export function yardAt(sprites, R, game, px, py) {
   const b = courtOf(game, ...R.pick(px, py)); if (!b) return false;
   const age = b.style || sprites.ages[b.owner] || 1, q = front(sprites, nameFor(b, age)); if (!q) return true;
   const [sx, sy] = R.project(b.x, b.y), k = q.m.pixel / R.cam.zoom, x = Math.round(q.m.ax + (px - sx) * k), y = Math.round(q.m.ay + (py - sy) * k);
-  return !q.parts.some((p) => p.wing && p.c.getContext('2d').getImageData(x, y, 1, 1).data[3]);
+  return !q.parts.some((p) => p.wing && p.c.getContext('2d').getImageData(x - p.x, y - p.y, 1, 1).data[3]);
 }

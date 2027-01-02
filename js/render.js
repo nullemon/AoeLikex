@@ -670,6 +670,7 @@ export class Renderer {
       job.x.globalCompositeOperation = 'destination-in';
       job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
       (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
+      if (job.low === true) this.roughs.delete(job.cj * 64 + job.ci); // the rough one has done its work
       job.done = true; return true;
     };
     const paint = (ci, cj, low) => { const job = begin(ci, cj, low); while (!step(job)); if (this.job && this.job.ci === ci && this.job.cj === cj && this.job.low === low) this.job = null; return (low === ROUGH ? this.roughs : low ? this.lows : this.chunks).get(cj * 64 + ci); };
@@ -690,7 +691,7 @@ export class Renderer {
       if (low && away > farthest) { farthest = away; far = key; }
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
         const near = away < (right - left) * 1.2;
-        if (!rough || rough.old) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
+        if (!low && (!rough || rough.old)) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
         if (!low || low.old) ask(near ? 3 : 6, ci, cj, true, away);
         if (first || calm) soon.push([away, ci, cj, near]);
         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(4, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
