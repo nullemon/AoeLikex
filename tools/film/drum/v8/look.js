@@ -67,3 +67,14 @@ window.K_PUFF = [0.6, 0.6];
 })();
 // The real panel of the game slides in over the finished picture (film24.cjs takes its picture from the page: K.panel = [top, bottom]).
 (() => { const K = window.K, R = K.R, grade = K.grade; K.grade = (s) => { grade(s); if (!K.panel || s < K.panelAt) return; const v = 1 - (1 - Math.min(1, (s - K.panelAt) / 0.55)) ** 3, c = R.ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; for (const [img, x, y, h, way] of K.panel) c.drawImage(img, x, y + way * (1 - v) * (h + 30)); c.restore(); }; })();
+// Work: a tree of a wanted kind, and people whose tools fall on the beat.
+(() => {
+  const K = window.K, g = K.g, M = K.M, R = K.R;
+  K.tree = async (name, l, w) => { const { PICS } = await import('/js/grove.js'), f = R.sprites.man.nodes[name].file; if (!R.sprites.raw[f]) await new Promise((ok) => { const i = new Image(); i.onload = () => { R.sprites.raw[f] = i; ok(); }; i.onerror = ok; i.src = '/assets/sprites/' + f; }); const [x, y] = K.P(l, w), i = Math.floor(x), j = Math.floor(y); K.gone((e) => e.kind === 'node' && e.tx === i && e.ty === j); const e = K.node('tree', i, j); if (e && R.sprites.trees) R.sprites.trees[j * R.sprites.across + i] = PICS.indexOf(name); return e; };
+  // u stands at [l, w] and looks in direction dir; his tool lands at second t0 and every `beat` seconds after (the game's own stroke lands 0.636 s after the beginning of its 1.1 s)
+  K.works = (u, what, l, w, dir, t0 = 0, beat = 1, until = 99, then = 'idle') => { if (!u) return u; const p = K.P(l, w), q = K.I({ x: p[0], y: p[1] }); let over = false; u.climb = { f: () => [q[0], q[1], dir], does: (v, s) => { if (s >= until) { if (!over) { over = true; v.animT = 0; } g.setAnim(v, then); return; } g.setAnim(v, what); v.animT = 1100 / 1000 * 50 + (s - t0) / beat * 1.1 + 0.636; } }; return u; };
+  // u walks along places of the picture at v tiles a second, from second t0 on; what he carries
+  K.walks = (u, way, v, t0 = -9, load) => { if (!u) return u; const L = [0]; for (let k = 1; k < way.length; k++) L.push(L[k - 1] + Math.hypot(way[k][0] - way[k - 1][0], way[k][1] - way[k - 1][1])); const all = L[L.length - 1]; if (load) u.carry = { res: load, n: 10 };
+    u.climb = { f: (s) => { const d = Math.max(0, Math.min(all, (s - t0) * v)); let k = 1; while (k < way.length - 1 && L[k] < d) k++; const f = (d - L[k - 1]) / (L[k] - L[k - 1] || 1), a = way[k - 1], b = way[k], p = K.P(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f), [l, w] = K.I({ x: p[0], y: p[1] }), A = K.P(...a), B = K.P(...b); return [l, w, (Math.round(Math.atan2(B[1] - A[1], B[0] - A[0]) / (Math.PI / 4)) + 8) % 8]; }, stands: (s) => s < t0 || (s - t0) * v >= all }; return u; };
+  K.who = (t, own = 0) => { const u = g.addUnit(t, own, ...K.P(0, 0)); if (u) u.stay = null; return u; };
+})();

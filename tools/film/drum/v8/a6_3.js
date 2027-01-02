@@ -1,0 +1,10 @@
+// A new age runs outwards from the hall over all the roofs of a town, in one second.
+module.exports = { place: 'ganges', age: 2, seconds: 1.5, before: 3, lay: async (K) => {
+  const { g } = K; K.empty(); K.quiet = false; K.need = /_a[234]/; K.age(2); const [C, worth] = K.find(-15, 15, -16, 16); K.gone((e) => (e.kind === 'node' || e.kind === 'building') && Math.hypot(e.x - C[0], e.y - C[1]) < 17); K.marks((m) => Math.hypot(m.x - C[0], m.y - C[1]) < 18); K.need = /./;
+  const B = []; for (const [t, l, w, look] of [['town', 0, 0], ['market', 6.4, 3.4], ['smithy', -6.2, 3.6], ['vidya', -7, -4.6], ['barracks', 7.6, -4.6], ['house', 0, -8, 0], ['house', 3.4, -9.6, 1], ['house', -3.6, -9.4, 2], ['house', 11, 0, 1], ['house', -11, 0.4, 0], ['house', 2.6, 7.6, 2], ['house', -2.6, 7.8, 1], ['house', 9.8, 7.6, 0], ['house', -9.6, 7.6, 2], ['house', -11, -8.4, 1], ['house', 11.4, -9, 2], ['house', 0, 11.4, 0], ['house', 6, 11.6, 1], ['house', -6, 11.6, 2], ['tower', 13, 4.4], ['tower', -13, 4.8], ['house', 7, -12, 0], ['house', -7.6, -12.4, 1]]) { const b = K.house(t, l, w, { r: 2, look }); if (b) B.push(b); }
+  for (const b of B) { const [l, w] = K.Q(b); K.turn(b, 2, [0.1 + Math.hypot(l, w * 0.9) * 0.062, 4]); } K.wave(0.05, 0, 0, { r: 18, last: 1.1, a: 0.55 });
+  K.stroll([[-12, 4.6], [-4, 4.4], [1, 4.6], [6, 6.4]], 10, 'villager', 'food'); K.stroll([[3.6, -6], [3.6, 0], [2.6, 4.6], [0.4, 9.4]], 10, 'villager', 'wood'); K.stroll([[-4, -7], [-3.8, -1], [-3.4, 4], [-5, 9]], 9, 'villager', 'stone'); K.stroll([[-1.6, 4], [1.6, 4.4], [3, 6]], 6, ['guardsman', 'spearman']); K.stroll([[8, 0], [4, 1.6], [3, 5]], 6, 'villager');
+  for (const [n, l, w] of [['well', 1.4, 5.4], ['pots', -2, 4.8], ['wares1', 4.6, 5.4], ['cart', -4.4, 6.2], ['cow', 0.6, 9.2], ['haystack', -8, 9.6]]) K.decor(n, l, w);
+  K.camera([[-1, 1.85, 0, -0.4], [2.6, 1.98, 0, 0.2]]); K.light = { tone: ['#fff0d2', 0.45], sun: [-0.02, -0.12, 1, '#ffc470', 0.38], edge: 0.3 }; K.air = { grey: 0.1, deep: 0.48, glow: 0.2, far: [0.14, 3], near: [0.92, 3], mist: ['#ffe6c0', 0.1, 0, 0.35, 1], beams: ['#ffd79a', 0.2, 0.5], motes: 0.25 };
+  return { ...K.count(), C, worth, B: B.length };
+} };
