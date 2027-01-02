@@ -424,7 +424,8 @@ app.music = new Music(app.audio); app.cries = new Cries(app.audio); app.around =
 // Browsers allow sound only after a click, a key or a finger lifted again (a finger set down is not enough), so every one of them is tried until the sound runs.
 const WAKE = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], wake = () => {
   app.audio.start(); if (!app.game && !app.music.want) app.music.play('title');
-  const c = app.audio.ctx; if (!c || c.state === 'running') for (const ev of WAKE) window.removeEventListener(ev, wake, true);
+  const c = app.audio.ctx; if (c && !c.watched) { c.watched = true; c.addEventListener('statechange', () => { if (c.state !== 'running') for (const ev of WAKE) window.addEventListener(ev, wake, true); }); } // the sound was taken away (a telephone call, another program): the next touch brings it back
+  if (!c || c.state === 'running') for (const ev of WAKE) window.removeEventListener(ev, wake, true);
 };
 for (const ev of WAKE) window.addEventListener(ev, wake, true);
 setTimeout(wake, 0); // back at the menu after a match the browser lets it play at once; if not, it waits for the first touch
