@@ -16,17 +16,19 @@ Branch `claude/loi-riders-2`. The owner approved Sidhoji on 2 January ("Sidhoji 
 | 16 rahim | 99.3 to 99.6 % | | | being drawn |
 | 17 ramya | 99.6 to 99.7 % | 1.0 / 1.1 / 0.6 % | all 0 | **done** |
 | 18 ranmastkhan | 99.5 to 99.7 % | 0.8 / 0.2 / 1.6 % | all 0 | **done** |
-| 19 shadikhan | 99.5 to 99.7 % | | | being drawn |
+| 19 shadikhan | 99.5 to 99.7 % | 1.3 / 1.2 / 2.3 (6.6*) % | all 0 | **done** |
 | 20 shahbazkhan | 99.6 % | 0.8 / 0.5 / 2.4 % | all 0 | **done** |
 | 21 sidhoji | 99.6 to 99.7 % | 0.8 / 1.1 / 2.2 % | all 0 | **done** |
-| 22 tiredrider | 99.3 to 99.7 % | 1.0 / 1.2 / 2.1 % | all 0 | **done** |
+| 22 tiredrider | 99.3 to 99.7 % | 1.0 / 1.2 / 2.1 (6.3*) % | all 0 | **done** |
+
+\* The number in brackets is what the meter says at the rider's one own speed (for the tired rider: at 3.00). It is over 5 %, but it is the meter and not the horse: a round of steps then lasts almost a whole number of film pictures (shadikhan at 2.80: 37.96), so every step is caught at the same rounded moment, and a calculated horse that does not slide at all reads as much (shadikhan: up to 7.6 %). So these riders were filmed again in the real game at eight speeds from 2.47 to 3.26; the number before the bracket is the worst of those.
 
 Every rider marked **done**: "old pictures all the same", nothing cut off, `bigsiege.mjs`, `ages.mjs`, `herds.mjs`, `memory.cjs` 0, and looked at by eye in all 8 directions and in the real game: face, clothes, colours, weapon, shield, horse and size as before, no flag, no dust. Old and new side by side: `loi-riders-2/<name>.png`.
 
 ## The walk, and the tired rider
 - A horse now walks below 1.5 tiles a second (beside elephants, cannons, stone throwers), trots up to 2.2 (beside foot soldiers) and gallops above.
 - **tiredrider** goes 1.76 by himself and keeps the trot there: a walk at that speed would be 1.8 rounds of steps a second against 1.5 in the trot, so he would look hurried, not tired. His horse hangs its head in all three movements.
-- His gallop is never seen at his own speed, so it was measured by order. At exactly 3.00 tiles a second the meter said 6.3 %; that is the meter and not the horse: a round then lasts almost exactly 34 film pictures, so every step is caught at the same rounded moment, and a calculated horse that does not slide at all reads up to 6.3 % as well. At eight other speeds (2.47 to 3.26) he has at most 2.1 %.
+- His gallop is never seen at his own speed, so it was measured by order (see * above).
 
 ## Sidhoji (21), the first look with trot and gallop only
 - `assets/sprites/sidhoji_gait.png`, 1.1 MB, 16 pictures trot and 16 gallop in 8 directions. `loi-riders-2/sidhoji.png` and `sidhoji.gif` show old and new beside each other (made by `tools/blender/gait_show.py`, red put in for the owner's colour).
