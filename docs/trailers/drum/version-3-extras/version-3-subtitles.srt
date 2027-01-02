@@ -19,23 +19,23 @@ Kings fought for glory.
 Armies marched for conquest.
 
 6
-00:00:51,792 --> 00:00:54,250
+00:00:51,500 --> 00:00:53,917
 From the mountains of the north...
 
 7
-00:00:54,292 --> 00:00:56,542
+00:00:54,458 --> 00:00:56,708
 To the shores of the south...
 
 8
-00:00:56,792 --> 00:01:01,583
+00:00:57,458 --> 00:01:02,083
 Generations fought to shape the destiny of a civilization.
 
 9
-00:01:01,625 --> 00:01:04,708
+00:01:02,125 --> 00:01:05,000
 Their battles became history.
 
 10
-00:01:05,250 --> 00:01:08,292
+00:01:05,083 --> 00:01:08,125
 Their history became legend.
 
 11
@@ -47,6 +47,6 @@ Now...
 History is yours to command.
 
 13
-00:01:16,250 --> 00:01:18,667
+00:01:16,083 --> 00:01:18,542
 Legends of India.
 

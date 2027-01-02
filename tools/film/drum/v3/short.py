@@ -1,15 +1,15 @@
 """The small cuts of version 3: 30 seconds, 15 seconds, and 30 seconds upright (9:16).   python short.py <work folder> 30|15|30v <out.mp4> <sound.wav>     or: <work folder> look:30v <jpg> picture ...
-Every cut is hard and stands on a beat (12 pictures). The pictures come from clean.mp4 (picture.py) or from the scene itself; nothing is drawn new. Upright: the crop is chosen for each shot."""
+Every cut is hard and stands on a beat (12 pictures). Never two flags one after the other: names and the last stroke of the drum stand between them. The pictures come from clean.mp4 (picture.py) or from the scene itself; nothing is drawn new. Upright: the crop is chosen for each shot."""
 import sys, cv2, numpy as np; from plan import *
 import gold as GO, letters as LE, subprocess
 # (first picture, last, source, its first picture, middle of the upright crop: 0..1 at the start, and at the end)
-C30 = [(0, 72, 'clean', 108, .40, .40), (72, 144, 'clean', 318, .5, .5), (144, 192, 'E', 18, .56, .59), (192, 228, 'clean', 660, .60, .60), (228, 300, 'clean', 752, .70, .70), (300, 324, 'clean', 828, .58, .58), (324, 348, 'clean', 864, .60, .60), (348, 360, 'clean', 894, .60, .60), (360, 372, 'clean', 918, .60, .60),
- (372, 396, 'clean', 948, .30, .30), (396, 432, 'V', 0, .39, .39), (432, 480, 'L', 52, .5, .5), (480, 516, 'clean', 1272, .5, .5), (516, 528, None, 0, .5, .5), (528, 568, 'clean', 1560, .46, .40), (568, 624, 'clean', 1600, .40, .60), (624, 720, None, 0, .5, .5)]
-C15 = [(0, 36, 'clean', 120, .4, .4), (36, 96, 'clean', 324, .5, .5), (96, 120, 'clean', 828, .5, .5), (120, 132, 'clean', 864, .5, .5), (132, 156, 'clean', 948, .5, .5), (156, 192, 'L', 52, .5, .5), (192, 276, 'clean', 1600, .5, .5), (276, 360, None, 0, .5, .5)]
+C30 = [(0, 72, 'clean', 108, .60, .60), (72, 144, 'clean', 318, .5, .5), (144, 192, 'E', 18, .56, .59), (192, 228, 'clean', 660, .60, .60), (228, 300, 'clean', 752, .70, .70), (300, 324, 'clean', 828, .58, .58), (324, 348, 'clean', 864, .60, .60), (348, 360, 'clean', 894, .60, .60), (360, 372, 'clean', 918, .60, .60),
+ (372, 396, 'clean', 948, .30, .30), (396, 432, 'V', 0, .39, .39), (432, 468, 'L', 52, .5, .5), (468, 492, 'F', 12, .48, .44), (492, 528, 'clean', 1268, .5, .5), (528, 540, None, 0, .5, .5), (540, 564, 'Q', 0, .62, .62), (564, 624, 'T', 0, .38, .60), (624, 720, None, 0, .5, .5)]
+C15 = [(0, 36, 'clean', 120, .4, .4), (36, 96, 'clean', 324, .5, .5), (96, 120, 'clean', 828, .5, .5), (120, 132, 'clean', 864, .5, .5), (132, 156, 'clean', 948, .5, .5), (156, 192, 'L', 52, .5, .5), (192, 276, 'T', 4, .5, .5), (276, 360, None, 0, .5, .5)]
 # (first picture, last, lines, height of the capitals, place from above, moved to the right by pixels)
-T30 = [(12, 66, ['TWO THOUSAND YEARS', 'OF HISTORY'], 78, .16, 160), (96, 144, ['KINGDOMS ROSE'], 128, .155, 0), (144, 192, ['EMPIRES WERE FORGED'], 92, .885, 0), (480, 528, ['16 LEGENDS', '69 BATTLES'], 130, .46, 0), (572, 624, ['NOW, HISTORY IS', 'YOURS TO COMMAND'], 100, .17, 0)]
+T30 = [(12, 66, ['TWO THOUSAND YEARS', 'OF HISTORY'], 78, .16, 160), (96, 144, ['KINGDOMS ROSE'], 128, .155, 0), (144, 192, ['EMPIRES WERE FORGED'], 92, .885, 0), (492, 540, ['16 LEGENDS', '69 BATTLES'], 130, .46, 0), (576, 624, ['NOW, HISTORY IS', 'YOURS TO COMMAND'], 100, .17, 0)]
 T15 = [(42, 90, ['TWO THOUSAND YEARS', 'OF HISTORY'], 92, .17, 0), (216, 270, ['NOW, HISTORY IS', 'YOURS TO COMMAND'], 100, .17, 0)]
-T30V = [(12, 66, ['TWO THOUSAND', 'YEARS', 'OF HISTORY'], 78, .17, 0), (96, 144, ['KINGDOMS', 'ROSE'], 104, .16, 0), (144, 192, ['EMPIRES', 'WERE FORGED'], 82, .105, 0), (480, 528, ['16 LEGENDS', '69 BATTLES'], 100, .46, 0), (572, 624, ['NOW, HISTORY', 'IS YOURS', 'TO COMMAND'], 78, .19, 0)]
+T30V = [(12, 66, ['TWO THOUSAND', 'YEARS', 'OF HISTORY'], 72, .47, 0), (96, 144, ['KINGDOMS', 'ROSE'], 104, .16, 0), (144, 192, ['EMPIRES', 'WERE FORGED'], 62, .066, 0), (492, 540, ['16 LEGENDS', '69 BATTLES'], 100, .46, 0), (576, 624, ['NOW, HISTORY', 'IS YOURS', 'TO COMMAND'], 78, .19, 0)]
 PLAN = {'30': (C30, T30, 624, 720), '15': (C15, T15, 276, 360), '30v': (C30, T30V, 624, 720)}
 def setup(kind):
     global W, H, UP

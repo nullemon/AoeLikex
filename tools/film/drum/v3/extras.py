@@ -1,7 +1,7 @@
 """The other files beside version 3.   python extras.py srt <voice folder> <out.srt> | subtitled <work> <srt> <out.mp4> <wav> | clean <work> <out.mp4> <wav> | stems <prefix of score.py> <folder> | wide <work> <out.jpg>"""
 import sys, re, json, os, subprocess, cv2, numpy as np; from plan import *; import letters as LE
 from PIL import Image, ImageDraw, ImageFont
-START = (1.15, 13.85, 19.0, 23.5, 30.45, 51.75, 54.25, 56.75, 61.6, 65.2, 68.75, 70.25, 76.2)      # as in score.py
+START = (1.15, 13.85, 19.0, 23.5, 30.45, 51.45, 54.4, 57.4, 62.1, 65.03, 68.75, 70.25, 76.05)      # as in score.py
 FONT = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
 def srt(voice, out):
     L = json.load(open(voice + '/lines.json')); f = lambda t: '%02d:%02d:%02d,%03d' % (t // 3600, t // 60 % 60, t % 60, round(t % 1 * 1000)); o = ''
@@ -29,7 +29,7 @@ def stems(prefix, folder):
     for q in ('music', 'effects', 'voice'): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{prefix}_{q}.wav', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', f'{folder}/version-3-{q}.m4a'], check=True)
 def wide(work, out):      # 2.39:1, only a test: (picture, middle of the strip from above 0..1)
     r = []
-    for t, c in ((250, .5), (345, .40), (450, .44), (684, .44), (780, .55), (840, .46), (868, .44), (962, .56), (1205, .52), (1300, .46), (1660, .40), (1870, .53)):
+    for t, c in ((250, .5), (345, .40), (450, .44), (684, .44), (780, .55), (840, .46), (868, .44), (962, .56), (1205, .52), (1262, .46), (1300, .46), (1560, .46), (1660, .40), (1870, .53)):
         x = LE.frame(t, next(LE.read(work + '/clean.mp4', t, 1))); h = 804; y = int(np.clip(c * 1080 - h / 2, 0, 1080 - h)); q = cv2.resize(x[y:y + h], (960, 402), interpolation=cv2.INTER_AREA)[:, :, ::-1]; r.append(cv2.copyMakeBorder(q, 8, 8, 8, 8, cv2.BORDER_CONSTANT, value=(70, 70, 70)))
     cv2.imwrite(out, np.vstack([np.hstack(r[i:i + 2]) for i in range(0, len(r), 2)]), [1, 88])
 if __name__ == '__main__':

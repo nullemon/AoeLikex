@@ -1,5 +1,5 @@
 """Version 3, the picture without letters.  python picture.py <work folder> changes | <first> <last> | join
-changes: draws the five changes between scenes that are new; <first> <last>: a piece of the film; join: pieces -> clean.mp4"""
+changes: draws the four changes between scenes that are new; <first> <last>: a piece of the film; join: pieces -> clean.mp4"""
 import os, subprocess, sys, glob, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/..']; from plan import *
 sys.argv, A = ['x', 'none'], sys.argv
@@ -15,12 +15,8 @@ def T4(t, t0=604, n=16):      # the rider with the torch, as in trans.py, over m
     fl = .9 + .12 * np.sin(t * 2.3) + .07 * np.sin(t * 5.1); P, Y = e + .04, .20 + .02 * np.sin(t * 1.3); m = X.noise(8, 7, 9, 4)[:, int(900 - (tt - 634) * 38):][:, :W]; fy = np.clip((Y + .10 - VV), 0, 1)
     flame = np.exp(-((U - P + fy * .28 + (m - .5) * .09) * W / H) ** 2 / (2 * (.055 - .04 * np.clip(fy * 2, 0, 1)) ** 2)) * ss(VV, -.14, .12) * (1 - ss(VV, Y + .06, Y + .17)) * (.55 + .9 * m)
     return x + X.col(255, 150, 52) * (X.glow(P, Y, .34) * .30 * fl)[..., None] + X.col(255, 176, 78) * (X.glow(P, Y, .11) * .8 * fl)[..., None] + X.col(255, 214, 140) * (cv2.GaussianBlur(flame.astype('f4'), (0, 0), 7) * 2.4 * fl)[..., None]
-def T12(t):     # the light behind the giant floods everything; out of the same light the quiet drum, which is soon clear
-    w = X.col(255, 240, 216)
-    if t < 1294: return X.bloom(X.g('L', t), ss(t, 1275, 1294) ** 1.5, .52, .30, w, .10)
-    return X.bloom(X.g('Q', t), (1 - ss(t, 1287, 1303)) ** 1.5, .33, .05, w, .10)
 # name: places in the clock of the function, clock = film + shift
-DRAW = dict(T2=(X.T2, dict(C=240, E=442), 442 - 408), T4=(T4, dict(N=492, S=608), 0), T5=(X.T5, dict(S=626, A=742), 742 - 724), T9=(X.T9, dict(U=992, V=1054), 1054 - 996), T12=(T12, dict(L=1174, Q=1294), 1294 - 1232))
+DRAW = dict(T2=(X.T2, dict(C=240, E=442), 442 - 408), T4=(T4, dict(N=492, S=608), 0), T5=(X.T5, dict(S=626, A=742), 742 - 724), T9=(X.T9, dict(U=992, V=1054), 1054 - 996))
 def enc(f, crf='7', preset='ultrafast'): return subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-g', '48', *C_, f], stdin=subprocess.PIPE)
 def changes(only):
     for n, (f, k, sh) in DRAW.items():
@@ -41,8 +37,7 @@ def clip(n, p, k): f, s, c, fl = SRC[n]; assert p + k <= c, (n, p, k); return re
 def level(t):      # fades from and to black
     v = 1.
     if 78 <= t < 110: v = ss(t, 77, 106)
-    if 1255 <= t < 1268: v = 1 - ss(t, 1254, 1267)
-    if 1730 <= t < 1764: v = 1 - ss(t, 1730, 1763)
+    if 1726 <= t < 1760: v = 1 - ss(t, 1726, 1759)
     return v
 def pieces():      # the film as a row of pieces: (first, last, generator)
     ch = sorted((a, b, n, f) for n, (a, b, f) in CHANGE.items()); out = []

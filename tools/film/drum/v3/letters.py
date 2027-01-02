@@ -3,7 +3,7 @@ clean.mp4 (picture.py) + gold letters -> the film. TEXTS: (first picture, last, 
 import os, subprocess, sys, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); from plan import *; import gold as GO
 W, H = 1920, 1080
-TEXTS = [(36, 84, ['TWO THOUSAND YEARS', 'OF HISTORY'], 98, .47), (324, 378, ['KINGDOMS ROSE'], 128, .155), (424, 468, ['EMPIRES WERE FORGED'], 92, .885), (624, 678, ['POWER WAS', 'CHALLENGED'], 112, .18), (1644, 1740, ['NOW, HISTORY IS', 'YOURS TO COMMAND'], 100, .17)]
+TEXTS = [(36, 84, ['TWO THOUSAND YEARS', 'OF HISTORY'], 98, .47), (324, 378, ['KINGDOMS ROSE'], 128, .155), (424, 468, ['EMPIRES WERE FORGED'], 92, .885), (624, 678, ['POWER WAS', 'CHALLENGED'], 112, .18), (SKY, 1736, ['NOW, HISTORY IS', 'YOURS TO COMMAND'], 100, .17)]
 NCAP, YCAP = 112, 74
 def name(s, n, y):
     a = stack(GO.gold([(n, NCAP)], cy=.46, track=.10), GO.gold([(y, YCAP)], cy=.632, track=.12)); return stack(a, GO.gold([(s, 56)], cy=.335, track=.30)) if s else a
