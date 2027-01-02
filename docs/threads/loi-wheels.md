@@ -11,12 +11,15 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 | achyuta | walk, trot, gallop | walk 0.7 %, trot 0.9 %, gallop 1.3 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | camelgun | walk, pace (both legs of a side together) | walk 1.4 %, pace 0.5 % | 0.8 % / none | 0, 0, 0, 0 | in the game |
 | bhaddasala | walk, trot, gallop | walk 1.3 %, trot 1.0 %, gallop 2.0 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
-| nilaraja, prince | walk, trot, gallop | not yet | 0.2 % / 0.00 % | not yet | being drawn |
+| nilaraja | walk, trot, gallop | walk 0.3 %, trot 0.9 %, gallop 6.6 %; measured finely 0.0 %, see below | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
+| prince | walk, trot, gallop | not yet | 0.2 % / 0.00 % | not yet | being drawn |
 | caravan, supplycart, jinjicart, stonethrower, packload | walk; caravan, jinjicart and packload also a light trot | not yet | 0.2 % / 0.00 % | not yet | waiting to be drawn |
 | hunter, trader | walk, and run or trot | not yet | 0.0 % / none | not yet | new models passed the lead's look; drawn last |
 | jalnaload | none | none | none | none | not tried |
 
 **How the measuring differs:** `tools/blender/gait_film.js` has a small addition, `SPEEDS=1.1,2.8`, because achyuta's own speed (2.08) lies below the gallop (2.2): he gallops only when he is made faster. Camel and carts are filmed with `tools/film/gaitfolk.js`.
+
+**Nilaraja's 6.6 %, over the limit, and why he is in the game all the same:** the film reads a foot at the last whole picture. In the gallop a picture lasts only two frames of the screen, so one frame early or late is already about 7 % of a footfall; eight figures at one speed gave between -5.2 and +2.9 %. With `FINE=1` (new in `gait_film.js`: the foot where the round really stands) nilaraja and chariot both have 0.0 % at walk, trot and gallop. That shows that the game moves the round exactly with the ground; that the drawn hooves do the same is the model's 0.2 %. What is left to the eye is half a picture (about 3 points) forward and back, as with every rider, and it does not add up. The same explains the chariot's single 3.7 %.
 
 **memory.cjs** once found a fault with the chariot's walk: 2 pictures of the supply cart came late. Repeated under the same load it was well 4 times of 4; the game as it was before this thread shows the same fault in 1 of 4. It comes from a busy computer, not from these figures.
 
