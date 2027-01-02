@@ -581,7 +581,7 @@ export class UI {
       if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';
       if (g.shelters(first)) {
         if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody inside comes out', 'plate on');
-        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall, tower or house', 'plate');
+        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall, tower or house.', 'plate');
       }
       if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
         const p = g.players[0], low = innerHeight < 521, say = (way) => `<div class="deal">${way === 'sell' ? 'Sell' : 'Buy'}<b>${LOT}</b></div>`;

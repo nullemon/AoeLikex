@@ -115,7 +115,7 @@ export class SingleView {
   own(id) { const sides = (this.maps && (this.maps.ownMaps().find((m) => m.id === id) || {}).sides) || 2; this.ask.own = id; this.ask.land = null; while (this.ask.foes.length > sides - 1) this.ask.foes.pop(); this.changed(); }
   // What the sheet says: heading and sentences.
   tale() {
-    if (!this.ask.land && !this.ask.own && !this.ask.mine && !this.ask.foes.some((f) => f.name || f.way)) return ['A match against the computer', 'Land, kingdoms and characters are drawn when the match begins. Or choose them here.'];
+    if (!this.ask.land && !this.ask.own && !this.ask.mine && !this.ask.foes.some((f) => f.name || f.way)) return ['A match against the computer', 'Land, kingdoms and characters are left to chance. Or choose them here.'];
     const a = this.ask, b = (s) => { const e = document.createElement('i'); e.textContent = s; return `<b>${e.innerHTML}</b>`; }, t = a.land && REGIONS[a.land] && REGIONS[a.land].tale[this.age], own = a.own && this.maps && this.maps.ownMap(a.own);
     const them = a.foes.map((f) => (f.name ? b(full(f.name)) : 'an unknown kingdom')), side = (ally) => them.filter((_, n) => (a.teams && them.length > 1 && !!a.foes[n].ally) === ally), say = (all, u = 'an unknown kingdom', k = all.filter((x) => x === u).length, l = k > 1 ? [...all.filter((x) => x !== u), `${k > 2 ? 'three' : 'two'} unknown kingdoms`] : all) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0] || '');
     const pals = side(true), line = `${a.mine ? b(full(a.mine)[0].toUpperCase() + full(a.mine).slice(1)) : 'An unknown kingdom'}${pals.length ? ` and ${say(pals)}` : ''} against ${say(side(false))}.`;

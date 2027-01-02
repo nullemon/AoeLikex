@@ -81,3 +81,5 @@ button.cm-legend > span::after { content: ''; position: absolute; inset: calc(va
 /* The room of the button for the voice is kept while there is none, so that Begin does not jump when the reading starts. */
 .cm-near .order:not(.left):not(:has(.teller))::after { content: ''; flex: none; height: max(40px, calc(var(--u) * 20 * 1.1 + 12px)); }
 @media (max-width: 1500px) { .cm-near .order:not(.left):not(:has(.teller))::after { height: 40px; } }
+/* the arrow "read on" stands at the end of the line about the level, not over its words and the flags below */
+.cm-near .order #lede-on { left: auto; right: -2px; bottom: -6px; margin: 0; }
