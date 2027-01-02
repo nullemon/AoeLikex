@@ -556,6 +556,7 @@ export class Input {
     if (k === 'escape') {
       const page = app.paused && ['sound', 'saves', 'keys', 'quit'].find((n) => document.getElementById('menu-' + n)?.hidden === false); // a page of the menu: one step back
       if (page) document.getElementById(`btn-${page}-back`).click();
+      else if (app.paused && document.getElementById('menu-all')?.hidden === false) app.showAll(false); // Your kingdom: back to the menu like the others
       else if (app.paused) app.togglePause();
       else if (!document.getElementById('news').hidden) app.ui.showNews(false);
       else if (v.placing) this.stopPlacing();

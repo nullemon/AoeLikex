@@ -30,7 +30,8 @@ export class FirstSteps {
   // From the last page to the board that was pressed there.
   arrive() {
     let to = null; try { to = sessionStorage.getItem(GOTO); sessionStorage.removeItem(GOTO); } catch (e) { /* storage unavailable */ } if (!to) return;
-    let n = 0; const t = setInterval(() => { const b = document.querySelector(`#boards:not([inert]) [data-board="${to}"]`); if (!b && n++ < 300) return; clearInterval(t); if (b && !this.app.game) b.click(); }, 200);
+    let n = 0; const t = setInterval(() => { const b = document.querySelector(`#boards:not([inert]) [data-board="${to}"]`); if (!b && n++ < 300) return; clearInterval(t); if (b && !this.app.game) b.click();
+      if (b && to === 'open' && !get('age-of-india-level')) document.querySelector('[data-diff="easy"]')?.click(); }, 200); // the last page says that Easy is a good first match: then it stands chosen there, unless a level was chosen before
   }
   // Called with every picture: what only the screen knows.
   watch(g) {

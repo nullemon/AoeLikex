@@ -47,3 +47,4 @@
 @media (min-width: 901px) and (min-height: 521px) { #top #quick, #top #quick .quick { flex: none; } }
 @media (min-width: 901px) and (max-width: 1420px) and (min-height: 521px) { #top #goods .res { width: 108px; } #top #goods .res b { font-size: 17px; } #count .face { font-size: 13px; padding: 0 2px; } #top #quick { padding: 0 6px 0 8px; } #top #quick .quick { width: 42px; } }
 @media (min-width: 901px) and (max-width: 1220px) and (min-height: 521px) { #top #goods .res { width: 80px; padding-left: 36px; } #top #goods .res b { font-size: 14px; } #top #quick .quick { width: 38px; } #top:has(#count:not([hidden])) .clock:not(#count) { display: none; } #count .face { font-size: 12px; } }
+@media (min-width: 901px) and (max-width: 1160px) and (min-height: 521px) { #hint { left: auto; right: 10px; translate: none; } } /* a tablet: the word about a button keeps off the messages at the left */

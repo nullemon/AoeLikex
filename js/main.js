@@ -26,6 +26,7 @@ import { Folk } from './folk.js';
 import { Around } from './around.js';
 import { Weather } from './weather.js';
 import { nextTime } from './nexttime.js';
+import { tapped } from './keys.js';
 import { statistics, leaf, endpage } from './endpage.js';
 import { Story } from './story.js';
 import { SingleView } from './singleview.js';
@@ -364,7 +365,7 @@ const app = {
     if (g.rules) { $('end-text').textContent = proper($('end-text').textContent); $('end-title').textContent = proper($('end-title').textContent); }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told) told[1] = told[1].replace(/\b0 of /g, 'none of ').replace(/\b0 (?=men|riders|carts|soldiers)/g, 'no ').replace(/(^|[.!?] )n(?=o)/g, '$1N'); /* a count of nothing is said in words */ if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1].replace(/\s*Next time: [^]*$/, ''); /* the line of js/nexttime.js stands below */ $('end-history').innerHTML = g.mission.truth; }
-    const tip = nextTime(g), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
+    const tip = tapped(nextTime(g)), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
     $('end-history').hidden = !told || !won; truth.hidden = !told || won; // after a defeat the long history waits behind its button
     truth.onclick = () => { truth.hidden = true; $('end-history').hidden = false; this.story.tell($('end-history'), g.mission.id + '_truth'); };
     $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); if (g.rules) $('end-tally').querySelector('.head p').textContent += manners(g); leaf('day'); if (!g.mission && won) note(this.difficulty);

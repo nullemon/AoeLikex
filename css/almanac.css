@@ -33,3 +33,4 @@
 }
 #btn-book { min-height: 46px; font-size: 18px; }
 #screen-menu .stack .menu-leave:nth-child(even) { grid-column: 1 / -1 !important; } /* the last button of the menu stands alone, over the whole width */
+@media (min-width: 901px) and (max-width: 1100px) { #menu-all > header { grid-template-columns: 220px 1fr 140px; } #menu-all .back { width: 140px; } } /* a tablet: Back stays inside the frame */
