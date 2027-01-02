@@ -70,10 +70,12 @@ bed(W3, 77, SA / 4, .85, .05, .1); bed(W3, 77, SA / 2, .45, .1, .1)
 for d, v in ((0, .50), (4, .40), (7, .34)): s.blow([(d, 5.2)], W3, v)
 s.blow([(None, 1.17), (4, 1), (6, 1), (7, 3)], W3, .34); ost(71, 75.5, RIDE, .9, 1.1); ost(71, 75.5, RIDE, .4, .55, 1); s.pound(71, 75.4, ((0, 1.1, 1), (.5, .5, 0), (1, .9, 1), (1.5, .6, 0), (1.75, .6, 0)), .74, 2); stroke(73, 1.1, .6); stroke(75, 1.1, .5)
 s.voices(s.choir(SA, 3.2, 'men', 'a', 7, .12), W3, .50); s.voices(s.choir(SA * 1.5, 3.2, 'men', 'a', 5, .12), W3, .34)
-# --- after the silence: one quiet stroke, the tune near and alone
-stroke(77, .72); bed(77.5, 90, SA / 4, .42, 2, 2); s.sing([(4, 2, 'shake'), (3, .5), (2, .5), (3, 1), (4, 1.5)], 78, .46, .1); s.harp('0 . 4 . 7 . 4 . 0 . 4 .', 78, .28, dur=3.5)
-bed(82.5, 91, SA / 2, .36, 1.5, 2); s.blow([(0, 3.2), (4, 2.8)], 83, .20); stroke(83, .55, .5); heart((82, 86, 87), .30); stroke(84, .95, .3); stroke(85, .95, .3); s.harp('0+4 . 7 . 4 . 7 .', 84, .26, dur=3.); roll(86, 89, .08, .62)
+# --- after the silence: a hit on every cut (flag 77, his last stroke 80, the land 83); one line of the flute goes over all three and comes home on the land
+stroke(77, 1.15, .6); bed(77, 90, SA / 4, .42, 2, 2); s.sing([(4, 2, 'shake'), (3, .5), (2, .5), (3, 1), (4, 1.5, 'glide'), (7, 1.5)], 77.5, .46, .1); s.harp('0 . 4 . 7 . 4 . 0 . 4 . 7 .', 77, .28, dur=3.5)
+stroke(80, 1.2, .3); roll(80.5, 82.9, .05, .42)
+bed(82.5, 91, SA / 2, .36, 1.5, 2); s.blow([(0, 3.2), (4, 2.8)], 83, .20); stroke(83, 1.35, .9); heart((86, 87), .30); stroke(84, 1.35, .7); stroke(85, .95, .3); s.harp('0+4 . 7 . 4 . 7 .', 84, .26, dur=3.); roll(86, 89, .08, .62)
 # --- the name
+s.r.bit_generator.state = {'bit_generator': 'PCG64', 'state': {'state': 215317093168895964583121554123799074517, 'inc': 338060412055451027464821603791627147527}, 'has_uint32': 0, 'uinteger': 0}      # the chance numbers of the mix the lead approved: hall, conch and all before the silence stay as they were
 stroke(89, 1.65, 1.3); s.put(s.war(1.35), 89, 1.1, .1, 1.4, 0); bed(89, 104, SA / 4, .62, .05, 4)
 for d, v, l in ((0, .42, 9), (4, .31, 8), (7, .24, 7)): s.blow([(d, l)], 89, v)
 s.harp('0+4+7', 89, .55, dur=6); s.voices(s.choir(SA, 4, 'men', 'o', 6, .3), 89, .26); stroke(91, .45); s.sing([(4, 1.5, 'kan'), (3, .5), (2, 1), (0, 4, 'meend')], 93, .36, .1); stroke(97, .55, .4)
@@ -116,15 +118,15 @@ for k in range(34): lay(f'new/matchlock_{k % 5 + 1}', 797.9 + abs(r.normal(0, 1.
 lay('new/cannon_1', 798, -11, 0, .8); air('new/battle_1', 822, 870, -26, 0, .3, .05, 5); air('wind_1', 846, 870, -33, -.2, .1, .02, 6)
 blow(870, -4, 0); blow(892.4, 0, 1); lay('new/collapse_1', 893, -2, -.3, .75, .08); lay('new/collapse_3', 901, -5, .35, .8); lay('collapse_1', 896, -8, 0, .8); lay('elephant_rumble_3', 914, -5, 0, .85); lay('elephant_rumble_1', 924, -9, .1, .8)
 for k, f in enumerate((913, 926, 940)): lay(f'new/tread_{k + 2}', f, -9, 0, .6)
-air('wind_2', 962, 1206, -33, -.3, 1, 1.4, 1); air('wind_1', 962, 1206, -36, .4, 1, 1.4, 2); rush(1004, .5, .6, -24, .2, -.1, 120, 2000, 105)
-for f, db in ((1002, -20), (1016, -23), (1029, -21), (1044, -23)): lay('new/clothfall_2', f, db, .1, .9)
+air('wind_2', 966, 1206, -33, -.3, 1, 1.4, 1); air('wind_1', 966, 1206, -36, .4, 1, 1.4, 2)
+for f, db in ((971, -20), (983, -22), (994, -21), (1046, -24)): lay('new/clothfall_2', f, db, .1, .9)
 n = N; FN = 1 << int(np.ceil(np.log2(2 * n))); t = np.arange(int(2.2 * SR)) / SR      # the open land answers
 for c in range(2):
     ir = r.normal(0, 1, len(t)) * np.exp(-t * 3.); q = np.fft.rfftfreq(FN, 1 / SR); h = np.fft.rfft(ir, FN) / (1 + (q / 1800) ** 2) * (q / (q + 120)); h /= np.sqrt((np.fft.irfft(h, FN) ** 2).sum()); fx[c] += .45 * np.fft.irfft(np.fft.rfft(fx[c], FN) * h, FN)[:n]
 # ------------------------------------------------------------------ the two silences, and the end
 T = np.arange(N) / SR * 24
-m *= np.interp(T, [0, 60, 120, 396, 430, 505, 534, 676, 678, 760, 809, 824, 860, 869, 948, 965, 1100, 1109, 1130, 1185, 1248], [1, 1, .80, .80, 1.25, 1.2, .80, .80, .88, 1., 1., .80, .80, 1.05, 1.05, 1., .95, .85, .85, 1.2, 1.25]); fx *= np.interp(T, [0, 60, 120, 860, 869, 948], [1, 1, .85, .85, 1.05, 1.05])      # nothing is as loud as the wall that falls
-gate = np.interp(T, [0, 42, 45, 50, 76, 79, 948, 950.5, 965.5, 965.9, 1248, 1266, 1278, 1283, 1284], [1, 1, .75, 0, 0, 1, 1, 0, 0, 1, 1, .6, .15, 0, 0]); m = m * gate; fx = fx * gate
+m *= np.interp(T, [0, 60, 120, 396, 430, 505, 534, 676, 678, 760, 809, 824, 860, 869, 948, 965, 1030, 1036, 1100, 1109, 1130, 1185, 1248], [1, 1, .80, .80, 1.25, 1.2, .80, .80, .88, 1., 1., .80, .80, 1.05, 1.05, .95, .92, .76, .78, .85, .85, 1.2, 1.25]); fx *= np.interp(T, [0, 60, 120, 860, 869, 948], [1, 1, .85, .85, 1.05, 1.05])      # nothing is as loud as the wall that falls
+gate = np.interp(T, [0, 42, 45, 50, 76, 79, 948, 950.5, 965.95, 966, 1248, 1266, 1278, 1283, 1284], [1, 1, .75, 0, 0, 1, 1, 0, 0, 1, 1, .6, .15, 0, 0]); m = m * gate; fx = fx * gate
 # ------------------------------------------------------------------ the voice: the 'elder' narrator, deeper and older (a mix of four Kokoro voices, nobody's own)
 from tell import Teller, level, SR as VR
 NARR = dict(tone='am_onyx*2+bm_lewis*2+hm_psi', way='bm_lewis*2+hm_psi+am_onyx', speed=.86, throat=.87, accent=1, land='gb')
