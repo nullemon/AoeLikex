@@ -26,12 +26,17 @@ Every clip: 1920x1080, 24 pictures a second, H.264 crf 10, bt709, no sound, 12 p
 | `a7_bajirao` | 2.5 s | 84 | riders |
 | `a8_play` | 5 s | 144 | picture full of smoke from 5 to about 42 (lay the end of B over it); two guns fire at about 65 and 73; the panel slides in from 84 to 97 |
 | `a9_haldighati` | 4 s | 120 | camera opens from 19 to 94 |
+| `a10_order` | 8 s | 216 | up from the wall until 60, panel slides in 43 to 57; box: button down 72, up 88 (the three guns are chosen); right click on the cracked wall: down 102, the order is given at 105; shots from about 109; the wall breaks at 120 and lies flat at about 142; riders set off at about 124, the first are at the breach at about 158, all inside at about 200 |
+| `a11_justme` | 9 s | 240 | click on the villager: down 36, ring and panel at 39; the view flies 45 to 74; right click before the gate: down 82, the mark of the order 84 to 98; back 95 to 120; he stops at 120, looks at the fort at 134, at us at 155, at the fort again at 168, sets off at 179 |
 
 ## How
 - `film24.cjs NAME` films, `--at 0,1.2` makes stills; `clip.sh NAME ...` films, copies and makes the sheet; `run.sh` makes stills side by side (at most four).
 - a4 and a5 are one take (`a5_grow.js`, seconds -5 to 7); `split.sh` cuts it.
 - `look.js`: light, air, mist, dust at the feet, buildings that rise (`K.born`, `K.turn`), tools on the beat (`K.works`), ways (`K.walks`).
 - Nothing of the game and no older film was changed.
+
+- `hand.js` (`hand: true` in a shot): a player's hand. Every click goes through the game's own `js/input.js`, so box, rings, orders and marks are the game's; the pointer is the game's own picture, drawn 1.9 times as large so that it is seen in a film. `K.panels` changes the panel with the choice, the small map is live.
+- In `a10` the riders go by themselves when the wall is down; the player orders only the guns.
 
 ## Good to know
 - The dark ovals on the ground behind elephants are the game's own footprints.
