@@ -140,7 +140,7 @@ def wave(new,old,k,c):
     m=sm(-60,130,f)[...,None]; out=old*(1-m)+new*m; hot=np.exp(-((f-20)/190.)**2)[...,None]; col=np.array(LIGHT[c]['col'],'f4'); fade=max(0,1-max(0,k-10)/9.)
     for j in range(64):      # the wall of dust itself, in depth: small and far at the horizon, great and near below
         yy=r.uniform(.33,1.06)*H; dep=(yy-.33*H)/(.73*H); size=(230+560*dep)*r.uniform(.75,1.3); lag=abs(r.normal(0,1))*240-70; v=1-.25*min(1,max(0,lag/500)); xx=F-.16*(yy-540)+(n[int(min(yy,H-1)),int(np.clip(F,0,W-1))])*330-lag*(1+.06*k); stamp(out,sprite(j%3,3.+5*r.random()+.25*k),xx,yy-size*.18,size,r.uniform(-1,1)+.05*k,min(.85,(.55+.3*r.random())*fade*1.1),(.80,.62,.43),c)
-    out+=hot*col*(.42*fade)*np.clip(1.25-np.abs(y-470)/760,0,1)[...,None]; return out
+    out+=hot*col*(.70*fade)*np.clip(1.25-np.abs(y-470)/760,0,1)[...,None]; return out
 def grade(x,c,k=0,mix=None):
     e,s,p=EXPO[c],SAT[c],PUNCH[c]
     if mix: q=mix[1]; e,s,p=(a[mix[0]]*(1-q)+a[c]*q for a in (EXPO,SAT,PUNCH))
