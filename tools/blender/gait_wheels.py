@@ -41,7 +41,7 @@ def coat(im):
 
 
 # what the two new movements are, tiles a second at which they are shown, and how many of the 8 old pictures went to a tile (PACE in js/sprites.js)
-SPEED = dict(camelgun=('walk', 1.2, 'pace', 2.2, 10.5), caravan=('walk', 1.0, 'trot', 1.7, 9.8), supplycart=('walk', 1.0, '', 0, 9.8), jinjicart=('walk', .9, 'light trot', 1.6, 9.8), stonethrower=('pushed', .8, '', 0, 4.5), packload=('walk', 1.0, 'trot', 1.5, 10.5), jalnaload=('walk', .8, '', 0, 10.5), trader=('walk', 1.0, 'trot', 1.7, 9), hunter=('walk', 1.1, 'run', 2.1, 6.6))
+SPEED = dict(jalnaload=('walk', .36, '', 0, 10.5), camelgun=('walk', 1.2, 'pace', 2.2, 10.5), caravan=('walk', 1.0, 'trot', 1.7, 9.8), supplycart=('walk', 1.0, '', 0, 9.8), jinjicart=('walk', .9, 'light trot', 1.6, 9.8), stonethrower=('pushed', .8, '', 0, 4.5), packload=('walk', 1.0, 'trot', 1.5, 10.5), trader=('walk', 1.0, 'trot', 1.7, 9), hunter=('walk', 1.1, 'run', 2.1, 6.6))
 def show(SECONDS=3.2, FPS=25, UP=2):
     from PIL import ImageDraw, ImageFont
     a, va, b, vb, old8 = SPEED.get(KIND, ('trot', 1.67, 'gallop', 3.35, 4.5)); M_ = sheets(KIND)[0]; ROWS = {g: (t, max(1, round(v * SECONDS * M_['pace'][g] / M_['anims'][g][1]))) for g, t, v in (('march', a, va), ('run', b, vb)) if t}

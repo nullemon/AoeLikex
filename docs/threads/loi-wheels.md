@@ -14,10 +14,11 @@ Slip in the real game is the worst of 16 figures filmed at 60 pictures a second 
 | nilaraja | walk, trot, gallop | walk 0.3 %, trot 0.9 %, gallop 6.6 %; measured finely 0.0 %, see below | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | prince | walk, trot, gallop | walk 1.0 %, trot 1.4 %, gallop 1.7 % | 0.2 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | caravan | walk, light trot | walk 1.2 %, trot 2.6 % | 0.1 % / 0.00 % | 0, 0, 0, 0 | in the game |
-| supplycart, jinjicart | walk; jinjicart also a light trot | not yet | 0.1 % / 0.00 % | not yet | being drawn here |
+| supplycart | walk | 0.9 % (only 6 footfalls counted: a round has three strides, the film counts two a round) | 0.0 % / 0.00 % | 0, 0, 0, 0 | in the game |
+| jinjicart | walk, light trot of the four men | walk 2.4 %, trot 1.3 % | 0.0 % / 0.00 % | 0, 0, 0, 0 | in the game |
 | stonethrower, packload | walk; packload also a light trot | not yet | stonethrower 0.0 % / 0.00 %; packload 0.2 % | not yet | handed to Thread 2 |
 | hunter, trader | walk, and run (hunter) or trot (trader) | not yet | 0.0 % / none | not yet | new models passed the lead's look; handed to Thread 3 |
-| jalnaload | none | none | none | none | not tried |
+| jalnaload | slow walk of the horse and of the man who leads it (never faster than .36 tiles/s) | 1.7 % at its own speed; 5.1 % in one single footfall at half speed, which is the film's rounding to whole pictures: 0.0 % with FINE=1 | 0.0 % / no wheels | 0, 0, 0, 0 | in the game here. Thread 3 drew it too (7d3f620 in claude/loi-riders-1, 24 pictures a round, here 32): only one of the two may be joined |
 
 **How the measuring differs:** `tools/blender/gait_film.js` has a small addition, `SPEEDS=1.1,2.8`, because achyuta's own speed (2.08) lies below the gallop (2.2): he gallops only when he is made faster. Camel and carts are filmed with `tools/film/gaitfolk.js`.
 
@@ -104,6 +105,6 @@ Two or three pictures of each, one or two directions, compared point for point.
 | jinjicart | `carts2.py` and `guns2.py`, brought from `claude/figures-2` | the same |
 | stonethrower | `siege.py` with `siege_stonethrower.py` (not `stonethrower.py`, which is older) | the same |
 | packload | `packox.py` | the same |
-| jalnaload | `vellore.py` and an older `heroes.py`, in `claude/figures-1` | found, not tried |
+| jalnaload | `vellore.py` and an older `heroes.py`, in `claude/figures-1` | model in `vellore.py`, made ready in `wayfolk.py`: differs from today's picture in 0.0 % of the points |
 | **hunter** | none in any branch | new model in `wayfolk.py` |
 | **trader** | none in any branch | new model in `wayfolk.py`, with the ox of `packox.py`, which is the same one |
