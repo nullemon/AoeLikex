@@ -16,7 +16,7 @@ if sys.argv[1] == 'same':
         n=new['units'][k]
         if n==o: continue
         ch.append(k); a,b=len(o['frames'])//8,len(n['frames'])//8
-        ok=all(o['frames'][d*a:d*a+a]==n['frames'][d*b:d*b+a] for d in range(8)) and all(n['anims'][q]==v for q,v in o['anims'].items()) and all(n['heads'][q]==v for q,v in o.get('heads',{}).items()) and all(o[q]==n[q] for q in o if q not in('frames','anims','heads','files','file'))
+        ok=all(o['frames'][d*a:d*a+a]==n['frames'][d*b:d*b+a] for d in range(8)) and all(n['anims'][q]==v for q,v in o['anims'].items()) and all(n['heads'][q]==v for q,v in o.get('heads',{}).items()) and all(o[q]==n[q] for q in o if q not in('frames','anims','heads','files','file','pace')) and all(n['pace'].get(q)==v for q,v in o.get('pace',{}).items())      # a pace may be added (a walk), none may change
         if not ok: print('OLD PICTURES CHANGED',k); bad=1
     print('changed kinds:',ch,'BAD' if bad else 'old pictures all the same')
     sys.exit(bad)

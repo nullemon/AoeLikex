@@ -1,9 +1,9 @@
 # Riders 1 to 11: true trot and gallop (branch `claude/loi-riders-1`)
 
-State 2 January 2027: **azizkoka is finished and waits for the owner's yes. The other ten are not drawn**; their models are checked.
+State 2 January 2027: **azizkoka is finished, with walk, trot and gallop.** The user wrote "Draw the other ten" after seeing his trot and gallop: the ten are being drawn. The walk has not been seen by the owner yet.
 
 ## The models
-`standins.py` and `vellore.py` are word for word as on `claude/figures-1`. `heroes.py` has their lines again (additions; one line lets a common rider keep his falling pictures), `people.py` three small places that had been lost (grey hair of a given tone, a cloak of a fixed colour). No figure that was here before uses these. `gaits_mounted.py` is unchanged.
+`standins.py` and `vellore.py` are word for word as on `claude/figures-1`. `heroes.py` has their lines again (additions; one line lets a common rider keep his falling pictures), `people.py` three small places that had been lost (grey hair of a given tone, a cloak of a fixed colour). No figure that was here before uses these. `gaits_mounted.py` has the new walk (`amble`).
 The lines in `heroes.py` also hold sidhoji, ranmastkhan, tiredrider, shahbazkhan, ramya and shadikhan: Thread 3 can take `heroes.py` and `people.py` from here. Those six are not tested here.
 
 ## Do the models give today's pictures?
@@ -23,23 +23,20 @@ Three old pictures (standing, two of the old walk) in two directions each, azizk
 Only the riders with a lance differ at all, by single points in a slightly other shade. Probable reason, not proven: their sheets were drawn with the pennon, and it was taken out afterwards.
 
 ## azizkoka
-- Pictures: `loi-riders-1/azizkoka.png`, `loi-riders-1/azizkoka.gif`. Sheet: `assets/sprites/azizkoka_gait.png` (1.2 MB).
-- On the model: slip 0.1 % (trot), 0.2 % (gallop). In the real game: at most 1.4 % (gallop, 2.72 tiles a second), 1.2 % (trot, 1.36).
-- "Old pictures all the same"; nothing CLIPPED; bigsiege, ages, herds and memory all 0. (The steps of `gait_riders.sh land` were run one by one, film and tests side by side, to save time.)
-- Looked at: face, clothes, lance, shield, horse as before; no flag, no dust.
-- Worth knowing: the old "walk" was already a gallop, of 8 pictures. The new gallop has the same movement with 16, so it is smoother and holds to the ground; the trot is really new.
-- Untested: a saved game with him in it, his battle played by hand, the other test programs.
+- Pictures: `loi-riders-1/azizkoka.png`, `loi-riders-1/azizkoka.gif` (old, walk, trot, gallop). Sheet: `assets/sprites/azizkoka_gait.png` (1.8 MB; 2048 x 6852 points, a third larger than without the walk).
+- Slip in the real game, at most: walk 0.7 % (1.1 tiles a second), trot 1.6 % (1.84), gallop 2.0 % (2.72). On the model 0.0, 0.1, 0.2 %.
+- All old pictures, and his trot and gallop of the first round, are the same point for point; nothing CLIPPED. bigsiege, ages, herds, memory and saves: all 0.
+- A game saved with the program of before (without trot or walk) opens with the new one; he stands where he was and then walks, trots and gallops at 1.1, 1.84 and 2.72.
+- From trot to walk and back, looked at in the real game: the change comes with a footfall, each of the four riders changed once each way.
+- pratap, one of the 70 without a walk, trots at 1.1 as before.
+- Worth knowing: the old "walk" was already a gallop, of 8 pictures. The new gallop is the same movement with 16, so it is smoother.
+- Untested: his battle played by hand; the other test programs.
 
-## Is there a true walk? No.
-The 70 finished riders have a trot (below 2.2 tiles a second) and a gallop, no walk; `js/render.js` knows only these two. However slowly a rider goes, he trots, and the trot only plays more slowly:
-
-| Riding | Tiles a second | Trot rounds a second |
-|---|---|---|
-| with men on foot | 1.84 | 1.5, natural |
-| with elephants | 1.36 | 1.1, slow |
-| with the cannon | 1.1 | 0.9, where a real horse would walk |
-
-Alone on open ground ten of the eleven gallop (2.56 to 3.36). **jalaluddin goes only 2.08**, so he trots and, but for a charge, never gallops. A true walk needs a third movement for all riders and a small change in `js/render.js` and `js/sprites.js`. Nothing of that is begun; the lead and the owner decide.
+## The true walk (`amble`)
+Four beats, each hoof by itself, two or three always on the ground, the head nods, the rider sits quiet; 16 pictures. Below 1.5 tiles a second (`pace.slow`), with 0.1 slack on each side: beside elephants (1.36) and cannon (1.1) they walk, beside men on foot (1.84) they trot.
+In the game: four lines of `stride()` in `js/render.js`, one in `js/sprites.js`. Who has no `amble` behaves as before. **For Threads 3 and 4:** take these two files, `gaits_mounted.py`, `gait_film.js`, `gait_riders.sh` and `gait_riders.py` from here. `gaits_mounted.py` now draws all three movements by itself; `tools/film/gaitfolk.js` does not know the walk and gives wrong numbers for it, so `gait_riders.sh land` uses `tools/blender/gait_film.js`.
+The 70 finished riders have no walk and trot at every slow speed.
 
 ## Open
-- The owner's yes to azizkoka; then the other ten (about 8 minutes of drawing each, and about 5 for joining and tests).
+- The ten: trot and gallop, then the walk, then joining and tests.
+- The owner has not seen the walk.
