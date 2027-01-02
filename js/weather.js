@@ -8,6 +8,7 @@ import { groundFields } from './ground.js';
 import { dust } from './fx.js';
 import { Puddles } from './puddles.js';
 import { freshJson, freshImage, stamped, later, owe } from './fresh.js';
+import { Lately } from './lately.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', PX = 2, GO = 420; // sprite pixels to a map pixel; how fast what falls from a roof gains speed
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, u) => a + (b - a) * u;
@@ -65,7 +66,7 @@ export class Sky {
 const TAN = [0.052, 0.21, 0.445], FALL = 0.26, SPLASH = 0.30, HIGH = 170, CELL = 16; // seconds a drop is seen falling and splashing; map pixels it falls; the grid that keeps rain off the people
 export class Weather {
   constructor(renderer) {
-    this.R = renderer; this.drops = []; this.gusts = []; this.films = new Map(); this.soft = new WeakMap(); this.trees = new Map(); this.q = 1; this.t = 0; this.flap = 0; this.drift = Math.random() * 2000; this.zero();
+    this.R = renderer; this.drops = []; this.gusts = []; this.films = new Map(); this.soft = new Lately(); this.trees = new Map(); this.q = 1; this.t = 0; this.flap = 0; this.drift = Math.random() * 2000; this.zero();
     try { this.off = localStorage.getItem('age-of-india-weather') === 'off'; } catch (e) { this.off = false; }
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'); this.still = () => !!still && still.matches;
     const get = (n) => later(4, (more) => freshJson(BASE + n, more)).catch(() => null), pic = (n) => later(4, (more) => freshImage(BASE + n, more)).catch(() => null);
@@ -86,7 +87,7 @@ export class Weather {
   // Once for each picture while the game runs.
   update(dt, game) {
     if (this.off) return; if (game !== this.game) { this.begin(game); return; }
-    this.t += dt; this.step = dt; if (this.t > (this.tidy || 0)) { this.tidy = this.t + 5; for (const [n, w] of this.films) if (w.img && this.t - w.used > (this.dim < 0.04 ? 60 : 180)) this.films.delete(n); } // films of houses that are dry, gone or of an age gone by
+    this.t += dt; this.step = dt; if (this.t > (this.tidy || 0)) { this.tidy = this.t + 5; if (this.pools && this.dim < 0.04 && this.pool <= 0.03) this.pools.dry(); for (const [n, w] of this.films) if (w.img && this.t - w.used > (this.dim < 0.04 ? 60 : 180)) this.films.delete(n); } // films of houses that are dry, gone or of an age gone by
     const t = game.time, [cloud, wind, rain, storm] = this.forced || this.sky.at(t), w = this.forced ? this.soaked : this.sky.water(t), ease = (a, b, k) => a + (b - a) * Math.min(1, dt * k || 1);
     this.cloud = cloud; this.rain = rain < 0.01 ? 0 : rain; this.storm = storm; this.wind = clamp(wind + 0.12 * wind * Math.sin(this.t * 0.9) * Math.sin(this.t * 0.37 + 1)); this.haze = this.sky.kind === 'haze' ? 1 : 0; this.heat = this.sky.kind === 'hot' ? 1 : 0;
     this.wet = ease(this.wet, w.wet, 3); this.pool = ease(this.pool, w.pool, 3); this.run = ease(this.run, w.run, 3);

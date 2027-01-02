@@ -562,10 +562,10 @@ export class Renderer {
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!((this.aimT = (this.aimT || 0) + 1) % 10) || !this.papers) this.papers = papers(); // no name under the text of the goals, of a message or of a leader (js/papers.js)
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !covered(this.papers, x, top, 6 + q.name.length * 4.6 * (this.grown || 1))) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !covered(this.papers, x, top, 6 + q.name.length * 4.6 * this.wordy)) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16 * this.wordy, 4 * this.wordy, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
-    if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * (this.grown || 1), 15, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)
+    if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * this.wordy, 15 * this.wordy, 4 * this.wordy, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)
     if (view.box) {
       const b = view.box;
       this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));
@@ -671,6 +671,7 @@ export class Renderer {
       job.x.globalCompositeOperation = 'destination-in';
       job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
       (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
+      if (job.low === true) this.roughs.delete(job.cj * 64 + job.ci); // the rough one has done its work
       job.done = true; return true;
     };
     const paint = (ci, cj, low) => { const job = begin(ci, cj, low); while (!step(job)); if (this.job && this.job.ci === ci && this.job.cj === cj && this.job.low === low) this.job = null; return (low === ROUGH ? this.roughs : low ? this.lows : this.chunks).get(cj * 64 + ci); };
@@ -691,7 +692,7 @@ export class Renderer {
       if (low && away > farthest) { farthest = away; far = key; }
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
         const near = away < (right - left) * 1.2;
-        if (!rough || rough.old) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
+        if (!low && (!rough || rough.old)) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
         if (!low || low.old) ask(near ? 3 : 6, ci, cj, true, away);
         if (first || calm) soon.push([away, ci, cj, near]);
         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(4, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
@@ -973,20 +974,23 @@ export class Renderer {
     }
   }
 
+  // How much larger the names over the land are than as written below: as the stone round the land, but never less than 1.15 times. At 1280 by 720 that stone stays at its smallest and they were hard to read there; from 1920 by 1080 on they are as they were.
+  get wordy() { return Math.max(1.15, this.grown || 1); }
   // A name in our own letters with a dark edge, no tablet: over a ring on the land and on the small map. It stays between left and right.
-  word(ctx, name, x, y, size, bad, left, right) {
-    const b = this.grown || 1; ctx.save(); ctx.font = `600 ${size * (size > 12 ? b : 1)}px "Bharat Text", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = size > 12 ? 4 * b : 3; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? hue('#ffb39a') : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
+  word(ctx, name, x, y, size, line, bad, left, right) { // line: how wide the dark edge is
+    ctx.save(); ctx.font = `600 ${size}px "Bharat Text", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = line; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? hue('#ffb39a') : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
   }
   // The names on the small map stand over, under or beside their rings, where no other name and no other ring is; one that finds no room is left out, for the land shows it too.
   placeNames(ctx, names) {
     const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
-    ctx.save(); ctx.font = '600 11px "Bharat Text", sans-serif';
+    const size = Math.round(13 * Math.max(1, (this.grown || 1) * 0.9)), up = size * 0.64; // 13 on the small map of 1280 by 720, 15 at 1920, 20 at 2560: the small map grows as well
+    ctx.save(); ctx.font = `600 ${size}px "Bharat Text", sans-serif`;
     const said = []; for (const [q, x, y, rx, ry] of names) { if (said.some(([t, a, b]) => t === q.name && Math.hypot(a - x, b - y) < 48)) continue; // one word for rings of the same name that lie close together
       const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
       // always right beside its ring: a word farther off is taken for the place itself
-      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 14], [x - rx - w, y + 14], [x + rx + w, y - 14], [x - rx - w, y - 14]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 8 || cy > this.mh - 8) continue; const n = hits([X - w, cy - 7, X + w, cy + 7]); if (!best || n < best[0]) best = [n, X, cy, w]; }
-      if (best && best[0] < 2) { said.push([q.name, x, y]); this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 7, best[1] + best[3], best[2] + 7]); } }
+      for (const [cx, cy] of [[x, y - ry - up], [x, y + ry + up], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 2 * up], [x - rx - w, y + 2 * up], [x + rx + w, y - 2 * up], [x - rx - w, y - 2 * up]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < up + 1 || cy > this.mh - up - 1) continue; const n = hits([X - w, cy - up, X + w, cy + up]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+      if (best && best[0] < 2) { said.push([q.name, x, y]); this.word(ctx, q.name, best[1], best[2], size, 3, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - up, best[1] + best[3], best[2] + up]); } }
     ctx.restore();
   }
   // What the row of wall under the pointer would cost, beside its far end.

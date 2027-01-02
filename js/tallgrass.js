@@ -193,7 +193,8 @@ export class TallGrass {
   }
   // Wet with rain it is darker, in three steps like the trees (js/weather.js): the sheets are painted once for each step, one kind in a picture.
   soak(w) {
-    const d = w && !w.off ? Math.round(w.dim * 3) : 0; this.sheet = this.img; if (!d) return; let one = false;
+    const d = w && !w.off ? Math.round(w.dim * 3) : 0; this.sheet = this.img; if (!d) { this.wet = [null, null, null]; return; } // dry: the dark copies go, 10 MB each
+     let one = false;
     for (let n = 0; n < 3; n++) {
       const o = this.wet[n], img = this.img[n]; if (!img || (o && o.d === d) || one) continue; one = true;
       const c = o ? o.img : document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);

@@ -1,11 +1,12 @@
 // What is chosen stays in sight, and the player's soldiers behind a building: where a tree or a building covers a chosen (or pointed at) person, his outline and his ring are drawn over it.
 import { faceOf, PLAYERS } from './data.js';
+import { Lately } from './lately.js';
 
 const pale = (hex) => [1, 3, 5].map((k) => Math.round(parseInt(hex.slice(k, k + 2), 16) * 0.5 + 127)); // light enough for a dark wall
 const DARK = 200; // sprites: the body is solid, its shadow is not
 
 export class Behind {
-  constructor(renderer) { this.R = renderer; this.lines = new WeakMap(); this.sheets = [0, 1].map(() => document.createElement('canvas').getContext('2d')); }
+  constructor(renderer) { this.R = renderer; this.lines = new Lately(); this.sheets = [0, 1].map(() => document.createElement('canvas').getContext('2d')); }
 
   // The rim of a figure, one pixel pale and one pixel dark, and a faint body inside it.
   line(f, foe) { // foe: the colour of the other side, for its pale line
