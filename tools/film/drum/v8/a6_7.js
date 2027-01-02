@@ -5,7 +5,7 @@ module.exports = { battle: 'raichur', river: 'deep', seconds: 1.5, before: 2.2, 
   K.gone((e) => (e.kind === 'node' && e.y > 216 && e.y < 234 && e.x > 184 && e.x < 214) || (e.kind === 'building' && e.owner === 0)); K.marks((m) => m.y > 216 && Math.hypot(m.x - 197, m.y - 222) < 16); R.drawEmbers = () => {};
   const at = (x, y) => g.ents.find((e) => e.kind === 'building' && !e.dead && e.tx === x && e.ty === y), W = [194, 195, 196, 197, 198, 199].map((x) => at(x, 215)).filter((e) => e && e.type === 'wall');
   const G = [-4.4, -0.7, 3.2].map((w, k) => K.man('siegegun', 0, -6.2 - (k % 2) * 0.5, w)); K.hold(G); for (const u of G) { u.def = Object.assign(Object.create(u.def), { range: 14 }); u.cooldown = 99; }
-  G[0].dir = 7; K.each((s) => { if (s < 0.02) G[0].dir = 7; }); // it is aimed already
+  Object.defineProperty(G[0], 'dir', { get: () => 7, set() {}, configurable: true, enumerable: true }); // it is aimed already
   const line = K.rows('matchlockman', 0, -4.6, 7.4, 7, 2, 0.9, 0.85), crew = [[-7.6, -2.9], [-7.9, -5.6], [-7.7, 1], [-8, 4.6], [-6.4, -2.6], [-7, 1.7]].map(([l, w]) => K.man('matchlockman', 0, l, w)), foot = K.rows(['swordsman', 'spearman'], 0, -9.6, 0, 14, 3, 0.9, 0.85); K.hold([...line, ...crew, ...foot]);
   const wall = K.onWall(['archer', 'archer', 'spearman'], 1, 20, (e) => e.y > 204, 0.34, [68, 64]), D = K.rows(['spearman', 'swordsman'], 1, 3.2, -1, 8, 2, 0.9, 0.9); K.hold(D); K.tough([...G, ...line, ...foot, ...crew, ...D], 30);
   for (const e of g.ents) if (e.kind === 'building' && e.owner === 1 && !W.includes(e)) e.maxHp = e.hp = 1e6; K.each((s) => { for (const e of W) if (!e.dead) e.hp = e.maxHp * (s < 0.5 ? 1 : 0.4); });
