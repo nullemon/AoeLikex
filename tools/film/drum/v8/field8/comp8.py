@@ -104,8 +104,8 @@ def glow(img,F,k,zbuf,c):
         if not 0<=q<3.: continue
         X,Y,Z=project(np.array([x,y,z]),W); R=s*LENS/36*W/Z
         if zbuf[int(np.clip(Y,0,H-1)),int(np.clip(X,0,W-1))]<Z-2: continue
-        for rr,e,col in (((.34,(4.2,2.2,.5)[int(q)],(1.,.62,.24)),(2.2,(.22,.12,.04)[int(q)],(1.,.50,.18))) if s<1 else ((1.1,(26,15,4)[int(q)],(1.,.78,.42)),(4.0,(1.6,.9,.25)[int(q)],(1.,.50,.18)))):
-            n=int(R*rr*2.2)+2; x0,x1,y0,y1=max(0,int(X)-n),min(W,int(X)+n),max(0,int(Y)-n),min(H,int(Y)+n)
+        for rr,e,col in (((.30,(4.2,2.2,.5)[int(q)],(1.,.52,.16)),(2.2,(.22,.12,.04)[int(q)],(1.,.50,.18))) if s<1 else ((1.1,(26,15,4)[int(q)],(1.,.78,.42)),(4.0,(1.6,.9,.25)[int(q)],(1.,.50,.18)))):
+            n=int(R*rr*(4.6 if s<1 else 2.4))+3; x0,x1,y0,y1=max(0,int(X)-n),min(W,int(X)+n),max(0,int(Y)-n),min(H,int(Y)+n)
             if x1-x0<2 or y1-y0<2: continue
             yy,xx=np.mgrid[y0:y1,x0:x1]; g=np.exp(-(((xx-X-(.35*R if s<1 else 0))/(R*rr*(1.7 if s<1 else 1)))**2+((yy-Y)/(R*rr*.75))**2)); img[y0:y1,x0:x1]+=(g*e)[...,None].astype('f4')*np.array(col,'f4')
 _L={}
