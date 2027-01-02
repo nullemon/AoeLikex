@@ -12,7 +12,7 @@ from people import edged, on, beads, ringpts, weave, C, CRM, GLD, MAD
 
 GEAR = pe.GEAR; OLIVE = '#8f7c38'
 GEAR['hunter'] = dict(skin='#8a5230', torso='bare', hip='#7c6a2e', dhoti=OLIVE, nopleat=True, hem=.185, beard='short', tache='droop', hat='knot', trim='#a5522c', shins='anklet', barefoot=True, beads=True, quiver=True)
-GEAR['trader'] = dict(skin='#b57448', torso='tunic', coat='#f1ead8', skirt=edged('#f1ead8', (.012, MAD)), sleeve='#f1ead8', long=edged('#f1ead8', (.010, MAD)), dhoti=edged('#f6f0e2', (.012, GLD)), nopleat=True, hem=.235, beard='short', tache='droop', grey=True, hat='pagri', plain=True, cloth='#d9602a', trim='#e8a04a', shins='boot', boot=('#6e2f1c', GLD, '#f6f0e2'), pouch=True)
+GEAR['trader'] = dict(skin='#b57448', torso='tunic', coat='#ece0c0', skirt=edged('#f1ead8', (.012, MAD)), sleeve='#f1ead8', long=edged('#f1ead8', (.010, MAD)), dhoti=edged('#f6f0e2', (.012, GLD)), nopleat=True, hem=.235, beard='short', tache='droop', grey=True, hat='pagri', plain=True, cloth='#d9602a', trim='#e8a04a', shins='boot', boot=('#6e2f1c', GLD, '#f6f0e2'), pouch=True)
 SIZES = dict(hunter=.77, trader=.72)
 for k in ('hunter', 'trader'):
     pe.KIN[k] = 'villager'; pe.SETS[k], pe.TWIN[k], n_ = [], {}, 0
@@ -24,12 +24,13 @@ pe.OWN = (*pe.OWN, 'hunter', 'trader'); ma.SIZES.update(SIZES); ma.JOB = JOB; X.
 
 def dress(J, role):
     sp, pel = J['spine'], J['pel']
-    far = .004 if role == 'trader' else 0
-    for z, r, m in ((.014, .010, '#e6b8b0'), (.003, .009, TEAM), (-.007, .009, '#e6c8a8'), (-.016, .009, TEAM), (-.026, .009, '#e0b040')): tube(ringpts(.095 + far - z * .2, .118 + far - z * .2, z, .004), r, mat(m, .8), pel, closed=True)      # his sash is wound broad, with pale stripes
+    far = .008 if role == 'trader' else .006; J['flap'].scale = (1, 1.4, 1.06); J['flap'].location.y -= .012
+    for z, r, m in ((.041, .008, '#e6c8b0'), (.030, .009, TEAM), (.018, .008, '#e6c8b0'), (.006, .009, TEAM), (-.006, .008, '#e6c8a8'), (-.017, .009, TEAM), (-.027, .009, '#e0b040')): tube(ringpts(.095 + far - max(0, .01 - z) * .2, .118 + far - max(0, .01 - z) * .2, z, .004), r, mat(m, .8), pel, closed=True)      # his sash is wound broad, with pale stripes, and its end is wide
+    if role == 'trader': box(.016, .050, .060, (.136, .052, .034), mat('#f1ead8', .8), pel)      # folded papers tucked into the sash
     if role == 'hunter':
         bam, cord = mat('#c9a24a', .6), mat('#c9a24a', .9)
         a, b = Vector((-.118, .225, -.110)), Vector((-.128, -.225, .330)); n = (b - a).cross(Vector((1, 0, 0))).normalized(); q = [a.lerp(b, k / 14) for k in range(15)]; tube([tuple(p) for p in q], [.006 + .004 * math.sin(math.pi * k / 14) for k in range(15)], bam, sp, seg=7)      # the unstrung bow beside the quiver
-        for w in (.0, .010): tube([(-.022 + .042 * math.cos(t), -.138 - w, -.056 + .043 * math.sin(t)) for t in (2 * math.pi * k / 18 for k in range(18))], .0085, cord, pel, closed=True, seg=6)      # a coil of cord at his right hip
+        for w in (.0, .010): tube([(.008 + .047 * math.cos(t), -.138 - w, -.050 + .047 * math.sin(t)) for t in (2 * math.pi * k / 18 for k in range(18))], .0085, cord, pel, closed=True, seg=6)      # a coil of cord at his right hip
 
 
 
